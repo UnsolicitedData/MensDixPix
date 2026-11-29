@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v265 — TOP-25 >6PT DIVERGENCE QUARANTINE + GHOST DUPLICATE BAKE-OUT + LIVE W13+ BANNER SYNC + CLEAR SMASH LABELS)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v265.1 — TOP-25 >6PT DIVERGENCE QUARANTINE + GHOST DUPLICATE BAKE-OUT + LIVE W13+ BANNER SYNC + CLEAR SMASH LABELS)
  * Synced 1:1 with math_engine.js (v325) & scraper.py (v242)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -129,7 +129,7 @@ function resolveCanonicalLedgerCode(rawCode, fullName = "", oppCode = "") {
 
 function isLegacyGhostCode(rawCode) {
     const c = String(rawCode || "").trim().toUpperCase();
-    return Boolean(CLEAN_CODE_OVERRIDES[c] || c === "KEST" || c === "MIST");
+    return Boolean((CLEAN_CODE_OVERRIDES[c] && CLEAN_CODE_OVERRIDES[c] !== c) || c === "KEST" || c === "MIST");
 }
 
 function parseEngineVerNum(verStr) {
@@ -145,13 +145,30 @@ function cleanTeamCode(code) {
     return CLEAN_CODE_OVERRIDES[code] || code;
 }
 
+function escapeRegexChars(str) {
+    return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+const CLEAN_LABEL_PATTERNS = Object.keys(CLEAN_CODE_OVERRIDES)
+    .filter(bad => CLEAN_CODE_OVERRIDES[bad] && CLEAN_CODE_OVERRIDES[bad] !== bad)
+    .map(bad => {
+        const esc = escapeRegexChars(bad);
+        const hasPunct = /[^A-Za-z0-9]/.test(bad);
+        const re = hasPunct
+            ? new RegExp(`(^|[\\s(@])${esc}(?=$|[\\s)@])`, "g")
+            : new RegExp(`\\b${esc}\\b`, "g");
+        return { re, good: CLEAN_CODE_OVERRIDES[bad], hasPunct };
+    });
+
 function cleanLabelCodes(labelStr) {
     if (!labelStr) return "";
-    let out = labelStr;
-    Object.keys(CLEAN_CODE_OVERRIDES).forEach(bad => {
-        const good = CLEAN_CODE_OVERRIDES[bad];
-        out = out.replace(new RegExp(`\\b${bad}\\b`, "g"), good);
-    });
+    let out = String(labelStr);
+    for (let i = 0; i < CLEAN_LABEL_PATTERNS.length; i++) {
+        const item = CLEAN_LABEL_PATTERNS[i];
+        out = item.hasPunct
+            ? out.replace(item.re, `$1${item.good}`)
+            : out.replace(item.re, item.good);
+    }
     return out;
 }
 
@@ -3927,4 +3944,4 @@ function renderLiveBottomTicker() {
     track.style.animationDuration = `${durSec}s`;
     track.innerHTML = `<span>${joined}</span>${sep}<span>${joined}</span>`;
 }
-// === END OF APP_CONTROLLER.JS (v265) ===
+// === END OF APP_CONTROLLER.JS (v265.1) ===
