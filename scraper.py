@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v241 — FULL QUANT CORE REVAMP: SOS+RECENCY+SCORING+PACE+M7 WEATHER+ACTIVE-QB TIP)
+DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v242 — TOP-25 >6PT DIVERGENCE QUARANTINE + GHOST DUPLICATE BAKE-OUT; v241 QUANT CORE FROZEN)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -46,6 +46,7 @@ NCAA_HFA_BASE = 2.6180339887  # Phi + 1.0 for College Campus Hostile Environment
 LOGISTIC_K_TIGHT = GOLDEN_RATIO_PHI / (4.0 * math.pi)  # ~0.12875903
 SMASH_EV_THRESHOLD = 10.0  # +10.0% EV cutoff (~57.62% Win Prob at -110)
 NCAA_ML_UPSET_FLOOR = 0.587  # 58.7% minimum outright win prob required to call an NCAA ML dog upset
+TOP25_SPREAD_DIVERGENCE_CAP = 6.0  # Quarantine Top-25 NCAA spreads >6.0 pts off Vegas from SMASH/5-Pack/Porky's
 
 # ==============================================================================
 # 1. MASTER 32-TEAM NFL STADIUM & BASELINE FALLBACK REGISTRY
@@ -2441,6 +2442,7 @@ LEGACY_CODE_MAP = {
     "PEST": "PSU", "RUSC": "RUTG", "MATE": "MD", "ORDU": "ORE",
     "WAHU": "WASH", "USTR": "USC", "UCBR": "UCLA", "ALCR": "ALA", "GEBU": "UGA",
     "TELO": "TEX", "OKSO": "OU", "TEVO": "TENN", "OLMI": "MISS", "LSTI": "LSU",
+    "TEA&": "TAMU", "TEAG": "TAMU",
     "MITI": "MIZZ", "KEWI": "UK", "SOCA": "SCAR", "FLGA": "FLA", "AUTI": "AUB",
     "ARRA": "ARK", "VACO": "VAN", "NODA": "NDSU", "MIHU": "MIA", "CLTI": "CLEM",
     "SMMU": "SMU", "PIPA": "PITT", "LOCA": "LOU", "GETE": "GT", "WAFO": "WAKE",
@@ -2450,9 +2452,47 @@ LEGACY_CODE_MAP = {
     "UNRE": "UNLV", "COST": "CSU", "FRST": "FRES", "SADI": "SDSU", "SAJO": "SJSU",
     "AIFO": "AFA", "UTST": "USU", "NEWO": "NEV", "HARA": "HAW", "WAST": "WSU",
     "ARBL": "ARMY", "NAMI": "NAVY", "TUGR": "TULN", "METI": "MEM", "SOFL": "USF",
-    "EACA": "ECU", "UTRO": "UTSA", "LIFL": "LIB", "SABU": "SAM", "VITE": "VT",
-    "MI(O": "MIOH"
+    "USBU": "USF", "EACA": "ECU", "UTRO": "UTSA", "LIFL": "LIB", "LIBL": "LIB",
+    "SABU": "SAM", "VITE": "VT", "MI(O": "MIOH",
+    # Full Group-of-5 legacy 4-letter ghost aliases baked out in v242
+    "EAMI": "EMU", "WEMI": "WMU", "BUBU": "UB", "AKZI": "AKR", "TEOW": "TEM",
+    "TORO": "TOL", "OHBO": "OHIO", "TUGO": "TLSA", "SOAL": "USA", "CEMI": "CMU",
+    "BAST": "BALL", "LOTE": "LT", "GESO": "GASO", "FLAT": "FAU", "WEKE": "WKU",
+    "MATH": "MRSH", "MAHE": "MRSH", "ULMO": "ULM", "SOMI": "USM", "OLDO": "ODU",
+    "RIOW": "RICE", "COCA": "CCU", "COCH": "CCU", "SAHO": "SHSU", "FLIN": "FIU",
+    "LORA": "ULL", "GEST": "GAST", "MITE": "MTSU", "TRTR": "TROY", "BOGR": "BGSU",
+    "JAST": "JVST", "DEBL": "DEL", "NOIL": "NIU", "NOTE": "UNT", "UABL": "UAB",
+    "JAMA": "JMU", "APST": "APP", "WYCO": "WYO", "CH49": "CLT", "TEST": "TXST",
+    "SAST": "SAC", "WACA": "WCU", "MEME": "MERC", "THCI": "CIT"
 }
+
+_REGISTRY_CODE_BY_NORM = {}
+for _reg_map in (NFL_TEAM_REGISTRY, NCAA_TEAM_REGISTRY):
+    for _nm, _meta in _reg_map.items():
+        _REGISTRY_CODE_BY_NORM[normalize_team_key(_nm)] = _meta["code"]
+
+def resolve_canonical_team_code(raw_code, full_name="", opp_code=""):
+    """Resolves legacy 4-letter ghost codes (including ambiguous KEST=Kent/Kennesaw and MIST=Michigan St/Missouri St)
+    to their single canonical team code."""
+    c = str(raw_code or "").strip().upper()
+    fn = normalize_team_key(full_name)
+    if fn and fn in _REGISTRY_CODE_BY_NORM:
+        return _REGISTRY_CODE_BY_NORM[fn]
+    if c == "KEST":
+        if "kennesaw" in fn or str(opp_code or "").upper() in ("WKU", "WEKE"):
+            return "KENN"
+        return "KENT"
+    if c == "MIST":
+        if "missouri state" in fn or str(opp_code or "").upper() in ("LIB", "LIFL", "LIBL", "JVST", "JAST", "DEL", "DEBL", "WKU", "WEKE"):
+            return "MOST"
+        if "michigan state" in fn or str(opp_code or "").upper() in ("ORE", "ORDU", "MICH", "MIWO", "RUTG", "RUSC", "OSU", "OHST", "PSU", "PEST", "IND", "INHO"):
+            return "MSU"
+        return "MOST"
+    return LEGACY_CODE_MAP.get(c, ESPN_CODE_MAP.get(c, c))
+
+def _is_legacy_ghost_code(raw_code):
+    c = str(raw_code or "").strip().upper()
+    return c in LEGACY_CODE_MAP or c in ("KEST", "MIST")
 
 def _is_corrupted_live_entry(entry):
     s_rec = entry.get("spread_record") or {}
@@ -2461,9 +2501,14 @@ def _is_corrupted_live_entry(entry):
     t_odds = abs(int(t_rec.get("odds", -110) or -110))
     return (s_odds >= 220 or t_odds >= 220)
 
+def _engine_version_rank(ver_str):
+    m = re.search(r"v(\d+)", str(ver_str or ""))
+    return int(m.group(1)) if m else 0
+
 def deduplicate_ledger_entries(entries):
-    """Purges legacy duplicate keys (e.g. IND_HOU_2026 vs NFL_IND_HOU_2026, NCAA_ORE_MIST_2026 vs NCAA_ORE_MSU_2026)
-    so every matchup has exactly ONE canonical record and summary counts never double-tally.
+    """Purges ALL legacy 4-letter ghost duplicates (e.g. KEST@EAMI vs KENT@EMU, LIB@MIST vs LIB@MOST,
+    UABL@NOTE vs UAB@UNT) using normalized full names + canonical codes so every game has ONE clean receipt
+    and the newest canonical v241/v242 snapshot ALWAYS beats older ghosts.
     """
     grouped = {}
     for gid, e in entries.items():
@@ -2471,17 +2516,22 @@ def deduplicate_ledger_entries(entries):
             continue
         lg = e.get("league") or ("NCAA" if gid.startswith("NCAA_") else "NFL")
         e["league"] = lg
-        a_clean = LEGACY_CODE_MAP.get(e.get("away_team", ""), e.get("away_team", ""))
-        h_clean = LEGACY_CODE_MAP.get(e.get("home_team", ""), e.get("home_team", ""))
-        # Distinguish teams with identical matchups in different weeks by week bucket (commence_time // 5 days)
+        raw_a = e.get("away_team", "")
+        raw_h = e.get("home_team", "")
+        a_fn = normalize_team_key(e.get("away_full_name", ""))
+        h_fn = normalize_team_key(e.get("home_full_name", ""))
+        a_clean = resolve_canonical_team_code(raw_a, e.get("away_full_name", ""), raw_h)
+        h_clean = resolve_canonical_team_code(raw_h, e.get("home_full_name", ""), raw_a)
         wk_tag = ""
         c_str = e.get("commence_time", "")
         if c_str:
             try:
-                dt = datetime.strptime(c_str, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+                dt = datetime.strptime(c_str[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
                 wk_tag = str(int(dt.timestamp() // (5 * 86400)))
             except Exception:
                 pass
+        # Primary identity: canonical codes (which already incorporate full_name resolution);
+        # if both full names are known, they resolve identically via _REGISTRY_CODE_BY_NORM too!
         canon_key = (lg, a_clean, h_clean, wk_tag)
         grouped.setdefault(canon_key, []).append((gid, e))
 
@@ -2495,13 +2545,23 @@ def deduplicate_ledger_entries(entries):
         def rank_candidate(pair):
             gid, e = pair
             score = 0
+            ver_num = _engine_version_rank(e.get("engine_version"))
+            if ver_num >= 241:
+                score += 80
+            elif ver_num >= 239:
+                score += 50
+            if e.get("pre_kick_snapshot"):
+                score += 60
+            # Strongly prefer entries whose raw codes are ALREADY clean canonical (not legacy ghosts!)
+            if (not _is_legacy_ghost_code(e.get("away_team"))) and (not _is_legacy_ghost_code(e.get("home_team"))):
+                score += 55
             if gid.startswith("NFL_") or gid.startswith("NCAA_"):
-                score += 40
+                score += 30
             if not _is_corrupted_live_entry(e):
                 score += 30
             if e.get("status") == "FINAL":
                 score += 20
-            if e.get("home_full_name") or e.get("away_full_name"):
+            if e.get("home_full_name") and e.get("away_full_name"):
                 score += 15
             if (e.get("spread_record") or {}).get("result_tip", "PENDING") != "PENDING":
                 score += 10
@@ -2535,14 +2595,15 @@ def deduplicate_ledger_entries(entries):
                     best_e["total_record"]["miss_by_pts"] = None
 
         # Normalize team codes on the surviving canonical key
-        a_norm = LEGACY_CODE_MAP.get(best_e.get("away_team", ""), best_e.get("away_team", ""))
-        h_norm = LEGACY_CODE_MAP.get(best_e.get("home_team", ""), best_e.get("home_team", ""))
+        a_norm = resolve_canonical_team_code(best_e.get("away_team", ""), best_e.get("away_full_name", ""), best_e.get("home_team", ""))
+        h_norm = resolve_canonical_team_code(best_e.get("home_team", ""), best_e.get("home_full_name", ""), best_e.get("away_team", ""))
         best_e["away_team"] = a_norm
         best_e["home_team"] = h_norm
         best_e["matchup"] = f"{a_norm} @ {h_norm}"
         if best_e.get("spread_record") and best_e["spread_record"].get("pick_team"):
             pt = best_e["spread_record"]["pick_team"]
-            best_e["spread_record"]["pick_team"] = LEGACY_CODE_MAP.get(pt, pt)
+            pt_fn = best_e.get("home_full_name", "") if pt == best_e.get("home_team") else best_e.get("away_full_name", "")
+            best_e["spread_record"]["pick_team"] = resolve_canonical_team_code(pt, pt_fn)
         wk_suffix = ""
         if "_W" in best_gid:
             wk_suffix = best_gid[best_gid.rfind("_W"):]
@@ -2788,12 +2849,13 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 "bd_alt_label": best_spread.get("bd_alt_label", ""),
                 "bd_alt_ev_pct": best_spread.get("bd_alt_ev_pct", 0.0),
                 "tier_badge": best_spread.get("tier_badge", "PASS"),
+                "divergence_quarantined": bool(best_spread.get("divergence_quarantined", False)),
                 "flagship_slot": best_spread.get("flagship_slot", ""),
                 "result_tip": "PENDING",
                 "result_balls_deep": "PENDING",
                 "result_key_alt": "PENDING"
             }
-            existing["engine_version"] = "v241_quant_core_revamp"
+            existing["engine_version"] = "v242_top25_div_guard_dedupe"
             if best_total:
                 existing["total_record"] = {
                     "pick_label": best_total["player"],
@@ -2852,7 +2914,7 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
     # Upgrades ALL pre-v222 entries (both games still in data.json AND older archived FINAL entries)
     # to clean ΔQB-only spreads, Key-Number Alt Buys, and Regime Safe Totals, then re-grades against actual scores!
     for gid, entry in entries.items():
-        if entry.get("engine_version") in ("v237_2key_rung_perpetuity", "v241_quant_core_revamp") or entry.get("status") == "FINAL" or gid == "nfl_mnf_lac_bal_2026_w10":
+        if entry.get("engine_version") in ("v237_2key_rung_perpetuity", "v241_quant_core_revamp", "v242_top25_div_guard_dedupe") or entry.get("status") == "FINAL" or gid == "nfl_mnf_lac_bal_2026_w10":
             continue
         try:
             src_g = game_lookup_by_gid.get(gid)
@@ -3143,8 +3205,8 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
         if not espn_info:
             espn_info = espn_scores.get(f"{e_lg}_{entry['away_team']}_{entry['home_team']}")
         if not espn_info:
-            a_c = LEGACY_CODE_MAP.get(entry["away_team"], entry["away_team"])
-            h_c = LEGACY_CODE_MAP.get(entry["home_team"], entry["home_team"])
+            a_c = resolve_canonical_team_code(entry["away_team"], entry.get("away_full_name", ""), entry["home_team"])
+            h_c = resolve_canonical_team_code(entry["home_team"], entry.get("home_full_name", ""), entry["away_team"])
             espn_info = espn_scores.get(f"{e_lg}_{a_c}_{h_c}")
 
         is_final_game = False
@@ -3569,6 +3631,14 @@ def build_master_payload():
                     fair_home_tip, vegas_home_sp, home_meta, away_meta,
                     injury_diff, psi_11_12, elev_info, kickoff_local_hour, game_league
                 )
+                is_ranked_ncaa_match_sp = bool(
+                    game_league == "NCAA" and (
+                        (home_meta.get("poll_rank") and home_meta["poll_rank"] <= 25) or
+                        (away_meta.get("poll_rank") and away_meta["poll_rank"] <= 25) or
+                        (home_full in ranked_ncaa_set) or (away_full in ranked_ncaa_set)
+                    )
+                )
+                is_top25_div_quarantine = bool(is_ranked_ncaa_match_sp and abs(fair_home_tip - vegas_home_sp) > TOP25_SPREAD_DIVERGENCE_CAP)
                 for out in spread_market.get("outcomes", []):
                     point = float(out.get("point", 0.0))
                     price = int(out.get("price", -110))
@@ -3592,6 +3662,8 @@ def build_master_payload():
                     ev_bd = calc_ev_pct(win_prob_bd, price)
                     key_alt = lg_eng.key_alt(point, model_bd_spread, price)
                     badge = "SMASH" if ev_tip >= SMASH_EV_THRESHOLD else ("PASS" if ev_tip <= -19.0 else "TOO_CLOSE")
+                    if is_top25_div_quarantine and badge in ("SMASH", "PASS"):
+                        badge = "DIVERGENCE"
 
                     props_board.append({
                         "player": f"{t_code} Spread ({'+' if point > 0 else ''}{point}) ({t_code} {prefix} {opp_code})",
@@ -3616,6 +3688,7 @@ def build_master_payload():
                         "tier2_label": key_alt["tier2_label"],
                         "tier2_approved": key_alt["tier2_approved"],
                         "tier_badge": badge,
+                        "divergence_quarantined": is_top25_div_quarantine,
                         "flagship_slot": "",
                         "projected_variance_sigma2": 0,
                         "base_line": point,
@@ -3790,11 +3863,20 @@ def build_master_payload():
 
         home_tel_obj["weather_total_drag"] = weather_tot_drag
         sp_div_pts = round(abs(fair_home_tip - vegas_home_sp), 2) if (book and vegas_home_sp is not None) else 0.0
-        div_alert = bool(game_league == "NCAA" and sp_div_pts >= 12.0)
+        is_ranked_ncaa_gm = bool(
+            game_league == "NCAA" and (
+                (home_meta.get("poll_rank") and home_meta["poll_rank"] <= 25) or
+                (away_meta.get("poll_rank") and away_meta["poll_rank"] <= 25) or
+                (home_full in ranked_ncaa_set) or (away_full in ranked_ncaa_set)
+            )
+        )
+        top25_sp_quarantined = bool(is_ranked_ncaa_gm and sp_div_pts > TOP25_SPREAD_DIVERGENCE_CAP)
+        div_alert = bool(top25_sp_quarantined or (game_league == "NCAA" and sp_div_pts >= 12.0))
 
         games_slate.append({
             "spread_divergence_pts": sp_div_pts,
             "divergence_alert": div_alert,
+            "top25_spread_quarantined": top25_sp_quarantined,
             "game_id": game_id,
             "league": game_league,
             "home_team": home_code,
@@ -3866,7 +3948,7 @@ def build_master_payload():
     best_per_game = []
     for g in current_week_eligible:
         cands = []
-        is_extreme_ncaa_outlier = bool(g.get("league") == "NCAA" and float(g.get("spread_divergence_pts") or 0.0) >= 14.0)
+        is_extreme_ncaa_outlier = bool(g.get("top25_spread_quarantined") or (g.get("league") == "NCAA" and float(g.get("spread_divergence_pts") or 0.0) >= 14.0))
         g_spreads = [] if is_extreme_ncaa_outlier else [p for p in g["props_board"] if p["market_type"] == "spread" and abs(p["base_line"]) <= 28.5 and abs(int(p.get("base_odds_over", -110))) < 220]
         g_totals = [p for p in g["props_board"] if p["market_type"] == "total" and abs(int(p.get("base_odds_over", -110))) < 220]
         if g_spreads:
@@ -3900,7 +3982,9 @@ def build_master_payload():
     # Build Porky's 5-Pack (3 Core Day-Shift Traps + 2 Keep-It-In-Your-Pants Flex — Current Week + Ranked NCAA/NFL ONLY)
     porkys_candidates = []
     for g in current_week_eligible:
-        g_spreads = [p for p in g["props_board"] if p["market_type"] == "spread" and abs(p["base_line"]) <= 28.5 and abs(int(p.get("base_odds_over", -110))) < 220]
+        if g.get("top25_spread_quarantined"):
+            continue
+        g_spreads = [p for p in g["props_board"] if p["market_type"] == "spread" and not p.get("divergence_quarantined") and abs(p["base_line"]) <= 28.5 and abs(int(p.get("base_odds_over", -110))) < 220]
         if len(g_spreads) >= 2:
             g_spreads_sorted = sorted(g_spreads, key=lambda x: x["ev_pct"], reverse=True)
             best_side = g_spreads_sorted[0]
@@ -3977,7 +4061,7 @@ def build_master_payload():
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v241_quant_core_revamp",
+            "telemetry_version": "v242_top25_div_guard_dedupe",
             "ranked_ncaa_teams": live_ranked_ncaa
         },
         "games": games_slate,
@@ -3992,7 +4076,7 @@ def write_atomic_json(payload, filepath=DATA_FILE):
 
 def run_daemon():
     print("=========================================================")
-    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v241 — FULL QUANT CORE REVAMP (SOS + RECENCY + SCORING/PACE TOTALS + M7 WEATHER + ACTIVE-QB TIP))")
+    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v242 — TOP-25 >6PT DIVERGENCE QUARANTINE + GHOST DUPLICATE BAKE-OUT)")
     print(f" Target Feed: ./{DATA_FILE} | Refresh Cadence: {POLL_INTERVAL_SECONDS}s")
     print("=========================================================")
 
