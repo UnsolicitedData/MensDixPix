@@ -1,6 +1,6 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v264 — WEEK-SCOPED LEDGER + W13+ STRIP + 60FPS DAVINCI SLIDERS + ESPN LIVE SYNC + 58.7% NCAA ML FLOOR + 13-MODULE ML CLARITY)
- * Synced 1:1 with math_engine.js (v324) & scraper.py (v240)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v265 — TOP-25 >6PT DIVERGENCE QUARANTINE + GHOST DUPLICATE BAKE-OUT + LIVE W13+ BANNER SYNC + CLEAR SMASH LABELS)
+ * Synced 1:1 with math_engine.js (v325) & scraper.py (v242)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
  *  - Flagship 5-Pack (Ménage à Trois) & Porky's Safe Floor Fades + Weather Lab + 13 Modules (Home-Team Frame) + FAGquestions + 6 Ledger Vaults + Slide-Over Bet Slip
@@ -52,6 +52,7 @@ const SMASH_EV_CUTOFF = 10.0;         // >= +10.0% EV threshold for SMASH
 const PASS_EV_CUTOFF = -19.0;         // <= -19.0% EV threshold for definitive PASS (exact -110 mirror of +10.0% SMASH)
 const BLUE_BALLS_MARGIN = 3.0;        // <= 3.0 pts miss from Vegas line = BLUE BALLS
 const NCAA_ML_UPSET_FLOOR = 0.587;    // 58.7% minimum outright win prob required for NCAA ML dog upset
+const TOP25_SPREAD_DIVERGENCE_CAP = 6.0; // Quarantine Top-25 NCAA spreads >6.0 pts off Vegas from SMASH/5-Pack/Porky's/Ceilings
 const PROD_ENGINE_MIN_WEEK = 13;      // Production calibrated engine starts Week 13 (W10-W12 tucked in Legacy Beta)
 const PHI = (typeof GOLDEN_RATIO_PHI !== "undefined") ? GOLDEN_RATIO_PHI : 1.6180339887;
 let sliderDragTimer = null;
@@ -100,11 +101,41 @@ const CLEAN_CODE_OVERRIDES = {
     "WEMI": "WMU", "AKZI": "AKR", "BAST": "BALL", "CEMI": "CMU", "DEBL": "DEL",
     "NOTE": "UNT", "TEOW": "TEM", "SOMI": "USM", "ULMO": "ULM", "LORA": "ULL",
     "SAHO": "SHSU",
+    "BUBU": "UB", "TORO": "TOL", "OHBO": "OHIO", "TUGO": "TLSA", "SOAL": "USA",
+    "LOTE": "LT", "FLAT": "FAU", "MATH": "MRSH", "OLDO": "ODU", "RIOW": "RICE",
+    "COCA": "CCU", "FLIN": "FIU", "MITE": "MTSU", "TRTR": "TROY", "BOGR": "BGSU",
+    "JAST": "JVST", "UABL": "UAB", "CH49": "CLT", "TEST": "TXST", "SAST": "SAC",
+    "MI(O": "MIOH", "SOFL": "USF", "LIFL": "LIB", "SABU": "SAM", "VITE": "VT",
     "TA&M": "TAMU", "MIZ": "MIZZ", "SC": "SCAR", "KU": "KAN", "WSH": "WAS",
     "JAC": "JAX", "LA": "LAR", "M-OH": "MIOH", "UL": "ULL", "BOIS": "BSU",
     "BUFF": "UB", "UCONN": "CONN", "UMASS": "MASS", "TLS": "TLSA", "OKLA": "OU",
     "BAMA": "ALA", "SFLA": "USF", "SMISS": "USM", "LATECH": "LT", "SACST": "SAC", "CSUS": "SAC"
 };
+
+function resolveCanonicalLedgerCode(rawCode, fullName = "", oppCode = "") {
+    const c = String(rawCode || "").trim().toUpperCase();
+    const fn = normNameKey(fullName);
+    if (c === "KEST") {
+        if (fn.includes("kennesaw") || ["WKU", "WEKE"].includes(String(oppCode || "").toUpperCase())) return "KENN";
+        return "KENT";
+    }
+    if (c === "MIST") {
+        if (fn.includes("missouri state") || ["LIB", "LIFL", "LIBL", "JVST", "JAST", "DEL", "DEBL", "WKU", "WEKE"].includes(String(oppCode || "").toUpperCase())) return "MOST";
+        if (fn.includes("michigan state") || ["ORE", "ORDU", "MICH", "MIWO", "RUTG", "RUSC", "OSU", "OHST", "PSU", "PEST", "IND", "INHO"].includes(String(oppCode || "").toUpperCase())) return "MSU";
+        return "MOST";
+    }
+    return CLEAN_CODE_OVERRIDES[c] || c;
+}
+
+function isLegacyGhostCode(rawCode) {
+    const c = String(rawCode || "").trim().toUpperCase();
+    return Boolean(CLEAN_CODE_OVERRIDES[c] || c === "KEST" || c === "MIST");
+}
+
+function parseEngineVerNum(verStr) {
+    const m = String(verStr || "").match(/v(\d+)/i);
+    return m ? parseInt(m[1], 10) : 0;
+}
 
 function normNameKey(str) {
     return String(str || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -139,12 +170,14 @@ function getTierFromEv(evPct) {
 
 function getTierColor(tierBadge) {
     if (tierBadge === "SMASH") return "var(--emerald)";
+    if (tierBadge === "DIVERGENCE") return "var(--gold)";
     if (tierBadge === "PASS") return "var(--red)";
     return "var(--text-2)";
 }
 
 function renderTierBadgeHTML(tierBadge) {
     if (tierBadge === "SMASH") return `<span class="badge b-smash">SMASH</span>`;
+    if (tierBadge === "DIVERGENCE") return `<span class="badge b-gold">⚠️ DIVERGENCE</span>`;
     if (tierBadge === "PASS") return `<span class="badge b-pass">PASS</span>`;
     return `<span class="badge b-muted">TEASE</span>`;
 }
@@ -1021,8 +1054,9 @@ function recalculateAndRenderAll(opts = {}) {
                 psi11_12,
                 baseTelemetryTotal,
                 weatherImpact,
-                spreadDivergencePts: Number(game.spread_divergence_pts || 0),
-                divergenceAlert: Boolean(game.divergence_alert),
+                spreadDivergencePts: Number(Math.abs(m9Base.fairHomeSpread - vegasHomeSpread).toFixed(2)),
+                top25SpreadQuarantined: Boolean(gameLeague === "NCAA" && isRankedNCAAGame(game) && Math.abs(m9Base.fairHomeSpread - vegasHomeSpread) > TOP25_SPREAD_DIVERGENCE_CAP),
+                divergenceAlert: Boolean(game.divergence_alert || (gameLeague === "NCAA" && isRankedNCAAGame(game) && Math.abs(m9Base.fairHomeSpread - vegasHomeSpread) > TOP25_SPREAD_DIVERGENCE_CAP)),
                 homeTel,
                 awayTel,
                 daVinciScript: (() => {
@@ -1332,8 +1366,18 @@ function recalculateAndRenderAll(opts = {}) {
                     const rawTipTier = getTierFromEv(tipEvPct);
                     const rawActiveTier = getTierFromEv(activeEvPct);
                     const tipCredible = (prop.market_type !== "moneyline") || (tipModelProb >= mlCredFloor && mlOddsVal <= 300);
-                    const tipBadge = gatekeeper.blocked ? "PASS" : ((rawTipTier === "SMASH" && !tipCredible) ? "TOO_CLOSE" : rawTipTier);
-                    const activeBadge = gatekeeper.blocked ? "PASS" : ((rawActiveTier === "SMASH" && !mlCredible) ? "TOO_CLOSE" : rawActiveTier);
+                    const isTop25DivQuarantine = Boolean(prop.market_type === "spread" && (gameRecord.top25SpreadQuarantined || prop.divergence_quarantined));
+                    let tipBadge = gatekeeper.blocked ? "PASS" : ((rawTipTier === "SMASH" && !tipCredible) ? "TOO_CLOSE" : rawTipTier);
+                    let activeBadge = gatekeeper.blocked ? "PASS" : ((rawActiveTier === "SMASH" && !mlCredible) ? "TOO_CLOSE" : rawActiveTier);
+                    const propFlags = Array.isArray(gatekeeper.flags) ? [...gatekeeper.flags] : [];
+                    if (isTop25DivQuarantine) {
+                        if (tipBadge === "SMASH" || tipBadge === "PASS") tipBadge = "DIVERGENCE";
+                        const activeGapPts = Math.abs(vegasLine - finalCalculatedLine);
+                        if ((activeGapPts > TOP25_SPREAD_DIVERGENCE_CAP || mode !== "davinci") && (activeBadge === "SMASH" || activeBadge === "PASS")) {
+                            activeBadge = "DIVERGENCE";
+                        }
+                        propFlags.push(`Top-25 Market Divergence (${gameRecord.spreadDivergencePts.toFixed(1)} pts > ${TOP25_SPREAD_DIVERGENCE_CAP.toFixed(1)} cap) — Quarantined from SMASH, 5-Pack & Ceilings. Verify QB/injury wire before firing.`);
+                    }
 
                     AppState.processedProps.push({
                         propKey,
@@ -1389,7 +1433,8 @@ function recalculateAndRenderAll(opts = {}) {
                         tierBadge: activeBadge,
                         gatekeeperBlocked: gatekeeper.blocked,
                         gatekeeperAction: gatekeeper.action,
-                        gatekeeperFlags: gatekeeper.flags,
+                        gatekeeperFlags: propFlags,
+                        divergenceQuarantined: isTop25DivQuarantine,
                         isUnderdogMl,
                         isUpsetMlPick,
                         flagshipSlot: "",
@@ -1418,9 +1463,9 @@ function recalculateAndRenderAll(opts = {}) {
     const trapPairsPool = [];
 
     activeWeekPool.forEach(g => {
-        const isExtremeNcaaOutlier = Boolean(g.league === "NCAA" && Number(g.spreadDivergencePts || 0) >= 14.0);
+        const isExtremeNcaaOutlier = Boolean(g.top25SpreadQuarantined || (g.league === "NCAA" && Number(g.spreadDivergencePts || 0) >= 14.0));
         const gameSpreads = isExtremeNcaaOutlier ? [] : AppState.processedProps.filter(
-            p => p.gameId === g.gameId && p.marketType === "spread" && Math.abs(p.baseLine) <= 28.5 && Math.abs(p.baseOdds || -110) < 220
+            p => p.gameId === g.gameId && p.marketType === "spread" && !p.divergenceQuarantined && Math.abs(p.baseLine) <= 28.5 && Math.abs(p.baseOdds || -110) < 220
         );
         const gameTotals = AppState.processedProps.filter(
             p => p.gameId === g.gameId && p.marketType === "total" && !p.gatekeeperBlocked && Math.abs(p.baseOdds || -110) < 220
@@ -2015,7 +2060,10 @@ function renderPickInspector() {
                     ` : ""}
                     <div class="exec-row">
                         <span style="color:var(--gold);">🎯 Ceiling (+&phi;)</span>
-                        <strong>${p.bdAltLabel} (${p.bdAltEvPct > 0 ? "+" : ""}${p.bdAltEvPct.toFixed(1)}% EV)</strong>
+                        ${p.divergenceQuarantined
+                            ? `<strong style="color:var(--gold);">⚠️ Quarantined (Top-25 &gt;6pt Divergence)</strong>`
+                            : `<strong>${p.bdAltLabel} (${p.bdAltEvPct > 0 ? "+" : ""}${p.bdAltEvPct.toFixed(1)}% EV)</strong>`
+                        }
                     </div>
                 </div>
             `}
@@ -3179,12 +3227,19 @@ function renderHistoricalLedger() {
     const sortedArchiveIds = Object.keys(entriesMap).sort((a, b) => {
         const scoreEntry = (id, e) => {
             let s = 0;
-            if (PERMANENT_LEDGER_ARCHIVE[id]) s += 100;
+            if (PERMANENT_LEDGER_ARCHIVE[id]) s += 200;
+            const vNum = parseEngineVerNum(e.engine_version);
+            if (vNum >= 241) s += 80;
+            else if (vNum >= 239) s += 50;
+            if (e.pre_kick_snapshot) s += 60;
+            // Strongly prioritize clean canonical codes over legacy 4-letter ghosts
+            if (!isLegacyGhostCode(e.away_team) && !isLegacyGhostCode(e.home_team)) s += 55;
             const sOdds = Math.abs(Number((e.spread_record && e.spread_record.odds) || -110));
             const tOdds = Math.abs(Number((e.total_record && e.total_record.odds) || -110));
-            if (sOdds < 220 && tOdds < 220) s += 50;
-            if (e.status === "FINAL") s += 30;
-            if (e.spread_record && e.spread_record.result_tip && e.spread_record.result_tip !== "PENDING") s += 20;
+            if (sOdds < 220 && tOdds < 220) s += 40;
+            if (e.status === "FINAL") s += 25;
+            if (e.home_full_name && e.away_full_name) s += 15;
+            if (e.spread_record && e.spread_record.result_tip && e.spread_record.result_tip !== "PENDING") s += 15;
             if (id.startsWith("NFL_") || id.startsWith("NCAA_")) s += 10;
             return s;
         };
@@ -3195,11 +3250,19 @@ function renderHistoricalLedger() {
     sortedArchiveIds.forEach(archId => {
         const entry = entriesMap[archId];
         if (!entry) return;
-        const cleanMatchup = cleanLabelCodes(entry.matchup || "");
         const entryLeague = entry.league || "NFL";
+        const rawParts = String(entry.matchup || "").split("@").map(s => s.trim());
+        const rawAway = entry.away_team || rawParts[0] || "";
+        const rawHome = entry.home_team || rawParts[1] || "";
+        const entryAwayCode = resolveCanonicalLedgerCode(rawAway, entry.away_full_name || "", rawHome);
+        const entryHomeCode = resolveCanonicalLedgerCode(rawHome, entry.home_full_name || "", rawAway);
+        const cleanMatchup = (entryAwayCode && entryHomeCode) ? `${entryAwayCode} @ ${entryHomeCode}` : cleanLabelCodes(entry.matchup || "");
         const weekLabel = inferFootballWeekLabel(entry, "Week 11");
         const rematchKey = `${entryLeague}_${cleanMatchup}_${weekLabel}`;
-        if (!cleanMatchup || renderedMatchups.has(rematchKey)) return;
+        const fullNameKey = (entry.away_full_name && entry.home_full_name)
+            ? `${entryLeague}_FN_${normNameKey(entry.away_full_name)}__${normNameKey(entry.home_full_name)}_${weekLabel}`
+            : null;
+        if (!cleanMatchup || renderedMatchups.has(rematchKey) || (fullNameKey && renderedMatchups.has(fullNameKey))) return;
         if (!isRankedLedgerEntry(cleanMatchup, entryLeague, entry)) return;
 
         const espnMatch = getEspnScoreMatch(entryLeague, cleanMatchup, entry.away_full_name || '', entry.home_full_name || '');
@@ -3211,38 +3274,15 @@ function renderHistoricalLedger() {
         if (!isFinal && !hasGraded) return;
 
         renderedMatchups.add(rematchKey);
+        if (fullNameKey) renderedMatchups.add(fullNameKey);
         const wkNum = parseWeekNum(weekLabel);
         const isProdEra = (wkNum >= PROD_ENGINE_MIN_WEEK);
         const inActiveScope = matchesSelectedScope(weekLabel);
-
-        // Always update persistent Production Engine Overall (W13+) rolling strip
-        if (isProdEra) {
-            if (entry.spread_record && ["HIT", "MISS", "BLUE_BALLS"].includes(entry.spread_record.result_tip)) {
-                tallyObj(prodOverall.spread, entry.spread_record.result_tip);
-                if (entry.spread_record.result_key_alt) tallyObj(prodOverall.keyAlt, entry.spread_record.result_key_alt);
-            }
-            if (entry.total_record && ["HIT", "MISS", "BLUE_BALLS"].includes(entry.total_record.result_tip)) {
-                tallyObj(prodOverall.total, entry.total_record.result_tip);
-                if (entry.total_record.result_safe_total) tallyObj(prodOverall.safeTotal, entry.total_record.result_safe_total);
-            }
-            if (entry.ml_record && ["HIT", "MISS"].includes(entry.ml_record.result_tip)) {
-                tallyObj(prodOverall.ml, entry.ml_record.result_tip);
-                const mlWinP = Number(entry.ml_record.tip_win_pct || 0) / 100.0;
-                const isQualifiedUpset = Boolean(entry.ml_record.is_upset_pick) && (entryLeague !== "NCAA" || mlWinP >= NCAA_ML_UPSET_FLOOR);
-                if (isQualifiedUpset) tallyObj(prodOverall.mlUpsets, entry.ml_record.result_tip);
-            }
-        }
-
-        if (!inActiveScope) return;
         const scoreDisplay = entry.final_score || (espnMatch ? espnMatch.scoreStr : "FINAL");
         const statusLabel = `<span style="color:var(--emerald); font-weight:700;">${scoreDisplay}</span>`;
 
-        const parts = cleanMatchup.split("@").map(s => cleanTeamCode(s.trim()));
-        const entryAwayCode = cleanTeamCode(entry.away_team || parts[0] || "");
-        const entryHomeCode = cleanTeamCode(entry.home_team || parts[1] || "");
-
-        // Grenades Dodged Audit
-        if (entry.trap_avoided) {
+        // Grenades Dodged Audit (scoped to active view)
+        if (inActiveScope && entry.trap_avoided) {
             buckets.champagne_room.total += 1;
             buckets.champagne_room.dodged += 1;
             vaultRows.grenades_dodged.push(`
@@ -3256,7 +3296,7 @@ function renderHistoricalLedger() {
                     <td><span class="badge b-smash">💣 DODGED</span></td>
                 </tr>
             `);
-        } else if (isFinal && entry.spread_record) {
+        } else if (inActiveScope && isFinal && entry.spread_record) {
             const sr = entry.spread_record;
             const fadeWinProb = Number(sr.tip_win_pct !== undefined ? sr.tip_win_pct : 50) / 100.0;
             const oppWinProb = Math.max(0.01, Math.min(0.99, 1.0 - fadeWinProb));
@@ -3293,8 +3333,8 @@ function renderHistoricalLedger() {
             }
         }
 
-        // Porky's Audit
-        if (entry.porkys_record && !recordedPorkysMatchups.has(rematchKey)) {
+        // Porky's Audit (scoped to active view)
+        if (inActiveScope && entry.porkys_record && !recordedPorkysMatchups.has(rematchKey)) {
             recordedPorkysMatchups.add(rematchKey);
             const pr = entry.porkys_record;
             const pSlot = pr.porkys_slot || "DAY-SHIFT TRAP #1";
@@ -3373,9 +3413,16 @@ function renderHistoricalLedger() {
                 }
             }
             if (mlOutcome === "HIT" || mlOutcome === "MISS") {
-                tally("ml_winners", mlOutcome);
                 const mlWpDec = Number(mlRec.tip_win_pct || 0) / 100.0;
                 const isUpsetCall = Boolean(mlRec.is_upset_pick) && (entryLeague !== "NCAA" || mlWpDec >= NCAA_ML_UPSET_FLOOR);
+                if (isProdEra) {
+                    tallyObj(prodOverall.ml, mlOutcome);
+                    if (isUpsetCall) tallyObj(prodOverall.mlUpsets, mlOutcome);
+                }
+                if (!inActiveScope) {
+                    // Already tallied into persistent W13+ overall strip; skip current-scope vault row
+                } else {
+                tally("ml_winners", mlOutcome);
                 if (isUpsetCall) tally("ml_upsets", mlOutcome);
                 const oddsText = (mlRec.ml_odds !== null && mlRec.ml_odds !== undefined)
                     ? `${Number(mlRec.ml_odds) > 0 ? "+" : ""}${mlRec.ml_odds}`
@@ -3393,6 +3440,7 @@ function renderHistoricalLedger() {
                         <td>${mlOutcome === "HIT" ? `<span class="badge b-smash">✅ WIN</span>` : `<span class="badge b-pass">❌ LOSS</span>`}</td>
                     </tr>
                 `);
+                }
             }
         }
 
@@ -3407,7 +3455,7 @@ function renderHistoricalLedger() {
                 const tipProj = Number(rec.tip_proj !== undefined ? rec.tip_proj : vegasLine);
                 const tipWinPct = Number(rec.tip_win_pct !== undefined ? rec.tip_win_pct : 50);
                 const tipEvPct = Number(rec.tip_ev_pct !== undefined ? rec.tip_ev_pct : 0);
-                const ledgerTier = getTierFromEv(tipEvPct);
+                const ledgerTier = (rec.tier_badge === "DIVERGENCE" || rec.divergence_quarantined) ? "DIVERGENCE" : getTierFromEv(tipEvPct);
                 const tipColor = getTierColor(ledgerTier);
 
                 const archEng = (typeof getLeagueEngine === "function") ? getLeagueEngine(entryLeague) : null;
@@ -3487,6 +3535,17 @@ function renderHistoricalLedger() {
                 );
 
                 if (["HIT", "MISS", "BLUE_BALLS", "PUSH"].includes(gradedTip)) {
+                    // Always keep persistent W13+ Production Engine Overall Strip 100% synced with live ESPN grades
+                    if (isProdEra) {
+                        if (isSpread) {
+                            if (gradedTip !== "PUSH") tallyObj(prodOverall.spread, gradedTip);
+                            if (gradedFloor && gradedFloor !== "PUSH") tallyObj(prodOverall.keyAlt, gradedFloor);
+                        } else {
+                            if (gradedTip !== "PUSH") tallyObj(prodOverall.total, gradedTip);
+                            if (gradedFloor && gradedFloor !== "PUSH") tallyObj(prodOverall.safeTotal, gradedFloor);
+                        }
+                    }
+                    if (!inActiveScope) return;
                     if (gradedTip !== "PUSH") {
                         tally("tip_all", gradedTip);
                         tally("balls_deep_all", gradedBd);
@@ -3524,7 +3583,7 @@ function renderHistoricalLedger() {
                         if (gradedTip !== "PUSH") tally("all_tease", gradedTip);
                         vaultRows.all_tease.push(rowHTML);
                     }
-                } else {
+                } else if (inActiveScope) {
                     upcomingRowsHTML += rowHTML;
                 }
             });
@@ -3553,7 +3612,7 @@ function renderHistoricalLedger() {
         const gTotals = AppState.processedProps.filter(p => p.gameId === g.gameId && p.marketType === "total");
         [gSpreads[0], gTotals[0]].filter(Boolean).forEach(p => {
             const isSpread = p.marketType === "spread";
-            const ledgerTier = p.gatekeeperBlocked ? "PASS" : getTierFromEv(p.tipEvPct);
+            const ledgerTier = p.gatekeeperBlocked ? "PASS" : (p.divergenceQuarantined ? "DIVERGENCE" : getTierFromEv(p.tipEvPct));
             const fmtTip = isSpread ? fmtSigned(p.tipProjectedMean, 1) : Number(p.tipProjectedMean).toFixed(1);
             const fmtBd = isSpread ? fmtSigned(p.bdProjectedMean, 1) : Number(p.bdProjectedMean).toFixed(1);
             let gradedTip = "PENDING", missBy = 0;
@@ -3756,9 +3815,9 @@ function renderHistoricalLedger() {
 
             <div class="vault-tile ${AppState.activeLedgerVault === "overall_smash" ? "active" : ""}" onclick="window.toggleLedgerVault('overall_smash', event)">
                 <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--emerald);">🔥 OFFICIAL SMASH (&ge;+10.0% EV)</div>
-                <div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px 0;">${showBallsDeep ? `Key Exec: ${fmtBucket("smash_key_exec")}` : `Raw -110: ${fmtBucket("overall_smash")}`}</div>
+                <div class="mono" style="font-size:13.5px; font-weight:800; margin:7px 0 4px 0;">${showBallsDeep ? `2-Key / Safe Exec: ${fmtBucket("smash_key_exec")}` : `Raw (-110): ${fmtBucket("overall_smash")}`}</div>
                 <div style="font-size:11px; color:var(--text-2);">
-                    Spreads: <strong>${fmtBucket("spread_smash")}</strong> · Totals: <strong>${fmtBucket("total_smash")}</strong>
+                    ${showBallsDeep ? `Raw (-110): <strong>${fmtBucket("overall_smash")}</strong><br>` : ""}Spreads: <strong>${fmtBucket("spread_smash")}</strong> · Totals: <strong>${fmtBucket("total_smash")}</strong>
                 </div>
             </div>
 
@@ -3868,4 +3927,4 @@ function renderLiveBottomTicker() {
     track.style.animationDuration = `${durSec}s`;
     track.innerHTML = `<span>${joined}</span>${sep}<span>${joined}</span>`;
 }
-// === END OF APP_CONTROLLER.JS (v264) ===
+// === END OF APP_CONTROLLER.JS (v265) ===
