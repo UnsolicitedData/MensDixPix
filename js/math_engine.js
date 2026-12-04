@@ -1,6 +1,6 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — 13-MODULE MASTER COMPENDIUM ENGINE (v325 — FULL QUANT CORE REVAMP (SCORING+PACE+M7 WEATHER TOTALS + ACTIVE-QB TIP + NON-REDUNDANT BALLS DEEP))
- * Pure OG M1–M9 + Verified ΔQB-Only Filter + Key-Number Alt Buys (MER > 1.15) + Regime Safe Totals (Synced 1:1 with scraper.py v241)
+ * DIXPIX QUANTITATIVE ENGINE — 13-MODULE MASTER COMPENDIUM ENGINE (v330 — LOCKED PURE-FOOTBALL CORE: NFL POSITION-UNIT MATCHUPS + T3 SR/PACE/SMOOTH-WIND TOTALS + NCAA ZERO-TIER RIDGE)
+ * Synced 1:1 with scraper.py (v250.1) & v250_core_engine.py (322-game 2-Year NFL + 133-game NCAA validated core)
  *  - PURE OG MODULES 1–9 RESTORED: 100% Independent Fair Margin (ZERO Vegas-Spread Anchoring)
  *  - Live Roster/Injury Integration (qb_replacement_delta) + Fixed opp_rz_dvoa Sign
  *  - Strict M1–M9 Firewall in Just the Tip | Full M11–M13 Physics & Sacred Geometry in Balls Deep/DaVinci
@@ -511,13 +511,21 @@ function calcFullGameFairMargin(gameData, phiCirc, psiCoupled11_12 = 0, mode = "
     );
     const thirdStringTeam = homeIsThirdString ? (gameData.home_team || "HOME") : (awayIsThirdString ? (gameData.away_team || "AWAY") : null);
 
-    // v325 UNCOMPROMISED CORE FAIR SPREAD (1:1 with scraper.py v241 — Active QB & Pass-Pro OL included in Tip!)
+    // v330 LOCKED PURE-FOOTBALL CORE FAIR SPREAD (1:1 parity with scraper.py v250.1 & v250_core_engine.py)
+    // Uses locked v250_model.fair_home_sp (NFL Position-Unit Matchups + Rest + Wind Compression | NCAA Zero-Tier Ridge)
+    // when present in data.json, falling back cleanly to the legacy EPA formula for archived pre-v250 ledger replays.
     const epaPoints = GOLDEN_PLAY_SCALER * epaDiff;
     const dampedToReg = 0.50 * deltaTOReg;
     const awayOlPen = away.lt_or_rb_pass_pro_out ? -0.50 : 0.0;
     const homeOlPen = home.lt_or_rb_pass_pro_out ? -0.50 : 0.0;
     const olSpreadDiff = awayOlPen - homeOlPen;
-    const pureOgTipHomeSpread = epaPoints + dampedToReg + injurySpreadDiff + olSpreadDiff - hfaBase - phiCirc;
+    const legacyTipHomeSpread = epaPoints + dampedToReg + injurySpreadDiff + olSpreadDiff - hfaBase - phiCirc;
+    const v250FairHome = (gameData && gameData.v250_model && gameData.v250_model.fair_home_sp !== undefined && gameData.v250_model.fair_home_sp !== null)
+        ? Number(gameData.v250_model.fair_home_sp)
+        : ((home && home.v250_fair_home_spread !== undefined && home.v250_fair_home_spread !== null)
+            ? Number(home.v250_fair_home_spread)
+            : null);
+    const pureOgTipHomeSpread = (v250FairHome !== null && !isNaN(v250FairHome)) ? v250FairHome : legacyTipHomeSpread;
 
     // Strict Mode Firewall: "tip" returns PURE OG M1–M9 untouched
     const activePsi = (mode === "tip") ? 0 : psiCoupled11_12;
@@ -1089,58 +1097,40 @@ function calcMasterFibonacciAggregate(moduleScores, fibLookupFn = 13, intensityS
 }
 
 // ==========================================
-// SHARED M7 WEATHER & INDEPENDENT TOTAL ENGINE (v325 — 1:1 PARITY WITH SCRAPER.PY v241)
+// SHARED M7 SMOOTH KICKOFF WIND & INDEPENDENT TOTAL ENGINE (v330 — 1:1 PARITY WITH SCRAPER.PY v250.1)
+//   - Smooth continuous kickoff wind ramp starting at 7 mph (ZERO 10 mph cliff, ZERO dry-cold drag)
+//   - Honors locked v250_fair_total (NFL T3_SR_Pace_SmoothWind | NCAA Ridge Scoring + Pace + Smooth Wind)
 // ==========================================
 function calcM7WeatherTotalDrag(envPayload = {}, gameLeague = "NFL", activeQbOutCnt = 0, isLateSeason = false) {
     const env = envPayload || {};
     const isDome = Boolean(env.is_dome);
-    const qbDrag = -2.50 * Number(activeQbOutCnt || 0);
+    const qbDrag = -1.65 * Number(activeQbOutCnt || 0);
 
     if (isDome) {
-        const domeBoost = (activeQbOutCnt === 0) ? (gameLeague === "NCAA" ? 1.50 : 1.25) : 0.35;
-        return Number((domeBoost + qbDrag).toFixed(2));
+        return Number((0.85 + qbDrag).toFixed(2));
     }
 
-    const tempF = (env.temperature_f !== undefined && env.temperature_f !== null) ? Number(env.temperature_f) : 58.0;
     const windMph = (env.wind_mph !== undefined && env.wind_mph !== null) ? Number(env.wind_mph) : 5.0;
     const gustsMph = (env.wind_gusts_mph !== undefined && env.wind_gusts_mph !== null) ? Number(env.wind_gusts_mph) : windMph;
-    const pressHpa = (env.pressure_hpa !== undefined && env.pressure_hpa !== null) ? Number(env.pressure_hpa) : 1013.25;
-    const rain = Number(env.rain || 0);
-    const snow = Number(env.snowfall || 0);
-    const badges = Array.isArray(env.weather_badges) ? env.weather_badges : [];
-
-    const tempK = ((tempF - 32.0) * 5.0 / 9.0) + 273.15;
-    const pPa = pressHpa * 100.0;
-    const pvPa = 1000.0;
-    const rho = (Math.max(0.0, pPa - pvPa) / (287.058 * tempK)) + (pvPa / (461.495 * tempK));
-
-    const coldDrag = -Math.min(2.80, Math.max(0.0, (42.0 - tempF) * 0.11));
-    const rhoDrag = -Math.min(1.20, Math.max(0.0, ((rho - 1.245) / 0.025) * 0.60));
+    const precip = Number(env.precipitation || env.rain || env.snowfall || 0.0);
     const effWind = Math.max(windMph, 0.72 * gustsMph);
-    const windDrag = -Math.min(6.50, Math.max(0.0, (effWind - 10.0) * 0.32));
+    const wOver = Math.max(0.0, effWind - 7.0);
+    const windDrag = -Math.min(6.0, (0.12 * wOver) + (0.015 * wOver * wOver));
+    const precipDrag = -Math.min(2.2, precip * 1.1);
 
-    let precipDrag = 0.0;
-    if (badges.includes("SNOW") || snow > 0.0) {
-        precipDrag = -2.50;
-    } else if (badges.includes("RAIN") || rain > 0.0) {
-        precipDrag = -1.50;
-    }
-
-    let lateDrag = 0.0;
-    if (isLateSeason && (tempF <= 45.0 || effWind >= 14.0)) {
-        lateDrag = (gameLeague === "NCAA") ? -1.25 : -0.75;
-    }
-
-    return Number(Math.max(-10.5, Math.min(2.0, coldDrag + rhoDrag + windDrag + precipDrag + lateDrag + qbDrag)).toFixed(2));
+    return Number(Math.max(-9.5, Math.min(1.5, windDrag + precipDrag + qbDrag)).toFixed(2));
 }
 
 function calcIndependentTotalTip(homeTel = {}, awayTel = {}, gameLeague = "NFL", windMph = 0.0, delayTotalDragPts = 0.0, envPayload = null) {
-    const totalIntercept = (gameLeague === "NCAA") ? 51.450 : 42.986;
+    const totalIntercept = (gameLeague === "NCAA") ? 51.97 : 46.21;
     const maxTotCap = (gameLeague === "NCAA") ? 78.0 : 65.0;
     const delayDrag = Number(delayTotalDragPts || 0);
 
-    // 1:1 M7 Weather + Gust + Precip + Dome + Active-QB Drag:
-    // Uses explicit envPayload if passed, else precomputed homeTel.weather_total_drag from scraper.py v241, else legacy wind fallback.
+    // 1:1 v250.1 LOCKED TOTAL PARITY (NFL T3_SR_Pace_SmoothWind | NCAA Ridge Scoring + Pace + Smooth Kickoff Wind)
+    if (homeTel && homeTel.v250_fair_total !== undefined && homeTel.v250_fair_total !== null && !isNaN(homeTel.v250_fair_total)) {
+        return Number(Math.max(28.0, Math.min(maxTotCap, Number(homeTel.v250_fair_total) + delayDrag)).toFixed(1));
+    }
+
     let wAdj;
     if (envPayload && typeof envPayload === "object") {
         const activeQbCnt = (getVerifiedQbDelta(homeTel) <= -2.0 ? 1 : 0) + (getVerifiedQbDelta(awayTel) <= -2.0 ? 1 : 0);
@@ -1148,7 +1138,26 @@ function calcIndependentTotalTip(homeTel = {}, awayTel = {}, gameLeague = "NFL",
     } else if (homeTel && homeTel.weather_total_drag !== undefined && homeTel.weather_total_drag !== null) {
         wAdj = Number(homeTel.weather_total_drag);
     } else {
-        wAdj = -Math.max(0.0, (Number(windMph || 0) - 10.0) * 0.25);
+        const wOver = Math.max(0.0, Number(windMph || 0) - 7.0);
+        wAdj = -Math.min(6.0, (0.12 * wOver) + (0.015 * wOver * wOver));
+    }
+
+    // Live NFL T3_SR_Pace_SmoothWind fallback when o_sr/d_sr telemetry is present without precomputed v250_fair_total
+    const hasT3Sr = (
+        gameLeague === "NFL" &&
+        homeTel.o_sr !== undefined && homeTel.d_sr !== undefined &&
+        awayTel.o_sr !== undefined && awayTel.d_sr !== undefined &&
+        homeTel.adj_off_ppg !== undefined && awayTel.adj_off_ppg !== undefined
+    );
+    if (hasT3Sr) {
+        const bt = totalIntercept / 2.0;
+        const scDev = (Number(homeTel.adj_off_ppg) - bt) + (Number(awayTel.adj_def_ppg) - bt)
+                    + (Number(awayTel.adj_off_ppg) - bt) + (Number(homeTel.adj_def_ppg) - bt);
+        const srDev = (Number(homeTel.o_sr) + Number(awayTel.d_sr) + Number(awayTel.o_sr) + Number(homeTel.d_sr)) * 85.0;
+        const hPace = Number(homeTel.pace_pg || 62.5);
+        const aPace = Number(awayTel.pace_pg || 62.5);
+        const paceAdj = Math.max(-3.5, Math.min(3.5, (((hPace + aPace) / 2.0) / 62.5 - 1.0) * totalIntercept * 0.30));
+        return Number(Math.max(32.0, Math.min(65.0, totalIntercept + 0.35 * scDev + 0.35 * srDev + paceAdj + wAdj + delayDrag)).toFixed(1));
     }
 
     const hasSplitEpa = (
@@ -1385,4 +1394,4 @@ function applyDaVinciScriptToProp(baseMeanMu, marketType = "", isAwayPlayer = fa
     };
 }
 
-// === END OF MATH_ENGINE.JS (v325) ===
+// === END OF MATH_ENGINE.JS (v330) ===
