@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v267.1 — v250.2 NO-FLIP ML & SPREAD PARITY + W14+ v250 BANNER + QB 1-100/RANK & 1H/2H M12/M13 DOSSIER)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v267.2 — 🍆💦 RAW DOGS + 58.7% NCAA ML SMASH-ONLY FLOOR + v250.2 NO-FLIP ML & SPREAD PARITY + W14+ v250 BANNER + QB 1-100/RANK & 1H/2H M12/M13 DOSSIER)
  * Synced 1:1 with math_engine.js (v330), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -51,7 +51,7 @@ const MODEL_TOTAL_INTERCEPT = 42.986;
 const SMASH_EV_CUTOFF = 10.0;         // >= +10.0% EV threshold for SMASH
 const PASS_EV_CUTOFF = -19.0;         // <= -19.0% EV threshold for definitive PASS (exact -110 mirror of +10.0% SMASH)
 const BLUE_BALLS_MARGIN = 3.0;        // <= 3.0 pts miss from Vegas line = BLUE BALLS
-const NCAA_ML_UPSET_FLOOR = 0.587;    // 58.7% minimum outright win prob required for NCAA ML dog upset
+const NCAA_ML_UPSET_FLOOR = 0.587;    // 58.7% minimum win prob for NCAA underdog ML SMASH badge ONLY (every >50% dog is a 🍆💦 Raw Dog)
 const TOP25_SPREAD_DIVERGENCE_CAP = 6.0; // Quarantine Top-25 NCAA spreads >6.0 pts off Vegas from SMASH/5-Pack/Porky's/Ceilings
 const PROD_ENGINE_MIN_WEEK = 14;      // Production v250 engine starts Week 14 (W10-W13 tucked in Legacy Beta)
 const BLOWOUT_SMASH_CAP = 21.5;       // Exclude >21.5-pt blowouts from Flagship 5-Pack & Porky's
@@ -1103,14 +1103,13 @@ function recalculateAndRenderAll(opts = {}) {
                     const pickHome = (effHomeSp <= 0);
                     const winProb = pFn(Math.abs(effHomeSp));
                     const isDog = Boolean((pickHome && vegasHomeSpread > 0) || (!pickHome && vegasHomeSpread < 0));
-                    // v267 NO-FLIP ML: Always keep the model's >50% outright winner; gate ONLY the Dog Upset Alert badge at >=58.7% for NCAA
-                    const isQualifiedUpset = Boolean(isDog && (gameLeague !== "NCAA" || winProb >= NCAA_ML_UPSET_FLOOR));
+                    // v267.2 RAW DOGS: Every >50% outright Vegas underdog is a 🍆💦 Raw Dog (58.7% gates NCAA ML SMASH only)
                     return {
                         mlWinnerTeam: pickHome ? cleanHome : cleanAway,
                         mlTipWinnerTeam: (m9Base.fairHomeSpread <= 0) ? cleanHome : cleanAway,
                         mlWinnerProbPct: Number((winProb * 100.0).toFixed(1)),
                         mlIsDog: isDog,
-                        mlIsUpset: isQualifiedUpset
+                        mlIsUpset: isDog
                     };
                 })(),
                 mlHomeOdds: (() => {
@@ -1350,10 +1349,9 @@ function recalculateAndRenderAll(opts = {}) {
                     let lineDisplay = fmtSigned(vegasLine);
                     const mlOddsVal = Number(prop.base_odds_over || -110);
                     const isUnderdogMl = Boolean(prop.market_type === "moneyline" && (prop.is_underdog || mlOddsVal > 0));
-                    const mlUpsetFloor = (gameLeague === "NCAA") ? NCAA_ML_UPSET_FLOOR : 0.5001;
                     const mlCredFloor = (gameLeague === "NCAA" && isUnderdogMl) ? NCAA_ML_UPSET_FLOOR : 0.48;
                     const mlCredible = Boolean(prop.market_type !== "moneyline" || (activeModelProb >= mlCredFloor && mlOddsVal <= 300));
-                    const isUpsetMlPick = Boolean(prop.market_type === "moneyline" && isUnderdogMl && activeModelProb >= mlUpsetFloor && mlOddsVal <= 300);
+                    const isUpsetMlPick = Boolean(prop.market_type === "moneyline" && isUnderdogMl && activeModelProb > 0.50);
 
                     if (prop.market_type === "spread") {
                         shortTitle = `${pickTeamCode} ${fmtSigned(vegasLine)}`;
@@ -1629,7 +1627,7 @@ function getVisibleFeedProps() {
             if (AppState.marketFilter === "moneyline") {
                 gMls.forEach(m => pool.push(m));
             } else {
-                // v267 NO-FLIP ML: Always display the model's >50% outright winner; Dog Upset badge stays gated at >=58.7% NCAA
+                // v267.2 RAW DOGS: Always display the model's >50% outright winner; every >50% Vegas dog is a 🍆💦 Raw Dog
                 pool.push(gMls[0]);
             }
         }
@@ -1713,8 +1711,8 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
         ? `<span class="badge ${slotProp.flagshipSlot.includes("MÉNAGE") ? "b-gold" : "b-cyan"}">${slotProp.flagshipSlot.replace("MÉNAGE À TROIS", "MÉNAGE").replace("5-PACK ", "")}</span>`
         : "";
     const upsetBadge = (mlProp && mlProp.isUpsetMlPick)
-        ? (AppState.activeMode === "tip" ? `<span class="badge b-gold">🔒 DOG UPSET</span>` : `<span class="badge b-gold">🐶 UPSET ALERT</span>`)
-        : ((mlProp && mlProp.isUnderdogMl && (mlProp.activeModelProbRaw || 0) >= 0.50) ? `<span class="badge b-cyan">ML DOG</span>` : "");
+        ? (AppState.activeMode === "tip" ? `<span class="badge b-gold">🔒 RAW DOG</span>` : `<span class="badge b-gold">🍆💦 RAW DOG</span>`)
+        : "";
     const customBadge = (AppState.activeMode === "davinci" && g.daVinciScript && g.daVinciScript.isCustom)
         ? `<span class="badge b-gold">🎨 CUSTOM</span>`
         : "";
@@ -1756,9 +1754,9 @@ function buildPickRowHTML(p) {
         : ((p.marketType === "spread") ? fmtSigned(p.projectedMean, 1) : Number(p.projectedMean).toFixed(1));
     const upsetBadge = (isMl && p.isUpsetMlPick)
         ? (AppState.activeMode === "tip"
-            ? `<span class="badge b-gold">🔒 DOG UPSET</span>`
-            : `<span class="badge b-gold">🐶 UPSET ALERT</span>`)
-        : (isMl ? (p.isUnderdogMl ? `<span class="badge b-cyan">DOG</span>` : `<span class="badge b-muted">FAV</span>`) : "");
+            ? `<span class="badge b-gold">🔒 RAW DOG</span>`
+            : `<span class="badge b-gold">🍆💦 RAW DOG</span>`)
+        : (isMl ? (p.isUnderdogMl ? `<span class="badge b-muted">DOG</span>` : `<span class="badge b-muted">FAV</span>`) : "");
     const slotBadge = p.flagshipSlot
         ? `<span class="badge ${p.flagshipSlot.includes("MÉNAGE") ? "b-gold" : "b-cyan"}">${p.flagshipSlot.replace("MÉNAGE À TROIS", "MÉNAGE").replace("5-PACK ", "")}</span>`
         : upsetBadge;
@@ -1981,11 +1979,9 @@ function renderPickInspector() {
                 </span>
                 ${g.mlIsUpset
                     ? (locked
-                        ? renderLockSpanHTML("🔒 Dog Upset Alert")
-                        : `<span class="badge b-gold">🐶 OUTRIGHT UPSET ALERT</span>`)
-                    : (g.mlIsDog
-                        ? `<span class="badge b-cyan">ML DOG</span>`
-                        : `<span style="color:var(--text-3); font-size:10.5px;">Fair Margin ${fmtSigned(g.m9.fairHomeSpread, 1)}</span>`)
+                        ? renderLockSpanHTML("🔒 Raw Dog")
+                        : `<span class="badge b-gold">🍆💦 RAW DOG</span>`)
+                    : `<span style="color:var(--text-3); font-size:10.5px;">Fair Margin ${fmtSigned(g.m9.fairHomeSpread, 1)}</span>`
                 }
             </div>
 
@@ -2618,8 +2614,8 @@ const FAG_QUESTIONS_LIST = [
         a: "The <strong>Flagship 5-Pack</strong> locks in our top 5 pre-kickoff plays of the current week (strictly 1 pick per game, blended Spread + O/U for clean uncorrelated Round Robins), led by our top 3 plays—the <strong>Ménage à Trois</strong>. Flip to <strong>Porky's Safe Floor Fades</strong> to see the 5 ugliest public traps (&le; -19.0% EV) paired with counter-strike Safe Floor fades. Tap <strong>+</strong> on any pick or open the slide-over <strong>Slip</strong> from any page to load 1-tap presets and inspect 30% Profit Boost payouts plus 2-Leg/3-Leg Round Robin ROI."
     },
     {
-        q: "How do Moneyline (ML) Winners, Outright Dog Upsets, and ML Parlays work?",
-        a: "Every game's independent fair spread feeds directly into our NFL/NCAA Dual-Engine logistic curve at zero margin (<code>0 - Fair Spread</code>) to project the <strong>Straight-Up Outright Winner (ML Win %)</strong> and compare it against live sportsbook Moneyline odds (<code>h2h</code>).<br><br>• Filter by <strong>Moneyline</strong> on the Picks tab to shop priced MLs, compare DixPix Win% against Vig-Free Implied %, and add ML legs directly into the slide-over <strong>Slip</strong> for parlays or Round Robins.<br>• In <strong>Balls Deep</strong> mode, anytime DixPix projects a Vegas underdog to win outright, it triggers a <strong>🐶 UPSET ALERT</strong>.<br>• On the <strong>Ledger</strong> tab, click the <strong>🏆 ML WINNERS &amp; UPSETS</strong> vault card to track our overall straight-up winner record and outright underdog upsets called."
+        q: "How do Moneyline (ML) Winners, 🍆💦 Raw Dogs, and ML Parlays work?",
+        a: "Every game's independent fair spread feeds directly into our NFL/NCAA Dual-Engine logistic curve at zero margin (<code>0 - Fair Spread</code>) to project the <strong>Straight-Up Outright Winner (ML Win %)</strong> and compare it against live sportsbook Moneyline odds (<code>h2h</code>).<br><br>• Filter by <strong>Moneyline</strong> on the Picks tab to shop priced MLs, compare DixPix Win% against Vig-Free Implied %, and add ML legs directly into the slide-over <strong>Slip</strong> for parlays or Round Robins.<br>• In <strong>Balls Deep</strong> mode, anytime DixPix projects a Vegas underdog to win outright (&gt;50.0%), it triggers a gold <strong>🍆💦 RAW DOG</strong> badge (NCAA underdog ML SMASH stamps remain gated at &ge;58.7%).<br>• On the <strong>Ledger</strong> tab, click the <strong>🏆 ML WINNERS &amp; RAW DOGS</strong> vault card to track our overall straight-up winner record and <strong>🍆💦 Raw Dogs</strong>."
     },
     {
         q: "How does the Historical Ledger grade picks—and what is 'Blue Balls'?",
@@ -3459,28 +3455,26 @@ function renderHistoricalLedger() {
                 }
             }
             if (mlOutcome === "HIT" || mlOutcome === "MISS") {
-                const mlWpDec = Number(mlRec.tip_win_pct || 0) / 100.0;
-                const isUpsetCall = Boolean(mlRec.is_upset_pick) && (entryLeague !== "NCAA" || mlWpDec >= NCAA_ML_UPSET_FLOOR);
+                const isRawDog = Boolean(
+                    mlRec.is_underdog ||
+                    mlRec.is_upset_pick ||
+                    (mlRec.ml_odds !== null && mlRec.ml_odds !== undefined && Number(mlRec.ml_odds) > 0)
+                );
                 if (isProdEra) {
                     tallyObj(prodOverall.ml, mlOutcome);
-                    if (isUpsetCall) tallyObj(prodOverall.mlUpsets, mlOutcome);
+                    if (isRawDog) tallyObj(prodOverall.mlUpsets, mlOutcome);
                 }
                 if (!inActiveScope) {
-                    // Already tallied into persistent W13+ overall strip; skip current-scope vault row
+                    // Already tallied into persistent W14+ overall strip; skip current-scope vault row
                 } else {
                 tally("ml_winners", mlOutcome);
-                if (isUpsetCall) tally("ml_upsets", mlOutcome);
-                const isDogMlEntry = Boolean(
-                    mlRec.is_underdog ||
-                    (mlRec.ml_odds !== null && mlRec.ml_odds !== undefined && Number(mlRec.ml_odds) > 0) ||
-                    isUpsetCall
-                );
+                if (isRawDog) tally("ml_upsets", mlOutcome);
                 const oddsText = (mlRec.ml_odds !== null && mlRec.ml_odds !== undefined)
                     ? `${Number(mlRec.ml_odds) > 0 ? "+" : ""}${mlRec.ml_odds}`
-                    : (isDogMlEntry ? "Vegas Dog" : "Vegas Fav");
-                const upsetPill = isUpsetCall
-                    ? (showBallsDeep ? `<span class="badge b-gold">🐶 DOG UPSET</span>` : renderLockSpanHTML("🔒 Dog Upset"))
-                    : (isDogMlEntry ? `<span class="badge b-cyan">DOG</span>` : `<span class="badge b-muted">FAV</span>`);
+                    : (isRawDog ? "Vegas Dog" : "Vegas Fav");
+                const upsetPill = isRawDog
+                    ? (showBallsDeep ? `<span class="badge b-gold">🍆💦 RAW DOG</span>` : renderLockSpanHTML("🔒 Raw Dog"))
+                    : `<span class="badge b-muted">FAV</span>`;
                 vaultRows.ml_winners.push(`
                     <tr class="clickable-row" title="Click to replay Pre-Kick 13-Module Receipt" onclick="window.openModuleDossier('ledger', '${archId}', event)">
                         <td><span style="color:var(--gold); font-size:10px; font-weight:800;">${weekLabel}</span><br><strong>${cleanMatchup}</strong><br>${statusLabel}</td>
@@ -3750,7 +3744,7 @@ function renderHistoricalLedger() {
             title = `⚡ TIP RAW vs. BALLS DEEP MASTER ARCHIVE`;
             rowsHTML = vaultRows.tip_vs_bd.join("");
         } else if (AppState.activeLedgerVault === "ml_winners") {
-            title = `🏆 STRAIGHT-UP ML WINNERS & OUTRIGHT DOG UPSETS VAULT`;
+            title = `🏆 STRAIGHT-UP ML WINNERS & 🍆💦 RAW DOGS VAULT`;
             colsHead = `<tr><th>Week &amp; Final</th><th>Spot</th><th>Projected ML Winner</th><th>ML Price</th><th>Model Win %</th><th>Result</th></tr>`;
             rowsHTML = vaultRows.ml_winners.join("");
         }
@@ -3807,7 +3801,7 @@ function renderHistoricalLedger() {
         <div class="engine-overall-strip ${selectedScope === "PROD_OVERALL" ? "active" : ""}" onclick="window.toggleProdOverallStrip()" title="Click to toggle all 7 Vault Cards between Active Week (${activeWeekLabel}) and Production Engine Overall (W${PROD_ENGINE_MIN_WEEK}+)">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span class="badge b-smash">⚡ PRODUCTION ENGINE OVERALL (W${PROD_ENGINE_MIN_WEEK}+ · v250)</span>
-                <span class="mono" style="font-size:11px; color:var(--text-2);">${selectedScope === "PROD_OVERALL" ? "Viewing Full W${PROD_ENGINE_MIN_WEEK}+ · Click for Active Week" : `Viewing ${selectedScope === "CURRENT" ? activeWeekLabel : selectedScope} · Click for W${PROD_ENGINE_MIN_WEEK}+ Overall`}</span>
+                <span class="mono" style="font-size:11px; color:var(--text-2);">${selectedScope === "PROD_OVERALL" ? `Viewing Full W${PROD_ENGINE_MIN_WEEK}+ · Click for Active Week` : `Viewing ${selectedScope === "CURRENT" ? activeWeekLabel : selectedScope} · Click for W${PROD_ENGINE_MIN_WEEK}+ Overall`}</span>
             </div>
             <div class="eos-metrics">
                 <span class="eos-pill"><span style="color:var(--text-3);">Spread</span> <strong style="color:var(--text-1);">${fmtPctShort(prodOverall.spread)}</strong></span>
@@ -3904,14 +3898,14 @@ function renderHistoricalLedger() {
             </div>
 
             <div class="vault-tile ${AppState.activeLedgerVault === "ml_winners" ? "active" : ""}" onclick="window.toggleLedgerVault('ml_winners', event)">
-                <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--gold);">🏆 ML WINNERS &amp; UPSETS</div>
+                <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--gold);">🏆 ML WINNERS &amp; RAW DOGS</div>
                 <div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px 0; color:var(--emerald);">
                     ${buckets.ml_winners.total ? `${buckets.ml_winners.hits}W - ${buckets.ml_winners.misses}L (${((buckets.ml_winners.hits / buckets.ml_winners.total) * 100).toFixed(1)}%)` : "0W - 0L (0.0%)"}
                 </div>
                 <div style="font-size:11px; color:var(--text-2);">
                     ${showBallsDeep
-                        ? `🐶 Dog Upsets Called: <strong style="color:var(--gold);">${buckets.ml_upsets.hits}W - ${buckets.ml_upsets.misses}L</strong>`
-                        : `Straight-Up Record · ${renderLockSpanHTML("🔒 Dog Upsets")}`
+                        ? `🍆💦 Raw Dogs: <strong style="color:var(--gold);">${buckets.ml_upsets.hits}W - ${buckets.ml_upsets.misses}L</strong>`
+                        : `Straight-Up Record · ${renderLockSpanHTML("🔒 Raw Dogs")}`
                     }
                 </div>
             </div>
@@ -3978,4 +3972,4 @@ function renderLiveBottomTicker() {
     track.style.animationDuration = `${durSec}s`;
     track.innerHTML = `<span>${joined}</span>${sep}<span>${joined}</span>`;
 }
-// === END OF APP_CONTROLLER.JS (v267.1) ===
+// === END OF APP_CONTROLLER.JS (v267.2) ===
