@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.1 — LOCKED PURE-FOOTBALL CORE: NFL POSITION-UNIT MATCHUPS + T3 SR/PACE/SMOOTH-WIND TOTALS + NCAA ZERO-TIER RIDGE + KICKOFF HOURLY WEATHER)
+DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.2 — NCAA/NFL QB 1-100 & INVERSE RANK + 1H/2H TURNOVERS M12 + REAL HAVOC M13 + NO-FLIP ML & SPREAD FIX)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -2669,7 +2669,9 @@ def _build_pre_kick_snapshot(g, locked_at_iso):
             "net_epa_per_play", "off_epa_per_play", "def_epa_per_play",
             "adj_off_ppg", "adj_def_ppg", "pace_pg", "weather_total_drag",
             "v250_fair_home_spread", "v250_fair_total", "rating_100", "power_pts",
-            "o_sr", "d_sr", "qb_100", "closer_100",
+            "o_sr", "d_sr", "qb_100", "qb_rank", "qb_pool_size", "qb_starter",
+            "qb_int_rate", "qb_sack_rate", "h1_to_epa", "h2_to_epa", "m12_full_to_epa",
+            "closer_100", "def_havoc_rate", "havoc_ratio",
             "qb_replacement_delta", "turnover_reg_delta", "closing_rank_pct",
             "active_win_streak", "opp_rz_dvoa", "lt_or_rb_pass_pro_out",
             "is_third_string_qb", "injuries_summary", "epa_rank", "poll_rank",
@@ -2725,14 +2727,15 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
         if not spread_props:
             continue
 
-        best_spread = max(spread_props, key=lambda x: x.get("ev_pct", -100.0))
+        # v250.2 MODEL-SIDE-FIRST SPREAD LOCK: Always pick the model's >50% side (never flip onto a 49.5% side due to -104 vs -116 vig!)
+        best_spread = max(
+            spread_props,
+            key=lambda x: (1 if float(x.get("model_win_prob", 0.0)) >= 0.50 else 0, float(x.get("model_win_prob", 0.0)), float(x.get("ev_pct", -100.0)))
+        )
         best_total = total_props[0] if total_props else None
-        best_ml = max(ml_props, key=lambda x: x.get("model_win_prob", 0.0)) if ml_props else None
-        # v240 NCAA 58.7% ML Upset Floor: keep NCAA ML aligned with the Vegas favorite unless the dog clears >=58.7%
-        if best_ml and g.get("league") == "NCAA" and best_ml.get("is_underdog") and float(best_ml.get("model_win_prob", 0.0)) < NCAA_ML_UPSET_FLOOR:
-            fav_ml = next((m for m in ml_props if not m.get("is_underdog")), None)
-            if fav_ml:
-                best_ml = fav_ml
+        # v250.2 NO-FLIP ML LOCK: Always lock the model's actual >50% outright winner!
+        # NCAA dogs between 50.1%-58.6% stay normal ML winners with is_upset_pick=False (no Dog Upset badge until >=58.7%).
+        best_ml = max(ml_props, key=lambda x: float(x.get("model_win_prob", 0.0))) if ml_props else None
 
         # Reject live in-game garbage juice (e.g. +430 / -1000 during a 45-7 blowout) from poisoning pre-game ledger snapshots!
         has_live_garbage_odds = (
@@ -3278,11 +3281,8 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 lg_ml = get_dedicated_engine(e_lg_ml)
                 raw_dog_ml = bool((vegas_home > 0.0) if pick_home_ml else (vegas_home < 0.0))
                 raw_wp_dec = lg_ml.win_prob(abs(fair_home))
-                # v240 NCAA 58.7% ML Upset Floor: stay with Vegas favorite if NCAA dog is below 58.7%
-                if e_lg_ml == "NCAA" and raw_dog_ml and raw_wp_dec < NCAA_ML_UPSET_FLOOR:
-                    pick_home_ml = (vegas_home <= 0.0)
-                    raw_dog_ml = False
-                    raw_wp_dec = 1.0 - raw_wp_dec
+                upset_floor_ml = NCAA_ML_UPSET_FLOOR if e_lg_ml == "NCAA" else 0.5001
+                is_upset_ml = bool(raw_dog_ml and raw_wp_dec >= upset_floor_ml)
                 ml_team = entry["home_team"] if pick_home_ml else entry["away_team"]
                 ml_wp = round(raw_wp_dec * 100.0, 2)
                 m_rec = {
@@ -3290,7 +3290,7 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                     "pick_team": ml_team,
                     "ml_odds": None,
                     "is_underdog": raw_dog_ml,
-                    "is_upset_pick": raw_dog_ml,
+                    "is_upset_pick": is_upset_ml,
                     "tip_win_pct": ml_wp,
                     "tip_ev_pct": 0.0,
                     "balls_deep_win_pct": ml_wp,
@@ -3300,6 +3300,38 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                     "result_balls_deep": "PENDING"
                 }
                 entry["ml_record"] = m_rec
+
+            # v250.2 SELF-HEALING ML GUARD: Repair any legacy sub-50% favorite-flipped ML entry back to the model's >50% winner
+            if m_rec and _f(m_rec.get("tip_win_pct"), 50.0) < 50.0:
+                old_t = m_rec.get("pick_team")
+                true_home_ml = (old_t != entry["home_team"])
+                true_t = entry["home_team"] if true_home_ml else entry["away_team"]
+                opp_t = entry["away_team"] if true_home_ml else entry["home_team"]
+                true_wp_pct = round(100.0 - _f(m_rec.get("tip_win_pct"), 50.0), 2)
+                true_bd_wp_pct = round(100.0 - _f(m_rec.get("balls_deep_win_pct", m_rec.get("tip_win_pct")), 50.0), 2)
+                snap_ml = entry.get("pre_kick_snapshot") or {}
+                true_odds = snap_ml.get("home_ml_odds") if true_home_ml else snap_ml.get("away_ml_odds")
+                e_lg_fix = entry.get("league", "NFL")
+                up_fl = NCAA_ML_UPSET_FLOOR if e_lg_fix == "NCAA" else 0.5001
+                is_dog_fix = bool(true_odds is not None and int(true_odds) > 0) or (not bool(m_rec.get("is_underdog")))
+                is_up_fix = bool(is_dog_fix and (true_wp_pct / 100.0) >= up_fl and (true_odds is None or int(true_odds) <= 300))
+                pfx_fix = "vs" if true_home_ml else "@"
+                lbl_px = f"({'+' if int(true_odds) > 0 else ''}{int(true_odds)})" if true_odds is not None else "(Proj)"
+                m_rec.update({
+                    "pick_label": f"{true_t} ML {lbl_px} ({true_t} {pfx_fix} {opp_t})",
+                    "pick_team": true_t,
+                    "ml_odds": int(true_odds) if true_odds is not None else None,
+                    "is_underdog": is_dog_fix,
+                    "is_upset_pick": is_up_fix,
+                    "tip_win_pct": true_wp_pct,
+                    "tip_ev_pct": calc_ev_pct(true_wp_pct / 100.0, int(true_odds)) if true_odds is not None else 0.0,
+                    "balls_deep_win_pct": true_bd_wp_pct,
+                    "balls_deep_ev_pct": calc_ev_pct(true_bd_wp_pct / 100.0, int(true_odds)) if true_odds is not None else 0.0,
+                    "tier_badge": "TOO_CLOSE",
+                    "result_tip": "PENDING",
+                    "result_balls_deep": "PENDING",
+                })
+                print(f"[ML SELF-HEAL] Restored {gid}: {old_t} (<50%) -> {true_t} ML ({true_wp_pct}%, upset={is_up_fix})")
 
             if m_rec and (m_rec.get("result_tip") == "PENDING" or m_rec.get("result_balls_deep") == "PENDING"):
                 ml_team = m_rec.get("pick_team", entry["home_team"])
@@ -3925,10 +3957,19 @@ def build_master_payload():
                         _tobj["adj_off_ppg"] = _u["adj_off_ppg"]
                         _tobj["adj_def_ppg"] = _u["adj_def_ppg"]
                         _tobj["pace_pg"] = _u["pace_pg"]
+                        _tobj["h1_to_epa"] = _u.get("h1_to_epa", 0.0)
+                        _tobj["h2_to_epa"] = _u.get("h2_epa_shrunk", 0.0)
+                        _tobj["m12_full_to_epa"] = _u.get("m12_full_to_epa", 0.0)
                         _tobj["closer_100"] = _u["closer_100"]
+                        _tobj["def_havoc_rate"] = _u.get("def_havoc_rate", 0.0)
+                        _tobj["havoc_ratio"] = _u.get("havoc_ratio", 1.0)
                         _tobj["qb_100"] = _u["qb"].get("starter_100", 50.0)
+                        _tobj["qb_rank"] = _u["qb"].get("starter_rank")
+                        _tobj["qb_pool_size"] = _u["qb"].get("pool_size")
                         _tobj["qb_starter"] = _u["qb"].get("starter", "Unknown")
-                        _tobj["telemetry_source"] = "v250_nfl_position_units"
+                        _tobj["qb_int_rate"] = _u["qb"].get("int_rate")
+                        _tobj["qb_sack_rate"] = _u["qb"].get("sack_rate")
+                        _tobj["telemetry_source"] = "v250.2_nfl_position_units"
             elif game_league == "NCAA" and ncaa_v250_state:
                 for _tobj, _tc, _tn in ((home_tel_obj, home_code, home_full), (away_tel_obj, away_code, away_full)):
                     _u = ncaa_v250_state["by_name"].get(v250.norm_name(_tn)) or ncaa_v250_state["by_code"].get(v250.map_code(_tc))
@@ -3939,9 +3980,22 @@ def build_master_payload():
                         _tobj["adj_off_ppg"] = _u["adj_off_ppg"]
                         _tobj["adj_def_ppg"] = _u["adj_def_ppg"]
                         _tobj["pace_pg"] = _u["pace_pg"]
+                        _tobj["h1_to_epa"] = _u.get("h1_to_epa", 0.0)
+                        _tobj["h2_to_epa"] = _u.get("h2_epa_shrunk", 0.0)
+                        _tobj["m12_full_to_epa"] = _u.get("m12_full_to_epa", 0.0)
+                        _tobj["closer_100"] = _u.get("closer_100", 50.0)
+                        _tobj["def_havoc_rate"] = _u.get("def_havoc_rate", 0.0)
+                        _tobj["havoc_ratio"] = _u.get("havoc_ratio", 1.0)
+                        _qb = _u.get("qb") or {}
+                        _tobj["qb_starter"] = _qb.get("starter", "Unknown")
+                        _tobj["qb_100"] = _qb.get("starter_100", 50.0)
+                        _tobj["qb_rank"] = _qb.get("starter_rank")
+                        _tobj["qb_pool_size"] = _qb.get("pool_size")
+                        _tobj["qb_int_rate"] = _qb.get("int_rate")
+                        _tobj["qb_sack_rate"] = _qb.get("sack_rate")
                         _tobj.pop("fbs_tier", None)
                         _tobj.pop("fbs_tier_label", None)
-                        _tobj["telemetry_source"] = "v250_ncaa_ridge_zero_tier"
+                        _tobj["telemetry_source"] = "v250.2_ncaa_qb_havoc_ridge"
 
         sp_div_pts = round(abs(fair_home_tip - vegas_home_sp), 2) if (book and vegas_home_sp is not None) else 0.0
         div_alert = bool(v250_res.get("divergence_quarantined")) if v250_res else bool(game_league == "NCAA" and sp_div_pts >= 12.0)
@@ -4028,7 +4082,7 @@ def build_master_payload():
         g_spreads = [] if is_quarantined_sp else [p for p in g["props_board"] if p["market_type"] == "spread" and not p.get("divergence_quarantined") and p.get("tier_badge") != "DIVERGENCE" and abs(p["base_line"]) <= 21.5 and abs(int(p.get("base_odds_over", -110))) < 220]
         g_totals = [p for p in g["props_board"] if p["market_type"] == "total" and not p.get("divergence_quarantined") and p.get("tier_badge") != "DIVERGENCE" and abs(int(p.get("base_odds_over", -110))) < 220]
         if g_spreads:
-            cands.append(max(g_spreads, key=lambda x: x["ev_pct"]))
+            cands.append(max(g_spreads, key=lambda x: (1 if float(x.get("model_win_prob", 0.0)) >= 0.50 else 0, float(x.get("model_win_prob", 0.0)), float(x.get("ev_pct", -100.0)))))
         if g_totals:
             cands.append(max(g_totals, key=lambda x: x["ev_pct"]))
         if cands:
@@ -4062,7 +4116,7 @@ def build_master_payload():
             continue
         g_spreads = [p for p in g["props_board"] if p["market_type"] == "spread" and not p.get("divergence_quarantined") and p.get("tier_badge") != "DIVERGENCE" and abs(p["base_line"]) <= 21.5 and abs(int(p.get("base_odds_over", -110))) < 220]
         if len(g_spreads) >= 2:
-            g_spreads_sorted = sorted(g_spreads, key=lambda x: x["ev_pct"], reverse=True)
+            g_spreads_sorted = sorted(g_spreads, key=lambda x: (1 if float(x.get("model_win_prob", 0.0)) >= 0.50 else 0, float(x.get("model_win_prob", 0.0)), float(x.get("ev_pct", -100.0))), reverse=True)
             best_side = g_spreads_sorted[0]
             worst_side = g_spreads_sorted[-1]
             if worst_side["ev_pct"] <= -19.0:
@@ -4137,7 +4191,7 @@ def build_master_payload():
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v250_pure_football_core",
+            "telemetry_version": "v250.2_qb_rank_m12_m13_fixed_ml",
             "ranked_ncaa_teams": live_ranked_ncaa
         },
         "games": games_slate,
@@ -4152,7 +4206,7 @@ def write_atomic_json(payload, filepath=DATA_FILE):
 
 def run_daemon():
     print("=========================================================")
-    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v250.1 — LOCKED PURE-FOOTBALL CORE: NFL POSITION-UNIT MATCHUPS + T3 TOTALS + NCAA ZERO-TIER RIDGE + KICKOFF WEATHER)")
+    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v250.2 — NCAA/NFL QB 1-100 & INVERSE RANK + 1H/2H TURNOVERS M12 + REAL HAVOC M13 + NO-FLIP ML & SPREAD FIX)")
     print(f" Target Feed: ./{DATA_FILE} | Refresh Cadence: {POLL_INTERVAL_SECONDS}s")
     print("=========================================================")
 
