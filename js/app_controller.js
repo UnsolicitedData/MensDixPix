@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v267.2 — 🍆💦 RAW DOGS + 58.7% NCAA ML SMASH-ONLY FLOOR + v250.2 NO-FLIP ML & SPREAD PARITY + W14+ v250 BANNER + QB 1-100/RANK & 1H/2H M12/M13 DOSSIER)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v267.3 — 🍆💦 RAW DOGS + UNIFIED NFL/NCAA 58.7% ML DOG SMASH FLOOR + v250.2 NO-FLIP ML & SPREAD PARITY + W14+ v250 BANNER + QB 1-100/RANK & 1H/2H M12/M13 DOSSIER)
  * Synced 1:1 with math_engine.js (v330), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -51,7 +51,7 @@ const MODEL_TOTAL_INTERCEPT = 42.986;
 const SMASH_EV_CUTOFF = 10.0;         // >= +10.0% EV threshold for SMASH
 const PASS_EV_CUTOFF = -19.0;         // <= -19.0% EV threshold for definitive PASS (exact -110 mirror of +10.0% SMASH)
 const BLUE_BALLS_MARGIN = 3.0;        // <= 3.0 pts miss from Vegas line = BLUE BALLS
-const NCAA_ML_UPSET_FLOOR = 0.587;    // 58.7% minimum win prob for NCAA underdog ML SMASH badge ONLY (every >50% dog is a 🍆💦 Raw Dog)
+const ML_DOG_SMASH_FLOOR = 0.587;     // 58.7% minimum win prob for NFL & NCAA underdog ML SMASH badge ONLY (every >50% dog in both leagues is a 🍆💦 Raw Dog)
 const TOP25_SPREAD_DIVERGENCE_CAP = 6.0; // Quarantine Top-25 NCAA spreads >6.0 pts off Vegas from SMASH/5-Pack/Porky's/Ceilings
 const PROD_ENGINE_MIN_WEEK = 14;      // Production v250 engine starts Week 14 (W10-W13 tucked in Legacy Beta)
 const BLOWOUT_SMASH_CAP = 21.5;       // Exclude >21.5-pt blowouts from Flagship 5-Pack & Porky's
@@ -1103,7 +1103,7 @@ function recalculateAndRenderAll(opts = {}) {
                     const pickHome = (effHomeSp <= 0);
                     const winProb = pFn(Math.abs(effHomeSp));
                     const isDog = Boolean((pickHome && vegasHomeSpread > 0) || (!pickHome && vegasHomeSpread < 0));
-                    // v267.2 RAW DOGS: Every >50% outright Vegas underdog is a 🍆💦 Raw Dog (58.7% gates NCAA ML SMASH only)
+                    // v267.3 RAW DOGS: Every >50% outright Vegas underdog (NFL & NCAA) is a 🍆💦 Raw Dog (58.7% gates underdog ML SMASH for both leagues)
                     return {
                         mlWinnerTeam: pickHome ? cleanHome : cleanAway,
                         mlTipWinnerTeam: (m9Base.fairHomeSpread <= 0) ? cleanHome : cleanAway,
@@ -1349,7 +1349,7 @@ function recalculateAndRenderAll(opts = {}) {
                     let lineDisplay = fmtSigned(vegasLine);
                     const mlOddsVal = Number(prop.base_odds_over || -110);
                     const isUnderdogMl = Boolean(prop.market_type === "moneyline" && (prop.is_underdog || mlOddsVal > 0));
-                    const mlCredFloor = (gameLeague === "NCAA" && isUnderdogMl) ? NCAA_ML_UPSET_FLOOR : 0.48;
+                    const mlCredFloor = isUnderdogMl ? ML_DOG_SMASH_FLOOR : 0.48;
                     const mlCredible = Boolean(prop.market_type !== "moneyline" || (activeModelProb >= mlCredFloor && mlOddsVal <= 300));
                     const isUpsetMlPick = Boolean(prop.market_type === "moneyline" && isUnderdogMl && activeModelProb > 0.50);
 
@@ -2615,7 +2615,7 @@ const FAG_QUESTIONS_LIST = [
     },
     {
         q: "How do Moneyline (ML) Winners, 🍆💦 Raw Dogs, and ML Parlays work?",
-        a: "Every game's independent fair spread feeds directly into our NFL/NCAA Dual-Engine logistic curve at zero margin (<code>0 - Fair Spread</code>) to project the <strong>Straight-Up Outright Winner (ML Win %)</strong> and compare it against live sportsbook Moneyline odds (<code>h2h</code>).<br><br>• Filter by <strong>Moneyline</strong> on the Picks tab to shop priced MLs, compare DixPix Win% against Vig-Free Implied %, and add ML legs directly into the slide-over <strong>Slip</strong> for parlays or Round Robins.<br>• In <strong>Balls Deep</strong> mode, anytime DixPix projects a Vegas underdog to win outright (&gt;50.0%), it triggers a gold <strong>🍆💦 RAW DOG</strong> badge (NCAA underdog ML SMASH stamps remain gated at &ge;58.7%).<br>• On the <strong>Ledger</strong> tab, click the <strong>🏆 ML WINNERS &amp; RAW DOGS</strong> vault card to track our overall straight-up winner record and <strong>🍆💦 Raw Dogs</strong>."
+        a: "Every game's independent fair spread feeds directly into our NFL/NCAA Dual-Engine logistic curve at zero margin (<code>0 - Fair Spread</code>) to project the <strong>Straight-Up Outright Winner (ML Win %)</strong> and compare it against live sportsbook Moneyline odds (<code>h2h</code>).<br><br>• Filter by <strong>Moneyline</strong> on the Picks tab to shop priced MLs, compare DixPix Win% against Vig-Free Implied %, and add ML legs directly into the slide-over <strong>Slip</strong> for parlays or Round Robins.<br>• In <strong>Balls Deep</strong> mode, anytime DixPix projects a Vegas underdog to win outright (&gt;50.0%), it triggers a gold <strong>🍆💦 RAW DOG</strong> badge (underdog ML SMASH stamps across both NFL &amp; NCAA remain gated at &ge;58.7%).<br>• On the <strong>Ledger</strong> tab, click the <strong>🏆 ML WINNERS &amp; RAW DOGS</strong> vault card to track our overall straight-up winner record and <strong>🍆💦 Raw Dogs</strong>."
     },
     {
         q: "How does the Historical Ledger grade picks—and what is 'Blue Balls'?",
@@ -3972,4 +3972,4 @@ function renderLiveBottomTicker() {
     track.style.animationDuration = `${durSec}s`;
     track.innerHTML = `<span>${joined}</span>${sep}<span>${joined}</span>`;
 }
-// === END OF APP_CONTROLLER.JS (v267.2) ===
+// === END OF APP_CONTROLLER.JS (v267.3) ===
