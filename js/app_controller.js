@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v267 — v250.2 NO-FLIP ML & SPREAD PARITY + W14+ v250 BANNER + QB 1-100/RANK & 1H/2H M12/M13 DOSSIER)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v267.1 — v250.2 NO-FLIP ML & SPREAD PARITY + W14+ v250 BANNER + QB 1-100/RANK & 1H/2H M12/M13 DOSSIER)
  * Synced 1:1 with math_engine.js (v330), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -1109,6 +1109,7 @@ function recalculateAndRenderAll(opts = {}) {
                         mlWinnerTeam: pickHome ? cleanHome : cleanAway,
                         mlTipWinnerTeam: (m9Base.fairHomeSpread <= 0) ? cleanHome : cleanAway,
                         mlWinnerProbPct: Number((winProb * 100.0).toFixed(1)),
+                        mlIsDog: isDog,
                         mlIsUpset: isQualifiedUpset
                     };
                 })(),
@@ -1713,7 +1714,7 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
         : "";
     const upsetBadge = (mlProp && mlProp.isUpsetMlPick)
         ? (AppState.activeMode === "tip" ? `<span class="badge b-gold">🔒 DOG UPSET</span>` : `<span class="badge b-gold">🐶 UPSET ALERT</span>`)
-        : "";
+        : ((mlProp && mlProp.isUnderdogMl && (mlProp.activeModelProbRaw || 0) >= 0.50) ? `<span class="badge b-cyan">ML DOG</span>` : "");
     const customBadge = (AppState.activeMode === "davinci" && g.daVinciScript && g.daVinciScript.isCustom)
         ? `<span class="badge b-gold">🎨 CUSTOM</span>`
         : "";
@@ -1757,7 +1758,7 @@ function buildPickRowHTML(p) {
         ? (AppState.activeMode === "tip"
             ? `<span class="badge b-gold">🔒 DOG UPSET</span>`
             : `<span class="badge b-gold">🐶 UPSET ALERT</span>`)
-        : (isMl ? `<span class="badge b-muted">ML</span>` : "");
+        : (isMl ? (p.isUnderdogMl ? `<span class="badge b-cyan">DOG</span>` : `<span class="badge b-muted">FAV</span>`) : "");
     const slotBadge = p.flagshipSlot
         ? `<span class="badge ${p.flagshipSlot.includes("MÉNAGE") ? "b-gold" : "b-cyan"}">${p.flagshipSlot.replace("MÉNAGE À TROIS", "MÉNAGE").replace("5-PACK ", "")}</span>`
         : upsetBadge;
@@ -1982,7 +1983,9 @@ function renderPickInspector() {
                     ? (locked
                         ? renderLockSpanHTML("🔒 Dog Upset Alert")
                         : `<span class="badge b-gold">🐶 OUTRIGHT UPSET ALERT</span>`)
-                    : `<span style="color:var(--text-3); font-size:10.5px;">Fair Margin ${fmtSigned(g.m9.fairHomeSpread, 1)}</span>`
+                    : (g.mlIsDog
+                        ? `<span class="badge b-cyan">ML DOG</span>`
+                        : `<span style="color:var(--text-3); font-size:10.5px;">Fair Margin ${fmtSigned(g.m9.fairHomeSpread, 1)}</span>`)
                 }
             </div>
 
@@ -3467,12 +3470,17 @@ function renderHistoricalLedger() {
                 } else {
                 tally("ml_winners", mlOutcome);
                 if (isUpsetCall) tally("ml_upsets", mlOutcome);
+                const isDogMlEntry = Boolean(
+                    mlRec.is_underdog ||
+                    (mlRec.ml_odds !== null && mlRec.ml_odds !== undefined && Number(mlRec.ml_odds) > 0) ||
+                    isUpsetCall
+                );
                 const oddsText = (mlRec.ml_odds !== null && mlRec.ml_odds !== undefined)
                     ? `${Number(mlRec.ml_odds) > 0 ? "+" : ""}${mlRec.ml_odds}`
-                    : (isUpsetCall ? "Vegas Dog" : "Vegas Fav");
+                    : (isDogMlEntry ? "Vegas Dog" : "Vegas Fav");
                 const upsetPill = isUpsetCall
                     ? (showBallsDeep ? `<span class="badge b-gold">🐶 DOG UPSET</span>` : renderLockSpanHTML("🔒 Dog Upset"))
-                    : `<span class="badge b-muted">FAV</span>`;
+                    : (isDogMlEntry ? `<span class="badge b-cyan">DOG</span>` : `<span class="badge b-muted">FAV</span>`);
                 vaultRows.ml_winners.push(`
                     <tr class="clickable-row" title="Click to replay Pre-Kick 13-Module Receipt" onclick="window.openModuleDossier('ledger', '${archId}', event)">
                         <td><span style="color:var(--gold); font-size:10px; font-weight:800;">${weekLabel}</span><br><strong>${cleanMatchup}</strong><br>${statusLabel}</td>
@@ -3970,4 +3978,4 @@ function renderLiveBottomTicker() {
     track.style.animationDuration = `${durSec}s`;
     track.innerHTML = `<span>${joined}</span>${sep}<span>${joined}</span>`;
 }
-// === END OF APP_CONTROLLER.JS (v267) ===
+// === END OF APP_CONTROLLER.JS (v267.1) ===
