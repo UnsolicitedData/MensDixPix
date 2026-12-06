@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.2 — NCAA/NFL QB 1-100 & INVERSE RANK + 1H/2H TURNOVERS M12 + REAL HAVOC M13 + NO-FLIP ML & SPREAD FIX)
+DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.3 — 🍆💦 RAW DOGS + 58.7% NCAA ML SMASH-ONLY + NCAA/NFL QB 1-100 & INVERSE RANK + 1H/2H TURNOVERS M12 + REAL HAVOC M13 + NO-FLIP ML & SPREAD FIX)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -53,7 +53,7 @@ PI_OVER_PHI_HFA = 1.9416110252
 NCAA_HFA_BASE = 2.6180339887  # Phi + 1.0 for College Campus Hostile Environments
 LOGISTIC_K_TIGHT = GOLDEN_RATIO_PHI / (4.0 * math.pi)  # ~0.12875903
 SMASH_EV_THRESHOLD = 10.0  # +10.0% EV cutoff (~57.62% Win Prob at -110)
-NCAA_ML_UPSET_FLOOR = 0.587  # 58.7% minimum outright win prob required to call an NCAA ML dog upset
+NCAA_ML_UPSET_FLOOR = 0.587  # 58.7% minimum win prob for NCAA underdog ML SMASH badge ONLY (every >50% dog is a Raw Dog)
 
 # ==============================================================================
 # 1. MASTER 32-TEAM NFL STADIUM & BASELINE FALLBACK REGISTRY
@@ -2734,7 +2734,7 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
         )
         best_total = total_props[0] if total_props else None
         # v250.2 NO-FLIP ML LOCK: Always lock the model's actual >50% outright winner!
-        # NCAA dogs between 50.1%-58.6% stay normal ML winners with is_upset_pick=False (no Dog Upset badge until >=58.7%).
+        # Every >50% outright Vegas underdog is a Raw Dog (is_upset_pick=True); 58.7% gates NCAA ML SMASH badge only.
         best_ml = max(ml_props, key=lambda x: float(x.get("model_win_prob", 0.0))) if ml_props else None
 
         # Reject live in-game garbage juice (e.g. +430 / -1000 during a 45-7 blowout) from poisoning pre-game ledger snapshots!
@@ -3281,8 +3281,7 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 lg_ml = get_dedicated_engine(e_lg_ml)
                 raw_dog_ml = bool((vegas_home > 0.0) if pick_home_ml else (vegas_home < 0.0))
                 raw_wp_dec = lg_ml.win_prob(abs(fair_home))
-                upset_floor_ml = NCAA_ML_UPSET_FLOOR if e_lg_ml == "NCAA" else 0.5001
-                is_upset_ml = bool(raw_dog_ml and raw_wp_dec >= upset_floor_ml)
+                is_upset_ml = bool(raw_dog_ml and raw_wp_dec > 0.50)
                 ml_team = entry["home_team"] if pick_home_ml else entry["away_team"]
                 ml_wp = round(raw_wp_dec * 100.0, 2)
                 m_rec = {
@@ -3311,10 +3310,8 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 true_bd_wp_pct = round(100.0 - _f(m_rec.get("balls_deep_win_pct", m_rec.get("tip_win_pct")), 50.0), 2)
                 snap_ml = entry.get("pre_kick_snapshot") or {}
                 true_odds = snap_ml.get("home_ml_odds") if true_home_ml else snap_ml.get("away_ml_odds")
-                e_lg_fix = entry.get("league", "NFL")
-                up_fl = NCAA_ML_UPSET_FLOOR if e_lg_fix == "NCAA" else 0.5001
                 is_dog_fix = bool(true_odds is not None and int(true_odds) > 0) or (not bool(m_rec.get("is_underdog")))
-                is_up_fix = bool(is_dog_fix and (true_wp_pct / 100.0) >= up_fl and (true_odds is None or int(true_odds) <= 300))
+                is_up_fix = bool(is_dog_fix and true_wp_pct > 50.0)
                 pfx_fix = "vs" if true_home_ml else "@"
                 lbl_px = f"({'+' if int(true_odds) > 0 else ''}{int(true_odds)})" if true_odds is not None else "(Proj)"
                 m_rec.update({
@@ -3332,6 +3329,11 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                     "result_balls_deep": "PENDING",
                 })
                 print(f"[ML SELF-HEAL] Restored {gid}: {old_t} (<50%) -> {true_t} ML ({true_wp_pct}%, upset={is_up_fix})")
+
+            if m_rec and _f(m_rec.get("tip_win_pct"), 50.0) > 50.0:
+                if bool(m_rec.get("is_underdog")) or (m_rec.get("ml_odds") is not None and _i(m_rec.get("ml_odds"), 0) > 0):
+                    m_rec["is_underdog"] = True
+                    m_rec["is_upset_pick"] = True
 
             if m_rec and (m_rec.get("result_tip") == "PENDING" or m_rec.get("result_balls_deep") == "PENDING"):
                 ml_team = m_rec.get("pick_team", entry["home_team"])
@@ -3856,12 +3858,10 @@ def build_master_payload():
                         ml_ev_tip = calc_ev_pct(ml_prob_tip, ml_px)
                         ml_ev_bd = calc_ev_pct(ml_prob_bd, ml_px)
                         is_dog = bool(ml_px > 0)
-                        # UPGRADE #2 + v240 NCAA 58.7% ML UPSET FLOOR:
-                        # Prevent mega-underdog cupcakes AND 50%-58.6% college coin-flip dogs from bleeding the ML vault
-                        upset_floor = NCAA_ML_UPSET_FLOOR if game_league == "NCAA" else 0.5001
+                        # v250.3 RAW DOGS: 58.7% gates NCAA underdog ML SMASH badge ONLY; EVERY >50% Vegas dog is a 🍆💦 Raw Dog!
                         ml_cred_floor = NCAA_ML_UPSET_FLOOR if (game_league == "NCAA" and is_dog) else 0.48
                         ml_credible = bool(ml_prob_tip >= ml_cred_floor and ml_px <= 300)
-                        is_upset = bool(is_dog and ml_prob_tip >= upset_floor and ml_px <= 300)
+                        is_upset = bool(is_dog and ml_prob_tip > 0.50)
                         ml_badge = "SMASH" if (ml_ev_tip >= SMASH_EV_THRESHOLD and ml_credible) else ("PASS" if ml_ev_tip <= -19.0 else "TOO_CLOSE")
                         ml_pfx = "@" if is_away_ml else "vs"
                         props_board.append({
@@ -4191,7 +4191,7 @@ def build_master_payload():
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v250.2_qb_rank_m12_m13_fixed_ml",
+            "telemetry_version": "v250.3_raw_dogs_qb_rank_m12_m13",
             "ranked_ncaa_teams": live_ranked_ncaa
         },
         "games": games_slate,
@@ -4206,7 +4206,7 @@ def write_atomic_json(payload, filepath=DATA_FILE):
 
 def run_daemon():
     print("=========================================================")
-    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v250.2 — NCAA/NFL QB 1-100 & INVERSE RANK + 1H/2H TURNOVERS M12 + REAL HAVOC M13 + NO-FLIP ML & SPREAD FIX)")
+    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v250.3 — 🍆💦 RAW DOGS + 58.7% NCAA ML SMASH-ONLY + NCAA/NFL QB 1-100 & INVERSE RANK + 1H/2H TURNOVERS M12 + REAL HAVOC M13 + NO-FLIP ML & SPREAD FIX)")
     print(f" Target Feed: ./{DATA_FILE} | Refresh Cadence: {POLL_INTERVAL_SECONDS}s")
     print("=========================================================")
 
