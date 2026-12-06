@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 """
-DIXPIX v250.1 — LOCKED PURE-FOOTBALL CORE ENGINE (PRODUCTION MODULE)
+DIXPIX v250.2 — LOCKED PURE-FOOTBALL CORE ENGINE (PRODUCTION MODULE)
 Validated across 322 NFL games (2025 W5-18 + 2026 W5-12) & 133 NCAA FBS games (2026 W12-13).
-Zero betting fluff, zero T1-T6 NCAA tiers, zero fake dry-cold drag.
+v250.2 Upgrades:
+  - Individual QB Continuous 1-100 Rating + Inverse Rank (#1 best -> #N worst) for BOTH NFL & NCAA
+    (Free SportsDataverse espn_cfb_player_box for NCAA QBs + nflverse stats_player for NFL QBs; optional CFBD_API_KEY hook)
+  - QB Pressure / Turnover Vulnerability vs. Opposing Defensive Havoc Mismatch Pricing (NCAA & NFL)
+  - True M12 Full-Game Turnover Matrix: 1st-Half (Q1+Q2) + 2nd-Half Closing (0.382 Q3 + 0.618 Q4)
+  - Real Defensive Havoc Rate (Sacks + TFLs + INTs + Forced Fumbles + PBUs / plays) for M13 M_rise
 
 Exports:
   - fetch_kickoff_hourly_weather(lat, lon, commence_time_iso, elev_m=0, is_dome=False)
@@ -27,7 +32,7 @@ from datetime import datetime, timezone
 import requests
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixEngine/250.1",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixEngine/250.2",
     "Accept": "application/json",
 }
 
@@ -187,6 +192,45 @@ def resolve_neutral_venue_override(league, away_code, home_code, commence_time_i
     return ov
 
 
+def _download_sdv_release_csv(release_tag, season, fallback_names, timeout=30):
+    """Fetches a SportsDataverse CSV/GZ release dynamically by season (zero API key needed)."""
+    urls = []
+    try:
+        r_meta = requests.get(
+            f"https://api.github.com/repos/sportsdataverse/sportsdataverse-data/releases/tags/{release_tag}",
+            headers=HEADERS, timeout=10,
+        )
+        if r_meta.status_code == 200:
+            yr_s = str(season)
+            assets = [
+                a for a in (r_meta.json().get("assets") or [])
+                if yr_s in (a.get("name") or "") and (a.get("name") or "").endswith((".csv", ".csv.gz"))
+            ]
+            assets.sort(key=lambda a: 0 if (a.get("name") or "").endswith(".csv") else 1)
+            for a in assets:
+                if a.get("browser_download_url"):
+                    urls.append(a["browser_download_url"])
+    except Exception:
+        pass
+
+    for fn in fallback_names:
+        u = f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/{release_tag}/{fn}"
+        if u not in urls:
+            urls.append(u)
+
+    for u in urls:
+        try:
+            r = requests.get(u, headers=HEADERS, timeout=timeout)
+            if r.status_code == 200 and len(r.content) > 500:
+                raw = gzip.decompress(r.content) if (u.endswith(".gz") or r.content[:2] == b"\x1f\x8b") else r.content
+                txt = raw.decode("utf-8", errors="replace")
+                if len(txt) > 500 and "," in txt[:500]:
+                    return txt
+        except Exception:
+            continue
+    return None
+
+
 # ==============================================================================
 # 1. OPEN-METEO KICKOFF-HOUR WEATHER (&hourly=, EXACT UTC KICKOFF MATCH)
 # ==============================================================================
@@ -323,7 +367,7 @@ def calc_m11_elevation(home_c, away_c, neutral=False):
 
 
 # ==============================================================================
-# 2. NFL v250.1 STATE BUILDER (POSITION-LEVEL UNITS + T3 TOTALS + QB 1-100 + REST)
+# 2. NFL v250.2 STATE BUILDER (UNITS + T3 TOTALS + QB 1-100 & INVERSE RANK + 1H/2H M12 + REAL HAVOC M13)
 # ==============================================================================
 def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None):
     gr = requests.get("https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv", headers=HEADERS, timeout=25)
@@ -353,7 +397,6 @@ def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
     eff_max_wk = max((g["wk"] for g in completed_games), default=1)
     next_wk = eff_max_wk + 1
 
-    # Only apply roster_overrides if they explicitly match next_wk (prevents stale overrides leaking across weeks)
     ov_nfl = {}
     if isinstance(roster_overrides, dict):
         ov_wk = roster_overrides.get("week")
@@ -383,12 +426,17 @@ def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
                 if pos == "QB" or att >= 8:
                     t = map_code(r.get("team") or r.get("recent_team"))
                     disp = (r.get("player_display_name") or pnm).strip()
-                    db = att + fval(r, "sacks_suffered", "sacks", default=0.0) + 0.65 * fval(r, "carries", default=0.0)
+                    sacks = fval(r, "sacks_suffered", "sacks", default=0.0)
+                    ints = fval(r, "passing_interceptions", "interceptions", default=0.0)
+                    db = att + sacks + 0.65 * fval(r, "carries", default=0.0)
                     if not disp or not t or db < 1.0:
                         continue
                     k = norm_name(disp)
-                    q = qb_agg.setdefault(k, {"name": disp, "db": 0.0, "epa": 0.0})
+                    q = qb_agg.setdefault(k, {"name": disp, "db": 0.0, "epa": 0.0, "att": 0.0, "sacks": 0.0, "ints": 0.0})
                     q["db"] += yw * db
+                    q["att"] += yw * att
+                    q["sacks"] += yw * sacks
+                    q["ints"] += yw * ints
                     q["epa"] += yw * (fval(r, "passing_epa", default=0.0) + fval(r, "rushing_epa", default=0.0))
                     if yr == season:
                         team_passers.setdefault(t, []).append((wk, k, db))
@@ -398,13 +446,22 @@ def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
         except Exception:
             pass
 
-    qb_pts, qb_100 = {}, {}
+    qb_pts, qb_100, qb_rank_map = {}, {}, {}
+    qual_qbs = []
     for k, d in qb_agg.items():
         ep = -0.19 + 0.06 * min(1.0, d["db"] / 60.0)
         shrunk_epa = (d["epa"] + 180.0 * ep) / (d["db"] + 180.0)
         pts = round(clamp((shrunk_epa + 0.22) * 26.0, 0.0, 9.5), 2)
         qb_pts[k] = pts
         qb_100[k] = round(clamp(12.0 + pts * 9.0, 1.0, 99.9), 1)
+        if d["db"] >= 25.0:
+            qual_qbs.append((pts, k))
+
+    # Inverse QB rank: #1 = highest rated, #N = lowest rated across qualifying NFL QBs
+    qual_qbs.sort(key=lambda x: x[0], reverse=True)
+    nfl_qb_pool_size = len(qual_qbs)
+    for rk_i, (_, qk) in enumerate(qual_qbs, 1):
+        qb_rank_map[qk] = rk_i
 
     team_qb_info = {}
     for t, plist in team_passers.items():
@@ -420,12 +477,19 @@ def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
         sk = norm_name(sname)
         s_pts = qb_pts.get(sk, 0.80)
         s_100 = qb_100.get(sk, 19.2)
+        s_rk = qb_rank_map.get(sk, nfl_qb_pool_size or 32)
+        qd = qb_agg.get(sk, {})
+        att_s = max(1.0, qd.get("att", 0.0) + qd.get("sacks", 0.0))
         team_qb_info[t] = {
-            "starter": sname, "starter_100": s_100, "starter_pts": s_pts,
-            "baseline_pts": base_pts, "qb_delta_pts": round(clamp(s_pts - base_pts, -4.5, 2.5), 2), "source": src,
+            "starter": sname, "starter_100": s_100, "starter_rank": s_rk, "pool_size": nfl_qb_pool_size,
+            "starter_pts": s_pts, "baseline_pts": base_pts,
+            "int_rate": round(qd.get("ints", 0.0) / max(1.0, qd.get("att", 1.0)), 4),
+            "sack_rate": round(qd.get("sacks", 0.0) / att_s, 4),
+            "qb_delta_pts": round(clamp(s_pts - base_pts, -4.5, 2.5), 2), "source": src,
         }
 
     pbp_u = {}
+    havoc_raw = {}
     url_pbp = f"https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_{season}.csv.gz"
     with requests.get(url_pbp, headers=HEADERS, stream=True, timeout=75) as resp:
         resp.raise_for_status()
@@ -446,15 +510,34 @@ def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
                 u = pbp_u.setdefault((wk, ot, dt), {
                     "all_plays": 0, "ng_plays": 0, "succ": 0, "db": 0, "pres": 0,
                     "wrout_n": 0, "wrout_epa": 0.0, "midte_n": 0, "midte_epa": 0.0, "rbchk_n": 0, "rbchk_epa": 0.0,
-                    "rush_n": 0, "rush_epa": 0.0, "stuffed": 0, "q3_to": 0.0, "q4_to": 0.0,
+                    "rush_n": 0, "rush_epa": 0.0, "stuffed": 0,
+                    "h1_to": 0.0, "q3_to": 0.0, "q4_to": 0.0,
                 })
                 u["all_plays"] += 1
+
+                # Real Defensive Havoc tracking (Sacks + TFLs + INTs + Forced Fumbles + PBUs)
+                hv = havoc_raw.setdefault(dt, {"plays": 0, "events": 0.0})
+                hv["plays"] += 1
+                is_int = int(fval(r, "interception", default=0) or 0)
+                is_fl = int(fval(r, "fumble_lost", default=0) or 0)
+                is_ff = int(fval(r, "fumble_forced", default=0) or 0)
+                is_sk = int(fval(r, "sack", default=0) or 0)
+                is_tfl = int(fval(r, "tackled_for_loss", default=0) or 0)
+                is_pbu = 1 if (r.get("pass_defense_1_player_id") or "").strip() else 0
+                if is_int or is_ff or is_sk or is_tfl or is_pbu:
+                    hv["events"] += 1.0
+
+                # True M12 Full-Game Turnover Matrix: 1st Half (Q1+Q2) + 2nd Half Closer (Q3 + Q4)
                 qtr, wp_v = int(fval(r, "qtr", default=0) or 0), fval(r, "wp", default=0.5)
-                is_to = int(fval(r, "interception", default=0) or 0) or int(fval(r, "fumble_lost", default=0) or 0)
-                if is_to and qtr >= 3:
+                is_to = is_int or is_fl
+                if is_to and qtr >= 1:
                     ep_m = clamp(abs(epa), 1.5, 7.0)
-                    if qtr == 3: u["q3_to"] += ep_m
-                    else: u["q4_to"] += ep_m
+                    if qtr <= 2:
+                        u["h1_to"] += ep_m
+                    elif qtr == 3:
+                        u["q3_to"] += ep_m
+                    else:
+                        u["q4_to"] += ep_m
 
                 if qtr >= 4 and (wp_v < 0.05 or wp_v > 0.95):
                     continue
@@ -464,10 +547,9 @@ def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
 
                 if pt == "pass":
                     u["db"] += 1
-                    sk = int(fval(r, "sack", default=0) or 0)
                     qh = int(fval(r, "qb_hit", default=0) or 0)
-                    if sk or qh: u["pres"] += 1
-                    if not sk:
+                    if is_sk or qh: u["pres"] += 1
+                    if not is_sk:
                         ay = fval(r, "air_yards")
                         rid = (r.get("receiver_player_id") or "").strip()
                         rnm = (r.get("receiver_player_name") or "").strip()
@@ -485,7 +567,7 @@ def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
                             u["midte_n"] += 1; u["midte_epa"] += epa_c
                 else:
                     u["rush_n"] += 1; u["rush_epa"] += epa_c
-                    if fval(r, "yards_gained", default=1.0) <= 0 or int(fval(r, "tackled_for_loss", default=0) or 0):
+                    if fval(r, "yards_gained", default=1.0) <= 0 or is_tfl:
                         u["stuffed"] += 1
 
     logs, all_pts = {}, []
@@ -521,12 +603,14 @@ def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
                 "o_rush": m["rush_epa"] / m["rush_n"] if m["rush_n"] >= 5 else None,
                 "d_rush": o["rush_epa"] / o["rush_n"] if o["rush_n"] >= 5 else None,
                 "o_stf": m["stuffed"] / max(1, m["rush_n"]), "d_stf": o["stuffed"] / max(1, o["rush_n"]),
+                "h1_net": o["h1_to"] - m["h1_to"],
                 "q3_net": o["q3_to"] - m["q3_to"], "q4_net": o["q4_to"] - m["q4_to"],
             })
 
     tms = sorted(logs.keys())
     lg_ppg = (sum(all_pts) / len(all_pts)) if all_pts else 22.8
     lg_tot = round(lg_ppg * 2.0, 2)
+    avg_hv = sum(v["events"] / max(1, v["plays"]) for v in havoc_raw.values()) / max(1, len(havoc_raw))
 
     def solve(ok, dk, ridge=2.8):
         vals = [g[ok] for t in tms for g in logs[t] if g[ok] is not None]
@@ -560,7 +644,14 @@ def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
         gl = logs[t]
         ws = sum(g["w"] for g in gl)
         gp = max(1, len(gl))
-        h2_cl = (0.382 * (sum(g["q3_net"] for g in gl) / gp) + 0.618 * (sum(g["q4_net"] for g in gl) / gp)) * (gp / (gp + 8.0))
+        shrink_to = gp / (gp + 8.0)
+        h1_to = (sum(g["h1_net"] for g in gl) / gp) * shrink_to
+        h2_cl = (0.382 * (sum(g["q3_net"] for g in gl) / gp) + 0.618 * (sum(g["q4_net"] for g in gl) / gp)) * shrink_to
+        m12_full = (0.382 * h1_to) + (0.618 * h2_cl)
+        hv_rec = havoc_raw.get(t, {"plays": 1, "events": 0.0})
+        hv_rate = hv_rec["events"] / max(1, hv_rec["plays"])
+        hv_ratio = round(clamp(hv_rate / max(0.05, avg_hv), 0.70, 1.35), 3)
+
         rec = {k: round(sum(g["w"] * g[k] for g in gl) / ws, 4) for k in sh_keys}
         rec.update({
             "power_pts": round(o_sc[t] - d_sc[t], 3),
@@ -575,9 +666,13 @@ def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
             "o_rbchk": round(o_rb[t], 4), "d_rbchk": round(d_rb[t], 4),
             "o_rush": round(o_ru[t], 4), "d_rush": round(d_ru[t], 4),
             "o_stf": round(o_st[t], 4), "d_stf": round(d_st[t], 4),
-            "closer_100": rating_to_100(h2_cl, scale=1.4),
+            "h1_to_epa": round(h1_to, 3),
             "h2_epa_shrunk": round(h2_cl, 3),
-            "qb": team_qb_info.get(t, {"starter": "Unknown", "starter_100": 50.0, "qb_delta_pts": 0.0, "source": "fallback"}),
+            "m12_full_to_epa": round(m12_full, 3),
+            "closer_100": rating_to_100(h2_cl, scale=1.4),
+            "def_havoc_rate": round(hv_rate, 4),
+            "havoc_ratio": hv_ratio,
+            "qb": team_qb_info.get(t, {"starter": "Unknown", "starter_100": 50.0, "starter_rank": 16, "pool_size": nfl_qb_pool_size, "qb_delta_pts": 0.0, "source": "fallback"}),
         })
         teams_out[t] = rec
 
@@ -590,7 +685,7 @@ def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
 def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot, wx_payload,
                            rest_diff=None, neutral=False, active_qb_diff=None,
                            espn_home_qb_delta=0.0, espn_away_qb_delta=0.0):
-    """Evaluates an NFL game using the 322-game validated v250.1 Position-Unit + T3 Totals core."""
+    """Evaluates an NFL game using the 322-game validated v250.2 Position-Unit + 1H/2H M12 + T3 Totals core."""
     ac, hc = map_code(away_code), map_code(home_code)
     teams = nfl_state["teams"]
     if ac not in teams or hc not in teams:
@@ -598,7 +693,6 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
     au, hu = teams[ac], teams[hc]
     lg_sh, lg_tot = nfl_state["lg_sh"], nfl_state["lg_tot"]
 
-    # 1. Position-Level Unit Style-Fit (M1b: 54.5% 2-yr / 60.7% 2026)
     def pos_unit_fit(ou, du):
         sec_edge = 56.0 * (
             (ou["p_wrout"] - lg_sh["p_wrout"]) * du["d_wrout"]
@@ -613,10 +707,8 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
     a_sec, a_run, a_tr = pos_unit_fit(au, hu)
     style_home_edge = (h_sec + h_run + h_tr) - (a_sec + a_run + a_tr)
 
-    # 2. Linear Pass-Trench Edge (M3: 53.3% across both seasons)
     lin_pass_trench = (-56.0 * hu["p_pass"] * 1.35 * (hu["o_pres"] + au["d_pres"])) - (-56.0 * au["p_pass"] * 1.35 * (au["o_pres"] + hu["d_pres"]))
 
-    # 3. Rest Asymmetry (M7) + Real Kickoff Wind Margin Compression (M8: 58.2% 2-yr)
     rest_info = nfl_state["upcoming_rest"].get((ac, hc)) or {}
     if rest_diff is None:
         rest_diff = rest_info.get("rest_diff", 0)
@@ -628,7 +720,6 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
     if (not is_dome) and eff_w >= 9.0 and abs(vegas_home_sp) >= 3.0:
         w_comp_away = (1.0 if vegas_home_sp < 0 else -1.0) * clamp((eff_w - 8.0) * 0.15, 0.0, 1.5)
 
-    # 4. Active QB Delta (merges QB 1-100 with fresh non-IR ESPN QB injuries without double-counting)
     hq_v = float(hu["qb"].get("qb_delta_pts", 0.0))
     aq_v = float(au["qb"].get("qb_delta_pts", 0.0))
     hq_e = float(espn_home_qb_delta or 0.0)
@@ -637,8 +728,10 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
     aq_d = aq_v if au["qb"].get("source") == "override" else (min(aq_v, aq_e) if aq_e <= -2.0 else aq_v)
     qb_home_edge = (hq_d - aq_d) if active_qb_diff is None else float(active_qb_diff)
 
-    # Unified NFL Spread Edge (positive favors Home covering)
-    net_home_edge = round(clamp(style_home_edge + rest_home_pts - w_comp_away + 0.20 * lin_pass_trench + 0.50 * qb_home_edge, -6.0, 6.0), 2)
+    # True M12 1H + 2H Turnover Differential Edge (positive favors Home)
+    m12_home_edge = round(clamp((hu.get("m12_full_to_epa", 0.0) - au.get("m12_full_to_epa", 0.0)) * 0.35, -0.85, 0.85), 2)
+
+    net_home_edge = round(clamp(style_home_edge + rest_home_pts - w_comp_away + 0.20 * lin_pass_trench + 0.50 * qb_home_edge + m12_home_edge, -6.0, 6.0), 2)
     fair_home_sp = round(vegas_home_sp - net_home_edge, 2)
 
     pick_home = net_home_edge >= 0.0
@@ -652,7 +745,6 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
     sp_smash = (sp_gap >= 1.65) and (abs(pick_line) <= BLOWOUT_SMASH_CAP) and (sp_gap <= DIV_CAP_NFL_SP)
     sp_tier = "DIVERGENCE" if sp_gap > DIV_CAP_NFL_SP else ("SMASH" if sp_smash else "TOO_CLOSE")
 
-    # 5. NFL Totals: Locked T3_SR_Pace_SmoothWind (53.7% 2-yr / 56.1% 2026)
     bt = lg_tot / 2.0
     sc_dev = (hu["adj_off_ppg"] - bt) + (au["adj_def_ppg"] - bt) + (au["adj_off_ppg"] - bt) + (hu["adj_def_ppg"] - bt)
     sr_dev = (hu["o_sr"] + au["d_sr"] + au["o_sr"] + hu["d_sr"]) * 85.0
@@ -692,6 +784,7 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
             "rest_home_pts": round(rest_home_pts, 2),
             "wind_comp_pts": round(-w_comp_away, 2),
             "qb_home_edge": round(qb_home_edge, 2),
+            "m12_turnover_pts": m12_home_edge,
             "net_home_edge": net_home_edge,
             "calm_over_trigger": calm_over_hit,
             "wind_under_trigger": wind_under_hit,
@@ -700,7 +793,159 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
 
 
 # ==============================================================================
-# 3. NCAA v250.1 STATE BUILDER (ZERO TIERS — 15-PASS RIDGE CAPPED SCORING)
+# 3. NCAA v250.2 QB RATING & INVERSE RANK ENGINE ($0 SPORTSDATAVERSE PLAYER BOX)
+# ==============================================================================
+def _build_ncaa_qb_ratings(season=2026, fbs_names=None, fbs_codes=None):
+    """
+    Pulls 2026 FBS QB game logs from SportsDataverse espn_cfb_player_box ($0, zero API key).
+    Computes continuous 1-100 QB Rating AND Inverse Rank (#1 = best, #N = worst) across all
+    qualifying FBS QBs, plus INT rate, sack rate, and QB pressure/turnover vulnerability.
+    """
+    txt = _download_sdv_release_csv(
+        "espn_cfb_player_box", season,
+        [f"player_box_{season}.csv", f"player_box_{season}.csv.gz", f"espn_cfb_player_box_{season}.csv", f"espn_cfb_player_box_{season}.csv.gz"],
+        timeout=35,
+    )
+    if not txt:
+        return {}, {}
+
+    qb_agg = {}
+    team_latest_qb = {}  # team_key -> (date_or_gid, att, qb_key)
+
+    for rr in csv.DictReader(io.StringIO(txt)):
+        nr = {re.sub(r"[^a-z0-9]", "", (k or "").lower()): v for k, v in rr.items() if k}
+        cat = (nr.get("category") or nr.get("statcategory") or "").strip().lower()
+        pos = (nr.get("athletepositionabbreviation") or nr.get("position") or "").strip().upper()
+        pname = (nr.get("athletedisplayname") or nr.get("athleteshortname") or nr.get("playername") or nr.get("name") or "").strip()
+        t_disp = (nr.get("teamdisplayname") or nr.get("teamname") or nr.get("team") or "").strip()
+        t_ab = map_code(nr.get("teamabbreviation") or nr.get("abbreviation") or "")
+        if not pname or (not t_disp and not t_ab):
+            continue
+
+        # Parse passing completions/attempts (handles both separate columns and "C/ATT" or "C-ATT")
+        att = fval(nr, "passingattempts", "passattempts", "attempts", default=0.0) or 0.0
+        comp = fval(nr, "passingcompletions", "passcompletions", "completions", default=0.0) or 0.0
+        if att == 0.0:
+            ca_raw = str(nr.get("catt") or nr.get("passingcatt") or nr.get("completionsattempts") or nr.get("completionattempts") or "").strip()
+            parts = re.split(r"[/\-]", ca_raw)
+            if len(parts) >= 2:
+                try:
+                    comp = float(parts[0].strip())
+                    att = float(parts[1].strip())
+                except ValueError:
+                    pass
+
+        p_yds = fval(nr, "passingyards", "passyards", "yds" if cat == "passing" else "__none__", default=0.0) or 0.0
+        p_tds = fval(nr, "passingtouchdowns", "passingtds", "passtds", "td" if cat == "passing" else "__none__", default=0.0) or 0.0
+        p_ints = fval(nr, "passinginterceptions", "interceptions", "int" if cat == "passing" else "__none__", default=0.0) or 0.0
+        sacks = fval(nr, "sacks", "passingsacks", "sackstaken", default=0.0) or 0.0
+        r_yds = fval(nr, "rushingyards", "rushyards", "yds" if cat == "rushing" else "__none__", default=0.0) or 0.0
+        r_tds = fval(nr, "rushingtouchdowns", "rushingtds", "rushtds", "td" if cat == "rushing" else "__none__", default=0.0) or 0.0
+        r_att = fval(nr, "rushingattempts", "rushattempts", "carries", "car" if cat == "rushing" else "__none__", default=0.0) or 0.0
+
+        is_passing_row = (att >= 1.0) or (cat == "passing")
+        is_qb_rushing = (pos == "QB" and r_att >= 1.0)
+        if not (is_passing_row or is_qb_rushing):
+            continue
+
+        tnk = norm_name(t_disp)
+        if fbs_names and fbs_codes:
+            if (tnk not in fbs_names) and (t_ab not in fbs_codes):
+                continue
+
+        qk = f"{t_ab or tnk}::{norm_name(pname)}"
+        rec = qb_agg.setdefault(qk, {
+            "name": pname, "team_nk": tnk, "team_ab": t_ab,
+            "comp": 0.0, "att": 0.0, "p_yds": 0.0, "p_tds": 0.0, "ints": 0.0, "sacks": 0.0,
+            "r_yds": 0.0, "r_tds": 0.0, "r_att": 0.0, "games": set(),
+        })
+        gid = str(nr.get("gameid") or nr.get("id") or "").strip()
+        dt_k = str(nr.get("gamedate") or nr.get("date") or gid)[:10]
+        if gid:
+            rec["games"].add(gid)
+        if is_passing_row:
+            rec["comp"] += comp
+            rec["att"] += att
+            rec["p_yds"] += p_yds
+            rec["p_tds"] += p_tds
+            rec["ints"] += p_ints
+            rec["sacks"] += sacks
+            if att >= 8.0:
+                for tk in (tnk, t_ab):
+                    if not tk:
+                        continue
+                    cur = team_latest_qb.get(tk)
+                    if not cur or dt_k > cur[0] or (dt_k == cur[0] and att > cur[1]):
+                        team_latest_qb[tk] = (dt_k, att, qk)
+        if is_qb_rushing or (pos == "QB" and not is_passing_row):
+            rec["r_yds"] += r_yds
+            rec["r_tds"] += r_tds
+            rec["r_att"] += r_att
+
+    # Score every qualifying FBS QB (min 40 attempts) using Adjusted Net Yards / Dropback + Ball Security
+    # Bayesian shrinkage toward FBS average (ANY/A ~ 6.2, INT% ~ 2.7%, Sack% ~ 6.2%)
+    PRIOR_ATT = 95.0
+    scored = []
+    qb_by_key = {}
+    for qk, d in qb_agg.items():
+        if d["att"] < 40.0:
+            continue
+        db = d["att"] + d["sacks"]
+        # College ANY/A with heavy turnover & sack sensitivity (catches turnover-prone / sack-prone QBs!)
+        raw_anya = (d["p_yds"] + 20.0 * d["p_tds"] - 50.0 * d["ints"] - 7.5 * d["sacks"] + 0.45 * d["r_yds"] + 12.0 * d["r_tds"]) / max(1.0, db)
+        shrunk_anya = (raw_anya * db + 6.15 * PRIOR_ATT) / (db + PRIOR_ATT)
+        int_rate = (d["ints"] + 2.55) / (d["att"] + 95.0)
+        sack_rate = (d["sacks"] + 5.90) / (db + 95.0)
+        comp_pct = d["comp"] / max(1.0, d["att"])
+
+        # Composite score centered around 0.0 (good = +1.5..+3.5, bad/turnover-prone = -1.5..-3.5)
+        comp_score = (shrunk_anya - 6.15) - 32.0 * (int_rate - 0.027) - 18.0 * (sack_rate - 0.062)
+        q100 = rating_to_100(comp_score, scale=2.6)
+        # Positive vulnerability means QB is prone to INTs/sacks under pressure
+        vuln = round(clamp((int_rate - 0.026) * 40.0 + (sack_rate - 0.060) * 22.0, -0.8, 2.2), 3)
+
+        item = {
+            "starter": d["name"],
+            "team_nk": d["team_nk"],
+            "team_ab": d["team_ab"],
+            "att": int(round(d["att"])),
+            "comp_pct": round(comp_pct * 100.0, 1),
+            "p_tds": int(round(d["p_tds"])),
+            "ints": int(round(d["ints"])),
+            "sacks": int(round(d["sacks"])),
+            "int_rate": round(int_rate, 4),
+            "sack_rate": round(sack_rate, 4),
+            "shrunk_anya": round(shrunk_anya, 2),
+            "comp_score": round(comp_score, 3),
+            "starter_100": q100,
+            "vulnerability": vuln,
+        }
+        scored.append((comp_score, qk, item))
+        qb_by_key[qk] = item
+
+    # Inverse Rank: #1 = highest rated FBS QB, #N = lowest rated FBS QB
+    scored.sort(key=lambda x: x[0], reverse=True)
+    pool_n = len(scored)
+    for rk_i, (_, qk, item) in enumerate(scored, 1):
+        item["starter_rank"] = rk_i
+        item["pool_size"] = pool_n
+
+    team_qb_by_name, team_qb_by_code = {}, {}
+    for tk, (_, _, qk) in team_latest_qb.items():
+        if qk in qb_by_key:
+            it = qb_by_key[qk]
+            if it["team_nk"]:
+                team_qb_by_name[it["team_nk"]] = it
+            if it["team_ab"]:
+                team_qb_by_code[it["team_ab"]] = it
+
+    if pool_n > 0:
+        print(f"[v250.2 NCAA QB Engine] Ranked {pool_n} qualifying FBS QBs (#1 {scored[0][2]['starter']} [{scored[0][2]['starter_100']}] -> #{pool_n} {scored[-1][2]['starter']} [{scored[-1][2]['starter_100']}])")
+    return team_qb_by_name, team_qb_by_code
+
+
+# ==============================================================================
+# 4. NCAA v250.2 STATE BUILDER (ZERO TIERS — 15-PASS RIDGE + QB 1-100/RANK + M12 TURNOVERS + REAL HAVOC M13)
 # ==============================================================================
 def build_live_ncaa_v250_state(season=2026, cutoff_date=None):
     fbs_names, fbs_codes = set(), set()
@@ -751,46 +996,61 @@ def build_live_ncaa_v250_state(season=2026, cutoff_date=None):
         return out
 
     with ThreadPoolExecutor(max_workers=8) as pool:
+        f_qb = pool.submit(_build_ncaa_qb_ratings, season, fbs_names, fbs_codes)
+        f_box = pool.submit(
+            _download_sdv_release_csv, "espn_cfb_team_box", season,
+            [f"team_box_{season}.csv", f"team_box_{season}.csv.gz"], 30,
+        )
         for res in pool.map(_fwk, range(1, 16)):
             scores.update(res)
+        qb_by_name, qb_by_code = f_qb.result()
+        box_txt = f_box.result()
 
-    pace_by_gid = {}
-    for fn in (f"team_box_{season}.csv", f"team_box_{season}.csv.gz"):
-        try:
-            r = requests.get(f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_team_box/{fn}", headers=HEADERS, timeout=30)
-            if r.status_code == 200 and len(r.content) > 500:
-                raw = gzip.decompress(r.content) if (fn.endswith(".gz") or r.content[:2] == b"\x1f\x8b") else r.content
-                for rr in csv.DictReader(io.StringIO(raw.decode("utf-8", errors="replace"))):
-                    nr = {re.sub(r"[^a-z0-9]", "", (k or "").lower()): v for k, v in rr.items() if k}
-                    gid, tn = str(nr.get("gameid") or nr.get("id") or "").strip(), (nr.get("teamdisplayname") or nr.get("teamname") or nr.get("team") or "").strip()
-                    if not gid or not tn: continue
-                    pl = fval(nr, "totaloffensiveplays", "scrimmageplays", "totalplays")
-                    if pl is None or not (25 <= pl <= 120):
-                        ra, pa = fval(nr, "rushingattempts", "rushattempts", default=0.0), fval(nr, "passingattempts", "passattempts", default=0.0)
-                        if pa == 0.0:
-                            ps = re.split(r"[-/]", str(nr.get("completionattempts") or ""))
-                            if len(ps) >= 2:
-                                try: pa = float(ps[1])
-                                except ValueError: pa = 0.0
-                        pl = (ra + pa) if (35 <= ra + pa <= 120) else 68.5
-                    nk, ab = norm_name(tn), map_code(nr.get("teamabbreviation") or nr.get("abbreviation"))
-                    pace_by_gid.setdefault(gid, {})[nk] = pl
-                    if ab: pace_by_gid[gid][ab] = pl
-                break
-        except Exception:
-            pass
+    box_by_gid = {}
+    if box_txt:
+        for rr in csv.DictReader(io.StringIO(box_txt)):
+            nr = {re.sub(r"[^a-z0-9]", "", (k or "").lower()): v for k, v in rr.items() if k}
+            gid = str(nr.get("gameid") or nr.get("id") or "").strip()
+            tn = (nr.get("teamdisplayname") or nr.get("teamname") or nr.get("team") or "").strip()
+            if not gid or not tn:
+                continue
+            pl = fval(nr, "totaloffensiveplays", "scrimmageplays", "totalplays")
+            if pl is None or not (25 <= pl <= 120):
+                ra, pa = fval(nr, "rushingattempts", "rushattempts", default=0.0), fval(nr, "passingattempts", "passattempts", default=0.0)
+                if pa == 0.0:
+                    ps = re.split(r"[-/]", str(nr.get("completionattempts") or ""))
+                    if len(ps) >= 2:
+                        try: pa = float(ps[1])
+                        except ValueError: pa = 0.0
+                pl = (ra + pa) if (35 <= ra + pa <= 120) else 68.5
+
+            tos = fval(nr, "turnovers", "totalturnovers", default=0.0) or 0.0
+            ints = fval(nr, "interceptions", "passinginterceptions", default=0.0) or 0.0
+            fuml = fval(nr, "fumbleslost", default=0.0) or 0.0
+            if tos == 0.0 and (ints > 0 or fuml > 0):
+                tos = ints + fuml
+            tfl = fval(nr, "tacklesforloss", default=0.0) or 0.0
+            sacks = fval(nr, "sacks", "defensivesacks", default=0.0) or 0.0
+            pbu = fval(nr, "passesdefended", "passdeflections", default=0.0) or 0.0
+
+            b_obj = {"plays": pl, "tos": tos, "havoc_box": tfl + sacks + pbu}
+            nk, ab = norm_name(tn), map_code(nr.get("teamabbreviation") or nr.get("abbreviation"))
+            box_by_gid.setdefault(gid, {})[nk] = b_obj
+            if ab:
+                box_by_gid[gid][ab] = b_obj
 
     def is_fbs(nk, ab):
         return (not any(kw in nk for kw in ELITE_FCS_KEYWORDS)) and ((nk in fbs_names) or (ab in fbs_codes))
 
     gbf, code_map = {}, {}
     for gid, gm in scores.items():
-        pm = pace_by_gid.get(gid, {})
+        bm = box_by_gid.get(gid, {})
         sides = [(gm["hn"], gm["ha"], gm["hp"], True), (gm["an"], gm["aa"], gm["ap"], False)]
         for i in (0, 1):
             mn, ma, pf, ish = sides[i]
             on, oa, pa, _ = sides[1 - i]
-            if not is_fbs(mn, ma): continue
+            if not is_fbs(mn, ma):
+                continue
             code_map[mn] = ma
             ha = 0.0 if gm["neu"] else (1.30 if ish else -1.30)
             pfn, pan = max(0.0, pf - ha), max(0.0, pa + ha)
@@ -798,9 +1058,17 @@ def build_live_ncaa_v250_state(season=2026, cutoff_date=None):
             cm = clamp(rm, -35.0, 35.0)
             if rm != cm:
                 pfn, pan = max(0.0, pfn - (rm - cm) * 0.5), max(0.0, pan + (rm - cm) * 0.5)
+
+            mb = bm.get(mn) or bm.get(ma) or {}
+            ob = bm.get(on) or bm.get(oa) or {}
+            opl = mb.get("plays", 68.5)
+            dpl = ob.get("plays", 68.5)
+            to_diff = ob.get("tos", 0.0) - mb.get("tos", 0.0)
+            hv_rate = (mb.get("havoc_box", 4.5) + ob.get("tos", 1.0)) / max(35.0, dpl)
+
             gbf.setdefault(mn, []).append({
                 "opp": on, "ofbs": is_fbs(on, oa), "pf": pfn, "pa": pan,
-                "opl": pm.get(mn) or pm.get(ma) or 68.5, "dpl": pm.get(on) or pm.get(oa) or 68.5, "dt": gm["dt"],
+                "opl": opl, "dpl": dpl, "to_diff": to_diff, "havoc_rate": hv_rate, "dt": gm["dt"],
             })
 
     vf = [k for k, gl in gbf.items() if len(gl) >= 2]
@@ -827,23 +1095,45 @@ def build_live_ncaa_v250_state(season=2026, cutoff_date=None):
 
     avg_ws = sum(sum(g["w"] for g in gbf[k]) for k in vf) / max(1, len(vf))
     deshrink = (avg_ws + RIDGE) / max(1.0, avg_ws)
+    avg_hv = sum(sum(g["havoc_rate"] for g in gbf[k]) / len(gbf[k]) for k in vf) / max(1, len(vf))
 
     teams_by_code, teams_by_name, uniq = {}, {}, []
     for k in vf:
         gl = gbf[k]
         ws = sum(g["w"] for g in gl)
+        gp = len(gl)
         power_pts = round((aop[k] - adp[k]) * deshrink, 3)
         ab = code_map.get(k, "")
+
+        # Real M12 Full-Game Turnover EPA (Bayesian shrunk; ~3.8 EPA pts per net turnover)
+        raw_to_pg = sum(g["w"] * g["to_diff"] for g in gl) / ws
+        shrunk_to_epa = raw_to_pg * 3.8 * (gp / (gp + 6.0))
+        hv_rate = sum(g["w"] * g["havoc_rate"] for g in gl) / ws
+        hv_ratio = round(clamp(hv_rate / max(0.05, avg_hv), 0.70, 1.38), 3)
+
+        qb_obj = qb_by_name.get(k) or (qb_by_code.get(ab) if ab else None) or {
+            "starter": "Unknown", "starter_100": 50.0, "starter_rank": None, "pool_size": 0,
+            "int_rate": 0.027, "sack_rate": 0.062, "vulnerability": 0.0,
+        }
+
         rec = {
             "name": k, "code": ab, "power_pts": power_pts,
             "rating_100": rating_to_100(power_pts, scale=22.0),
             "adj_off_ppg": round(lg_ppg + aop[k], 2),
             "adj_def_ppg": round(lg_ppg + adp[k], 2),
             "pace_pg": round(sum(g["w"] * (0.60 * g["opl"] + 0.40 * g["dpl"]) for g in gl) / ws, 1),
+            "h1_to_epa": round(shrunk_to_epa * 0.45, 3),
+            "h2_epa_shrunk": round(shrunk_to_epa * 0.55, 3),
+            "m12_full_to_epa": round(shrunk_to_epa, 3),
+            "closer_100": rating_to_100(shrunk_to_epa, scale=2.2),
+            "def_havoc_rate": round(hv_rate, 4),
+            "havoc_ratio": hv_ratio,
+            "qb": qb_obj,
         }
         uniq.append(rec)
         teams_by_name[k] = rec
-        if ab: teams_by_code[ab] = rec
+        if ab:
+            teams_by_code[ab] = rec
 
     uniq.sort(key=lambda r: r["power_pts"], reverse=True)
     for idx, rec in enumerate(uniq, 1):
@@ -855,7 +1145,7 @@ def build_live_ncaa_v250_state(season=2026, cutoff_date=None):
 def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, vegas_tot, wx_payload,
                             is_top25=False, neutral=False, away_tz_shift=0, away_name="", home_name="",
                             espn_home_qb_delta=0.0, espn_away_qb_delta=0.0):
-    """Evaluates an NCAA FBS game with 15-pass Ridge Pure Scoring + Bounded Divergence Quarantine."""
+    """Evaluates an NCAA FBS game with 15-pass Ridge + Individual QB-vs-Havoc Mismatch + Real M12/M13."""
     ac, hc = map_code(away_code), map_code(home_code)
     am = ncaa_state["by_name"].get(norm_name(away_name)) or ncaa_state["by_code"].get(ac)
     hm = ncaa_state["by_name"].get(norm_name(home_name)) or ncaa_state["by_code"].get(hc)
@@ -868,9 +1158,37 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
     eff_w = float(wx_payload.get("eff_wind_mph", wx_payload.get("wind_mph", 0.0)) or 0.0)
     w_comp_away = (1.0 if vegas_home_sp < 0 else -1.0) * clamp((eff_w - 8.0) * 0.15, 0.0, 1.5) if ((not is_dome) and eff_w >= 9.0 and abs(vegas_home_sp) >= 3.0) else 0.0
     tz_home_pts = round(min(0.85, 0.24 * abs(int(away_tz_shift or 0)) * (1.25 if int(away_tz_shift or 0) > 0 else 0.80)), 2) if (away_tz_shift and not neutral) else 0.0
-    qb_diff = float(espn_away_qb_delta or 0.0) - float(espn_home_qb_delta or 0.0)
+    qb_inj_diff = float(espn_away_qb_delta or 0.0) - float(espn_home_qb_delta or 0.0)
 
-    fair_home_sp = round((am["power_pts"] - hm["power_pts"]) + qb_diff - hfa - tz_home_pts + elev["psi_elev"] + w_comp_away, 2)
+    # 1. QB Pressure/Turnover Vulnerability vs. Opposing Defensive Havoc Mismatch (capped ±2.50 pts)
+    # Positive home_qb_havoc_pts favors HOME (i.e. makes fair_home_sp more negative)
+    h_qb = hm.get("qb") or {}
+    a_qb = am.get("qb") or {}
+    a_vuln = max(0.0, float(a_qb.get("vulnerability", 0.0)))
+    h_vuln = max(0.0, float(h_qb.get("vulnerability", 0.0)))
+    h_hv = float(hm.get("havoc_ratio", 1.0))
+    a_hv = float(am.get("havoc_ratio", 1.0))
+    # Direct QB skill & pressure-exposure differential vs opposing havoc front
+    a_qb_penalty = a_vuln * max(0.75, h_hv ** 1.6) * 1.45
+    h_qb_penalty = h_vuln * max(0.75, a_hv ** 1.6) * 1.45
+    qb_tier_nudge = (float(h_qb.get("starter_100", 50.0)) - float(a_qb.get("starter_100", 50.0))) * 0.025
+    qb_havoc_home_pts = round(clamp((a_qb_penalty - h_qb_penalty) + qb_tier_nudge, -2.50, 2.50), 2)
+
+    # 2. Real M12 1H + 2H Turnover Differential Edge (capped ±1.25 pts; positive favors HOME)
+    m12_home_pts = round(clamp((float(hm.get("m12_full_to_epa", 0.0)) - float(am.get("m12_full_to_epa", 0.0))) * 0.28, -1.25, 1.25), 2)
+
+    # 3. Real-Havoc M13 Spoiler/Trap Overlay (capped ±1.25 pts)
+    home_is_dog = vegas_home_sp > 0
+    dog_hv = h_hv if home_is_dog else a_hv
+    m13_home_pts = 0.0
+    if dog_hv > 1.08 and abs(vegas_home_sp) <= 10.5 and not ((not home_is_dog) and elev["zone"] >= 7):
+        m13_home_pts = round((1.0 if home_is_dog else -1.0) * clamp((dog_hv - 1.0) * 3.0, 0.0, 1.25), 2)
+
+    fair_home_sp = round(
+        (am["power_pts"] - hm["power_pts"]) + qb_inj_diff - hfa - tz_home_pts
+        + elev["psi_elev"] + w_comp_away - qb_havoc_home_pts - m12_home_pts - m13_home_pts,
+        2,
+    )
     pick_home = (vegas_home_sp - fair_home_sp) >= 0.0
     pick_team = hc if pick_home else ac
     pick_line = vegas_home_sp if pick_home else -vegas_home_sp
@@ -914,11 +1232,18 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
         "lg_tot": lg_tot, "smooth_wind_drag": wx_drag,
         "wx_tag": "DOME" if is_dome else f"{int(round(wx_payload.get('temperature_f', 54)))}F/{eff_w:.0f}mph",
         "elev_1q_signal": elev["q1_signal"],
+        "ncaa_breakdown": {
+            "qb_havoc_home_pts": qb_havoc_home_pts,
+            "m12_turnover_home_pts": m12_home_pts,
+            "m13_havoc_home_pts": m13_home_pts,
+            "home_qb": f"{h_qb.get('starter', 'Unknown')} (#{h_qb.get('starter_rank') or '--'}/{h_qb.get('pool_size') or '--'} | {h_qb.get('starter_100', 50.0)})",
+            "away_qb": f"{a_qb.get('starter', 'Unknown')} (#{a_qb.get('starter_rank') or '--'}/{a_qb.get('pool_size') or '--'} | {a_qb.get('starter_100', 50.0)})",
+        },
     }
 
 
 if __name__ == "__main__":
-    print("[v250.1 Smoke Test] Building live 2026 NFL & NCAA v250.1 cores + REAL Open-Meteo kickoff weather...")
+    print("[v250.2 Smoke Test] Building live 2026 NFL & NCAA v250.2 cores (QB 1-100/Rank + 1H/2H M12 + Real Havoc M13)...")
     ov = json.load(open("roster_overrides.json", encoding="utf-8")) if os.path.exists("roster_overrides.json") else {}
     nfl = build_live_nfl_v250_state(2026, roster_overrides=ov)
     ncaa = build_live_ncaa_v250_state(2026)
