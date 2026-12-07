@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v267.3 — 🍆💦 RAW DOGS + UNIFIED NFL/NCAA 58.7% ML DOG SMASH FLOOR + v250.2 NO-FLIP ML & SPREAD PARITY + W14+ v250 BANNER + QB 1-100/RANK & 1H/2H M12/M13 DOSSIER)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v267.4 — OMIT TEASES FROM LEDGER TOTALS + 🍆💦 RAW DOGS + UNIFIED NFL/NCAA 58.7% ML DOG SMASH FLOOR + v250.2 NO-FLIP ML & SPREAD PARITY + W14+ v250 BANNER)
  * Synced 1:1 with math_engine.js (v330), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -3500,7 +3500,12 @@ function renderHistoricalLedger() {
                 const tipProj = Number(rec.tip_proj !== undefined ? rec.tip_proj : vegasLine);
                 const tipWinPct = Number(rec.tip_win_pct !== undefined ? rec.tip_win_pct : 50);
                 const tipEvPct = Number(rec.tip_ev_pct !== undefined ? rec.tip_ev_pct : 0);
-                const ledgerTier = (rec.tier_badge === "DIVERGENCE" || rec.divergence_quarantined) ? "DIVERGENCE" : (rec.tier_badge === "SMASH" ? "SMASH" : getTierFromEv(tipEvPct));
+                const rawLedgerBadge = rec.tier_badge || rec.tip_badge || "";
+                const ledgerTier = (rawLedgerBadge === "DIVERGENCE" || rec.divergence_quarantined)
+                    ? "DIVERGENCE"
+                    : (rawLedgerBadge === "SMASH"
+                        ? "SMASH"
+                        : (rawLedgerBadge === "TOO_CLOSE" ? "TOO_CLOSE" : getTierFromEv(tipEvPct)));
                 const tipColor = getTierColor(ledgerTier);
 
                 const archEng = (typeof getLeagueEngine === "function") ? getLeagueEngine(entryLeague) : null;
@@ -3579,9 +3584,11 @@ function renderHistoricalLedger() {
                     bdAltLabel, bdAltEvPct, gradedTip, missByPts
                 );
 
+                const isTease = (ledgerTier === "TOO_CLOSE");
+
                 if (["HIT", "MISS", "BLUE_BALLS", "PUSH"].includes(gradedTip)) {
-                    // Always keep persistent W13+ Production Engine Overall Strip 100% synced with live ESPN grades
-                    if (isProdEra) {
+                    // Always keep persistent W14+ Production Engine Overall Strip synced with live ESPN grades (Teases omitted — quarantined in All Tease vault)
+                    if (isProdEra && !isTease) {
                         if (isSpread) {
                             if (gradedTip !== "PUSH") tallyObj(prodOverall.spread, gradedTip);
                             if (gradedFloor && gradedFloor !== "PUSH") tallyObj(prodOverall.keyAlt, gradedFloor);
@@ -3591,19 +3598,21 @@ function renderHistoricalLedger() {
                         }
                     }
                     if (!inActiveScope) return;
-                    if (gradedTip !== "PUSH") {
-                        tally("tip_all", gradedTip);
-                        tally("balls_deep_all", gradedBd);
-                        tally("safe_floors", gradedFloor);
-                        tally("ceilings", gradedCeiling);
-                        if (gradedWong && gradedWong !== "PUSH") tally("wong_teasers", gradedWong);
+                    if (!isTease) {
+                        if (gradedTip !== "PUSH") {
+                            tally("tip_all", gradedTip);
+                            tally("balls_deep_all", gradedBd);
+                            tally("safe_floors", gradedFloor);
+                            tally("ceilings", gradedCeiling);
+                            if (gradedWong && gradedWong !== "PUSH") tally("wong_teasers", gradedWong);
+                        }
+                        vaultRows.tip_vs_bd.push(rowHTML);
+                        vaultRows.floors_ceilings.push(buildFloorCeilingRow(
+                            weekLabel, cleanMatchup, statusLabel, type, pickLabel, vegasLine,
+                            safeFloorLabel, safeFloorWinPct, gradedFloor, floorMissBy,
+                            bdAltLabel, bdAltEvPct, gradedCeiling, ceilingMissBy
+                        ));
                     }
-                    vaultRows.tip_vs_bd.push(rowHTML);
-                    vaultRows.floors_ceilings.push(buildFloorCeilingRow(
-                        weekLabel, cleanMatchup, statusLabel, type, pickLabel, vegasLine,
-                        safeFloorLabel, safeFloorWinPct, gradedFloor, floorMissBy,
-                        bdAltLabel, bdAltEvPct, gradedCeiling, ceilingMissBy
-                    ));
                     if (slot) {
                         if (gradedTip !== "PUSH") {
                             tally("flagship_5pack", gradedTip);
@@ -3737,11 +3746,11 @@ function renderHistoricalLedger() {
             title = `💣 GRENADES DODGED VAULT (≤-19.0% EV TRAPS AVOIDED)`;
             rowsHTML = vaultRows.grenades_dodged.join("");
         } else if (AppState.activeLedgerVault === "floors_ceilings") {
-            title = `🔑 2-KEY ALTS, WONG TEASERS & CEILINGS (+φ)`;
+            title = `🔑 2-KEY ALTS, WONG TEASERS & CEILINGS (+φ) · TEASES OMITTED`;
             colsHead = `<tr><th>Week &amp; Final</th><th>Market</th><th>Base Pick</th><th>🔑 2-Key / Safe Floor</th><th>Floor Result</th><th>🎯 Ceiling (+φ)</th><th>Ceiling Result</th></tr>`;
             rowsHTML = vaultRows.floors_ceilings.join("");
         } else if (AppState.activeLedgerVault === "tip_vs_bd") {
-            title = `⚡ TIP RAW vs. BALLS DEEP MASTER ARCHIVE`;
+            title = `⚡ TIP RAW vs. BALLS DEEP MASTER ARCHIVE (TEASES OMITTED)`;
             rowsHTML = vaultRows.tip_vs_bd.join("");
         } else if (AppState.activeLedgerVault === "ml_winners") {
             title = `🏆 STRAIGHT-UP ML WINNERS & 🍆💦 RAW DOGS VAULT`;
@@ -3800,7 +3809,7 @@ function renderHistoricalLedger() {
     const prodOverallStripHTML = `
         <div class="engine-overall-strip ${selectedScope === "PROD_OVERALL" ? "active" : ""}" onclick="window.toggleProdOverallStrip()" title="Click to toggle all 7 Vault Cards between Active Week (${activeWeekLabel}) and Production Engine Overall (W${PROD_ENGINE_MIN_WEEK}+)">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span class="badge b-smash">⚡ PRODUCTION ENGINE OVERALL (W${PROD_ENGINE_MIN_WEEK}+ · v250)</span>
+                <span class="badge b-smash">⚡ PRODUCTION ENGINE OVERALL (W${PROD_ENGINE_MIN_WEEK}+ · v250 · TEASES OMITTED)</span>
                 <span class="mono" style="font-size:11px; color:var(--text-2);">${selectedScope === "PROD_OVERALL" ? `Viewing Full W${PROD_ENGINE_MIN_WEEK}+ · Click for Active Week` : `Viewing ${selectedScope === "CURRENT" ? activeWeekLabel : selectedScope} · Click for W${PROD_ENGINE_MIN_WEEK}+ Overall`}</span>
             </div>
             <div class="eos-metrics">
@@ -3972,4 +3981,4 @@ function renderLiveBottomTicker() {
     track.style.animationDuration = `${durSec}s`;
     track.innerHTML = `<span>${joined}</span>${sep}<span>${joined}</span>`;
 }
-// === END OF APP_CONTROLLER.JS (v267.3) ===
+// === END OF APP_CONTROLLER.JS (v267.4) ===
