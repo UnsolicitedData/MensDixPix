@@ -1,6 +1,8 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — 13-MODULE MASTER COMPENDIUM ENGINE (v330 — LOCKED PURE-FOOTBALL CORE: NFL POSITION-UNIT MATCHUPS + T3 SR/PACE/SMOOTH-WIND TOTALS + NCAA ZERO-TIER RIDGE)
- * Synced 1:1 with scraper.py (v250.1) & v250_core_engine.py (322-game 2-Year NFL + 133-game NCAA validated core)
+ * DIXPIX QUANTITATIVE ENGINE — 13-MODULE MASTER COMPENDIUM ENGINE (v331 — LOCKED PURE-FOOTBALL CORE: NFL POSITION-UNIT MATCHUPS + T3 SR/PACE/DAMPED-SHELTERED-WIND TOTALS + NCAA ZERO-TIER RIDGE)
+ * Synced 1:1 with scraper.py (v250.4) & v250_core_engine.py (v250.3 — 322-game 2-Year NFL + 133-game NCAA validated core)
+ *  - v331 Weather Parity: Sustained-anchored effective wind (min(5.0, 0.20 * gust excess)) + canopy/bowl
+ *    shelter multipliers (SEA 0.72, MIA 0.75) + smooth -4.5 max wind drag curve (0.12*w + 0.012*w^2)
  *  - PURE OG MODULES 1–9 RESTORED: 100% Independent Fair Margin (ZERO Vegas-Spread Anchoring)
  *  - Live Roster/Injury Integration (qb_replacement_delta) + Fixed opp_rz_dvoa Sign
  *  - Strict M1–M9 Firewall in Just the Tip | Full M11–M13 Physics & Sacred Geometry in Balls Deep/DaVinci
@@ -30,6 +32,69 @@ const FIBONACCI_TIERS = {
     TIER_4: 8,  // 10.53% Friction & Circadian Schedule
     SUM_F: 76
 };
+
+// Outdoor stadiums with substantial roof canopies / deep bowls that mute 10m open-air wind (1:1 with v250_core_engine.py v250.3)
+const PARTIAL_ROOF_SHELTER = {
+    SEA: 0.72, // Lumen Field: cantilevered twin canopies + steep enclosed bowl walls
+    MIA: 0.75  // Hard Rock Stadium: 4-sided open-air canopy shading 92% of seating
+};
+
+const PARTIAL_ROOF_COORDS = {
+    SEA: { lat: 47.60, lon: -122.33, mult: 0.72 },
+    MIA: { lat: 25.96, lon: -80.24, mult: 0.75 }
+};
+
+function getStadiumShelterMult(envPayload = {}, homeCode = "") {
+    const env = envPayload || {};
+    if (env.is_dome) return 0.0;
+    if (env.shelter_mult !== undefined && env.shelter_mult !== null && !isNaN(Number(env.shelter_mult))) {
+        const s = Number(env.shelter_mult);
+        if (s > 0) return Math.max(0.50, Math.min(1.00, s));
+    }
+    const hc = String(homeCode || env.home_code || env.home_team || "").trim().toUpperCase();
+    if (hc && PARTIAL_ROOF_SHELTER[hc] !== undefined) {
+        return PARTIAL_ROOF_SHELTER[hc];
+    }
+    if (env.lat !== undefined && env.lon !== undefined && env.lat !== null && env.lon !== null) {
+        const la = Number(env.lat);
+        const lo = Number(env.lon);
+        if (!isNaN(la) && !isNaN(lo)) {
+            const keys = Object.keys(PARTIAL_ROOF_COORDS);
+            for (let i = 0; i < keys.length; i++) {
+                const c = PARTIAL_ROOF_COORDS[keys[i]];
+                if (Math.abs(la - c.lat) <= 0.05 && Math.abs(lo - c.lon) <= 0.05) {
+                    return c.mult;
+                }
+            }
+        }
+    }
+    return 1.0;
+}
+
+function computeEffectiveWind(windMph, gustsMph = 0.0, shelterMult = 1.0) {
+    const w = Math.max(0.0, Number(windMph || 0.0));
+    const gRaw = (gustsMph !== undefined && gustsMph !== null && gustsMph !== "") ? Number(gustsMph) : w;
+    const g = Math.max(w, isNaN(gRaw) ? w : gRaw);
+    const gustAdd = Math.min(5.0, 0.20 * Math.max(0.0, g - w));
+    const shRaw = (shelterMult !== undefined && shelterMult !== null) ? Number(shelterMult) : 1.0;
+    const sh = Math.max(0.50, Math.min(1.00, isNaN(shRaw) ? 1.0 : shRaw));
+    return Number(((w + gustAdd) * sh).toFixed(1));
+}
+
+function resolveEffectiveWind(envPayload = {}, homeCode = "") {
+    const env = envPayload || {};
+    if (env.is_dome) return 0.0;
+    // Trust server eff_wind_mph directly when produced by v250.3+ (identified by shelter_mult field)
+    if (env.shelter_mult !== undefined && env.shelter_mult !== null && env.eff_wind_mph !== undefined && env.eff_wind_mph !== null && !isNaN(Number(env.eff_wind_mph))) {
+        return Number(Number(env.eff_wind_mph).toFixed(1));
+    }
+    const w = (env.wind_mph !== undefined && env.wind_mph !== null)
+        ? Number(env.wind_mph)
+        : Number(env.wind_speed_mph || 0.0);
+    const g = (env.wind_gusts_mph !== undefined && env.wind_gusts_mph !== null) ? Number(env.wind_gusts_mph) : w;
+    const sh = getStadiumShelterMult(env, homeCode);
+    return computeEffectiveWind(w, g, sh);
+}
 
 // ==========================================
 // MODULE 1: IMPLIED BREAK-EVEN & VIG-FREE PROBABILITY (UNTOUCHED)
@@ -212,33 +277,37 @@ function calcPropAltMER(baseTrueProb, altTrueProb, baseOdds, altOdds) {
 }
 
 // ==========================================
-// MODULE 7: BAROMETRIC AIR DENSITY & BALLISTIC DRAG (UNTOUCHED)
+// MODULE 7: BAROMETRIC AIR DENSITY & BALLISTIC DRAG (v331 SHELTERED EFFECTIVE WIND)
 // ==========================================
 function calcBarometricBallistics(envPayload) {
-    if (envPayload.is_dome) {
+    const env = envPayload || {};
+    if (env.is_dome) {
         return {
             airDensityRho: 1.204,
             dragForceFd: 0,
             fgRangeShiftYards: 1.15,
             deepPassShiftYards: 0.75,
-            passGameModifierYards: 2.52
+            passGameModifierYards: 2.52,
+            effectiveWindMph: 0.0,
+            shelterMult: 0.0
         };
     }
     const Rd = 287.058, Rv = 461.495, rho0 = 1.225;
-    const T = envPayload.temp_kelvin !== undefined
-        ? envPayload.temp_kelvin
-        : (envPayload.temperature_f !== undefined ? ((envPayload.temperature_f - 32) * 5 / 9) + 273.15 : 288.15);
+    const T = env.temp_kelvin !== undefined
+        ? env.temp_kelvin
+        : (env.temperature_f !== undefined ? ((env.temperature_f - 32) * 5 / 9) + 273.15 : 288.15);
 
-    const pTotalPa = (envPayload.pressure_hpa || 1013.25) * 100;
-    const pvPa = (envPayload.vapor_pressure || 10.0) * 100;
+    const pTotalPa = (env.pressure_hpa || 1013.25) * 100;
+    const pvPa = (env.vapor_pressure || 10.0) * 100;
     const pdPa = Math.max(0, pTotalPa - pvPa);
     const rho = (pdPa / (Rd * T)) + (pvPa / (Rv * T));
 
     const vRel = 27.0, Cd = 0.055, areaCross = 0.024;
     const dragForceFd = 0.5 * rho * Math.pow(vRel, 2) * Cd * areaCross;
 
-    const windSpeed = envPayload.wind_mph !== undefined ? envPayload.wind_mph : (envPayload.wind_speed_mph || 0);
-    const windType = envPayload.wind_direction_head_cross || "cross";
+    const shelterMult = getStadiumShelterMult(env);
+    const windSpeed = resolveEffectiveWind(env);
+    const windType = env.wind_direction_head_cross || "cross";
     let wHead = 0, wCross = 0;
     if (windType === "head") wHead = windSpeed;
     else if (windType === "tail") wHead = -windSpeed;
@@ -253,7 +322,9 @@ function calcBarometricBallistics(envPayload) {
         dragForceFd: Number(dragForceFd.toFixed(4)),
         fgRangeShiftYards: Number(fgRangeShift.toFixed(2)),
         deepPassShiftYards: Number(deepPassShift.toFixed(2)),
-        passGameModifierYards: Number(passGameMod.toFixed(2))
+        passGameModifierYards: Number(passGameMod.toFixed(2)),
+        effectiveWindMph: windSpeed,
+        shelterMult: shelterMult
     };
 }
 
@@ -511,7 +582,7 @@ function calcFullGameFairMargin(gameData, phiCirc, psiCoupled11_12 = 0, mode = "
     );
     const thirdStringTeam = homeIsThirdString ? (gameData.home_team || "HOME") : (awayIsThirdString ? (gameData.away_team || "AWAY") : null);
 
-    // v330 LOCKED PURE-FOOTBALL CORE FAIR SPREAD (1:1 parity with scraper.py v250.1 & v250_core_engine.py)
+    // v331 LOCKED PURE-FOOTBALL CORE FAIR SPREAD (1:1 parity with scraper.py v250.4 & v250_core_engine.py v250.3)
     // Uses locked v250_model.fair_home_sp (NFL Position-Unit Matchups + Rest + Wind Compression | NCAA Zero-Tier Ridge)
     // when present in data.json, falling back cleanly to the legacy EPA formula for archived pre-v250 ledger replays.
     const epaPoints = GOLDEN_PLAY_SCALER * epaDiff;
@@ -838,16 +909,15 @@ function calcKeyNumberAltSpread(baseLine, modelFairLine, baseOdds = -110, logist
 }
 
 // ==========================================
-// BACK-TO-OUR-ROOTS REGIME SAFE TOTALS ENGINE (KILLS THE 42.986 BLIND FADE BUG!)
+// BACK-TO-OUR-ROOTS REGIME SAFE TOTALS ENGINE (v331 — SYNCED WITH DAMPED & SHELTERED EFFECTIVE WIND)
 //   - Inflated / Dome Shootouts -> Drop DOWN 4–5 pts to Safe Alt OVER (-175 / -180)
 //   - Grind-Fests / Cold / Wind / Backup QB / Zone 7+ Altitude -> Buy UP 4 pts to Safe Alt UNDER (-175)
-//   - Neutral Mid-Range -> NEUTRAL_PASS (no forced contrarian fade)
+//   - Neutral Mid-Range -> TIP_ALIGNED_SAFE
 // ==========================================
 function calcReportCalibratedTotal(vegasTotal, ogTipTotal, envPayload = {}, circPayload = {}, elevMatrix = null, gameLeague = "NFL", hasBackupQb = false) {
     const vTot = Number(vegasTotal || ogTipTotal || 45.0);
     const isDome = Boolean(envPayload && envPayload.is_dome);
     const tempF = isDome ? 72.0 : Number(envPayload.temperature_f !== undefined ? envPayload.temperature_f : 58.0);
-    const windMph = isDome ? 0.0 : Number(envPayload.wind_mph !== undefined ? envPayload.wind_mph : 5.0);
     const absTz = Math.abs(Number((circPayload && circPayload.away_tz_shift) || 0));
     const elevZone = (elevMatrix && elevMatrix.zoneNumber) ? Number(elevMatrix.zoneNumber) : 1;
     const elevTotDrag = (elevMatrix && elevMatrix.elevationTotalDragPts) ? Number(elevMatrix.elevationTotalDragPts) : 0.0;
@@ -855,10 +925,9 @@ function calcReportCalibratedTotal(vegasTotal, ogTipTotal, envPayload = {}, circ
     const ballistics = calcBarometricBallistics(envPayload || {});
     const rho = ballistics.airDensityRho || 1.225;
 
-    const gustsMph = isDome ? 0.0 : Number(envPayload.wind_gusts_mph !== undefined ? envPayload.wind_gusts_mph : windMph);
-    const effWind = Math.max(windMph, 0.72 * gustsMph);
+    const effWind = isDome ? 0.0 : resolveEffectiveWind(envPayload || {});
     const tipTot = Number(ogTipTotal !== undefined && ogTipTotal !== null ? ogTipTotal : vTot);
-    // v325: M7 weather/cold/wind/active-QB drag now live inside Tip; Balls Deep adds ONLY M8 TZ + M11 Elevation hypoxia!
+    // v325+: M7 weather/cold/wind/active-QB drag now live inside Tip; Balls Deep adds ONLY M8 TZ + M11 Elevation hypoxia!
     const coldDrag = 0.0;
     const windDrag = 0.0;
     const tzDrag = absTz >= 3 ? -1.35 : (absTz === 2 ? -0.60 : 0.0);
@@ -1097,8 +1166,8 @@ function calcMasterFibonacciAggregate(moduleScores, fibLookupFn = 13, intensityS
 }
 
 // ==========================================
-// SHARED M7 SMOOTH KICKOFF WIND & INDEPENDENT TOTAL ENGINE (v330 — 1:1 PARITY WITH SCRAPER.PY v250.1)
-//   - Smooth continuous kickoff wind ramp starting at 7 mph (ZERO 10 mph cliff, ZERO dry-cold drag)
+// SHARED M7 SMOOTH KICKOFF WIND & INDEPENDENT TOTAL ENGINE (v331 — 1:1 PARITY WITH v250_core_engine.py v250.3)
+//   - Sustained-anchored effective wind + canopy/bowl shelter (SEA 0.72, MIA 0.75) + capped -4.5 wind drag
 //   - Honors locked v250_fair_total (NFL T3_SR_Pace_SmoothWind | NCAA Ridge Scoring + Pace + Smooth Wind)
 // ==========================================
 function calcM7WeatherTotalDrag(envPayload = {}, gameLeague = "NFL", activeQbOutCnt = 0, isLateSeason = false) {
@@ -1110,12 +1179,14 @@ function calcM7WeatherTotalDrag(envPayload = {}, gameLeague = "NFL", activeQbOut
         return Number((0.85 + qbDrag).toFixed(2));
     }
 
-    const windMph = (env.wind_mph !== undefined && env.wind_mph !== null) ? Number(env.wind_mph) : 5.0;
-    const gustsMph = (env.wind_gusts_mph !== undefined && env.wind_gusts_mph !== null) ? Number(env.wind_gusts_mph) : windMph;
+    if (env.shelter_mult !== undefined && env.shelter_mult !== null && env.smooth_wind_drag !== undefined && env.smooth_wind_drag !== null && !isNaN(Number(env.smooth_wind_drag))) {
+        return Number(Math.max(-9.5, Math.min(1.5, Number(env.smooth_wind_drag) + qbDrag)).toFixed(2));
+    }
+
+    const effWind = resolveEffectiveWind(env);
     const precip = Number(env.precipitation || env.rain || env.snowfall || 0.0);
-    const effWind = Math.max(windMph, 0.72 * gustsMph);
     const wOver = Math.max(0.0, effWind - 7.0);
-    const windDrag = -Math.min(6.0, (0.12 * wOver) + (0.015 * wOver * wOver));
+    const windDrag = -Math.min(4.5, (0.12 * wOver) + (0.012 * wOver * wOver));
     const precipDrag = -Math.min(2.2, precip * 1.1);
 
     return Number(Math.max(-9.5, Math.min(1.5, windDrag + precipDrag + qbDrag)).toFixed(2));
@@ -1126,7 +1197,7 @@ function calcIndependentTotalTip(homeTel = {}, awayTel = {}, gameLeague = "NFL",
     const maxTotCap = (gameLeague === "NCAA") ? 78.0 : 65.0;
     const delayDrag = Number(delayTotalDragPts || 0);
 
-    // 1:1 v250.1 LOCKED TOTAL PARITY (NFL T3_SR_Pace_SmoothWind | NCAA Ridge Scoring + Pace + Smooth Kickoff Wind)
+    // 1:1 v250.3 LOCKED TOTAL PARITY (NFL T3_SR_Pace_SmoothWind | NCAA Ridge Scoring + Pace + Smooth Kickoff Wind)
     if (homeTel && homeTel.v250_fair_total !== undefined && homeTel.v250_fair_total !== null && !isNaN(homeTel.v250_fair_total)) {
         return Number(Math.max(28.0, Math.min(maxTotCap, Number(homeTel.v250_fair_total) + delayDrag)).toFixed(1));
     }
@@ -1139,7 +1210,7 @@ function calcIndependentTotalTip(homeTel = {}, awayTel = {}, gameLeague = "NFL",
         wAdj = Number(homeTel.weather_total_drag);
     } else {
         const wOver = Math.max(0.0, Number(windMph || 0) - 7.0);
-        wAdj = -Math.min(6.0, (0.12 * wOver) + (0.015 * wOver * wOver));
+        wAdj = -Math.min(4.5, (0.12 * wOver) + (0.012 * wOver * wOver));
     }
 
     // Live NFL T3_SR_Pace_SmoothWind fallback when o_sr/d_sr telemetry is present without precomputed v250_fair_total
@@ -1394,4 +1465,4 @@ function applyDaVinciScriptToProp(baseMeanMu, marketType = "", isAwayPlayer = fa
     };
 }
 
-// === END OF MATH_ENGINE.JS (v330) ===
+// === END OF MATH_ENGINE.JS (v331) ===
