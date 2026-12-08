@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.5 — DUAL-KEY FAILOVER + AUTO ESPN NEUTRAL-SITE VENUE LOOKUP + BOWLS/ARMY-NAVY ELIGIBILITY + 🍆💦 RAW DOGS + UNIFIED 58.7% ML DOG SMASH)
+DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.7 — 100% AUTOMATED BOWL OPT-OUT / PORTAL / HC SCRAPER + DUAL-KEY FAILOVER + AUTO VENUE LOOKUP)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -14,6 +14,7 @@ Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
 
 import csv
 import gzip
+import html
 import io
 import json
 import math
@@ -1329,7 +1330,18 @@ def fetch_espn_game_injuries(event_id, league="NFL"):
 
             for inj in team_block.get("injuries", []):
                 status = (inj.get("status") or "").strip().lower()
-                if status not in ("out", "doubtful", "injured reserve", "ir", "suspended"):
+                det_obj = inj.get("details") or {}
+                inj_note_blob = " ".join([
+                    str(inj.get("shortComment") or ""),
+                    str(inj.get("longComment") or ""),
+                    str(det_obj.get("type") or ""),
+                    str(det_obj.get("detail") or ""),
+                ]).lower()
+                is_optout_portal_tag = any(kw in inj_note_blob for kw in (
+                    "opt out", "opted out", "opting out", "transfer portal", "entered the portal",
+                    "nfl draft", "declared for", "skip bowl", "sit out"
+                ))
+                if status not in ("out", "doubtful", "injured reserve", "ir", "suspended") and not is_optout_portal_tag:
                     continue
                 status_mult = 0.75 if status == "doubtful" else 1.0
                 athlete = inj.get("athlete", {})
@@ -1368,6 +1380,373 @@ def fetch_espn_game_injuries(event_id, league="NFL"):
     except Exception:
         pass
     return out_by_abbr
+
+
+def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026, now_utc=None):
+    """
+    v250.7 100% AUTOMATED BOWL OPT-OUT, TRANSFER PORTAL & COACHING-CHANGE SCRAPER ($0, ZERO MANUAL EDITING).
+    Automatically pulls live roster movement for every scheduled NCAA team from 3 independent free sources:
+      1. ESPN League-Wide CFB Injuries JSON (site.api.espn.com/.../college-football/injuries)
+         — captures medical outs PLUS December 'opt out' / 'transfer portal' / 'NFL draft' comments.
+      2. ESPN Live CFB News JSON (site.api.espn.com/.../college-football/news?limit=100)
+         — detects QB1 portal exits, multi-starter opt-out waves, and Head Coach firings/departures (hc_changed).
+      3. Live Public Bowl Opt-Out & Transfer Portal Trackers (PFN, SportsBettingDime, Covers, Fox Sports)
+         — cross-checks scheduled Bowl/FBS teams & known QB1 starter names from ncaa_v250_state.
+    Deduplicates players across all sources so no player is ever double-counted, and returns a clean
+    {"NCAA": {team_code: {...}}} dict ready to merge with any optional manual roster_overrides.json.
+    """
+    if not ncaa_odds:
+        return {}
+    now_dt = now_utc or datetime.now(timezone.utc)
+
+    scheduled_teams = {}
+    alias_to_code = {}
+    ambiguous = {
+        "florida", "georgia", "texas", "michigan", "mississippi", "north", "south",
+        "east", "west", "louisiana", "new", "san", "central", "miami", "ohio",
+        "arizona", "utah", "oklahoma", "oregon", "washington", "kansas", "iowa",
+        "indiana", "colorado", "north carolina", "south carolina", "virginia"
+    }
+    for g in ncaa_odds:
+        for fk in ("home_team", "away_team"):
+            full_nm = (g.get(fk) or "").strip()
+            if not full_nm:
+                continue
+            norm_nm = normalize_team_key(full_nm)
+            reg_m = NCAA_TEAM_REGISTRY.get(full_nm)
+            t_code = reg_m["code"] if reg_m else ""
+            qb_starter = ""
+            qb_100 = 55.0
+            if ncaa_v250_state and HAS_V250_CORE:
+                rec = ncaa_v250_state.get("by_name", {}).get(v250.norm_name(full_nm))
+                if not rec and t_code:
+                    rec = ncaa_v250_state.get("by_code", {}).get(v250.map_code(t_code))
+                if rec:
+                    if not t_code and rec.get("code"):
+                        t_code = rec["code"]
+                    qb_obj = rec.get("qb") or {}
+                    qb_starter = str(qb_obj.get("starter") or "").strip()
+                    qb_100 = float(qb_obj.get("starter_100", 55.0) or 55.0)
+            if not t_code:
+                words = [w for w in full_nm.replace("&", "").replace("(", "").replace(")", "").split() if w]
+                t_code = (words[0][:2] + words[1][:2]).upper() if len(words) >= 2 else full_nm[:4].upper()
+            t_code = ESPN_CODE_MAP.get(t_code, t_code)
+
+            toks = norm_nm.split()
+            school_nm = " ".join(toks[:-1]) if len(toks) >= 2 else norm_nm
+            if len(toks) >= 3 and toks[-2] in (
+                "crimson", "fighting", "demon", "red", "golden", "blue", "yellow", "green",
+                "tar", "sun", "horned", "nittany", "mean", "ragin", "black", "scarlet", "wake"
+            ):
+                school_nm = " ".join(toks[:-2])
+
+            aliases = {norm_nm, school_nm}
+            if school_nm in ambiguous:
+                aliases.discard(school_nm)
+            if full_nm.lower() == "miami hurricanes":
+                aliases.add("miami (fl)")
+            if full_nm.lower() == "ole miss rebels":
+                aliases.add("ole miss")
+
+            scheduled_teams[t_code] = {
+                "code": t_code, "full": full_nm, "norm": norm_nm, "school": school_nm,
+                "qb_starter": qb_starter if qb_starter.lower() != "unknown" else "",
+                "qb_100": qb_100, "aliases": sorted([a for a in aliases if len(a) >= 4], key=len, reverse=True),
+            }
+            for al in scheduled_teams[t_code]["aliases"]:
+                alias_to_code[al] = t_code
+            alias_to_code[f"code:{t_code}"] = t_code
+
+    if not scheduled_teams:
+        return {}
+
+    team_intel = {
+        tc: {
+            "qb_out_names": set(),
+            "non_qb_optouts": {},
+            "ol_out": False,
+            "hc_changed": False,
+            "hc_reason": "",
+            "sources": set(),
+        }
+        for tc in scheduled_teams
+    }
+
+    OPT_OUT_KWS = (
+        "opt out", "opted out", "opting out", "opt-out", "opts out",
+        "transfer portal", "entered the portal", "enter the portal", "entering the portal",
+        "into the portal", "in the portal", "hits the portal", "hit the portal",
+        "declare for the nfl", "declared for the nfl", "declaring for the nfl",
+        "nfl draft", "skip bowl", "skipping bowl", "skip the bowl", "sit out the bowl",
+        "sitting out", "will not play in the bowl", "won't play in the bowl",
+    )
+    HC_CHANGE_KWS = (
+        "fired head coach", "fires head coach", "part ways with head coach", "parted ways with",
+        "interim head coach", "interim coach", "named head coach at", "hired as head coach",
+        "leaves for", "leaving for", "resigns as head coach", "steps down as head coach",
+        "coaching change", "dismissed head coach",
+    )
+    KEY_POS_MAP = {
+        "QB": "QB", "QUARTERBACK": "QB",
+        "RB": "RB", "WR": "WR", "TE": "TE",
+        "OT": "OT", "OL": "OT", "LT": "OT", "RT": "OT", "OG": "OL", "C": "OL",
+        "DE": "EDGE", "EDGE": "EDGE", "DT": "DL", "DL": "DL",
+        "LB": "LB", "ILB": "LB", "OLB": "LB",
+        "CB": "CB", "DB": "DB", "S": "S", "FS": "S", "SS": "S",
+    }
+
+    def _matches_qb1(tc, text_low):
+        qb_s = scheduled_teams[tc]["qb_starter"]
+        if not qb_s or len(qb_s) < 4:
+            return False
+        qb_low = qb_s.lower()
+        if qb_low in text_low:
+            return True
+        parts = qb_low.split()
+        if len(parts) >= 2 and len(parts[-1]) >= 5:
+            if re.search(rf"\b{re.escape(parts[-1])}\b", text_low) and re.search(r"\b(qb|quarterback|signal[- ]caller|passer)\b", text_low):
+                return True
+        return False
+
+    def _record_player(tc, pname, pos, source_tag, is_qb_flag=False):
+        intel = team_intel.get(tc)
+        if not intel:
+            return
+        p_clean = re.sub(r"\s+", " ", str(pname or "").strip())
+        p_norm = re.sub(r"[^a-z0-9 ]", "", p_clean.lower()).strip()
+        pos_u = KEY_POS_MAP.get(str(pos or "").upper(), str(pos or "").upper())
+        intel["sources"].add(source_tag)
+        if is_qb_flag or pos_u == "QB" or (p_clean and _matches_qb1(tc, p_clean.lower())):
+            intel["qb_out_names"].add(p_clean or scheduled_teams[tc]["qb_starter"] or "QB1")
+        elif pos_u in ("RB", "WR", "TE", "OT", "OL", "EDGE", "DL", "LB", "CB", "DB", "S"):
+            key_p = p_norm or f"{pos_u}_{len(intel['non_qb_optouts']) + 1}"
+            if key_p not in intel["non_qb_optouts"]:
+                intel["non_qb_optouts"][key_p] = (p_clean or pos_u, pos_u)
+            if pos_u in ("OT", "OL"):
+                intel["ol_out"] = True
+
+    def _fetch_espn_league_injuries():
+        try:
+            r = requests.get(
+                "https://site.api.espn.com/apis/site/v2/sports/football/college-football/injuries",
+                headers=HEADERS, timeout=10,
+            )
+            if r.status_code == 200:
+                return r.json()
+        except Exception:
+            pass
+        return None
+
+    def _fetch_espn_cfb_news():
+        try:
+            r = requests.get(
+                "https://site.api.espn.com/apis/site/v2/sports/football/college-football/news?limit=100",
+                headers=HEADERS, timeout=10,
+            )
+            if r.status_code == 200:
+                return r.json()
+        except Exception:
+            pass
+        return None
+
+    def _fetch_tracker_page(tag, url):
+        try:
+            r = requests.get(
+                url,
+                headers={
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                    "Accept-Language": "en-US,en;q=0.9",
+                },
+                timeout=8,
+            )
+            if r.status_code == 200 and len(r.text) > 1500:
+                return tag, r.text
+        except Exception:
+            pass
+        return tag, ""
+
+    tracker_urls = [
+        ("PFN", "https://www.profootballnetwork.com/cfb-hq/bowls/player-opt-outs"),
+        ("SBD", f"https://www.sportsbettingdime.com/news/college-football/{season_year}-bowl-opt-out-tracker-players-injuries/"),
+        ("Covers", "https://www.covers.com/ncaaf/bowl-game-opt-out-tracker"),
+        ("Fox", f"https://www.foxsports.com/stories/college-football/college-football-transfer-portal-tracker-bowl-skip-{season_year}"),
+    ]
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        f_inj = pool.submit(_fetch_espn_league_injuries)
+        f_news = pool.submit(_fetch_espn_cfb_news)
+        f_trackers = [pool.submit(_fetch_tracker_page, tag, u) for tag, u in tracker_urls]
+
+        espn_inj_json = f_inj.result()
+        espn_news_json = f_news.result()
+        tracker_pages = [ft.result() for ft in f_trackers]
+
+    # Source 1: ESPN League-Wide CFB Injuries JSON
+    if isinstance(espn_inj_json, dict):
+        for blk in (espn_inj_json.get("injuries") or []):
+            t_disp = str(blk.get("displayName") or (blk.get("team") or {}).get("displayName") or "").strip()
+            t_ab = ESPN_CODE_MAP.get(str((blk.get("team") or {}).get("abbreviation") or "").upper(), str((blk.get("team") or {}).get("abbreviation") or "").upper())
+            tc = alias_to_code.get(normalize_team_key(t_disp)) or alias_to_code.get(f"code:{t_ab}")
+            if not tc:
+                continue
+            for inj in (blk.get("injuries") or []):
+                st_low = str(inj.get("status") or "").strip().lower()
+                det = inj.get("details") or {}
+                blob = " ".join([
+                    str(inj.get("shortComment") or ""), str(inj.get("longComment") or ""),
+                    str(det.get("type") or ""), str(det.get("detail") or ""),
+                ]).lower()
+                is_opt = any(kw in blob for kw in OPT_OUT_KWS)
+                if not is_opt and st_low not in ("out", "doubtful", "suspended"):
+                    continue
+                ath = inj.get("athlete") or {}
+                pname = str(ath.get("displayName") or ath.get("shortName") or "").strip()
+                pos = str((ath.get("position") or {}).get("abbreviation") or "").upper()
+                if is_opt:
+                    _record_player(tc, pname, pos, "ESPN-Inj")
+                elif pos == "QB" and _matches_qb1(tc, pname.lower()):
+                    _record_player(tc, pname, "QB", "ESPN-Inj", is_qb_flag=True)
+
+    # Source 2: ESPN Live CFB News JSON (last 21 days)
+    if isinstance(espn_news_json, dict):
+        cutoff_news_dt = now_dt - timedelta(days=21)
+        for art in (espn_news_json.get("articles") or []):
+            pub_str = str(art.get("published") or "")[:19]
+            if pub_str:
+                try:
+                    pub_dt = datetime.strptime(pub_str, "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+                    if pub_dt < cutoff_news_dt:
+                        continue
+                except Exception:
+                    pass
+            hl = str(art.get("headline") or "").strip()
+            desc = str(art.get("description") or "").strip()
+            txt_full = f"{hl}. {desc}"
+            txt_low = txt_full.lower()
+
+            has_opt = any(kw in txt_low for kw in OPT_OUT_KWS)
+            has_hc = any(kw in txt_low for kw in HC_CHANGE_KWS)
+            if not (has_opt or has_hc):
+                continue
+
+            matched_codes = set()
+            for cat in (art.get("categories") or []):
+                t_cat = cat.get("team") or {}
+                c_desc = str(t_cat.get("description") or cat.get("description") or "").strip()
+                if c_desc:
+                    hit_c = alias_to_code.get(normalize_team_key(c_desc))
+                    if hit_c:
+                        matched_codes.add(hit_c)
+            if not matched_codes:
+                for tc_k, t_meta in scheduled_teams.items():
+                    if any(re.search(rf"\b{re.escape(al)}\b", txt_low) for al in t_meta["aliases"]):
+                        matched_codes.add(tc_k)
+
+            for tc in matched_codes:
+                if has_hc:
+                    team_intel[tc]["hc_changed"] = True
+                    team_intel[tc]["hc_reason"] = "HC change"
+                    team_intel[tc]["sources"].add("ESPN-News")
+                if has_opt:
+                    if _matches_qb1(tc, txt_low) or re.search(r"\b(starting\s+qb|starting\s+quarterback|qb1)\b", txt_low):
+                        _record_player(tc, scheduled_teams[tc]["qb_starter"] or "QB1", "QB", "ESPN-News", is_qb_flag=True)
+                    else:
+                        pos_hits = re.findall(r"\b(QB|RB|WR|TE|OT|OL|DE|EDGE|DT|DL|LB|CB|DB|S)\s+([A-Z][a-z'’-]+\s+[A-Z][a-z'’-]+)", txt_full)
+                        for p_pos, p_nm in pos_hits:
+                            _record_player(tc, p_nm, p_pos, "ESPN-News", is_qb_flag=(p_pos == "QB"))
+
+    # Source 3: Public Bowl Opt-Out & Transfer Portal Trackers
+    for tag, raw_html in tracker_pages:
+        if not raw_html:
+            continue
+        cleaned = re.sub(r"(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", raw_html)
+        cleaned = re.sub(r"(?i)</(tr|li|p|div|h1|h2|h3|h4|td|th|br)[^>]*>", "\n", cleaned)
+        cleaned = re.sub(r"<[^>]+>", " ", cleaned)
+        cleaned = html.unescape(cleaned)
+        lines = [re.sub(r"\s+", " ", ln).strip() for ln in cleaned.splitlines() if len(ln.strip()) >= 6]
+
+        active_tc = None
+        active_ttl = 0
+        for ln in lines:
+            ln_low = ln.lower()
+            line_tc = None
+            for tc_k, t_meta in scheduled_teams.items():
+                if any(re.search(rf"\b{re.escape(al)}\b", ln_low) for al in t_meta["aliases"]):
+                    line_tc = tc_k
+                    break
+            if line_tc:
+                active_tc = line_tc
+                active_ttl = 12
+            elif active_ttl > 0:
+                active_ttl -= 1
+            else:
+                active_tc = None
+
+            if not active_tc:
+                continue
+
+            is_opt_line = any(kw in ln_low for kw in OPT_OUT_KWS) or bool(re.search(r"\b(portal|opt[- ]?out|draft|injured|out)\b", ln_low))
+            if _matches_qb1(active_tc, ln_low) and is_opt_line:
+                _record_player(active_tc, scheduled_teams[active_tc]["qb_starter"], "QB", tag, is_qb_flag=True)
+                continue
+
+            m_list_a = re.findall(r"\b([A-Z][a-z'’-]+\s+[A-Z][a-z'’-]+)\s*(?:,|\()\s*(QB|RB|WR|TE|OT|OL|LT|RT|DE|EDGE|DT|DL|LB|CB|DB|S)\b", ln)
+            m_list_b = re.findall(r"\b(QB|RB|WR|TE|OT|OL|LT|RT|DE|EDGE|DT|DL|LB|CB|DB|S)\s+([A-Z][a-z'’-]+\s+[A-Z][a-z'’-]+)\b", ln)
+            if (m_list_a or m_list_b) and (is_opt_line or line_tc is not None):
+                for p_nm, p_pos in m_list_a:
+                    if p_nm.lower() not in ("bowl game", "transfer portal", "nfl draft", "college football"):
+                        is_qb1 = (p_pos == "QB") and (_matches_qb1(active_tc, p_nm.lower()) or not scheduled_teams[active_tc]["qb_starter"])
+                        if p_pos != "QB" or is_qb1:
+                            _record_player(active_tc, p_nm, p_pos, tag, is_qb_flag=is_qb1)
+                for p_pos, p_nm in m_list_b:
+                    if p_nm.lower() not in ("bowl game", "transfer portal", "nfl draft", "college football"):
+                        is_qb1 = (p_pos == "QB") and (_matches_qb1(active_tc, p_nm.lower()) or not scheduled_teams[active_tc]["qb_starter"])
+                        if p_pos != "QB" or is_qb1:
+                            _record_player(active_tc, p_nm, p_pos, tag, is_qb_flag=is_qb1)
+
+    auto_ncaa = {}
+    for tc, intel in team_intel.items():
+        has_qb1 = bool(intel["qb_out_names"])
+        n_non_qb = len(intel["non_qb_optouts"])
+        has_hc = bool(intel["hc_changed"])
+        if not (has_qb1 or n_non_qb > 0 or has_hc):
+            continue
+
+        qb_100 = scheduled_teams[tc]["qb_100"]
+        qb_delta = 0.0
+        if has_qb1:
+            qb_delta = round(-max(3.25, min(4.75, 2.50 + (qb_100 / 100.0) * 2.50)), 2)
+
+        optout_pts = round(-min(4.5, n_non_qb * 0.85), 2) if n_non_qb > 0 else 0.0
+        if has_hc and optout_pts == 0.0 and qb_delta == 0.0:
+            optout_pts = -1.0
+
+        note_parts = []
+        if has_qb1:
+            qb_lbl = next(iter(intel["qb_out_names"]))
+            note_parts.append(f"QB1 {qb_lbl} out/portal")
+        if n_non_qb > 0:
+            pos_list = sorted({pos for _, pos in intel["non_qb_optouts"].values()})
+            note_parts.append(f"{n_non_qb} opt-out/portal ({'/'.join(pos_list[:4])})")
+        if has_hc:
+            note_parts.append("HC changed")
+        src_tag = "/".join(sorted(intel["sources"])) if intel["sources"] else "Auto"
+
+        auto_ncaa[tc] = {
+            "qb_delta_pts": qb_delta,
+            "roster_optout_pts": optout_pts,
+            "hc_changed": has_hc,
+            "lt_or_rb_pass_pro_out": bool(intel["ol_out"]),
+            "is_third_string_qb": False,
+            "note": f"Auto: {' + '.join(note_parts)} [{src_tag}]",
+        }
+
+    if auto_ncaa:
+        print(f"[Auto Bowl Wire v250.7] Auto-detected live opt-outs/portal/HC shocks for {len(auto_ncaa)} NCAA team(s): {', '.join(sorted(auto_ncaa.keys()))}")
+    else:
+        print(f"[Auto Bowl Wire v250.7] Scanned {len(scheduled_teams)} scheduled NCAA teams across ESPN + public trackers — 0 active opt-out/portal alerts.")
+    return {"NCAA": auto_ncaa} if auto_ncaa else {}
 
 def get_team_meta(full_name, league="NFL", nflverse_map=None, cfb_epa_map=None, standings_map=None, poll_map=None):
     # 1. Start from Stadium/Geography Registry (or clean regional neutral fallback — ZERO MD5 HASHES!)
@@ -2707,7 +3086,8 @@ def _build_pre_kick_snapshot(g, locked_at_iso):
             "closer_100", "def_havoc_rate", "havoc_ratio",
             "qb_replacement_delta", "turnover_reg_delta", "closing_rank_pct",
             "active_win_streak", "opp_rz_dvoa", "lt_or_rb_pass_pro_out",
-            "is_third_string_qb", "injuries_summary", "epa_rank", "poll_rank",
+            "is_third_string_qb", "injuries_summary", "hc_changed", "coach_roster_verified",
+            "portal_optout_note", "portal_optout_pts", "epa_rank", "poll_rank",
             "fbs_tier", "fbs_tier_label", "is_fcs", "epa_scaled_62", "telemetry_source"
         )
         return {k: t[k] for k in keep if k in t and t[k] is not None}
@@ -3463,7 +3843,7 @@ def build_master_payload():
         if not HAS_V250_CORE:
             return None
         try:
-            st = v250.build_live_ncaa_v250_state(season_year)
+            st = v250.build_live_ncaa_v250_state(season_year, roster_overrides=roster_overrides_data)
             print(f"[v250.1 NCAA Core] Ready: {len(st['ranked'])} FBS teams (Zero Tiers!) | Live Avg Total: {st['lg_tot']:.2f}")
             return st
         except Exception as e:
@@ -3491,6 +3871,20 @@ def build_master_payload():
         espn_scores = f_sc.result()
         nfl_odds = f_nodd.result()
         ncaa_odds = f_codd.result()
+
+    # v250.7 100% AUTOMATED BOWL OPT-OUT / TRANSFER PORTAL / COACHING-CHANGE WIRE (zero manual editing!)
+    if ncaa_odds and HAS_V250_CORE and ncaa_v250_state:
+        try:
+            auto_bowl_ov = fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=ncaa_v250_state, season_year=season_year, now_utc=now_utc)
+            merged_ncaa_ov = dict(auto_bowl_ov.get("NCAA") or {})
+            if isinstance(roster_overrides_data.get("NCAA"), dict):
+                for _mk, _mv in roster_overrides_data["NCAA"].items():
+                    if _mk and not str(_mk).startswith("_") and isinstance(_mv, dict):
+                        merged_ncaa_ov[_mk] = _mv
+            if merged_ncaa_ov and hasattr(v250, "apply_ncaa_overrides_to_state"):
+                v250.apply_ncaa_overrides_to_state(ncaa_v250_state, {"NCAA": merged_ncaa_ov})
+        except Exception as _abw_err:
+            print(f"[Auto Bowl Wire Notice] {_abw_err}")
 
     # Pass authoritative ESPN Group 80 FBS standings into SportsDataverse so FCS teams NEVER pollute FBS SOS!
     ncaa_sdv_epa = fetch_sportsdataverse_cfb_live_epa(season_year, fbs_standings_map=ncaa_standings)
@@ -4049,6 +4443,39 @@ def build_master_payload():
                         _tobj.pop("fbs_tier_label", None)
                         _tobj["telemetry_source"] = "v250.2_ncaa_qb_havoc_ridge"
 
+        portal_optout_summary = []
+        if game_league == "NCAA" and ncaa_v250_state:
+            _ov_map = ncaa_v250_state.get("bowl_overrides") or {}
+            for _tobj, _tc, _tn in ((home_tel_obj, home_code, home_full), (away_tel_obj, away_code, away_full)):
+                _ov = _ov_map.get(f"code:{v250.map_code(_tc)}") or _ov_map.get(f"name:{v250.norm_name(_tn)}")
+                if _ov:
+                    _qb_d = float(_ov.get("qb_delta_pts", 0.0) or 0.0)
+                    _ro_d = float(_ov.get("roster_optout_pts", 0.0) or 0.0)
+                    _hc_c = bool(_ov.get("hc_changed", False))
+                    _note = str(_ov.get("note") or "").strip()
+                    if _qb_d < 0:
+                        _tobj["qb_replacement_delta"] = round(min(float(_tobj.get("qb_replacement_delta", 0.0) or 0.0), _qb_d), 2)
+                        _injs = list(_tobj.get("injuries_summary") or [])
+                        if not any("(QB," in str(s).upper() for s in _injs):
+                            _injs.insert(0, f"QB1 (QB, PORTAL/OPT-OUT)")
+                        _tobj["injuries_summary"] = _injs
+                    if _ro_d != 0.0:
+                        _tobj["portal_optout_pts"] = _ro_d
+                    if _hc_c:
+                        _tobj["hc_changed"] = True
+                        _tobj["coach_roster_verified"] = False
+                    if _ov.get("lt_or_rb_pass_pro_out"):
+                        _tobj["lt_or_rb_pass_pro_out"] = True
+                    if _ov.get("is_third_string_qb"):
+                        _tobj["is_third_string_qb"] = True
+                    if _note:
+                        _tobj["portal_optout_note"] = _note
+                    _tot_imp = round(_qb_d + _ro_d, 1)
+                    _pts_str = f" ({_tot_imp:+.1f} pts)" if _tot_imp != 0.0 else ""
+                    _hc_str = " [HC CHANGED]" if _hc_c else ""
+                    _lbl = _note if _note else ("Portal / Opt-Outs" if _tot_imp != 0.0 else "Coaching Change")
+                    portal_optout_summary.append(f"{_tc}: {_lbl}{_pts_str}{_hc_str}")
+
         sp_div_pts = round(abs(fair_home_tip - vegas_home_sp), 2) if (book and vegas_home_sp is not None) else 0.0
         div_alert = bool(v250_res.get("divergence_quarantined")) if v250_res else bool(game_league == "NCAA" and sp_div_pts >= 12.0)
         top25_q = bool(v250_res.get("top25_spread_quarantined")) if v250_res else False
@@ -4059,6 +4486,7 @@ def build_master_payload():
             "top25_spread_quarantined": top25_q,
             "neutral_site": is_neutral_site,
             "venue_name": venue_name,
+            "portal_optout_summary": portal_optout_summary,
             "v250_model": v250_res,
             "game_id": game_id,
             "league": game_league,
@@ -4255,7 +4683,7 @@ def build_master_payload():
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v250.5_dual_key_auto_venue_bowls",
+            "telemetry_version": "v250.7_auto_bowl_portal_wire_dual_key",
             "odds_api_key_slot": ODDS_API_STATUS.get("key_slot"),
             "odds_api_credits_remaining": ODDS_API_STATUS.get("credits_remaining"),
             "ranked_ncaa_teams": live_ranked_ncaa
@@ -4272,7 +4700,7 @@ def write_atomic_json(payload, filepath=DATA_FILE):
 
 def run_daemon():
     print("=========================================================")
-    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v250.5 — DUAL-KEY FAILOVER + AUTO ESPN NEUTRAL-SITE VENUE LOOKUP + BOWLS/ARMY-NAVY)")
+    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v250.7 — 100% AUTOMATED BOWL OPT-OUT / PORTAL / HC SCRAPER)")
     print(f" Target Feed: ./{DATA_FILE} | Refresh Cadence: {POLL_INTERVAL_SECONDS}s")
     print("=========================================================")
 
