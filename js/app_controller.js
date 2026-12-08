@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v267.5 — MAIN PICKS ALL FBS/BOWLS + TOP-25 TOGGLE SYNCED WITH LEDGER + OMIT TEASES FROM LEDGER TOTALS + 🍆💦 RAW DOGS)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v267.8 — INTERACTIVE WHY-THIS-CALL HOVER POPOVERS + AUTO BOWL PORTAL/OPT-OUT BADGES + DESCENT ALTITUDE FIX)
  * Synced 1:1 with math_engine.js (v330), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -241,6 +241,11 @@ function renderGameGuardrailChipsHTML(gameRecord) {
         const favTeam = injPts < 0 ? gameRecord.homeTeam : gameRecord.awayTeam;
         chips.push(`<span class="badge b-pass">🚑 INJURY WIRE (${favTeam} +${Math.abs(injPts).toFixed(1)} pts)</span>`);
     }
+    if (Array.isArray(gameRecord.portalOptouts) && gameRecord.portalOptouts.length > 0) {
+        gameRecord.portalOptouts.forEach(noteTxt => {
+            chips.push(`<span class="badge b-gold">⚠️ PORTAL / OPT-OUT: ${noteTxt}</span>`);
+        });
+    }
     if (gameRecord.divergenceAlert) {
         chips.push(`<span class="badge b-gold">⚠️ MARKET DIVERGENCE (${Number(gameRecord.spreadDivergencePts || 0).toFixed(1)} pts)</span>`);
     }
@@ -392,7 +397,12 @@ function computeWeatherImpact(envPayload, m7, elevObj) {
     score += Math.min(4.8, Math.max(0, (windMph - 6) * 0.38));
     score += Math.min(2.6, Math.max(0, (46 - tempF) * 0.14));
     score += Math.min(2.4, Math.abs(rho - 1.225) * 35.0);
-    if (zone >= 7) score = Math.max(score, 8.2 + (zone - 7) * 0.55);
+    const isAscent = !elevObj || elevObj.direction !== "DESCENT";
+    if (zone >= 7 && isAscent) {
+        score = Math.max(score, 8.2 + (zone - 7) * 0.55);
+    } else if (zone >= 7) {
+        score = Math.max(score, 5.8 + (zone - 7) * 0.35);
+    }
     score = Number(Math.min(10.0, Math.max(1.0, score)).toFixed(1));
 
     const rawBadges = Array.isArray(envPayload && envPayload.weather_badges) ? envPayload.weather_badges : [];
@@ -403,8 +413,10 @@ function computeWeatherImpact(envPayload, m7, elevObj) {
     }
     const isEdge = (zone >= 7 || windMph >= 12 || tempF <= 40 || Math.abs(fgShift) >= 2.2 || badges.includes("SNOW") || badges.includes("RAIN") || badges.includes("FREEZE"));
     let summary = "";
-    if (zone >= 7) {
-        summary = `Zone ${zone} ${elevObj.direction} (${elevFt.toLocaleString()} ft, Δ${elevObj.deltaFeet > 0 ? "+" : ""}${elevObj.deltaFeet} ft) triggers mountain air & 4Q hypoxic stamina drag.`;
+    if (zone >= 7 && isAscent) {
+        summary = `Zone ${zone} ASCENT (${elevFt.toLocaleString()} ft, Δ+${Math.abs(elevObj.deltaFeet || 0).toLocaleString()} ft) triggers mountain air & 4Q hypoxic stamina drag.`;
+    } else if (zone >= 7 && !isAscent) {
+        summary = `Zone ${zone} DESCENT (Δ${(elevObj.deltaFeet || 0).toLocaleString()} ft down to ${elevFt.toLocaleString()} ft) gives the road team a 1Q oxygen burst — zero mountain hypoxia drag.`;
     } else if (windMph >= 12 && tempF <= 42) {
         summary = `Heavy ${windMph} mph wind + cold ${tempF}°F air (ρ ${rho}) drags kicks ${fmtSigned(fgShift)} yds and suppresses downfield passing.`;
     } else if (windMph >= 12) {
@@ -421,7 +433,7 @@ function computeWeatherImpact(envPayload, m7, elevObj) {
 function renderWeatherPillHTML(gameRecord) {
     if (!gameRecord) return "";
     const env = gameRecord.envPayload || {};
-    const em = gameRecord.elevActive || gameRecord.elevMatrix || { zoneNumber: 1, venueElevFeet: 0 };
+    const em = gameRecord.elevActive || gameRecord.elevMatrix || { zoneNumber: 1, venueElevFeet: 0, direction: "ASCENT", deltaFeet: 0 };
     if (env.is_dome) return `<span class="weather-pill">🏟️ Dome 72°F</span>`;
 
     const pills = [];
@@ -430,32 +442,438 @@ function renderWeatherPillHTML(gameRecord) {
         : (Array.isArray(env.weather_badges) ? env.weather_badges : []);
 
     if (em.zoneNumber >= 7) {
-        pills.push(`<span class="weather-pill edge">🏔️ ${(em.venueElevFeet || 0).toLocaleString()}ft Z${em.zoneNumber}</span>`);
+        if (em.direction === "DESCENT") {
+            const dFt = Number(em.deltaFeet || 0);
+            const dFtStr = dFt < 0 ? dFt.toLocaleString() : `-${Math.abs(dFt).toLocaleString()}`;
+            pills.push(`<span class="weather-pill">⬇️ ${dFtStr}ft Z${em.zoneNumber}</span>`);
+        } else {
+            pills.push(`<span class="weather-pill edge">🏔️ ${(em.venueElevFeet || 0).toLocaleString()}ft Z${em.zoneNumber}</span>`);
+        }
     }
     if (badges.includes("SNOW")) pills.push(`<span class="weather-pill snow">❄️ Snow</span>`);
     if (badges.includes("RAIN")) pills.push(`<span class="weather-pill rain">🌧️ Rain</span>`);
-    if (badges.includes("FREEZE")) pills.push(`<span class="weather-pill freeze">🥶 ${Math.round(env.temperature_f || 32)}°F</span>`);
 
     const tempDisp = env.temperature_f !== undefined ? `${Math.round(env.temperature_f)}°F` : "--°F";
     const windDisp = `${Math.round(gameRecord.windMph || 0)}mph`;
     const gusts = Number(env.wind_gusts_mph || 0);
-    if (badges.includes("WIND")) {
+    const hasFreeze = badges.includes("FREEZE");
+    const hasWind = badges.includes("WIND");
+
+    if (hasFreeze && hasWind) {
+        pills.push(`<span class="weather-pill freeze">🥶 ${tempDisp}</span>`);
         pills.push(`<span class="weather-pill wind">💨 ${windDisp}${gusts >= 20 ? ` (G${Math.round(gusts)})` : ""}</span>`);
-    } else if (pills.length === 0) {
+    } else if (hasFreeze) {
+        pills.push(`<span class="weather-pill freeze">🥶 ${tempDisp} · ${windDisp}</span>`);
+    } else if (hasWind) {
+        pills.push(`<span class="weather-pill wind">💨 ${tempDisp} · ${windDisp}${gusts >= 20 ? ` (G${Math.round(gusts)})` : ""}</span>`);
+    } else {
         const edgeCls = gameRecord.weatherImpact && gameRecord.weatherImpact.isEdge ? "edge" : "";
         pills.push(`<span class="weather-pill ${edgeCls}">🌬️ ${tempDisp} · ${windDisp}</span>`);
     }
-    return pills.join(" ");
+    const wxTipKey = registerTipHTML(`wx_${gameRecord.gameId}`, buildM7WeatherTipHTML(gameRecord));
+    return `<span class="has-tip" data-tip-key="${wxTipKey}" style="display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap;">${pills.join(" ")}</span>`;
 }
 
 function renderLockSpanHTML(text = "🔒 Balls Deep") {
     return `<span onclick="window.unlockBallsDeepMode(event)" title="Click to unlock Balls Deep Telemetry" style="cursor:pointer; color:var(--gold); font-weight:700; user-select:none;">${text}</span>`;
 }
 
+
+// ==========================================
+// INTERACTIVE "WHY THIS CALL?" HOVER & TAP POPOVER SYSTEM (v267.8)
+// ==========================================
+const TIP_REGISTRY = new Map();
+let _activeTipEl = null;
+
+function registerTipHTML(key, htmlContent) {
+    TIP_REGISTRY.set(key, htmlContent);
+    return key;
+}
+
+function positionDixPixPopover(targetEl, popEl) {
+    if (!targetEl || !popEl) return;
+    const rect = targetEl.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const margin = 12;
+
+    popEl.style.left = "0px";
+    popEl.style.top = "0px";
+    popEl.classList.add("open");
+    popEl.setAttribute("aria-hidden", "false");
+
+    const pw = popEl.offsetWidth || 320;
+    const ph = popEl.offsetHeight || 160;
+
+    // Prefer opening above the hovered element; flip below if not enough top clearance
+    let top = rect.top - ph - 10;
+    if (top < margin) {
+        top = rect.bottom + 10;
+    }
+    if (top + ph > vh - margin) {
+        top = Math.max(margin, vh - ph - margin);
+    }
+
+    let left = rect.left + (rect.width / 2) - (pw / 2);
+    if (left < margin) left = margin;
+    if (left + pw > vw - margin) left = Math.max(margin, vw - pw - margin);
+
+    popEl.style.left = `${Math.round(left)}px`;
+    popEl.style.top = `${Math.round(top)}px`;
+}
+
+function showDixPixPopover(targetEl) {
+    const popEl = document.getElementById("dixpix-popover");
+    if (!popEl || !targetEl) return;
+    const key = targetEl.getAttribute("data-tip-key");
+    if (!key || !TIP_REGISTRY.has(key)) return;
+    _activeTipEl = targetEl;
+    popEl.innerHTML = TIP_REGISTRY.get(key);
+    positionDixPixPopover(targetEl, popEl);
+}
+
+function hideDixPixPopover() {
+    const popEl = document.getElementById("dixpix-popover");
+    _activeTipEl = null;
+    if (!popEl) return;
+    popEl.classList.remove("open");
+    popEl.setAttribute("aria-hidden", "true");
+}
+
+function initDixPixPopovers() {
+    if (window._dpPopoversBound) return;
+    window._dpPopoversBound = true;
+
+    document.addEventListener("mouseover", (e) => {
+        if (!e.target || typeof e.target.closest !== "function") return;
+        const tipTarget = e.target.closest("[data-tip-key]");
+        if (tipTarget) {
+            if (tipTarget !== _activeTipEl) showDixPixPopover(tipTarget);
+        } else if (_activeTipEl) {
+            hideDixPixPopover();
+        }
+    });
+
+    document.addEventListener("mouseout", (e) => {
+        if (!_activeTipEl) return;
+        const rel = e.relatedTarget;
+        if (rel && typeof rel.closest === "function" && rel.closest("[data-tip-key]") === _activeTipEl) {
+            return;
+        }
+        hideDixPixPopover();
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!e.target || typeof e.target.closest !== "function") return;
+        const tipTarget = e.target.closest("[data-tip-key]");
+        if (tipTarget && tipTarget.getAttribute("data-tip-tap") === "1") {
+            if (_activeTipEl === tipTarget) hideDixPixPopover();
+            else showDixPixPopover(tipTarget);
+            return;
+        }
+        if (!tipTarget) hideDixPixPopover();
+    });
+
+    window.addEventListener("scroll", hideDixPixPopover, true);
+    window.addEventListener("resize", hideDixPixPopover);
+}
+
+function _popRow(k, v, color = "") {
+    return `<div class="dp-pop-row"><span class="dp-pop-k">${k}</span><span class="dp-pop-v"${color ? ` style="color:${color};"` : ""}>${v}</span></div>`;
+}
+
+function buildM9WhyTipHTML(p) {
+    const g = p.gameRecord;
+    const vm = g.v250Model || {};
+    const ht = g.homeTel || {};
+    const at = g.awayTel || {};
+    const rows = [];
+    let whyTxt = "";
+
+    const fmtQbShort = (tm, tel) => {
+        if (!tel || !tel.qb_starter || tel.qb_starter === "Unknown") return `${tm} --`;
+        const rk = tel.qb_rank ? `#${tel.qb_rank}` : "";
+        const sc = tel.qb_100 !== undefined ? ` (${Number(tel.qb_100).toFixed(0)})` : "";
+        return `${tm}: ${tel.qb_starter} ${rk}${sc}`;
+    };
+
+    if (p.marketType === "total") {
+        const isUnder = p.projectedMean < p.baseLine;
+        const gapPts = Math.abs(p.projectedMean - p.baseLine).toFixed(1);
+        const env = g.envPayload || {};
+        const wxDrag = Number(ht.weather_total_drag !== undefined ? ht.weather_total_drag : (vm.smooth_wind_drag || 0));
+        whyTxt = `DixPix projects <strong>${Number(p.projectedMean).toFixed(1)}</strong> vs Vegas <strong>${p.baseLine}</strong> (${gapPts} pts ${isUnder ? "lower → Under" : "higher → Over"}), driven by opponent-adjusted scoring, pace, and kickoff weather.`;
+
+        if (vm.lg_tot) rows.push(_popRow("Live League Avg Total", `${Number(vm.lg_tot).toFixed(1)} pts`));
+        if (at.adj_off_ppg !== undefined && ht.adj_off_ppg !== undefined) {
+            rows.push(_popRow("Adj Offense PPG", `${g.awayTeam} ${Number(at.adj_off_ppg).toFixed(1)} · ${g.homeTeam} ${Number(ht.adj_off_ppg).toFixed(1)}`));
+            rows.push(_popRow("Adj Defense Allowed", `${g.awayTeam} ${Number(at.adj_def_ppg).toFixed(1)} · ${g.homeTeam} ${Number(ht.adj_def_ppg).toFixed(1)}`));
+        }
+        if (at.pace_pg !== undefined && ht.pace_pg !== undefined) {
+            const avgPace = ((Number(at.pace_pg) + Number(ht.pace_pg)) / 2).toFixed(1);
+            rows.push(_popRow("Combined Team Pace", `${avgPace} plays/gm (${g.awayTeam} ${at.pace_pg} / ${g.homeTeam} ${ht.pace_pg})`));
+        }
+        if (g.league === "NFL" && at.o_sr !== undefined && ht.o_sr !== undefined) {
+            rows.push(_popRow("Off Success Rate Δ", `${g.awayTeam} ${fmtSigned(at.o_sr * 100, 1)}% · ${g.homeTeam} ${fmtSigned(ht.o_sr * 100, 1)}%`));
+        }
+        if (wxDrag !== 0) {
+            rows.push(_popRow("M7 Kickoff Weather Drag", `${fmtSigned(wxDrag, 2)} pts`, wxDrag < 0 ? "var(--cyan)" : "var(--emerald)"));
+        }
+        if (g.league === "NCAA" && (["ARMY", "NAVY", "AFA"].includes(g.homeTeam) || ["ARMY", "NAVY", "AFA"].includes(g.awayTeam))) {
+            const bothSvc = ["ARMY", "NAVY", "AFA"].includes(g.homeTeam) && ["ARMY", "NAVY", "AFA"].includes(g.awayTeam);
+            rows.push(_popRow("Service-Academy Bleed", bothSvc ? "-9.5 pts (Dual Option)" : "-3.5 pts (Triple Option)", "var(--gold)"));
+        }
+        if (vm.bowl_overrides && vm.bowl_overrides.optout_tot_drag) {
+            rows.push(_popRow("Auto Bowl Opt-Out Drag", `${fmtSigned(vm.bowl_overrides.optout_tot_drag, 2)} pts`, "var(--gold)"));
+        }
+        if (vm.unit_breakdown && (vm.unit_breakdown.calm_over_trigger || vm.unit_breakdown.wind_under_trigger)) {
+            rows.push(_popRow("Regime Trigger", vm.unit_breakdown.calm_over_trigger ? "Calm / Dome Over Trigger" : "Windy Outdoor Under Trigger", "var(--emerald)"));
+        }
+    } else if (g.league === "NFL") {
+        const ub = vm.unit_breakdown || {};
+        const edgePts = (p.marketType === "moneyline")
+            ? Math.abs(p.projectedMean).toFixed(1)
+            : Math.abs(p.baseLine - p.projectedMean).toFixed(1);
+        whyTxt = p.marketType === "moneyline"
+            ? `Model projects <strong>${p.pickTeamCode}</strong> at <strong>${p.activeModelPct.toFixed(1)}%</strong> straight-up win prob (fair margin ${fmtSigned(p.projectedMean, 1)}) from position-unit trench &amp; secondary matchups.`
+            : `Model makes fair line <strong>${p.pickTeamCode} ${fmtSigned(p.projectedMean, 1)}</strong> vs Vegas <strong>${p.lineDisplay}</strong> (${edgePts} pt edge) from NFL position-unit &amp; trench ratings.`;
+
+        if (at.rating_100 !== undefined && ht.rating_100 !== undefined) {
+            rows.push(_popRow("Power Index (1–100)", `${g.awayTeam} ${Number(at.rating_100).toFixed(1)} vs ${g.homeTeam} ${Number(ht.rating_100).toFixed(1)}`));
+        }
+        if (ub.wr_te_rb_vs_sec_pts !== undefined) {
+            rows.push(_popRow("WR/TE/RB vs Secondary", `${g.homeTeam} ${fmtSigned(ub.wr_te_rb_vs_sec_pts, 2)} pts`, ub.wr_te_rb_vs_sec_pts > 0 ? "var(--emerald)" : "var(--cyan)"));
+        }
+        if (ub.run_trench_fit_pts !== undefined) {
+            rows.push(_popRow("Run Trench Matchup", `${g.homeTeam} ${fmtSigned(ub.run_trench_fit_pts, 2)} pts`));
+        }
+        if (ub.pass_trench_linear_pts !== undefined && Math.abs(ub.pass_trench_linear_pts) >= 0.05) {
+            rows.push(_popRow("Pass Protection Trench", `${g.homeTeam} ${fmtSigned(ub.pass_trench_linear_pts, 2)} pts`));
+        }
+        if (ub.m12_turnover_pts !== undefined && Math.abs(ub.m12_turnover_pts) >= 0.05) {
+            rows.push(_popRow("M12 1H/2H Turnovers", `${g.homeTeam} ${fmtSigned(ub.m12_turnover_pts, 2)} pts`));
+        }
+        if (ub.rest_home_pts !== undefined && Math.abs(ub.rest_home_pts) >= 0.05) {
+            rows.push(_popRow("Rest Differential", `${g.homeTeam} ${fmtSigned(ub.rest_home_pts, 2)} pts`));
+        }
+        if (ub.qb_home_edge !== undefined && Math.abs(ub.qb_home_edge) >= 0.05) {
+            rows.push(_popRow("Active QB Delta", `${g.homeTeam} ${fmtSigned(ub.qb_home_edge, 2)} pts`, "var(--gold)"));
+        }
+        if (at.qb_starter || ht.qb_starter) {
+            rows.push(_popRow("QB1 (Rank / 1–100)", `${fmtQbShort(g.awayTeam, at)} | ${fmtQbShort(g.homeTeam, ht)}`));
+        }
+    } else {
+        // NCAA 15-Pass Ridge + QB-vs-Havoc + M12/M13 + Auto Bowl Opt-Outs
+        const nb = vm.ncaa_breakdown || {};
+        const edgePts = (p.marketType === "moneyline")
+            ? Math.abs(p.projectedMean).toFixed(1)
+            : Math.abs(p.baseLine - p.projectedMean).toFixed(1);
+        whyTxt = p.marketType === "moneyline"
+            ? `15-Pass Ridge projects <strong>${p.pickTeamCode}</strong> at <strong>${p.activeModelPct.toFixed(1)}%</strong> outright win prob (fair margin ${fmtSigned(p.projectedMean, 1)}).`
+            : `15-Pass Ridge makes <strong>${p.pickTeamCode} ${fmtSigned(p.projectedMean, 1)}</strong> vs Vegas <strong>${p.lineDisplay}</strong> (${edgePts} pt edge) after SOS, QB-vs-Havoc, and venue adjustments.`;
+
+        if (at.power_pts !== undefined && ht.power_pts !== undefined) {
+            const aRk = at.epa_rank ? ` #${at.epa_rank}` : "";
+            const hRk = ht.epa_rank ? ` #${ht.epa_rank}` : "";
+            rows.push(_popRow("15-Pass Ridge Power", `${g.awayTeam}${aRk} (${fmtSigned(at.power_pts, 1)}) vs ${g.homeTeam}${hRk} (${fmtSigned(ht.power_pts, 1)})`));
+        }
+        if (nb.qb_havoc_home_pts !== undefined && Math.abs(nb.qb_havoc_home_pts) >= 0.05) {
+            rows.push(_popRow("QB-vs-Havoc Mismatch", `${g.homeTeam} ${fmtSigned(nb.qb_havoc_home_pts, 2)} pts`, "var(--cyan)"));
+        }
+        if (nb.m12_turnover_home_pts !== undefined && Math.abs(nb.m12_turnover_home_pts) >= 0.05) {
+            rows.push(_popRow("M12 Turnover Edge", `${g.homeTeam} ${fmtSigned(nb.m12_turnover_home_pts, 2)} pts`));
+        }
+        if (nb.m13_havoc_home_pts !== undefined && Math.abs(nb.m13_havoc_home_pts) >= 0.05) {
+            rows.push(_popRow("M13 Havoc Spoiler", `${g.homeTeam} ${fmtSigned(nb.m13_havoc_home_pts, 2)} pts`, "var(--gold)"));
+        }
+        rows.push(_popRow("Venue / HFA", g.neutralSite ? `Neutral Site (0.0 HFA${g.venueName ? " · " + g.venueName : ""})` : `${g.homeTeam} Home Field (+2.6 pts)`));
+        if (at.qb_starter || ht.qb_starter) {
+            rows.push(_popRow("QB1 (Rank / 1–100)", `${fmtQbShort(g.awayTeam, at)} | ${fmtQbShort(g.homeTeam, ht)}`));
+        }
+    }
+
+    if (g.m9Base && Math.abs(g.m9Base.injurySpreadDiff || 0) >= 0.25) {
+        rows.push(_popRow("Verified QB Wire", `${g.homeTeam} ${fmtSigned(-g.m9Base.injurySpreadDiff, 1)} pts`, "var(--red)"));
+    }
+    if (Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0) {
+        rows.push(_popRow("⚠️ Auto Portal/Opt-Out", g.portalOptouts[0], "var(--gold)"));
+    }
+
+    return `
+        <div class="dp-pop-head">
+            <span>WHY M9 EPA EDGE (${p.tipModelPct.toFixed(1)}%)</span>
+            <span style="color:${getTierColor(p.tipBadge)};">${p.shortTitle}</span>
+        </div>
+        <div class="dp-pop-why">${whyTxt}</div>
+        ${rows.length ? `<div class="dp-pop-rows">${rows.join("")}</div>` : ""}
+    `;
+}
+
+function buildM7WeatherTipHTML(g) {
+    const env = g.envPayload || {};
+    const m7 = g.m7 || {};
+    const isDome = Boolean(env.is_dome);
+    const wScore = Number((g.weatherImpact && g.weatherImpact.score) || 2.0);
+    const sh = Number(env.shelter_mult !== undefined ? env.shelter_mult : 1.0);
+    const effW = Number(env.eff_wind_mph !== undefined ? env.eff_wind_mph : (g.windMph || 0));
+    const gusts = Number(env.wind_gusts_mph || 0);
+    const wxDrag = Number((g.homeTel && g.homeTel.weather_total_drag !== undefined) ? g.homeTel.weather_total_drag : (env.smooth_wind_drag || 0));
+    const rows = [
+        _popRow("Kickoff Forecast", isDome ? "Indoor Dome (72°F · 0 mph)" : `${Math.round(env.temperature_f || 54)}°F · ${Math.round(env.wind_mph || 0)} mph${gusts > 0 ? ` (G${Math.round(gusts)})` : ""}`),
+        _popRow("Effective Field Wind", isDome ? "0.0 mph" : `${effW.toFixed(1)} mph${sh < 0.99 ? ` (${Math.round(sh * 100)}% canopy shelter)` : ""}`),
+        _popRow("Air Density (ρ)", `${m7.airDensityRho || 1.225} kg/m³ (sea lvl 1.225)`),
+        _popRow("Total Weather Impact", `${fmtSigned(wxDrag, 2)} pts`, wxDrag < 0 ? "var(--cyan)" : "var(--emerald)"),
+        _popRow("FG Shift / Pass Mod", `${fmtSigned(m7.fgRangeShiftYards || 0, 1)} yds / ${fmtSigned(m7.passGameModifierYards || 0, 1)} yds`)
+    ];
+    return `
+        <div class="dp-pop-head">
+            <span>M7 WEATHER &amp; BALLISTICS</span>
+            <span style="color:var(--cyan);">${wScore.toFixed(1)}/10</span>
+        </div>
+        <div class="dp-pop-why">${(g.weatherImpact && g.weatherImpact.summary) || "3-hour kickoff weather window from Open-Meteo."}</div>
+        <div class="dp-pop-rows">${rows.join("")}</div>
+    `;
+}
+
+function buildM8TravelTipHTML(g) {
+    const circ = g.circPayload || {};
+    const m8 = g.m8 || {};
+    const miles = Math.round(circ.away_travel_miles || 0);
+    const tz = Number(circ.away_tz_shift || 0);
+    const rest = Number(circ.rest_differential_days || 0);
+    const csi = Number(m8.circadianStrainIndex || 0);
+    const dirTxt = tz > 0 ? `+${tz} TZ Eastbound (harder)` : (tz < 0 ? `${tz} TZ Westbound` : "Same Time Zone (0 TZ)");
+    const whyTxt = g.neutralSite
+        ? `Neutral-site game (${g.venueName || "Bowl/Neutral"}) — home-field &amp; road circadian bias are zeroed out.`
+        : (csi > 0.8
+            ? `Heavy road travel strain on <strong>${g.awayTeam}</strong> (${miles.toLocaleString()} mi, ${dirTxt}) gives <strong>${g.homeTeam}</strong> a late-game fatigue edge.`
+            : `Manageable travel for <strong>${g.awayTeam}</strong> (${miles.toLocaleString()} mi, ${dirTxt}) — minimal circadian disruption.`);
+    const rows = [
+        _popRow("Road Travel Distance", `${miles.toLocaleString()} miles`),
+        _popRow("Timezone Shift", dirTxt),
+        _popRow("Circadian Penalty (Φ)", `${fmtSigned(m8.phiCircadianPenalty || 0, 2)} pts`),
+        _popRow("Rest Differential", rest !== 0 ? `${g.homeTeam} ${rest > 0 ? "+" : ""}${rest} days` : "Even Rest (0 days)")
+    ];
+    return `
+        <div class="dp-pop-head">
+            <span>M8 TRAVEL &amp; CIRCADIAN</span>
+            <span style="color:${csi > 0.8 ? "var(--red)" : "var(--text-1)"};">CSI ${csi.toFixed(2)}</span>
+        </div>
+        <div class="dp-pop-why">${whyTxt}</div>
+        <div class="dp-pop-rows">${rows.join("")}</div>
+    `;
+}
+
+function buildM11AltitudeTipHTML(g) {
+    const em = g.elevActive || g.elevMatrix || { zoneNumber: 1, venueElevFeet: 0, direction: "ASCENT", deltaFeet: 0, psiElevPts: 0, qCurve: [0.382, 0.618, 1.618, 1.618] };
+    const isDesc = em.direction === "DESCENT";
+    const dFt = Number(em.deltaFeet || 0);
+    const whyTxt = em.zoneNumber >= 7
+        ? (isDesc
+            ? `<strong>${g.awayTeam}</strong> is dropping <strong>${Math.abs(dFt).toLocaleString()} ft</strong> down to sea-level air — gives the visitor a 1Q oxygen burst with <strong>zero</strong> mountain hypoxia drag.`
+            : `<strong>${g.awayTeam}</strong> is climbing <strong>+${Math.abs(dFt).toLocaleString()} ft</strong> into thin mountain air — triggers 4Q visitor hypoxia drag and overrides M13 underdog hype.`)
+        : `Lowland / modest elevation change (${dFt >= 0 ? "+" : ""}${dFt.toLocaleString()} ft) — stays inside neutral Zones 1–6 with minimal altitude fatigue.`;
+    const rows = [
+        _popRow("Venue Elevation", `${Math.round(em.venueElevFeet || 0).toLocaleString()} ft`),
+        _popRow("Elevation Swing (Δh)", `${dFt >= 0 ? "+" : ""}${dFt.toLocaleString()} ft (${em.direction})`),
+        _popRow("M11 Spread Impact (Ψ)", `${fmtSigned(em.psiElevPts || 0, 2)} pts`),
+        _popRow("Q1–Q4 Stamina Curve", (em.qCurve || [0.382, 0.618, 1.618, 1.618]).join(" → "))
+    ];
+    return `
+        <div class="dp-pop-head">
+            <span>M11 10-ZONE ALTITUDE</span>
+            <span style="color:${em.zoneNumber >= 7 ? "var(--gold)" : "var(--text-1)"};">Zone ${em.zoneNumber} ${em.direction}</span>
+        </div>
+        <div class="dp-pop-why">${whyTxt}</div>
+        <div class="dp-pop-rows">${rows.join("")}</div>
+    `;
+}
+
+function buildProjTipHTML(p) {
+    const g = p.gameRecord;
+    const isMl = p.marketType === "moneyline";
+    const gapPts = isMl ? Math.abs(p.projectedMean) : Math.abs(p.baseLine - p.projectedMean);
+    const tipStr = p.marketType === "spread" ? fmtSigned(p.tipProjectedMean, 1) : Number(p.tipProjectedMean).toFixed(1);
+    const bdStr = p.marketType === "spread" ? fmtSigned(p.bdProjectedMean, 1) : Number(p.bdProjectedMean).toFixed(1);
+    const whyTxt = isMl
+        ? `Fair margin of <strong>${fmtSigned(p.projectedMean, 1)}</strong> converts via our ${g.league} logistic curve into a <strong>${p.activeModelPct.toFixed(1)}%</strong> straight-up win probability.`
+        : `DixPix's fair line sits <strong>${gapPts.toFixed(1)} pts</strong> off Vegas (${p.lineDisplay}), putting real value on <strong>${p.shortTitle}</strong>.`;
+    const rows = [
+        _popRow("Vegas Line", p.lineDisplay),
+        _popRow("Just the Tip Fair", isMl ? `${p.tipModelPct.toFixed(1)}% Win` : tipStr),
+        _popRow("Balls Deep Fair", AppState.activeMode === "tip" ? "🔒 Locked in Tip Mode" : (isMl ? `${p.bdModelPct.toFixed(1)}% Win` : bdStr)),
+        _popRow("Mode Active", AppState.activeMode.replace("_", " ").toUpperCase())
+    ];
+    return `
+        <div class="dp-pop-head"><span>WHY THIS PROJECTION</span><span>${p.shortTitle}</span></div>
+        <div class="dp-pop-why">${whyTxt}</div>
+        <div class="dp-pop-rows">${rows.join("")}</div>
+    `;
+}
+
+function buildEvTipHTML(p) {
+    const tierExplain = p.tierBadge === "SMASH"
+        ? "Clears our ≥+10.0% EV (or validated v250.3 edge) SMASH threshold."
+        : (p.tierBadge === "DIVERGENCE"
+            ? "Quarantined (>6.0 pt Top-25 / >6.5 pt NFL divergence) — verify late QB/opt-out news before betting."
+            : (p.tierBadge === "PASS"
+                ? "≤-19.0% EV public trap or guardrail-blocked spot — fade or stay away."
+                : "Inside the -18.9% to +9.9% EV TEASE zone — sportsbook vig eats most of the standalone edge."));
+    const rows = [
+        _popRow("Model Win Prob", `${p.activeModelPct.toFixed(1)}%`, getTierColor(p.tierBadge)),
+        _popRow("Vegas Vig-Free Implied", `${p.vigFreePct.toFixed(1)}% (${p.baseOdds > 0 ? "+" : ""}${p.baseOdds})`),
+        _popRow("Expected Value (EV)", `${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(1)}%`, getTierColor(p.tierBadge)),
+        _popRow("Quarter-Kelly Stake", p.quarterKellyPct > 0 ? `${p.quarterKellyPct}% bankroll${p.isKellyCapped ? " (4% CAP)" : ""}` : "0.0% (No Bet)")
+    ];
+    return `
+        <div class="dp-pop-head"><span>EXPECTED VALUE &amp; TIER</span><span>${p.tierBadge}</span></div>
+        <div class="dp-pop-why">${tierExplain}</div>
+        <div class="dp-pop-rows">${rows.join("")}</div>
+    `;
+}
+
+function buildMarketCellTipHTML(p) {
+    const g = p.gameRecord;
+    const vm = g.v250Model || {};
+    const rows = [];
+    if (p.marketType === "spread") {
+        const edge = Math.abs(p.baseLine - p.projectedMean).toFixed(1);
+        rows.push(_popRow("Fair Line vs Vegas", `${fmtSigned(p.projectedMean, 1)} vs ${p.lineDisplay} (${edge} pt edge)`));
+        if (g.league === "NFL" && vm.unit_breakdown) {
+            const ub = vm.unit_breakdown;
+            rows.push(_popRow("Unit Fit (Sec / Run)", `${fmtSigned(ub.wr_te_rb_vs_sec_pts || 0, 1)} / ${fmtSigned(ub.run_trench_fit_pts || 0, 1)} pts`));
+            if (Math.abs(ub.qb_home_edge || 0) >= 0.1) rows.push(_popRow("QB Edge", `${g.homeTeam} ${fmtSigned(ub.qb_home_edge, 1)} pts`, "var(--gold)"));
+        } else if (g.league === "NCAA" && vm.ncaa_breakdown) {
+            const nb = vm.ncaa_breakdown;
+            if (Math.abs(nb.qb_havoc_home_pts || 0) >= 0.1) rows.push(_popRow("QB-vs-Havoc", `${g.homeTeam} ${fmtSigned(nb.qb_havoc_home_pts, 1)} pts`, "var(--cyan)"));
+            if (Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0) rows.push(_popRow("⚠️ Portal/Opt-Out", g.portalOptouts[0], "var(--gold)"));
+        }
+    } else if (p.marketType === "total") {
+        const isU = p.projectedMean < p.baseLine;
+        const wxDrag = Number((g.homeTel && g.homeTel.weather_total_drag !== undefined) ? g.homeTel.weather_total_drag : (vm.smooth_wind_drag || 0));
+        rows.push(_popRow("Proj vs Vegas O/U", `${Number(p.projectedMean).toFixed(1)} vs ${p.baseLine} (${isU ? "Under" : "Over"})`));
+        rows.push(_popRow("Kickoff Weather Drag", `${fmtSigned(wxDrag, 2)} pts`, wxDrag < 0 ? "var(--cyan)" : "var(--emerald)"));
+        if (g.awayTel && g.awayTel.pace_pg && g.homeTel && g.homeTel.pace_pg) {
+            rows.push(_popRow("Avg Pace", `${((Number(g.awayTel.pace_pg) + Number(g.homeTel.pace_pg)) / 2).toFixed(1)} plays/gm`));
+        }
+    } else {
+        rows.push(_popRow("Win% vs Market Imp", `${p.activeModelPct.toFixed(1)}% vs ${p.vigFreePct.toFixed(1)}%`));
+        rows.push(_popRow("Fair Spread Margin", `${p.pickTeamCode} ${fmtSigned(p.projectedMean, 1)}`));
+        if (p.isUpsetMlPick) rows.push(_popRow("Spot", "🍆💦 Raw Dog Outright Call", "var(--gold)"));
+    }
+    rows.push(_popRow("Win% · EV%", `${p.activeModelPct.toFixed(1)}% · ${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(1)}%`, getTierColor(p.tierBadge)));
+    return `
+        <div class="dp-pop-head"><span>WHY ${p.shortTitle}?</span><span>${p.tierBadge}</span></div>
+        <div class="dp-pop-rows" style="border-top:none; padding-top:0;">${rows.join("")}</div>
+        <div class="mono" style="font-size:9.5px; color:var(--text-3); margin-top:7px;">Click card for full Research Inspector breakdown →</div>
+    `;
+}
+
 // ==========================================
 // LIFECYCLE & LIVE POLLING
 // ==========================================
 document.addEventListener("DOMContentLoaded", () => {
+    initDixPixPopovers();
     bindUIControls();
     syncModeButtonsUI();
     pollDataFeed();
@@ -1100,6 +1518,10 @@ function recalculateAndRenderAll(opts = {}) {
                 spreadDivergencePts: Number(Math.abs(m9Base.fairHomeSpread - vegasHomeSpread).toFixed(2)),
                 top25SpreadQuarantined: Boolean(gameLeague === "NCAA" && isRankedNCAAGame(game) && Math.abs(m9Base.fairHomeSpread - vegasHomeSpread) > TOP25_SPREAD_DIVERGENCE_CAP),
                 divergenceAlert: Boolean(game.divergence_alert || (gameLeague === "NCAA" && isRankedNCAAGame(game) && Math.abs(m9Base.fairHomeSpread - vegasHomeSpread) > TOP25_SPREAD_DIVERGENCE_CAP)),
+                portalOptouts: Array.isArray(game.portal_optout_summary) ? game.portal_optout_summary : [],
+                v250Model: game.v250_model || null,
+                venueName: game.venue_name || "",
+                neutralSite: Boolean(game.neutral_site),
                 homeTel,
                 awayTel,
                 daVinciScript: (() => {
@@ -1703,7 +2125,7 @@ function buildMarketCellHTML(p, labelTag) {
         : (p.marketType === "spread" ? p.shortTitle : p.lineDisplay);
 
     return `
-        <div class="market-cell ${isSel ? "selected" : ""}" onclick="window.selectPick('${p.propKey}', true)">
+        <div class="market-cell ${isSel ? "selected" : ""}" data-tip-key="${registerTipHTML('mc_' + p.propKey, buildMarketCellTipHTML(p))}" onclick="window.selectPick('${p.propKey}', true)">
             <div class="mc-top">
                 <span>${labelTag}</span>
                 ${renderTierBadgeHTML(p.tierBadge)}
@@ -1732,6 +2154,9 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
     const customBadge = (AppState.activeMode === "davinci" && g.daVinciScript && g.daVinciScript.isCustom)
         ? `<span class="badge b-gold">🎨 CUSTOM</span>`
         : "";
+    const optoutBadge = (Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0)
+        ? `<span class="badge b-gold" title="${g.portalOptouts.join(" | ").replace(/"/g, "&quot;")}">⚠️ OPT-OUT/PORTAL</span>`
+        : "";
 
     return `
         <div class="matchup-card ${hasSelected ? "selected" : ""} ${isLive ? "is-live" : ""}">
@@ -1742,7 +2167,7 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
                     <span class="mono" style="font-size:11px; color:var(--text-2); font-weight:600;">
                         ${isLive ? `<strong style="color:var(--gold);">🔴 ${espnMatch.shortDetail || "LIVE"} · ${espnMatch.scoreStr}</strong>` : g.kickoffShort}
                     </span>
-                    ${slotBadge}${upsetBadge}${customBadge}
+                    ${slotBadge}${upsetBadge}${optoutBadge}${customBadge}
                 </div>
                 <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                     ${renderWeatherPillHTML(g)}
@@ -1776,6 +2201,9 @@ function buildPickRowHTML(p) {
     const slotBadge = p.flagshipSlot
         ? `<span class="badge ${p.flagshipSlot.includes("MÉNAGE") ? "b-gold" : "b-cyan"}">${p.flagshipSlot.replace("MÉNAGE À TROIS", "MÉNAGE").replace("5-PACK ", "")}</span>`
         : upsetBadge;
+    const optoutRowBadge = (Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0)
+        ? `<span class="badge b-gold" title="${g.portalOptouts.join(" | ").replace(/"/g, "&quot;")}">⚠️ OPT-OUT/PORTAL</span>`
+        : "";
 
     return `
         <div class="pick-row ${isSelected ? "selected" : ""} ${isLive ? "is-live" : ""}" onclick="window.selectPick('${p.propKey}', true)">
@@ -1784,7 +2212,7 @@ function buildPickRowHTML(p) {
                     <span class="mono" style="font-weight:700; color:var(--text-2);">${p.league}</span>
                     <span>•</span>
                     <span>${isLive ? `<strong style="color:var(--gold);">🔴 ${espnMatch.shortDetail || "LIVE"} · ${espnMatch.scoreStr}</strong>` : g.kickoffShort}</span>
-                    ${slotBadge}
+                    ${slotBadge}${optoutRowBadge}
                 </div>
                 <div class="pick-title">
                     <span>${p.shortTitle}</span>
@@ -1937,11 +2365,43 @@ function renderPickInspector() {
     const fgShift = Number((g.m7 && g.m7.fgRangeShiftYards) || 0);
     const passMod = Number((g.m7 && g.m7.passGameModifierYards) || 0);
 
+    const tipM9Key = registerTipHTML(`insp_m9_${p.propKey}`, buildM9WhyTipHTML(p));
+    const tipM7Key = registerTipHTML(`insp_m7_${p.propKey}`, buildM7WeatherTipHTML(g));
+    const tipM8Key = registerTipHTML(`insp_m8_${p.propKey}`, buildM8TravelTipHTML(g));
+    const tipM11Key = registerTipHTML(`insp_m11_${p.propKey}`, buildM11AltitudeTipHTML(g));
+    const tipProjKey = registerTipHTML(`insp_proj_${p.propKey}`, buildProjTipHTML(p));
+    const tipEvKey = registerTipHTML(`insp_ev_${p.propKey}`, buildEvTipHTML(p));
+    const tipKeyAltKey = registerTipHTML(`insp_ka_${p.propKey}`, `
+        <div class="dp-pop-head"><span>2-KEY / SAFE FLOOR ALT</span><span style="color:var(--cyan);">${p.safeFloorWinPct}% Win</span></div>
+        <div class="dp-pop-why">${p.marketType === "spread"
+            ? `Buys across two key football scoring rungs (${p.keyAltNote || "2-Key Buy"}) onto a .5 hook so common margins (3, 7, 10, 14) convert into wins instead of pushes.`
+            : `Regime Safe Total (${p.keyAltNote || "Tip-Aligned"}) buys 4 points of cushion on the model's favored side to maximize hit rate in parlays and Round Robins.`}</div>
+        <div class="dp-pop-rows">
+            ${_popRow("Recommended Alt", p.safeFloorLabel, "var(--cyan)")}
+            ${_popRow("Alt Win% · EV%", `${p.safeFloorWinPct}% · ${p.safeFloorEvPct > 0 ? "+" : ""}${Number(p.safeFloorEvPct || 0).toFixed(1)}%`)}
+        </div>
+    `);
+    const tipWongKey = registerTipHTML(`insp_wong_${p.propKey}`, `
+        <div class="dp-pop-head"><span>ALWAYS-ON WONG TEASER</span><span style="color:var(--emerald);">${p.tier2Mode === "WONG_7PT" ? "7-pt (-135)" : "6-pt (-120)"}</span></div>
+        <div class="dp-pop-why">Uses a ${p.tier2Mode === "WONG_7PT" ? "7-point" : "6-point"} teaser leg to cross multiple prime scoring numbers cleanly without landing on a push — ideal for 2-leg teasers.</div>
+        <div class="dp-pop-rows">
+            ${_popRow("Teaser Line", p.tier2Line !== null ? fmtSigned(p.tier2Line, 1) : "--", "var(--emerald)")}
+            ${_popRow("Projected Leg Win%", `${p.tier2ProbPct || 78}%`)}
+        </div>
+    `);
+    const tipCeilKey = registerTipHTML(`insp_ceil_${p.propKey}`, `
+        <div class="dp-pop-head"><span>CEILING (+φ) ESCALATOR</span><span style="color:var(--gold);">${p.bdAltLabel}</span></div>
+        <div class="dp-pop-why">Plus-money alternate line for high-conviction spots where our fair projection clears the standard Vegas line with extra upside.</div>
+        <div class="dp-pop-rows">
+            ${_popRow("Escalator EV", `${p.bdAltEvPct > 0 ? "+" : ""}${p.bdAltEvPct.toFixed(1)}%`, "var(--gold)")}
+        </div>
+    `);
+
     const signalBars = [
-        { label: "M9 EPA Edge", val: Math.min(96, Math.max(15, p.tipModelPct)), txt: `${p.tipModelPct.toFixed(1)}%`, color: getTierColor(p.tipBadge) },
-        { label: "M7 Weather", val: Math.min(96, Math.max(12, wScore * 10)), txt: `${wScore.toFixed(1)}/10`, color: g.weatherImpact.isEdge ? "var(--cyan)" : "var(--text-2)" },
-        { label: "M8 Travel CSI", val: Math.min(96, Math.max(10, Math.abs(csiVal) * 65)), txt: `CSI ${csiVal.toFixed(2)}`, color: csiVal > 0.8 ? "var(--red)" : "var(--text-2)" },
-        { label: "M11 Altitude", val: Math.min(96, Math.max(10, em.zoneNumber * 10)), txt: `Zone ${em.zoneNumber}`, color: em.zoneNumber >= 7 ? "var(--gold)" : "var(--text-2)" }
+        { label: "M9 EPA Edge", val: Math.min(96, Math.max(15, p.tipModelPct)), txt: `${p.tipModelPct.toFixed(1)}%`, color: getTierColor(p.tipBadge), tipKey: tipM9Key },
+        { label: "M7 Weather", val: Math.min(96, Math.max(12, wScore * 10)), txt: `${wScore.toFixed(1)}/10`, color: g.weatherImpact.isEdge ? "var(--cyan)" : "var(--text-2)", tipKey: tipM7Key },
+        { label: "M8 Travel CSI", val: Math.min(96, Math.max(10, Math.abs(csiVal) * 65)), txt: `CSI ${csiVal.toFixed(2)}`, color: csiVal > 0.8 ? "var(--red)" : "var(--text-2)", tipKey: tipM8Key },
+        { label: "M11 Altitude", val: Math.min(96, Math.max(10, em.zoneNumber * 10)), txt: `Zone ${em.zoneNumber}`, color: em.zoneNumber >= 7 ? "var(--gold)" : "var(--text-2)", tipKey: tipM11Key }
     ];
 
     const floorBadgeHTML = (!p.gatekeeperBlocked && p.safeFloorEvPct >= SMASH_EV_CUTOFF && p.totalRegime !== "NEUTRAL_PASS")
@@ -1977,12 +2437,12 @@ function renderPickInspector() {
                     <div class="stat-k">${isMlPick ? "Vegas ML" : "Vegas Line"}</div>
                     <div class="stat-v">${p.lineDisplay}</div>
                 </div>
-                <div class="stat-box">
-                    <div class="stat-k">${isMlPick ? "DixPix Win %" : "DixPix Proj"}</div>
+                <div class="stat-box has-tip" data-tip-key="${tipProjKey}" data-tip-tap="1">
+                    <div class="stat-k">${isMlPick ? "DixPix Win %" : "DixPix Proj"}<span class="tip-hint">ⓘ</span></div>
                     <div class="stat-v" id="insp-proj-val" style="color:${col};">${projDisp}</div>
                 </div>
-                <div class="stat-box">
-                    <div class="stat-k">Model EV</div>
+                <div class="stat-box has-tip" data-tip-key="${tipEvKey}" data-tip-tap="1">
+                    <div class="stat-k">Model EV<span class="tip-hint">ⓘ</span></div>
                     <div class="stat-v" id="insp-ev-val" style="color:${col};">${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(1)}%</div>
                 </div>
             </div>
@@ -2011,22 +2471,22 @@ function renderPickInspector() {
                 </div>
                 <p style="font-size:12px; color:var(--text-2); margin-top:6px;">${g.weatherImpact.summary}</p>
                 <div class="weather-grid">
-                    <div class="w-metric">
-                        <div class="w-metric-k">AIR DENSITY (&rho;)</div>
+                    <div class="w-metric has-tip" data-tip-key="${tipM7Key}" data-tip-tap="1">
+                        <div class="w-metric-k">AIR DENSITY (&rho;)<span class="tip-hint">ⓘ</span></div>
                         <div class="w-metric-v">${g.m7.airDensityRho} kg/m³</div>
                     </div>
-                    <div class="w-metric">
-                        <div class="w-metric-k">FG RANGE SHIFT</div>
+                    <div class="w-metric has-tip" data-tip-key="${tipM7Key}" data-tip-tap="1">
+                        <div class="w-metric-k">FG RANGE SHIFT<span class="tip-hint">ⓘ</span></div>
                         <div class="w-metric-v" style="color:${locked ? "var(--gold)" : (fgShift < 0 ? "var(--red)" : "var(--emerald)")};">
                             ${locked ? renderLockSpanHTML("🔒 Balls Deep") : `${fmtSigned(fgShift, 1)} yds`}
                         </div>
                     </div>
-                    <div class="w-metric">
-                        <div class="w-metric-k">PASS GAME MOD</div>
+                    <div class="w-metric has-tip" data-tip-key="${tipM7Key}" data-tip-tap="1">
+                        <div class="w-metric-k">PASS GAME MOD<span class="tip-hint">ⓘ</span></div>
                         <div class="w-metric-v">${locked ? renderLockSpanHTML("🔒 Balls Deep") : `${fmtSigned(passMod, 1)} yds`}</div>
                     </div>
-                    <div class="w-metric">
-                        <div class="w-metric-k">10-ZONE ALTITUDE</div>
+                    <div class="w-metric has-tip" data-tip-key="${tipM11Key}" data-tip-tap="1">
+                        <div class="w-metric-k">10-ZONE ALTITUDE<span class="tip-hint">ⓘ</span></div>
                         <div class="w-metric-v" style="color:${em.zoneNumber >= 7 ? "var(--gold)" : "var(--text-1)"};">
                             ${locked ? `${g.elevationM}m` : `Z${em.zoneNumber} ${em.direction} (${(em.venueElevFeet || 0).toLocaleString()} ft)`}
                         </div>
@@ -2042,8 +2502,8 @@ function renderPickInspector() {
                 </div>
                 <div class="bar-chart">
                     ${signalBars.map(b => `
-                        <div class="bar-row">
-                            <span style="color:var(--text-2);">${b.label}</span>
+                        <div class="bar-row has-tip" data-tip-key="${b.tipKey}" data-tip-tap="1">
+                            <span style="color:var(--text-2);">${b.label}<span class="tip-hint">ⓘ</span></span>
                             <div class="bar-track"><div class="bar-fill" style="width:${b.val}%; background:${b.color};"></div></div>
                             <span style="text-align:right; font-weight:700; color:${b.color};">${b.txt}</span>
                         </div>
@@ -2097,18 +2557,18 @@ function renderPickInspector() {
                         <span style="font-weight:800; font-size:12.5px; color:var(--emerald);">${modeHeading}</span>
                         <span class="mono" style="font-size:10.5px; color:var(--text-2);">&Psi;_11,12: <strong>${fmtSigned(p.psiActive, 2)} pts</strong></span>
                     </div>
-                    <div class="exec-row">
-                        <span style="color:var(--cyan);">🔑 ${p.keyAltNote || "2-Key / Safe Floor"}</span>
+                    <div class="exec-row has-tip" data-tip-key="${tipKeyAltKey}" data-tip-tap="1">
+                        <span style="color:var(--cyan);">🔑 ${p.keyAltNote || "2-Key / Safe Floor"}<span class="tip-hint">ⓘ</span></span>
                         <span style="text-align:right;"><strong>${p.safeFloorLabel}</strong> · ${p.safeFloorWinPct}% ${floorBadgeHTML}</span>
                     </div>
                     ${(p.marketType === "spread" && p.tier2Approved && p.tier2Label) ? `
-                        <div class="exec-row">
-                            <span style="color:var(--emerald);">🎯 Always-On Wong</span>
+                        <div class="exec-row has-tip" data-tip-key="${tipWongKey}" data-tip-tap="1">
+                            <span style="color:var(--emerald);">🎯 Always-On Wong<span class="tip-hint">ⓘ</span></span>
                             <strong style="color:var(--emerald); text-align:right;">${p.tier2Line > 0 ? "+" : ""}${Number(p.tier2Line).toFixed(1)} (${p.tier2Mode === "WONG_7PT" ? "7-pt" : "6-pt"} · ${p.tier2ProbPct}%)</strong>
                         </div>
                     ` : ""}
-                    <div class="exec-row">
-                        <span style="color:var(--gold);">🎯 Ceiling (+&phi;)</span>
+                    <div class="exec-row has-tip" data-tip-key="${tipCeilKey}" data-tip-tap="1">
+                        <span style="color:var(--gold);">🎯 Ceiling (+&phi;)<span class="tip-hint">ⓘ</span></span>
                         ${p.divergenceQuarantined
                             ? `<strong style="color:var(--gold);">⚠️ Quarantined (Top-25 &gt;6pt Divergence)</strong>`
                             : `<strong>${p.bdAltLabel} (${p.bdAltEvPct > 0 ? "+" : ""}${p.bdAltEvPct.toFixed(1)}% EV)</strong>`
@@ -2797,6 +3257,17 @@ function build13ModuleDossierFromInputs(meta) {
                 return (homeTel.qb_starter || awayTel.qb_starter) ? `${fmtQb(meta.awayTeam, awayTel)} | ${fmtQb(meta.homeTeam, homeTel)}` : "Pending PBP Sync";
             })()}</span></div>
             <div class="dossier-mod-row"><span class="dossier-mod-k">M9 Verified QB Wire</span><span class="dossier-mod-v">${Math.abs(m9Tip.injurySpreadDiff || 0) > 0 ? `ΔQB ${fmtSigned(m9Tip.injurySpreadDiff, 2)} pts` : "No Starting QB Out"}</span></div>
+            ${(() => {
+                const items = [];
+                if (awayTel.portal_optout_note || awayTel.portal_optout_pts || awayTel.hc_changed) {
+                    items.push(`${meta.awayTeam}: ${awayTel.portal_optout_note || "Opt-Outs"}${awayTel.portal_optout_pts ? " (" + fmtSigned(awayTel.portal_optout_pts, 1) + " pts)" : ""}${awayTel.hc_changed ? " [HC]" : ""}`);
+                }
+                if (homeTel.portal_optout_note || homeTel.portal_optout_pts || homeTel.hc_changed) {
+                    items.push(`${meta.homeTeam}: ${homeTel.portal_optout_note || "Opt-Outs"}${homeTel.portal_optout_pts ? " (" + fmtSigned(homeTel.portal_optout_pts, 1) + " pts)" : ""}${homeTel.hc_changed ? " [HC]" : ""}`);
+                }
+                if (items.length === 0) return "";
+                return `<div class="dossier-mod-row"><span class="dossier-mod-k" style="color:var(--gold);">⚠️ Bowl Portal / Opt-Outs</span><span class="dossier-mod-v" style="color:var(--gold);">${items.join(" | ")}</span></div>`;
+            })()}
             <div class="dossier-mod-row"><span class="dossier-mod-k">M13 Real Havoc / M_rise</span><span class="dossier-mod-v">${locked ? renderLockSpanHTML() : ((homeTel.havoc_ratio !== undefined && awayTel.havoc_ratio !== undefined) ? `Havoc ${meta.awayTeam} ${Number(awayTel.havoc_ratio).toFixed(2)}x | ${meta.homeTeam} ${Number(homeTel.havoc_ratio).toFixed(2)}x · M_rise ${m13.mRiseMultiplier.toFixed(3)}x` : `${m13.mRiseMultiplier.toFixed(4)}x (Home ${fmtSigned(m13.mRiseSignedHomeDelta, 4)})`)}</span></div>
             <div class="dossier-mod-row"><span class="dossier-mod-k">Home Master &Omega;_fib</span><span class="dossier-mod-v" style="color:${locked ? "var(--gold)" : probCol};">${locked ? renderLockSpanHTML() : `${fmtSigned(fibRes.omegaFibScore, 4)} → ${fibRes.liveAdjustedProb.toFixed(1)}%`}</span></div>
         </div>
@@ -4000,4 +4471,4 @@ function renderLiveBottomTicker() {
     track.style.animationDuration = `${durSec}s`;
     track.innerHTML = `<span>${joined}</span>${sep}<span>${joined}</span>`;
 }
-// === END OF APP_CONTROLLER.JS (v267.5) ===
+// === END OF APP_CONTROLLER.JS (v267.8) ===
