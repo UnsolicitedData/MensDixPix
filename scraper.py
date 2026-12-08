@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.4 — 🍆💦 RAW DOGS + UNIFIED NFL/NCAA 58.7% ML DOG SMASH FLOOR + NCAA/NFL QB 1-100 & INVERSE RANK + 1H/2H TURNOVERS M12 + REAL HAVOC M13 + NO-FLIP ML & SPREAD FIX)
+DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.5 — DUAL-KEY FAILOVER + AUTO ESPN NEUTRAL-SITE VENUE LOOKUP + BOWLS/ARMY-NAVY ELIGIBILITY + 🍆💦 RAW DOGS + UNIFIED 58.7% ML DOG SMASH)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -37,8 +37,16 @@ except Exception as _v250_err:
 DATA_FILE = "data.json"
 POLL_INTERVAL_SECONDS = 14400  # 4 hours
 
-ODDS_API_KEY = os.environ.get("DIXPIX_ODDS_API_KEY", "")
+ODDS_API_KEY = os.environ.get("DIXPIX_ODDS_API_KEY", "").strip()
+ODDS_API_KEY_2 = os.environ.get("DIXPIX_ODDS_API_KEY_2", "").strip()
 API_KEY = ODDS_API_KEY
+ODDS_API_KEYS = []
+for _raw_k in (ODDS_API_KEY, ODDS_API_KEY_2):
+    for _part in str(_raw_k or "").split(","):
+        _clean_k = _part.strip()
+        if _clean_k and _clean_k != "PASTE_YOUR_API_KEY_HERE" and _clean_k not in ODDS_API_KEYS:
+            ODDS_API_KEYS.append(_clean_k)
+ODDS_API_STATUS = {"key_slot": None, "credits_remaining": None, "credits_used": None}
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixQuantEngine/4.0",
@@ -1653,13 +1661,14 @@ def fetch_espn_scores():
     score_lookup = {}
     now_utc = datetime.now(timezone.utc)
     start_str = (now_utc - timedelta(days=10)).strftime("%Y%m%d")
-    end_str = (now_utc + timedelta(days=7)).strftime("%Y%m%d")
+    end_str = (now_utc + timedelta(days=14)).strftime("%Y%m%d")
 
     endpoints = [
         ("NFL", f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?limit=100&dates={start_str}-{end_str}"),
         ("NFL", "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"),
         ("NCAA", f"https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=200&dates={start_str}-{end_str}"),
-        ("NCAA", "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=150")
+        ("NCAA", "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=150"),
+        ("NCAA", "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=200&seasontype=3")
     ]
 
     for lg, url in endpoints:
@@ -1692,13 +1701,21 @@ def fetch_espn_scores():
                     h_score = int(float(home_c.get("score", 0) or 0))
                     a_score = int(float(away_c.get("score", 0) or 0))
 
+                    venue_obj = comp.get("venue") or {}
+                    venue_addr = venue_obj.get("address") or {}
                     rec_payload = {
                         "event_id": event_id,
                         "league": lg,
                         "state": state,
                         "completed": completed,
                         "home_score": h_score,
-                        "away_score": a_score
+                        "away_score": a_score,
+                        "neutral_site": bool(comp.get("neutralSite", False)),
+                        "venue_name": (venue_obj.get("fullName") or "").strip(),
+                        "indoor": venue_obj.get("indoor"),
+                        "city": (venue_addr.get("city") or "").strip(),
+                        "venue_state": (venue_addr.get("state") or "").strip(),
+                        "country": (venue_addr.get("country") or "").strip()
                     }
                     score_lookup[f"{lg}_{a_abbr}_{h_abbr}"] = rec_payload
                     score_lookup[f"{a_abbr}_{h_abbr}"] = rec_payload
@@ -2274,7 +2291,8 @@ def fetch_espn_free_odds(league_label):
     else:
         urls = [
             "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=150",
-            f"https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=200&dates={start_str}-{end_str}"
+            f"https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=200&dates={start_str}-{end_str}",
+            "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=200&seasontype=3"
         ]
 
     out_games = []
@@ -2418,26 +2436,41 @@ def fetch_espn_free_odds(league_label):
     return out_games
 
 def fetch_live_odds_for_sport(sport_key, league_label):
-    if ODDS_API_KEY and ODDS_API_KEY != "PASTE_YOUR_API_KEY_HERE":
+    if not ODDS_API_KEYS:
+        print(f"[Notice] No ODDS_API_KEY set — engaging $0 ESPN Free Odds Fallback for {league_label}.")
+        return fetch_espn_free_odds(league_label)
+
+    for key_idx, api_key in enumerate(ODDS_API_KEYS, start=1):
         url = (
             f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/"
-            f"?apiKey={ODDS_API_KEY}&regions=us&markets=spreads,totals,h2h&oddsFormat=american"
+            f"?apiKey={api_key}&regions=us&markets=spreads,totals,h2h&oddsFormat=american"
         )
         try:
             req = urllib.request.Request(url, headers=HEADERS)
             with urllib.request.urlopen(req, timeout=12) as resp:
                 remaining = resp.headers.get("x-requests-remaining", "Unknown")
+                used = resp.headers.get("x-requests-used", "Unknown")
                 data = json.loads(resp.read().decode("utf-8"))
+                ODDS_API_STATUS["key_slot"] = f"KEY_{key_idx}"
+                ODDS_API_STATUS["credits_remaining"] = remaining
+                ODDS_API_STATUS["credits_used"] = used
                 if data:
-                    print(f"[Odds API - {league_label}] Pulled {len(data)} matchups | Credits Remaining: {remaining}")
+                    print(f"[Odds API Key #{key_idx} - {league_label}] Pulled {len(data)} matchups | Credits Remaining: {remaining} (Used: {used})")
                     for item in data:
                         item["_league"] = league_label
                     return data
-                print(f"[Odds API - {league_label}] Returned 0 matchups — engaging $0 ESPN Free Odds Fallback.")
+                print(f"[Odds API Key #{key_idx} - {league_label}] Returned 0 matchups (Credits Remaining: {remaining}) — engaging $0 ESPN Free Odds Fallback.")
+                break
+        except urllib.error.HTTPError as he:
+            if key_idx < len(ODDS_API_KEYS):
+                print(f"[Odds API Key #{key_idx} Failover - {league_label}] HTTP {he.code} (quota/auth) — failing over to Key #{key_idx + 1}...")
+                continue
+            print(f"[Odds API Error Key #{key_idx} - {league_label}] HTTP {he.code} — all keys exhausted; engaging $0 ESPN Free Odds Fallback.")
         except Exception as e:
-            print(f"[Odds API Error - {league_label}] {e} — engaging $0 ESPN Free Odds Fallback.")
-    else:
-        print(f"[Notice] No ODDS_API_KEY set — engaging $0 ESPN Free Odds Fallback for {league_label}.")
+            if key_idx < len(ODDS_API_KEYS):
+                print(f"[Odds API Key #{key_idx} Failover - {league_label}] {e} — failing over to Key #{key_idx + 1}...")
+                continue
+            print(f"[Odds API Error Key #{key_idx} - {league_label}] {e} — engaging $0 ESPN Free Odds Fallback.")
     return fetch_espn_free_odds(league_label)
 
 LEGACY_CODE_MAP = {
@@ -3554,8 +3587,27 @@ def build_master_payload():
                 pass
 
         commence_str = game.get("commence_time", "")
-        neutral_ov = v250.resolve_neutral_venue_override(game_league, away_code, home_code, commence_str) if HAS_V250_CORE else None
-        is_neutral_site = bool(neutral_ov and neutral_ov.get("neutral"))
+        espn_meta_v = (
+            espn_scores.get(f"{game_league}_{away_code}_{home_code}")
+            or espn_scores.get(f"{game_league}:name:{normalize_team_key(away_full)}__{normalize_team_key(home_full)}")
+            or {}
+        )
+        espn_venue_info = {
+            "neutral_site": bool(espn_meta_v.get("neutral_site", False)),
+            "venue_name": espn_meta_v.get("venue_name", ""),
+            "indoor": espn_meta_v.get("indoor"),
+            "city": espn_meta_v.get("city", ""),
+            "state": espn_meta_v.get("venue_state", ""),
+            "country": espn_meta_v.get("country", ""),
+        }
+        if HAS_V250_CORE and hasattr(v250, "resolve_venue_from_espn"):
+            neutral_ov = v250.resolve_venue_from_espn(espn_venue_info, game_league, away_code, home_code, commence_str)
+        elif HAS_V250_CORE:
+            neutral_ov = v250.resolve_neutral_venue_override(game_league, away_code, home_code, commence_str)
+        else:
+            neutral_ov = None
+        is_neutral_site = bool(neutral_ov and neutral_ov.get("neutral")) or bool(espn_venue_info["neutral_site"])
+        venue_name = (neutral_ov.get("venue") if neutral_ov else "") or espn_venue_info.get("venue_name", "")
 
         venue_lat = neutral_ov["lat"] if neutral_ov else home_meta["lat"]
         venue_lon = neutral_ov["lon"] if neutral_ov else home_meta["lon"]
@@ -3606,7 +3658,7 @@ def build_master_payload():
 
         # v250.1 REAL KICKOFF-HOUR WEATHER (&hourly= matched to exact UTC commence_time; zero 6.5 mph fallback!)
         if HAS_V250_CORE:
-            env_weather = v250.fetch_kickoff_hourly_weather(venue_lat, venue_lon, commence_str, elev_m=venue_elev_m, is_dome=venue_is_dome)
+            env_weather = v250.fetch_kickoff_hourly_weather(venue_lat, venue_lon, commence_str, elev_m=venue_elev_m, is_dome=venue_is_dome, home_code=("" if is_neutral_site else home_code))
         else:
             env_weather = fetch_live_stadium_weather(home_meta)
         wind_mph = 0.0 if env_weather.get("is_dome") else float(env_weather.get("eff_wind_mph", env_weather.get("wind_mph", 0.0)))
@@ -4006,6 +4058,7 @@ def build_master_payload():
             "divergence_alert": div_alert,
             "top25_spread_quarantined": top25_q,
             "neutral_site": is_neutral_site,
+            "venue_name": venue_name,
             "v250_model": v250_res,
             "game_id": game_id,
             "league": game_league,
@@ -4040,7 +4093,18 @@ def build_master_payload():
             at = g.get("team_telemetry", {}).get("away", {})
             h_rk = ht.get("poll_rank")
             a_rk = at.get("poll_rank")
-            if not ((h_rk and h_rk <= 25) or (a_rk and a_rk <= 25)):
+            is_ranked = bool((h_rk and h_rk <= 25) or (a_rk and a_rk <= 25))
+            is_army_navy = ({g.get("away_team"), g.get("home_team")} == {"ARMY", "NAVY"})
+            is_bowl_or_neutral = bool(g.get("neutral_site"))
+            c_chk = g.get("commence_time", "")
+            if c_chk:
+                try:
+                    dt_chk = datetime.strptime(c_chk, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+                    if dt_chk.month == 1 or (dt_chk.month == 12 and dt_chk.day >= 10):
+                        is_bowl_or_neutral = True
+                except Exception:
+                    pass
+            if not (is_ranked or is_army_navy or is_bowl_or_neutral):
                 return False
         c_str = g.get("commence_time", "")
         if c_str:
@@ -4191,7 +4255,9 @@ def build_master_payload():
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v250.4_unified_raw_dogs_qb_rank_m12_m13",
+            "telemetry_version": "v250.5_dual_key_auto_venue_bowls",
+            "odds_api_key_slot": ODDS_API_STATUS.get("key_slot"),
+            "odds_api_credits_remaining": ODDS_API_STATUS.get("credits_remaining"),
             "ranked_ncaa_teams": live_ranked_ncaa
         },
         "games": games_slate,
@@ -4206,7 +4272,7 @@ def write_atomic_json(payload, filepath=DATA_FILE):
 
 def run_daemon():
     print("=========================================================")
-    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v250.4 — 🍆💦 RAW DOGS + UNIFIED NFL/NCAA 58.7% ML DOG SMASH FLOOR + NCAA/NFL QB 1-100 & INVERSE RANK + 1H/2H TURNOVERS M12 + REAL HAVOC M13 + NO-FLIP ML & SPREAD FIX)")
+    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v250.5 — DUAL-KEY FAILOVER + AUTO ESPN NEUTRAL-SITE VENUE LOOKUP + BOWLS/ARMY-NAVY)")
     print(f" Target Feed: ./{DATA_FILE} | Refresh Cadence: {POLL_INTERVAL_SECONDS}s")
     print("=========================================================")
 
