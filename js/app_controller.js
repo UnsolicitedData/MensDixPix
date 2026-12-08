@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v267.4 — OMIT TEASES FROM LEDGER TOTALS + 🍆💦 RAW DOGS + UNIFIED NFL/NCAA 58.7% ML DOG SMASH FLOOR + v250.2 NO-FLIP ML & SPREAD PARITY + W14+ v250 BANNER)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v267.5 — MAIN PICKS ALL FBS/BOWLS + TOP-25 TOGGLE SYNCED WITH LEDGER + OMIT TEASES FROM LEDGER TOTALS + 🍆💦 RAW DOGS)
  * Synced 1:1 with math_engine.js (v330), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -15,6 +15,7 @@ const AppState = {
     daVinciScripts: {},               // { [gameId]: { spreadDelta: 0.0, totalDelta: 0.0 } }
     filters: { nfl: true, ncaa: true },
     leagueFilter: "ALL",              // "ALL" | "NFL" | "NCAA"
+    ncaaTop25Only: false,             // Default false = All FBS, Army-Navy & Bowls visible on Main Picks & Ledger; 1-click toggle to Top-25 Only
     marketFilter: "ALL",              // "ALL" | "spread" | "total" | "moneyline"
     smashOnly: false,
     weatherOnly: false,
@@ -35,7 +36,7 @@ const AppState = {
     activeLedgerVault: "flagship_5pack",
     selectedFivePackWeek: "ALL",
     selectedPorkysWeek: "ALL",
-    ledgerShowAllCompleted: false,
+    ledgerShowAllCompleted: true,
     selectedParlayLegs: new Set(),
     safeFloorParlayLegs: new Set(),
     wongTeaserParlayLegs: new Set(),
@@ -274,7 +275,7 @@ function isRankedNCAAGame(game) {
 function shouldIncludeGame(game, defaultLeague = "NFL") {
     const lg = game.league || defaultLeague;
     if (lg === "NFL") return AppState.filters.nfl;
-    if (lg === "NCAA") return AppState.filters.ncaa && isRankedNCAAGame(game);
+    if (lg === "NCAA") return AppState.filters.ncaa && (!AppState.ncaaTop25Only || isRankedNCAAGame(game));
     return true;
 }
 
@@ -463,9 +464,17 @@ document.addEventListener("DOMContentLoaded", () => {
     setInterval(syncEspnLiveScores, 60000);
 });
 
+function syncNcaaScopeUI() {
+    const btn = document.getElementById("f-ncaa-scope");
+    if (!btn) return;
+    btn.classList.toggle("active-gold", AppState.ncaaTop25Only);
+    btn.textContent = AppState.ncaaTop25Only ? "🏆 Top-25 Only" : "📋 All FBS & Bowls";
+}
+
 function bindUIControls() {
     const sortSel = document.getElementById("sort-select");
     if (sortSel) sortSel.value = AppState.sortOrder;
+    syncNcaaScopeUI();
 }
 
 function updateDaVinciCustomCountBadge() {
@@ -646,6 +655,13 @@ window.setLeagueFilter = function(lg) {
         const el = document.getElementById(`f-lg-${k}`);
         if (el) el.classList.toggle("active", k === lg);
     });
+    recalculateAndRenderAll({ isSliderDrag: false });
+};
+
+window.toggleNcaaTop25Filter = function() {
+    AppState.ncaaTop25Only = !AppState.ncaaTop25Only;
+    AppState.ledgerShowAllCompleted = !AppState.ncaaTop25Only;
+    syncNcaaScopeUI();
     recalculateAndRenderAll({ isSliderDrag: false });
 };
 
@@ -2981,7 +2997,8 @@ async function syncEspnLiveScores() {
 
     const endpoints = [
         { league: "NFL", url: "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard" },
-        { league: "NCAA", url: "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=100" }
+        { league: "NCAA", url: "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=100" },
+        { league: "NCAA", url: "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=100&seasontype=3" }
     ];
 
     for (const ep of endpoints) {
@@ -3074,7 +3091,9 @@ window.toggleLedgerAllCompleted = function(event) {
         event.stopPropagation();
     }
     AppState.ledgerShowAllCompleted = !AppState.ledgerShowAllCompleted;
-    renderHistoricalLedger();
+    AppState.ncaaTop25Only = !AppState.ledgerShowAllCompleted;
+    syncNcaaScopeUI();
+    recalculateAndRenderAll({ isSliderDrag: false });
 };
 
 function isRankedLedgerEntry(matchupStr, league, entryObj = null) {
@@ -3981,4 +4000,4 @@ function renderLiveBottomTicker() {
     track.style.animationDuration = `${durSec}s`;
     track.innerHTML = `<span>${joined}</span>${sep}<span>${joined}</span>`;
 }
-// === END OF APP_CONTROLLER.JS (v267.4) ===
+// === END OF APP_CONTROLLER.JS (v267.5) ===
