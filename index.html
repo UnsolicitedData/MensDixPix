@@ -1537,7 +1537,8 @@
     <div class="chip-group">
       <button type="button" class="chip active" id="f-lg-ALL" onclick="window.setLeagueFilter('ALL')">All</button>
       <button type="button" class="chip" id="f-lg-NFL" onclick="window.setLeagueFilter('NFL')">NFL</button>
-      <button type="button" class="chip" id="f-lg-NCAA" onclick="window.setLeagueFilter('NCAA')">NCAA Top-25</button>
+      <button type="button" class="chip" id="f-lg-NCAA" onclick="window.setLeagueFilter('NCAA')">NCAA</button>
+      <button type="button" class="chip" id="f-ncaa-scope" onclick="window.toggleNcaaTop25Filter()" title="Toggle between All FBS / Bowls / Army-Navy and Top-25 Ranked NCAA Only">📋 All FBS &amp; Bowls</button>
       <span class="chip-divider"></span>
       <button type="button" class="chip active" id="f-mk-ALL" onclick="window.setMarketFilter('ALL')">All Markets</button>
       <button type="button" class="chip" id="f-mk-spread" onclick="window.setMarketFilter('spread')">Spreads</button>
@@ -1800,6 +1801,6 @@
 
   <!-- Live Engine & Controller Scripts -->
   <script src="./js/math_engine.js?v=331"></script>
-  <script src="./js/app_controller.js?v=2674"></script>
+  <script src="./js/app_controller.js?v=2675"></script>
 </body>
 </html>
