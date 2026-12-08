@@ -43,6 +43,7 @@ jobs:
         env:
           GITHUB_ACTIONS: "true"
           DIXPIX_ODDS_API_KEY: ${{ secrets.DIXPIX_ODDS_API_KEY }}
+          DIXPIX_ODDS_API_KEY_2: ${{ secrets.DIXPIX_ODDS_API_KEY_2 }}
         run: python scraper.py
 
       - name: Commit and Push updated data.json
