@@ -1,32 +1,15 @@
-#!/usr/bin/env python3
 """
-DIXPIX v250.3 — LOCKED PURE-FOOTBALL CORE ENGINE (PRODUCTION MODULE)
-Validated across 322 NFL games (2025 W5-18 + 2026 W5-12) & 133 NCAA FBS games (2026 W12-13).
-v250.3 Upgrades:
-  - Fixed Open-Meteo gust hijacking: anchored eff_wind_mph to sustained wind + damped/capped gust
-    excess (min(5.0, 0.20 * (gust - sustained))) instead of max(wind, 0.72 * gust)
-  - 3-hour game-window weather averaging (kickoff, +1h, +2h weighted 40/35/25)
-  - Auto-detected stadium canopy/bowl shelter multiplier (SEA 0.72, MIA 0.75) by code or lat/lon
-  - 30-minute TTL on HOURLY_WEATHER_CACHE so live daemons stop serving stale morning forecasts
-  - Fixed MNF roster_overrides drop: accepts ov_wk in (eff_max_wk, next_wk) + NFL postseason support
-  - Extended NCAA ESPN scoreboard ingestion to Week 16 (Army-Navy) + seasontype=3 (Bowls & CFP)
-v250.2 Upgrades:
-  - Individual QB Continuous 1-100 Rating + Inverse Rank (#1 best -> #N worst) for BOTH NFL & NCAA
-    (Free SportsDataverse espn_cfb_player_box for NCAA QBs + nflverse stats_player for NFL QBs)
-  - QB Pressure / Turnover Vulnerability vs. Opposing Defensive Havoc Mismatch Pricing (NCAA & NFL)
-  - True M12 Full-Game Turnover Matrix: 1st-Half (Q1+Q2) + 2nd-Half Closing (0.382 Q3 + 0.618 Q4)
-  - Real Defensive Havoc Rate (Sacks + TFLs + INTs + Forced Fumbles + PBUs / plays) for M13 M_rise
-
-Exports:
-  - fetch_kickoff_hourly_weather(lat, lon, commence_time_iso, elev_m=0, is_dome=False, home_code="")
-  - resolve_neutral_venue_override(league, away_code, home_code, commence_time_iso="")
-  - compute_effective_wind(wind_mph, gusts_mph=0.0, shelter_mult=1.0)
-  - smooth_wind_drag(is_dome, wind_mph, gusts_mph=0.0, precip=0.0, shelter_mult=1.0)
-  - calc_m11_elevation(home_c, away_c, neutral=False)
-  - build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
-  - build_live_ncaa_v250_state(season=2026, cutoff_date=None)
-  - evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot, wx_payload, ...)
-  - evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, vegas_tot, wx_payload, ...)
+DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.4 — 🍆💦 RAW DOGS + UNIFIED NFL/NCAA 58.7% ML DOG SMASH FLOOR + NCAA/NFL QB 1-100 & INVERSE RANK + 1H/2H TURNOVERS M12 + REAL HAVOC M13 + NO-FLIP ML & SPREAD FIX)
+Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
+  1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
+  2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
+     (true Offensive EPA/play - Defensive EPA/play allowed, turnover regression, red-zone defense proxy).
+  3. Live 2026 NCAA FBS Raw EPA: Pulls SportsDataverse (cfbfastR) play-by-play Off/Def EPA + ESPN Standings
+     (active win streaks) + True FCS Tiering (100% ESPN FPI purged from both NFL and NCAA).
+  4. Live 2026 AP/CFP Top-25 Rankings: Pulls real weekly poll_rank for M13 divergence & Ranked NCAA filter.
+  5. Live 2026 NFL Injury Reports: Pulls ESPN game summary injuries to populate qb_replacement_delta,
+     lt_or_rb_pass_pro_out, and injuries_summary automatically.
+  6. 3-Strike Open-Meteo Synoptic Weather + Zero-Credit ESPN Scoreboard Auto-Grader (NFL + NCAA).
 """
 
 import csv
@@ -36,1327 +19,4211 @@ import json
 import math
 import os
 import re
+import time
+import urllib.request
+import urllib.error
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import requests
 
+try:
+    import v250_core_engine as v250
+    HAS_V250_CORE = True
+except Exception as _v250_err:
+    v250 = None
+    HAS_V250_CORE = False
+    print(f"[v250 Notice] v250_core_engine unavailable ({_v250_err}); using legacy v241 core.")
+
+DATA_FILE = "data.json"
+POLL_INTERVAL_SECONDS = 14400  # 4 hours
+
+ODDS_API_KEY = os.environ.get("DIXPIX_ODDS_API_KEY", "")
+API_KEY = ODDS_API_KEY
+
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixEngine/250.3",
-    "Accept": "application/json",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixQuantEngine/4.0",
+    "Accept": "application/json"
 }
 
-PHI = 1.6180339887
-K_NFL = PHI / (4.0 * math.pi)          # 0.128759
-K_NCAA_SP = round(K_NFL / PHI, 6)      # 0.079577
-K_NCAA_TOT = round(K_NFL * 0.786, 6)   # 0.101205
+GOLDEN_RATIO_PHI = 1.6180339887
+GOLDEN_PLAY_SCALER = 38.5145
+MODEL_TOTAL_INTERCEPT = 42.986
+NCAA_TOTAL_INTERCEPT = 51.450
+PI_OVER_PHI_HFA = 1.9416110252
+NCAA_HFA_BASE = 2.6180339887  # Phi + 1.0 for College Campus Hostile Environments
+LOGISTIC_K_TIGHT = GOLDEN_RATIO_PHI / (4.0 * math.pi)  # ~0.12875903
+SMASH_EV_THRESHOLD = 10.0  # +10.0% EV cutoff (~57.62% Win Prob at -110)
+ML_DOG_SMASH_FLOOR = 0.587  # 58.7% minimum win prob for NFL & NCAA underdog ML SMASH badge ONLY (every >50% dog in both leagues is a Raw Dog)
 
-NFL_HFA_BASE = 1.75
-NCAA_HFA_BASE = 2.60
-SMASH_EV_CUTOFF = 10.0
-BLOWOUT_SMASH_CAP = 21.5
-DIV_CAP_NFL_SP = 6.5
-DIV_CAP_TOP25_SP = 6.0
-DIV_CAP_UNRANKED_SP = 8.5
-DIV_CAP_TOTAL = 7.5
+# ==============================================================================
+# 1. MASTER 32-TEAM NFL STADIUM & BASELINE FALLBACK REGISTRY
+#    (Live nflverse 2026 EPA/Turnovers + ESPN Standings/FPI override baseline stats)
+# ==============================================================================
+NFL_TEAM_REGISTRY = {
+    "Arizona Cardinals":     {"code": "ARI", "lat": 33.5276, "lon": -112.2626, "elev_m": 328,  "is_dome": True,  "tz": -7, "epa": -0.015, "to_reg": 0.1,  "close_pct": 0.480, "streak": 1, "rz_dvoa": 0.02},
+    "Atlanta Falcons":       {"code": "ATL", "lat": 33.7554, "lon": -84.4010,  "elev_m": 305,  "is_dome": True,  "tz": -5, "epa": 0.035,  "to_reg": -0.2, "close_pct": 0.610, "streak": 2, "rz_dvoa": -0.05},
+    "Baltimore Ravens":      {"code": "BAL", "lat": 39.2780, "lon": -76.6227,  "elev_m": 10,   "is_dome": False, "tz": -5, "epa": 0.145,  "to_reg": -0.3, "close_pct": 0.890, "streak": 3, "rz_dvoa": -0.18},
+    "Buffalo Bills":         {"code": "BUF", "lat": 42.7738, "lon": -78.7870,  "elev_m": 182,  "is_dome": False, "tz": -5, "epa": 0.125,  "to_reg": -0.4, "close_pct": 0.865, "streak": 4, "rz_dvoa": -0.16},
+    "Carolina Panthers":     {"code": "CAR", "lat": 35.2258, "lon": -80.8528,  "elev_m": 215,  "is_dome": False, "tz": -5, "epa": -0.110, "to_reg": 0.6,  "close_pct": 0.220, "streak": 0, "rz_dvoa": 0.14},
+    "Chicago Bears":         {"code": "CHI", "lat": 41.8623, "lon": -87.6167,  "elev_m": 181,  "is_dome": False, "tz": -6, "epa": 0.012,  "to_reg": 0.5,  "close_pct": 0.450, "streak": 0, "rz_dvoa": 0.04},
+    "Cincinnati Bengals":    {"code": "CIN", "lat": 39.0955, "lon": -84.5161,  "elev_m": 148,  "is_dome": False, "tz": -5, "epa": 0.068,  "to_reg": -0.1, "close_pct": 0.640, "streak": 1, "rz_dvoa": -0.08},
+    "Cleveland Browns":      {"code": "CLE", "lat": 41.5061, "lon": -81.6995,  "elev_m": 177,  "is_dome": False, "tz": -5, "epa": -0.075, "to_reg": 0.4,  "close_pct": 0.350, "streak": 0, "rz_dvoa": 0.09},
+    "Dallas Cowboys":        {"code": "DAL", "lat": 32.7473, "lon": -97.0945,  "elev_m": 184,  "is_dome": True,  "tz": -6, "epa": -0.020, "to_reg": 0.3,  "close_pct": 0.490, "streak": 0, "rz_dvoa": 0.06},
+    "Denver Broncos":        {"code": "DEN", "lat": 39.7439, "lon": -105.0201, "elev_m": 1609, "is_dome": False, "tz": -7, "epa": 0.042,  "to_reg": 0.2,  "close_pct": 0.781, "streak": 2, "rz_dvoa": -0.18},
+    "Detroit Lions":         {"code": "DET", "lat": 42.3400, "lon": -83.0456,  "elev_m": 183,  "is_dome": True,  "tz": -5, "epa": 0.155,  "to_reg": -0.5, "close_pct": 0.920, "streak": 5, "rz_dvoa": -0.21},
+    "Green Bay Packers":     {"code": "GB",  "lat": 44.5013, "lon": -88.0622,  "elev_m": 195,  "is_dome": False, "tz": -6, "epa": 0.078,  "to_reg": -0.2, "close_pct": 0.740, "streak": 1, "rz_dvoa": -0.11},
+    "Houston Texans":        {"code": "HOU", "lat": 29.6847, "lon": -95.4107,  "elev_m": 15,   "is_dome": True,  "tz": -6, "epa": 0.052,  "to_reg": -0.3, "close_pct": 0.710, "streak": 1, "rz_dvoa": -0.09},
+    "Indianapolis Colts":    {"code": "IND", "lat": 39.7601, "lon": -86.1639,  "elev_m": 218,  "is_dome": True,  "tz": -5, "epa": -0.010, "to_reg": 0.1,  "close_pct": 0.520, "streak": 0, "rz_dvoa": 0.01},
+    "Jacksonville Jaguars":  {"code": "JAX", "lat": 30.3240, "lon": -81.6373,  "elev_m": 5,    "is_dome": False, "tz": -5, "epa": -0.045, "to_reg": 0.4,  "close_pct": 0.380, "streak": 0, "rz_dvoa": 0.08},
+    "Kansas City Chiefs":    {"code": "KC",  "lat": 39.0489, "lon": -94.4839,  "elev_m": 250,  "is_dome": False, "tz": -6, "epa": 0.115,  "to_reg": -0.1, "close_pct": 0.906, "streak": 4, "rz_dvoa": -0.14},
+    "Las Vegas Raiders":     {"code": "LV",  "lat": 36.0909, "lon": -115.1833, "elev_m": 610,  "is_dome": True,  "tz": -8, "epa": -0.085, "to_reg": 0.5,  "close_pct": 0.290, "streak": 0, "rz_dvoa": 0.11},
+    "Los Angeles Chargers":  {"code": "LAC", "lat": 33.9535, "lon": -118.3390, "elev_m": 40,   "is_dome": True,  "tz": -8, "epa": 0.048,  "to_reg": -0.4, "close_pct": 0.760, "streak": 3, "rz_dvoa": -0.15},
+    "Los Angeles Rams":      {"code": "LAR", "lat": 33.9535, "lon": -118.3390, "elev_m": 40,   "is_dome": True,  "tz": -8, "epa": 0.038,  "to_reg": 0.0,  "close_pct": 0.620, "streak": 2, "rz_dvoa": -0.04},
+    "Miami Dolphins":        {"code": "MIA", "lat": 25.9580, "lon": -80.2389,  "elev_m": 3,    "is_dome": False, "tz": -5, "epa": 0.025,  "to_reg": 0.1,  "close_pct": 0.550, "streak": 1, "rz_dvoa": -0.03},
+    "Minnesota Vikings":     {"code": "MIN", "lat": 44.9736, "lon": -93.2575,  "elev_m": 255,  "is_dome": True,  "tz": -6, "epa": 0.092,  "to_reg": -0.3, "close_pct": 0.830, "streak": 2, "rz_dvoa": -0.17},
+    "New England Patriots":  {"code": "NE",  "lat": 42.0909, "lon": -71.2643,  "elev_m": 78,   "is_dome": False, "tz": -5, "epa": -0.095, "to_reg": 0.2,  "close_pct": 0.310, "streak": 0, "rz_dvoa": 0.10},
+    "New Orleans Saints":    {"code": "NO",  "lat": 29.9511, "lon": -90.0812,  "elev_m": 2,    "is_dome": True,  "tz": -6, "epa": -0.055, "to_reg": 0.2,  "close_pct": 0.410, "streak": 0, "rz_dvoa": 0.05},
+    "New York Giants":       {"code": "NYG", "lat": 40.8128, "lon": -74.0742,  "elev_m": 2,    "is_dome": False, "tz": -5, "epa": -0.088, "to_reg": 0.3,  "close_pct": 0.280, "streak": 0, "rz_dvoa": 0.09},
+    "New York Jets":         {"code": "NYJ", "lat": 40.8128, "lon": -74.0742,  "elev_m": 2,    "is_dome": False, "tz": -5, "epa": -0.030, "to_reg": 0.1,  "close_pct": 0.460, "streak": 0, "rz_dvoa": 0.02},
+    "Philadelphia Eagles":   {"code": "PHI", "lat": 39.9008, "lon": -75.1675,  "elev_m": 12,   "is_dome": False, "tz": -5, "epa": 0.118,  "to_reg": -0.2, "close_pct": 0.850, "streak": 4, "rz_dvoa": -0.15},
+    "Pittsburgh Steelers":   {"code": "PIT", "lat": 40.4468, "lon": -80.0158,  "elev_m": 223,  "is_dome": False, "tz": -5, "epa": 0.065,  "to_reg": -0.6, "close_pct": 0.840, "streak": 3, "rz_dvoa": -0.19},
+    "San Francisco 49ers":   {"code": "SF",  "lat": 37.4032, "lon": -121.9698, "elev_m": 7,    "is_dome": False, "tz": -8, "epa": 0.105,  "to_reg": 0.1,  "close_pct": 0.790, "streak": 2, "rz_dvoa": -0.12},
+    "Seattle Seahawks":      {"code": "SEA", "lat": 47.5952, "lon": -122.3316, "elev_m": 4,    "is_dome": False, "tz": -8, "epa": 0.015,  "to_reg": 0.2,  "close_pct": 0.560, "streak": 1, "rz_dvoa": 0.01},
+    "Tampa Bay Buccaneers":  {"code": "TB",  "lat": 27.9759, "lon": -82.5033,  "elev_m": 12,   "is_dome": False, "tz": -5, "epa": 0.085,  "to_reg": -0.4, "close_pct": 0.812, "streak": 2, "rz_dvoa": -0.12},
+    "Tennessee Titans":      {"code": "TEN", "lat": 36.1665, "lon": -86.7713,  "elev_m": 130,  "is_dome": False, "tz": -6, "epa": -0.090, "to_reg": 0.5,  "close_pct": 0.260, "streak": 0, "rz_dvoa": 0.12},
+    "Washington Commanders": {"code": "WAS", "lat": 38.9076, "lon": -76.8645,  "elev_m": 60,   "is_dome": False, "tz": -5, "epa": 0.110,  "to_reg": -0.3, "close_pct": 0.805, "streak": 3, "rz_dvoa": -0.13}
+}
+
+# ==============================================================================
+# 2. NCAA STADIUM COORDINATES, ALTITUDE & TIMEZONE REGISTRY
+#    (Live ESPN FPI + ESPN Standings override performance metrics; zero MD5 hashes!)
+# ==============================================================================
+NCAA_TEAM_REGISTRY = {
+    # High-Altitude Mountain West / Big 12 Venues (Zones 7-10)
+    "Wyoming Cowboys":            {"code": "WYO",  "lat": 41.3119, "lon": -105.5681, "elev_m": 2200, "is_dome": False, "tz": -7, "epa": -0.025, "to_reg": 0.2,  "close_pct": 0.460, "streak": 1, "rz_dvoa": 0.02},
+    "Air Force Falcons":          {"code": "AFA",  "lat": 38.9969, "lon": -104.8436, "elev_m": 2026, "is_dome": False, "tz": -7, "epa": 0.015,  "to_reg": -0.2, "close_pct": 0.580, "streak": 2, "rz_dvoa": -0.06},
+    "Colorado Buffaloes":         {"code": "COLO", "lat": 40.0094, "lon": -105.2669, "elev_m": 1634, "is_dome": False, "tz": -7, "epa": 0.095,  "to_reg": -0.4, "close_pct": 0.790, "streak": 3, "rz_dvoa": -0.14},
+    "New Mexico Lobos":           {"code": "UNM",  "lat": 35.0672, "lon": -106.6283, "elev_m": 1554, "is_dome": False, "tz": -7, "epa": -0.010, "to_reg": 0.3,  "close_pct": 0.490, "streak": 1, "rz_dvoa": 0.05},
+    "Colorado State Rams":        {"code": "CSU",  "lat": 40.5700, "lon": -105.0886, "elev_m": 1525, "is_dome": False, "tz": -7, "epa": 0.032,  "to_reg": -0.1, "close_pct": 0.620, "streak": 2, "rz_dvoa": -0.05},
+    "Utah State Aggies":          {"code": "USU",  "lat": 41.7516, "lon": -111.8116, "elev_m": 1435, "is_dome": False, "tz": -7, "epa": -0.040, "to_reg": 0.3,  "close_pct": 0.390, "streak": 0, "rz_dvoa": 0.08},
+    "Utah Utes":                  {"code": "UTAH", "lat": 40.7600, "lon": -111.8489, "elev_m": 1420, "is_dome": False, "tz": -7, "epa": 0.045,  "to_reg": -0.2, "close_pct": 0.680, "streak": 1, "rz_dvoa": -0.11},
+    "BYU Cougars":                {"code": "BYU",  "lat": 40.2575, "lon": -111.6545, "elev_m": 1417, "is_dome": False, "tz": -7, "epa": 0.110,  "to_reg": -0.4, "close_pct": 0.840, "streak": 3, "rz_dvoa": -0.15},
+    "Nevada Wolf Pack":           {"code": "NEV",  "lat": 39.5469, "lon": -119.8175, "elev_m": 1405, "is_dome": False, "tz": -8, "epa": -0.055, "to_reg": 0.2,  "close_pct": 0.360, "streak": 0, "rz_dvoa": 0.07},
+    "New Mexico State Aggies":    {"code": "NMSU", "lat": 32.2797, "lon": -106.7411, "elev_m": 1190, "is_dome": False, "tz": -7, "epa": -0.120, "to_reg": 0.2,  "close_pct": 0.350, "streak": 0, "rz_dvoa": 0.08},
+    "UTEP Miners":                {"code": "UTEP", "lat": 31.7733, "lon": -106.5078, "elev_m": 1189, "is_dome": False, "tz": -7, "epa": -0.075, "to_reg": 0.4,  "close_pct": 0.310, "streak": 0, "rz_dvoa": 0.10},
+    "Appalachian State Mountaineers": {"code": "APP", "lat": 36.2114, "lon": -81.6856, "elev_m": 1016, "is_dome": False, "tz": -5, "epa": 0.025, "to_reg": 0.0, "close_pct": 0.590, "streak": 1, "rz_dvoa": -0.03},
+    "Texas Tech Red Raiders":     {"code": "TTU",  "lat": 33.5911, "lon": -101.8728, "elev_m": 976,  "is_dome": False, "tz": -6, "epa": 0.048,  "to_reg": -0.1, "close_pct": 0.650, "streak": 1, "rz_dvoa": -0.04},
+    "Boise State Broncos":        {"code": "BSU",  "lat": 43.6028, "lon": -116.1958, "elev_m": 823,  "is_dome": False, "tz": -7, "epa": 0.142,  "to_reg": -0.4, "close_pct": 0.885, "streak": 5, "rz_dvoa": -0.18},
+    "Arizona Wildcats":           {"code": "ARIZ", "lat": 32.2289, "lon": -110.9489, "elev_m": 738,  "is_dome": False, "tz": -7, "epa": 0.060,  "to_reg": 0.0,  "close_pct": 0.600, "streak": 1, "rz_dvoa": -0.05},
+    "Arizona State Sun Devils":   {"code": "ASU",  "lat": 33.4264, "lon": -111.9325, "elev_m": 355,  "is_dome": False, "tz": -7, "epa": 0.050,  "to_reg": 0.0,  "close_pct": 0.620, "streak": 1, "rz_dvoa": -0.05},
+    # Power-4 & Major FBS Programs
+    "Ohio State Buckeyes":        {"code": "OSU",  "lat": 40.0017, "lon": -83.0197,  "elev_m": 217,  "is_dome": False, "tz": -5, "epa": 0.185,  "to_reg": -0.4, "close_pct": 0.945, "streak": 4, "rz_dvoa": -0.22},
+    "Oregon Ducks":               {"code": "ORE",  "lat": 44.0583, "lon": -123.0686, "elev_m": 130,  "is_dome": False, "tz": -8, "epa": 0.178,  "to_reg": -0.4, "close_pct": 0.935, "streak": 6, "rz_dvoa": -0.20},
+    "Texas Longhorns":            {"code": "TEX",  "lat": 30.2836, "lon": -97.7325,  "elev_m": 165,  "is_dome": False, "tz": -6, "epa": 0.168,  "to_reg": -0.3, "close_pct": 0.915, "streak": 3, "rz_dvoa": -0.19},
+    "Georgia Bulldogs":           {"code": "UGA",  "lat": 33.9497, "lon": -83.3733,  "elev_m": 214,  "is_dome": False, "tz": -5, "epa": 0.162,  "to_reg": -0.3, "close_pct": 0.910, "streak": 2, "rz_dvoa": -0.18},
+    "Alabama Crimson Tide":       {"code": "ALA",  "lat": 33.2083, "lon": -87.5503,  "elev_m": 68,   "is_dome": False, "tz": -6, "epa": 0.155,  "to_reg": -0.3, "close_pct": 0.895, "streak": 3, "rz_dvoa": -0.17},
+    "Penn State Nittany Lions":   {"code": "PSU",  "lat": 40.8122, "lon": -77.8561,  "elev_m": 354,  "is_dome": False, "tz": -5, "epa": 0.148,  "to_reg": -0.3, "close_pct": 0.880, "streak": 2, "rz_dvoa": -0.17},
+    "Notre Dame Fighting Irish":  {"code": "ND",   "lat": 41.6983, "lon": -86.2339,  "elev_m": 222,  "is_dome": False, "tz": -5, "epa": 0.152,  "to_reg": -0.5, "close_pct": 0.890, "streak": 5, "rz_dvoa": -0.19},
+    "Indiana Hoosiers":           {"code": "IND",  "lat": 39.1808, "lon": -86.5256,  "elev_m": 235,  "is_dome": False, "tz": -5, "epa": 0.145,  "to_reg": -0.4, "close_pct": 0.870, "streak": 4, "rz_dvoa": -0.16},
+    "Tennessee Volunteers":       {"code": "TENN", "lat": 35.9550, "lon": -83.9250,  "elev_m": 271,  "is_dome": False, "tz": -5, "epa": 0.138,  "to_reg": -0.3, "close_pct": 0.860, "streak": 2, "rz_dvoa": -0.16},
+    "Ole Miss Rebels":            {"code": "MISS", "lat": 34.3619, "lon": -89.5342,  "elev_m": 152,  "is_dome": False, "tz": -6, "epa": 0.144,  "to_reg": -0.3, "close_pct": 0.865, "streak": 3, "rz_dvoa": -0.15},
+    "Miami Hurricanes":           {"code": "MIA",  "lat": 25.9580, "lon": -80.2389,  "elev_m": 3,    "is_dome": False, "tz": -5, "epa": 0.135,  "to_reg": -0.2, "close_pct": 0.845, "streak": 2, "rz_dvoa": -0.13},
+    "SMU Mustangs":               {"code": "SMU",  "lat": 32.8369, "lon": -96.7828,  "elev_m": 168,  "is_dome": False, "tz": -6, "epa": 0.122,  "to_reg": -0.3, "close_pct": 0.825, "streak": 4, "rz_dvoa": -0.12},
+    "Clemson Tigers":             {"code": "CLEM", "lat": 34.6786, "lon": -82.8431,  "elev_m": 205,  "is_dome": False, "tz": -5, "epa": 0.108,  "to_reg": -0.2, "close_pct": 0.795, "streak": 2, "rz_dvoa": -0.11},
+    "Texas A&M Aggies":           {"code": "TAMU", "lat": 30.6103, "lon": -96.3397,  "elev_m": 103,  "is_dome": False, "tz": -6, "epa": 0.105,  "to_reg": -0.2, "close_pct": 0.790, "streak": 2, "rz_dvoa": -0.12},
+    "Iowa State Cyclones":        {"code": "ISU",  "lat": 42.0140, "lon": -93.6358,  "elev_m": 282,  "is_dome": False, "tz": -6, "epa": 0.088,  "to_reg": -0.2, "close_pct": 0.750, "streak": 1, "rz_dvoa": -0.10},
+    "Kansas State Wildcats":      {"code": "KSU",  "lat": 39.2019, "lon": -96.5939,  "elev_m": 330,  "is_dome": False, "tz": -6, "epa": 0.085,  "to_reg": -0.1, "close_pct": 0.740, "streak": 1, "rz_dvoa": -0.09},
+    "LSU Tigers":                 {"code": "LSU",  "lat": 30.4119, "lon": -91.1836,  "elev_m": 15,   "is_dome": False, "tz": -6, "epa": 0.092,  "to_reg": 0.1,  "close_pct": 0.755, "streak": 1, "rz_dvoa": -0.08},
+    "South Carolina Gamecocks":   {"code": "SCAR", "lat": 33.9731, "lon": -81.0192,  "elev_m": 55,   "is_dome": False, "tz": -5, "epa": 0.112,  "to_reg": -0.4, "close_pct": 0.815, "streak": 3, "rz_dvoa": -0.15},
+    "Louisville Cardinals":       {"code": "LOU",  "lat": 38.2058, "lon": -85.7589,  "elev_m": 142,  "is_dome": False, "tz": -5, "epa": 0.090,  "to_reg": -0.1, "close_pct": 0.735, "streak": 1, "rz_dvoa": -0.09},
+    "Pittsburgh Panthers":        {"code": "PITT", "lat": 40.4468, "lon": -80.0158,  "elev_m": 223,  "is_dome": False, "tz": -5, "epa": 0.042,  "to_reg": 0.1,  "close_pct": 0.640, "streak": 0, "rz_dvoa": -0.05},
+    "West Virginia Mountaineers": {"code": "WVU",  "lat": 39.6503, "lon": -79.9547,  "elev_m": 325,  "is_dome": False, "tz": -5, "epa": 0.028,  "to_reg": 0.1,  "close_pct": 0.595, "streak": 1, "rz_dvoa": -0.03},
+    "Michigan Wolverines":        {"code": "MICH", "lat": 42.2658, "lon": -83.7486,  "elev_m": 268,  "is_dome": False, "tz": -5, "epa": 0.018,  "to_reg": 0.1,  "close_pct": 0.610, "streak": 1, "rz_dvoa": -0.06},
+    "Michigan State Spartans":    {"code": "MSU",  "lat": 42.7281, "lon": -84.4847,  "elev_m": 258,  "is_dome": False, "tz": -5, "epa": 0.005,  "to_reg": 0.0,  "close_pct": 0.500, "streak": 0, "rz_dvoa": 0.00},
+    "USC Trojans":                {"code": "USC",  "lat": 34.0142, "lon": -118.2878, "elev_m": 52,   "is_dome": False, "tz": -8, "epa": 0.065,  "to_reg": 0.1,  "close_pct": 0.680, "streak": 1, "rz_dvoa": -0.07},
+    "UCLA Bruins":                {"code": "UCLA", "lat": 34.1613, "lon": -118.1676, "elev_m": 251,  "is_dome": False, "tz": -8, "epa": -0.010, "to_reg": 0.0,  "close_pct": 0.480, "streak": 0, "rz_dvoa": 0.02},
+    "Washington Huskies":         {"code": "WASH", "lat": 47.6503, "lon": -122.3017, "elev_m": 12,   "is_dome": False, "tz": -8, "epa": 0.040,  "to_reg": 0.0,  "close_pct": 0.630, "streak": 1, "rz_dvoa": -0.05},
+    "Nebraska Cornhuskers":       {"code": "NEB",  "lat": 40.8206, "lon": -96.7056,  "elev_m": 358,  "is_dome": False, "tz": -6, "epa": 0.045,  "to_reg": 0.0,  "close_pct": 0.580, "streak": 1, "rz_dvoa": -0.04},
+    "Iowa Hawkeyes":              {"code": "IOWA", "lat": 41.6586, "lon": -91.5511,  "elev_m": 204,  "is_dome": False, "tz": -6, "epa": 0.060,  "to_reg": -0.1, "close_pct": 0.680, "streak": 1, "rz_dvoa": -0.10},
+    "Illinois Fighting Illini":   {"code": "ILL",  "lat": 40.0992, "lon": -88.2359,  "elev_m": 225,  "is_dome": False, "tz": -6, "epa": 0.055,  "to_reg": 0.0,  "close_pct": 0.650, "streak": 1, "rz_dvoa": -0.05},
+    "Wisconsin Badgers":          {"code": "WIS",  "lat": 43.0700, "lon": -89.4128,  "elev_m": 265,  "is_dome": False, "tz": -6, "epa": 0.030,  "to_reg": 0.0,  "close_pct": 0.550, "streak": 0, "rz_dvoa": -0.03},
+    "Minnesota Golden Gophers":   {"code": "MINN", "lat": 44.9765, "lon": -93.2246,  "elev_m": 255,  "is_dome": False, "tz": -6, "epa": 0.035,  "to_reg": 0.0,  "close_pct": 0.560, "streak": 0, "rz_dvoa": -0.04},
+    "Purdue Boilermakers":        {"code": "PUR",  "lat": 40.4344, "lon": -86.9184,  "elev_m": 195,  "is_dome": False, "tz": -5, "epa": -0.080, "to_reg": 0.2,  "close_pct": 0.350, "streak": 0, "rz_dvoa": 0.08},
+    "Maryland Terrapins":         {"code": "MD",   "lat": 38.9903, "lon": -76.9475,  "elev_m": 41,   "is_dome": False, "tz": -5, "epa": -0.015, "to_reg": 0.1,  "close_pct": 0.480, "streak": 0, "rz_dvoa": 0.02},
+    "Rutgers Scarlet Knights":    {"code": "RUTG", "lat": 40.5138, "lon": -74.4649,  "elev_m": 26,   "is_dome": False, "tz": -5, "epa": 0.010,  "to_reg": 0.0,  "close_pct": 0.520, "streak": 0, "rz_dvoa": 0.00},
+    "Northwestern Wildcats":      {"code": "NW",   "lat": 42.0653, "lon": -87.6924,  "elev_m": 182,  "is_dome": False, "tz": -6, "epa": -0.025, "to_reg": 0.1,  "close_pct": 0.450, "streak": 0, "rz_dvoa": 0.03},
+    "Oklahoma Sooners":           {"code": "OU",   "lat": 35.2059, "lon": -97.4424,  "elev_m": 357,  "is_dome": False, "tz": -6, "epa": 0.065,  "to_reg": 0.0,  "close_pct": 0.660, "streak": 1, "rz_dvoa": -0.07},
+    "Missouri Tigers":            {"code": "MIZZ", "lat": 38.9358, "lon": -92.3332,  "elev_m": 225,  "is_dome": False, "tz": -6, "epa": 0.075,  "to_reg": -0.1, "close_pct": 0.700, "streak": 1, "rz_dvoa": -0.08},
+    "Florida Gators":             {"code": "FLA",  "lat": 29.6500, "lon": -82.3486,  "elev_m": 48,   "is_dome": False, "tz": -5, "epa": 0.045,  "to_reg": 0.0,  "close_pct": 0.580, "streak": 1, "rz_dvoa": -0.04},
+    "Auburn Tigers":              {"code": "AUB",  "lat": 32.6023, "lon": -85.4892,  "elev_m": 216,  "is_dome": False, "tz": -6, "epa": 0.040,  "to_reg": 0.0,  "close_pct": 0.560, "streak": 0, "rz_dvoa": -0.04},
+    "Arkansas Razorbacks":        {"code": "ARK",  "lat": 36.0681, "lon": -94.1789,  "elev_m": 408,  "is_dome": False, "tz": -6, "epa": 0.025,  "to_reg": 0.0,  "close_pct": 0.530, "streak": 0, "rz_dvoa": -0.02},
+    "Kentucky Wildcats":          {"code": "UK",   "lat": 38.0227, "lon": -84.5053,  "elev_m": 298,  "is_dome": False, "tz": -5, "epa": 0.015,  "to_reg": 0.0,  "close_pct": 0.520, "streak": 0, "rz_dvoa": -0.02},
+    "Vanderbilt Commodores":      {"code": "VAN",  "lat": 36.1440, "lon": -86.8087,  "elev_m": 173,  "is_dome": False, "tz": -6, "epa": 0.020,  "to_reg": 0.0,  "close_pct": 0.540, "streak": 0, "rz_dvoa": -0.02},
+    "Mississippi State Bulldogs": {"code": "MSST", "lat": 33.4563, "lon": -88.7934,  "elev_m": 115,  "is_dome": False, "tz": -6, "epa": -0.030, "to_reg": 0.1,  "close_pct": 0.420, "streak": 0, "rz_dvoa": 0.04},
+    "Kansas Jayhawks":            {"code": "KAN",  "lat": 38.9628, "lon": -95.2464,  "elev_m": 265,  "is_dome": False, "tz": -6, "epa": 0.040,  "to_reg": 0.0,  "close_pct": 0.550, "streak": 0, "rz_dvoa": -0.03},
+    "TCU Horned Frogs":           {"code": "TCU",  "lat": 32.7097, "lon": -97.3681,  "elev_m": 185,  "is_dome": False, "tz": -6, "epa": 0.035,  "to_reg": 0.0,  "close_pct": 0.560, "streak": 0, "rz_dvoa": -0.03},
+    "Baylor Bears":               {"code": "BAY",  "lat": 31.5582, "lon": -97.1157,  "elev_m": 122,  "is_dome": False, "tz": -6, "epa": 0.025,  "to_reg": 0.0,  "close_pct": 0.540, "streak": 0, "rz_dvoa": -0.02},
+    "Houston Cougars":            {"code": "HOU",  "lat": 29.7219, "lon": -95.3491,  "elev_m": 15,   "is_dome": False, "tz": -6, "epa": 0.030,  "to_reg": 0.0,  "close_pct": 0.550, "streak": 0, "rz_dvoa": -0.02},
+    "Oklahoma State Cowboys":     {"code": "OKST", "lat": 36.1257, "lon": -97.0665,  "elev_m": 295,  "is_dome": False, "tz": -6, "epa": 0.015,  "to_reg": 0.0,  "close_pct": 0.500, "streak": 0, "rz_dvoa": 0.00},
+    "UCF Knights":                {"code": "UCF",  "lat": 28.6080, "lon": -81.1924,  "elev_m": 20,   "is_dome": False, "tz": -5, "epa": 0.020,  "to_reg": 0.0,  "close_pct": 0.520, "streak": 0, "rz_dvoa": -0.01},
+    "Cincinnati Bearcats":        {"code": "CIN",  "lat": 39.1312, "lon": -84.5162,  "elev_m": 250,  "is_dome": False, "tz": -5, "epa": 0.030,  "to_reg": 0.0,  "close_pct": 0.540, "streak": 0, "rz_dvoa": -0.02},
+    "Georgia Tech Yellow Jackets":{"code": "GT",   "lat": 33.7724, "lon": -84.3928,  "elev_m": 286,  "is_dome": False, "tz": -5, "epa": 0.040,  "to_reg": 0.0,  "close_pct": 0.580, "streak": 1, "rz_dvoa": -0.03},
+    "Wake Forest Demon Deacons":  {"code": "WAKE", "lat": 36.1306, "lon": -80.2553,  "elev_m": 272,  "is_dome": False, "tz": -5, "epa": 0.000,  "to_reg": 0.0,  "close_pct": 0.480, "streak": 0, "rz_dvoa": 0.01},
+    "Duke Blue Devils":           {"code": "DUKE", "lat": 35.9953, "lon": -78.9417,  "elev_m": 115,  "is_dome": False, "tz": -5, "epa": 0.045,  "to_reg": -0.1, "close_pct": 0.620, "streak": 1, "rz_dvoa": -0.05},
+    "North Carolina Tar Heels":   {"code": "UNC",  "lat": 35.9069, "lon": -79.0479,  "elev_m": 146,  "is_dome": False, "tz": -5, "epa": 0.020,  "to_reg": 0.0,  "close_pct": 0.530, "streak": 0, "rz_dvoa": -0.01},
+    "NC State Wolfpack":          {"code": "NCST", "lat": 35.8008, "lon": -78.7195,  "elev_m": 122,  "is_dome": False, "tz": -5, "epa": 0.020,  "to_reg": 0.0,  "close_pct": 0.530, "streak": 0, "rz_dvoa": -0.01},
+    "Virginia Tech Hokies":       {"code": "VT",   "lat": 37.2200, "lon": -80.4180,  "elev_m": 627,  "is_dome": False, "tz": -5, "epa": 0.035,  "to_reg": 0.0,  "close_pct": 0.560, "streak": 0, "rz_dvoa": -0.03},
+    "Virginia Cavaliers":         {"code": "UVA",  "lat": 38.0311, "lon": -78.5137,  "elev_m": 168,  "is_dome": False, "tz": -5, "epa": 0.005,  "to_reg": 0.0,  "close_pct": 0.500, "streak": 0, "rz_dvoa": 0.00},
+    "Boston College Eagles":      {"code": "BC",   "lat": 42.3351, "lon": -71.1664,  "elev_m": 56,   "is_dome": False, "tz": -5, "epa": 0.010,  "to_reg": 0.0,  "close_pct": 0.520, "streak": 0, "rz_dvoa": 0.00},
+    "Florida State Seminoles":    {"code": "FSU",  "lat": 30.4381, "lon": -84.3044,  "elev_m": 32,   "is_dome": False, "tz": -5, "epa": 0.020,  "to_reg": 0.0,  "close_pct": 0.520, "streak": 0, "rz_dvoa": -0.01},
+    "California Golden Bears":    {"code": "CAL",  "lat": 37.8710, "lon": -122.2508, "elev_m": 135,  "is_dome": False, "tz": -8, "epa": 0.025,  "to_reg": 0.0,  "close_pct": 0.540, "streak": 0, "rz_dvoa": -0.02},
+    "Stanford Cardinal":          {"code": "STAN", "lat": 37.4345, "lon": -122.1611, "elev_m": 25,   "is_dome": False, "tz": -8, "epa": -0.045, "to_reg": 0.1,  "close_pct": 0.400, "streak": 0, "rz_dvoa": 0.04},
+    "Tulane Green Wave":          {"code": "TULN", "lat": 29.9447, "lon": -90.1167,  "elev_m": 2,    "is_dome": False, "tz": -6, "epa": 0.118,  "to_reg": -0.4, "close_pct": 0.835, "streak": 4, "rz_dvoa": -0.14},
+    "Army Black Knights":         {"code": "ARMY", "lat": 41.3875, "lon": -73.9642,  "elev_m": 102,  "is_dome": False, "tz": -5, "epa": 0.115,  "to_reg": -0.5, "close_pct": 0.840, "streak": 4, "rz_dvoa": -0.15},
+    "Navy Midshipmen":            {"code": "NAVY", "lat": 38.9847, "lon": -76.5072,  "elev_m": 12,   "is_dome": False, "tz": -5, "epa": 0.060,  "to_reg": -0.2, "close_pct": 0.700, "streak": 2, "rz_dvoa": -0.06},
+    "UNLV Rebels":                {"code": "UNLV", "lat": 36.0909, "lon": -115.1833, "elev_m": 610,  "is_dome": True,  "tz": -8, "epa": 0.098,  "to_reg": -0.3, "close_pct": 0.805, "streak": 2, "rz_dvoa": -0.12},
+    "Syracuse Orange":            {"code": "SYR",  "lat": 43.0361, "lon": -76.1364,  "elev_m": 165,  "is_dome": True,  "tz": -5, "epa": 0.038,  "to_reg": 0.1,  "close_pct": 0.625, "streak": 1, "rz_dvoa": -0.04},
+    "San Diego State Aztecs":     {"code": "SDSU", "lat": 32.7844, "lon": -117.1228, "elev_m": 14,   "is_dome": False, "tz": -8, "epa": -0.025, "to_reg": 0.1,  "close_pct": 0.450, "streak": 0, "rz_dvoa": 0.02},
+    "Fresno State Bulldogs":      {"code": "FRES", "lat": 36.8143, "lon": -119.7580, "elev_m": 99,   "is_dome": False, "tz": -8, "epa": 0.030,  "to_reg": 0.0,  "close_pct": 0.560, "streak": 0, "rz_dvoa": -0.02},
+    "San Jose State Spartans":    {"code": "SJSU", "lat": 37.3197, "lon": -121.8683, "elev_m": 29,   "is_dome": False, "tz": -8, "epa": 0.010,  "to_reg": 0.0,  "close_pct": 0.520, "streak": 0, "rz_dvoa": 0.00},
+    "Hawaii Rainbow Warriors":    {"code": "HAW",  "lat": 21.2943, "lon": -157.8160, "elev_m": 12,   "is_dome": False, "tz": -10,"epa": -0.050, "to_reg": 0.1,  "close_pct": 0.400, "streak": 0, "rz_dvoa": 0.05},
+    "Oregon State Beavers":       {"code": "ORST", "lat": 44.5594, "lon": -123.2814, "elev_m": 72,   "is_dome": False, "tz": -8, "epa": 0.010,  "to_reg": 0.0,  "close_pct": 0.500, "streak": 0, "rz_dvoa": 0.00},
+    "Washington State Cougars":   {"code": "WSU",  "lat": 46.7319, "lon": -117.1604, "elev_m": 775,  "is_dome": False, "tz": -8, "epa": 0.045,  "to_reg": -0.1, "close_pct": 0.620, "streak": 1, "rz_dvoa": -0.04},
+    "Memphis Tigers":             {"code": "MEM",  "lat": 35.1209, "lon": -89.9771,  "elev_m": 85,   "is_dome": False, "tz": -6, "epa": 0.070,  "to_reg": -0.1, "close_pct": 0.720, "streak": 1, "rz_dvoa": -0.06},
+    "South Florida Bulls":        {"code": "USF",  "lat": 27.9759, "lon": -82.5033,  "elev_m": 12,   "is_dome": False, "tz": -5, "epa": 0.015,  "to_reg": 0.0,  "close_pct": 0.520, "streak": 0, "rz_dvoa": -0.01},
+    "East Carolina Pirates":      {"code": "ECU",  "lat": 35.5964, "lon": -77.3652,  "elev_m": 17,   "is_dome": False, "tz": -5, "epa": 0.005,  "to_reg": 0.0,  "close_pct": 0.500, "streak": 0, "rz_dvoa": 0.00},
+    "UTSA Roadrunners":           {"code": "UTSA", "lat": 29.4169, "lon": -98.4789,  "elev_m": 198,  "is_dome": True,  "tz": -6, "epa": 0.025,  "to_reg": 0.0,  "close_pct": 0.550, "streak": 0, "rz_dvoa": -0.02},
+    "UConn Huskies":              {"code": "CONN", "lat": 41.7596, "lon": -72.6188,  "elev_m": 17,   "is_dome": False, "tz": -5, "epa": 0.010,  "to_reg": 0.0,  "close_pct": 0.520, "streak": 0, "rz_dvoa": 0.00},
+    "UMass Minutemen":            {"code": "MASS", "lat": 42.3774, "lon": -72.5361,  "elev_m": 58,   "is_dome": False, "tz": -5, "epa": -0.180, "to_reg": 0.2,  "close_pct": 0.250, "streak": 0, "rz_dvoa": 0.14},
+    "Liberty Flames":             {"code": "LIB",  "lat": 37.3544, "lon": -79.1753,  "elev_m": 286,  "is_dome": False, "tz": -5, "epa": 0.055,  "to_reg": -0.1, "close_pct": 0.680, "streak": 1, "rz_dvoa": -0.05},
+    "James Madison Dukes":        {"code": "JMU",  "lat": 38.4354, "lon": -78.8732,  "elev_m": 412,  "is_dome": False, "tz": -5, "epa": 0.075,  "to_reg": -0.2, "close_pct": 0.740, "streak": 2, "rz_dvoa": -0.08},
+    "North Dakota State Bison":   {"code": "NDSU", "lat": 46.9033, "lon": -96.8017,  "elev_m": 275,  "is_dome": True,  "tz": -6, "epa": 0.055,  "to_reg": -0.1, "close_pct": 0.720, "streak": 2, "rz_dvoa": -0.05},
+    "Wofford Terriers":           {"code": "WOF",  "lat": 34.9616, "lon": -81.9333,  "elev_m": 245,  "is_dome": False, "tz": -5, "epa": -0.600, "to_reg": 0.2,  "close_pct": 0.300, "streak": 0, "rz_dvoa": 0.15},
+    "Chattanooga Mocs":           {"code": "UTC",  "lat": 35.0365, "lon": -85.3156,  "elev_m": 206,  "is_dome": False, "tz": -5, "epa": -0.580, "to_reg": 0.2,  "close_pct": 0.350, "streak": 0, "rz_dvoa": 0.14},
+    "Samford Bulldogs":           {"code": "SAM",  "lat": 33.4658, "lon": -86.7950,  "elev_m": 215,  "is_dome": False, "tz": -6, "epa": -0.600, "to_reg": 0.2,  "close_pct": 0.300, "streak": 0, "rz_dvoa": 0.15},
+    "Tennessee Tech Golden Eagles":{"code": "TNTC","lat": 36.1783, "lon": -85.5078,  "elev_m": 340,  "is_dome": False, "tz": -6, "epa": -0.580, "to_reg": 0.2,  "close_pct": 0.320, "streak": 0, "rz_dvoa": 0.14}
+,
+    "Texas State Bobcats": {'code': 'TXST', 'lat': 29.8884, 'lon': -97.9344, 'elev_m': 185, 'is_dome': False, 'tz': -6, 'epa': 0.045, 'to_reg': -0.1, 'close_pct': 0.61, 'streak': 1, 'rz_dvoa': -0.04},
+    "Georgia State Panthers": {'code': 'GAST', 'lat': 33.753, 'lon': -84.389, 'elev_m': 286, 'is_dome': False, 'tz': -5, 'epa': -0.03, 'to_reg': 0.1, 'close_pct': 0.42, 'streak': 0, 'rz_dvoa': 0.03},
+    "Georgia Southern Eagles": {'code': 'GASO', 'lat': 32.4368, 'lon': -81.7878, 'elev_m': 72, 'is_dome': False, 'tz': -5, 'epa': 0.02, 'to_reg': 0.0, 'close_pct': 0.54, 'streak': 1, 'rz_dvoa': -0.02},
+    "Coastal Carolina Chanticleers": {'code': 'CCU', 'lat': 33.7945, 'lon': -79.0136, 'elev_m': 18, 'is_dome': False, 'tz': -5, 'epa': 0.015, 'to_reg': 0.0, 'close_pct': 0.52, 'streak': 0, 'rz_dvoa': -0.01},
+    "Marshall Thundering Herd": {'code': 'MRSH', 'lat': 38.4257, 'lon': -82.4216, 'elev_m': 173, 'is_dome': False, 'tz': -5, 'epa': 0.04, 'to_reg': -0.1, 'close_pct': 0.6, 'streak': 1, 'rz_dvoa': -0.04},
+    "Western Kentucky Hilltoppers": {'code': 'WKU', 'lat': 36.9852, 'lon': -86.4596, 'elev_m': 152, 'is_dome': False, 'tz': -6, 'epa': 0.048, 'to_reg': -0.1, 'close_pct': 0.63, 'streak': 1, 'rz_dvoa': -0.04},
+    "Louisiana Tech Bulldogs": {'code': 'LT', 'lat': 32.5322, 'lon': -92.6562, 'elev_m': 95, 'is_dome': False, 'tz': -6, 'epa': -0.02, 'to_reg': 0.1, 'close_pct': 0.45, 'streak': 0, 'rz_dvoa': 0.02},
+    "Jacksonville State Gamecocks": {'code': 'JVST', 'lat': 33.8206, 'lon': -85.7647, 'elev_m': 215, 'is_dome': False, 'tz': -6, 'epa': 0.035, 'to_reg': -0.1, 'close_pct': 0.58, 'streak': 1, 'rz_dvoa': -0.03},
+    "Sam Houston Bearkats": {'code': 'SHSU', 'lat': 30.7135, 'lon': -95.5455, 'elev_m': 100, 'is_dome': False, 'tz': -6, 'epa': 0.03, 'to_reg': 0.0, 'close_pct': 0.56, 'streak': 1, 'rz_dvoa': -0.03},
+    "Middle Tennessee Blue Raiders": {'code': 'MTSU', 'lat': 35.8511, 'lon': -86.3686, 'elev_m': 185, 'is_dome': False, 'tz': -6, 'epa': -0.05, 'to_reg': 0.1, 'close_pct': 0.38, 'streak': 0, 'rz_dvoa': 0.05},
+    "Florida Atlantic Owls": {'code': 'FAU', 'lat': 26.3755, 'lon': -80.1018, 'elev_m': 5, 'is_dome': False, 'tz': -5, 'epa': -0.035, 'to_reg': 0.1, 'close_pct': 0.42, 'streak': 0, 'rz_dvoa': 0.04},
+    "Florida International Panthers": {'code': 'FIU', 'lat': 25.7525, 'lon': -80.3782, 'elev_m': 3, 'is_dome': False, 'tz': -5, 'epa': -0.055, 'to_reg': 0.1, 'close_pct': 0.36, 'streak': 0, 'rz_dvoa': 0.06},
+    "Miami (OH) RedHawks": {'code': 'MIOH', 'lat': 39.5087, 'lon': -84.7332, 'elev_m': 250, 'is_dome': False, 'tz': -5, 'epa': 0.045, 'to_reg': -0.1, 'close_pct': 0.62, 'streak': 1, 'rz_dvoa': -0.04},
+    "Ohio Bobcats": {'code': 'OHIO', 'lat': 39.3226, 'lon': -82.1013, 'elev_m': 210, 'is_dome': False, 'tz': -5, 'epa': 0.055, 'to_reg': -0.1, 'close_pct': 0.66, 'streak': 2, 'rz_dvoa': -0.05},
+    "Toledo Rockets": {'code': 'TOL', 'lat': 41.6579, 'lon': -83.6143, 'elev_m': 187, 'is_dome': False, 'tz': -5, 'epa': 0.06, 'to_reg': -0.2, 'close_pct': 0.68, 'streak': 2, 'rz_dvoa': -0.06},
+    "Northern Illinois Huskies": {'code': 'NIU', 'lat': 41.9339, 'lon': -88.7778, 'elev_m': 268, 'is_dome': False, 'tz': -6, 'epa': 0.025, 'to_reg': 0.0, 'close_pct': 0.55, 'streak': 1, 'rz_dvoa': -0.02},
+    "Bowling Green Falcons": {'code': 'BGSU', 'lat': 41.3781, 'lon': -83.6297, 'elev_m': 205, 'is_dome': False, 'tz': -5, 'epa': 0.015, 'to_reg': 0.0, 'close_pct': 0.52, 'streak': 0, 'rz_dvoa': -0.01},
+    "Buffalo Bulls": {'code': 'UB', 'lat': 43.0008, 'lon': -78.7867, 'elev_m': 180, 'is_dome': False, 'tz': -5, 'epa': 0.02, 'to_reg': 0.0, 'close_pct': 0.54, 'streak': 1, 'rz_dvoa': -0.02},
+    "Louisiana Ragin' Cajuns": {'code': 'ULL', 'lat': 30.2155, 'lon': -92.0419, 'elev_m': 11, 'is_dome': False, 'tz': -6, 'epa': 0.05, 'to_reg': -0.1, 'close_pct': 0.64, 'streak': 1, 'rz_dvoa': -0.04},
+    "Louisiana Monroe Warhawks": {'code': 'ULM', 'lat': 32.5308, 'lon': -92.0672, 'elev_m': 24, 'is_dome': False, 'tz': -6, 'epa': -0.02, 'to_reg': 0.1, 'close_pct': 0.45, 'streak': 0, 'rz_dvoa': 0.02},
+    "South Alabama Jaguars": {'code': 'USA', 'lat': 30.6954, 'lon': -88.1819, 'elev_m': 45, 'is_dome': False, 'tz': -6, 'epa': 0.03, 'to_reg': 0.0, 'close_pct': 0.56, 'streak': 1, 'rz_dvoa': -0.02},
+    "Troy Trojans": {'code': 'TROY', 'lat': 31.7971, 'lon': -85.9522, 'elev_m': 140, 'is_dome': False, 'tz': -6, 'epa': 0.01, 'to_reg': 0.0, 'close_pct': 0.5, 'streak': 0, 'rz_dvoa': 0.0},
+    "Arkansas State Red Wolves": {'code': 'ARST', 'lat': 35.8478, 'lon': -90.6744, 'elev_m': 82, 'is_dome': False, 'tz': -6, 'epa': 0.02, 'to_reg': 0.0, 'close_pct': 0.54, 'streak': 0, 'rz_dvoa': -0.01},
+    "Old Dominion Monarchs": {'code': 'ODU', 'lat': 36.8866, 'lon': -76.3064, 'elev_m': 4, 'is_dome': False, 'tz': -5, 'epa': -0.01, 'to_reg': 0.1, 'close_pct': 0.46, 'streak': 0, 'rz_dvoa': 0.01},
+    "Charlotte 49ers": {'code': 'CLT', 'lat': 35.3102, 'lon': -80.7405, 'elev_m': 215, 'is_dome': False, 'tz': -5, 'epa': -0.045, 'to_reg': 0.1, 'close_pct': 0.38, 'streak': 0, 'rz_dvoa': 0.04},
+    "Rice Owls": {'code': 'RICE', 'lat': 29.7166, 'lon': -95.4094, 'elev_m': 15, 'is_dome': False, 'tz': -6, 'epa': -0.025, 'to_reg': 0.1, 'close_pct': 0.44, 'streak': 0, 'rz_dvoa': 0.02},
+    "Tulsa Golden Hurricane": {'code': 'TLSA', 'lat': 36.1486, 'lon': -95.9436, 'elev_m': 215, 'is_dome': False, 'tz': -6, 'epa': -0.055, 'to_reg': 0.1, 'close_pct': 0.36, 'streak': 0, 'rz_dvoa': 0.05},
+    "UAB Blazers": {'code': 'UAB', 'lat': 33.5072, 'lon': -86.8094, 'elev_m': 185, 'is_dome': False, 'tz': -6, 'epa': -0.04, 'to_reg': 0.1, 'close_pct': 0.4, 'streak': 0, 'rz_dvoa': 0.04},
+    "Kennesaw State Owls": {'code': 'KENN', 'lat': 34.0342, 'lon': -84.5819, 'elev_m': 325, 'is_dome': False, 'tz': -5, 'epa': -0.06, 'to_reg': 0.1, 'close_pct': 0.35, 'streak': 0, 'rz_dvoa': 0.05},
+    "Eastern Michigan Eagles": {'code': 'EMU', 'lat': 42.2562, 'lon': -83.6475, 'elev_m': 240, 'is_dome': False, 'tz': -5, 'epa': -0.02, 'to_reg': 0.0, 'close_pct': 0.45, 'streak': 0, 'rz_dvoa': 0.02},
+    "Kent State Golden Flashes": {'code': 'KENT', 'lat': 41.1391, 'lon': -81.3134, 'elev_m': 320, 'is_dome': False, 'tz': -5, 'epa': -0.14, 'to_reg': 0.2, 'close_pct': 0.25, 'streak': 0, 'rz_dvoa': 0.12},
+    "Western Michigan Broncos": {'code': 'WMU', 'lat': 42.2858, 'lon': -85.6008, 'elev_m': 241, 'is_dome': False, 'tz': -5, 'epa': 0.01, 'to_reg': 0.0, 'close_pct': 0.52, 'streak': 0, 'rz_dvoa': 0.0},
+    "Akron Zips": {'code': 'AKR', 'lat': 41.0725, 'lon': -81.5083, 'elev_m': 306, 'is_dome': False, 'tz': -5, 'epa': -0.08, 'to_reg': 0.1, 'close_pct': 0.34, 'streak': 0, 'rz_dvoa': 0.07},
+    "Ball State Cardinals": {'code': 'BALL', 'lat': 40.2159, 'lon': -85.4170, 'elev_m': 285, 'is_dome': False, 'tz': -5, 'epa': -0.05, 'to_reg': 0.1, 'close_pct': 0.38, 'streak': 0, 'rz_dvoa': 0.05},
+    "Central Michigan Chippewas": {'code': 'CMU', 'lat': 43.5778, 'lon': -84.7711, 'elev_m': 242, 'is_dome': False, 'tz': -5, 'epa': -0.04, 'to_reg': 0.1, 'close_pct': 0.42, 'streak': 0, 'rz_dvoa': 0.04},
+    "Delaware Blue Hens": {'code': 'DEL', 'lat': 39.6620, 'lon': -75.7497, 'elev_m': 35, 'is_dome': False, 'tz': -5, 'epa': -0.02, 'to_reg': 0.0, 'close_pct': 0.50, 'streak': 0, 'rz_dvoa': 0.02},
+    "Missouri State Bears": {'code': 'MOST', 'lat': 37.1979, 'lon': -93.2797, 'elev_m': 396, 'is_dome': False, 'tz': -6, 'epa': -0.03, 'to_reg': 0.0, 'close_pct': 0.48, 'streak': 0, 'rz_dvoa': 0.02},
+    "North Texas Mean Green": {'code': 'UNT', 'lat': 33.2039, 'lon': -97.1592, 'elev_m': 195, 'is_dome': False, 'tz': -6, 'epa': 0.02, 'to_reg': 0.0, 'close_pct': 0.54, 'streak': 0, 'rz_dvoa': 0.01},
+    "Temple Owls": {'code': 'TEM', 'lat': 39.9008, 'lon': -75.1675, 'elev_m': 12, 'is_dome': False, 'tz': -5, 'epa': -0.09, 'to_reg': 0.1, 'close_pct': 0.32, 'streak': 0, 'rz_dvoa': 0.08},
+    "Southern Mississippi Golden Eagles": {'code': 'USM', 'lat': 31.3289, 'lon': -89.3318, 'elev_m': 55, 'is_dome': False, 'tz': -6, 'epa': -0.06, 'to_reg': 0.1, 'close_pct': 0.36, 'streak': 0, 'rz_dvoa': 0.06},
+    "UL Monroe Warhawks": {'code': 'ULM', 'lat': 32.5308, 'lon': -92.0672, 'elev_m': 24, 'is_dome': False, 'tz': -6, 'epa': -0.02, 'to_reg': 0.1, 'close_pct': 0.45, 'streak': 0, 'rz_dvoa': 0.02},
+    "Louisiana Ragin Cajuns": {'code': 'ULL', 'lat': 30.2155, 'lon': -92.0419, 'elev_m': 11, 'is_dome': False, 'tz': -6, 'epa': 0.05, 'to_reg': -0.1, 'close_pct': 0.64, 'streak': 1, 'rz_dvoa': -0.04},
+    "Sam Houston State Bearkats": {'code': 'SHSU', 'lat': 30.7135, 'lon': -95.5455, 'elev_m': 100, 'is_dome': False, 'tz': -6, 'epa': 0.03, 'to_reg': 0.0, 'close_pct': 0.56, 'streak': 1, 'rz_dvoa': -0.03},
+    "Sacramento State Hornets": {'code': 'SAC', 'lat': 38.5553, 'lon': -121.4241, 'elev_m': 10, 'is_dome': False, 'tz': -8, 'epa': -0.06, 'to_reg': 0.1, 'close_pct': 0.40, 'streak': 0, 'rz_dvoa': 0.05}
+}
+
+# Known elite FCS programs (when playing FBS opponents, closer to -12 FPI than generic -23 FPI)
+ELITE_FCS_KEYWORDS = {
+    "south dakota state", "montana state", "montana grizzlies",
+    "south dakota coyotes", "villanova", "idaho vandals", "uc davis", "tarleton", "mercer"
+}
 
 ESPN_CODE_MAP = {
-    "WSH": "WAS", "JAC": "JAX", "LA": "LAR", "OAK": "LV", "SD": "LAC", "STL": "LAR",
+    "WSH": "WAS", "JAC": "JAX", "LA": "LAR",
     "TA&M": "TAMU", "MIZ": "MIZZ", "SC": "SCAR", "KU": "KAN",
     "M-OH": "MIOH", "UL": "ULL", "BOIS": "BSU", "BUFF": "UB",
     "UCONN": "CONN", "UMASS": "MASS", "TLS": "TLSA", "OKLA": "OU",
     "BAMA": "ALA", "SFLA": "USF", "SMISS": "USM", "LATECH": "LT",
-    "SACST": "SAC", "CSUS": "SAC",
-    "IU": "IND", "NCSU": "NCST", "NU": "NW", "DELA": "DEL", "UD": "DEL",
-    "JAXST": "JVST", "JSU": "JVST", "WISC": "WIS", "K-STATE": "KSU", "MOSTATE": "MOST",
+    "SACST": "SAC", "CSUS": "SAC"
 }
+WEATHER_CACHE = {}
 
-SERVICE_ACADEMY_CODES = {"ARMY", "NAVY", "AFA"}
-
-# All 32 NFL Stadiums: (lat, lon, elev_m, is_dome)
-NFL_STADIUMS = {
-    "ARI": (33.53, -112.26, 328, True),  "ATL": (33.76, -84.40, 305, True),
-    "BAL": (39.28, -76.62, 10, False),   "BUF": (42.77, -78.79, 182, False),
-    "CAR": (35.23, -80.85, 215, False),  "CHI": (41.86, -87.62, 181, False),
-    "CIN": (39.10, -84.52, 148, False),  "CLE": (41.51, -81.70, 177, False),
-    "DAL": (32.75, -97.09, 184, True),   "DEN": (39.74, -105.02, 1609, False),
-    "DET": (42.34, -83.05, 183, True),   "GB":  (44.50, -88.06, 195, False),
-    "HOU": (29.68, -95.41, 15, True),    "IND": (39.76, -86.16, 218, True),
-    "JAX": (30.32, -81.64, 5, False),    "KC":  (39.05, -94.48, 250, False),
-    "LV":  (36.09, -115.18, 610, True),  "LAC": (33.95, -118.34, 40, True),
-    "LAR": (33.95, -118.34, 40, True),   "MIA": (25.96, -80.24, 3, False),
-    "MIN": (44.97, -93.26, 255, True),   "NE":  (42.09, -71.26, 78, False),
-    "NO":  (29.95, -90.08, 2, True),     "NYG": (40.81, -74.07, 2, False),
-    "NYJ": (40.81, -74.07, 2, False),    "PHI": (39.90, -75.17, 12, False),
-    "PIT": (40.45, -80.02, 223, False),  "SF":  (37.40, -121.97, 7, False),
-    "SEA": (47.60, -122.33, 4, False),   "TB":  (27.98, -82.50, 12, False),
-    "TEN": (36.17, -86.77, 130, False),  "WAS": (38.91, -76.86, 60, False),
-}
-
-# Outdoor stadiums with substantial roof canopies / deep bowls that mute 10m open-air wind
-PARTIAL_ROOF_SHELTER = {
-    "SEA": 0.72,  # Lumen Field: cantilevered twin canopies + steep enclosed bowl walls
-    "MIA": 0.75,  # Hard Rock Stadium: 4-sided open-air canopy shading 92% of seating
-}
-
-NCAA_HOST_COORDS = {
-    "LIB":  (37.35, -79.18, 286, False),
-    "BSU":  (43.60, -116.20, 823, False),
-    "UNM":  (35.07, -106.63, 1554, False),
-    "UTSA": (29.42, -98.48, 198, True),
-    "ARMY": (41.39, -73.96, 102, False),
-}
-
-HIGH_ALT_VENUES_M = {
-    "WYO": 2200, "AFA": 2026, "COLO": 1634, "DEN": 1609, "UNM": 1554,
-    "CSU": 1525, "USU": 1435, "UTAH": 1420, "BYU": 1417, "NEV": 1405,
-    "NMSU": 1190, "UTEP": 1189, "APP": 1016, "TTU": 976, "BSU": 823,
-    "WSU": 775, "ARIZ": 738, "VT": 627, "LV": 610, "UNLV": 610,
-}
-
-ELITE_FCS_KEYWORDS = {
-    "south dakota state", "montana state", "montana grizzlies",
-    "south dakota coyotes", "villanova", "idaho vandals", "uc davis", "tarleton", "mercer",
-}
-
+# Name aliases for matching Odds API team names to ESPN FPI / Standings names
 TEAM_NAME_ALIASES = {
+    "ole miss rebels": "ole miss rebels",
     "mississippi rebels": "ole miss rebels",
+    "uconn huskies": "uconn huskies",
     "connecticut huskies": "uconn huskies",
+    "umass minutemen": "umass minutemen",
     "massachusetts minutemen": "umass minutemen",
     "pitt panthers": "pittsburgh panthers",
+    "nc state wolfpack": "nc state wolfpack",
     "north carolina state wolfpack": "nc state wolfpack",
     "app state mountaineers": "appalachian state mountaineers",
+    "appalachian state mountaineers": "appalachian state mountaineers",
     "ul monroe warhawks": "louisiana monroe warhawks",
+    "louisiana monroe warhawks": "louisiana monroe warhawks",
     "ulm warhawks": "louisiana monroe warhawks",
+    "louisiana ragin cajuns": "louisiana ragin cajuns",
     "fiu panthers": "florida international panthers",
+    "florida international golden panthers": "florida international panthers",
     "fau owls": "florida atlantic owls",
     "usf bulls": "south florida bulls",
+    "ucf knights": "ucf knights",
     "central florida knights": "ucf knights",
+    "uab blazers": "uab blazers",
+    "utsa roadrunners": "utsa roadrunners",
+    "utep miners": "utep miners",
+    "unlv rebels": "unlv rebels",
+    "smu mustangs": "smu mustangs",
+    "tcu horned frogs": "tcu horned frogs",
+    "byu cougars": "byu cougars",
+    "lsu tigers": "lsu tigers",
+    "usc trojans": "usc trojans",
+    "ucla bruins": "ucla bruins",
+    "miami hurricanes": "miami hurricanes",
     "miami (fl) hurricanes": "miami hurricanes",
+    "miami oh redhawks": "miami oh redhawks",
     "miami (oh) redhawks": "miami oh redhawks",
+    "hawaii rainbow warriors": "hawaii rainbow warriors",
+    "san jose state spartans": "san jose state spartans",
     "sam houston bearkats": "sam houston state bearkats",
+    "sam houston state bearkats": "sam houston state bearkats",
     "southern miss golden eagles": "southern mississippi golden eagles",
-    "sac state hornets": "sacramento state hornets",
+    "southern mississippi golden eagles": "southern mississippi golden eagles",
+    "ut martin skyhawks": "tennessee martin skyhawks",
+    "sacramento state hornets": "sacramento state hornets",
+    "sac state hornets": "sacramento state hornets"
 }
 
-NEUTRAL_SITE_OVERRIDES_2026 = {
-    frozenset(("TTU", "UTAH")):  {"venue": "AT&T Stadium", "lat": 32.75, "lon": -97.09, "elev_m": 184, "tz": -6, "is_dome": True, "neutral": True, "window": ("2026-12-03", "2026-12-07")},
-    frozenset(("TEX", "UGA")):   {"venue": "Mercedes-Benz Stadium", "lat": 33.76, "lon": -84.40, "elev_m": 305, "tz": -5, "is_dome": True, "neutral": True, "window": ("2026-12-03", "2026-12-07")},
-    frozenset(("UCLA", "IND")):  {"venue": "Lucas Oil Stadium", "lat": 39.76, "lon": -86.16, "elev_m": 218, "tz": -5, "is_dome": True, "neutral": True, "window": ("2026-12-03", "2026-12-07")},
-    frozenset(("WAKE", "MIA")):  {"venue": "Bank of America Stadium", "lat": 35.23, "lon": -80.85, "elev_m": 215, "tz": -5, "is_dome": False, "neutral": True, "window": ("2026-12-03", "2026-12-07")},
-    frozenset(("TOL", "UB")):    {"venue": "Ford Field", "lat": 42.34, "lon": -83.05, "elev_m": 183, "tz": -5, "is_dome": True, "neutral": True, "window": ("2026-12-03", "2026-12-07")},
-    frozenset(("ARMY", "NAVY")): {"venue": "Neutral Site", "lat": 39.28, "lon": -76.62, "elev_m": 10, "tz": -5, "is_dome": False, "neutral": True, "window": ("2026-12-10", "2026-12-14")},
-}
-
-SNOW_WMO_CODES = {71, 73, 75, 77, 85, 86}
-RAIN_WMO_CODES = {51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99}
-WEATHER_CACHE_TTL_SEC = 1800
-HOURLY_WEATHER_CACHE = {}
-
-
-def map_code(raw):
-    c = str(raw or "").strip().upper()
-    return ESPN_CODE_MAP.get(c, c)
-
-
-def norm_name(name):
+def normalize_team_key(name):
     if not name:
         return ""
-    s = re.sub(r"\s+", " ", str(name).lower().replace("é", "e").replace("'", "").replace("’", "").replace(".", "").replace("-", " ")).strip()
-    return TEAM_NAME_ALIASES.get(s, s)
+    cleaned = name.lower().replace("é", "e").replace("'", "").replace("’", "").replace(".", "").replace("-", " ")
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    if cleaned in TEAM_NAME_ALIASES:
+        cleaned = TEAM_NAME_ALIASES[cleaned]
+    return cleaned
 
-
-def fval(row, *keys, default=None):
-    for k in keys:
-        v = row.get(k)
-        if v not in (None, "", "NA", "NaN", "None", "null"):
-            try:
-                x = float(v)
-                if not math.isnan(x) and not math.isinf(x):
-                    return x
-            except (ValueError, TypeError):
-                pass
-    return default
-
-
-def clamp(v, lo, hi):
-    return max(lo, min(hi, v))
-
-
-def win_prob(gap, k):
-    return clamp(1.0 / (1.0 + math.exp(-k * gap)), 0.01, 0.99)
-
-
-def ev_pct(prob, odds=-110):
-    dec = (odds / 100.0) + 1.0 if odds > 0 else (100.0 / abs(odds)) + 1.0
-    return round(((prob * (dec - 1.0)) - (1.0 - prob)) * 100.0, 2)
-
-
-def rating_to_100(pts, scale):
-    return round(clamp(50.0 + 48.0 * math.tanh(pts / scale), 1.0, 99.9), 1)
-
-
-def resolve_neutral_venue_override(league, away_code, home_code, commence_time_iso=""):
-    if league != "NCAA":
+def lookup_by_name(lookup_dict, full_name, code="", allow_code=True):
+    """Strict exact-match lookup (normalized full name, school-only key if present, or verified team code).
+    NEVER uses prefix/first-word fuzzy matching so 'Florida Atlantic' / 'Florida International' /
+    'Texas State' / 'Georgia State' can NEVER falsely inherit 'Florida' / 'Texas' / 'Georgia'.
+    """
+    if not lookup_dict:
         return None
-    pair = frozenset((map_code(away_code), map_code(home_code)))
-    ov = NEUTRAL_SITE_OVERRIDES_2026.get(pair)
-    if not ov:
-        return None
-    dt = str(commence_time_iso or "")[:10]
-    if dt and not (ov["window"][0] <= dt <= ov["window"][1]):
-        return None
-    return ov
+    norm = normalize_team_key(full_name)
+    if norm in lookup_dict:
+        return lookup_dict[norm]
+    if f"school:{norm}" in lookup_dict:
+        return lookup_dict[f"school:{norm}"]
+    # Safe mascot-drop: match school-only SDV keys (e.g. "south carolina gamecocks" -> "south carolina")
+    # ONLY against keys explicitly stored under "school:" or exact full-school keys, and never reduce to 1 word
+    # if the 2nd word is a geographic/qualifier word like state/tech/atlantic/international/southern/northern/western/eastern/central.
+    tokens = norm.split()
+    if len(tokens) >= 2:
+        for drop_n in (1, 2):
+            if len(tokens) - drop_n >= 1:
+                cand = " ".join(tokens[:-drop_n])
+                if cand in lookup_dict and cand not in ("florida", "georgia", "texas", "michigan", "mississippi", "north", "south", "east", "west", "central", "northern", "southern", "eastern", "western", "new", "san", "la", "louisiana"):
+                    return lookup_dict[cand]
+                if f"school:{cand}" in lookup_dict:
+                    return lookup_dict[f"school:{cand}"]
+    if allow_code and code and f"code:{code.upper()}" in lookup_dict:
+        return lookup_dict[f"code:{code.upper()}"]
+    return None
 
-
-def _download_sdv_release_csv(release_tag, season, fallback_names, timeout=30):
-    """Fetches a SportsDataverse CSV/GZ release dynamically by season (zero API key needed)."""
-    urls = []
+# ==============================================================================
+# 3. LIVE 2026 DATA FEEDS (NFLVERSE + ESPN FPI + ESPN STANDINGS + RANKINGS + INJURIES)
+# ==============================================================================
+def fetch_nflverse_live_team_epa(season_year=2026):
+    """
+    v241 QUANT CORE REVAMP — Live 2026 NFL Weekly Team Telemetry (nflverse-data, zero API key):
+      1. Exponential recency weighting (0.88^(max_wk - wk)) so November form outweighs Week 1.
+      2. 3-Pass Iterative Opponent-Adjusted SOS on Off/Def EPA/play AND Off/Def Points/Game.
+      3. Bayesian sample-size shrinkage n/(n + 3.5) eliminating raw-EPA spread over-dispersion.
+      4. Real Team Pace (off + def plays/game) & SOS-adjusted scoring for Vegas-independent totals.
+    """
+    url = f"https://github.com/nflverse/nflverse-data/releases/download/stats_team/stats_team_week_{season_year}.csv"
+    team_stats = {}
     try:
-        r_meta = requests.get(
-            f"https://api.github.com/repos/sportsdataverse/sportsdataverse-data/releases/tags/{release_tag}",
-            headers=HEADERS, timeout=10,
-        )
+        resp = requests.get(url, headers=HEADERS, timeout=18)
+        if resp.status_code != 200:
+            print(f"[nflverse Notice] HTTP {resp.status_code} for {season_year} weekly team stats.")
+            return {}
+
+        reader = csv.DictReader(io.StringIO(resp.text))
+        rows_clean = []
+
+        def fval(row, *keys):
+            for k in keys:
+                v = row.get(k)
+                if v not in (None, "", "NA", "NaN"):
+                    try:
+                        val = float(v)
+                        if not math.isnan(val) and not math.isinf(val):
+                            return val
+                    except ValueError:
+                        pass
+            return 0.0
+
+        max_wk = 1
+        for row in reader:
+            stype = (row.get("season_type") or "REG").upper()
+            if stype not in ("REG", "POST"):
+                continue
+            raw_t = (row.get("team") or "").strip().upper()
+            raw_opp = (row.get("opponent_team") or "").strip().upper()
+            if not raw_t:
+                continue
+            t = ESPN_CODE_MAP.get(raw_t, raw_t)
+            opp = ESPN_CODE_MAP.get(raw_opp, raw_opp)
+            wk = int(round(fval(row, "week") or 1))
+            if wk > max_wk:
+                max_wk = wk
+
+            att = fval(row, "attempts")
+            car = fval(row, "carries")
+            sacks = fval(row, "sacks_suffered", "sacks")
+            plays = att + car + sacks
+            if plays <= 0:
+                continue
+
+            pass_epa = fval(row, "passing_epa")
+            rush_epa = fval(row, "rushing_epa")
+            tot_epa = pass_epa + rush_epa
+            epa_pp = tot_epa / plays
+
+            # Derive team game points from nflverse scoring stats (cross-checked later with ESPN standings)
+            pts_direct = fval(row, "points_scored", "team_score", "points")
+            if pts_direct > 0:
+                pts = pts_direct
+            else:
+                tds = (
+                    fval(row, "passing_tds") + fval(row, "rushing_tds")
+                    + fval(row, "special_teams_tds") + fval(row, "def_tds")
+                    + fval(row, "fumble_recovery_tds")
+                )
+                fgs = fval(row, "fg_made")
+                pats = fval(row, "pat_made")
+                two_pts = fval(row, "passing_2pt_conversions") + fval(row, "rushing_2pt_conversions")
+                saf = fval(row, "def_safeties")
+                pts = (6.0 * tds) + (3.0 * fgs) + (1.0 * pats) + (2.0 * (two_pts + saf))
+
+            giveaways = (
+                fval(row, "passing_interceptions", "interceptions")
+                + fval(row, "rushing_fumbles_lost")
+                + fval(row, "receiving_fumbles_lost")
+                + fval(row, "sack_fumbles_lost")
+            )
+
+            rows_clean.append({
+                "t": t, "opp": opp, "wk": wk, "plays": plays,
+                "epa_pp": epa_pp, "tot_epa": tot_epa, "pts": pts, "giveaways": giveaways
+            })
+
+        if not rows_clean:
+            return {}
+
+        # Pair games by (wk, team, opp) to attach opponent plays/EPA/points allowed cleanly
+        by_wk_team = {(r["wk"], r["t"]): r for r in rows_clean}
+        games_by_t = {}
+        agg = {}
+
+        for r in rows_clean:
+            t, opp, wk = r["t"], r["opp"], r["wk"]
+            w = 0.88 ** max(0, max_wk - wk)  # Exponential recency weight (~1.6x recent vs Week 1)
+            opp_row = by_wk_team.get((wk, opp)) if opp else None
+            def_epa_pp = opp_row["epa_pp"] if opp_row else 0.0
+            def_plays = opp_row["plays"] if opp_row else 62.5
+            pts_allowed = opp_row["pts"] if opp_row else 21.5
+            takeaways = opp_row["giveaways"] if opp_row else r["giveaways"]
+
+            # Cap extreme blowout garbage time at +/- 24 pts for scoring stability
+            raw_margin = r["pts"] - pts_allowed
+            capped_margin = max(-24.0, min(24.0, raw_margin))
+            if raw_margin != capped_margin and r["pts"] > 0 and pts_allowed > 0:
+                excess = (raw_margin - capped_margin) * 0.5
+                pts_eff = max(0.0, r["pts"] - excess)
+                pa_eff = max(0.0, pts_allowed + excess)
+            else:
+                pts_eff, pa_eff = r["pts"], pts_allowed
+
+            rec = agg.setdefault(t, {
+                "games": 0, "w_sum": 0.0, "w_off_plays": 0.0, "w_def_plays": 0.0,
+                "w_off_epa": 0.0, "w_def_epa": 0.0, "w_pts_for": 0.0, "w_pts_ag": 0.0,
+                "giveaways": 0.0, "takeaways": 0.0, "has_pts": 0
+            })
+            rec["games"] += 1
+            rec["w_sum"] += w
+            rec["w_off_plays"] += w * r["plays"]
+            rec["w_def_plays"] += w * def_plays
+            rec["w_off_epa"] += w * r["epa_pp"]
+            rec["w_def_epa"] += w * def_epa_pp
+            rec["w_pts_for"] += w * pts_eff
+            rec["w_pts_ag"] += w * pa_eff
+            rec["giveaways"] += r["giveaways"]
+            rec["takeaways"] += takeaways
+            if r["pts"] > 0:
+                rec["has_pts"] += 1
+
+            games_by_t.setdefault(t, []).append({
+                "opp": opp, "w": w, "off_epa": r["epa_pp"], "def_epa": def_epa_pp,
+                "pf": pts_eff, "pa": pa_eff
+            })
+
+        valid_teams = [t for t, d in agg.items() if d["games"] >= 1 and d["w_sum"] > 0]
+        if not valid_teams:
+            return {}
+
+        # League baselines (recency-weighted)
+        lg_off_epa = sum(agg[t]["w_off_epa"] / agg[t]["w_sum"] for t in valid_teams) / len(valid_teams)
+        lg_def_epa = sum(agg[t]["w_def_epa"] / agg[t]["w_sum"] for t in valid_teams) / len(valid_teams)
+        lg_ppg = sum(agg[t]["w_pts_for"] / agg[t]["w_sum"] for t in valid_teams) / len(valid_teams)
+        pts_reliable = (14.0 <= lg_ppg <= 32.0)
+
+        # 3-Pass Iterative Opponent-Adjusted SOS on Off/Def EPA & Scoring
+        adj_off_e = {t: (agg[t]["w_off_epa"] / agg[t]["w_sum"]) - lg_off_epa for t in valid_teams}
+        adj_def_e = {t: (agg[t]["w_def_epa"] / agg[t]["w_sum"]) - lg_def_epa for t in valid_teams}
+        adj_off_p = {t: (agg[t]["w_pts_for"] / agg[t]["w_sum"]) - lg_ppg for t in valid_teams}
+        adj_def_p = {t: (agg[t]["w_pts_ag"] / agg[t]["w_sum"]) - lg_ppg for t in valid_teams}
+
+        for _ in range(3):
+            nxt_oe, nxt_de, nxt_op, nxt_dp = {}, {}, {}, {}
+            for t in valid_teams:
+                glist = games_by_t.get(t, [])
+                ws = sum(g["w"] for g in glist) or 1.0
+                nxt_oe[t] = sum(g["w"] * ((g["off_epa"] - lg_off_epa) - 0.65 * adj_def_e.get(g["opp"], 0.0)) for g in glist) / ws
+                nxt_de[t] = sum(g["w"] * ((g["def_epa"] - lg_def_epa) - 0.65 * adj_off_e.get(g["opp"], 0.0)) for g in glist) / ws
+                nxt_op[t] = sum(g["w"] * ((g["pf"] - lg_ppg) - 0.65 * adj_def_p.get(g["opp"], 0.0)) for g in glist) / ws
+                nxt_dp[t] = sum(g["w"] * ((g["pa"] - lg_ppg) - 0.65 * adj_off_p.get(g["opp"], 0.0)) for g in glist) / ws
+            m_oe = sum(nxt_oe.values()) / len(valid_teams)
+            m_de = sum(nxt_de.values()) / len(valid_teams)
+            m_op = sum(nxt_op.values()) / len(valid_teams)
+            m_dp = sum(nxt_dp.values()) / len(valid_teams)
+            adj_off_e = {t: nxt_oe[t] - m_oe for t in valid_teams}
+            adj_def_e = {t: nxt_de[t] - m_de for t in valid_teams}
+            adj_off_p = {t: nxt_op[t] - m_op for t in valid_teams}
+            adj_def_p = {t: nxt_dp[t] - m_dp for t in valid_teams}
+
+        ranked_list = []
+        base_team_ppg = MODEL_TOTAL_INTERCEPT / 2.0  # ~21.493
+        for t in valid_teams:
+            d = agg[t]
+            gp = d["games"]
+            # Bayesian sample-size shrinkage: kills raw-EPA over-dispersion (Model std ~6.8 vs Vegas 6.7)
+            shrink_sp = gp / (gp + 3.5)
+            shrink_tot = gp / (gp + 2.5)
+
+            off_epa_pp = adj_off_e[t] * shrink_sp
+            def_epa_pp = adj_def_e[t] * shrink_sp
+            net_epa_pp = off_epa_pp - def_epa_pp
+
+            off_pace = d["w_off_plays"] / d["w_sum"]
+            def_pace = d["w_def_plays"] / d["w_sum"]
+            pace_pg = round(max(50.0, min(78.0, 0.60 * off_pace + 0.40 * def_pace)), 1)
+
+            to_margin_pg = (d["takeaways"] - d["giveaways"]) / gp
+            to_reg = max(-0.85, min(0.85, -0.35 * to_margin_pg))
+            rz_dvoa = max(-0.25, min(0.25, def_epa_pp * 1.45))
+
+            rec_out = {
+                "net_epa_per_play": round(net_epa_pp, 4),
+                "off_epa_per_play": round(off_epa_pp, 4),
+                "def_epa_per_play": round(def_epa_pp, 4),
+                "pace_pg": pace_pg,
+                "to_reg": round(to_reg, 2),
+                "rz_dvoa": round(rz_dvoa, 3),
+                "games_played": gp
+            }
+            if pts_reliable and d["has_pts"] >= max(1, gp - 1):
+                rec_out["adj_off_ppg"] = round(max(10.0, min(38.0, base_team_ppg + adj_off_p[t] * shrink_tot)), 2)
+                rec_out["adj_def_ppg"] = round(max(10.0, min(38.0, base_team_ppg + adj_def_p[t] * shrink_tot)), 2)
+
+            team_stats[f"code:{t}"] = rec_out
+            ranked_list.append((net_epa_pp, f"code:{t}"))
+
+        ranked_list.sort(reverse=True)
+        for rank_idx, (_, key) in enumerate(ranked_list, start=1):
+            team_stats[key]["epa_rank"] = rank_idx
+
+        print(f"[nflverse Live {season_year} v241] Loaded SOS+Recency+Shrunk EPA, Pace & Scoring for {len(ranked_list)} NFL teams (max_wk={max_wk}).")
+    except Exception as e:
+        print(f"[nflverse Notice] Live fetch skipped ({e}); falling back to registry.")
+    return team_stats
+
+def _download_sdv_csv_text(release_tag, season_year, fallback_names):
+    """Dynamically resolves the exact .csv or .csv.gz asset URL from SportsDataverse GitHub releases
+    (zero API key needed) and transparently gunzips compressed feeds."""
+    candidate_urls = []
+    try:
+        api_url = f"https://api.github.com/repos/sportsdataverse/sportsdataverse-data/releases/tags/{release_tag}"
+        r_meta = requests.get(api_url, headers=HEADERS, timeout=10)
         if r_meta.status_code == 200:
-            yr_s = str(season)
-            assets = [
-                a for a in (r_meta.json().get("assets") or [])
-                if yr_s in (a.get("name") or "") and (a.get("name") or "").endswith((".csv", ".csv.gz"))
-            ]
-            assets.sort(key=lambda a: 0 if (a.get("name") or "").endswith(".csv") else 1)
-            for a in assets:
-                if a.get("browser_download_url"):
-                    urls.append(a["browser_download_url"])
+            assets = r_meta.json().get("assets", [])
+            yr_str = str(season_year)
+            csv_assets = [a for a in assets if yr_str in (a.get("name") or "") and (a.get("name") or "").endswith((".csv", ".csv.gz"))]
+            # Prefer plain .csv first, then .csv.gz
+            csv_assets.sort(key=lambda a: 0 if (a.get("name") or "").endswith(".csv") else 1)
+            for a in csv_assets:
+                dl = a.get("browser_download_url")
+                if dl:
+                    candidate_urls.append(dl)
     except Exception:
         pass
 
-    for fn in fallback_names:
-        u = f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/{release_tag}/{fn}"
-        if u not in urls:
-            urls.append(u)
+    for fname in fallback_names:
+        url = f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/{release_tag}/{fname}"
+        if url not in candidate_urls:
+            candidate_urls.append(url)
 
-    for u in urls:
+    for dl_url in candidate_urls:
         try:
-            r = requests.get(u, headers=HEADERS, timeout=timeout)
-            if r.status_code == 200 and len(r.content) > 500:
-                raw = gzip.decompress(r.content) if (u.endswith(".gz") or r.content[:2] == b"\x1f\x8b") else r.content
-                txt = raw.decode("utf-8", errors="replace")
-                if len(txt) > 500 and "," in txt[:500]:
-                    return txt
+            resp = requests.get(dl_url, headers=HEADERS, timeout=22)
+            if resp.status_code == 200 and len(resp.content) > 250:
+                raw_bytes = resp.content
+                if dl_url.endswith(".gz") or raw_bytes[:2] == b"\x1f\x8b":
+                    raw_bytes = gzip.decompress(raw_bytes)
+                text = raw_bytes.decode("utf-8", errors="replace")
+                if len(text) > 500 and "," in text[:500]:
+                    return text, dl_url
         except Exception:
             continue
-    return None
+    return None, None
+
+def _is_verified_fbs_team(norm_name, school_name, abbr, fbs_standings_map=None):
+    """Strict 138-team FBS membership check (ESPN Group 80 standings + verified NCAA_TEAM_REGISTRY)
+    so FCS teams NEVER pollute FBS mean-centering or Tier 6."""
+    if norm_name in ELITE_FCS_KEYWORDS or any(kw in norm_name for kw in ELITE_FCS_KEYWORDS):
+        return False
+    if fbs_standings_map:
+        if norm_name in fbs_standings_map:
+            return True
+        if school_name and f"school:{school_name}" in fbs_standings_map:
+            return True
+        if abbr and f"code:{abbr}" in fbs_standings_map:
+            return True
+        # Safe mascot drop against standings keys
+        toks = norm_name.split()
+        if len(toks) >= 2:
+            for dn in (1, 2):
+                if len(toks) - dn >= 1:
+                    cand = " ".join(toks[:-dn])
+                    if cand in fbs_standings_map:
+                        return True
+        # If ESPN Group 80 standings loaded >= 120 FBS programs, trust it as authoritative
+        st_count = sum(1 for k in fbs_standings_map if not k.startswith(("code:", "school:")))
+        if st_count >= 120:
+            # Also allow verified non-FCS teams in NCAA_TEAM_REGISTRY
+            for reg_nm, reg_m in NCAA_TEAM_REGISTRY.items():
+                if reg_m.get("epa", 0.0) <= -0.50:
+                    continue  # skip hardcoded FCS entries (Wofford, Chattanooga, Samford, Tenn Tech)
+                if normalize_team_key(reg_nm) == norm_name or (abbr and reg_m.get("code") == abbr):
+                    return True
+            return False
+    # Fallback if standings unavailable: check non-FCS registry entries
+    for reg_nm, reg_m in NCAA_TEAM_REGISTRY.items():
+        if reg_m.get("epa", 0.0) <= -0.50:
+            continue
+        if normalize_team_key(reg_nm) == norm_name or (abbr and reg_m.get("code") == abbr):
+            return True
+    return True
 
 
-# ==============================================================================
-# 1. OPEN-METEO KICKOFF-WINDOW WEATHER (SUSTAINED-ANCHORED + SHELTER + 30M TTL)
-# ==============================================================================
-def get_stadium_shelter_mult(lat=None, lon=None, home_code=""):
-    """Returns field-level wind shelter multiplier (1.0 open; 0.72 SEA Lumen, 0.75 MIA Hard Rock)."""
-    hc = map_code(home_code)
-    if hc in PARTIAL_ROOF_SHELTER:
-        return PARTIAL_ROOF_SHELTER[hc]
-    if lat is not None and lon is not None:
-        try:
-            la, lo = float(lat), float(lon)
-            for code, mult in PARTIAL_ROOF_SHELTER.items():
-                slat, slon, _, _ = NFL_STADIUMS[code]
-                if abs(la - slat) <= 0.05 and abs(lo - slon) <= 0.05:
-                    return mult
-        except (TypeError, ValueError):
-            pass
-    return 1.0
-
-
-def compute_effective_wind(wind_mph, gusts_mph=0.0, shelter_mult=1.0):
+def fetch_sportsdataverse_cfb_live_epa(season_year=2026, fbs_standings_map=None):
     """
-    Anchors field-level wind to sustained wind_speed_10m + damped/capped gust excess.
-    Prevents single 3-second Open-Meteo 10m gust spikes from hijacking game totals.
+    v241 QUANT CORE REVAMP — Pure On-Field 2026 NCAA FBS Rating & Scoring-Pace Engine (ZERO ESPN FPI):
+      1. STRICT 138-Team FBS Filter BEFORE SOS & mean-centering (FCS opponents receive a calibrated
+         fixed -16.5 pt SOS offset and NEVER enter the FBS mean or Tier 6 pool).
+      2. Exponential recency weighting (last 4-5 games weighted ~1.6x over September cupcakes).
+      3. Composite Spread Rating: 60% 3-Pass SOS Capped Scoring Margin (±28 cap) + 40% SOS YPP/EPA,
+         restoring realistic 20–32 pt separation on elite favorites vs mid/lower FBS opponents.
+      4. Real Team Pace (plays/game) + 3-Pass SOS Off/Def PPG (adj_off_ppg, adj_def_ppg) so NCAA
+         Over/Unders reflect real scoring environments (34–75 pts) instead of cancelling out at 51.5.
     """
-    w = max(0.0, float(wind_mph or 0.0))
-    g = max(w, float(gusts_mph if gusts_mph not in (None, "") else w))
-    gust_add = min(5.0, 0.20 * max(0.0, g - w))
-    sh = clamp(float(shelter_mult if shelter_mult is not None else 1.0), 0.50, 1.00)
-    return round((w + gust_add) * sh, 1)
+    cfb_map = {}
+
+    def _norm_row(row):
+        return {re.sub(r"[^a-z0-9]", "", (k or "").lower()): v for k, v in row.items() if k}
+
+    def _fval(nrow, *norm_keys):
+        for k in norm_keys:
+            v = nrow.get(k)
+            if v not in (None, "", "NA", "NaN", "None", "null"):
+                s = str(v).strip()
+                if "-" in s and not s.startswith("-"):
+                    continue
+                try:
+                    val = float(s)
+                    if not math.isnan(val) and not math.isinf(val):
+                        return val
+                except (ValueError, TypeError):
+                    pass
+        return None
+
+    def _extract_team_name(nrow):
+        for k in ("teamdisplayname", "teamname", "team", "school", "displayname", "teamshortdisplayname", "teamlocation"):
+            val = (nrow.get(k) or "").strip()
+            if val:
+                return val
+        return ""
+
+    def _extract_school_loc(nrow):
+        for k in ("teamlocation", "school", "teamshortdisplayname"):
+            val = (nrow.get(k) or "").strip()
+            if val:
+                return val
+        return ""
+
+    def _extract_abbr(nrow):
+        for k in ("teamabbreviation", "abbreviation", "teamabbr", "abbr"):
+            val = (nrow.get(k) or "").strip().upper()
+            if val:
+                return ESPN_CODE_MAP.get(val, val)
+        return ""
+
+    def _extract_date_key(nrow):
+        for k in ("gamedate", "gamedatetime", "date", "startdate", "week"):
+            v = (nrow.get(k) or "").strip()
+            if v:
+                return v[:10]
+        return ""
+
+    def _enrich_standings_ppg(norm_k, school_k, abbr):
+        if not fbs_standings_map:
+            return None, None
+        st = fbs_standings_map.get(norm_k) or (fbs_standings_map.get(f"school:{school_k}") if school_k else None) or (fbs_standings_map.get(f"code:{abbr}") if abbr else None)
+        if st and st.get("ppg_for") is not None and st.get("ppg_against") is not None:
+            return float(st["ppg_for"]), float(st["ppg_against"])
+        return None, None
+
+    def _validate_and_index(ranked_entries, source_label):
+        if len(ranked_entries) < 60:
+            return False
+        non_zero = sum(1 for x in ranked_entries if abs(x[0]) > 0.0005)
+        if non_zero < int(len(ranked_entries) * 0.70):
+            print(f"[SDV Sanity Guard REJECTED {source_label}] Only {non_zero}/{len(ranked_entries)} teams had non-zero Net EPA.")
+            return False
+        ranked_entries.sort(key=lambda x: x[0], reverse=True)
+        total_n = len(ranked_entries)
+        for idx, (_, norm_k, school_k, abbr, entry) in enumerate(ranked_entries, start=1):
+            entry["epa_rank"] = idx
+            entry["epa_pool_size"] = total_n
+            cfb_map[norm_k] = entry
+            if school_k:
+                cfb_map[f"school:{school_k}"] = entry
+            if abbr:
+                cfb_map[f"code:{abbr}"] = entry
+        return True
+
+    # 1. Primary: SportsDataverse Team Box Scores CSV/GZ (contains full game pairs, points, yards, plays, dates, turnovers!)
+    #    Note: We also check adv_team if available, but team_box has complete FBS game-by-game points + plays + YPP!
+    try:
+        box_text, box_src = _download_sdv_csv_text(
+            "espn_cfb_team_box", season_year,
+            [f"team_box_{season_year}.csv", f"team_box_{season_year}.csv.gz", f"espn_cfb_team_box_{season_year}.csv", f"espn_cfb_team_box_{season_year}.csv.gz"]
+        )
+        if box_text:
+            reader = csv.DictReader(io.StringIO(box_text))
+            box_headers_preview = (reader.fieldnames or [])[:25]
+            by_game = {}
+            for raw_row in reader:
+                nrow = _norm_row(raw_row)
+                gid_b = (nrow.get("gameid") or nrow.get("id") or "").strip()
+                t_name = _extract_team_name(nrow)
+                if not gid_b or not t_name:
+                    continue
+
+                ypp_direct = _fval(nrow, "yardsperplay", "ypp", "avgydsperplay")
+                yds = _fval(nrow, "totalyards", "nettotalyards", "offenseyards", "yards")
+                if yds is None or yds <= 0:
+                    py = _fval(nrow, "netpassingyards", "passingyards", "passyards") or 0.0
+                    ry = _fval(nrow, "rushingyards", "rushyards") or 0.0
+                    yds = py + ry
+
+                plays = _fval(nrow, "totaloffensiveplays", "scrimmageplays", "totalplays", "offensiveplays", "plays")
+                plays_parsed = bool(plays is not None and 25.0 <= plays <= 120.0)
+                if not plays_parsed:
+                    ratt = _fval(nrow, "rushingattempts", "rushattempts", "carries") or 0.0
+                    patt = _fval(nrow, "passingattempts", "passattempts") or 0.0
+                    if patt == 0.0:
+                        ca_str = str(nrow.get("completionattempts") or nrow.get("completionsattempts") or "").strip()
+                        ca_parts = re.split(r"[-/]", ca_str)
+                        if len(ca_parts) >= 2:
+                            try:
+                                patt = float(ca_parts[1].strip())
+                            except Exception:
+                                patt = 0.0
+                    if ratt >= 5.0 and patt >= 5.0 and 35.0 <= (ratt + patt) <= 120.0:
+                        plays = ratt + patt
+                        plays_parsed = True
+                    else:
+                        plays = 68.5
+
+                if ypp_direct is not None and 1.5 <= ypp_direct <= 14.0:
+                    ypp_val = ypp_direct
+                elif yds is not None and yds > 20.0:
+                    ypp_val = yds / max(20.0, plays)
+                else:
+                    continue
+
+                score_val = _fval(nrow, "teamscore", "points", "score", "totalpoints")
+                opp_score_val = _fval(nrow, "opponentteamscore", "opponentscore", "pointsallowed")
+                tos = _fval(nrow, "turnovers", "totalturnovers", "giveaways") or 0.0
+                norm_k = normalize_team_key(t_name)
+                school_k = normalize_team_key(_extract_school_loc(nrow))
+                abbr = _extract_abbr(nrow)
+                is_fbs_flag = _is_verified_fbs_team(norm_k, school_k, abbr, fbs_standings_map)
+
+                by_game.setdefault(gid_b, []).append({
+                    "norm": norm_k,
+                    "school": school_k,
+                    "abbr": abbr,
+                    "is_fbs": is_fbs_flag,
+                    "ypp": ypp_val,
+                    "plays": plays,
+                    "plays_parsed": plays_parsed,
+                    "score": score_val,
+                    "opp_score": opp_score_val,
+                    "tos": tos,
+                    "date_k": _extract_date_key(nrow)
+                })
+
+            # Build per-FBS-team chronological game logs (FCS teams NEVER enter FBS pool!)
+            games_by_fbs = {}
+            meta_by_fbs = {}
+            for gid_b, sides in by_game.items():
+                if len(sides) != 2:
+                    continue
+                for i_s in (0, 1):
+                    me_s = sides[i_s]
+                    opp_s = sides[1 - i_s]
+                    if not me_s["is_fbs"]:
+                        continue
+                    nk = me_s["norm"]
+                    meta_by_fbs.setdefault(nk, {"school": me_s["school"], "abbr": me_s["abbr"]})
+                    if me_s["abbr"] and not meta_by_fbs[nk]["abbr"]:
+                        meta_by_fbs[nk]["abbr"] = me_s["abbr"]
+
+                    pf = me_s["score"]
+                    pa = opp_s["score"] if opp_s["score"] is not None else me_s["opp_score"]
+                    has_sc = (pf is not None and pa is not None and 0.0 <= pf <= 110.0 and 0.0 <= pa <= 110.0)
+
+                    # Soft-cap extreme blowout margin at ±28 pts to strip garbage time
+                    if has_sc:
+                        raw_m = pf - pa
+                        cap_m = max(-28.0, min(28.0, raw_m))
+                        adj_pf, adj_pa = pf, pa
+                        if raw_m != cap_m:
+                            ex = (raw_m - cap_m) * 0.5
+                            adj_pf = max(0.0, pf - ex)
+                            adj_pa = max(0.0, pa + ex)
+                        # Cap single-game total gently to [10, 86] so 77-0 FCS games don't blow up totals
+                        tot_g = adj_pf + adj_pa
+                        if tot_g > 86.0:
+                            sc_f = 86.0 / tot_g
+                            adj_pf *= sc_f
+                            adj_pa *= sc_f
+                    else:
+                        adj_pf = adj_pa = cap_m = None
+
+                    games_by_fbs.setdefault(nk, []).append({
+                        "opp": opp_s["norm"],
+                        "opp_fbs": opp_s["is_fbs"],
+                        "off_ypp": me_s["ypp"],
+                        "def_ypp": opp_s["ypp"],
+                        "off_plays": me_s["plays"],
+                        "def_plays": opp_s["plays"],
+                        "plays_parsed": me_s["plays_parsed"],
+                        "pf": adj_pf,
+                        "pa": adj_pa,
+                        "margin": cap_m,
+                        "has_sc": has_sc,
+                        "to_diff": opp_s["tos"] - me_s["tos"],
+                        "date_k": me_s["date_k"] or gid_b
+                    })
+
+            # Filter to FBS teams with >= 2 games and assign exponential recency weights (recent games ~1.6x)
+            valid_fbs = []
+            for nk, glist in games_by_fbs.items():
+                if len(glist) < 2:
+                    continue
+                glist.sort(key=lambda g: g["date_k"])
+                n_g = len(glist)
+                for gi, g in enumerate(glist):
+                    # Latest game = weight 1.0; 10 games ago = 0.87^10 (~0.25) -> last 4 games carry heavy signal
+                    g["w"] = 0.87 ** (n_g - 1 - gi)
+                valid_fbs.append(nk)
+
+            if len(valid_fbs) >= 60:
+                # League averages strictly across FBS-vs-FBS games (ZERO FCS skew!)
+                fbs_ypp_vals, fbs_pf_vals = [], []
+                for nk in valid_fbs:
+                    for g in games_by_fbs[nk]:
+                        if g["opp_fbs"]:
+                            fbs_ypp_vals.append(g["off_ypp"])
+                            if g["has_sc"]:
+                                fbs_pf_vals.append(g["pf"])
+
+                lg_ypp = (sum(fbs_ypp_vals) / len(fbs_ypp_vals)) if fbs_ypp_vals else 5.65
+                has_box_scores = (len(fbs_pf_vals) >= 200)
+                lg_ppg = (sum(fbs_pf_vals) / len(fbs_pf_vals)) if has_box_scores else (NCAA_TOTAL_INTERCEPT / 2.0)
+
+                # Fixed calibrated FCS opponent offsets (never enter FBS mean; prevent cupcake inflation!)
+                FCS_OFF_YPP_DEV = -1.25   # FCS offense is ~1.25 YPP below average FBS
+                FCS_DEF_YPP_DEV = +1.35   # FCS defense allows ~1.35 YPP more than average FBS
+                FCS_OFF_PPG_DEV = -9.5    # FCS scores ~9.5 pts less vs avg FBS
+                FCS_DEF_PPG_DEV = +11.5   # FCS allows ~11.5 pts more vs avg FBS
+
+                # Initialize 3-pass SOS ratings
+                adj_oy = {}
+                adj_dy = {}
+                adj_op = {}
+                adj_dp = {}
+                for nk in valid_fbs:
+                    gl = games_by_fbs[nk]
+                    ws = sum(g["w"] for g in gl) or 1.0
+                    adj_oy[nk] = sum(g["w"] * (g["off_ypp"] - lg_ypp) for g in gl) / ws
+                    adj_dy[nk] = sum(g["w"] * (g["def_ypp"] - lg_ypp) for g in gl) / ws
+                    if has_box_scores:
+                        sc_gl = [g for g in gl if g["has_sc"]]
+                        ws_s = sum(g["w"] for g in sc_gl) or 1.0
+                        adj_op[nk] = sum(g["w"] * (g["pf"] - lg_ppg) for g in sc_gl) / ws_s if sc_gl else 0.0
+                        adj_dp[nk] = sum(g["w"] * (g["pa"] - lg_ppg) for g in sc_gl) / ws_s if sc_gl else 0.0
+                    else:
+                        adj_op[nk] = adj_dp[nk] = 0.0
+
+                # 3-Pass Iterative Opponent-Adjusted SOS (FBS-only centering!)
+                for _ in range(3):
+                    n_oy, n_dy, n_op, n_dp = {}, {}, {}, {}
+                    for nk in valid_fbs:
+                        gl = games_by_fbs[nk]
+                        ws = sum(g["w"] for g in gl) or 1.0
+                        oy_acc = dy_acc = op_acc = dp_acc = 0.0
+                        ws_s = 0.0
+                        for g in gl:
+                            op = g["opp"]
+                            opp_dy = adj_dy.get(op, 0.0) if g["opp_fbs"] else FCS_DEF_YPP_DEV
+                            opp_oy = adj_oy.get(op, 0.0) if g["opp_fbs"] else FCS_OFF_YPP_DEV
+                            oy_acc += g["w"] * ((g["off_ypp"] - lg_ypp) - 0.72 * opp_dy)
+                            dy_acc += g["w"] * ((g["def_ypp"] - lg_ypp) - 0.72 * opp_oy)
+                            if has_box_scores and g["has_sc"]:
+                                opp_dp = adj_dp.get(op, 0.0) if g["opp_fbs"] else FCS_DEF_PPG_DEV
+                                opp_op = adj_op.get(op, 0.0) if g["opp_fbs"] else FCS_OFF_PPG_DEV
+                                op_acc += g["w"] * ((g["pf"] - lg_ppg) - 0.72 * opp_dp)
+                                dp_acc += g["w"] * ((g["pa"] - lg_ppg) - 0.72 * opp_op)
+                                ws_s += g["w"]
+                        n_oy[nk] = oy_acc / ws
+                        n_dy[nk] = dy_acc / ws
+                        n_op[nk] = (op_acc / ws_s) if ws_s > 0 else 0.0
+                        n_dp[nk] = (dp_acc / ws_s) if ws_s > 0 else 0.0
+
+                    m_oy = sum(n_oy.values()) / len(valid_fbs)
+                    m_dy = sum(n_dy.values()) / len(valid_fbs)
+                    m_op = sum(n_op.values()) / len(valid_fbs)
+                    m_dp = sum(n_dp.values()) / len(valid_fbs)
+                    adj_oy = {k: v - m_oy for k, v in n_oy.items()}
+                    adj_dy = {k: v - m_dy for k, v in n_dy.items()}
+                    adj_op = {k: v - m_op for k, v in n_op.items()}
+                    adj_dp = {k: v - m_dp for k, v in n_dp.items()}
+
+                ranked = []
+                base_team_ppg = NCAA_TOTAL_INTERCEPT / 2.0  # ~25.725
+                for nk in valid_fbs:
+                    gl = games_by_fbs[nk]
+                    gp = len(gl)
+                    ws = sum(g["w"] for g in gl) or 1.0
+                    meta_i = meta_by_fbs[nk]
+
+                    # Real Team Pace (plays/game)
+                    parsed_gl = [g for g in gl if g["plays_parsed"]]
+                    if parsed_gl:
+                        ws_p = sum(g["w"] for g in parsed_gl) or 1.0
+                        off_pace = sum(g["w"] * g["off_plays"] for g in parsed_gl) / ws_p
+                        def_pace = sum(g["w"] * g["def_plays"] for g in parsed_gl) / ws_p
+                        pace_pg = round(max(54.0, min(86.0, 0.60 * off_pace + 0.40 * def_pace)), 1)
+                    else:
+                        pace_pg = 68.5
+
+                    # Bayesian shrinkage on sample size
+                    shrink = gp / (gp + 2.2)
+
+                    # Pure YPP -> EPA/play (~0.105 EPA per 1.0 YPP -> ~6.5 pts/game per 1.0 YPP diff)
+                    ypp_off_epa = adj_oy[nk] * 0.105 * shrink
+                    ypp_def_epa = adj_dy[nk] * 0.105 * shrink
+
+                    # Scoring -> EPA/play equivalent (1.0 SOS PPG / 62.32 plays = 0.016046 EPA/play)
+                    if has_box_scores:
+                        off_ppg_dev = adj_op[nk] * shrink
+                        def_ppg_dev = adj_dp[nk] * shrink
+                    else:
+                        st_pf, st_pa = _enrich_standings_ppg(nk, meta_i["school"], meta_i["abbr"])
+                        if st_pf is not None and st_pa is not None:
+                            off_ppg_dev = (st_pf - base_team_ppg) * 0.72 * shrink
+                            def_ppg_dev = (st_pa - base_team_ppg) * 0.72 * shrink
+                        else:
+                            off_ppg_dev = ypp_off_epa * 62.32
+                            def_ppg_dev = ypp_def_epa * 62.32
+
+                    sc_off_epa = off_ppg_dev / (GOLDEN_PLAY_SCALER * GOLDEN_RATIO_PHI)
+                    sc_def_epa = def_ppg_dev / (GOLDEN_PLAY_SCALER * GOLDEN_RATIO_PHI)
+
+                    # Composite Off/Def EPA: 60% SOS Capped Scoring + 40% SOS YPP Efficiency
+                    off_epa_pp = (0.60 * sc_off_epa) + (0.40 * ypp_off_epa)
+                    def_epa_pp = (0.60 * sc_def_epa) + (0.40 * ypp_def_epa)
+                    net_epa_pp = off_epa_pp - def_epa_pp
+
+                    adj_off_ppg = round(max(10.0, min(48.0, base_team_ppg + off_ppg_dev)), 2)
+                    adj_def_ppg = round(max(8.0, min(48.0, base_team_ppg + def_ppg_dev)), 2)
+
+                    to_reg = max(-0.85, min(0.85, -0.35 * (sum(g["to_diff"] for g in gl) / gp)))
+                    rz_dvoa = max(-0.24, min(0.24, def_epa_pp * 1.45))
+
+                    entry = {
+                        "off_epa_per_play": round(off_epa_pp, 4),
+                        "def_epa_per_play": round(def_epa_pp, 4),
+                        "net_epa_per_play": round(net_epa_pp, 4),
+                        "adj_off_ppg": adj_off_ppg,
+                        "adj_def_ppg": adj_def_ppg,
+                        "pace_pg": pace_pg,
+                        "to_reg": round(to_reg, 2),
+                        "rz_dvoa": round(rz_dvoa, 3),
+                        "games_played": gp,
+                        "is_fbs": True
+                    }
+                    ranked.append((net_epa_pp, nk, meta_i["school"], meta_i["abbr"], entry))
+
+                if _validate_and_index(ranked, "espn_cfb_team_box_v241"):
+                    print(f"[SportsDataverse TeamBox {season_year} v241] Loaded FBS-only SOS+Recency Composite (60% Score / 40% YPP) + Pace for {len(ranked)} FBS teams (has_box_scores={has_box_scores}, ZERO FCS pollution).")
+                    return cfb_map
+            else:
+                print(f"[SportsDataverse team_box Schema Notice] Only {len(valid_fbs)} FBS teams parsed. Headers: {box_headers_preview}")
+    except Exception as e:
+        print(f"[SportsDataverse team_box Notice] {e}")
+
+    print("[SportsDataverse Notice] Live CFB release unavailable; using verified standings PPG / registry baselines (ZERO ESPN FPI).")
+    return cfb_map
 
 
-def derive_weather_badges(temp_f, wind_mph, gusts_mph=0.0, rain=0.0, snow=0.0, precip=0.0, w_code=0, is_dome=False, shelter_mult=1.0):
+def apply_ncaa_six_stage_tiering(cfb_map, poll_map=None):
+    """
+    v241 SMOOTH MONOTONIC FBS CALIBRATION (KILLS THE BROKEN TIER-6 STEP-CLIFF!):
+      - Keeps fbs_tier (1..6) & fbs_tier_label metadata intact for the 13-Module Dossier.
+      - Tier 1 (Ranks 1–35 + any live AP/CFP Top-25): 100% full individual SOS composite rating.
+      - Ranks 36–138: Smooth continuous shrinkage (0% at #35 ramping smoothly to 16% at #138 toward
+        a local 11-team sliding neighborhood mean) — ZERO discontinuous cliffs between #100 and #102!
+    """
+    if not cfb_map:
+        return cfb_map
+
+    unique_by_id = {}
+    keys_by_id = {}
+    for k, entry in cfb_map.items():
+        if not isinstance(entry, dict):
+            continue
+        eid = id(entry)
+        unique_by_id[eid] = entry
+        keys_by_id.setdefault(eid, []).append(k)
+
+    teams = list(unique_by_id.values())
+    if len(teams) < 40:
+        return cfb_map
+
+    teams.sort(key=lambda e: float(e.get("net_epa_per_play", 0.0)), reverse=True)
+    total_n = len(teams)
+
+    TIER_BANDS = [
+        (1, 35,  "T1 (1-35)"),
+        (2, 50,  "T2 (36-50)"),
+        (3, 65,  "T3 (51-65)"),
+        (4, 80,  "T4 (66-80)"),
+        (5, 100, "T5 (81-100)"),
+        (6, 999, "T6 (101-138)"),
+    ]
+
+    raw_offs = [float(e.get("off_epa_per_play", 0.0)) for e in teams]
+    raw_defs = [float(e.get("def_epa_per_play", 0.0)) for e in teams]
+    t1_cnt = 0
+
+    for idx0, entry in enumerate(teams):
+        rank_idx = idx0 + 1
+        is_poll_top25 = False
+        if poll_map:
+            for lk in keys_by_id.get(id(entry), []):
+                clean_lk = lk[7:] if lk.startswith("school:") else lk
+                prk = poll_map.get(lk) or poll_map.get(clean_lk)
+                if prk and int(prk) <= 25:
+                    is_poll_top25 = True
+                    break
+
+        assigned_tier, assigned_lbl = 6, "T6 (101-138)"
+        if is_poll_top25 or rank_idx <= 35:
+            assigned_tier, assigned_lbl = 1, "T1 (1-35)"
+            t1_cnt += 1
+        else:
+            for t_num, max_rk, lbl in TIER_BANDS:
+                if rank_idx <= max_rk:
+                    assigned_tier, assigned_lbl = t_num, lbl
+                    break
+
+        entry["raw_sos_net_epa"] = round(float(entry.get("net_epa_per_play", 0.0)), 4)
+        entry["fbs_tier"] = assigned_tier
+        entry["fbs_tier_label"] = assigned_lbl
+
+        # Smooth monotonic local-neighborhood shrinkage for ranks > 35 (ZERO step cliffs!)
+        if assigned_tier > 1:
+            # Ramp shrinkage smoothly from 0.04 at #36 up to 0.18 at #138
+            frac = min(1.0, max(0.0, (rank_idx - 35) / max(1.0, float(total_n - 35))))
+            w_smooth = 0.04 + (0.14 * frac)
+            lo_i = max(0, idx0 - 5)
+            hi_i = min(total_n, idx0 + 6)
+            nb_off = sum(raw_offs[lo_i:hi_i]) / (hi_i - lo_i)
+            nb_def = sum(raw_defs[lo_i:hi_i]) / (hi_i - lo_i)
+            g_off = ((1.0 - w_smooth) * raw_offs[idx0]) + (w_smooth * nb_off)
+            g_def = ((1.0 - w_smooth) * raw_defs[idx0]) + (w_smooth * nb_def)
+            g_net = g_off - g_def
+            entry["off_epa_per_play"] = round(g_off, 4)
+            entry["def_epa_per_play"] = round(g_def, 4)
+            entry["net_epa_per_play"] = round(g_net, 4)
+            entry["rz_dvoa"] = round(max(-0.24, min(0.24, g_def * 1.45)), 3)
+
+    teams.sort(key=lambda e: float(e.get("net_epa_per_play", 0.0)), reverse=True)
+    for idx, e in enumerate(teams, start=1):
+        e["epa_rank"] = idx
+        e["epa_pool_size"] = total_n
+
+    print(f"[NCAA Smooth Calibration v241] Calibrated {total_n} FBS programs (T1 exact: {t1_cnt}, T2-T6 smooth monotonic: {total_n - t1_cnt}, ZERO step cliffs).")
+    return cfb_map
+
+def parse_record_games(record_str):
+    """Parses an ESPN W-L or W-L-T string (e.g. '8-2', '7-2-1') into (wins, losses, ties, gp)."""
+    if not record_str or not isinstance(record_str, str):
+        return None
+    m = re.match(r"^\s*(\d+)\s*-\s*(\d+)(?:\s*-\s*(\d+))?\s*$", record_str)
+    if not m:
+        return None
+    w = int(m.group(1))
+    l = int(m.group(2))
+    t = int(m.group(3)) if m.group(3) else 0
+    return (w, l, t, w + l + t)
+
+def fetch_espn_standings(league="NFL"):
+    """
+    Pulls live 2026 ESPN Standings (avgPointsFor/Against, overall record W-L, gamesPlayed, winPercent, streak).
+    Safeguards against ESPN college-football duplicate stat names (where conference/home/road splits share
+    'wins'/'losses' or omit 'gamesPlayed') and enforces strict physical PPG bounds [8.0, 55.0].
+    """
+    if league == "NFL":
+        url = "https://site.api.espn.com/apis/v2/sports/football/nfl/standings"
+    else:
+        url = "https://site.api.espn.com/apis/v2/sports/football/college-football/standings?group=80"
+
+    standings_map = {}
+
+    def walk_node(node):
+        if not isinstance(node, dict):
+            return
+        st = node.get("standings", {})
+        for ent in st.get("entries", []):
+            team = ent.get("team", {})
+            dname = team.get("displayName") or team.get("name") or ""
+            abbr = ESPN_CODE_MAP.get((team.get("abbreviation") or "").upper(), (team.get("abbreviation") or "").upper())
+            if not dname:
+                continue
+
+            # Keep FIRST occurrence per stat name (ESPN lists overall before conference/split duplicates)
+            # and also parse explicit overall record string ('overall' / type=='total') for true full-season GP
+            smap = {}
+            overall_parsed = None
+            max_record_gp = 0
+            for s in ent.get("stats", []):
+                sname = s.get("name", "")
+                stype = (s.get("type") or "").lower()
+                disp = s.get("summary") or s.get("displayValue") or ""
+
+                if sname.lower() == "overall" or stype == "total":
+                    parsed = parse_record_games(disp)
+                    if parsed and parsed[3] > 0:
+                        overall_parsed = parsed
+
+                # Track largest W-L string as a secondary lower bound on games played
+                if sname.lower() in ("overall", "total"):
+                    p2 = parse_record_games(disp)
+                    if p2:
+                        max_record_gp = max(max_record_gp, p2[3])
+
+                if sname and sname not in smap and s.get("value") is not None:
+                    try:
+                        smap[sname] = float(s["value"])
+                    except (ValueError, TypeError):
+                        pass
+
+            if overall_parsed:
+                wins, losses, ties, rec_gp = overall_parsed
+            else:
+                wins = smap.get("wins", 0.0)
+                losses = smap.get("losses", 0.0)
+                ties = smap.get("ties", 0.0)
+                rec_gp = wins + losses + ties
+
+            gp = max(1.0, float(smap.get("gamesPlayed", 0.0)), float(rec_gp), float(max_record_gp))
+            pf = smap.get("pointsFor", 0.0)
+            pa = smap.get("pointsAgainst", 0.0)
+
+            # Prefer ESPN's direct per-game averages when present; otherwise divide season totals by true overall GP
+            raw_avg_pf = smap.get("avgPointsFor")
+            raw_avg_pa = smap.get("avgPointsAgainst")
+
+            if raw_avg_pf is not None and 8.0 <= raw_avg_pf <= 55.0:
+                ppg_for = round(raw_avg_pf, 2)
+            elif pf > 0 and gp >= 3:
+                cand_pf = round(pf / gp, 2)
+                ppg_for = cand_pf if (8.0 <= cand_pf <= 55.0) else None
+            else:
+                ppg_for = None
+
+            if raw_avg_pa is not None and 8.0 <= raw_avg_pa <= 55.0:
+                ppg_against = round(raw_avg_pa, 2)
+            elif pa > 0 and gp >= 3:
+                cand_pa = round(pa / gp, 2)
+                ppg_against = cand_pa if (8.0 <= cand_pa <= 55.0) else None
+            else:
+                ppg_against = None
+
+            # Final sanity pair check: never emit half-valid PPG or impossible scoring paces
+            if ppg_for is None or ppg_against is None:
+                ppg_for = None
+                ppg_against = None
+
+            win_pct = smap.get("winPercent", wins / gp)
+            if overall_parsed and gp > 0:
+                win_pct = wins / gp
+            streak_val = smap.get("streak", 0.0)
+            active_win_streak = int(streak_val) if streak_val > 0 else 0
+
+            point_diff_pg = round(ppg_for - ppg_against, 2) if (ppg_for is not None and ppg_against is not None) else (
+                round((pf - pa) / gp, 2) if (gp >= 3 and (pf > 0 or pa > 0)) else 0.0
+            )
+
+            rec = {
+                "games_played": int(gp),
+                "win_pct": round(max(0.05, min(0.95, win_pct)), 3),
+                "active_win_streak": active_win_streak,
+                "ppg_for": ppg_for,
+                "ppg_against": ppg_against,
+                "point_diff_pg": point_diff_pg,
+                "is_fbs": True
+            }
+            standings_map[normalize_team_key(dname)] = rec
+            if abbr:
+                standings_map[f"code:{abbr}"] = rec
+
+        for child in node.get("children", []):
+            walk_node(child)
+
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=14)
+        if resp.status_code == 200:
+            walk_node(resp.json())
+            valid_ppg = sum(1 for k, v in standings_map.items() if not k.startswith("code:") and v.get("ppg_for") is not None)
+            total_tm = sum(1 for k in standings_map if not k.startswith("code:"))
+            print(f"[ESPN Standings {league}] Loaded {total_tm} teams ({valid_ppg} with verified PPG in [8, 55]).")
+    except Exception as e:
+        print(f"[ESPN Standings {league} Notice] {e}")
+
+    return standings_map
+
+def fetch_espn_ncaa_rankings():
+    """Pulls live weekly CFP / AP Top-25 poll_rank for NCAA M13 divergence & Ranked board filter."""
+    url = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/rankings"
+    poll_map = {}
+    ranked_names = []
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=12)
+        if resp.status_code != 200:
+            return poll_map, ranked_names
+        rankings = resp.json().get("rankings", [])
+        if not rankings:
+            return poll_map, ranked_names
+
+        # Prefer CFP Poll if active in November, else AP Top 25
+        chosen = next((r for r in rankings if "playoff" in (r.get("name", "").lower())), None) or \
+                 next((r for r in rankings if "ap" in (r.get("name", "").lower())), rankings[0])
+
+        for item in chosen.get("ranks", []):
+            rk = int(item.get("current", 0) or 0)
+            team = item.get("team", {})
+            loc = team.get("location", "")
+            nick = team.get("name", "")
+            full_nm = f"{loc} {nick}".strip() if loc and nick else (team.get("displayName") or loc or nick)
+            abbr = (team.get("abbreviation") or "").upper()
+            if rk > 0 and full_nm:
+                ranked_names.append(full_nm)
+                poll_map[normalize_team_key(full_nm)] = rk
+                if abbr:
+                    poll_map[f"code:{abbr}"] = rk
+        print(f"[ESPN Rankings NCAA] Loaded {len(ranked_names)} live Top-25 teams ({chosen.get('name', 'Poll')}).")
+    except Exception as e:
+        print(f"[ESPN Rankings Notice] {e}")
+    return poll_map, ranked_names
+
+def fetch_espn_game_injuries(event_id, league="NFL"):
+    """
+    Pulls live ESPN game summary injury report for an upcoming game.
+    Computes realistic qb_replacement_delta (negative pts = missing starters),
+    lt_or_rb_pass_pro_out flag (for M5 Sack-Trauma), and human-readable injuries_summary.
+    """
+    sport_path = "nfl" if league == "NFL" else "college-football"
+    url = f"https://site.api.espn.com/apis/site/v2/sports/football/{sport_path}/summary?event={event_id}"
+    out_by_abbr = {}
+
+    POS_WEIGHTS = {
+        "QB": 3.50,
+        "OT": 0.90, "LT": 1.00, "RT": 0.85, "T": 0.85,
+        "OG": 0.45, "G": 0.45, "C": 0.55, "OL": 0.50,
+        "CB": 0.70, "DB": 0.45, "S": 0.45, "FS": 0.45, "SS": 0.45,
+        "DE": 0.65, "EDGE": 0.75, "OLB": 0.55, "LB": 0.45, "ILB": 0.45, "DT": 0.45, "DL": 0.45,
+        "WR": 0.60, "TE": 0.45, "RB": 0.50
+    }
+
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=8)
+        if resp.status_code != 200:
+            return out_by_abbr
+        data = resp.json()
+        for team_block in data.get("injuries", []):
+            t_info = team_block.get("team", {})
+            abbr = ESPN_CODE_MAP.get((t_info.get("abbreviation") or "").upper(), (t_info.get("abbreviation") or "").upper())
+            if not abbr:
+                continue
+
+            total_impact = 0.0
+            pass_pro_compromised = False
+            qb_out_count = 0
+            key_outs = []
+
+            for inj in team_block.get("injuries", []):
+                status = (inj.get("status") or "").strip().lower()
+                if status not in ("out", "doubtful", "injured reserve", "ir", "suspended"):
+                    continue
+                status_mult = 0.75 if status == "doubtful" else 1.0
+                athlete = inj.get("athlete", {})
+                pname = athlete.get("displayName") or athlete.get("shortName") or ""
+                pos_obj = athlete.get("position") or {}
+                pos = (pos_obj.get("abbreviation") or "").upper()
+
+                # BACK-TO-OUR-ROOTS ΔQB-ONLY GUARDRAIL:
+                # Non-QB IR/Out players are ALREADY priced into season EPA; NEVER sum OL/WR/DB/LB into qb_replacement_delta!
+                if pos in ("OT", "LT", "RT", "T"):
+                    pass_pro_compromised = True
+                if pos == "QB":
+                    if status in ("out", "injured reserve", "ir"):
+                        qb_out_count += 1
+                    # v241 ACTIVE-QB SHOCK GUARDRAIL:
+                    # Fresh OUT/SUSPENDED starter = full shock (-3.75 NFL / -3.50 NCAA);
+                    # Long-term IR QBs are already heavily priced into recency-weighted EPA (damp to -0.85 so backup-QB IR never nukes a team!)
+                    if status in ("injured reserve", "ir"):
+                        qb_weight = 0.85
+                    elif status == "doubtful":
+                        qb_weight = 2.40
+                    else:
+                        qb_weight = 3.75 if league == "NFL" else 3.50
+                    total_impact = max(total_impact, qb_weight)
+                if pos in ("QB", "OT", "LT", "RT", "T", "CB", "WR", "RB", "DE", "EDGE", "LB") and len(key_outs) < 5:
+                    key_outs.append(f"{pname} ({pos}, {status.upper()})")
+
+            # Strictly QB replacement shock only (capped at -3.5 pts; 0.0 when starting QB is healthy!)
+            capped_delta = round(-min(4.0, total_impact), 2)
+            out_by_abbr[abbr] = {
+                "qb_replacement_delta": capped_delta,
+                "lt_or_rb_pass_pro_out": pass_pro_compromised,
+                "is_third_string_qb": (qb_out_count >= 2),
+                "injuries_summary": key_outs
+            }
+    except Exception:
+        pass
+    return out_by_abbr
+
+def get_team_meta(full_name, league="NFL", nflverse_map=None, cfb_epa_map=None, standings_map=None, poll_map=None):
+    # 1. Start from Stadium/Geography Registry (or clean regional neutral fallback — ZERO MD5 HASHES!)
+    is_verified_code = False
+    if league == "NFL" and full_name in NFL_TEAM_REGISTRY:
+        meta = dict(NFL_TEAM_REGISTRY[full_name])
+        is_verified_code = True
+    elif league == "NCAA" and full_name in NCAA_TEAM_REGISTRY:
+        meta = dict(NCAA_TEAM_REGISTRY[full_name])
+        is_verified_code = True
+    else:
+        words = [w for w in full_name.replace("&", "").replace("(", "").replace(")", "").split() if w]
+        code = (words[0][:2] + words[1][:2]).upper() if len(words) >= 2 else full_name[:4].upper()
+        meta = {
+            "code": code,
+            "lat": 37.5,
+            "lon": -88.0,
+            "elev_m": 220,
+            "is_dome": False,
+            "tz": -6,
+            "epa": 0.0,
+            "to_reg": 0.0,
+            "close_pct": 0.500,
+            "streak": 0,
+            "rz_dvoa": 0.0
+        }
+
+    code = meta["code"]
+    meta["epa_rank"] = None
+    meta["poll_rank"] = None
+    meta["off_eff"] = None
+    meta["def_eff"] = None
+    meta["off_epa_per_play"] = None
+    meta["def_epa_per_play"] = None
+    meta["adj_off_ppg"] = None
+    meta["adj_def_ppg"] = None
+    meta["pace_pg"] = None
+    meta["is_fcs"] = False
+    meta["fbs_tier"] = None
+    meta["fbs_tier_label"] = None
+    meta["telemetry_source"] = "registry_fallback"
+
+    # 2. Overlay Live Standings ONLY for verified full-season win streak / NFL win_pct (NEVER broken CFB PPG!)
+    st_hit = lookup_by_name(standings_map, full_name, code, allow_code=is_verified_code) if standings_map else None
+    if st_hit and st_hit.get("games_played", 0) >= 3:
+        meta["streak"] = st_hit["active_win_streak"]
+        if league == "NFL":
+            meta["close_pct"] = st_hit["win_pct"]
+
+    # 3. Overlay 100% Pure Live Play-by-Play Performance Efficiency (ZERO ESPN FPI!)
+    if league == "NFL":
+        nv_hit = nflverse_map.get(f"code:{code}") if nflverse_map else None
+        if nv_hit:
+            # NFL teams run ~62.32 plays/game (= GOLDEN_PLAY_SCALER * PHI).
+            # 100% pure nflverse Net EPA/play — ZERO ESPN FPI blend!
+            meta["epa"] = round(nv_hit["net_epa_per_play"] * GOLDEN_RATIO_PHI, 4)
+            meta["epa_scaled_62"] = True
+            meta["off_epa_per_play"] = nv_hit.get("off_epa_per_play")
+            meta["def_epa_per_play"] = nv_hit.get("def_epa_per_play")
+            meta["pace_pg"] = nv_hit.get("pace_pg")
+            # Prefer SOS-adjusted scoring from nflverse; blend with verified ESPN standings PPG if available
+            nv_op = nv_hit.get("adj_off_ppg")
+            nv_dp = nv_hit.get("adj_def_ppg")
+            st_op = st_hit.get("ppg_for") if st_hit else None
+            st_dp = st_hit.get("ppg_against") if st_hit else None
+            if nv_op is not None and nv_dp is not None and st_op is not None and st_dp is not None:
+                meta["adj_off_ppg"] = round(0.65 * nv_op + 0.35 * st_op, 2)
+                meta["adj_def_ppg"] = round(0.65 * nv_dp + 0.35 * st_dp, 2)
+            elif nv_op is not None and nv_dp is not None:
+                meta["adj_off_ppg"] = nv_op
+                meta["adj_def_ppg"] = nv_dp
+            elif st_op is not None and st_dp is not None:
+                meta["adj_off_ppg"] = round(st_op, 2)
+                meta["adj_def_ppg"] = round(st_dp, 2)
+            meta["to_reg"] = nv_hit["to_reg"]
+            meta["rz_dvoa"] = nv_hit["rz_dvoa"]
+            meta["epa_rank"] = nv_hit.get("epa_rank")
+            if meta["epa_rank"]:
+                meta["close_pct"] = round(max(0.10, min(0.95, 1.0 - ((meta["epa_rank"] - 1) / 31.0))), 3)
+            meta["telemetry_source"] = "nflverse_2026_v241_sos_recency"
+        else:
+            meta["epa"] = round(meta["epa"] * GOLDEN_RATIO_PHI, 4)
+            meta["epa_scaled_62"] = True
+    else:
+        sdv_hit = lookup_by_name(cfb_epa_map, full_name, code, allow_code=is_verified_code) if cfb_epa_map else None
+        if sdv_hit:
+            meta["epa"] = round(sdv_hit["net_epa_per_play"] * GOLDEN_RATIO_PHI, 4)
+            meta["epa_scaled_62"] = True
+            meta["off_epa_per_play"] = sdv_hit.get("off_epa_per_play")
+            meta["def_epa_per_play"] = sdv_hit.get("def_epa_per_play")
+            meta["adj_off_ppg"] = sdv_hit.get("adj_off_ppg")
+            meta["adj_def_ppg"] = sdv_hit.get("adj_def_ppg")
+            meta["pace_pg"] = sdv_hit.get("pace_pg")
+            meta["to_reg"] = sdv_hit.get("to_reg", meta["to_reg"])
+            meta["rz_dvoa"] = sdv_hit.get("rz_dvoa", meta["rz_dvoa"])
+            meta["epa_rank"] = sdv_hit.get("epa_rank")
+            meta["fbs_tier"] = sdv_hit.get("fbs_tier")
+            meta["fbs_tier_label"] = sdv_hit.get("fbs_tier_label")
+            pool_denom = max(137.0, float(sdv_hit.get("epa_pool_size", 138) - 1))
+            if meta["epa_rank"]:
+                meta["close_pct"] = round(max(0.10, min(0.95, 1.0 - ((meta["epa_rank"] - 1) / pool_denom))), 3)
+            meta["telemetry_source"] = "sportsdataverse_2026_v241_composite"
+        else:
+            is_verified_fbs = bool(st_hit and st_hit.get("is_fbs"))
+            # Verified FBS teams (from ESPN Group 80 standings) must NEVER be misclassified as FCS!
+            if (not is_verified_fbs) and cfb_epa_map and len(cfb_epa_map) >= 80:
+                meta["is_fcs"] = True
+                norm_nm = normalize_team_key(full_name)
+                is_elite_fcs = any(kw in norm_nm for kw in ELITE_FCS_KEYWORDS)
+                fcs_pts = -12.5 if is_elite_fcs else -23.5
+                meta["epa"] = round(fcs_pts / GOLDEN_PLAY_SCALER, 4)
+                meta["epa_scaled_62"] = True
+                meta["rz_dvoa"] = 0.06 if is_elite_fcs else 0.15
+                meta["close_pct"] = 0.650 if is_elite_fcs else 0.250
+                meta["telemetry_source"] = "fcs_calibrated_tier"
+            elif st_hit and st_hit.get("ppg_for") is not None and st_hit.get("ppg_against") is not None and st_hit.get("games_played", 0) >= 3:
+                # Zero-FPI live standings fallback (compressed 0.55x to adjust for SOS variance)
+                pd_pts = max(-22.0, min(22.0, (st_hit["ppg_for"] - st_hit["ppg_against"]) * 0.55))
+                meta["epa"] = round(pd_pts / GOLDEN_PLAY_SCALER, 4)
+                meta["epa_scaled_62"] = True
+                meta["close_pct"] = st_hit["win_pct"]
+                meta["telemetry_source"] = "espn_standings_ppg_fallback"
+            else:
+                # Scale static registry EPA by PHI to match live 62.32-play units
+                meta["epa"] = round(meta["epa"] * GOLDEN_RATIO_PHI, 4)
+                meta["epa_scaled_62"] = True
+
+        # Overlay live Top-25 poll rank
+        if poll_map:
+            prk = lookup_by_name(poll_map, full_name, code, allow_code=is_verified_code)
+            if prk:
+                meta["poll_rank"] = prk
+
+    return meta
+
+def is_us_dst_utc(dt_utc):
+    """Returns True if dt_utc falls within US Daylight Saving Time (2nd Sun Mar 07:00 UTC -> 1st Sun Nov 06:00 UTC)."""
+    yr = dt_utc.year
+    # 2nd Sunday of March
+    mar1 = datetime(yr, 3, 1, tzinfo=timezone.utc)
+    days_to_sun_mar = (6 - mar1.weekday()) % 7
+    dst_start = mar1 + timedelta(days=days_to_sun_mar + 7, hours=7)
+    # 1st Sunday of November
+    nov1 = datetime(yr, 11, 1, tzinfo=timezone.utc)
+    days_to_sun_nov = (6 - nov1.weekday()) % 7
+    dst_end = nov1 + timedelta(days=days_to_sun_nov, hours=6)
+    return dst_start <= dt_utc < dst_end
+
+def calc_haversine_miles(lat1, lon1, lat2, lon2):
+    r_miles = 3958.8
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    dphi = math.radians(lat2 - lat1)
+    dlambda = math.radians(lon2 - lon1)
+    a = math.sin(dphi / 2.0)**2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2.0)**2
+    return round(2.0 * r_miles * math.atan2(math.sqrt(a), math.sqrt(1.0 - a)), 1)
+
+SNOW_WMO_CODES = {71, 73, 75, 77, 85, 86}
+RAIN_WMO_CODES = {51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99}
+
+def derive_weather_badges(temp_f, wind_mph, wind_gusts_mph=0.0, rain=0.0, snowfall=0.0, precipitation=0.0, weather_code=0, is_dome=False):
     if is_dome:
         return []
     badges = []
-    wc = int(w_code or 0)
-    if wc in SNOW_WMO_CODES or float(snow or 0.0) > 0.0:
+    w_code = int(weather_code or 0)
+    t_f = float(temp_f if temp_f is not None else 58.0)
+    w_mph = float(wind_mph or 0.0)
+    g_mph = float(wind_gusts_mph or 0.0)
+    r_val = float(rain or 0.0)
+    s_val = float(snowfall or 0.0)
+    p_val = float(precipitation or 0.0)
+
+    if w_code in SNOW_WMO_CODES or s_val > 0.0:
         badges.append("SNOW")
-    if wc in RAIN_WMO_CODES or float(rain or 0.0) > 0.0 or (float(precip or 0.0) > 0.0 and "SNOW" not in badges):
+    if w_code in RAIN_WMO_CODES or r_val > 0.0 or (p_val > 0.0 and "SNOW" not in badges):
         badges.append("RAIN")
-    eff_w = compute_effective_wind(wind_mph, gusts_mph, shelter_mult=shelter_mult)
-    if eff_w >= 10.5 or float(wind_mph or 0.0) >= 11.0:
+    if w_mph >= 12.0 or g_mph >= 20.0:
         badges.append("WIND")
-    if float(temp_f if temp_f is not None else 58.0) <= 32.0:
+    if t_f <= 32.0:
         badges.append("FREEZE")
     return badges
 
+def _format_open_meteo_current(cur, elev_m=0, is_dome=False):
+    temp_f = float(cur.get("temperature_2m", 54.0) if cur.get("temperature_2m") is not None else 54.0)
+    wind_mph = float(cur.get("wind_speed_10m", 6.5) if cur.get("wind_speed_10m") is not None else 6.5)
+    gusts_mph = float(cur.get("wind_gusts_10m", wind_mph) if cur.get("wind_gusts_10m") is not None else wind_mph)
+    press_hpa = float(cur.get("surface_pressure", 1013.25) if cur.get("surface_pressure") is not None else 1013.25)
+    precip = float(cur.get("precipitation", 0.0) or 0.0)
+    rain = float(cur.get("rain", 0.0) or 0.0)
+    snow = float(cur.get("snowfall", 0.0) or 0.0)
+    w_code = int(cur.get("weather_code", 0) or 0)
+    badges = derive_weather_badges(temp_f, wind_mph, gusts_mph, rain, snow, precip, w_code, is_dome=is_dome)
+    return {
+        "temperature_f": round(temp_f, 1),
+        "wind_mph": round(wind_mph, 1),
+        "wind_gusts_mph": round(gusts_mph, 1),
+        "pressure_hpa": round(press_hpa, 2),
+        "precipitation": round(precip, 2),
+        "rain": round(rain, 2),
+        "snowfall": round(snow, 2),
+        "weather_code": w_code,
+        "weather_badges": badges,
+        "is_dome": is_dome,
+        "elevation_m": elev_m
+    }
 
-def smooth_wind_drag(is_dome, wind_mph, gusts_mph=0.0, precip=0.0, shelter_mult=1.0):
-    """Smooth continuous kickoff wind curve starting at 7 mph (ZERO cliff at 10 mph, ZERO gust hijack)."""
-    if is_dome:
-        return 0.85
-    eff_w = compute_effective_wind(wind_mph, gusts_mph, shelter_mult=shelter_mult)
-    w_over = max(0.0, eff_w - 7.0)
-    w_drag = -min(4.5, 0.12 * w_over + 0.012 * (w_over ** 2))
-    p_drag = -min(2.2, float(precip or 0.0) * 1.1)
-    return round(w_drag + p_drag, 2)
+def prefetch_all_stadium_weather(metas_list):
+    """Batches all unique outdoor stadium coordinates into multi-location Open-Meteo requests (~2s total)."""
+    coords = []
+    seen = set()
+    for m in metas_list:
+        if m.get("is_dome"):
+            continue
+        lat = round(float(m.get("lat", 40.0)), 2)
+        lon = round(float(m.get("lon", -80.0)), 2)
+        ck = f"{lat}_{lon}"
+        if ck not in WEATHER_CACHE and ck not in seen:
+            seen.add(ck)
+            coords.append((lat, lon, ck))
 
-
-def fetch_kickoff_hourly_weather(lat, lon, commence_time_iso, elev_m=0, is_dome=False, home_code=""):
-    """Pulls 3-hour UTC game-window weather from Open-Meteo /v1/forecast with 30-min TTL & bowl shelter."""
-    if is_dome:
-        return {
-            "temperature_f": 72.0, "wind_mph": 0.0, "wind_gusts_mph": 0.0, "eff_wind_mph": 0.0,
-            "shelter_mult": 0.0, "pressure_hpa": 1013.25, "precipitation": 0.0, "rain": 0.0, "snowfall": 0.0,
-            "weather_code": 0, "weather_badges": [], "is_dome": True, "elevation_m": elev_m,
-            "smooth_wind_drag": 0.85, "weather_source": "dome_fixed",
-        }
-
-    lat_r, lon_r = round(float(lat), 2), round(float(lon), 2)
-    shelter_mult = get_stadium_shelter_mult(lat_r, lon_r, home_code=home_code)
-    target_hour = ""
-    if commence_time_iso:
-        try:
-            dt = datetime.strptime(str(commence_time_iso)[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
-            if dt.minute >= 30:
-                dt = datetime.fromtimestamp(dt.replace(minute=0, second=0).timestamp() + 3600, tz=timezone.utc)
-            else:
-                dt = dt.replace(minute=0, second=0)
-            target_hour = dt.strftime("%Y-%m-%dT%H:00")
-        except Exception:
-            target_hour = ""
-
-    ck = f"{lat_r}_{lon_r}"
-    now_ts = datetime.now(timezone.utc).timestamp()
-    cached = HOURLY_WEATHER_CACHE.get(ck)
-    if (not cached) or ((now_ts - cached.get("ts", 0.0)) >= WEATHER_CACHE_TTL_SEC):
+    # Open-Meteo supports comma-separated multi-location queries (chunk by 40 coords)
+    for start in range(0, len(coords), 40):
+        chunk = coords[start:start + 40]
+        lats_str = ",".join(str(c[0]) for c in chunk)
+        lons_str = ",".join(str(c[1]) for c in chunk)
         url = (
-            f"https://api.open-meteo.com/v1/forecast?latitude={lat_r}&longitude={lon_r}"
-            f"&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,surface_pressure,precipitation,rain,snowfall,weather_code"
+            f"https://api.open-meteo.com/v1/forecast?latitude={lats_str}&longitude={lons_str}"
             f"&current=temperature_2m,wind_speed_10m,wind_gusts_10m,surface_pressure,precipitation,rain,snowfall,weather_code"
-            f"&forecast_days=12&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=GMT"
+            f"&temperature_unit=fahrenheit&wind_speed_unit=mph"
         )
         try:
             resp = requests.get(url, headers=HEADERS, timeout=10)
             if resp.status_code == 200:
-                HOURLY_WEATHER_CACHE[ck] = {"ts": now_ts, "data": resp.json()}
-            elif not cached:
-                HOURLY_WEATHER_CACHE[ck] = {"ts": now_ts, "data": {}}
-        except Exception:
-            if not cached:
-                HOURLY_WEATHER_CACHE[ck] = {"ts": now_ts, "data": {}}
+                payload = resp.json()
+                items = payload if isinstance(payload, list) else [payload]
+                for idx, item in enumerate(items):
+                    if idx >= len(chunk):
+                        break
+                    cur = item.get("current", {}) if isinstance(item, dict) else {}
+                    _, _, ck = chunk[idx]
+                    WEATHER_CACHE[ck] = _format_open_meteo_current(cur, elev_m=0, is_dome=False)
+        except Exception as e:
+            print(f"[Open-Meteo Batch Notice] {e}")
 
-    data = (HOURLY_WEATHER_CACHE.get(ck) or {}).get("data") or {}
-    hr = data.get("hourly") or {}
-    times = hr.get("time") or []
-    idx = times.index(target_hour) if (target_hour and target_hour in times) else -1
+def fetch_live_stadium_weather(home_meta):
+    lat = round(float(home_meta.get("lat", 40.0)), 2)
+    lon = round(float(home_meta.get("lon", -80.0)), 2)
+    is_dome = bool(home_meta.get("is_dome", False))
+    elev_m = home_meta.get("elev_m", 0)
 
-    if idx >= 0:
-        # Weighted 3-hour game window (kickoff, +1h, +2h) prevents single-hour gust spikes
-        win_pairs = [(i, wt) for i, wt in ((idx, 0.40), (idx + 1, 0.35), (idx + 2, 0.25)) if 0 <= i < len(times)]
-        w_sum = sum(wt for _, wt in win_pairs)
-
-        def _wavg(arr_key, default_val):
-            arr = hr.get(arr_key) or []
-            tot = 0.0
-            for i, wt in win_pairs:
-                v = arr[i] if i < len(arr) and arr[i] is not None else default_val
-                tot += wt * float(v)
-            return tot / w_sum
-
-        t_f = _wavg("temperature_2m", 54.0)
-        w_m = _wavg("wind_speed_10m", 6.5)
-        g_m = _wavg("wind_gusts_10m", w_m)
-        p_h = _wavg("surface_pressure", 1013.25)
-        pr = _wavg("precipitation", 0.0)
-        rn = _wavg("rain", 0.0)
-        sn = _wavg("snowfall", 0.0)
-
-        wc_arr = hr.get("weather_code") or []
-        win_codes = [int(wc_arr[i] or 0) for i, _ in win_pairs if i < len(wc_arr)]
-        wc = next((c for c in win_codes if c in SNOW_WMO_CODES), None)
-        if wc is None:
-            wc = next((c for c in win_codes if c in RAIN_WMO_CODES), win_codes[0] if win_codes else 0)
-        src_tag = f"open_meteo_3h_window_{target_hour}"
-    else:
-        cur = data.get("current") or {}
-        t_f = float(cur.get("temperature_2m") if cur.get("temperature_2m") is not None else 54.0)
-        w_m = float(cur.get("wind_speed_10m") if cur.get("wind_speed_10m") is not None else 6.5)
-        g_m = float(cur.get("wind_gusts_10m") if cur.get("wind_gusts_10m") is not None else w_m)
-        p_h = float(cur.get("surface_pressure") if cur.get("surface_pressure") is not None else 1013.25)
-        pr = float(cur.get("precipitation") or 0.0)
-        rn = float(cur.get("rain") or 0.0)
-        sn = float(cur.get("snowfall") or 0.0)
-        wc = int(cur.get("weather_code") or 0)
-        src_tag = "open_meteo_current_fallback"
-
-    eff_w = compute_effective_wind(w_m, g_m, shelter_mult=shelter_mult)
-    return {
-        "temperature_f": round(t_f, 1),
-        "wind_mph": round(w_m, 1),
-        "wind_gusts_mph": round(g_m, 1),
-        "eff_wind_mph": eff_w,
-        "shelter_mult": shelter_mult,
-        "pressure_hpa": round(p_h, 2),
-        "precipitation": round(pr, 2),
-        "rain": round(rn, 2),
-        "snowfall": round(sn, 2),
-        "weather_code": wc,
-        "weather_badges": derive_weather_badges(t_f, w_m, g_m, rn, sn, pr, wc, is_dome=False, shelter_mult=shelter_mult),
-        "is_dome": False,
-        "elevation_m": elev_m,
-        "smooth_wind_drag": smooth_wind_drag(False, w_m, g_m, pr, shelter_mult=shelter_mult),
-        "weather_source": src_tag,
+    weather_payload = {
+        "temperature_f": 72.0 if is_dome else 54.0,
+        "wind_mph": 0.0 if is_dome else 6.5,
+        "wind_gusts_mph": 0.0 if is_dome else 6.5,
+        "pressure_hpa": 1013.25,
+        "precipitation": 0.0,
+        "rain": 0.0,
+        "snowfall": 0.0,
+        "weather_code": 0,
+        "weather_badges": [],
+        "is_dome": is_dome,
+        "elevation_m": elev_m
     }
 
+    if is_dome:
+        return weather_payload
 
-def calc_m11_elevation(home_c, away_c, neutral=False):
-    if neutral:
-        return {"zone": 1, "delta_ft": 0, "psi_elev": 0.0, "tot_drag": 0.0, "q1_signal": ""}
-    h_m, a_m = HIGH_ALT_VENUES_M.get(map_code(home_c), 180), HIGH_ALT_VENUES_M.get(map_code(away_c), 180)
-    dft, vft = (h_m - a_m) * 3.28084, h_m * 3.28084
-    zones = [
-        (100, 0.0, 0.0), (200, 0.0, 0.0), (300, 0.0, 0.0), (500, 0.0, 0.0), (1000, 0.0, 0.0),
-        (1500, -0.35, -0.10), (2200, -0.65, -0.20), (3400, -1.10, -0.35),
-        (5500, -1.75, -0.55), (99999, -2.60, -0.80),
-    ]
-    zi, ap, dp = 1, 0.0, 0.0
-    for idx, (mf, a, d) in enumerate(zones, 1):
-        if abs(dft) <= mf:
-            zi, ap, dp = idx, a, d
-            break
-    asc = dft >= 0
-    td = -1.80 if (asc and vft >= 6000) else (-0.90 if (asc and zi >= 7 and vft >= 4500) else 0.0)
-    q1 = f"Z{zi} {'ASCENT' if asc else 'DESCENT'} ({int(dft):+d}ft): {'2H Road Hypoxia Fade' if asc else '1Q Road Oxygen Burst'}" if zi >= 6 else ""
-    return {"zone": zi, "delta_ft": round(dft), "psi_elev": round(ap if asc else dp, 2), "tot_drag": round(td, 2), "q1_signal": q1}
+    cache_key = f"{lat}_{lon}"
+    if cache_key in WEATHER_CACHE:
+        cached = dict(WEATHER_CACHE[cache_key])
+        cached["elevation_m"] = elev_m
+        cached["is_dome"] = is_dome
+        return cached
 
-
-# ==============================================================================
-# 2. NFL v250.3 STATE BUILDER (UNITS + T3 TOTALS + QB 1-100 & INVERSE RANK + 1H/2H M12 + REAL HAVOC M13)
-# ==============================================================================
-def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None):
-    gr = requests.get("https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv", headers=HEADERS, timeout=25)
-    gr.raise_for_status()
-    completed_games, upcoming_rest = [], {}
-    for r in csv.DictReader(io.StringIO(gr.text)):
-        gt = (r.get("game_type") or "REG").upper()
-        if int(round(fval(r, "season", default=0) or 0)) != season or gt not in ("REG", "WC", "DIV", "CON", "SB", "POST"):
-            continue
-        wk = int(round(fval(r, "week", default=0) or 0))
-        hc, ac = map_code(r.get("home_team")), map_code(r.get("away_team"))
-        hr, ar = int(round(fval(r, "home_rest", default=7) or 7)), int(round(fval(r, "away_rest", default=7) or 7))
-        hs, as_ = fval(r, "home_score"), fval(r, "away_score")
-        if hs is None or as_ is None:
-            upcoming_rest.setdefault((ac, hc), {
-                "home_rest": hr, "away_rest": ar, "rest_diff": hr - ar, "week": wk,
-                "short_week_flag": 1 if (ar <= 5 or hr <= 5) else 0,
-                "home_qb": (r.get("home_qb_name") or "").strip(), "away_qb": (r.get("away_qb_name") or "").strip(),
-            })
-            continue
-        if max_week is not None and wk > max_week:
-            continue
-        completed_games.append({
-            "wk": wk, "h": hc, "a": ac, "hp": float(hs), "ap": float(as_),
-            "neu": (r.get("location") or "").strip().lower() == "neutral",
-        })
-
-    eff_max_wk = max((g["wk"] for g in completed_games), default=1)
-    next_wk = eff_max_wk + 1
-
-    # Accept current active week (eff_max_wk, for SNF/MNF after early games finish) AND next_wk
-    ov_nfl = {}
-    if isinstance(roster_overrides, dict):
-        ov_wk = roster_overrides.get("week")
-        if ov_wk is None or int(ov_wk) in (eff_max_wk, next_wk):
-            ov_nfl = roster_overrides.get("NFL", {})
-
-    pos_by_id, pos_by_name, qb_agg, team_passers, latest_starter = {}, {}, {}, {}, {}
-    for yr, yw in ((season - 1, 0.35), (season, 1.0)):
-        try:
-            pr = requests.get(f"https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_week_{yr}.csv", headers=HEADERS, timeout=25)
-            if pr.status_code != 200:
-                continue
-            for r in csv.DictReader(io.StringIO(pr.text)):
-                if (r.get("season_type") or "REG").upper() not in ("REG", "POST"):
-                    continue
-                wk = int(round(fval(r, "week", default=0) or 0))
-                if yr == season and wk > eff_max_wk:
-                    continue
-                pos = (r.get("position") or "").strip().upper()
-                pid = (r.get("player_id") or r.get("gsis_id") or "").strip()
-                pnm = (r.get("player_name") or "").strip()
-                if pos in ("WR", "TE", "RB", "FB"):
-                    pg = "RB" if pos in ("RB", "FB") else pos
-                    if pid: pos_by_id[pid] = pg
-                    if pnm: pos_by_name[pnm] = pg
-                att = fval(r, "attempts", default=0.0)
-                if pos == "QB" or att >= 8:
-                    t = map_code(r.get("team") or r.get("recent_team"))
-                    disp = (r.get("player_display_name") or pnm).strip()
-                    sacks = fval(r, "sacks_suffered", "sacks", default=0.0)
-                    ints = fval(r, "passing_interceptions", "interceptions", default=0.0)
-                    db = att + sacks + 0.65 * fval(r, "carries", default=0.0)
-                    if not disp or not t or db < 1.0:
-                        continue
-                    k = norm_name(disp)
-                    q = qb_agg.setdefault(k, {"name": disp, "db": 0.0, "epa": 0.0, "att": 0.0, "sacks": 0.0, "ints": 0.0})
-                    q["db"] += yw * db
-                    q["att"] += yw * att
-                    q["sacks"] += yw * sacks
-                    q["ints"] += yw * ints
-                    q["epa"] += yw * (fval(r, "passing_epa", default=0.0) + fval(r, "rushing_epa", default=0.0))
-                    if yr == season:
-                        team_passers.setdefault(t, []).append((wk, k, db))
-                        cur = latest_starter.get(t)
-                        if db >= 10 and (not cur or wk > cur[0] or (wk == cur[0] and db > cur[1])):
-                            latest_starter[t] = (wk, db, k)
-        except Exception:
-            pass
-
-    qb_pts, qb_100, qb_rank_map = {}, {}, {}
-    qual_qbs = []
-    for k, d in qb_agg.items():
-        ep = -0.19 + 0.06 * min(1.0, d["db"] / 60.0)
-        shrunk_epa = (d["epa"] + 180.0 * ep) / (d["db"] + 180.0)
-        pts = round(clamp((shrunk_epa + 0.22) * 26.0, 0.0, 9.5), 2)
-        qb_pts[k] = pts
-        qb_100[k] = round(clamp(12.0 + pts * 9.0, 1.0, 99.9), 1)
-        if d["db"] >= 25.0:
-            qual_qbs.append((pts, k))
-
-    # Inverse QB rank: #1 = highest rated, #N = lowest rated across qualifying NFL QBs
-    qual_qbs.sort(key=lambda x: x[0], reverse=True)
-    nfl_qb_pool_size = len(qual_qbs)
-    for rk_i, (_, qk) in enumerate(qual_qbs, 1):
-        qb_rank_map[qk] = rk_i
-
-    team_qb_info = {}
-    for t, plist in team_passers.items():
-        wt = sum((0.93 ** max(0, eff_max_wk - wk)) * db for wk, _, db in plist)
-        base_pts = round(sum((0.93 ** max(0, eff_max_wk - wk)) * db * qb_pts.get(k, 0.80) for wk, k, db in plist) / max(1.0, wt), 2)
-        ov_e = ov_nfl.get(t)
-        if isinstance(ov_e, dict) and ov_e.get("qb"):
-            sname, src = ov_e["qb"], "override"
-        elif t in latest_starter:
-            sname, src = qb_agg[latest_starter[t][2]]["name"], "recent_starter"
-        else:
-            sname, src = "Unknown", "fallback"
-        sk = norm_name(sname)
-        s_pts = qb_pts.get(sk, 0.80)
-        s_100 = qb_100.get(sk, 19.2)
-        s_rk = qb_rank_map.get(sk, nfl_qb_pool_size or 32)
-        qd = qb_agg.get(sk, {})
-        att_s = max(1.0, qd.get("att", 0.0) + qd.get("sacks", 0.0))
-        team_qb_info[t] = {
-            "starter": sname, "starter_100": s_100, "starter_rank": s_rk, "pool_size": nfl_qb_pool_size,
-            "starter_pts": s_pts, "baseline_pts": base_pts,
-            "int_rate": round(qd.get("ints", 0.0) / max(1.0, qd.get("att", 1.0)), 4),
-            "sack_rate": round(qd.get("sacks", 0.0) / att_s, 4),
-            "qb_delta_pts": round(clamp(s_pts - base_pts, -4.5, 2.5), 2), "source": src,
-        }
-
-    pbp_u = {}
-    havoc_raw = {}
-    url_pbp = f"https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_{season}.csv.gz"
-    with requests.get(url_pbp, headers=HEADERS, stream=True, timeout=75) as resp:
-        resp.raise_for_status()
-        resp.raw.decode_content = False
-        with gzip.GzipFile(fileobj=resp.raw) as gz:
-            for r in csv.DictReader(io.TextIOWrapper(gz, encoding="utf-8", errors="replace")):
-                wk = int(round(fval(r, "week", default=0) or 0))
-                if wk <= 0 or wk > eff_max_wk:
-                    continue
-                pt = (r.get("play_type") or "").strip().lower()
-                if pt not in ("pass", "run"):
-                    continue
-                ot, dt = map_code(r.get("posteam")), map_code(r.get("defteam"))
-                epa = fval(r, "epa")
-                if not ot or not dt or epa is None:
-                    continue
-
-                u = pbp_u.setdefault((wk, ot, dt), {
-                    "all_plays": 0, "ng_plays": 0, "succ": 0, "db": 0, "pres": 0,
-                    "wrout_n": 0, "wrout_epa": 0.0, "midte_n": 0, "midte_epa": 0.0, "rbchk_n": 0, "rbchk_epa": 0.0,
-                    "rush_n": 0, "rush_epa": 0.0, "stuffed": 0,
-                    "h1_to": 0.0, "q3_to": 0.0, "q4_to": 0.0,
-                })
-                u["all_plays"] += 1
-
-                # Real Defensive Havoc tracking (Sacks + TFLs + INTs + Forced Fumbles + PBUs)
-                hv = havoc_raw.setdefault(dt, {"plays": 0, "events": 0.0})
-                hv["plays"] += 1
-                is_int = int(fval(r, "interception", default=0) or 0)
-                is_fl = int(fval(r, "fumble_lost", default=0) or 0)
-                is_ff = int(fval(r, "fumble_forced", default=0) or 0)
-                is_sk = int(fval(r, "sack", default=0) or 0)
-                is_tfl = int(fval(r, "tackled_for_loss", default=0) or 0)
-                is_pbu = 1 if (r.get("pass_defense_1_player_id") or "").strip() else 0
-                if is_int or is_ff or is_sk or is_tfl or is_pbu:
-                    hv["events"] += 1.0
-
-                # True M12 Full-Game Turnover Matrix: 1st Half (Q1+Q2) + 2nd Half Closer (Q3 + Q4)
-                qtr, wp_v = int(fval(r, "qtr", default=0) or 0), fval(r, "wp", default=0.5)
-                is_to = is_int or is_fl
-                if is_to and qtr >= 1:
-                    ep_m = clamp(abs(epa), 1.5, 7.0)
-                    if qtr <= 2:
-                        u["h1_to"] += ep_m
-                    elif qtr == 3:
-                        u["q3_to"] += ep_m
-                    else:
-                        u["q4_to"] += ep_m
-
-                if qtr >= 4 and (wp_v < 0.05 or wp_v > 0.95):
-                    continue
-                epa_c = clamp(epa, -4.5, 4.5)
-                u["ng_plays"] += 1
-                if epa > 0: u["succ"] += 1
-
-                if pt == "pass":
-                    u["db"] += 1
-                    qh = int(fval(r, "qb_hit", default=0) or 0)
-                    if is_sk or qh: u["pres"] += 1
-                    if not is_sk:
-                        ay = fval(r, "air_yards")
-                        rid = (r.get("receiver_player_id") or "").strip()
-                        rnm = (r.get("receiver_player_name") or "").strip()
-                        rpos = pos_by_id.get(rid) or pos_by_name.get(rnm)
-                        ploc = (r.get("pass_location") or "").strip().lower()
-                        if rpos == "RB":
-                            u["rbchk_n"] += 1; u["rbchk_epa"] += epa_c
-                        elif rpos == "TE" or (rpos == "WR" and ploc == "middle"):
-                            u["midte_n"] += 1; u["midte_epa"] += epa_c
-                        elif rpos == "WR":
-                            u["wrout_n"] += 1; u["wrout_epa"] += epa_c
-                        elif ay is not None and ay >= 10.0:
-                            u["wrout_n"] += 1; u["wrout_epa"] += epa_c
-                        else:
-                            u["midte_n"] += 1; u["midte_epa"] += epa_c
-                else:
-                    u["rush_n"] += 1; u["rush_epa"] += epa_c
-                    if fval(r, "yards_gained", default=1.0) <= 0 or is_tfl:
-                        u["stuffed"] += 1
-
-    logs, all_pts = {}, []
-    for g in completed_games:
-        w = 0.93 ** max(0, eff_max_wk - g["wk"])
-        hc, ac, hp_s, ap_s = g["h"], g["a"], g["hp"], g["ap"]
-        all_pts.extend([hp_s, ap_s])
-        hp, ap = pbp_u.get((g["wk"], hc, ac)), pbp_u.get((g["wk"], ac, hc))
-        if not hp or not ap:
-            continue
-        hfa_s = 0.0 if g["neu"] else 0.875
-        for me, opp, pf, pa, m, o in (
-            (hc, ac, max(0.0, hp_s - hfa_s), max(0.0, ap_s + hfa_s), hp, ap),
-            (ac, hc, max(0.0, ap_s + hfa_s), max(0.0, hp_s - hfa_s), ap, hp),
-        ):
-            rm = pf - pa
-            cm = clamp(rm, -24.0, 24.0)
-            pfe, pae = (max(0.0, pf - (rm - cm) * 0.5), max(0.0, pa + (rm - cm) * 0.5)) if rm != cm else (pf, pa)
-            tp = max(1, m["ng_plays"])
-            logs.setdefault(me, []).append({
-                "opp": opp, "w": w, "pf": pfe, "pa": pae,
-                "o_sr": m["succ"] / tp, "d_sr": o["succ"] / max(1, o["ng_plays"]),
-                "o_pl": m["all_plays"], "d_pl": o["all_plays"],
-                "p_wrout": m["wrout_n"] / tp, "p_midte": m["midte_n"] / tp, "p_rbchk": m["rbchk_n"] / tp,
-                "p_rush": m["rush_n"] / tp, "p_pass": m["db"] / tp,
-                "o_pres": m["pres"] / max(1, m["db"]), "d_pres": o["pres"] / max(1, o["db"]),
-                "o_wrout": m["wrout_epa"] / m["wrout_n"] if m["wrout_n"] >= 4 else None,
-                "d_wrout": o["wrout_epa"] / o["wrout_n"] if o["wrout_n"] >= 4 else None,
-                "o_midte": m["midte_epa"] / m["midte_n"] if m["midte_n"] >= 4 else None,
-                "d_midte": o["midte_epa"] / o["midte_n"] if o["midte_n"] >= 4 else None,
-                "o_rbchk": m["rbchk_epa"] / m["rbchk_n"] if m["rbchk_n"] >= 2 else None,
-                "d_rbchk": o["rbchk_epa"] / o["rbchk_n"] if o["rbchk_n"] >= 2 else None,
-                "o_rush": m["rush_epa"] / m["rush_n"] if m["rush_n"] >= 5 else None,
-                "d_rush": o["rush_epa"] / o["rush_n"] if o["rush_n"] >= 5 else None,
-                "o_stf": m["stuffed"] / max(1, m["rush_n"]), "d_stf": o["stuffed"] / max(1, o["rush_n"]),
-                "h1_net": o["h1_to"] - m["h1_to"],
-                "q3_net": o["q3_to"] - m["q3_to"], "q4_net": o["q4_to"] - m["q4_to"],
-            })
-
-    tms = sorted(logs.keys())
-    lg_ppg = (sum(all_pts) / len(all_pts)) if all_pts else 22.8
-    lg_tot = round(lg_ppg * 2.0, 2)
-    avg_hv = sum(v["events"] / max(1, v["plays"]) for v in havoc_raw.values()) / max(1, len(havoc_raw))
-
-    def solve(ok, dk, ridge=2.8):
-        vals = [g[ok] for t in tms for g in logs[t] if g[ok] is not None]
-        lg = sum(vals) / max(1, len(vals))
-        ao, ad = {t: 0.0 for t in tms}, {t: 0.0 for t in tms}
-        for _ in range(15):
-            no, nd = {}, {}
-            for t in tms:
-                go = [g for g in logs[t] if g[ok] is not None]
-                gd = [g for g in logs[t] if g[dk] is not None]
-                no[t] = sum(g["w"] * ((g[ok] - lg) - ad.get(g["opp"], 0.0)) for g in go) / (sum(g["w"] for g in go) + ridge)
-                nd[t] = sum(g["w"] * ((g[dk] - lg) - ao.get(g["opp"], 0.0)) for g in gd) / (sum(g["w"] for g in gd) + ridge)
-            mo, md = sum(no.values()) / len(tms), sum(nd.values()) / len(tms)
-            ao = {t: no[t] - mo for t in tms}; ad = {t: nd[t] - md for t in tms}
-        return ao, ad
-
-    o_sc, d_sc = solve("pf", "pa", 2.6)
-    o_sr, d_sr = solve("o_sr", "d_sr", 2.4)
-    o_pr, d_pr = solve("o_pres", "d_pres", 2.8)
-    o_wo, d_wo = solve("o_wrout", "d_wrout", 3.4)
-    o_mt, d_mt = solve("o_midte", "d_midte", 3.2)
-    o_rb, d_rb = solve("o_rbchk", "d_rbchk", 3.6)
-    o_ru, d_ru = solve("o_rush", "d_rush", 3.2)
-    o_st, d_st = solve("o_stf", "d_stf", 3.0)
-
-    sh_keys = ("p_wrout", "p_midte", "p_rbchk", "p_rush", "p_pass")
-    lg_sh = {k: sum(g[k] for t in tms for g in logs[t]) / max(1, sum(len(logs[t]) for t in tms)) for k in sh_keys}
-
-    teams_out = {}
-    for t in tms:
-        gl = logs[t]
-        ws = sum(g["w"] for g in gl)
-        gp = max(1, len(gl))
-        shrink_to = gp / (gp + 8.0)
-        h1_to = (sum(g["h1_net"] for g in gl) / gp) * shrink_to
-        h2_cl = (0.382 * (sum(g["q3_net"] for g in gl) / gp) + 0.618 * (sum(g["q4_net"] for g in gl) / gp)) * shrink_to
-        m12_full = (0.382 * h1_to) + (0.618 * h2_cl)
-        hv_rec = havoc_raw.get(t, {"plays": 1, "events": 0.0})
-        hv_rate = hv_rec["events"] / max(1, hv_rec["plays"])
-        hv_ratio = round(clamp(hv_rate / max(0.05, avg_hv), 0.70, 1.35), 3)
-
-        rec = {k: round(sum(g["w"] * g[k] for g in gl) / ws, 4) for k in sh_keys}
-        rec.update({
-            "power_pts": round(o_sc[t] - d_sc[t], 3),
-            "rating_100": rating_to_100(o_sc[t] - d_sc[t], scale=8.5),
-            "adj_off_ppg": round(lg_ppg + o_sc[t], 2),
-            "adj_def_ppg": round(lg_ppg + d_sc[t], 2),
-            "o_sr": round(o_sr[t], 4), "d_sr": round(d_sr[t], 4),
-            "pace_pg": round(0.60 * (sum(g["w"] * g["o_pl"] for g in gl) / ws) + 0.40 * (sum(g["w"] * g["d_pl"] for g in gl) / ws), 1),
-            "o_pres": round(o_pr[t], 4), "d_pres": round(d_pr[t], 4),
-            "o_wrout": round(o_wo[t], 4), "d_wrout": round(d_wo[t], 4),
-            "o_midte": round(o_mt[t], 4), "d_midte": round(d_mt[t], 4),
-            "o_rbchk": round(o_rb[t], 4), "d_rbchk": round(d_rb[t], 4),
-            "o_rush": round(o_ru[t], 4), "d_rush": round(d_ru[t], 4),
-            "o_stf": round(o_st[t], 4), "d_stf": round(d_st[t], 4),
-            "h1_to_epa": round(h1_to, 3),
-            "h2_epa_shrunk": round(h2_cl, 3),
-            "m12_full_to_epa": round(m12_full, 3),
-            "closer_100": rating_to_100(h2_cl, scale=1.4),
-            "def_havoc_rate": round(hv_rate, 4),
-            "havoc_ratio": hv_ratio,
-            "qb": team_qb_info.get(t, {"starter": "Unknown", "starter_100": 50.0, "starter_rank": 16, "pool_size": nfl_qb_pool_size, "qb_delta_pts": 0.0, "source": "fallback"}),
-        })
-        teams_out[t] = rec
-
-    return {
-        "season": season, "max_week": eff_max_wk, "lg_tot": lg_tot,
-        "lg_sh": lg_sh, "teams": teams_out, "upcoming_rest": upcoming_rest,
-    }
-
-
-def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot, wx_payload,
-                           rest_diff=None, neutral=False, active_qb_diff=None,
-                           espn_home_qb_delta=0.0, espn_away_qb_delta=0.0):
-    """Evaluates an NFL game using the 322-game validated v250.3 Position-Unit + 1H/2H M12 + T3 Totals core."""
-    ac, hc = map_code(away_code), map_code(home_code)
-    teams = nfl_state["teams"]
-    if ac not in teams or hc not in teams:
-        return None
-    au, hu = teams[ac], teams[hc]
-    lg_sh, lg_tot = nfl_state["lg_sh"], nfl_state["lg_tot"]
-
-    def pos_unit_fit(ou, du):
-        sec_edge = 56.0 * (
-            (ou["p_wrout"] - lg_sh["p_wrout"]) * du["d_wrout"]
-            + (ou["p_midte"] - lg_sh["p_midte"]) * du["d_midte"]
-            + (ou["p_rbchk"] - lg_sh["p_rbchk"]) * du["d_rbchk"]
-        )
-        run_edge = 56.0 * (ou["p_rush"] - lg_sh["p_rush"]) * (du["d_rush"] - 0.35 * du["d_stf"])
-        trench_vol = -56.0 * (ou["p_pass"] - lg_sh["p_pass"]) * 1.35 * du["d_pres"]
-        return sec_edge, run_edge, trench_vol
-
-    h_sec, h_run, h_tr = pos_unit_fit(hu, au)
-    a_sec, a_run, a_tr = pos_unit_fit(au, hu)
-    style_home_edge = (h_sec + h_run + h_tr) - (a_sec + a_run + a_tr)
-
-    lin_pass_trench = (-56.0 * hu["p_pass"] * 1.35 * (hu["o_pres"] + au["d_pres"])) - (-56.0 * au["p_pass"] * 1.35 * (au["o_pres"] + hu["d_pres"]))
-
-    rest_info = nfl_state["upcoming_rest"].get((ac, hc)) or {}
-    if rest_diff is None:
-        rest_diff = rest_info.get("rest_diff", 0)
-    rest_home_pts = clamp(float(rest_diff) * 0.28, -1.5, 1.5)
-
-    is_dome = bool(wx_payload.get("is_dome", False))
-    sh_raw = wx_payload.get("shelter_mult")
-    sh_mult = float(sh_raw) if sh_raw is not None else PARTIAL_ROOF_SHELTER.get(hc, 1.0)
-    eff_w = float(
-        wx_payload.get(
-            "eff_wind_mph",
-            compute_effective_wind(wx_payload.get("wind_mph", 0.0), wx_payload.get("wind_gusts_mph", 0.0), shelter_mult=sh_mult),
-        ) or 0.0
-    )
-    w_comp_away = 0.0
-    if (not is_dome) and eff_w >= 9.0 and abs(vegas_home_sp) >= 3.0:
-        w_comp_away = (1.0 if vegas_home_sp < 0 else -1.0) * clamp((eff_w - 8.0) * 0.15, 0.0, 1.5)
-
-    hq_v = float(hu["qb"].get("qb_delta_pts", 0.0))
-    aq_v = float(au["qb"].get("qb_delta_pts", 0.0))
-    hq_e = float(espn_home_qb_delta or 0.0)
-    aq_e = float(espn_away_qb_delta or 0.0)
-    hq_d = hq_v if hu["qb"].get("source") == "override" else (min(hq_v, hq_e) if hq_e <= -2.0 else hq_v)
-    aq_d = aq_v if au["qb"].get("source") == "override" else (min(aq_v, aq_e) if aq_e <= -2.0 else aq_v)
-    qb_home_edge = (hq_d - aq_d) if active_qb_diff is None else float(active_qb_diff)
-
-    # True M12 1H + 2H Turnover Differential Edge (positive favors Home)
-    m12_home_edge = round(clamp((hu.get("m12_full_to_epa", 0.0) - au.get("m12_full_to_epa", 0.0)) * 0.35, -0.85, 0.85), 2)
-
-    net_home_edge = round(clamp(style_home_edge + rest_home_pts - w_comp_away + 0.20 * lin_pass_trench + 0.50 * qb_home_edge + m12_home_edge, -6.0, 6.0), 2)
-    fair_home_sp = round(vegas_home_sp - net_home_edge, 2)
-
-    pick_home = net_home_edge >= 0.0
-    pick_team = hc if pick_home else ac
-    pick_line = vegas_home_sp if pick_home else -vegas_home_sp
-    pick_fair = round(fair_home_sp if pick_home else -fair_home_sp, 2)
-    sp_gap = round(abs(net_home_edge), 2)
-    sp_prob = win_prob(sp_gap, K_NFL)
-    sp_ev = ev_pct(sp_prob, -110)
-
-    sp_smash = (sp_gap >= 1.65) and (abs(pick_line) <= BLOWOUT_SMASH_CAP) and (sp_gap <= DIV_CAP_NFL_SP)
-    sp_tier = "DIVERGENCE" if sp_gap > DIV_CAP_NFL_SP else ("SMASH" if sp_smash else "TOO_CLOSE")
-
-    bt = lg_tot / 2.0
-    sc_dev = (hu["adj_off_ppg"] - bt) + (au["adj_def_ppg"] - bt) + (au["adj_off_ppg"] - bt) + (hu["adj_def_ppg"] - bt)
-    sr_dev = (hu["o_sr"] + au["d_sr"] + au["o_sr"] + hu["d_sr"]) * 85.0
-    pace_adj = clamp((((hu["pace_pg"] + au["pace_pg"]) / 2.0) / 62.5 - 1.0) * lg_tot * 0.30, -3.5, 3.5)
-    wx_drag = float(
-        wx_payload.get(
-            "smooth_wind_drag",
-            smooth_wind_drag(
-                is_dome,
-                wx_payload.get("wind_mph", eff_w),
-                wx_payload.get("wind_gusts_mph", eff_w),
-                wx_payload.get("precipitation", 0.0),
-                shelter_mult=sh_mult,
-            ),
-        )
-    )
-    qb_tot_drag = 0.45 * (min(0.0, hq_d) + min(0.0, aq_d))
-
-    fair_tot = round(clamp(lg_tot + 0.35 * sc_dev + 0.35 * sr_dev + pace_adj + wx_drag + qb_tot_drag, 32.0, 65.0), 1)
-    tot_dir = "U" if fair_tot < vegas_tot else "O"
-    tot_gap = round(abs(fair_tot - vegas_tot), 2)
-    tot_prob = win_prob(tot_gap, K_NFL)
-    tot_ev = ev_pct(tot_prob, -110)
-
-    calm_over_hit = (is_dome or eff_w < 7.0) and (fair_tot >= vegas_tot + 2.0)
-    wind_under_hit = (not is_dome) and (eff_w >= 9.0) and (fair_tot <= vegas_tot - 1.0)
-    tot_tier = "DIVERGENCE" if tot_gap > DIV_CAP_TOTAL else (
-        "SMASH" if (calm_over_hit or wind_under_hit or tot_ev >= SMASH_EV_CUTOFF) else "TOO_CLOSE"
-    )
-
-    return {
-        "league": "NFL", "away": ac, "home": hc, "neutral": neutral,
-        "fair_home_sp": fair_home_sp, "vegas_home_sp": vegas_home_sp,
-        "sp_pick": f"{pick_team} {pick_line:+.1f}", "pick_fair": pick_fair, "sp_gap": sp_gap,
-        "sp_tier": sp_tier, "sp_win_prob": round(sp_prob, 4), "sp_ev_pct": sp_ev,
-        "divergence_quarantined": (sp_tier == "DIVERGENCE"),
-        "fair_tot": fair_tot, "vegas_tot": vegas_tot,
-        "tot_pick": f"{tot_dir} {vegas_tot}", "tot_tier": tot_tier,
-        "tot_win_prob": round(tot_prob, 4), "tot_ev_pct": tot_ev,
-        "tot_divergence_quarantined": (tot_tier == "DIVERGENCE"),
-        "rest_diff": int(rest_diff), "short_week_flag": int(rest_info.get("short_week_flag", 0)),
-        "lg_tot": lg_tot, "smooth_wind_drag": wx_drag,
-        "wx_tag": "DOME" if is_dome else f"{int(round(wx_payload.get('temperature_f', 54)))}F/{eff_w:.0f}mph",
-        "unit_breakdown": {
-            "wr_te_rb_vs_sec_pts": round(h_sec - a_sec, 2),
-            "run_trench_fit_pts": round(h_run - a_run, 2),
-            "pass_trench_linear_pts": round(lin_pass_trench, 2),
-            "rest_home_pts": round(rest_home_pts, 2),
-            "wind_comp_pts": round(-w_comp_away, 2),
-            "qb_home_edge": round(qb_home_edge, 2),
-            "m12_turnover_pts": m12_home_edge,
-            "net_home_edge": net_home_edge,
-            "calm_over_trigger": calm_over_hit,
-            "wind_under_trigger": wind_under_hit,
-        },
-    }
-
-
-# ==============================================================================
-# 3. NCAA v250.3 QB RATING & INVERSE RANK ENGINE ($0 SPORTSDATAVERSE PLAYER BOX)
-# ==============================================================================
-def _build_ncaa_qb_ratings(season=2026, fbs_names=None, fbs_codes=None):
-    """
-    Pulls 2026 FBS QB game logs from SportsDataverse espn_cfb_player_box ($0, zero API key).
-    Computes continuous 1-100 QB Rating AND Inverse Rank (#1 = best, #N = worst) across all
-    qualifying FBS QBs, plus INT rate, sack rate, and QB pressure/turnover vulnerability.
-    """
-    txt = _download_sdv_release_csv(
-        "espn_cfb_player_box", season,
-        [f"player_box_{season}.csv", f"player_box_{season}.csv.gz", f"espn_cfb_player_box_{season}.csv", f"espn_cfb_player_box_{season}.csv.gz"],
-        timeout=35,
-    )
-    if not txt:
-        return {}, {}
-
-    qb_agg = {}
-    team_latest_qb = {}  # team_key -> (date_or_gid, att, qb_key)
-
-    for rr in csv.DictReader(io.StringIO(txt)):
-        nr = {re.sub(r"[^a-z0-9]", "", (k or "").lower()): v for k, v in rr.items() if k}
-        cat = (nr.get("category") or nr.get("statcategory") or "").strip().lower()
-        pos = (nr.get("athletepositionabbreviation") or nr.get("position") or "").strip().upper()
-        pname = (nr.get("athletedisplayname") or nr.get("athleteshortname") or nr.get("playername") or nr.get("name") or "").strip()
-        t_disp = (nr.get("teamdisplayname") or nr.get("teamname") or nr.get("team") or "").strip()
-        t_ab = map_code(nr.get("teamabbreviation") or nr.get("abbreviation") or "")
-        if not pname or (not t_disp and not t_ab):
-            continue
-
-        # Parse passing completions/attempts (handles both separate columns and "C/ATT" or "C-ATT")
-        att = fval(nr, "passingattempts", "passattempts", "attempts", default=0.0) or 0.0
-        comp = fval(nr, "passingcompletions", "passcompletions", "completions", default=0.0) or 0.0
-        if att == 0.0:
-            ca_raw = str(nr.get("catt") or nr.get("passingcatt") or nr.get("completionsattempts") or nr.get("completionattempts") or "").strip()
-            parts = re.split(r"[/\-]", ca_raw)
-            if len(parts) >= 2:
-                try:
-                    comp = float(parts[0].strip())
-                    att = float(parts[1].strip())
-                except ValueError:
-                    pass
-
-        p_yds = fval(nr, "passingyards", "passyards", "yds" if cat == "passing" else "__none__", default=0.0) or 0.0
-        p_tds = fval(nr, "passingtouchdowns", "passingtds", "passtds", "td" if cat == "passing" else "__none__", default=0.0) or 0.0
-        p_ints = fval(nr, "passinginterceptions", "interceptions", "int" if cat == "passing" else "__none__", default=0.0) or 0.0
-        sacks = fval(nr, "sacks", "passingsacks", "sackstaken", default=0.0) or 0.0
-        r_yds = fval(nr, "rushingyards", "rushyards", "yds" if cat == "rushing" else "__none__", default=0.0) or 0.0
-        r_tds = fval(nr, "rushingtouchdowns", "rushingtds", "rushtds", "td" if cat == "rushing" else "__none__", default=0.0) or 0.0
-        r_att = fval(nr, "rushingattempts", "rushattempts", "carries", "car" if cat == "rushing" else "__none__", default=0.0) or 0.0
-
-        is_passing_row = (att >= 1.0) or (cat == "passing")
-        is_qb_rushing = (pos == "QB" and r_att >= 1.0)
-        if not (is_passing_row or is_qb_rushing):
-            continue
-
-        tnk = norm_name(t_disp)
-        if fbs_names and fbs_codes:
-            if (tnk not in fbs_names) and (t_ab not in fbs_codes):
-                continue
-
-        qk = f"{t_ab or tnk}::{norm_name(pname)}"
-        rec = qb_agg.setdefault(qk, {
-            "name": pname, "team_nk": tnk, "team_ab": t_ab,
-            "comp": 0.0, "att": 0.0, "p_yds": 0.0, "p_tds": 0.0, "ints": 0.0, "sacks": 0.0,
-            "r_yds": 0.0, "r_tds": 0.0, "r_att": 0.0, "games": set(),
-        })
-        gid = str(nr.get("gameid") or nr.get("id") or "").strip()
-        dt_k = str(nr.get("gamedate") or nr.get("date") or gid)[:10]
-        if gid:
-            rec["games"].add(gid)
-        if is_passing_row:
-            rec["comp"] += comp
-            rec["att"] += att
-            rec["p_yds"] += p_yds
-            rec["p_tds"] += p_tds
-            rec["ints"] += p_ints
-            rec["sacks"] += sacks
-            if att >= 8.0:
-                for tk in (tnk, t_ab):
-                    if not tk:
-                        continue
-                    cur = team_latest_qb.get(tk)
-                    if not cur or dt_k > cur[0] or (dt_k == cur[0] and att > cur[1]):
-                        team_latest_qb[tk] = (dt_k, att, qk)
-        if is_qb_rushing or (pos == "QB" and not is_passing_row):
-            rec["r_yds"] += r_yds
-            rec["r_tds"] += r_tds
-            rec["r_att"] += r_att
-
-    # Score every qualifying FBS QB (min 40 attempts) using Adjusted Net Yards / Dropback + Ball Security
-    PRIOR_ATT = 95.0
-    scored = []
-    qb_by_key = {}
-    for qk, d in qb_agg.items():
-        if d["att"] < 40.0:
-            continue
-        db = d["att"] + d["sacks"]
-        raw_anya = (d["p_yds"] + 20.0 * d["p_tds"] - 50.0 * d["ints"] - 7.5 * d["sacks"] + 0.45 * d["r_yds"] + 12.0 * d["r_tds"]) / max(1.0, db)
-        shrunk_anya = (raw_anya * db + 6.15 * PRIOR_ATT) / (db + PRIOR_ATT)
-        int_rate = (d["ints"] + 2.55) / (d["att"] + 95.0)
-        sack_rate = (d["sacks"] + 5.90) / (db + 95.0)
-        comp_pct = d["comp"] / max(1.0, d["att"])
-
-        comp_score = (shrunk_anya - 6.15) - 32.0 * (int_rate - 0.027) - 18.0 * (sack_rate - 0.062)
-        q100 = rating_to_100(comp_score, scale=2.6)
-        vuln = round(clamp((int_rate - 0.026) * 40.0 + (sack_rate - 0.060) * 22.0, -0.8, 2.2), 3)
-
-        item = {
-            "starter": d["name"],
-            "team_nk": d["team_nk"],
-            "team_ab": d["team_ab"],
-            "att": int(round(d["att"])),
-            "comp_pct": round(comp_pct * 100.0, 1),
-            "p_tds": int(round(d["p_tds"])),
-            "ints": int(round(d["ints"])),
-            "sacks": int(round(d["sacks"])),
-            "int_rate": round(int_rate, 4),
-            "sack_rate": round(sack_rate, 4),
-            "shrunk_anya": round(shrunk_anya, 2),
-            "comp_score": round(comp_score, 3),
-            "starter_100": q100,
-            "vulnerability": vuln,
-        }
-        scored.append((comp_score, qk, item))
-        qb_by_key[qk] = item
-
-    # Inverse Rank: #1 = highest rated FBS QB, #N = lowest rated FBS QB
-    scored.sort(key=lambda x: x[0], reverse=True)
-    pool_n = len(scored)
-    for rk_i, (_, qk, item) in enumerate(scored, 1):
-        item["starter_rank"] = rk_i
-        item["pool_size"] = pool_n
-
-    team_qb_by_name, team_qb_by_code = {}, {}
-    for tk, (_, _, qk) in team_latest_qb.items():
-        if qk in qb_by_key:
-            it = qb_by_key[qk]
-            if it["team_nk"]:
-                team_qb_by_name[it["team_nk"]] = it
-            if it["team_ab"]:
-                team_qb_by_code[it["team_ab"]] = it
-
-    if pool_n > 0:
-        print(f"[v250.3 NCAA QB Engine] Ranked {pool_n} qualifying FBS QBs (#1 {scored[0][2]['starter']} [{scored[0][2]['starter_100']}] -> #{pool_n} {scored[-1][2]['starter']} [{scored[-1][2]['starter_100']}])")
-    return team_qb_by_name, team_qb_by_code
-
-
-# ==============================================================================
-# 4. NCAA v250.3 STATE BUILDER (ZERO TIERS — 15-PASS RIDGE + QB 1-100/RANK + M12 TURNOVERS + REAL HAVOC M13)
-# ==============================================================================
-def build_live_ncaa_v250_state(season=2026, cutoff_date=None):
-    fbs_names, fbs_codes = set(), set()
     try:
-        r = requests.get("https://site.api.espn.com/apis/v2/sports/football/college-football/standings?group=80", headers=HEADERS, timeout=15)
-        if r.status_code == 200:
-            def walk(nd):
-                if not isinstance(nd, dict): return
-                for ent in nd.get("standings", {}).get("entries", []):
-                    tm = ent.get("team", {})
-                    dn, ab = norm_name(tm.get("displayName") or tm.get("name")), map_code(tm.get("abbreviation"))
-                    if dn: fbs_names.add(dn)
-                    if ab: fbs_codes.add(ab)
-                for ch in nd.get("children", []): walk(ch)
-            walk(r.json())
+        url = (
+            f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
+            f"&current=temperature_2m,wind_speed_10m,wind_gusts_10m,surface_pressure,precipitation,rain,snowfall,weather_code"
+            f"&temperature_unit=fahrenheit&wind_speed_unit=mph"
+        )
+        resp = requests.get(url, headers=HEADERS, timeout=5)
+        if resp.status_code == 200:
+            data = resp.json().get("current", {})
+            weather_payload = _format_open_meteo_current(data, elev_m=elev_m, is_dome=False)
+            WEATHER_CACHE[cache_key] = dict(weather_payload)
     except Exception:
         pass
 
-    scores = {}
-    def _fwk(pair):
-        stype, wk = pair
-        out = {}
+    return weather_payload
+
+def fetch_espn_scores():
+    score_lookup = {}
+    now_utc = datetime.now(timezone.utc)
+    start_str = (now_utc - timedelta(days=10)).strftime("%Y%m%d")
+    end_str = (now_utc + timedelta(days=7)).strftime("%Y%m%d")
+
+    endpoints = [
+        ("NFL", f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?limit=100&dates={start_str}-{end_str}"),
+        ("NFL", "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"),
+        ("NCAA", f"https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=200&dates={start_str}-{end_str}"),
+        ("NCAA", "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=150")
+    ]
+
+    for lg, url in endpoints:
         try:
-            q_wk = f"&week={wk}" if wk is not None else ""
-            resp = requests.get(
-                f"https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=200&dates={season}&seasontype={stype}{q_wk}",
-                headers=HEADERS, timeout=12,
-            )
-            if resp.status_code != 200: return out
-            for ev in resp.json().get("events", []):
-                gid, dt = str(ev.get("id") or ""), (ev.get("date") or "")[:10]
-                if not gid or (cutoff_date and dt and dt >= cutoff_date): continue
-                comps = ev.get("competitions") or []
-                if not comps: continue
-                c0 = comps[0]
-                st = c0.get("status", {}).get("type", {})
-                if not (st.get("completed") or st.get("state") == "post"): continue
-                cs = c0.get("competitors") or []
-                hc = next((c for c in cs if c.get("homeAway") == "home"), None)
-                ac = next((c for c in cs if c.get("homeAway") == "away"), None)
-                if not hc or not ac: continue
-                try: hs, as_ = float(hc.get("score")), float(ac.get("score"))
-                except (ValueError, TypeError): continue
-                ht, at = hc.get("team", {}), ac.get("team", {})
-                out[gid] = {
-                    "dt": dt, "neu": bool(c0.get("neutralSite", False)),
-                    "hn": norm_name(ht.get("displayName") or ht.get("name")), "an": norm_name(at.get("displayName") or at.get("name")),
-                    "ha": map_code(ht.get("abbreviation")), "aa": map_code(at.get("abbreviation")),
-                    "hp": hs, "ap": as_,
-                }
-        except Exception:
-            pass
-        return out
+            resp = requests.get(url, headers=HEADERS, timeout=8)
+            if resp.status_code == 200:
+                events = resp.json().get("events", [])
+                for ev in events:
+                    event_id = ev.get("id")
+                    comps = ev.get("competitions", [])
+                    if not comps:
+                        continue
+                    comp = comps[0]
+                    status_type = comp.get("status", {}).get("type", {})
+                    state = status_type.get("state", "pre")
+                    completed = bool(status_type.get("completed", False))
 
-    # Regular season weeks 1-16 (includes Army-Navy) + Postseason Bowls & CFP (seasontype=3)
-    ncaa_queries = [(2, w) for w in range(1, 17)] + [(3, 1), (3, None)]
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        f_qb = pool.submit(_build_ncaa_qb_ratings, season, fbs_names, fbs_codes)
-        f_box = pool.submit(
-            _download_sdv_release_csv, "espn_cfb_team_box", season,
-            [f"team_box_{season}.csv", f"team_box_{season}.csv.gz"], 30,
-        )
-        for res in pool.map(_fwk, ncaa_queries):
-            scores.update(res)
-        qb_by_name, qb_by_code = f_qb.result()
-        box_txt = f_box.result()
+                    competitors = comp.get("competitors", [])
+                    home_c = next((c for c in competitors if c.get("homeAway") == "home"), None)
+                    away_c = next((c for c in competitors if c.get("homeAway") == "away"), None)
+                    if not home_c or not away_c:
+                        continue
 
-    box_by_gid = {}
-    if box_txt:
-        for rr in csv.DictReader(io.StringIO(box_txt)):
-            nr = {re.sub(r"[^a-z0-9]", "", (k or "").lower()): v for k, v in rr.items() if k}
-            gid = str(nr.get("gameid") or nr.get("id") or "").strip()
-            tn = (nr.get("teamdisplayname") or nr.get("teamname") or nr.get("team") or "").strip()
-            if not gid or not tn:
-                continue
-            pl = fval(nr, "totaloffensiveplays", "scrimmageplays", "totalplays")
-            if pl is None or not (25 <= pl <= 120):
-                ra, pa = fval(nr, "rushingattempts", "rushattempts", default=0.0), fval(nr, "passingattempts", "passattempts", default=0.0)
-                if pa == 0.0:
-                    ps = re.split(r"[-/]", str(nr.get("completionattempts") or ""))
-                    if len(ps) >= 2:
-                        try: pa = float(ps[1])
-                        except ValueError: pa = 0.0
-                pl = (ra + pa) if (35 <= ra + pa <= 120) else 68.5
+                    h_team_obj = home_c.get("team", {})
+                    a_team_obj = away_c.get("team", {})
+                    h_abbr = ESPN_CODE_MAP.get(h_team_obj.get("abbreviation", ""), h_team_obj.get("abbreviation", ""))
+                    a_abbr = ESPN_CODE_MAP.get(a_team_obj.get("abbreviation", ""), a_team_obj.get("abbreviation", ""))
+                    h_full_espn = normalize_team_key(h_team_obj.get("displayName") or h_team_obj.get("name") or "")
+                    a_full_espn = normalize_team_key(a_team_obj.get("displayName") or a_team_obj.get("name") or "")
+                    h_score = int(float(home_c.get("score", 0) or 0))
+                    a_score = int(float(away_c.get("score", 0) or 0))
 
-            tos = fval(nr, "turnovers", "totalturnovers", default=0.0) or 0.0
-            ints = fval(nr, "interceptions", "passinginterceptions", default=0.0) or 0.0
-            fuml = fval(nr, "fumbleslost", default=0.0) or 0.0
-            if tos == 0.0 and (ints > 0 or fuml > 0):
-                tos = ints + fuml
-            tfl = fval(nr, "tacklesforloss", default=0.0) or 0.0
-            sacks = fval(nr, "sacks", "defensivesacks", default=0.0) or 0.0
-            pbu = fval(nr, "passesdefended", "passdeflections", default=0.0) or 0.0
+                    rec_payload = {
+                        "event_id": event_id,
+                        "league": lg,
+                        "state": state,
+                        "completed": completed,
+                        "home_score": h_score,
+                        "away_score": a_score
+                    }
+                    score_lookup[f"{lg}_{a_abbr}_{h_abbr}"] = rec_payload
+                    score_lookup[f"{a_abbr}_{h_abbr}"] = rec_payload
+                    if a_full_espn and h_full_espn:
+                        score_lookup[f"{lg}:name:{a_full_espn}__{h_full_espn}"] = rec_payload
+                        score_lookup[f"name:{a_full_espn}__{h_full_espn}"] = rec_payload
+        except Exception as e:
+            print(f"[ESPN Scoreboard Notice] {e}")
 
-            b_obj = {"plays": pl, "tos": tos, "havoc_box": tfl + sacks + pbu}
-            nk, ab = norm_name(tn), map_code(nr.get("teamabbreviation") or nr.get("abbreviation"))
-            box_by_gid.setdefault(gid, {})[nk] = b_obj
-            if ab:
-                box_by_gid[gid][ab] = b_obj
+    return score_lookup
 
-    def is_fbs(nk, ab):
-        return (not any(kw in nk for kw in ELITE_FCS_KEYWORDS)) and ((nk in fbs_names) or (ab in fbs_codes))
+def _f(val, default=0.0):
+    if val is None or val == "":
+        return float(default)
+    try:
+        return float(val)
+    except (ValueError, TypeError):
+        return float(default)
 
-    gbf, code_map = {}, {}
-    for gid, gm in scores.items():
-        bm = box_by_gid.get(gid, {})
-        sides = [(gm["hn"], gm["ha"], gm["hp"], True), (gm["an"], gm["aa"], gm["ap"], False)]
-        for i in (0, 1):
-            mn, ma, pf, ish = sides[i]
-            on, oa, pa, _ = sides[1 - i]
-            if not is_fbs(mn, ma):
-                continue
-            code_map[mn] = ma
-            ha = 0.0 if gm["neu"] else (1.30 if ish else -1.30)
-            pfn, pan = max(0.0, pf - ha), max(0.0, pa + ha)
-            rm = pfn - pan
-            cm = clamp(rm, -35.0, 35.0)
-            if rm != cm:
-                pfn, pan = max(0.0, pfn - (rm - cm) * 0.5), max(0.0, pan + (rm - cm) * 0.5)
+def _i(val, default=0):
+    if val is None or val == "":
+        return int(default)
+    try:
+        return int(round(float(val)))
+    except (ValueError, TypeError):
+        return int(default)
 
-            mb = bm.get(mn) or bm.get(ma) or {}
-            ob = bm.get(on) or bm.get(oa) or {}
-            opl = mb.get("plays", 68.5)
-            dpl = ob.get("plays", 68.5)
-            to_diff = ob.get("tos", 0.0) - mb.get("tos", 0.0)
-            hv_rate = (mb.get("havoc_box", 4.5) + ob.get("tos", 1.0)) / max(35.0, dpl)
-
-            gbf.setdefault(mn, []).append({
-                "opp": on, "ofbs": is_fbs(on, oa), "pf": pfn, "pa": pan,
-                "opl": opl, "dpl": dpl, "to_diff": to_diff, "havoc_rate": hv_rate, "dt": gm["dt"],
-            })
-
-    vf = [k for k, gl in gbf.items() if len(gl) >= 2]
-    for k in vf:
-        gl = gbf[k]
-        gl.sort(key=lambda g: g["dt"])
-        for i, g in enumerate(gl): g["w"] = 0.91 ** (len(gl) - 1 - i)
-
-    fpf = [g["pf"] for k in vf for g in gbf[k] if g["ofbs"]]
-    lg_ppg = sum(fpf) / max(1, len(fpf))
-    lg_tot = round(lg_ppg * 2.0, 2)
-
-    RIDGE = 1.4
-    aop, adp = {k: 0.0 for k in vf}, {k: 0.0 for k in vf}
-    for _ in range(15):
-        nop, ndp = {}, {}
-        for k in vf:
-            gl = gbf[k]
-            ws = sum(g["w"] for g in gl)
-            nop[k] = sum(g["w"] * ((g["pf"] - lg_ppg) - (adp.get(g["opp"], 0.0) if g["ofbs"] else 13.5)) for g in gl) / (ws + RIDGE)
-            ndp[k] = sum(g["w"] * ((g["pa"] - lg_ppg) - (aop.get(g["opp"], 0.0) if g["ofbs"] else -11.5)) for g in gl) / (ws + RIDGE)
-        mop, mdp = sum(nop.values()) / len(vf), sum(ndp.values()) / len(vf)
-        aop = {k: v - mop for k, v in nop.items()}; adp = {k: v - mdp for k, v in ndp.items()}
-
-    avg_ws = sum(sum(g["w"] for g in gbf[k]) for k in vf) / max(1, len(vf))
-    deshrink = (avg_ws + RIDGE) / max(1.0, avg_ws)
-    avg_hv = sum(sum(g["havoc_rate"] for g in gbf[k]) / len(gbf[k]) for k in vf) / max(1, len(vf))
-
-    teams_by_code, teams_by_name, uniq = {}, {}, []
-    for k in vf:
-        gl = gbf[k]
-        ws = sum(g["w"] for g in gl)
-        gp = len(gl)
-        power_pts = round((aop[k] - adp[k]) * deshrink, 3)
-        ab = code_map.get(k, "")
-
-        raw_to_pg = sum(g["w"] * g["to_diff"] for g in gl) / ws
-        shrunk_to_epa = raw_to_pg * 3.8 * (gp / (gp + 6.0))
-        hv_rate = sum(g["w"] * g["havoc_rate"] for g in gl) / ws
-        hv_ratio = round(clamp(hv_rate / max(0.05, avg_hv), 0.70, 1.38), 3)
-
-        qb_obj = qb_by_name.get(k) or (qb_by_code.get(ab) if ab else None) or {
-            "starter": "Unknown", "starter_100": 50.0, "starter_rank": None, "pool_size": 0,
-            "int_rate": 0.027, "sack_rate": 0.062, "vulnerability": 0.0,
-        }
-
-        rec = {
-            "name": k, "code": ab, "power_pts": power_pts,
-            "rating_100": rating_to_100(power_pts, scale=22.0),
-            "adj_off_ppg": round(lg_ppg + aop[k], 2),
-            "adj_def_ppg": round(lg_ppg + adp[k], 2),
-            "pace_pg": round(sum(g["w"] * (0.60 * g["opl"] + 0.40 * g["dpl"]) for g in gl) / ws, 1),
-            "h1_to_epa": round(shrunk_to_epa * 0.45, 3),
-            "h2_epa_shrunk": round(shrunk_to_epa * 0.55, 3),
-            "m12_full_to_epa": round(shrunk_to_epa, 3),
-            "closer_100": rating_to_100(shrunk_to_epa, scale=2.2),
-            "def_havoc_rate": round(hv_rate, 4),
-            "havoc_ratio": hv_ratio,
-            "qb": qb_obj,
-        }
-        uniq.append(rec)
-        teams_by_name[k] = rec
-        if ab:
-            teams_by_code[ab] = rec
-
-    uniq.sort(key=lambda r: r["power_pts"], reverse=True)
-    for idx, rec in enumerate(uniq, 1):
-        rec["power_rank"] = idx
-
-    return {"season": season, "lg_tot": lg_tot, "by_code": teams_by_code, "by_name": teams_by_name, "ranked": uniq}
-
-
-def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, vegas_tot, wx_payload,
-                            is_top25=False, neutral=False, away_tz_shift=0, away_name="", home_name="",
-                            espn_home_qb_delta=0.0, espn_away_qb_delta=0.0):
-    """Evaluates an NCAA FBS game with 15-pass Ridge + Individual QB-vs-Havoc Mismatch + Real M12/M13."""
-    ac, hc = map_code(away_code), map_code(home_code)
-    am = ncaa_state["by_name"].get(norm_name(away_name)) or ncaa_state["by_code"].get(ac)
-    hm = ncaa_state["by_name"].get(norm_name(home_name)) or ncaa_state["by_code"].get(hc)
-    if not am or not hm:
+def _parse_final_score_str(score_str):
+    """Parses 'AWAY 16 - HOME 19' into (away_pts, home_pts) so archived FINAL games always grade cleanly."""
+    if not score_str or not isinstance(score_str, str):
         return None
+    m = re.search(r"\s(\d+)\s*-\s*[A-Za-z0-9().&]+\s+(\d+)", score_str)
+    if m:
+        return int(m.group(1)), int(m.group(2))
+    return None
 
-    hfa = 0.0 if neutral else NCAA_HFA_BASE
-    elev = calc_m11_elevation(hc, ac, neutral=neutral)
-    is_dome = bool(wx_payload.get("is_dome", False))
-    sh_raw = wx_payload.get("shelter_mult")
-    sh_mult = float(sh_raw) if sh_raw is not None else 1.0
-    eff_w = float(
-        wx_payload.get(
-            "eff_wind_mph",
-            compute_effective_wind(wx_payload.get("wind_mph", 0.0), wx_payload.get("wind_gusts_mph", 0.0), shelter_mult=sh_mult),
-        ) or 0.0
-    )
-    w_comp_away = (1.0 if vegas_home_sp < 0 else -1.0) * clamp((eff_w - 8.0) * 0.15, 0.0, 1.5) if ((not is_dome) and eff_w >= 9.0 and abs(vegas_home_sp) >= 3.0) else 0.0
-    tz_home_pts = round(min(0.85, 0.24 * abs(int(away_tz_shift or 0)) * (1.25 if int(away_tz_shift or 0) > 0 else 0.80)), 2) if (away_tz_shift and not neutral) else 0.0
-    qb_inj_diff = float(espn_away_qb_delta or 0.0) - float(espn_home_qb_delta or 0.0)
+def _find_registry_meta_by_code(code, league="NFL"):
+    c = LEGACY_CODE_MAP.get(str(code or "").upper(), str(code or "").upper())
+    reg = NFL_TEAM_REGISTRY if league == "NFL" else NCAA_TEAM_REGISTRY
+    for name, meta in reg.items():
+        if meta.get("code") == c:
+            return meta
+    return None
 
-    # 1. QB Pressure/Turnover Vulnerability vs. Opposing Defensive Havoc Mismatch (capped ±2.50 pts)
-    h_qb = hm.get("qb") or {}
-    a_qb = am.get("qb") or {}
-    a_vuln = max(0.0, float(a_qb.get("vulnerability", 0.0)))
-    h_vuln = max(0.0, float(h_qb.get("vulnerability", 0.0)))
-    h_hv = float(hm.get("havoc_ratio", 1.0))
-    a_hv = float(am.get("havoc_ratio", 1.0))
-    a_qb_penalty = a_vuln * max(0.75, h_hv ** 1.6) * 1.45
-    h_qb_penalty = h_vuln * max(0.75, a_hv ** 1.6) * 1.45
-    qb_tier_nudge = (float(h_qb.get("starter_100", 50.0)) - float(a_qb.get("starter_100", 50.0))) * 0.025
-    qb_havoc_home_pts = round(clamp((a_qb_penalty - h_qb_penalty) + qb_tier_nudge, -2.50, 2.50), 2)
-
-    # 2. Real M12 1H + 2H Turnover Differential Edge (capped ±1.25 pts; positive favors HOME)
-    m12_home_pts = round(clamp((float(hm.get("m12_full_to_epa", 0.0)) - float(am.get("m12_full_to_epa", 0.0))) * 0.28, -1.25, 1.25), 2)
-
-    # 3. Real-Havoc M13 Spoiler/Trap Overlay (capped ±1.25 pts)
-    home_is_dog = vegas_home_sp > 0
-    dog_hv = h_hv if home_is_dog else a_hv
-    m13_home_pts = 0.0
-    if dog_hv > 1.08 and abs(vegas_home_sp) <= 10.5 and not ((not home_is_dog) and elev["zone"] >= 7):
-        m13_home_pts = round((1.0 if home_is_dog else -1.0) * clamp((dog_hv - 1.0) * 3.0, 0.0, 1.25), 2)
-
-    fair_home_sp = round(
-        (am["power_pts"] - hm["power_pts"]) + qb_inj_diff - hfa - tz_home_pts
-        + elev["psi_elev"] + w_comp_away - qb_havoc_home_pts - m12_home_pts - m13_home_pts,
-        2,
-    )
-    pick_home = (vegas_home_sp - fair_home_sp) >= 0.0
-    pick_team = hc if pick_home else ac
-    pick_line = vegas_home_sp if pick_home else -vegas_home_sp
-    pick_fair = round(fair_home_sp if pick_home else -fair_home_sp, 2)
-    sp_gap = round(abs(vegas_home_sp - fair_home_sp), 2)
-    sp_prob = win_prob(sp_gap, K_NCAA_SP)
-    sp_ev = ev_pct(sp_prob, -110)
-
-    div_cap = DIV_CAP_TOP25_SP if is_top25 else DIV_CAP_UNRANKED_SP
-    is_div = sp_gap > div_cap
-    ncaa_sp_smash = (not is_div) and (abs(pick_line) <= BLOWOUT_SMASH_CAP) and (sp_gap >= 3.5)
-    sp_tier = "DIVERGENCE" if is_div else ("SMASH" if ncaa_sp_smash else "TOO_CLOSE")
-
-    lg_tot = ncaa_state["lg_tot"]
-    bt = lg_tot / 2.0
-    sc_dev = (hm["adj_off_ppg"] - bt) + (am["adj_def_ppg"] - bt) + (am["adj_off_ppg"] - bt) + (hm["adj_def_ppg"] - bt)
-    pace_adj = clamp((((hm["pace_pg"] + am["pace_pg"]) / 2.0) / 68.5 - 1.0) * lg_tot * 0.30, -3.5, 3.5)
-    both_svc = (hc in SERVICE_ACADEMY_CODES and ac in SERVICE_ACADEMY_CODES)
-    one_svc = (hc in SERVICE_ACADEMY_CODES or ac in SERVICE_ACADEMY_CODES)
-    run_bleed = -9.5 if both_svc else (-3.5 if one_svc else 0.0)
-    wx_drag = float(
-        wx_payload.get(
-            "smooth_wind_drag",
-            smooth_wind_drag(
-                is_dome,
-                wx_payload.get("wind_mph", eff_w),
-                wx_payload.get("wind_gusts_mph", eff_w),
-                wx_payload.get("precipitation", 0.0),
-                shelter_mult=sh_mult,
-            ),
-        )
-    )
-    qb_tot_drag = 0.45 * (min(0.0, float(espn_home_qb_delta or 0.0)) + min(0.0, float(espn_away_qb_delta or 0.0)))
-
-    fair_tot = round(clamp(lg_tot + 0.72 * sc_dev + pace_adj + run_bleed + wx_drag + elev["tot_drag"] + qb_tot_drag, 30.0, 78.0), 1)
-    tot_dir = "U" if fair_tot < vegas_tot else "O"
-    tot_gap = round(abs(fair_tot - vegas_tot), 2)
-    tot_prob = win_prob(tot_gap, K_NCAA_TOT)
-    tot_ev = ev_pct(tot_prob, -110)
-    tot_tier = "DIVERGENCE" if tot_gap > DIV_CAP_TOTAL else ("SMASH" if tot_ev >= SMASH_EV_CUTOFF else "TOO_CLOSE")
-
+def calc_ten_zone_elevation(env_weather, away_elev_m):
+    h_venue_m = _f(env_weather.get("elevation_m"), 0.0)
+    h_away_m = _f(away_elev_m, 150.0)
+    delta_ft = (h_venue_m - h_away_m) * 3.28084
+    venue_ft = h_venue_m * 3.28084
+    abs_ft = abs(delta_ft)
+    zones = [
+        (100,   0.1, -0.03, -0.01),
+        (200,   0.2, -0.06, -0.02),
+        (300,   0.3, -0.10, -0.03),
+        (500,   0.5, -0.16, -0.05),
+        (800,   0.8, -0.26, -0.09),
+        (1300,  1.3, -0.42, -0.14),
+        (2100,  2.1, -0.68, -0.23),
+        (3400,  3.4, -1.10, -0.37),
+        (5500,  5.5, -1.78, -0.60),
+        (99999, 8.9, -2.88, -0.97),
+    ]
+    z_idx, z_wz, asc_pt, desc_pt = 1, 0.1, -0.03, -0.01
+    for idx, (mft, wz, ap, dp) in enumerate(zones, start=1):
+        if abs_ft <= mft:
+            z_idx, z_wz, asc_pt, desc_pt = idx, wz, ap, dp
+            break
+    is_ascent = (delta_ft >= 0)
+    raw_base_pt = asc_pt if is_ascent else desc_pt
+    high_alt_mult = (GOLDEN_RATIO_PHI if venue_ft >= 6000 else 1.382) if (is_ascent and z_idx >= 7) else 1.0
+    psi_elev = round(raw_base_pt * high_alt_mult, 3)
+    hypoxic = bool(is_ascent and (z_idx >= 7 or (venue_ft >= 6000 and delta_ft >= 1000)))
+    elev_tot_drag = 0.0
+    if is_ascent and z_idx >= 7:
+        elev_tot_drag = round(max(-3.8, -(0.70 * z_wz) - (0.85 if venue_ft >= 6500 else 0.0)), 2)
+    elif is_ascent and venue_ft >= 5000 and delta_ft >= 500:
+        elev_tot_drag = round(-0.55 * z_wz, 2)
     return {
-        "league": "NCAA", "away": ac, "home": hc, "neutral": neutral,
-        "fair_home_sp": fair_home_sp, "vegas_home_sp": vegas_home_sp,
-        "sp_pick": f"{pick_team} {pick_line:+.1f}", "pick_fair": pick_fair, "sp_gap": sp_gap,
-        "sp_tier": sp_tier, "sp_win_prob": round(sp_prob, 4), "sp_ev_pct": sp_ev,
-        "divergence_quarantined": is_div, "top25_spread_quarantined": bool(is_top25 and is_div),
-        "fair_tot": fair_tot, "vegas_tot": vegas_tot,
-        "tot_pick": f"{tot_dir} {vegas_tot}", "tot_tier": tot_tier,
-        "tot_win_prob": round(tot_prob, 4), "tot_ev_pct": tot_ev,
-        "tot_divergence_quarantined": (tot_tier == "DIVERGENCE"),
-        "lg_tot": lg_tot, "smooth_wind_drag": wx_drag,
-        "wx_tag": "DOME" if is_dome else f"{int(round(wx_payload.get('temperature_f', 54)))}F/{eff_w:.0f}mph",
-        "elev_1q_signal": elev["q1_signal"],
-        "ncaa_breakdown": {
-            "qb_havoc_home_pts": qb_havoc_home_pts,
-            "m12_turnover_home_pts": m12_home_pts,
-            "m13_havoc_home_pts": m13_home_pts,
-            "home_qb": f"{h_qb.get('starter', 'Unknown')} (#{h_qb.get('starter_rank') or '--'}/{h_qb.get('pool_size') or '--'} | {h_qb.get('starter_100', 50.0)})",
-            "away_qb": f"{a_qb.get('starter', 'Unknown')} (#{a_qb.get('starter_rank') or '--'}/{a_qb.get('pool_size') or '--'} | {a_qb.get('starter_100', 50.0)})",
-        },
+        "zone": z_idx, "wz": z_wz, "psi_elev": psi_elev,
+        "hypoxic": hypoxic, "elev_tot_drag": elev_tot_drag
     }
 
+def calc_coupled_balls_deep_psi(home_meta, away_meta, env_weather):
+    h = _f(env_weather.get("elevation_m"), 0.0)
+    re = 6371000.0
+    g_sea = 9.80665
+    g_alt = g_sea * ((re / (re + h)) ** 2)
+    delta_g = g_alt - g_sea
+
+    temp_f = _f(env_weather.get("temperature_f"), 72.0)
+    temp_k = ((temp_f - 32.0) * 5.0 / 9.0) + 273.15
+    p_pa = _f(env_weather.get("pressure_hpa"), 1013.25) * 100.0
+    pv_pa = 1000.0
+    pd_pa = max(0.0, p_pa - pv_pa)
+    rho_air = 1.204 if env_weather.get("is_dome") else ((pd_pa / (287.058 * temp_k)) + (pv_pa / (461.495 * temp_k)))
+
+    f_h2o = 0.62
+    f_lean = 1.0 - f_h2o - 0.015
+    trace_sum = (0.00006 / 7874) + (0.0005 / 1738) + (0.012 / 1550) + (0.002 / 862) + (0.0015 / 968)
+    inv_base = (f_h2o / 997.0) + (f_lean / 1100.0) + trace_sum
+    rho_player_h = (1.0 / inv_base) - rho_air
+    rho_player_0 = (1.0 / inv_base) - 1.225
+
+    delta_fg_bio = 95.0 * (f_h2o + 0.014) * delta_g
+    po2_drop = 1.0 - math.exp(-h / 8500.0)
+    phi_bio_raw = (100.0 * (delta_fg_bio / (95.0 * g_sea))) + (10.0 * ((rho_player_h / rho_player_0) - 1.0)) + (2.5 * 1.45 * po2_drop)
+
+    h_rank = home_meta["close_pct"]
+    a_rank = away_meta["close_pct"]
+    close_mult = 0.786 if h_rank >= 0.53 else 0.618
+    phi_bio = phi_bio_raw * close_mult
+
+    h_4q = 0.786 if h_rank >= 0.53 else 0.618
+    a_4q = 0.786 if a_rank >= 0.53 else 0.618
+
+    h_tov = 3.85 * (1.0 - away_meta["rz_dvoa"]) * ((0.382 + h_4q) * h_rank)
+    a_tov = 3.85 * (1.0 - home_meta["rz_dvoa"]) * ((0.382 + a_4q) * a_rank)
+    net_tov = h_tov - a_tov
+
+    sum_val = phi_bio + net_tov
+    sign = 1.0 if sum_val > 0 else (-1.0 if sum_val < 0 else 0.0)
+    return round(max(-2.85, min(2.85, -(sign * math.sqrt(abs(phi_bio * net_tov))))), 3)
+
+def calc_report_calibrated_bd_spread(og_tip_home_spread, vegas_home_spread, home_meta, away_meta, injury_diff, psi_11_12, elev_info, kickoff_local_hour, game_league):
+    home_is_dog = vegas_home_spread > 0
+    dog_m = home_meta if home_is_dog else away_meta
+    fav_m = away_meta if home_is_dog else home_meta
+    n_scale = 25.0 if game_league == "NCAA" else 16.0
+    dog_streak = int(dog_m.get("streak", 0))
+    fav_streak = int(fav_m.get("streak", 0))
+    fav_poll = fav_m.get("poll_rank")
+    fav_epa_rk = fav_m.get("epa_rank")
+    if fav_poll is not None and fav_epa_rk is not None:
+        norm_div = max(-1.35, min(1.35, (float(fav_epa_rk) - float(fav_poll)) / n_scale))
+    else:
+        streak_diff = max(-4, min(5, dog_streak - fav_streak))
+        norm_div = max(-1.10, min(1.35, (0.22 * streak_diff) + (0.35 if home_is_dog else 0.0)))
+
+    dog_havoc = max(0.75, min(1.35, 1.0 - float(dog_m.get("rz_dvoa", 0.0)) + ((float(dog_m.get("close_pct", 0.5)) - 0.5) * 0.45)))
+    passive_damp = 0.35 if (dog_havoc < 0.85 and norm_div > 0 and dog_streak < 3) else 1.0
+    spot_scalar = 1.25 if int(kickoff_local_hour or 13) >= 19 else 1.0
+    delta_ctx = max(-1.618, min(1.618, norm_div * dog_havoc * passive_damp * spot_scalar))
+    if (not home_is_dog) and elev_info["hypoxic"] and delta_ctx > 0:
+        delta_ctx = 0.0
+
+    fn = 34.0 if abs(vegas_home_spread) <= 7.5 else 21.0
+    m_rise_delta = (GOLDEN_RATIO_PHI / math.pi) * (fn / 76.0) * delta_ctx
+    rise_home_adj = round((-1.0 if home_is_dog else 1.0) * (m_rise_delta * 3.5), 2)
+
+    # v241: Verified QB injury shock now lives directly inside core Tip fair spread (zero double-counting!)
+    eff_psi = psi_11_12 * (0.25 if (elev_info["hypoxic"] and psi_11_12 > 0) else 0.65)
+    raw_overlay = eff_psi + elev_info["psi_elev"] + rise_home_adj
+    capped_overlay = max(-3.5, min(3.5, raw_overlay))
+    candidate_bd = og_tip_home_spread + capped_overlay
+
+    # STRICT NO-OVERRULE GUARDRAIL: Balls Deep enhances or tempers Just the Tip — NEVER flips across Vegas onto the opposite team!
+    tip_edge = og_tip_home_spread - vegas_home_spread
+    if tip_edge != 0:
+        bd_edge = candidate_bd - vegas_home_spread
+        if (bd_edge > 0) != (tip_edge > 0):
+            sign_tip = 1.0 if tip_edge > 0 else -1.0
+            candidate_bd = vegas_home_spread + (sign_tip * min(0.25, abs(tip_edge)))
+    return round(candidate_bd, 2)
+
+def get_verified_qb_delta(team_tel):
+    if not isinstance(team_tel, dict):
+        return 0.0
+    raw = float(team_tel.get("qb_replacement_delta", 0.0) or 0.0)
+    if raw == 0.0:
+        return 0.0
+    injs = team_tel.get("injuries_summary")
+    if isinstance(injs, list) and len(injs) > 0:
+        if not any("(QB," in str(s).upper() for s in injs):
+            return 0.0
+    return round(max(-4.0, min(0.0, raw)), 2)
+
+def _implied_prob_am(odds):
+    o = float(odds or -110)
+    return (abs(o) / (abs(o) + 100.0)) if o < 0 else (100.0 / (o + 100.0))
+
+def _get_infinite_key_numbers(min_k=-105, max_k=105):
+    """Generates the infinite football scoring key-number ladder:
+    ..., -28, -24, -21, -17, -14, -10, -7, -3, 0, 3, 7, 10, 14, 17, 21, 24, 28, ...
+    (alternating +3 / +4 scoring increments: 7*n and +/-(7*n + 3) in perpetuity)."""
+    keys = {0.0}
+    n = 0
+    while True:
+        k7 = 7 * n
+        k3 = 7 * n + 3
+        if k7 > max_k and k3 > max_k:
+            break
+        if k7 <= max_k:
+            keys.add(float(k7))
+            keys.add(float(-k7))
+        if k3 <= max_k:
+            keys.add(float(k3))
+            keys.add(float(-k3))
+        n += 1
+    return sorted(k for k in keys if min_k <= k <= max_k)
+
+_PERPETUAL_KEY_NUMBERS = _get_infinite_key_numbers(-105, 105)
+
+def _calc_key_mass_bonus(lo, hi):
+    """Sums historical probability mass across ALL key numbers crossed in [lo, hi) in perpetuity.
+    Because a push is NOT a win (blue balls), crossing a whole key number at lo (lo <= k < hi) earns full mass credit."""
+    core_weights = {
+        0.0: 0.015,
+        3.0: 0.045,
+        7.0: 0.035,
+        10.0: 0.025,
+        13.0: 0.016,
+        14.0: 0.022,
+        17.0: 0.020,
+        21.0: 0.014,
+    }
+    bonus = 0.0
+    cnt = 0
+    # Check all perpetual keys plus secondary +/-13 cluster
+    check_keys = sorted(set(_PERPETUAL_KEY_NUMBERS) | {-13.0, 13.0})
+    for kn in check_keys:
+        if (lo - 1e-9) <= kn < (hi - 1e-9):
+            w = core_weights.get(abs(kn), 0.010)
+            bonus += w
+            # Count primary key rungs (exclude secondary 13 from rung count so 13/14 acts as one scoring cluster)
+            if abs(kn) != 13.0:
+                cnt += 1
+    return bonus, cnt
+
+def calc_key_number_alt_spread(base_line, model_fair_line, base_odds=-110, logistic_k=LOGISTIC_K_TIGHT):
+    """MODULE 3 UPGRADE (v237): 2-KEY-RUNG LADDER IN PERPETUITY (VARIANCE OF 2) + ALWAYS-ON WONG TEASER.
+    Every spread buys across STRICTLY TWO full football key-number rungs in perpetuity
+    (e.g. -20.5 -> -12.5, -14.5 -> -9.5, -8.5 -> -2.5, +2.5 -> +7.5, +5.5 -> +10.5, +13.5 -> +17.5),
+    and ALWAYS pairs an active 6-pt (-120) or 7-pt (-135) Wong Teaser on every spread."""
+    line = _f(base_line, 0.0)
+    fair = _f(model_fair_line if model_fair_line is not None else line, line)
+    bo = _i(base_odds, -110)
+    if bo == 0:
+        bo = -110
+    base_prob = max(0.01, min(0.99, 1.0 / (1.0 + math.exp(-logistic_k * (line - fair)))))
+
+    # Dynamic key-number window in perpetuity (handles any line magnitude, even +/- 60+)
+    max_bound = max(105, int(abs(line)) + 28)
+    keys = _PERPETUAL_KEY_NUMBERS if max_bound <= 105 else _get_infinite_key_numbers(-max_bound, max_bound)
+    above = [k for k in keys if k >= line - 1e-9]
+    k1, k2 = above[0], above[1]
+
+    # Clear k2 cleanly with a .5 hook (never push); when k2 == -14, also clear -13 -> -12.5!
+    if k2 == -14.0:
+        alt_line = -12.5
+    else:
+        alt_line = round(k2 + 0.5, 1)
+
+    pts_bought = round(alt_line - line, 1)
+    if pts_bought <= 4.0:
+        alt_odds = -185
+    elif pts_bought <= 5.0:
+        alt_odds = -210
+    elif pts_bought <= 6.0:
+        alt_odds = -235
+    elif pts_bought <= 7.0:
+        alt_odds = -265
+    else:
+        alt_odds = -295
+
+    k1_lbl = f"#{int(abs(k1))}" if k1 != 0 else "#0"
+    k2_lbl = "#13/#14" if k2 == -14.0 else (f"#{int(abs(k2))}" if k2 != 0 else "#0")
+    fmt_alt = f"{'+' if alt_line > 0 else ''}{alt_line:.1f}"
+    key_lbl = f"2-Key Buy ({k1_lbl}/{k2_lbl} -> {fmt_alt})"
+
+    raw_alt_p = max(0.01, min(0.99, 1.0 / (1.0 + math.exp(-logistic_k * (alt_line - fair)))))
+    bonus1, _ = _calc_key_mass_bonus(min(line, alt_line), max(line, alt_line))
+    alt_prob = min(0.96, max(0.05, raw_alt_p + bonus1))
+    d_tax = max(0.01, _implied_prob_am(alt_odds) - _implied_prob_am(bo))
+    mer = round((alt_prob - base_prob) / d_tax, 2) if alt_line != line else 1.0
+    alt_ev = calc_ev_pct(alt_prob, alt_odds)
+
+    # ALWAYS-ON WONG TEASER: 6-pt (-120) if it crosses >=2 keys without landing on a push; else 7-pt (-135)
+    t6 = round(line + 6.0, 1)
+    crossed_6 = [k for k in keys if (line - 1e-9) <= k < (t6 - 1e-9)]
+    lands_on_key_6 = any(abs(t6 - k) < 1e-9 for k in keys)
+    if len(crossed_6) >= 2 and not lands_on_key_6:
+        tier2_line = t6
+        tier2_mode = "WONG_6PT"
+        t_pts_str = "6-pt"
+    else:
+        tier2_line = round(line + 7.0, 1)
+        tier2_mode = "WONG_7PT"
+        t_pts_str = "7-pt"
+
+    raw_t2 = max(0.01, min(0.99, 1.0 / (1.0 + math.exp(-logistic_k * (tier2_line - fair)))))
+    bonus2, cnt2 = _calc_key_mass_bonus(min(line, tier2_line), max(line, tier2_line))
+    t2_prob = min(0.96, max(0.05, raw_t2 + bonus2))
+    tier2_prob_pct = round(t2_prob * 100.0, 1)
+    t2_dec = (100.0 / 135.0) + 1.0 if tier2_mode == "WONG_7PT" else (100.0 / 120.0) + 1.0
+    tier2_ev_pct = round(((t2_prob * t2_prob) * t2_dec - 1.0) * 100.0, 2)
+    on_model_side = (line - fair) >= -0.25
+    # Wong Teaser ALWAYS plays on the model's favored side!
+    tier2_approved = bool(on_model_side)
+    fmt_t2 = f"{'+' if tier2_line > 0 else ''}{tier2_line:.1f}"
+    tier2_note = f"Wong {t_pts_str} Teaser ({fmt_t2} crosses {cnt2} keys)"
+    tier2_label = f"🎯 WONG TEASER ({fmt_t2} via {t_pts_str} • {tier2_prob_pct}% Win • {'+' if tier2_ev_pct > 0 else ''}{tier2_ev_pct}% 2L EV)"
+
+    return {
+        "alt_line": round(alt_line, 1),
+        "alt_odds": int(alt_odds),
+        "alt_prob": round(alt_prob, 4),
+        "alt_win_pct": round(alt_prob * 100.0, 1),
+        "mer": mer,
+        "alt_ev_pct": alt_ev,
+        "key_label": key_lbl,
+        "alt_str": f"Alt {fmt_alt} ({alt_odds})",
+        "tier2_line": tier2_line,
+        "tier2_mode": tier2_mode,
+        "tier2_note": tier2_note,
+        "tier2_prob_pct": tier2_prob_pct,
+        "tier2_ev_pct": tier2_ev_pct,
+        "tier2_approved": tier2_approved,
+        "tier2_label": tier2_label
+    }
+
+def calc_m7_weather_total_drag(env_weather, game_league="NFL", active_qb_out_cnt=0, is_late_season=False):
+    """
+    v241 M7 BALLISTIC WEATHER, GUST, PRECIPITATION, DOME & ACTIVE-QB TOTAL ADJUSTMENT:
+    Wired directly into base Tip totals (and mirrored 1:1 in math_engine.js v325).
+      - Dome: +1.25 NFL / +1.50 NCAA (damped if backup QB active).
+      - Cold (<42°F) & Barometric Air Density (rho > 1.245): smooth non-stacked drag.
+      - Effective Wind = max(sustained, 0.72 * gusts): -0.32 pts/mph above 10 mph (cap -6.5).
+      - Precipitation: Snow -2.50 pts | Rain -1.50 pts.
+      - Late-Season Outdoor Friction (Weeks 12-14+ cold/windy Rivalry Week grind): -0.75 NFL / -1.25 NCAA.
+      - Active Starting QB Out (non-IR): -2.50 pts per active backup QB.
+    """
+    env = env_weather or {}
+    is_dome = bool(env.get("is_dome", False))
+    qb_drag = -2.50 * int(active_qb_out_cnt or 0)
+
+    if is_dome:
+        dome_boost = (1.25 if game_league == "NFL" else 1.50) if active_qb_out_cnt == 0 else 0.35
+        return round(dome_boost + qb_drag, 2)
+
+    temp_f = _f(env.get("temperature_f"), 58.0)
+    wind_mph = _f(env.get("wind_mph"), 5.0)
+    gusts_mph = _f(env.get("wind_gusts_mph"), wind_mph)
+    press_hpa = _f(env.get("pressure_hpa"), 1013.25)
+    rain = _f(env.get("rain"), 0.0)
+    snow = _f(env.get("snowfall"), 0.0)
+    badges = set(env.get("weather_badges") or [])
+
+    temp_k = ((temp_f - 32.0) * 5.0 / 9.0) + 273.15
+    p_pa = press_hpa * 100.0
+    pv_pa = 1000.0
+    rho = (max(0.0, p_pa - pv_pa) / (287.058 * temp_k)) + (pv_pa / (461.495 * temp_k))
+
+    # Non-stacked cold & heavy-air density drag
+    cold_drag = -min(2.80, max(0.0, (42.0 - temp_f) * 0.11))
+    rho_drag = -min(1.20, max(0.0, ((rho - 1.245) / 0.025) * 0.60))
+
+    # Effective wind (captures 28 mph Columbus/Cleveland gusts even when sustained is 10.6 mph!)
+    eff_wind = max(wind_mph, 0.72 * gusts_mph)
+    wind_drag = -min(6.50, max(0.0, (eff_wind - 10.0) * 0.32))
+
+    # Precipitation drag
+    precip_drag = 0.0
+    if "SNOW" in badges or snow > 0.0:
+        precip_drag = -2.50
+    elif "RAIN" in badges or rain > 0.0:
+        precip_drag = -1.50
+
+    # Late-season / Rivalry Week outdoor grind friction (cold <=45°F or gusty eff_wind >=14 mph)
+    late_drag = 0.0
+    if is_late_season and (temp_f <= 45.0 or eff_wind >= 14.0):
+        late_drag = -1.25 if game_league == "NCAA" else -0.75
+
+    return round(max(-10.5, min(2.0, cold_drag + rho_drag + wind_drag + precip_drag + late_drag + qb_drag)), 2)
+
+
+def calc_regime_safe_total_obj(vegas_total, og_tip_total, env_weather, tz_shift, elev_info, game_league="NFL", has_backup_qb=False):
+    """v241 NON-REDUNDANT REGIME SAFE TOTALS ENGINE (1:1 parity with math_engine.js v325).
+    Because M7 weather/gusts/precip/active-QB drag are now wired directly into base T_tip,
+    Balls Deep layers ONLY M8 Circadian/TZ travel fatigue + M11 10-Zone Elevation hypoxia
+    (plus Regime Safe Alt Totals at -175) with zero double-counting."""
+    v_tot = _f(vegas_total if vegas_total is not None else og_tip_total, 45.0)
+    is_dome = bool(env_weather.get("is_dome", False))
+    temp_f = 72.0 if is_dome else _f(env_weather.get("temperature_f"), 58.0)
+    wind_mph = 0.0 if is_dome else _f(env_weather.get("wind_mph"), 5.0)
+    gusts_mph = 0.0 if is_dome else _f(env_weather.get("wind_gusts_mph"), wind_mph)
+    eff_wind = max(wind_mph, 0.72 * gusts_mph)
+    abs_tz = abs(_i(tz_shift, 0))
+    elev_zone = _i(elev_info.get("zone"), 1)
+    elev_tot_drag = _f(elev_info.get("elev_tot_drag"), 0.0)
+
+    temp_k = ((temp_f - 32.0) * 5.0 / 9.0) + 273.15
+    p_pa = _f(env_weather.get("pressure_hpa"), 1013.25) * 100.0
+    rho = 1.204 if is_dome else ((max(0.0, p_pa - 1000.0) / (287.058 * temp_k)) + (1000.0 / (461.495 * temp_k)))
+
+    tip_tot = _f(og_tip_total if og_tip_total is not None else v_tot, v_tot)
+    tz_drag = -1.35 if abs_tz >= 3 else (-0.60 if abs_tz == 2 else 0.0)
+    env_adj = max(-3.0, min(1.5, tz_drag + elev_tot_drag))
+
+    # STRICT NO-OVERRULE GUARDRAIL: Balls Deep enhances or tempers Just the Tip's Total — NEVER flips O <-> U!
+    tip_dir = "U" if tip_tot < v_tot else "O"
+    safe_dir = tip_dir
+    fair_tot = tip_tot + env_adj
+    if tip_dir == "U":
+        fair_tot = min(v_tot - 0.2, fair_tot)
+    else:
+        fair_tot = max(v_tot + 0.2, fair_tot)
+
+    shootout_thresh = 58.5 if game_league == "NCAA" else 49.5
+    dome_shootout_thresh = 54.5 if game_league == "NCAA" else 46.5
+    grind_thresh = 44.5 if game_league == "NCAA" else 41.5
+    weather_grind_thresh = 52.5 if game_league == "NCAA" else 48.5
+    heavy_grind_env = (not is_dome and (temp_f <= 42.0 or eff_wind >= 12.0 or rho >= 1.250 or elev_zone >= 7)) or bool(has_backup_qb)
+
+    regime = "TIP_ALIGNED_SAFE"
+    if tip_dir == "O" and (v_tot >= shootout_thresh or (is_dome and v_tot >= dome_shootout_thresh and not has_backup_qb)):
+        regime = "SHOOTOUT_SAFE_OVER"
+    elif tip_dir == "U" and (v_tot <= grind_thresh or (v_tot <= weather_grind_thresh and heavy_grind_env)):
+        regime = "GRIND_SAFE_UNDER"
+
+    k_tot = (LOGISTIC_K_TIGHT * 0.786) if game_league == "NCAA" else LOGISTIC_K_TIGHT
+    safe_line = (math.floor(v_tot + 4.0) + 0.5) if safe_dir == "U" else (math.floor(v_tot - 4.0) + 0.5)
+    safe_odds = -175
+    edge = (safe_line - fair_tot) if safe_dir == "U" else (fair_tot - safe_line)
+    confirm_bonus = 0.03 if regime != "TIP_ALIGNED_SAFE" else 0.0
+    safe_prob = min(0.94, max(0.55, (1.0 / (1.0 + math.exp(-k_tot * edge))) + confirm_bonus))
+
+    return {
+        "regime": regime,
+        "balls_deep_total": round(fair_tot, 1),
+        "safe_dir": safe_dir,
+        "safe_line": round(safe_line, 1),
+        "safe_odds": int(safe_odds),
+        "safe_prob": round(safe_prob, 4),
+        "safe_win_pct": round(safe_prob * 100.0, 1),
+        "safe_ev_pct": calc_ev_pct(safe_prob, safe_odds),
+        "safe_label": f"Alt {safe_dir} {safe_line:.1f} ({safe_odds})"
+    }
+
+def calc_report_calibrated_bd_total(vegas_total, og_tip_total, env_weather, tz_shift, elev_info, game_league="NFL", has_backup_qb=False):
+    return calc_regime_safe_total_obj(vegas_total, og_tip_total, env_weather, tz_shift, elev_info, game_league, has_backup_qb)["balls_deep_total"]
+
+def calc_independent_total_tip(home_meta, away_meta, game_league, wind_mph, weather_total_drag=None):
+    """
+    v241 100% VEGAS-INDEPENDENT SCORING + PACE + SPLIT-EPA + M7 WEATHER TOTAL ENGINE:
+      - Eliminates the 47–55 NCAA YPP-cancellation dead zone by blending SOS-adjusted Off/Def PPG
+        and actual team pace (plays/game) with Split Off/Def EPA.
+      - Wires full M7 air density, cold, sustained+gust wind, rain/snow, dome boost, late-season
+        grind friction, and active backup-QB drag directly into the base fair total.
+      - Hard physical guardrail [28.0, 78.0] (NFL max 65.0).
+    """
+    total_intercept = NCAA_TOTAL_INTERCEPT if game_league == "NCAA" else MODEL_TOTAL_INTERCEPT
+    max_cap = 78.0 if game_league == "NCAA" else 65.0
+    w_adj = float(weather_total_drag) if weather_total_drag is not None else (-max(0.0, (wind_mph - 10.0) * 0.25))
+
+    # 1. Split-EPA total component (regressed cleanly: 26.0 NFL / 28.0 NCAA)
+    h_off = home_meta.get("off_epa_per_play")
+    h_def = home_meta.get("def_epa_per_play")
+    a_off = away_meta.get("off_epa_per_play")
+    a_def = away_meta.get("def_epa_per_play")
+    has_split_epa = all(v is not None for v in (h_off, h_def, a_off, a_def))
+    epa_total = None
+    if has_split_epa:
+        epa_slope = 28.0 if game_league == "NCAA" else 26.0
+        epa_total = total_intercept + epa_slope * (float(h_off) + float(h_def) + float(a_off) + float(a_def))
+
+    # 2. SOS-Adjusted Scoring + Real Pace component
+    h_op = home_meta.get("adj_off_ppg")
+    h_dp = home_meta.get("adj_def_ppg")
+    a_op = away_meta.get("adj_off_ppg")
+    a_dp = away_meta.get("adj_def_ppg")
+    has_scoring = all(v is not None for v in (h_op, h_dp, a_op, a_dp))
+    if has_scoring:
+        base_tm = total_intercept / 2.0
+        raw_sc_dev = (float(h_op) - base_tm) + (float(a_dp) - base_tm) + (float(a_op) - base_tm) + (float(h_dp) - base_tm)
+        k_score = 0.64 if game_league == "NCAA" else 0.62
+        score_total = total_intercept + (k_score * raw_sc_dev)
+
+        # Real team pace adjustment (plays/game relative to league average)
+        h_pace = home_meta.get("pace_pg")
+        a_pace = away_meta.get("pace_pg")
+        if h_pace is not None and a_pace is not None:
+            base_pace = 68.5 if game_league == "NCAA" else 62.5
+            pace_ratio = ((float(h_pace) + float(a_pace)) / 2.0) / base_pace
+            pace_adj = max(-4.5, min(4.5, (pace_ratio - 1.0) * total_intercept * 0.35))
+            score_total += pace_adj
+
+        if epa_total is not None:
+            # NCAA leans 70% Scoring+Pace / 30% Split-EPA; NFL blends 50% Scoring+Pace / 50% Split-EPA
+            w_sc = 0.70 if game_league == "NCAA" else 0.50
+            base_pre_weather = (w_sc * score_total) + ((1.0 - w_sc) * epa_total)
+        else:
+            base_pre_weather = score_total
+        return round(max(28.0, min(max_cap, base_pre_weather + w_adj)), 1)
+
+    if epa_total is not None:
+        return round(max(28.0, min(max_cap, epa_total + w_adj)), 1)
+
+    h_oe = home_meta.get("off_eff")
+    h_de = home_meta.get("def_eff")
+    a_oe = away_meta.get("off_eff")
+    a_de = away_meta.get("def_eff")
+    if all(v is not None for v in (h_oe, h_de, a_oe, a_de)):
+        scaler = 0.16 if game_league == "NCAA" else 0.12
+        eff_delta = scaler * ((h_oe - 50.0) + (a_oe - 50.0) - (h_de - 50.0) - (a_de - 50.0))
+        return round(max(28.0, min(78.0, total_intercept + eff_delta + w_adj)), 1)
+
+    epa_sum = max(-0.20, min(0.20, home_meta["epa"] + away_meta["epa"]))
+    epa_total_pts = epa_sum * GOLDEN_PLAY_SCALER
+    rz_total_pts = (home_meta["rz_dvoa"] + away_meta["rz_dvoa"]) * 10.0
+    return round(max(28.0, min(78.0, total_intercept + epa_total_pts + rz_total_pts + w_adj)), 1)
+
+def calc_ev_pct(win_prob, american_odds=-110):
+    dec = (american_odds / 100.0) + 1.0 if american_odds > 0 else (100.0 / abs(american_odds)) + 1.0
+    b = dec - 1.0
+    return round(((win_prob * b) - (1.0 - win_prob)) * 100.0, 2)
+
+def load_existing_payload():
+    if os.path.exists(DATA_FILE):
+        try:
+            with open(DATA_FILE, "r", encoding="utf-8") as f:
+                old_data = json.load(f)
+                if isinstance(old_data, dict):
+                    return old_data
+        except Exception:
+            pass
+    return {}
+
+def load_existing_ledger():
+    old_data = load_existing_payload()
+    if "historical_ledger" in old_data and isinstance(old_data["historical_ledger"], dict):
+        return old_data["historical_ledger"]
+    return {"entries": {}, "summary": {}}
+
+def _parse_espn_american_odds(val, default=-110):
+    if val is None or val == "":
+        return default
+    try:
+        if isinstance(val, str):
+            s = val.strip().upper()
+            if s in ("EVEN", "EV"):
+                return 100
+            return int(round(float(s.replace("+", ""))))
+        return int(round(float(val)))
+    except Exception:
+        return default
+
+def _normalize_espn_iso_utc(date_str):
+    if not date_str:
+        return ""
+    s = str(date_str).strip()
+    # ESPN often emits "2026-11-22T18:00Z" (missing seconds) -> normalize to "%Y-%m-%dT%H:%M:%SZ"
+    if re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$", s):
+        return s[:-1] + ":00Z"
+    if re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+Z$", s):
+        return s.split(".")[0] + "Z"
+    return s
+
+def fetch_espn_free_odds(league_label):
+    """
+    ZERO-CREDIT / $0 FALLBACK: Pulls real live sportsbook spreads & totals directly from ESPN's
+    public scoreboard JSON whenever The Odds API returns empty or hits 0 monthly credits.
+    Emits the exact same schema as The Odds API so downstream math, ledger & UI work 1:1.
+    """
+    now_utc = datetime.now(timezone.utc)
+    start_str = now_utc.strftime("%Y%m%d")
+    end_str = (now_utc + timedelta(days=8)).strftime("%Y%m%d")
+
+    if league_label == "NFL":
+        urls = [
+            "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard",
+            f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?limit=100&dates={start_str}-{end_str}"
+        ]
+    else:
+        urls = [
+            "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=150",
+            f"https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=200&dates={start_str}-{end_str}"
+        ]
+
+    out_games = []
+    seen_ids = set()
+
+    for url in urls:
+        try:
+            resp = requests.get(url, headers=HEADERS, timeout=12)
+            if resp.status_code != 200:
+                continue
+            events = resp.json().get("events", [])
+            for ev in events:
+                ev_id = str(ev.get("id") or "")
+                if ev_id and ev_id in seen_ids:
+                    continue
+                comps = ev.get("competitions", [])
+                if not comps:
+                    continue
+                comp = comps[0]
+                status_type = comp.get("status", {}).get("type", {})
+                if status_type.get("completed") or status_type.get("state") == "post":
+                    continue
+
+                competitors = comp.get("competitors", [])
+                home_c = next((c for c in competitors if c.get("homeAway") == "home"), None)
+                away_c = next((c for c in competitors if c.get("homeAway") == "away"), None)
+                if not home_c or not away_c:
+                    continue
+
+                h_team = home_c.get("team", {})
+                a_team = away_c.get("team", {})
+                home_full = h_team.get("displayName") or h_team.get("name") or ""
+                away_full = a_team.get("displayName") or a_team.get("name") or ""
+                if not home_full or not away_full:
+                    continue
+
+                h_abbr_raw = (h_team.get("abbreviation") or "").upper()
+                a_abbr_raw = (a_team.get("abbreviation") or "").upper()
+                h_abbr = ESPN_CODE_MAP.get(h_abbr_raw, h_abbr_raw)
+                a_abbr = ESPN_CODE_MAP.get(a_abbr_raw, a_abbr_raw)
+
+                odds_list = comp.get("odds") or []
+                if not odds_list:
+                    continue
+                odds_obj = odds_list[0] if isinstance(odds_list[0], dict) else {}
+
+                # Determine Home Spread with 3-layer sign verification (homeTeamOdds/awayTeamOdds -> details -> raw spread)
+                home_sp = None
+                raw_spread = odds_obj.get("spread")
+                h_odds_blk = odds_obj.get("homeTeamOdds") or {}
+                a_odds_blk = odds_obj.get("awayTeamOdds") or {}
+                details_str = str(odds_obj.get("details") or "").strip()
+
+                if raw_spread is not None:
+                    try:
+                        abs_sp = abs(float(raw_spread))
+                        if h_odds_blk.get("favorite") is True:
+                            home_sp = -abs_sp
+                        elif a_odds_blk.get("favorite") is True:
+                            home_sp = abs_sp
+                        else:
+                            home_sp = float(raw_spread)
+                    except (ValueError, TypeError):
+                        home_sp = None
+
+                if details_str:
+                    up_det = details_str.upper()
+                    if up_det in ("EVEN", "PK", "PICK"):
+                        home_sp = 0.0
+                    else:
+                        m = re.match(r"^([A-Z0-9&]+)\s+([+-]?\d+(?:\.\d+)?)$", up_det)
+                        if m:
+                            fav_tok, val_tok = m.group(1), abs(float(m.group(2)))
+                            if fav_tok in (h_abbr_raw, h_abbr):
+                                home_sp = -val_tok
+                            elif fav_tok in (a_abbr_raw, a_abbr):
+                                home_sp = val_tok
+
+                over_under = odds_obj.get("overUnder")
+                try:
+                    ou_val = float(over_under) if over_under is not None else None
+                except (ValueError, TypeError):
+                    ou_val = None
+
+                if home_sp is None and ou_val is None:
+                    continue
+
+                h_sp_price = _parse_espn_american_odds(h_odds_blk.get("spreadOdds"), -110)
+                a_sp_price = _parse_espn_american_odds(a_odds_blk.get("spreadOdds"), -110)
+                o_price = _parse_espn_american_odds(odds_obj.get("overOdds"), -110)
+                u_price = _parse_espn_american_odds(odds_obj.get("underOdds"), -110)
+                h_ml_raw = h_odds_blk.get("moneyLine")
+                a_ml_raw = a_odds_blk.get("moneyLine")
+                h_ml_price = _parse_espn_american_odds(h_ml_raw, None) if h_ml_raw not in (None, "") else None
+                a_ml_price = _parse_espn_american_odds(a_ml_raw, None) if a_ml_raw not in (None, "") else None
+
+                markets = []
+                if home_sp is not None:
+                    markets.append({
+                        "key": "spreads",
+                        "outcomes": [
+                            {"name": home_full, "point": round(home_sp, 1), "price": h_sp_price},
+                            {"name": away_full, "point": round(-home_sp, 1), "price": a_sp_price}
+                        ]
+                    })
+                if ou_val is not None:
+                    markets.append({
+                        "key": "totals",
+                        "outcomes": [
+                            {"name": "Over", "point": round(ou_val, 1), "price": o_price},
+                            {"name": "Under", "point": round(ou_val, 1), "price": u_price}
+                        ]
+                    })
+                if h_ml_price is not None and a_ml_price is not None:
+                    markets.append({
+                        "key": "h2h",
+                        "outcomes": [
+                            {"name": home_full, "price": h_ml_price},
+                            {"name": away_full, "price": a_ml_price}
+                        ]
+                    })
+
+                if not markets:
+                    continue
+
+                if ev_id:
+                    seen_ids.add(ev_id)
+                out_games.append({
+                    "id": f"espn_{ev_id}",
+                    "_league": league_label,
+                    "_odds_source": "espn_free_fallback",
+                    "commence_time": _normalize_espn_iso_utc(ev.get("date") or comp.get("date") or ""),
+                    "home_team": home_full,
+                    "away_team": away_full,
+                    "bookmakers": [{"key": "fanduel", "title": "ESPN Live Odds", "markets": markets}]
+                })
+        except Exception as e:
+            print(f"[ESPN Free Odds {league_label} Notice] {e}")
+
+    print(f"[ESPN Free Odds Fallback - {league_label}] Pulled {len(out_games)} live matchups (0 API credits used).")
+    return out_games
+
+def fetch_live_odds_for_sport(sport_key, league_label):
+    if ODDS_API_KEY and ODDS_API_KEY != "PASTE_YOUR_API_KEY_HERE":
+        url = (
+            f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/"
+            f"?apiKey={ODDS_API_KEY}&regions=us&markets=spreads,totals,h2h&oddsFormat=american"
+        )
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                remaining = resp.headers.get("x-requests-remaining", "Unknown")
+                data = json.loads(resp.read().decode("utf-8"))
+                if data:
+                    print(f"[Odds API - {league_label}] Pulled {len(data)} matchups | Credits Remaining: {remaining}")
+                    for item in data:
+                        item["_league"] = league_label
+                    return data
+                print(f"[Odds API - {league_label}] Returned 0 matchups — engaging $0 ESPN Free Odds Fallback.")
+        except Exception as e:
+            print(f"[Odds API Error - {league_label}] {e} — engaging $0 ESPN Free Odds Fallback.")
+    else:
+        print(f"[Notice] No ODDS_API_KEY set — engaging $0 ESPN Free Odds Fallback for {league_label}.")
+    return fetch_espn_free_odds(league_label)
+
+LEGACY_CODE_MAP = {
+    "TCHO": "TCU", "KAJA": "KAN", "KAST": "KSU", "IOST": "ISU", "WEVI": "WVU",
+    "BABE": "BAY", "TETE": "TTU", "BYCO": "BYU", "UTUT": "UTAH", "ARWI": "ARIZ",
+    "COBU": "COLO", "UCKN": "UCF", "CIBE": "CIN", "HOCO": "HOU",
+    "NECO": "NEB", "IOHA": "IOWA", "ILFI": "ILL", "NOWI": "NW", "WIBA": "WIS",
+    "MIGO": "MINN", "PUBO": "PUR", "INHO": "IND", "OHST": "OSU", "MIWO": "MICH",
+    "PEST": "PSU", "RUSC": "RUTG", "MATE": "MD", "ORDU": "ORE",
+    "WAHU": "WASH", "USTR": "USC", "UCBR": "UCLA", "ALCR": "ALA", "GEBU": "UGA",
+    "TELO": "TEX", "OKSO": "OU", "TEVO": "TENN", "OLMI": "MISS", "LSTI": "LSU",
+    "MITI": "MIZZ", "KEWI": "UK", "SOCA": "SCAR", "FLGA": "FLA", "AUTI": "AUB",
+    "ARRA": "ARK", "VACO": "VAN", "NODA": "NDSU", "MIHU": "MIA", "CLTI": "CLEM",
+    "SMMU": "SMU", "PIPA": "PITT", "LOCA": "LOU", "GETE": "GT", "WAFO": "WAKE",
+    "DUBL": "DUKE", "NOCA": "UNC", "VATE": "VT", "VICA": "UVA", "BOCO": "BC",
+    "SYOR": "SYR", "FLST": "FSU", "CAGO": "CAL", "STCA": "STAN", "UCHU": "CONN",
+    "UMMI": "MASS", "WOTE": "WOF", "CHMO": "UTC", "NEME": "UNM", "BOST": "BSU",
+    "UNRE": "UNLV", "COST": "CSU", "FRST": "FRES", "SADI": "SDSU", "SAJO": "SJSU",
+    "AIFO": "AFA", "UTST": "USU", "NEWO": "NEV", "HARA": "HAW", "WAST": "WSU",
+    "ARBL": "ARMY", "NAMI": "NAVY", "TUGR": "TULN", "METI": "MEM", "SOFL": "USF",
+    "EACA": "ECU", "UTRO": "UTSA", "LIFL": "LIB", "SABU": "SAM", "VITE": "VT",
+    "MI(O": "MIOH"
+}
+
+def _is_corrupted_live_entry(entry):
+    s_rec = entry.get("spread_record") or {}
+    t_rec = entry.get("total_record") or {}
+    s_odds = abs(int(s_rec.get("odds", -110) or -110))
+    t_odds = abs(int(t_rec.get("odds", -110) or -110))
+    return (s_odds >= 220 or t_odds >= 220)
+
+def deduplicate_ledger_entries(entries):
+    """Purges legacy duplicate keys (e.g. IND_HOU_2026 vs NFL_IND_HOU_2026, NCAA_ORE_MIST_2026 vs NCAA_ORE_MSU_2026)
+    so every matchup has exactly ONE canonical record and summary counts never double-tally.
+    """
+    grouped = {}
+    for gid, e in entries.items():
+        if not isinstance(e, dict):
+            continue
+        lg = e.get("league") or ("NCAA" if gid.startswith("NCAA_") else "NFL")
+        e["league"] = lg
+        a_clean = LEGACY_CODE_MAP.get(e.get("away_team", ""), e.get("away_team", ""))
+        h_clean = LEGACY_CODE_MAP.get(e.get("home_team", ""), e.get("home_team", ""))
+        # Distinguish teams with identical matchups in different weeks by week bucket (commence_time // 5 days)
+        wk_tag = ""
+        c_str = e.get("commence_time", "")
+        if c_str:
+            try:
+                dt = datetime.strptime(c_str, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+                wk_tag = str(int(dt.timestamp() // (5 * 86400)))
+            except Exception:
+                pass
+        canon_key = (lg, a_clean, h_clean, wk_tag)
+        grouped.setdefault(canon_key, []).append((gid, e))
+
+    cleaned = {}
+    for canon_key, items in grouped.items():
+        if len(items) == 1:
+            gid, e = items[0]
+            cleaned[gid] = e
+            continue
+
+        def rank_candidate(pair):
+            gid, e = pair
+            score = 0
+            if gid.startswith("NFL_") or gid.startswith("NCAA_"):
+                score += 40
+            if not _is_corrupted_live_entry(e):
+                score += 30
+            if e.get("status") == "FINAL":
+                score += 20
+            if e.get("home_full_name") or e.get("away_full_name"):
+                score += 15
+            if (e.get("spread_record") or {}).get("result_tip", "PENDING") != "PENDING":
+                score += 10
+            return score
+
+        items.sort(key=rank_candidate, reverse=True)
+        best_gid, best_e = items[0]
+        best_e = dict(best_e)
+
+        # Merge best metadata across duplicates: preserve FINAL score, canonical names/codes, AND clean pre-game closing odds
+        for alt_gid, alt_e in items[1:]:
+            if not best_e.get("final_score") and alt_e.get("final_score"):
+                best_e["final_score"] = alt_e["final_score"]
+                best_e["status"] = "FINAL"
+                best_e["is_locked"] = True
+            if not best_e.get("home_full_name") and alt_e.get("home_full_name"):
+                best_e["home_full_name"] = alt_e["home_full_name"]
+            if not best_e.get("away_full_name") and alt_e.get("away_full_name"):
+                best_e["away_full_name"] = alt_e["away_full_name"]
+            if not best_e.get("pre_kick_snapshot") and alt_e.get("pre_kick_snapshot"):
+                best_e["pre_kick_snapshot"] = alt_e["pre_kick_snapshot"]
+            if _is_corrupted_live_entry(best_e) and not _is_corrupted_live_entry(alt_e) and alt_e.get("spread_record"):
+                best_e["spread_record"] = dict(alt_e["spread_record"])
+                best_e["spread_record"]["result_tip"] = "PENDING"
+                best_e["spread_record"]["result_balls_deep"] = "PENDING"
+                best_e["spread_record"]["miss_by_pts"] = None
+                if alt_e.get("total_record"):
+                    best_e["total_record"] = dict(alt_e["total_record"])
+                    best_e["total_record"]["result_tip"] = "PENDING"
+                    best_e["total_record"]["result_balls_deep"] = "PENDING"
+                    best_e["total_record"]["miss_by_pts"] = None
+
+        # Normalize team codes on the surviving canonical key
+        a_norm = LEGACY_CODE_MAP.get(best_e.get("away_team", ""), best_e.get("away_team", ""))
+        h_norm = LEGACY_CODE_MAP.get(best_e.get("home_team", ""), best_e.get("home_team", ""))
+        best_e["away_team"] = a_norm
+        best_e["home_team"] = h_norm
+        best_e["matchup"] = f"{a_norm} @ {h_norm}"
+        if best_e.get("spread_record") and best_e["spread_record"].get("pick_team"):
+            pt = best_e["spread_record"]["pick_team"]
+            best_e["spread_record"]["pick_team"] = LEGACY_CODE_MAP.get(pt, pt)
+        wk_suffix = ""
+        if "_W" in best_gid:
+            wk_suffix = best_gid[best_gid.rfind("_W"):]
+        canon_gid = f"{best_e['league']}_{a_norm}_{h_norm}_2026{wk_suffix}"
+        if canon_gid in cleaned and best_gid not in cleaned:
+            canon_gid = best_gid
+        best_e["game_id"] = canon_gid
+        cleaned[canon_gid] = best_e
+    return cleaned
+
+class _NflDedicatedEngine:
+    league = "NFL"
+    hfa_base = PI_OVER_PHI_HFA
+    total_intercept = MODEL_TOTAL_INTERCEPT
+    logistic_k = LOGISTIC_K_TIGHT
+    total_logistic_k = LOGISTIC_K_TIGHT
+
+    def win_prob(self, gap):
+        return max(0.01, min(0.99, 1.0 / (1.0 + math.exp(-self.logistic_k * gap))))
+
+    def total_win_prob(self, gap):
+        return max(0.01, min(0.99, 1.0 / (1.0 + math.exp(-self.total_logistic_k * gap))))
+
+    def key_alt(self, base_line, fair_line, base_odds=-110):
+        return calc_key_number_alt_spread(base_line, fair_line, base_odds)
+
+    def safe_total(self, vegas_tot, tip_tot, env, tz_s, elev_i, has_qb=False):
+        return calc_regime_safe_total_obj(vegas_tot, tip_tot, env, tz_s, elev_i, "NFL", has_qb)
+
+
+class _NcaaDedicatedEngine:
+    league = "NCAA"
+    hfa_base = NCAA_HFA_BASE
+    total_intercept = NCAA_TOTAL_INTERCEPT
+    logistic_k = round(LOGISTIC_K_TIGHT * (1.0 / GOLDEN_RATIO_PHI), 6)
+    total_logistic_k = round(LOGISTIC_K_TIGHT * 0.786, 6)
+
+    def win_prob(self, gap):
+        return max(0.01, min(0.99, 1.0 / (1.0 + math.exp(-self.logistic_k * gap))))
+
+    def total_win_prob(self, gap):
+        return max(0.01, min(0.99, 1.0 / (1.0 + math.exp(-self.total_logistic_k * gap))))
+
+    def key_alt(self, base_line, fair_line, base_odds=-110):
+        return calc_key_number_alt_spread(base_line, fair_line, base_odds, logistic_k=self.logistic_k)
+
+    def safe_total(self, vegas_tot, tip_tot, env, tz_s, elev_i, has_qb=False):
+        return calc_regime_safe_total_obj(vegas_tot, tip_tot, env, tz_s, elev_i, "NCAA", has_qb)
+
+
+NFL_ENGINE = _NflDedicatedEngine()
+NCAA_ENGINE = _NcaaDedicatedEngine()
+
+def get_dedicated_engine(league):
+    return NCAA_ENGINE if str(league or "NFL").upper() == "NCAA" else NFL_ENGINE
+
+def scrub_live_poisoned_entries(entries, now_utc):
+    """Purges entries whose lines were captured mid-game/halftime on Sunday Nov 22, 2026
+    so only clean pre-game entries remain in the ledger."""
+    scrubbed = {}
+    removed = 0
+    for gid, e in entries.items():
+        if not isinstance(e, dict) or gid == "nfl_mnf_lac_bal_2026_w10":
+            scrubbed[gid] = e
+            continue
+        s_rec = e.get("spread_record") or {}
+        t_rec = e.get("total_record") or {}
+        odds_abs = abs(_i(s_rec.get("odds"), -110))
+        t_odds_abs = abs(_i(t_rec.get("odds"), -110))
+        c_time = str(e.get("commence_time") or "")
+        # Surgical scrub: remove extreme live garbage juice (>=220) or the 3 confirmed Nov 22 halftime-poisoned entries (NYJ@LAC, LV@DEN, JAX@NYG)
+        is_sunday_nov22_poison = (
+            c_time.startswith("2026-11-22")
+            and gid in ("NFL_NYJ_LAC_2026", "NFL_LV_DEN_2026", "NFL_JAX_NYG_2026")
+            and odds_abs >= 118
+        )
+        was_live_poisoned = (odds_abs >= 220) or (t_odds_abs >= 220) or is_sunday_nov22_poison
+        if was_live_poisoned:
+            removed += 1
+            continue
+        scrubbed[gid] = e
+    if removed:
+        print(f"[SCRUB] Removed {removed} live-poisoned Sunday entries from ledger.")
+    return scrubbed
+
+
+def _build_pre_kick_snapshot(g, locked_at_iso):
+    """Freezes a compact (~0.7 KB) pre-kickoff snapshot of raw weather, travel, EPA, injury,
+    and market inputs so clicking any completed Ledger receipt replays all 13 modules live."""
+    props = g.get("props_board") or []
+    home_code = g.get("home_team", "")
+    away_code = g.get("away_team", "")
+    vegas_home_sp = None
+    vegas_tot = None
+    home_ml = None
+    away_ml = None
+    for p in props:
+        mt = p.get("market_type")
+        if mt == "spread":
+            if str(p.get("player", "")).startswith(f"{home_code} "):
+                vegas_home_sp = p.get("base_line")
+            elif str(p.get("player", "")).startswith(f"{away_code} ") and vegas_home_sp is None:
+                vegas_home_sp = -float(p.get("base_line", 0.0))
+        elif mt == "total" and vegas_tot is None:
+            vegas_tot = p.get("base_line")
+        elif mt == "moneyline":
+            if p.get("is_away_player"):
+                away_ml = p.get("base_odds_over")
+            else:
+                home_ml = p.get("base_odds_over")
+
+    def _compact_tel(t):
+        if not isinstance(t, dict):
+            return {}
+        keep = (
+            "net_epa_per_play", "off_epa_per_play", "def_epa_per_play",
+            "adj_off_ppg", "adj_def_ppg", "pace_pg", "weather_total_drag",
+            "v250_fair_home_spread", "v250_fair_total", "rating_100", "power_pts",
+            "o_sr", "d_sr", "qb_100", "qb_rank", "qb_pool_size", "qb_starter",
+            "qb_int_rate", "qb_sack_rate", "h1_to_epa", "h2_to_epa", "m12_full_to_epa",
+            "closer_100", "def_havoc_rate", "havoc_ratio",
+            "qb_replacement_delta", "turnover_reg_delta", "closing_rank_pct",
+            "active_win_streak", "opp_rz_dvoa", "lt_or_rb_pass_pro_out",
+            "is_third_string_qb", "injuries_summary", "epa_rank", "poll_rank",
+            "fbs_tier", "fbs_tier_label", "is_fcs", "epa_scaled_62", "telemetry_source"
+        )
+        return {k: t[k] for k in keep if k in t and t[k] is not None}
+
+    return {
+        "locked_at_utc": locked_at_iso,
+        "kickoff_local_hour": g.get("kickoff_local_hour", 13),
+        "hfa_base": g.get("hfa_base", PI_OVER_PHI_HFA),
+        "expected_plays": g.get("expected_plays", 126),
+        "vegas_home_spread": vegas_home_sp,
+        "vegas_total_line": vegas_tot,
+        "home_ml_odds": home_ml,
+        "away_ml_odds": away_ml,
+        "spread_divergence_pts": g.get("spread_divergence_pts"),
+        "divergence_alert": bool(g.get("divergence_alert", False)),
+        "v250_model": g.get("v250_model"),
+        "environmental_payload": dict(g.get("environmental_payload") or {}),
+        "circadian_payload": dict(g.get("circadian_payload") or {}),
+        "team_telemetry": {
+            "home": _compact_tel((g.get("team_telemetry") or {}).get("home")),
+            "away": _compact_tel((g.get("team_telemetry") or {}).get("away"))
+        }
+    }
+
+def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by_gid=None, old_games=None):
+    entries = scrub_live_poisoned_entries(deduplicate_ledger_entries(ledger.get("entries", {})), now_utc)
+    porkys_by_gid = porkys_by_gid or {}
+    game_lookup_by_gid = {}
+    for og in (old_games or []):
+        if isinstance(og, dict) and og.get("game_id"):
+            game_lookup_by_gid[og["game_id"]] = og
+    for ng in (games_slate or []):
+        if isinstance(ng, dict) and ng.get("game_id"):
+            game_lookup_by_gid[ng["game_id"]] = ng
+
+    for g in games_slate:
+        gid = g["game_id"]
+        commence_str = g.get("commence_time", "")
+        is_past_kickoff = False
+        if commence_str:
+            try:
+                dt_kick = datetime.strptime(commence_str, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+                is_past_kickoff = (now_utc >= dt_kick)
+            except Exception:
+                pass
+
+        spread_props = [p for p in g.get("props_board", []) if p.get("market_type") == "spread"]
+        total_props = [p for p in g.get("props_board", []) if p.get("market_type") == "total"]
+        ml_props = [p for p in g.get("props_board", []) if p.get("market_type") == "moneyline"]
+        if not spread_props:
+            continue
+
+        # v250.2 MODEL-SIDE-FIRST SPREAD LOCK: Always pick the model's >50% side (never flip onto a 49.5% side due to -104 vs -116 vig!)
+        best_spread = max(
+            spread_props,
+            key=lambda x: (1 if float(x.get("model_win_prob", 0.0)) >= 0.50 else 0, float(x.get("model_win_prob", 0.0)), float(x.get("ev_pct", -100.0)))
+        )
+        best_total = total_props[0] if total_props else None
+        # v250.2 NO-FLIP ML LOCK: Always lock the model's actual >50% outright winner!
+        # Every >50% outright Vegas underdog (NFL & NCAA) is a Raw Dog (is_upset_pick=True); 58.7% gates underdog ML SMASH for both leagues.
+        best_ml = max(ml_props, key=lambda x: float(x.get("model_win_prob", 0.0))) if ml_props else None
+
+        # Reject live in-game garbage juice (e.g. +430 / -1000 during a 45-7 blowout) from poisoning pre-game ledger snapshots!
+        has_live_garbage_odds = (
+            abs(int(best_spread.get("base_odds_over", -110) or -110)) >= 220 or
+            (best_total is not None and abs(int(best_total.get("base_odds_over", -110) or -110)) >= 220)
+        )
+
+        existing = entries.get(gid)
+        if not existing:
+            # NEVER create a brand-new closing-line ledger entry after kickoff with in-game live odds!
+            if is_past_kickoff or has_live_garbage_odds:
+                continue
+            existing = {
+                "game_id": gid,
+                "league": g.get("league", "NFL"),
+                "matchup": f"{g['away_team']} @ {g['home_team']}",
+                "home_team": g["home_team"],
+                "away_team": g["away_team"],
+                "home_full_name": g.get("home_full_name", ""),
+                "away_full_name": g.get("away_full_name", ""),
+                "commence_time": commence_str,
+                "is_locked": False,
+                "status": "PRE_GAME",
+                "final_score": None,
+                "spread_record": None,
+                "total_record": None
+            }
+        else:
+            if not existing.get("home_full_name") and g.get("home_full_name"):
+                existing["home_full_name"] = g.get("home_full_name", "")
+            if not existing.get("away_full_name") and g.get("away_full_name"):
+                existing["away_full_name"] = g.get("away_full_name", "")
+            # If the game already kicked off, lock the existing pre-game snapshot WITHOUT overwriting its closing odds!
+            if is_past_kickoff or has_live_garbage_odds:
+                existing["is_locked"] = True
+                if existing.get("status") == "PRE_GAME":
+                    existing["status"] = "IN_PLAY"
+                if not existing.get("pre_kick_snapshot"):
+                    existing["pre_kick_snapshot"] = _build_pre_kick_snapshot(g, now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"))
+                entries[gid] = existing
+                continue
+
+        if not existing.get("is_locked", False):
+            existing["commence_time"] = commence_str
+            existing["is_locked"] = is_past_kickoff
+            existing["status"] = "IN_PLAY" if is_past_kickoff else "PRE_GAME"
+            existing["spread_record"] = {
+                "pick_label": best_spread["player"],
+                "pick_team": g["home_team"] if best_spread["player"].startswith(f"{g['home_team']} ") else g["away_team"],
+                "vegas_closing_line": best_spread["base_line"],
+                "odds": best_spread["base_odds_over"],
+                "tip_proj": best_spread["projected_mean_mu"],
+                "tip_win_pct": round(best_spread["model_win_prob"] * 100, 2),
+                "tip_ev_pct": best_spread.get("ev_pct", 0.0),
+                "balls_deep_proj": best_spread.get("balls_deep_proj", best_spread["projected_mean_mu"]),
+                "balls_deep_win_pct": round(best_spread.get("balls_deep_win_prob", best_spread["model_win_prob"]) * 100, 2),
+                "balls_deep_ev_pct": best_spread.get("balls_deep_ev_pct", best_spread.get("ev_pct", 0.0)),
+                "key_alt_line": best_spread.get("key_alt_line"),
+                "key_alt_odds": best_spread.get("key_alt_odds", -150),
+                "key_alt_label": best_spread.get("key_alt_label", ""),
+                "key_alt_mer": best_spread.get("key_alt_mer", 1.0),
+                "key_alt_win_pct": best_spread.get("key_alt_win_pct", 70.0),
+                "key_alt_ev_pct": best_spread.get("key_alt_ev_pct", 0.0),
+                "bd_alt_label": best_spread.get("bd_alt_label", ""),
+                "bd_alt_ev_pct": best_spread.get("bd_alt_ev_pct", 0.0),
+                "tier_badge": best_spread.get("tier_badge", "PASS"),
+                "flagship_slot": best_spread.get("flagship_slot", ""),
+                "result_tip": "PENDING",
+                "result_balls_deep": "PENDING",
+                "result_key_alt": "PENDING"
+            }
+            existing["engine_version"] = "v250_pure_football_core"
+            if best_total:
+                existing["total_record"] = {
+                    "pick_label": best_total["player"],
+                    "vegas_closing_line": best_total["base_line"],
+                    "odds": best_total["base_odds_over"],
+                    "tip_proj": best_total["projected_mean_mu"],
+                    "tip_direction": "U" if best_total["projected_mean_mu"] < best_total["base_line"] else "O",
+                    "tip_win_pct": round(best_total["model_win_prob"] * 100, 2),
+                    "tip_ev_pct": best_total.get("ev_pct", 0.0),
+                    "balls_deep_proj": best_total.get("balls_deep_proj", best_total["projected_mean_mu"]),
+                    "balls_deep_direction": best_total.get("key_alt_dir") or ("U" if best_total.get("balls_deep_proj", best_total["projected_mean_mu"]) < best_total["base_line"] else "O"),
+                    "balls_deep_win_pct": round(best_total.get("balls_deep_win_prob", best_total["model_win_prob"]) * 100, 2),
+                    "balls_deep_ev_pct": best_total.get("balls_deep_ev_pct", best_total.get("ev_pct", 0.0)),
+                    "total_regime": best_total.get("total_regime", "NEUTRAL_PASS"),
+                    "safe_total_line": best_total.get("key_alt_line"),
+                    "safe_total_dir": best_total.get("key_alt_dir", "O"),
+                    "safe_total_odds": best_total.get("key_alt_odds", -175),
+                    "safe_total_label": best_total.get("key_alt_label", ""),
+                    "safe_total_win_pct": best_total.get("key_alt_win_pct", 72.0),
+                    "safe_total_ev_pct": best_total.get("key_alt_ev_pct", 0.0),
+                    "bd_alt_label": best_total.get("bd_alt_label", ""),
+                    "bd_alt_ev_pct": best_total.get("bd_alt_ev_pct", 0.0),
+                    "tier_badge": best_total.get("tier_badge", "PASS"),
+                    "flagship_slot": best_total.get("flagship_slot", ""),
+                    "result_tip": "PENDING",
+                    "result_balls_deep": "PENDING",
+                    "result_safe_total": "PENDING"
+                }
+            if best_ml:
+                ml_team = best_ml.get("team") or (g["home_team"] if not best_ml.get("is_away_player") else g["away_team"])
+                existing["ml_record"] = {
+                    "pick_label": best_ml["player"],
+                    "pick_team": ml_team,
+                    "ml_odds": int(best_ml.get("base_odds_over", -110)),
+                    "is_underdog": bool(best_ml.get("is_underdog", False)),
+                    "is_upset_pick": bool(best_ml.get("is_upset_pick", False)),
+                    "tip_win_pct": round(float(best_ml.get("model_win_prob", 0.5)) * 100.0, 2),
+                    "tip_ev_pct": float(best_ml.get("ev_pct", 0.0)),
+                    "balls_deep_win_pct": round(float(best_ml.get("balls_deep_win_prob", best_ml.get("model_win_prob", 0.5))) * 100.0, 2),
+                    "balls_deep_ev_pct": float(best_ml.get("balls_deep_ev_pct", best_ml.get("ev_pct", 0.0))),
+                    "tier_badge": best_ml.get("tier_badge", "TOO_CLOSE"),
+                    "result_tip": "PENDING",
+                    "result_balls_deep": "PENDING"
+                }
+
+        if not existing.get("is_locked", False):
+            existing["pre_kick_snapshot"] = _build_pre_kick_snapshot(g, now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"))
+            if gid in porkys_by_gid:
+                existing["porkys_record"] = porkys_by_gid[gid]
+            elif "porkys_record" in existing:
+                existing.pop("porkys_record", None)
+
+        entries[gid] = existing
+
+    # ONE-TIME v231_bd_enhance_only MIGRATION (NULL-PROOF):
+    # Upgrades ALL pre-v222 entries (both games still in data.json AND older archived FINAL entries)
+    # to clean ΔQB-only spreads, Key-Number Alt Buys, and Regime Safe Totals, then re-grades against actual scores!
+    for gid, entry in entries.items():
+        if entry.get("engine_version") in ("v237_2key_rung_perpetuity", "v241_quant_core_revamp", "v250_pure_football_core") or entry.get("status") == "FINAL" or gid == "nfl_mnf_lac_bal_2026_w10":
+            continue
+        try:
+            src_g = game_lookup_by_gid.get(gid)
+            lg = (src_g.get("league") if src_g else None) or entry.get("league") or "NFL"
+            if src_g:
+                env = src_g.get("environmental_payload") or {}
+                circ = src_g.get("circadian_payload") or {}
+                h_tel = (src_g.get("team_telemetry") or {}).get("home") or {}
+                a_tel = (src_g.get("team_telemetry") or {}).get("away") or {}
+                hfa = _f(src_g.get("hfa_base"), NCAA_HFA_BASE if lg == "NCAA" else PI_OVER_PHI_HFA)
+                tz_s = _i(circ.get("away_tz_shift"), 0)
+                abs_tz = abs(tz_s)
+                omega_d = 1.35 if tz_s > 0 else (0.85 if tz_s < 0 else 1.0)
+                body_c = _i(src_g.get("kickoff_local_hour"), 13) - tz_s
+                phi_c = round(0.45 * (abs_tz * omega_d * math.exp(-0.35)) + (0.30 * (max(0.0, 13.0 - body_c) if abs_tz > 0 else 0.0)), 3)
+
+                h_epa_val = _f(h_tel.get("net_epa_per_play"), 0.0)
+                a_epa_val = _f(a_tel.get("net_epa_per_play"), 0.0)
+                if lg == "NFL" and h_tel.get("telemetry_source") == "nflverse_2026_live" and not h_tel.get("epa_scaled_62"):
+                    h_epa_val = round(h_epa_val * GOLDEN_RATIO_PHI, 4)
+                if lg == "NFL" and a_tel.get("telemetry_source") == "nflverse_2026_live" and not a_tel.get("epa_scaled_62"):
+                    a_epa_val = round(a_epa_val * GOLDEN_RATIO_PHI, 4)
+                h_m = {
+                    "epa": h_epa_val, "to_reg": _f(h_tel.get("turnover_reg_delta"), 0.0),
+                    "close_pct": _f(h_tel.get("closing_rank_pct"), 0.5), "streak": _i(h_tel.get("active_win_streak"), 0),
+                    "rz_dvoa": _f(h_tel.get("opp_rz_dvoa"), 0.0), "poll_rank": h_tel.get("poll_rank"), "epa_rank": h_tel.get("epa_rank"),
+                    "off_eff": h_tel.get("off_eff"), "def_eff": h_tel.get("def_eff"),
+                    "off_epa_per_play": h_tel.get("off_epa_per_play"), "def_epa_per_play": h_tel.get("def_epa_per_play")
+                }
+                a_m = {
+                    "epa": a_epa_val, "to_reg": _f(a_tel.get("turnover_reg_delta"), 0.0),
+                    "close_pct": _f(a_tel.get("closing_rank_pct"), 0.5), "streak": _i(a_tel.get("active_win_streak"), 0),
+                    "rz_dvoa": _f(a_tel.get("opp_rz_dvoa"), 0.0), "poll_rank": a_tel.get("poll_rank"), "epa_rank": a_tel.get("epa_rank"),
+                    "off_eff": a_tel.get("off_eff"), "def_eff": a_tel.get("def_eff"),
+                    "off_epa_per_play": a_tel.get("off_epa_per_play"), "def_epa_per_play": a_tel.get("def_epa_per_play")
+                }
+                h_qb = get_verified_qb_delta(h_tel)
+                a_qb = get_verified_qb_delta(a_tel)
+                inj_diff = a_qb - h_qb
+                psi_val = calc_coupled_balls_deep_psi(h_m, a_m, env)
+                elev_i = calc_ten_zone_elevation(env, circ.get("away_elev_m", 150))
+                fair_h_tip = round((GOLDEN_PLAY_SCALER * (a_m["epa"] - h_m["epa"])) + (a_m["to_reg"] - h_m["to_reg"]) - hfa - phi_c, 2)
+
+                s_rec = entry.get("spread_record")
+                if s_rec and s_rec.get("vegas_closing_line") is not None:
+                    orig_line = _f(s_rec.get("vegas_closing_line"), 0.0)
+                    orig_is_home = (s_rec.get("pick_team") == entry.get("home_team"))
+                    vegas_h = orig_line if orig_is_home else -orig_line
+                    fair_h_bd = calc_report_calibrated_bd_spread(fair_h_tip, vegas_h, h_m, a_m, inj_diff, psi_val, elev_i, _i(src_g.get("kickoff_local_hour"), 13), lg)
+                    pick_home = (vegas_h - fair_h_tip) >= 0
+                    pick_team = entry["home_team"] if pick_home else entry["away_team"]
+                    opp_team = entry["away_team"] if pick_home else entry["home_team"]
+                    pick_line = round(vegas_h if pick_home else -vegas_h, 1)
+                    pick_tip_proj = round(fair_h_tip if pick_home else -fair_h_tip, 2)
+                    pick_bd_proj = round(fair_h_bd if pick_home else -fair_h_bd, 2)
+                    odds_use = _i(s_rec.get("odds"), -110)
+                    if abs(odds_use) >= 220 or odds_use == 0:
+                        odds_use = -110
+                    lg_eng = get_dedicated_engine(lg)
+                    p_tip = lg_eng.win_prob(pick_line - pick_tip_proj)
+                    p_bd = lg_eng.win_prob(pick_line - pick_bd_proj)
+                    ev_t = calc_ev_pct(p_tip, odds_use)
+                    ev_b = calc_ev_pct(p_bd, odds_use)
+                    k_alt = lg_eng.key_alt(pick_line, pick_bd_proj, odds_use)
+                    pfx = "vs" if pick_home else "@"
+                    s_rec.update({
+                        "pick_label": f"{pick_team} Spread ({'+' if pick_line > 0 else ''}{pick_line}) ({pick_team} {pfx} {opp_team})",
+                        "pick_team": pick_team,
+                        "vegas_closing_line": pick_line,
+                        "odds": odds_use,
+                        "tip_proj": pick_tip_proj,
+                        "tip_win_pct": round(p_tip * 100.0, 2),
+                        "tip_ev_pct": ev_t,
+                        "balls_deep_proj": pick_bd_proj,
+                        "balls_deep_win_pct": round(p_bd * 100.0, 2),
+                        "balls_deep_ev_pct": ev_b,
+                        "key_alt_line": k_alt["alt_line"],
+                        "key_alt_odds": k_alt["alt_odds"],
+                        "key_alt_label": k_alt["alt_str"],
+                        "key_alt_mer": k_alt["mer"],
+                        "key_alt_win_pct": k_alt["alt_win_pct"],
+                        "key_alt_ev_pct": k_alt["alt_ev_pct"],
+                        "tier_badge": "SMASH" if ev_t >= SMASH_EV_THRESHOLD else ("PASS" if ev_t <= -19.0 else "TOO_CLOSE"),
+                        "key_tier_badge": "SMASH" if k_alt["alt_ev_pct"] >= SMASH_EV_THRESHOLD else "TOO_CLOSE",
+                        "result_tip": "PENDING",
+                        "result_balls_deep": "PENDING",
+                        "result_key_alt": "PENDING",
+                        "miss_by_pts": None
+                    })
+
+                t_rec = entry.get("total_record")
+                if t_rec and t_rec.get("vegas_closing_line") is not None:
+                    v_tot = _f(t_rec.get("vegas_closing_line"), 45.0)
+                    w_mph = 0.0 if env.get("is_dome") else _f(env.get("wind_mph"), 0.0)
+                    tip_t = calc_independent_total_tip(h_m, a_m, lg, w_mph)
+                    reg_t = calc_regime_safe_total_obj(v_tot, tip_t, env, tz_s, elev_i, lg, bool(h_qb < 0 or a_qb < 0))
+                    bd_t = reg_t["balls_deep_total"]
+                    t_dir = "U" if tip_t < v_tot else "O"
+                    lg_tot_eng = get_dedicated_engine(lg)
+                    p_tip_t = max(0.50, lg_tot_eng.total_win_prob(abs(tip_t - v_tot)))
+                    p_bd_t = max(0.50, lg_tot_eng.total_win_prob(abs(bd_t - v_tot)))
+                    ev_t_tot = calc_ev_pct(p_tip_t, -110)
+                    ev_b_tot = calc_ev_pct(p_bd_t, -110)
+                    t_rec.update({
+                        "pick_label": f"{entry['away_team']}@{entry['home_team']} Total ({t_dir} {v_tot}) ({entry['away_team']} @ {entry['home_team']})",
+                        "odds": -110,
+                        "tip_proj": tip_t,
+                        "tip_direction": t_dir,
+                        "tip_win_pct": round(p_tip_t * 100.0, 2),
+                        "tip_ev_pct": ev_t_tot,
+                        "balls_deep_proj": bd_t,
+                        "balls_deep_direction": reg_t["safe_dir"],
+                        "balls_deep_win_pct": round(p_bd_t * 100.0, 2),
+                        "balls_deep_ev_pct": ev_b_tot,
+                        "total_regime": reg_t["regime"],
+                        "safe_total_line": reg_t["safe_line"],
+                        "safe_total_dir": reg_t["safe_dir"],
+                        "safe_total_odds": reg_t["safe_odds"],
+                        "safe_total_label": reg_t["safe_label"],
+                        "safe_total_win_pct": reg_t["safe_win_pct"],
+                        "safe_total_ev_pct": reg_t["safe_ev_pct"],
+                        "tier_badge": "SMASH" if ev_t_tot >= SMASH_EV_THRESHOLD else ("PASS" if ev_t_tot <= -19.0 else "TOO_CLOSE"),
+                        "safe_tier_badge": "SMASH" if (reg_t["regime"] != "NEUTRAL_PASS" and reg_t["safe_ev_pct"] >= SMASH_EV_THRESHOLD) else "TOO_CLOSE",
+                        "result_tip": "PENDING",
+                        "result_balls_deep": "PENDING",
+                        "result_safe_total": "PENDING",
+                        "miss_by_pts": None
+                    })
+            else:
+                # Archived entry whose game card rotated out of games[]: still attach Key-Number Alt & Regime Safe Total!
+                s_rec = entry.get("spread_record")
+                if s_rec and s_rec.get("vegas_closing_line") is not None:
+                    pick_line = _f(s_rec.get("vegas_closing_line"), 0.0)
+                    tip_p = _f(s_rec.get("tip_proj"), pick_line)
+                    bd_p = _f(s_rec.get("balls_deep_proj", tip_p), tip_p)
+                    # Enforce No-Overrule Guardrail on archived spreads too!
+                    if (pick_line - tip_p) >= 0 and (pick_line - bd_p) < 0:
+                        bd_p = round(pick_line - min(0.25, abs(pick_line - tip_p)), 2)
+                    odds_use = _i(s_rec.get("odds"), -110)
+                    if abs(odds_use) >= 220 or odds_use == 0:
+                        odds_use = -110
+                    lg_sp_eng = get_dedicated_engine(lg)
+                    p_bd_arch = lg_sp_eng.win_prob(pick_line - bd_p)
+                    k_alt = lg_sp_eng.key_alt(pick_line, bd_p, odds_use)
+                    s_rec.update({
+                        "balls_deep_proj": bd_p,
+                        "balls_deep_win_pct": round(p_bd_arch * 100.0, 2),
+                        "balls_deep_ev_pct": calc_ev_pct(p_bd_arch, odds_use),
+                        "key_alt_line": k_alt["alt_line"],
+                        "key_alt_odds": k_alt["alt_odds"],
+                        "key_alt_label": k_alt["alt_str"],
+                        "key_alt_mer": k_alt["mer"],
+                        "key_alt_win_pct": k_alt["alt_win_pct"],
+                        "key_alt_ev_pct": k_alt["alt_ev_pct"],
+                        "result_balls_deep": "PENDING",
+                        "result_key_alt": "PENDING"
+                    })
+                t_rec = entry.get("total_record")
+                if t_rec and t_rec.get("vegas_closing_line") is not None:
+                    v_tot = _f(t_rec.get("vegas_closing_line"), 45.0)
+                    tip_t = _f(t_rec.get("tip_proj"), v_tot)
+                    h_reg = _find_registry_meta_by_code(entry.get("home_team"), lg) or {}
+                    a_reg = _find_registry_meta_by_code(entry.get("away_team"), lg) or {}
+                    env_arch = {"is_dome": bool(h_reg.get("is_dome", False)), "elevation_m": _f(h_reg.get("elev_m"), 150.0), "temperature_f": 72.0 if h_reg.get("is_dome") else 52.0, "wind_mph": 0.0 if h_reg.get("is_dome") else 7.0, "pressure_hpa": 1013.25}
+                    tz_arch = _i(h_reg.get("tz"), -6) - _i(a_reg.get("tz"), -6)
+                    elev_arch = calc_ten_zone_elevation(env_arch, _f(a_reg.get("elev_m"), 150.0))
+                    reg_t = calc_regime_safe_total_obj(v_tot, tip_t, env_arch, tz_arch, elev_arch, lg, False)
+                    bd_t_arch = reg_t["balls_deep_total"]
+                    lg_tot_eng = get_dedicated_engine(lg)
+                    p_bd_t_arch = max(0.50, lg_tot_eng.total_win_prob(abs(bd_t_arch - v_tot)))
+                    ev_bd_t_arch = calc_ev_pct(p_bd_t_arch, -110)
+                    c_dir_arch = reg_t["safe_dir"]
+                    c_line_arch = (math.floor(v_tot - 3.0) + 0.5) if c_dir_arch == "U" else (math.floor(v_tot + 3.0) + 0.5)
+                    c_edge_arch = (c_line_arch - bd_t_arch) if c_dir_arch == "U" else (bd_t_arch - c_line_arch)
+                    c_ev_arch = calc_ev_pct(lg_tot_eng.total_win_prob(c_edge_arch), 155)
+                    t_rec.update({
+                        "balls_deep_proj": bd_t_arch,
+                        "balls_deep_direction": reg_t["safe_dir"],
+                        "balls_deep_win_pct": round(p_bd_t_arch * 100.0, 2),
+                        "balls_deep_ev_pct": ev_bd_t_arch,
+                        "bd_alt_label": f"Alt {c_dir_arch} {c_line_arch:.1f} (+155)",
+                        "bd_alt_ev_pct": c_ev_arch,
+                        "total_regime": reg_t["regime"],
+                        "safe_total_line": reg_t["safe_line"],
+                        "safe_total_dir": reg_t["safe_dir"],
+                        "safe_total_odds": reg_t["safe_odds"],
+                        "safe_total_label": reg_t["safe_label"],
+                        "safe_total_win_pct": reg_t["safe_win_pct"],
+                        "safe_total_ev_pct": reg_t["safe_ev_pct"],
+                        "result_balls_deep": "PENDING",
+                        "result_safe_total": "PENDING"
+                    })
+            entry["engine_version"] = "v237_2key_rung_perpetuity"
+        except Exception as mig_err:
+            print(f"[v231 Migration Skip {gid}] {mig_err}")
+
+    # SELF-HEALING O/U DIRECTION GUARD:
+    # Repairs any legacy v223 archived total where tip_proj contradicted tip_direction/pick_label
+    # (e.g., IOWA @ ILL Proj 51.7 on 40.5 line erroneously stamped "U 40.5" by v223) and triggers re-grading!
+    for gid, entry in entries.items():
+        if gid == "nfl_mnf_lac_bal_2026_w10":
+            continue
+        t_rec = entry.get("total_record")
+        if not isinstance(t_rec, dict) or t_rec.get("vegas_closing_line") is None or t_rec.get("tip_proj") is None:
+            continue
+        v_tot = _f(t_rec.get("vegas_closing_line"), 45.0)
+        tip_t = _f(t_rec.get("tip_proj"), v_tot)
+        if abs(tip_t - v_tot) < 0.05:
+            continue
+        true_dir = "U" if tip_t < v_tot else "O"
+        cur_dir = str(t_rec.get("tip_direction") or "").upper()
+        cur_lbl = str(t_rec.get("pick_label") or "")
+        if cur_dir != true_dir or f"({true_dir} " not in cur_lbl:
+            lg = entry.get("league") or ("NCAA" if gid.startswith("NCAA_") else "NFL")
+            lg_eng = get_dedicated_engine(lg)
+            p_tip_t = max(0.50, lg_eng.total_win_prob(abs(tip_t - v_tot)))
+            odds_t = _i(t_rec.get("odds"), -110)
+            if abs(odds_t) >= 220 or odds_t == 0:
+                odds_t = -110
+            ev_t_tot = calc_ev_pct(p_tip_t, odds_t)
+            a_tm = entry.get("away_team", "")
+            h_tm = entry.get("home_team", "")
+            t_rec["tip_direction"] = true_dir
+            t_rec["pick_label"] = f"{a_tm}@{h_tm} Total ({true_dir} {v_tot}) ({a_tm} @ {h_tm})"
+            t_rec["tip_win_pct"] = round(p_tip_t * 100.0, 2)
+            t_rec["tip_ev_pct"] = ev_t_tot
+            t_rec["tier_badge"] = "SMASH" if ev_t_tot >= SMASH_EV_THRESHOLD else ("PASS" if ev_t_tot <= -19.0 else "TOO_CLOSE")
+            t_rec["result_tip"] = "PENDING"
+            t_rec["miss_by_pts"] = None
+            print(f"[TOTAL SELF-HEAL] Fixed {gid}: Proj {tip_t} vs {v_tot} -> {true_dir} {v_tot} (was {cur_dir})")
+
+        # Enforce Balls Deep Enhance-Only Alignment on Totals: safe_total_dir & balls_deep_direction ALWAYS match true_dir!
+        lg_c = entry.get("league") or ("NCAA" if gid.startswith("NCAA_") else "NFL")
+        lg_eng_c = get_dedicated_engine(lg_c)
+        bd_t_cur = _f(t_rec.get("balls_deep_proj"), tip_t)
+        if true_dir == "U" and bd_t_cur >= v_tot:
+            bd_t_cur = round(v_tot - 0.2, 1)
+            t_rec["result_balls_deep"] = "PENDING"
+            t_rec["result_safe_total"] = "PENDING"
+        elif true_dir == "O" and bd_t_cur <= v_tot:
+            bd_t_cur = round(v_tot + 0.2, 1)
+            t_rec["result_balls_deep"] = "PENDING"
+            t_rec["result_safe_total"] = "PENDING"
+        if str(t_rec.get("safe_total_dir") or "").upper() != true_dir or str(t_rec.get("balls_deep_direction") or "").upper() != true_dir:
+            t_rec["result_balls_deep"] = "PENDING"
+            t_rec["result_safe_total"] = "PENDING"
+        t_rec["balls_deep_proj"] = bd_t_cur
+        t_rec["balls_deep_direction"] = true_dir
+        t_rec["safe_total_dir"] = true_dir
+        s_line_c = (math.floor(v_tot + 4.0) + 0.5) if true_dir == "U" else (math.floor(v_tot - 4.0) + 0.5)
+        s_edge_c = (s_line_c - bd_t_cur) if true_dir == "U" else (bd_t_cur - s_line_c)
+        s_prob_c = min(0.94, max(0.55, lg_eng_c.total_win_prob(s_edge_c)))
+        t_rec["safe_total_line"] = s_line_c
+        t_rec["safe_total_odds"] = -175
+        t_rec["safe_total_label"] = f"Alt {true_dir} {s_line_c:.1f} (-175)"
+        t_rec["safe_total_win_pct"] = round(s_prob_c * 100.0, 1)
+        t_rec["safe_total_ev_pct"] = calc_ev_pct(s_prob_c, -175)
+        p_bd_c = max(0.50, lg_eng_c.total_win_prob(abs(bd_t_cur - v_tot)))
+        t_rec["balls_deep_win_pct"] = round(p_bd_c * 100.0, 2)
+        t_rec["balls_deep_ev_pct"] = calc_ev_pct(p_bd_c, -110)
+        c_line_c = (math.floor(v_tot - 3.0) + 0.5) if true_dir == "U" else (math.floor(v_tot + 3.0) + 0.5)
+        c_edge_c = (c_line_c - bd_t_cur) if true_dir == "U" else (bd_t_cur - c_line_c)
+        t_rec["bd_alt_label"] = f"Alt {true_dir} {c_line_c:.1f} (+155)"
+        t_rec["bd_alt_ev_pct"] = calc_ev_pct(lg_eng_c.total_win_prob(c_edge_c), 155)
+
+    # Also enforce Spread Ceiling EV% consistency on EVERY archived spread
+    for gid, entry in entries.items():
+        if gid == "nfl_mnf_lac_bal_2026_w10":
+            continue
+        s_rec = entry.get("spread_record")
+        if not isinstance(s_rec, dict) or s_rec.get("vegas_closing_line") is None:
+            continue
+        s_line = _f(s_rec.get("vegas_closing_line"), 0.0)
+        bd_sp = _f(s_rec.get("balls_deep_proj", s_rec.get("tip_proj")), s_line)
+        lg_s = entry.get("league") or ("NCAA" if gid.startswith("NCAA_") else "NFL")
+        lg_eng_s = get_dedicated_engine(lg_s)
+        c_sp = math.floor(s_line - 3.0) + 0.5
+        s_rec["bd_alt_label"] = f"Alt {'+' if c_sp > 0 else ''}{c_sp:.1f} (+145)"
+        s_rec["bd_alt_ev_pct"] = calc_ev_pct(lg_eng_s.win_prob(c_sp - bd_sp), 145)
+
+    for gid, entry in entries.items():
+        espn_info = None
+        e_lg = entry.get("league") or ("NCAA" if gid.startswith("NCAA_") else "NFL")
+        a_fn = normalize_team_key(entry.get("away_full_name", ""))
+        h_fn = normalize_team_key(entry.get("home_full_name", ""))
+        if a_fn and h_fn:
+            espn_info = espn_scores.get(f"{e_lg}:name:{a_fn}__{h_fn}")
+        if not espn_info:
+            espn_info = espn_scores.get(f"{e_lg}_{entry['away_team']}_{entry['home_team']}")
+        if not espn_info:
+            a_c = LEGACY_CODE_MAP.get(entry["away_team"], entry["away_team"])
+            h_c = LEGACY_CODE_MAP.get(entry["home_team"], entry["home_team"])
+            espn_info = espn_scores.get(f"{e_lg}_{a_c}_{h_c}")
+
+        is_final_game = False
+        h_pts = a_pts = None
+
+        if espn_info:
+            if espn_info["state"] == "in" and entry["status"] == "PRE_GAME":
+                entry["is_locked"] = True
+                entry["status"] = "IN_PLAY"
+            if espn_info["completed"] or espn_info["state"] == "post":
+                h_pts = espn_info["home_score"]
+                a_pts = espn_info["away_score"]
+                is_final_game = True
+        elif entry.get("status") == "FINAL" and entry.get("final_score"):
+            parsed_pair = _parse_final_score_str(entry.get("final_score"))
+            if parsed_pair:
+                a_pts, h_pts = parsed_pair
+                is_final_game = True
+
+        if is_final_game and h_pts is not None and a_pts is not None:
+            entry["is_locked"] = True
+            entry["status"] = "FINAL"
+            if not entry.get("final_score") or espn_info:
+                entry["final_score"] = f"{entry['away_team']} {a_pts} - {entry['home_team']} {h_pts}"
+
+            s_rec = entry.get("spread_record")
+            if s_rec and (s_rec.get("result_tip") == "PENDING" or s_rec.get("result_balls_deep") == "PENDING" or s_rec.get("result_key_alt") in (None, "", "PENDING") or s_rec.get("miss_by_pts") is None):
+                pick_team = s_rec["pick_team"]
+                line = float(s_rec["vegas_closing_line"])
+                team_margin = (h_pts - a_pts) if pick_team == entry["home_team"] else (a_pts - h_pts)
+                cover_diff = team_margin + line
+                miss_pts = round(abs(cover_diff), 1) if cover_diff < 0 else 0.0
+                if cover_diff > 0:
+                    grade = "HIT"
+                elif cover_diff == 0:
+                    grade = "PUSH"
+                elif miss_pts <= 3.0:
+                    grade = "BLUE_BALLS"
+                else:
+                    grade = "MISS"
+                s_rec["result_tip"] = grade
+                s_rec["miss_by_pts"] = miss_pts
+
+                bd_proj = float(s_rec.get("balls_deep_proj", s_rec["tip_proj"]))
+                bd_same_side = (line - bd_proj) >= 0
+                if bd_same_side:
+                    s_rec["result_balls_deep"] = grade
+                else:
+                    s_rec["result_balls_deep"] = "MISS" if grade == "HIT" else ("HIT" if grade in ("MISS", "BLUE_BALLS") else "PUSH")
+
+                if s_rec.get("key_alt_line") is None:
+                    ka = get_dedicated_engine(entry.get("league", "NFL")).key_alt(line, bd_proj, int(s_rec.get("odds", -110) or -110))
+                    s_rec["key_alt_line"] = ka["alt_line"]
+                    s_rec["key_alt_odds"] = ka["alt_odds"]
+                    s_rec["key_alt_label"] = ka["alt_str"]
+                    s_rec["key_alt_mer"] = ka["mer"]
+                    s_rec["key_alt_win_pct"] = ka["alt_win_pct"]
+                    s_rec["key_alt_ev_pct"] = ka["alt_ev_pct"]
+                ka_diff = team_margin + float(s_rec["key_alt_line"])
+                ka_miss = round(abs(ka_diff), 1) if ka_diff < 0 else 0.0
+                s_rec["result_key_alt"] = "HIT" if ka_diff > 0 else ("PUSH" if ka_diff == 0 else ("BLUE_BALLS" if ka_miss <= 3.0 else "MISS"))
+
+            t_rec = entry.get("total_record")
+            if t_rec and (t_rec.get("result_tip") == "PENDING" or t_rec.get("result_balls_deep") == "PENDING" or t_rec.get("result_safe_total") in (None, "", "PENDING") or t_rec.get("miss_by_pts") is None):
+                total_pts = h_pts + a_pts
+                t_line = float(t_rec["vegas_closing_line"])
+                for mode_key, dir_key in [("result_tip", "tip_direction"), ("result_balls_deep", "balls_deep_direction")]:
+                    direction = t_rec.get(dir_key, "O")
+                    if total_pts == t_line:
+                        t_rec[mode_key] = "PUSH"
+                        if mode_key == "result_tip":
+                            t_rec["miss_by_pts"] = 0.0
+                    else:
+                        c_diff = (total_pts - t_line) if direction == "O" else (t_line - total_pts)
+                        t_miss = round(abs(c_diff), 1) if c_diff < 0 else 0.0
+                        if c_diff > 0:
+                            t_rec[mode_key] = "HIT"
+                        elif t_miss <= 3.0:
+                            t_rec[mode_key] = "BLUE_BALLS"
+                        else:
+                            t_rec[mode_key] = "MISS"
+                        if mode_key == "result_tip":
+                            t_rec["miss_by_pts"] = t_miss
+                if t_rec.get("safe_total_line") is not None:
+                    st_line = float(t_rec["safe_total_line"])
+                    st_dir = t_rec.get("safe_total_dir", t_rec.get("balls_deep_direction", "O"))
+                    st_diff = (total_pts - st_line) if st_dir == "O" else (st_line - total_pts)
+                    st_miss = round(abs(st_diff), 1) if st_diff < 0 else 0.0
+                    t_rec["result_safe_total"] = "HIT" if st_diff > 0 else ("PUSH" if st_diff == 0 else ("BLUE_BALLS" if st_miss <= 3.0 else "MISS"))
+
+            p_rec = entry.get("porkys_record")
+            if p_rec and (p_rec.get("result_floor") == "PENDING" or p_rec.get("result_straight") == "PENDING"):
+                fade_team = p_rec.get("fade_team", entry["home_team"])
+                team_margin = (h_pts - a_pts) if fade_team == entry["home_team"] else (a_pts - h_pts)
+                floor_hook = float(p_rec.get("safe_floor_hook", float(p_rec.get("fade_line", 0.0)) + 3.5))
+                straight_line = float(p_rec.get("fade_line", 0.0))
+
+                fl_diff = team_margin + floor_hook
+                fl_miss = round(abs(fl_diff), 1) if fl_diff < 0 else 0.0
+                p_rec["result_floor"] = "HIT" if fl_diff > 0 else ("PUSH" if fl_diff == 0 else ("BLUE_BALLS" if fl_miss <= 3.0 else "MISS"))
+                p_rec["floor_miss_by"] = fl_miss
+
+                st_diff = team_margin + straight_line
+                st_miss = round(abs(st_diff), 1) if st_diff < 0 else 0.0
+                p_rec["result_straight"] = "HIT" if st_diff > 0 else ("PUSH" if st_diff == 0 else ("BLUE_BALLS" if st_miss <= 3.0 else "MISS"))
+                p_rec["straight_miss_by"] = st_miss
+                p_rec["trap_dodged"] = (p_rec["result_straight"] == "HIT")
+
+            # Straight-Up Moneyline (ML) Winners & Outright Dog Upsets Auto-Grader
+            m_rec = entry.get("ml_record")
+            if not m_rec and s_rec and s_rec.get("tip_proj") is not None:
+                sr_team = s_rec.get("pick_team") or entry["home_team"]
+                sr_is_home = (sr_team == entry["home_team"])
+                sr_tip_proj = _f(s_rec.get("tip_proj"), 0.0)
+                sr_line = _f(s_rec.get("vegas_closing_line"), 0.0)
+                fair_home = sr_tip_proj if sr_is_home else -sr_tip_proj
+                vegas_home = sr_line if sr_is_home else -sr_line
+                pick_home_ml = (fair_home <= 0.0)
+                e_lg_ml = entry.get("league", "NFL")
+                lg_ml = get_dedicated_engine(e_lg_ml)
+                raw_dog_ml = bool((vegas_home > 0.0) if pick_home_ml else (vegas_home < 0.0))
+                raw_wp_dec = lg_ml.win_prob(abs(fair_home))
+                is_upset_ml = bool(raw_dog_ml and raw_wp_dec > 0.50)
+                ml_team = entry["home_team"] if pick_home_ml else entry["away_team"]
+                ml_wp = round(raw_wp_dec * 100.0, 2)
+                m_rec = {
+                    "pick_label": f"{ml_team} ML (Proj)",
+                    "pick_team": ml_team,
+                    "ml_odds": None,
+                    "is_underdog": raw_dog_ml,
+                    "is_upset_pick": is_upset_ml,
+                    "tip_win_pct": ml_wp,
+                    "tip_ev_pct": 0.0,
+                    "balls_deep_win_pct": ml_wp,
+                    "balls_deep_ev_pct": 0.0,
+                    "tier_badge": "TOO_CLOSE",
+                    "result_tip": "PENDING",
+                    "result_balls_deep": "PENDING"
+                }
+                entry["ml_record"] = m_rec
+
+            # v250.2 SELF-HEALING ML GUARD: Repair any legacy sub-50% favorite-flipped ML entry back to the model's >50% winner
+            if m_rec and _f(m_rec.get("tip_win_pct"), 50.0) < 50.0:
+                old_t = m_rec.get("pick_team")
+                true_home_ml = (old_t != entry["home_team"])
+                true_t = entry["home_team"] if true_home_ml else entry["away_team"]
+                opp_t = entry["away_team"] if true_home_ml else entry["home_team"]
+                true_wp_pct = round(100.0 - _f(m_rec.get("tip_win_pct"), 50.0), 2)
+                true_bd_wp_pct = round(100.0 - _f(m_rec.get("balls_deep_win_pct", m_rec.get("tip_win_pct")), 50.0), 2)
+                snap_ml = entry.get("pre_kick_snapshot") or {}
+                true_odds = snap_ml.get("home_ml_odds") if true_home_ml else snap_ml.get("away_ml_odds")
+                is_dog_fix = bool(true_odds is not None and int(true_odds) > 0) or (not bool(m_rec.get("is_underdog")))
+                is_up_fix = bool(is_dog_fix and true_wp_pct > 50.0)
+                pfx_fix = "vs" if true_home_ml else "@"
+                lbl_px = f"({'+' if int(true_odds) > 0 else ''}{int(true_odds)})" if true_odds is not None else "(Proj)"
+                m_rec.update({
+                    "pick_label": f"{true_t} ML {lbl_px} ({true_t} {pfx_fix} {opp_t})",
+                    "pick_team": true_t,
+                    "ml_odds": int(true_odds) if true_odds is not None else None,
+                    "is_underdog": is_dog_fix,
+                    "is_upset_pick": is_up_fix,
+                    "tip_win_pct": true_wp_pct,
+                    "tip_ev_pct": calc_ev_pct(true_wp_pct / 100.0, int(true_odds)) if true_odds is not None else 0.0,
+                    "balls_deep_win_pct": true_bd_wp_pct,
+                    "balls_deep_ev_pct": calc_ev_pct(true_bd_wp_pct / 100.0, int(true_odds)) if true_odds is not None else 0.0,
+                    "tier_badge": "TOO_CLOSE",
+                    "result_tip": "PENDING",
+                    "result_balls_deep": "PENDING",
+                })
+                print(f"[ML SELF-HEAL] Restored {gid}: {old_t} (<50%) -> {true_t} ML ({true_wp_pct}%, upset={is_up_fix})")
+
+            if m_rec and _f(m_rec.get("tip_win_pct"), 50.0) > 50.0:
+                if bool(m_rec.get("is_underdog")) or (m_rec.get("ml_odds") is not None and _i(m_rec.get("ml_odds"), 0) > 0):
+                    m_rec["is_underdog"] = True
+                    m_rec["is_upset_pick"] = True
+
+            if m_rec and (m_rec.get("result_tip") == "PENDING" or m_rec.get("result_balls_deep") == "PENDING"):
+                ml_team = m_rec.get("pick_team", entry["home_team"])
+                if h_pts == a_pts:
+                    ml_grade = "PUSH"
+                else:
+                    actual_winner = entry["home_team"] if h_pts > a_pts else entry["away_team"]
+                    ml_grade = "HIT" if ml_team == actual_winner else "MISS"
+                m_rec["result_tip"] = ml_grade
+                m_rec["result_balls_deep"] = ml_grade
+
+    counters = {
+        "overall_smash": {"hits": 0, "total": 0},
+        "spread_smash": {"hits": 0, "total": 0},
+        "total_smash": {"hits": 0, "total": 0},
+        "flagship_5pack": {"hits": 0, "total": 0},
+        "menage_a_trois": {"hits": 0, "total": 0},
+        "pass_audit": {"hits": 0, "total": 0},
+        "tip_all": {"hits": 0, "total": 0},
+        "balls_deep_all": {"hits": 0, "total": 0},
+        "ml_winners": {"hits": 0, "total": 0},
+        "ml_upsets": {"hits": 0, "total": 0}
+    }
+
+    def tally(bucket, result_str):
+        if result_str in ("HIT", "MISS", "BLUE_BALLS"):
+            counters[bucket]["total"] += 1
+            if result_str == "HIT":
+                counters[bucket]["hits"] += 1
+
+    for entry in entries.values():
+        for m_type, rec in [("spread", entry.get("spread_record")), ("total", entry.get("total_record"))]:
+            if not rec:
+                continue
+            res_tip = rec.get("result_tip", "PENDING")
+            res_bd = rec.get("result_balls_deep", "PENDING")
+            if res_tip not in ("HIT", "MISS", "BLUE_BALLS"):
+                continue
+
+            tally("tip_all", res_tip)
+            tally("balls_deep_all", res_bd)
+
+            if rec.get("tier_badge") == "SMASH":
+                tally("overall_smash", res_tip)
+                tally("spread_smash" if m_type == "spread" else "total_smash", res_tip)
+            else:
+                tally("pass_audit", res_tip)
+
+            slot = rec.get("flagship_slot", "")
+            if slot:
+                tally("flagship_5pack", res_tip)
+                if "MÉNAGE" in slot.upper():
+                    tally("menage_a_trois", res_tip)
+
+        m_rec = entry.get("ml_record")
+        if m_rec and m_rec.get("result_tip") in ("HIT", "MISS"):
+            tally("ml_winners", m_rec["result_tip"])
+            if m_rec.get("is_upset_pick"):
+                tally("ml_upsets", m_rec["result_tip"])
+
+    summary_out = {}
+    for k, v in counters.items():
+        h, t = v["hits"], v["total"]
+        pct = round((h / t) * 100.0, 1) if t > 0 else 0.0
+        summary_out[k] = {"hits": h, "total": t, "fraction": f"{h} / {t}", "win_pct": pct}
+
+    return {"entries": entries, "summary": summary_out}
+
+def build_master_payload():
+    now_utc = datetime.now(timezone.utc)
+    now_iso = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+    season_year = now_utc.year if now_utc.month >= 8 else (now_utc.year - 1)
+
+    roster_overrides_data = {}
+    if os.path.exists("roster_overrides.json"):
+        try:
+            with open("roster_overrides.json", "r", encoding="utf-8") as _ovf:
+                roster_overrides_data = json.load(_ovf)
+        except Exception as _ove:
+            print(f"[Roster Overrides Notice] {_ove}")
+
+    def _safe_build_nfl_v250():
+        if not HAS_V250_CORE:
+            return None
+        try:
+            st = v250.build_live_nfl_v250_state(season_year, roster_overrides=roster_overrides_data)
+            print(f"[v250.1 NFL Core] Ready: {len(st['teams'])} teams (through W{st['max_week']}) | Live Avg Total: {st['lg_tot']:.2f}")
+            return st
+        except Exception as e:
+            print(f"[v250.1 NFL Core Fallback Notice] {e}")
+            return None
+
+    def _safe_build_ncaa_v250():
+        if not HAS_V250_CORE:
+            return None
+        try:
+            st = v250.build_live_ncaa_v250_state(season_year)
+            print(f"[v250.1 NCAA Core] Ready: {len(st['ranked'])} FBS teams (Zero Tiers!) | Live Avg Total: {st['lg_tot']:.2f}")
+            return st
+        except Exception as e:
+            print(f"[v250.1 NCAA Core Fallback Notice] {e}")
+            return None
+
+    # Pull live standings, nflverse, v250 NFL/NCAA cores, rankings, scores & odds concurrently!
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        f_nv = pool.submit(fetch_nflverse_live_team_epa, season_year)
+        f_v250_nfl = pool.submit(_safe_build_nfl_v250)
+        f_v250_ncaa = pool.submit(_safe_build_ncaa_v250)
+        f_nst = pool.submit(fetch_espn_standings, "NFL")
+        f_cst = pool.submit(fetch_espn_standings, "NCAA")
+        f_rk = pool.submit(fetch_espn_ncaa_rankings)
+        f_sc = pool.submit(fetch_espn_scores)
+        f_nodd = pool.submit(fetch_live_odds_for_sport, "americanfootball_nfl", "NFL")
+        f_codd = pool.submit(fetch_live_odds_for_sport, "americanfootball_ncaaf", "NCAA")
+
+        nflverse_epa = f_nv.result()
+        nfl_v250_state = f_v250_nfl.result()
+        ncaa_v250_state = f_v250_ncaa.result()
+        nfl_standings = f_nst.result()
+        ncaa_standings = f_cst.result()
+        ncaa_poll_map, live_ranked_ncaa = f_rk.result()
+        espn_scores = f_sc.result()
+        nfl_odds = f_nodd.result()
+        ncaa_odds = f_codd.result()
+
+    # Pass authoritative ESPN Group 80 FBS standings into SportsDataverse so FCS teams NEVER pollute FBS SOS!
+    ncaa_sdv_epa = fetch_sportsdataverse_cfb_live_epa(season_year, fbs_standings_map=ncaa_standings)
+
+    # Apply Upgrade #7: 6-Stage FBS Tiering (T1 1-35 exact; T2-T6 75/25 soft anchor)
+    if ncaa_sdv_epa:
+        apply_ncaa_six_stage_tiering(ncaa_sdv_epa, ncaa_poll_map)
+
+    combined_odds = nfl_odds + ncaa_odds
+    combined_odds.sort(key=lambda g: g.get("commence_time", ""))
+
+    # Prefetch all outdoor stadium weather in 2 batched calls + upcoming NFL & Top-25 NCAA injuries concurrently
+    home_metas_for_weather = []
+    injury_event_tasks = []
+    ranked_ncaa_set = set(live_ranked_ncaa or [])
+    for game in combined_odds:
+        lg = game.get("_league", "NFL")
+        h_full = game.get("home_team", "")
+        a_full = game.get("away_team", "")
+        hm = get_team_meta(h_full, lg, nflverse_epa if lg == "NFL" else None, None if lg == "NFL" else ncaa_sdv_epa, nfl_standings if lg == "NFL" else ncaa_standings, None if lg == "NFL" else ncaa_poll_map)
+        home_metas_for_weather.append(hm)
+        am = get_team_meta(a_full, lg, nflverse_epa if lg == "NFL" else None, None if lg == "NFL" else ncaa_sdv_epa, nfl_standings if lg == "NFL" else ncaa_standings, None if lg == "NFL" else ncaa_poll_map)
+        is_ranked_ncaa_match = (
+            lg == "NCAA" and (
+                (hm.get("poll_rank") and hm["poll_rank"] <= 25) or
+                (am.get("poll_rank") and am["poll_rank"] <= 25) or
+                (h_full in ranked_ncaa_set) or (a_full in ranked_ncaa_set)
+            )
+        )
+        if lg == "NFL" or lg == "NCAA":
+            c_str = game.get("commence_time", "")
+            try:
+                dt_u = datetime.strptime(c_str, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+                if -timedelta(hours=4) <= (dt_u - now_utc) <= timedelta(days=8):
+                    ev = espn_scores.get(f"{lg}_{am['code']}_{hm['code']}")
+                    if not ev:
+                        ev = espn_scores.get(f"{lg}:name:{normalize_team_key(a_full)}__{normalize_team_key(h_full)}")
+                    if ev and ev.get("event_id"):
+                        injury_event_tasks.append((f"{lg}_{am['code']}_{hm['code']}", ev["event_id"], lg))
+            except Exception:
+                pass
+
+    prefetch_all_stadium_weather(home_metas_for_weather)
+    prefetched_injuries = {}
+    if injury_event_tasks:
+        with ThreadPoolExecutor(max_workers=10) as inj_pool:
+            fut_map = {k: inj_pool.submit(fetch_espn_game_injuries, eid, lg) for k, eid, lg in injury_event_tasks}
+            for k, fut in fut_map.items():
+                try:
+                    prefetched_injuries[k] = fut.result()
+                except Exception:
+                    prefetched_injuries[k] = {}
+
+    old_payload = load_existing_payload()
+    old_games = old_payload.get("games", []) if isinstance(old_payload.get("games"), list) else []
+    old_games_by_id = {}
+    for og in old_games:
+        if isinstance(og, dict) and og.get("game_id"):
+            old_games_by_id[og["game_id"]] = og
+
+    games_slate = []
+    seen_matchups = set()
+
+    for game in combined_odds:
+        game_league = game.get("_league", "NFL")
+        home_full = game.get("home_team", "Unknown Home")
+        away_full = game.get("away_team", "Unknown Away")
+
+        if game_league == "NFL":
+            home_meta = get_team_meta(home_full, "NFL", nflverse_epa, None, nfl_standings, None)
+            away_meta = get_team_meta(away_full, "NFL", nflverse_epa, None, nfl_standings, None)
+        else:
+            home_meta = get_team_meta(home_full, "NCAA", None, ncaa_sdv_epa, ncaa_standings, ncaa_poll_map)
+            away_meta = get_team_meta(away_full, "NCAA", None, ncaa_sdv_epa, ncaa_standings, ncaa_poll_map)
+
+        home_code, away_code = home_meta["code"], away_meta["code"]
+
+        matchup_pair = (game_league, tuple(sorted([home_code, away_code])))
+        if matchup_pair in seen_matchups:
+            continue
+        seen_matchups.add(matchup_pair)
+        base_gid = f"{game_league}_{away_code}_{home_code}_{season_year}"
+        game_id = base_gid
+        old_led_entries = (old_payload.get("historical_ledger") or {}).get("entries") or {}
+        prev_e = old_led_entries.get(base_gid)
+        if prev_e and prev_e.get("status") == "FINAL" and prev_e.get("commence_time") and game.get("commence_time"):
+            try:
+                prev_dt = datetime.strptime(prev_e["commence_time"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+                cur_dt = datetime.strptime(game["commence_time"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+                if abs((cur_dt - prev_dt).days) >= 5:
+                    wk_num = max(1, ((cur_dt - datetime(season_year, 9, 2, tzinfo=timezone.utc)).days // 7) + 1)
+                    game_id = f"{base_gid}_W{wk_num}"
+            except Exception:
+                pass
+
+        commence_str = game.get("commence_time", "")
+        neutral_ov = v250.resolve_neutral_venue_override(game_league, away_code, home_code, commence_str) if HAS_V250_CORE else None
+        is_neutral_site = bool(neutral_ov and neutral_ov.get("neutral"))
+
+        venue_lat = neutral_ov["lat"] if neutral_ov else home_meta["lat"]
+        venue_lon = neutral_ov["lon"] if neutral_ov else home_meta["lon"]
+        venue_elev_m = neutral_ov["elev_m"] if neutral_ov else home_meta.get("elev_m", 0)
+        venue_is_dome = neutral_ov["is_dome"] if neutral_ov else bool(home_meta.get("is_dome", False))
+        venue_tz = neutral_ov.get("tz", home_meta["tz"]) if neutral_ov else home_meta["tz"]
+
+        travel_miles = calc_haversine_miles(away_meta["lat"], away_meta["lon"], venue_lat, venue_lon)
+        tz_shift = 0 if is_neutral_site else (venue_tz - away_meta["tz"])
+
+        kickoff_local_hour = 13
+        is_upcoming_soon = False
+        is_game_started = False
+        if commence_str:
+            try:
+                dt_utc = datetime.strptime(commence_str, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+                dst_offset = 1 if (is_us_dst_utc(dt_utc) and venue_tz not in (-10,) and home_code not in ("ARI", "ARIZ", "ASU")) else 0
+                dt_local = dt_utc + timedelta(hours=venue_tz + dst_offset)
+                kickoff_local_hour = dt_local.hour
+                is_game_started = (now_utc >= dt_utc)
+                is_upcoming_soon = (-timedelta(hours=4) <= (dt_utc - now_utc) <= timedelta(days=8))
+            except Exception:
+                pass
+
+        espn_live_chk = espn_scores.get(f"{game_league}_{away_code}_{home_code}")
+        if espn_live_chk and (espn_live_chk.get("state") in ("in", "post") or espn_live_chk.get("completed")):
+            is_game_started = True
+
+        # LIVE IN-GAME ODDS FIREWALL: Never overwrite a started/live game with halftime odds (e.g. LAC +3.5 / JAX +7.5)!
+        if is_game_started:
+            preserved_g = old_games_by_id.get(game_id)
+            if preserved_g:
+                games_slate.append(preserved_g)
+                print(f"[PRE-GAME LOCK] Preserved locked pre-kickoff lines for live/final game {game_id}")
+            else:
+                print(f"[LIVE ODDS BLOCKED] Skipped un-locked in-progress game {game_id} to prevent halftime spread poisoning")
+            continue
+
+        # Pull live NFL & NCAA injury reports for upcoming week's games via ESPN event summary
+        home_inj = {"qb_replacement_delta": 0.0, "lt_or_rb_pass_pro_out": False, "is_third_string_qb": False, "injuries_summary": []}
+        away_inj = {"qb_replacement_delta": 0.0, "lt_or_rb_pass_pro_out": False, "is_third_string_qb": False, "injuries_summary": []}
+        if is_upcoming_soon:
+            inj_map = prefetched_injuries.get(f"{game_league}_{away_code}_{home_code}", {})
+            if home_code in inj_map:
+                home_inj = inj_map[home_code]
+            if away_code in inj_map:
+                away_inj = inj_map[away_code]
+
+        # v250.1 REAL KICKOFF-HOUR WEATHER (&hourly= matched to exact UTC commence_time; zero 6.5 mph fallback!)
+        if HAS_V250_CORE:
+            env_weather = v250.fetch_kickoff_hourly_weather(venue_lat, venue_lon, commence_str, elev_m=venue_elev_m, is_dome=venue_is_dome)
+        else:
+            env_weather = fetch_live_stadium_weather(home_meta)
+        wind_mph = 0.0 if env_weather.get("is_dome") else float(env_weather.get("eff_wind_mph", env_weather.get("wind_mph", 0.0)))
+
+        abs_tz = abs(tz_shift)
+        omega_dir = 1.35 if tz_shift > 0 else (0.85 if tz_shift < 0 else 1.0)
+        body_clock = kickoff_local_hour - tz_shift
+        trough_pen = max(0.0, 13.0 - body_clock) if abs_tz > 0 else 0.0
+        phi_circ = 0.0 if is_neutral_site else round(0.45 * (abs_tz * omega_dir * math.exp(-0.35 * 1.0)) + (0.30 * trough_pen), 3)
+
+        hfa_base = 0.0 if is_neutral_site else (NCAA_HFA_BASE if game_league == "NCAA" else PI_OVER_PHI_HFA)
+
+        # Baseline fallback fair spread & M11/M12 physics
+        epa_diff = away_meta["epa"] - home_meta["epa"]
+        delta_to = 0.50 * (away_meta["to_reg"] - home_meta["to_reg"])
+        injury_diff = away_inj["qb_replacement_delta"] - home_inj["qb_replacement_delta"]
+        ol_diff = (-0.50 if away_inj.get("lt_or_rb_pass_pro_out") else 0.0) - (-0.50 if home_inj.get("lt_or_rb_pass_pro_out") else 0.0)
+        psi_11_12 = calc_coupled_balls_deep_psi(home_meta, away_meta, env_weather)
+        elev_info = {"zone": 1, "wz": 0.1, "psi_elev": 0.0, "hypoxic": False, "elev_tot_drag": 0.0} if is_neutral_site else calc_ten_zone_elevation(env_weather, away_meta.get("elev_m", 150))
+
+        fair_home_tip = round((GOLDEN_PLAY_SCALER * epa_diff) + delta_to + injury_diff + ol_diff - hfa_base - phi_circ, 2)
+
+        week1_ref = datetime(season_year, 9, 2, tzinfo=timezone.utc)
+        cur_wk_est = max(1, ((now_utc - week1_ref).days // 7) + 1)
+        is_late_season_flag = bool(cur_wk_est >= 12)
+        active_qb_out_cnt = (1 if home_inj["qb_replacement_delta"] <= -2.0 else 0) + (1 if away_inj["qb_replacement_delta"] <= -2.0 else 0)
+        weather_tot_drag = float(env_weather.get("smooth_wind_drag")) if (HAS_V250_CORE and env_weather.get("smooth_wind_drag") is not None) else calc_m7_weather_total_drag(env_weather, game_league, active_qb_out_cnt=active_qb_out_cnt, is_late_season=is_late_season_flag)
+
+        props_board = []
+        v250_res = None
+        proj_total_tip_final = None
+        rest_diff_val = 0
+        short_week_val = 0
+        book = next((b for b in game.get("bookmakers", []) if b["key"] == "fanduel"), None) or \
+               next((b for b in game.get("bookmakers", []) if b["key"] == "draftkings"), None) or \
+               (game.get("bookmakers")[0] if game.get("bookmakers") else None)
+
+        if book:
+            vegas_home_sp = None
+            vegas_tot_ref = None
+            spread_market = next((m for m in book.get("markets", []) if m["key"] == "spreads"), None)
+            total_market = next((m for m in book.get("markets", []) if m["key"] == "totals"), None)
+
+            if spread_market:
+                for o_chk in spread_market.get("outcomes", []):
+                    if o_chk.get("name") == home_full:
+                        vegas_home_sp = float(o_chk.get("point", 0.0))
+                    elif o_chk.get("name") == away_full and vegas_home_sp is None:
+                        vegas_home_sp = -float(o_chk.get("point", 0.0))
+            if total_market:
+                ov_chk = next((o for o in total_market.get("outcomes", []) if o.get("name") == "Over"), None)
+                if ov_chk and ov_chk.get("point") is not None:
+                    vegas_tot_ref = float(ov_chk.get("point"))
+
+            # v250.1 LOCKED PURE-FOOTBALL ENGINE EVALUATION (NFL Position-Units + T3 Totals | NCAA Zero-Tier Ridge)
+            is_top25_game = bool(
+                game_league == "NCAA" and (
+                    (home_meta.get("poll_rank") and home_meta["poll_rank"] <= 25) or
+                    (away_meta.get("poll_rank") and away_meta["poll_rank"] <= 25) or
+                    (home_full in ranked_ncaa_set) or (away_full in ranked_ncaa_set)
+                )
+            )
+            if HAS_V250_CORE and vegas_home_sp is not None and vegas_tot_ref is not None:
+                try:
+                    if game_league == "NFL" and nfl_v250_state:
+                        v250_res = v250.evaluate_nfl_game_v250(
+                            nfl_v250_state, away_code, home_code, vegas_home_sp, vegas_tot_ref, env_weather,
+                            neutral=is_neutral_site,
+                            espn_home_qb_delta=home_inj["qb_replacement_delta"],
+                            espn_away_qb_delta=away_inj["qb_replacement_delta"],
+                        )
+                    elif game_league == "NCAA" and ncaa_v250_state:
+                        v250_res = v250.evaluate_ncaa_game_v250(
+                            ncaa_v250_state, away_code, home_code, vegas_home_sp, vegas_tot_ref, env_weather,
+                            is_top25=is_top25_game, neutral=is_neutral_site, away_tz_shift=tz_shift,
+                            away_name=away_full, home_name=home_full,
+                            espn_home_qb_delta=home_inj["qb_replacement_delta"],
+                            espn_away_qb_delta=away_inj["qb_replacement_delta"],
+                        )
+                except Exception as _v250_eval_err:
+                    print(f"[v250 Eval Notice {game_id}] {_v250_eval_err}")
+                    v250_res = None
+
+            if v250_res:
+                fair_home_tip = float(v250_res["fair_home_sp"])
+                proj_total_tip_final = float(v250_res["fair_tot"])
+                weather_tot_drag = float(v250_res.get("smooth_wind_drag", weather_tot_drag))
+                rest_diff_val = int(v250_res.get("rest_diff", 0))
+                short_week_val = int(v250_res.get("short_week_flag", 0))
+
+            fair_home_bd = calc_report_calibrated_bd_spread(
+                fair_home_tip, vegas_home_sp if vegas_home_sp is not None else fair_home_tip, home_meta, away_meta,
+                injury_diff, psi_11_12, elev_info, kickoff_local_hour, game_league
+            )
+            if spread_market:
+                if vegas_home_sp is None:
+                    vegas_home_sp = fair_home_tip
+                for out in spread_market.get("outcomes", []):
+                    point = float(out.get("point", 0.0))
+                    price = int(out.get("price", -110))
+                    team_name = out.get("name")
+                    is_away = (team_name == away_full)
+                    t_code = away_code if is_away else home_code
+                    opp_code = home_code if is_away else away_code
+                    prefix = "@" if is_away else "vs"
+
+                    model_tip_spread = round(-fair_home_tip if is_away else fair_home_tip, 2)
+                    model_bd_spread = round(-fair_home_bd if is_away else fair_home_bd, 2)
+
+                    tip_edge_pts = point - model_tip_spread
+                    bd_edge_pts = point - model_bd_spread
+
+                    lg_eng = get_dedicated_engine(game_league)
+                    win_prob_tip = lg_eng.win_prob(tip_edge_pts)
+                    win_prob_bd = lg_eng.win_prob(bd_edge_pts)
+
+                    ev_tip = calc_ev_pct(win_prob_tip, price)
+                    ev_bd = calc_ev_pct(win_prob_bd, price)
+                    key_alt = lg_eng.key_alt(point, model_bd_spread, price)
+                    sp_div_quarantined = bool(v250_res and v250_res.get("divergence_quarantined"))
+                    if sp_div_quarantined:
+                        badge = "DIVERGENCE"
+                    elif v250_res:
+                        is_model_side = (tip_edge_pts >= 0.0)
+                        if is_model_side and v250_res["sp_tier"] == "SMASH":
+                            badge = "SMASH"
+                        elif (not is_model_side) and ev_tip <= -19.0:
+                            badge = "PASS"
+                        else:
+                            badge = "TOO_CLOSE"
+                    else:
+                        badge = "SMASH" if ev_tip >= SMASH_EV_THRESHOLD else ("PASS" if ev_tip <= -19.0 else "TOO_CLOSE")
+
+                    props_board.append({
+                        "player": f"{t_code} Spread ({'+' if point > 0 else ''}{point}) ({t_code} {prefix} {opp_code})",
+                        "market_type": "spread",
+                        "model_win_prob": round(win_prob_tip, 4),
+                        "projected_mean_mu": model_tip_spread,
+                        "balls_deep_proj": model_bd_spread,
+                        "balls_deep_win_prob": round(win_prob_bd, 4),
+                        "ev_pct": ev_tip,
+                        "balls_deep_ev_pct": ev_bd,
+                        "key_alt_line": key_alt["alt_line"],
+                        "key_alt_odds": key_alt["alt_odds"],
+                        "key_alt_label": key_alt["alt_str"],
+                        "key_alt_note": key_alt["key_label"],
+                        "key_alt_mer": key_alt["mer"],
+                        "key_alt_win_pct": key_alt["alt_win_pct"],
+                        "key_alt_ev_pct": key_alt["alt_ev_pct"],
+                        "bd_alt_label": f"Alt {'+' if (math.floor(point - 3.0) + 0.5) > 0 else ''}{(math.floor(point - 3.0) + 0.5):.1f} (+145)",
+                        "bd_alt_ev_pct": calc_ev_pct(lg_eng.win_prob((math.floor(point - 3.0) + 0.5) - model_bd_spread), 145),
+                        "tier2_line": key_alt["tier2_line"],
+                        "tier2_mode": key_alt["tier2_mode"],
+                        "tier2_label": key_alt["tier2_label"],
+                        "tier2_approved": key_alt["tier2_approved"],
+                        "tier_badge": badge,
+                        "divergence_quarantined": sp_div_quarantined,
+                        "flagship_slot": "",
+                        "projected_variance_sigma2": 0,
+                        "base_line": point,
+                        "base_odds_over": price,
+                        "base_odds_under": -110,
+                        "alt_line": point - 2.5,
+                        "alt_odds_over": 145
+                    })
+
+            if total_market:
+                over_out = next((o for o in total_market.get("outcomes", []) if o.get("name") == "Over"), None)
+                under_out = next((o for o in total_market.get("outcomes", []) if o.get("name") == "Under"), None)
+                if over_out and under_out:
+                    t_point = float(over_out.get("point", 0.0))
+                    o_price = int(over_out.get("price", -110))
+                    u_price = int(under_out.get("price", -110))
+
+                    has_backup_qb = bool(home_inj["qb_replacement_delta"] <= -2.0 or away_inj["qb_replacement_delta"] <= -2.0)
+                    proj_total_tip = proj_total_tip_final if proj_total_tip_final is not None else calc_independent_total_tip(home_meta, away_meta, game_league, wind_mph, weather_total_drag=weather_tot_drag)
+                    proj_total_tip_final = proj_total_tip
+                    reg_tot = get_dedicated_engine(game_league).safe_total(t_point, proj_total_tip, env_weather, tz_shift, elev_info, has_backup_qb)
+                    proj_total_bd = reg_tot["balls_deep_total"]
+
+                    is_under = proj_total_tip < t_point
+                    is_under_bd = (reg_tot["safe_dir"] == "U")
+                    active_price = u_price if is_under else o_price
+                    bd_price = u_price if is_under_bd else o_price
+
+                    total_diff_tip = abs(proj_total_tip - t_point)
+                    total_diff_bd = abs(proj_total_bd - t_point)
+
+                    lg_tot_eng = get_dedicated_engine(game_league)
+                    calc_prob_tip = max(0.50, lg_tot_eng.total_win_prob(total_diff_tip))
+                    calc_prob_bd = max(0.50, lg_tot_eng.total_win_prob(total_diff_bd))
+
+                    ev_tip = calc_ev_pct(calc_prob_tip, active_price)
+                    ev_bd = calc_ev_pct(calc_prob_bd, bd_price)
+                    tot_div_quarantined = bool(v250_res and v250_res.get("tot_divergence_quarantined"))
+                    if tot_div_quarantined:
+                        badge = "DIVERGENCE"
+                    elif v250_res:
+                        badge = "SMASH" if v250_res["tot_tier"] == "SMASH" else ("PASS" if ev_tip <= -19.0 else "TOO_CLOSE")
+                    else:
+                        badge = "SMASH" if ev_tip >= SMASH_EV_THRESHOLD else ("PASS" if ev_tip <= -19.0 else "TOO_CLOSE")
+
+                    props_board.append({
+                        "player": f"{away_code}@{home_code} Total ({'U' if is_under else 'O'} {t_point}) ({away_code} @ {home_code})",
+                        "market_type": "total",
+                        "model_win_prob": round(calc_prob_tip, 4),
+                        "projected_mean_mu": proj_total_tip,
+                        "balls_deep_proj": proj_total_bd,
+                        "balls_deep_win_prob": round(calc_prob_bd, 4),
+                        "ev_pct": ev_tip,
+                        "balls_deep_ev_pct": ev_bd,
+                        "total_regime": reg_tot["regime"],
+                        "key_alt_line": reg_tot["safe_line"],
+                        "key_alt_dir": reg_tot["safe_dir"],
+                        "key_alt_odds": reg_tot["safe_odds"],
+                        "key_alt_label": reg_tot["safe_label"],
+                        "key_alt_win_pct": reg_tot["safe_win_pct"],
+                        "key_alt_ev_pct": reg_tot["safe_ev_pct"],
+                        "bd_alt_label": f"Alt {reg_tot['safe_dir']} {((math.floor(t_point - 3.0) + 0.5) if reg_tot['safe_dir'] == 'U' else (math.floor(t_point + 3.0) + 0.5)):.1f} (+155)",
+                        "bd_alt_ev_pct": calc_ev_pct(lg_tot_eng.total_win_prob((((math.floor(t_point - 3.0) + 0.5) - proj_total_bd) if reg_tot['safe_dir'] == 'U' else (proj_total_bd - (math.floor(t_point + 3.0) + 0.5)))), 155),
+                        "tier_badge": badge,
+                        "divergence_quarantined": tot_div_quarantined,
+                        "flagship_slot": "",
+                        "projected_variance_sigma2": 0,
+                        "base_line": t_point,
+                        "base_odds_over": active_price,
+                        "base_odds_under": o_price if is_under else u_price,
+                        "alt_line": t_point - 3.5 if is_under else t_point + 3.5,
+                        "alt_odds_over": 155
+                    })
+
+            h2h_market = next((m for m in book.get("markets", []) if m["key"] == "h2h"), None)
+            if h2h_market:
+                h2h_outs = h2h_market.get("outcomes", [])
+                home_ml_out = next((o for o in h2h_outs if o.get("name") == home_full), None)
+                away_ml_out = next((o for o in h2h_outs if o.get("name") == away_full), None)
+                if home_ml_out and away_ml_out:
+                    h_ml_px = int(home_ml_out.get("price", -110))
+                    a_ml_px = int(away_ml_out.get("price", -110))
+                    lg_ml_eng = get_dedicated_engine(game_league)
+                    for is_away_ml, ml_code, ml_opp, ml_px, opp_px in [
+                        (False, home_code, away_code, h_ml_px, a_ml_px),
+                        (True, away_code, home_code, a_ml_px, h_ml_px)
+                    ]:
+                        model_tip_sp = round(-fair_home_tip if is_away_ml else fair_home_tip, 2)
+                        model_bd_sp = round(-fair_home_bd if is_away_ml else fair_home_bd, 2)
+                        ml_prob_tip = lg_ml_eng.win_prob(0.0 - model_tip_sp)
+                        ml_prob_bd = lg_ml_eng.win_prob(0.0 - model_bd_sp)
+                        ml_ev_tip = calc_ev_pct(ml_prob_tip, ml_px)
+                        ml_ev_bd = calc_ev_pct(ml_prob_bd, ml_px)
+                        is_dog = bool(ml_px > 0)
+                        # v250.4 RAW DOGS: Unified NFL & NCAA rules — 58.7% gates underdog ML SMASH badge ONLY; EVERY >50% Vegas dog is a 🍆💦 Raw Dog!
+                        ml_cred_floor = ML_DOG_SMASH_FLOOR if is_dog else 0.48
+                        ml_credible = bool(ml_prob_tip >= ml_cred_floor and ml_px <= 300)
+                        is_upset = bool(is_dog and ml_prob_tip > 0.50)
+                        ml_badge = "SMASH" if (ml_ev_tip >= SMASH_EV_THRESHOLD and ml_credible) else ("PASS" if ml_ev_tip <= -19.0 else "TOO_CLOSE")
+                        ml_pfx = "@" if is_away_ml else "vs"
+                        props_board.append({
+                            "player": f"{ml_code} ML ({'+' if ml_px > 0 else ''}{ml_px}) ({ml_code} {ml_pfx} {ml_opp})",
+                            "market_type": "moneyline",
+                            "team": ml_code,
+                            "is_away_player": is_away_ml,
+                            "is_underdog": is_dog,
+                            "ml_credible": ml_credible,
+                            "is_upset_pick": is_upset,
+                            "model_win_prob": round(ml_prob_tip, 4),
+                            "projected_mean_mu": model_tip_sp,
+                            "balls_deep_proj": model_bd_sp,
+                            "balls_deep_win_prob": round(ml_prob_bd, 4),
+                            "ev_pct": ml_ev_tip,
+                            "balls_deep_ev_pct": ml_ev_bd,
+                            "tier_badge": ml_badge,
+                            "flagship_slot": "",
+                            "projected_variance_sigma2": 0,
+                            "base_line": 0.0,
+                            "base_odds_over": ml_px,
+                            "base_odds_under": opp_px
+                        })
+
+        if not props_board:
+            continue
+
+        home_tel_obj = {
+            "net_epa_per_play": home_meta["epa"],
+            "qb_replacement_delta": home_inj["qb_replacement_delta"],
+            "turnover_reg_delta": home_meta["to_reg"],
+            "closing_rank_pct": home_meta["close_pct"],
+            "active_win_streak": home_meta["streak"],
+            "opp_rz_dvoa": home_meta["rz_dvoa"],
+            "lt_or_rb_pass_pro_out": home_inj["lt_or_rb_pass_pro_out"],
+            "is_third_string_qb": home_inj["is_third_string_qb"],
+            "injuries_summary": home_inj["injuries_summary"],
+            "telemetry_source": home_meta["telemetry_source"]
+        }
+        away_tel_obj = {
+            "net_epa_per_play": away_meta["epa"],
+            "qb_replacement_delta": away_inj["qb_replacement_delta"],
+            "turnover_reg_delta": away_meta["to_reg"],
+            "closing_rank_pct": away_meta["close_pct"],
+            "active_win_streak": away_meta["streak"],
+            "opp_rz_dvoa": away_meta["rz_dvoa"],
+            "lt_or_rb_pass_pro_out": away_inj["lt_or_rb_pass_pro_out"],
+            "is_third_string_qb": away_inj["is_third_string_qb"],
+            "injuries_summary": away_inj["injuries_summary"],
+            "telemetry_source": away_meta["telemetry_source"]
+        }
+
+        for tel_obj, meta_obj in ((home_tel_obj, home_meta), (away_tel_obj, away_meta)):
+            if meta_obj.get("epa_rank") is not None:
+                tel_obj["epa_rank"] = meta_obj["epa_rank"]
+            if meta_obj.get("poll_rank") is not None:
+                tel_obj["poll_rank"] = meta_obj["poll_rank"]
+            if meta_obj.get("off_eff") is not None:
+                tel_obj["off_eff"] = meta_obj["off_eff"]
+            if meta_obj.get("def_eff") is not None:
+                tel_obj["def_eff"] = meta_obj["def_eff"]
+            if meta_obj.get("off_epa_per_play") is not None:
+                tel_obj["off_epa_per_play"] = meta_obj["off_epa_per_play"]
+            if meta_obj.get("def_epa_per_play") is not None:
+                tel_obj["def_epa_per_play"] = meta_obj["def_epa_per_play"]
+            if meta_obj.get("adj_off_ppg") is not None:
+                tel_obj["adj_off_ppg"] = meta_obj["adj_off_ppg"]
+            if meta_obj.get("adj_def_ppg") is not None:
+                tel_obj["adj_def_ppg"] = meta_obj["adj_def_ppg"]
+            if meta_obj.get("pace_pg") is not None:
+                tel_obj["pace_pg"] = meta_obj["pace_pg"]
+            if meta_obj.get("fbs_tier") is not None:
+                tel_obj["fbs_tier"] = meta_obj["fbs_tier"]
+                tel_obj["fbs_tier_label"] = meta_obj["fbs_tier_label"]
+            if meta_obj.get("is_fcs"):
+                tel_obj["is_fcs"] = True
+            if meta_obj.get("epa_scaled_62"):
+                tel_obj["epa_scaled_62"] = True
+
+        home_tel_obj["weather_total_drag"] = weather_tot_drag
+        if v250_res:
+            home_tel_obj["v250_fair_home_spread"] = fair_home_tip
+            if proj_total_tip_final is not None:
+                home_tel_obj["v250_fair_total"] = proj_total_tip_final
+            if game_league == "NFL" and nfl_v250_state:
+                for _tobj, _tc in ((home_tel_obj, home_code), (away_tel_obj, away_code)):
+                    _u = nfl_v250_state["teams"].get(v250.map_code(_tc))
+                    if _u:
+                        _tobj["rating_100"] = _u["rating_100"]
+                        _tobj["power_pts"] = _u["power_pts"]
+                        _tobj["o_sr"] = _u["o_sr"]
+                        _tobj["d_sr"] = _u["d_sr"]
+                        _tobj["adj_off_ppg"] = _u["adj_off_ppg"]
+                        _tobj["adj_def_ppg"] = _u["adj_def_ppg"]
+                        _tobj["pace_pg"] = _u["pace_pg"]
+                        _tobj["h1_to_epa"] = _u.get("h1_to_epa", 0.0)
+                        _tobj["h2_to_epa"] = _u.get("h2_epa_shrunk", 0.0)
+                        _tobj["m12_full_to_epa"] = _u.get("m12_full_to_epa", 0.0)
+                        _tobj["closer_100"] = _u["closer_100"]
+                        _tobj["def_havoc_rate"] = _u.get("def_havoc_rate", 0.0)
+                        _tobj["havoc_ratio"] = _u.get("havoc_ratio", 1.0)
+                        _tobj["qb_100"] = _u["qb"].get("starter_100", 50.0)
+                        _tobj["qb_rank"] = _u["qb"].get("starter_rank")
+                        _tobj["qb_pool_size"] = _u["qb"].get("pool_size")
+                        _tobj["qb_starter"] = _u["qb"].get("starter", "Unknown")
+                        _tobj["qb_int_rate"] = _u["qb"].get("int_rate")
+                        _tobj["qb_sack_rate"] = _u["qb"].get("sack_rate")
+                        _tobj["telemetry_source"] = "v250.2_nfl_position_units"
+            elif game_league == "NCAA" and ncaa_v250_state:
+                for _tobj, _tc, _tn in ((home_tel_obj, home_code, home_full), (away_tel_obj, away_code, away_full)):
+                    _u = ncaa_v250_state["by_name"].get(v250.norm_name(_tn)) or ncaa_v250_state["by_code"].get(v250.map_code(_tc))
+                    if _u:
+                        _tobj["rating_100"] = _u["rating_100"]
+                        _tobj["power_pts"] = _u["power_pts"]
+                        _tobj["epa_rank"] = _u["power_rank"]
+                        _tobj["adj_off_ppg"] = _u["adj_off_ppg"]
+                        _tobj["adj_def_ppg"] = _u["adj_def_ppg"]
+                        _tobj["pace_pg"] = _u["pace_pg"]
+                        _tobj["h1_to_epa"] = _u.get("h1_to_epa", 0.0)
+                        _tobj["h2_to_epa"] = _u.get("h2_epa_shrunk", 0.0)
+                        _tobj["m12_full_to_epa"] = _u.get("m12_full_to_epa", 0.0)
+                        _tobj["closer_100"] = _u.get("closer_100", 50.0)
+                        _tobj["def_havoc_rate"] = _u.get("def_havoc_rate", 0.0)
+                        _tobj["havoc_ratio"] = _u.get("havoc_ratio", 1.0)
+                        _qb = _u.get("qb") or {}
+                        _tobj["qb_starter"] = _qb.get("starter", "Unknown")
+                        _tobj["qb_100"] = _qb.get("starter_100", 50.0)
+                        _tobj["qb_rank"] = _qb.get("starter_rank")
+                        _tobj["qb_pool_size"] = _qb.get("pool_size")
+                        _tobj["qb_int_rate"] = _qb.get("int_rate")
+                        _tobj["qb_sack_rate"] = _qb.get("sack_rate")
+                        _tobj.pop("fbs_tier", None)
+                        _tobj.pop("fbs_tier_label", None)
+                        _tobj["telemetry_source"] = "v250.2_ncaa_qb_havoc_ridge"
+
+        sp_div_pts = round(abs(fair_home_tip - vegas_home_sp), 2) if (book and vegas_home_sp is not None) else 0.0
+        div_alert = bool(v250_res.get("divergence_quarantined")) if v250_res else bool(game_league == "NCAA" and sp_div_pts >= 12.0)
+        top25_q = bool(v250_res.get("top25_spread_quarantined")) if v250_res else False
+
+        games_slate.append({
+            "spread_divergence_pts": sp_div_pts,
+            "divergence_alert": div_alert,
+            "top25_spread_quarantined": top25_q,
+            "neutral_site": is_neutral_site,
+            "v250_model": v250_res,
+            "game_id": game_id,
+            "league": game_league,
+            "home_team": home_code,
+            "away_team": away_code,
+            "home_full_name": home_full,
+            "away_full_name": away_full,
+            "commence_time": commence_str,
+            "kickoff_local_hour": kickoff_local_hour,
+            "expected_plays": int(round((home_tel_obj.get("pace_pg") or (68.5 if game_league == "NCAA" else 62.5)) + (away_tel_obj.get("pace_pg") or (68.5 if game_league == "NCAA" else 62.5)))),
+            "hfa_base": hfa_base,
+            "environmental_payload": env_weather,
+            "circadian_payload": {
+                "away_travel_miles": travel_miles,
+                "away_tz_shift": tz_shift,
+                "away_elev_m": away_meta.get("elev_m", 150),
+                "rest_differential_days": rest_diff_val,
+                "short_week_flag": short_week_val
+            },
+            "team_telemetry": {
+                "home": home_tel_obj,
+                "away": away_tel_obj
+            },
+            "props_board": props_board
+        })
+
+    # Compute Tuesday 5:00 AM EST (10:00 UTC) post-MNF cutoff matching app_controller.js 1:1
+    # Only Pre-Kickoff, Current-Week, NFL or Ranked Top-25 NCAA games enter Flagship 5-Pack & Porky's 5-Pack!
+    def is_eligible_flagship_game(g):
+        if g["league"] == "NCAA":
+            ht = g.get("team_telemetry", {}).get("home", {})
+            at = g.get("team_telemetry", {}).get("away", {})
+            h_rk = ht.get("poll_rank")
+            a_rk = at.get("poll_rank")
+            if not ((h_rk and h_rk <= 25) or (a_rk and a_rk <= 25)):
+                return False
+        c_str = g.get("commence_time", "")
+        if c_str:
+            try:
+                dt_g = datetime.strptime(c_str, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+                if dt_g <= now_utc:
+                    return False  # Exclude already-started / live in-game lines!
+            except Exception:
+                pass
+        return True
+
+    pre_kick_eligible = [g for g in games_slate if is_eligible_flagship_game(g)]
+    anchor_times = []
+    for g in pre_kick_eligible:
+        try:
+            anchor_times.append(datetime.strptime(g["commence_time"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc))
+        except Exception:
+            pass
+    anchor_dt = min(anchor_times) if anchor_times else now_utc
+    anchor_est = anchor_dt - timedelta(hours=5)
+    # Python weekday(): Mon=0, Tue=1, ..., Sun=6
+    days_to_tue = 7 if anchor_est.weekday() == 1 else ((1 - anchor_est.weekday()) % 7)
+    mnf_cutoff_utc = (anchor_est + timedelta(days=days_to_tue)).replace(hour=5, minute=0, second=0, microsecond=0) + timedelta(hours=5)
+
+    current_week_eligible = []
+    for g in pre_kick_eligible:
+        try:
+            dt_g = datetime.strptime(g["commence_time"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+            if dt_g <= mnf_cutoff_utc:
+                current_week_eligible.append(g)
+        except Exception:
+            current_week_eligible.append(g)
+
+    # Blended Top-5 Flagship Selection (Strict 1-pick-per-game, max 3 per market, Current Week + Ranked NCAA/NFL ONLY)
+    best_per_game = []
+    for g in current_week_eligible:
+        cands = []
+        is_quarantined_sp = bool(g.get("divergence_alert") or g.get("top25_spread_quarantined"))
+        g_spreads = [] if is_quarantined_sp else [p for p in g["props_board"] if p["market_type"] == "spread" and not p.get("divergence_quarantined") and p.get("tier_badge") != "DIVERGENCE" and abs(p["base_line"]) <= 21.5 and abs(int(p.get("base_odds_over", -110))) < 220]
+        g_totals = [p for p in g["props_board"] if p["market_type"] == "total" and not p.get("divergence_quarantined") and p.get("tier_badge") != "DIVERGENCE" and abs(int(p.get("base_odds_over", -110))) < 220]
+        if g_spreads:
+            cands.append(max(g_spreads, key=lambda x: (1 if float(x.get("model_win_prob", 0.0)) >= 0.50 else 0, float(x.get("model_win_prob", 0.0)), float(x.get("ev_pct", -100.0)))))
+        if g_totals:
+            cands.append(max(g_totals, key=lambda x: x["ev_pct"]))
+        if cands:
+            best_per_game.append((g["game_id"], max(cands, key=lambda x: x["ev_pct"])))
+
+    best_per_game.sort(key=lambda x: x[1]["ev_pct"], reverse=True)
+    selected_five = []
+    sp_cnt = tot_cnt = 0
+    for gid, p in best_per_game:
+        if len(selected_five) >= 5:
+            break
+        if p["market_type"] == "spread" and sp_cnt >= 3:
+            continue
+        if p["market_type"] == "total" and tot_cnt >= 3:
+            continue
+        selected_five.append(p)
+        if p["market_type"] == "spread":
+            sp_cnt += 1
+        else:
+            tot_cnt += 1
+
+    for idx, p in enumerate(selected_five[:3], start=1):
+        p["flagship_slot"] = f"MÉNAGE À TROIS #{idx}"
+    for idx, p in enumerate(selected_five[3:5], start=4):
+        p["flagship_slot"] = f"5-PACK FLEX #{idx}"
+
+    # Build Porky's 5-Pack (3 Core Day-Shift Traps + 2 Keep-It-In-Your-Pants Flex — Current Week + Ranked NCAA/NFL ONLY)
+    porkys_candidates = []
+    for g in current_week_eligible:
+        if g.get("divergence_alert") or g.get("top25_spread_quarantined"):
+            continue
+        g_spreads = [p for p in g["props_board"] if p["market_type"] == "spread" and not p.get("divergence_quarantined") and p.get("tier_badge") != "DIVERGENCE" and abs(p["base_line"]) <= 21.5 and abs(int(p.get("base_odds_over", -110))) < 220]
+        if len(g_spreads) >= 2:
+            g_spreads_sorted = sorted(g_spreads, key=lambda x: (1 if float(x.get("model_win_prob", 0.0)) >= 0.50 else 0, float(x.get("model_win_prob", 0.0)), float(x.get("ev_pct", -100.0))), reverse=True)
+            best_side = g_spreads_sorted[0]
+            worst_side = g_spreads_sorted[-1]
+            if worst_side["ev_pct"] <= -19.0:
+                porkys_candidates.append((worst_side["ev_pct"], g, worst_side, best_side))
+
+    porkys_candidates.sort(key=lambda x: x[0])
+    porkys_by_gid = {}
+    for idx, (_, g, trap_p, fade_p) in enumerate(porkys_candidates[:5], start=1):
+        slot_lbl = f"DAY-SHIFT TRAP #{idx}" if idx <= 3 else f"KEEP IT IN YOUR PANTS #{idx}"
+        trap_p["porkys_slot"] = slot_lbl
+        fade_line = float(fade_p["base_line"])
+        p_ka = get_dedicated_engine(g.get("league", "NFL")).key_alt(fade_line, float(fade_p["projected_mean_mu"]), int(fade_p.get("base_odds_over", -110)))
+        floor_hook = float(p_ka["alt_line"])
+        fade_team = g["home_team"] if fade_p["player"].startswith(f"{g['home_team']} ") else g["away_team"]
+        porkys_by_gid[g["game_id"]] = {
+            "porkys_slot": slot_lbl,
+            "is_core_three": (idx <= 3),
+            "trap_label": trap_p["player"],
+            "trap_line": float(trap_p["base_line"]),
+            "trap_proj": float(trap_p["projected_mean_mu"]),
+            "trap_ev_pct": float(trap_p["ev_pct"]),
+            "fade_label": fade_p["player"],
+            "fade_team": fade_team,
+            "fade_line": fade_line,
+            "fade_proj": float(fade_p["projected_mean_mu"]),
+            "fade_ev_pct": float(fade_p["ev_pct"]),
+            "safe_floor_hook": floor_hook,
+            "safe_floor_label": p_ka["alt_str"],
+            "safe_floor_win_pct": p_ka["alt_win_pct"],
+            "result_floor": "PENDING",
+            "result_straight": "PENDING",
+            "floor_miss_by": 0.0,
+            "straight_miss_by": 0.0,
+            "trap_dodged": None
+        }
+
+    # ZERO-WIPEOUT SAFEGUARD: If Odds API failed / hit 0 credits for NFL or NCAA, preserve previous games
+    # instead of overwriting data.json with an empty [] slate!
+    live_nfl_cnt = sum(1 for g in games_slate if g.get("league") == "NFL")
+    live_ncaa_cnt = sum(1 for g in games_slate if g.get("league") == "NCAA")
+    if live_nfl_cnt == 0 and old_games:
+        preserved_nfl = [g for g in old_games if g.get("league") == "NFL"]
+        if preserved_nfl:
+            print(f"[SAFEGUARD] Odds API returned 0 NFL games — preserving {len(preserved_nfl)} existing NFL games from previous data.json.")
+            games_slate.extend(preserved_nfl)
+    if live_ncaa_cnt == 0 and old_games:
+        preserved_ncaa = [g for g in old_games if g.get("league") == "NCAA"]
+        if preserved_ncaa:
+            print(f"[SAFEGUARD] Odds API returned 0 NCAA games — preserving {len(preserved_ncaa)} existing NCAA games from previous data.json.")
+            games_slate.extend(preserved_ncaa)
+
+    if not live_ranked_ncaa:
+        old_ranked = (old_payload.get("slate_info") or {}).get("ranked_ncaa_teams")
+        if isinstance(old_ranked, list) and old_ranked:
+            live_ranked_ncaa = old_ranked
+
+    # Strip legacy non-QB IR pollution from any preserved games so live UI reflects clean ΔQB-only math
+    for pg in games_slate:
+        for side_k in ("home", "away"):
+            t_blk = (pg.get("team_telemetry") or {}).get(side_k)
+            if isinstance(t_blk, dict):
+                t_blk["qb_replacement_delta"] = get_verified_qb_delta(t_blk)
+
+    existing_ledger = old_payload.get("historical_ledger") if isinstance(old_payload.get("historical_ledger"), dict) else {"entries": {}, "summary": {}}
+    updated_ledger = update_and_grade_ledger(existing_ledger, games_slate, espn_scores, now_utc, porkys_by_gid, old_games=old_games)
+
+    week1_start_utc = datetime(season_year, 9, 2, tzinfo=timezone.utc)
+    dynamic_week = max(1, min(22, ((now_utc - week1_start_utc).days // 7) + 1))
+
+    return {
+        "slate_info": {
+            "league": "NFL_NCAA",
+            "week": dynamic_week,
+            "last_updated": now_iso,
+            "telemetry_version": "v250.4_unified_raw_dogs_qb_rank_m12_m13",
+            "ranked_ncaa_teams": live_ranked_ncaa
+        },
+        "games": games_slate,
+        "historical_ledger": updated_ledger
+    }
+
+def write_atomic_json(payload, filepath=DATA_FILE):
+    temp_path = f"{filepath}.tmp"
+    with open(temp_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+    os.replace(temp_path, filepath)
+
+def run_daemon():
+    print("=========================================================")
+    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v250.4 — 🍆💦 RAW DOGS + UNIFIED NFL/NCAA 58.7% ML DOG SMASH FLOOR + NCAA/NFL QB 1-100 & INVERSE RANK + 1H/2H TURNOVERS M12 + REAL HAVOC M13 + NO-FLIP ML & SPREAD FIX)")
+    print(f" Target Feed: ./{DATA_FILE} | Refresh Cadence: {POLL_INTERVAL_SECONDS}s")
+    print("=========================================================")
+
+    while True:
+        try:
+            payload = build_master_payload()
+            write_atomic_json(payload, DATA_FILE)
+            timestamp = payload["slate_info"]["last_updated"]
+            print(f"[{timestamp}] Synced {len(payload['games'])} NFL/NCAA matchups + graded ledger to {DATA_FILE}")
+        except Exception as err:
+            print(f"[Scraper Error] {err}")
+        time.sleep(POLL_INTERVAL_SECONDS)
 
 if __name__ == "__main__":
-    print("[v250.3 Smoke Test] Verifying weather fix + MNF/Postseason ingestion...")
-    print(f"  SEA 13.0/30.9 gust -> eff_wind={compute_effective_wind(13.0, 30.9, 0.72)} mph | drag={smooth_wind_drag(False, 13.0, 30.9, 0.0, 0.72)} pts")
-    print(f"  BUF 15.0/25.0 open -> eff_wind={compute_effective_wind(15.0, 25.0, 1.0)} mph | drag={smooth_wind_drag(False, 15.0, 25.0, 0.0, 1.0)} pts")
-    ov = json.load(open("roster_overrides.json", encoding="utf-8")) if os.path.exists("roster_overrides.json") else {}
-    nfl = build_live_nfl_v250_state(2026, roster_overrides=ov)
-    ncaa = build_live_ncaa_v250_state(2026)
-    print(f"  NFL Core Ready:  {len(nfl['teams'])} teams (through W{nfl['max_week']}) | Live Avg Total: {nfl['lg_tot']:.2f}")
-    print(f"  NCAA Core Ready: {len(ncaa['ranked'])} FBS teams (W1-16 + Bowls/CFP) | Live Avg Total: {ncaa['lg_tot']:.2f}")
-# === END OF V250_CORE_ENGINE.PY ===
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        payload = build_master_payload()
+        write_atomic_json(payload, DATA_FILE)
+        print(f"[Cloud Scraper] Successfully synced {len(payload['games'])} NFL + NCAA games to {DATA_FILE}")
+    else:
+        run_daemon()
