@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX v250.4 — LOCKED PURE-FOOTBALL CORE ENGINE (PRODUCTION MODULE — AUTO NEUTRAL-SITE & VENUE LOOKUP)
+DIXPIX v250.6 — LOCKED PURE-FOOTBALL CORE ENGINE (PRODUCTION MODULE — AUTO BOWL OPT-OUT/PORTAL ENGINE + AUTO NEUTRAL-SITE VENUE LOOKUP)
 Validated across 322 NFL games (2025 W5-18 + 2026 W5-12) & 133 NCAA FBS games (2026 W12-13).
 v250.3 Upgrades:
   - Fixed Open-Meteo gust hijacking: anchored eff_wind_mph to sustained wind + damped/capped gust
@@ -25,7 +25,8 @@ Exports:
   - smooth_wind_drag(is_dome, wind_mph, gusts_mph=0.0, precip=0.0, shelter_mult=1.0)
   - calc_m11_elevation(home_c, away_c, neutral=False)
   - build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
-  - build_live_ncaa_v250_state(season=2026, cutoff_date=None)
+  - parse_ncaa_roster_overrides(roster_overrides=None, ref_date=None)
+  - build_live_ncaa_v250_state(season=2026, cutoff_date=None, roster_overrides=None)
   - evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot, wx_payload, ...)
   - evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, vegas_tot, wx_payload, ...)
 """
@@ -251,6 +252,8 @@ KNOWN_NEUTRAL_VENUES = {
     "arena corinthians":               {"venue": "Arena Corinthians", "lat": -23.55, "lon": -46.47, "elev_m": 760, "tz": -3, "is_dome": False},
     "estadio azteca":                  {"venue": "Estadio Azteca", "lat": 19.30, "lon": -99.15, "elev_m": 2200, "tz": -6, "is_dome": False},
     "aviva stadium":                   {"venue": "Aviva Stadium", "lat": 53.34, "lon": -6.23, "elev_m": 6, "tz": 0, "is_dome": False},
+    "ford center at the star":         {"venue": "Ford Center at the Star", "lat": 33.11, "lon": -96.83, "elev_m": 225, "tz": -6, "is_dome": True},
+    "hiram bithorn stadium":           {"venue": "Hiram Bithorn Stadium", "lat": 18.42, "lon": -66.07, "elev_m": 15, "tz": -4, "is_dome": False},
 }
 
 VENUE_GEOCODE_CACHE = {}
@@ -1225,7 +1228,88 @@ def _build_ncaa_qb_ratings(season=2026, fbs_names=None, fbs_codes=None):
 # ==============================================================================
 # 4. NCAA v250.3 STATE BUILDER (ZERO TIERS — 15-PASS RIDGE + QB 1-100/RANK + M12 TURNOVERS + REAL HAVOC M13)
 # ==============================================================================
-def build_live_ncaa_v250_state(season=2026, cutoff_date=None):
+def parse_ncaa_roster_overrides(roster_overrides=None, ref_date=None):
+    """
+    Parses the optional 'NCAA' block from roster_overrides.json for Bowl Season opt-outs,
+    transfer portal departures, late QB changes, and coaching changes.
+    Supported fields per team key (team code like 'UGA'/'MIA' or full team name):
+      - qb_delta_pts (float, e.g. -3.5 to -6.0): QB1 opt-out / portal shock (clamped [-7.5, +2.0])
+      - roster_optout_pts (float, e.g. -1.5 to -5.0): Non-QB starter opt-outs/portal drain (clamped [-8.0, 0.0])
+      - total_delta_pts (float, optional): Explicit total adjustment; defaults to 0.45*qb + 0.30*roster_optout
+      - hc_changed (bool): Triggers M13 Coach/QB Lock (blocks fake underdog spoiler boosts)
+      - lt_or_rb_pass_pro_out (bool): Flags compromised O-Line/pass-pro for M5 Sack-Trauma
+      - is_third_string_qb (bool): Flags 3rd-string QB guardrail
+      - note (str): Short human-readable summary surfaced on Picks cards & Research Inspector
+      - expires (str, optional 'YYYY-MM-DD'): Auto-expires override strictly after this date
+    Keys starting with '_' are ignored (safe for comments/examples).
+    """
+    if not isinstance(roster_overrides, dict):
+        return {}
+    raw_ncaa = roster_overrides.get("NCAA")
+    if not isinstance(raw_ncaa, dict):
+        return {}
+
+    today_str = str(ref_date or datetime.now(timezone.utc).strftime("%Y-%m-%d"))[:10]
+    parsed = {}
+    for raw_k, entry in raw_ncaa.items():
+        if not raw_k or str(raw_k).startswith("_") or not isinstance(entry, dict):
+            continue
+        if entry.get("enabled") is False:
+            continue
+        exp = str(entry.get("expires") or "").strip()[:10]
+        if exp and len(exp) == 10 and today_str > exp:
+            continue
+
+        qb_d = round(clamp(float(entry.get("qb_delta_pts", 0.0) or 0.0), -7.5, 2.0), 2)
+        opt_d = round(clamp(float(entry.get("roster_optout_pts", 0.0) or 0.0), -8.0, 0.0), 2)
+        raw_tot_d = entry.get("total_delta_pts")
+        tot_d = round(clamp(float(raw_tot_d), -6.5, 2.5), 2) if raw_tot_d not in (None, "") else None
+        hc_ch = bool(entry.get("hc_changed", False))
+        ol_out = bool(entry.get("lt_or_rb_pass_pro_out", False))
+        qb3 = bool(entry.get("is_third_string_qb", False))
+        note = str(entry.get("note") or "").strip()
+
+        if qb_d == 0.0 and opt_d == 0.0 and (tot_d is None or tot_d == 0.0) and not (hc_ch or ol_out or qb3 or note):
+            continue
+
+        clean_ov = {
+            "raw_key": str(raw_k).strip(),
+            "qb_delta_pts": qb_d,
+            "roster_optout_pts": opt_d,
+            "total_delta_pts": tot_d,
+            "hc_changed": hc_ch,
+            "lt_or_rb_pass_pro_out": ol_out,
+            "is_third_string_qb": qb3,
+            "note": note,
+        }
+        code_k = map_code(raw_k)
+        name_k = norm_name(raw_k)
+        if code_k:
+            parsed[f"code:{code_k}"] = clean_ov
+        if name_k:
+            parsed[f"name:{name_k}"] = clean_ov
+    return parsed
+
+
+def apply_ncaa_overrides_to_state(ncaa_state, roster_overrides=None, ref_date=None):
+    """Attaches auto-scraped (plus optional manual) NCAA Bowl opt-out/portal/HC overrides onto a built ncaa_state."""
+    if not isinstance(ncaa_state, dict):
+        return ncaa_state
+    bowl_overrides = parse_ncaa_roster_overrides(roster_overrides, ref_date=ref_date)
+    ncaa_state["bowl_overrides"] = bowl_overrides
+    for rec in (ncaa_state.get("ranked") or []):
+        ov_hit = bowl_overrides.get(f"code:{rec.get('code', '')}") or bowl_overrides.get(f"name:{rec.get('name', '')}")
+        if ov_hit:
+            rec["bowl_override"] = ov_hit
+        else:
+            rec.pop("bowl_override", None)
+    if bowl_overrides:
+        n_ov_teams = len({id(v) for v in bowl_overrides.values()})
+        print(f"[v250.6 NCAA Auto Bowl Wire] Attached live opt-out/portal/HC adjustments for {n_ov_teams} FBS team(s).")
+    return ncaa_state
+
+
+def build_live_ncaa_v250_state(season=2026, cutoff_date=None, roster_overrides=None):
     fbs_names, fbs_codes = set(), set()
     try:
         r = requests.get("https://site.api.espn.com/apis/v2/sports/football/college-football/standings?group=80", headers=HEADERS, timeout=15)
@@ -1423,7 +1507,20 @@ def build_live_ncaa_v250_state(season=2026, cutoff_date=None):
     for idx, rec in enumerate(uniq, 1):
         rec["power_rank"] = idx
 
-    return {"season": season, "lg_tot": lg_tot, "by_code": teams_by_code, "by_name": teams_by_name, "ranked": uniq}
+    bowl_overrides = parse_ncaa_roster_overrides(roster_overrides, ref_date=cutoff_date)
+    if bowl_overrides:
+        n_ov_teams = len({id(v) for v in bowl_overrides.values()})
+        print(f"[v250.5 NCAA Bowl Overrides] Active portal/opt-out/HC overrides loaded for {n_ov_teams} team(s).")
+        for rec in uniq:
+            ov_hit = bowl_overrides.get(f"code:{rec.get('code', '')}") or bowl_overrides.get(f"name:{rec.get('name', '')}")
+            if ov_hit:
+                rec["bowl_override"] = ov_hit
+
+    return {
+        "season": season, "lg_tot": lg_tot,
+        "by_code": teams_by_code, "by_name": teams_by_name, "ranked": uniq,
+        "bowl_overrides": bowl_overrides,
+    }
 
 
 def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, vegas_tot, wx_payload,
@@ -1449,7 +1546,24 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
     )
     w_comp_away = (1.0 if vegas_home_sp < 0 else -1.0) * clamp((eff_w - 8.0) * 0.15, 0.0, 1.5) if ((not is_dome) and eff_w >= 9.0 and abs(vegas_home_sp) >= 3.0) else 0.0
     tz_home_pts = round(min(0.85, 0.24 * abs(int(away_tz_shift or 0)) * (1.25 if int(away_tz_shift or 0) > 0 else 0.80)), 2) if (away_tz_shift and not neutral) else 0.0
-    qb_inj_diff = float(espn_away_qb_delta or 0.0) - float(espn_home_qb_delta or 0.0)
+
+    # Bowl Season / Transfer Portal / Opt-Out Overrides (zero effect when no override is configured)
+    ov_map = ncaa_state.get("bowl_overrides") or {}
+    h_ov = ov_map.get(f"code:{hc}") or ov_map.get(f"name:{norm_name(home_name)}") or hm.get("bowl_override") or {}
+    a_ov = ov_map.get(f"code:{ac}") or ov_map.get(f"name:{norm_name(away_name)}") or am.get("bowl_override") or {}
+
+    h_qb_ov = float(h_ov.get("qb_delta_pts", 0.0) or 0.0)
+    a_qb_ov = float(a_ov.get("qb_delta_pts", 0.0) or 0.0)
+    h_qb_espn = float(espn_home_qb_delta or 0.0)
+    a_qb_espn = float(espn_away_qb_delta or 0.0)
+    # Never double-count if ESPN medical wire and manual override flag the same QB out
+    eff_home_qb = min(h_qb_espn, h_qb_ov) if h_qb_ov < 0 else (h_qb_ov if h_qb_ov > 0 else h_qb_espn)
+    eff_away_qb = min(a_qb_espn, a_qb_ov) if a_qb_ov < 0 else (a_qb_ov if a_qb_ov > 0 else a_qb_espn)
+    qb_inj_diff = round(eff_away_qb - eff_home_qb, 2)
+
+    h_optout_pts = float(h_ov.get("roster_optout_pts", 0.0) or 0.0)
+    a_optout_pts = float(a_ov.get("roster_optout_pts", 0.0) or 0.0)
+    optout_home_diff = round(a_optout_pts - h_optout_pts, 2)
 
     # 1. QB Pressure/Turnover Vulnerability vs. Opposing Defensive Havoc Mismatch (capped ±2.50 pts)
     h_qb = hm.get("qb") or {}
@@ -1466,15 +1580,16 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
     # 2. Real M12 1H + 2H Turnover Differential Edge (capped ±1.25 pts; positive favors HOME)
     m12_home_pts = round(clamp((float(hm.get("m12_full_to_epa", 0.0)) - float(am.get("m12_full_to_epa", 0.0))) * 0.28, -1.25, 1.25), 2)
 
-    # 3. Real-Havoc M13 Spoiler/Trap Overlay (capped ±1.25 pts)
+    # 3. Real-Havoc M13 Spoiler/Trap Overlay (capped ±1.25 pts; locked out if underdog hc_changed is True)
     home_is_dog = vegas_home_sp > 0
     dog_hv = h_hv if home_is_dog else a_hv
+    dog_hc_changed = bool(h_ov.get("hc_changed")) if home_is_dog else bool(a_ov.get("hc_changed"))
     m13_home_pts = 0.0
-    if dog_hv > 1.08 and abs(vegas_home_sp) <= 10.5 and not ((not home_is_dog) and elev["zone"] >= 7):
+    if (not dog_hc_changed) and dog_hv > 1.08 and abs(vegas_home_sp) <= 10.5 and not ((not home_is_dog) and elev["zone"] >= 7):
         m13_home_pts = round((1.0 if home_is_dog else -1.0) * clamp((dog_hv - 1.0) * 3.0, 0.0, 1.25), 2)
 
     fair_home_sp = round(
-        (am["power_pts"] - hm["power_pts"]) + qb_inj_diff - hfa - tz_home_pts
+        (am["power_pts"] - hm["power_pts"]) + qb_inj_diff + optout_home_diff - hfa - tz_home_pts
         + elev["psi_elev"] + w_comp_away - qb_havoc_home_pts - m12_home_pts - m13_home_pts,
         2,
     )
@@ -1510,9 +1625,12 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
             ),
         )
     )
-    qb_tot_drag = 0.45 * (min(0.0, float(espn_home_qb_delta or 0.0)) + min(0.0, float(espn_away_qb_delta or 0.0)))
+    qb_tot_drag = 0.45 * (min(0.0, eff_home_qb) + min(0.0, eff_away_qb))
+    h_tot_ov = float(h_ov["total_delta_pts"]) if (h_ov.get("total_delta_pts") is not None) else (0.30 * min(0.0, h_optout_pts))
+    a_tot_ov = float(a_ov["total_delta_pts"]) if (a_ov.get("total_delta_pts") is not None) else (0.30 * min(0.0, a_optout_pts))
+    optout_tot_drag = round(clamp(h_tot_ov + a_tot_ov, -8.0, 4.0), 2)
 
-    fair_tot = round(clamp(lg_tot + 0.72 * sc_dev + pace_adj + run_bleed + wx_drag + elev["tot_drag"] + qb_tot_drag, 30.0, 78.0), 1)
+    fair_tot = round(clamp(lg_tot + 0.72 * sc_dev + pace_adj + run_bleed + wx_drag + elev["tot_drag"] + qb_tot_drag + optout_tot_drag, 30.0, 78.0), 1)
     tot_dir = "U" if fair_tot < vegas_tot else "O"
     tot_gap = round(abs(fair_tot - vegas_tot), 2)
     tot_prob = win_prob(tot_gap, K_NCAA_TOT)
@@ -1532,10 +1650,23 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
         "lg_tot": lg_tot, "smooth_wind_drag": wx_drag,
         "wx_tag": "DOME" if is_dome else f"{int(round(wx_payload.get('temperature_f', 54)))}F/{eff_w:.0f}mph",
         "elev_1q_signal": elev["q1_signal"],
+        "bowl_overrides": {
+            "has_override": bool(h_ov or a_ov),
+            "home_qb_delta": round(h_qb_ov, 2),
+            "away_qb_delta": round(a_qb_ov, 2),
+            "home_optout_pts": round(h_optout_pts, 2),
+            "away_optout_pts": round(a_optout_pts, 2),
+            "optout_tot_drag": optout_tot_drag,
+            "home_hc_changed": bool(h_ov.get("hc_changed", False)),
+            "away_hc_changed": bool(a_ov.get("hc_changed", False)),
+            "home_note": h_ov.get("note", ""),
+            "away_note": a_ov.get("note", ""),
+        },
         "ncaa_breakdown": {
             "qb_havoc_home_pts": qb_havoc_home_pts,
             "m12_turnover_home_pts": m12_home_pts,
             "m13_havoc_home_pts": m13_home_pts,
+            "optout_home_diff": optout_home_diff,
             "home_qb": f"{h_qb.get('starter', 'Unknown')} (#{h_qb.get('starter_rank') or '--'}/{h_qb.get('pool_size') or '--'} | {h_qb.get('starter_100', 50.0)})",
             "away_qb": f"{a_qb.get('starter', 'Unknown')} (#{a_qb.get('starter_rank') or '--'}/{a_qb.get('pool_size') or '--'} | {a_qb.get('starter_100', 50.0)})",
         },
@@ -1548,7 +1679,7 @@ if __name__ == "__main__":
     print(f"  BUF 15.0/25.0 open -> eff_wind={compute_effective_wind(15.0, 25.0, 1.0)} mph | drag={smooth_wind_drag(False, 15.0, 25.0, 0.0, 1.0)} pts")
     ov = json.load(open("roster_overrides.json", encoding="utf-8")) if os.path.exists("roster_overrides.json") else {}
     nfl = build_live_nfl_v250_state(2026, roster_overrides=ov)
-    ncaa = build_live_ncaa_v250_state(2026)
+    ncaa = build_live_ncaa_v250_state(2026, roster_overrides=ov)
     print(f"  NFL Core Ready:  {len(nfl['teams'])} teams (through W{nfl['max_week']}) | Live Avg Total: {nfl['lg_tot']:.2f}")
     print(f"  NCAA Core Ready: {len(ncaa['ranked'])} FBS teams (W1-16 + Bowls/CFP) | Live Avg Total: {ncaa['lg_tot']:.2f}")
 # === END OF V250_CORE_ENGINE.PY ===
