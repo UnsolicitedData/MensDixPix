@@ -1,18 +1,27 @@
 #!/usr/bin/env python3
 """
-DIXPIX v250.2 — LOCKED PURE-FOOTBALL CORE ENGINE (PRODUCTION MODULE)
+DIXPIX v250.3 — LOCKED PURE-FOOTBALL CORE ENGINE (PRODUCTION MODULE)
 Validated across 322 NFL games (2025 W5-18 + 2026 W5-12) & 133 NCAA FBS games (2026 W12-13).
+v250.3 Upgrades:
+  - Fixed Open-Meteo gust hijacking: anchored eff_wind_mph to sustained wind + damped/capped gust
+    excess (min(5.0, 0.20 * (gust - sustained))) instead of max(wind, 0.72 * gust)
+  - 3-hour game-window weather averaging (kickoff, +1h, +2h weighted 40/35/25)
+  - Auto-detected stadium canopy/bowl shelter multiplier (SEA 0.72, MIA 0.75) by code or lat/lon
+  - 30-minute TTL on HOURLY_WEATHER_CACHE so live daemons stop serving stale morning forecasts
+  - Fixed MNF roster_overrides drop: accepts ov_wk in (eff_max_wk, next_wk) + NFL postseason support
+  - Extended NCAA ESPN scoreboard ingestion to Week 16 (Army-Navy) + seasontype=3 (Bowls & CFP)
 v250.2 Upgrades:
   - Individual QB Continuous 1-100 Rating + Inverse Rank (#1 best -> #N worst) for BOTH NFL & NCAA
-    (Free SportsDataverse espn_cfb_player_box for NCAA QBs + nflverse stats_player for NFL QBs; optional CFBD_API_KEY hook)
+    (Free SportsDataverse espn_cfb_player_box for NCAA QBs + nflverse stats_player for NFL QBs)
   - QB Pressure / Turnover Vulnerability vs. Opposing Defensive Havoc Mismatch Pricing (NCAA & NFL)
   - True M12 Full-Game Turnover Matrix: 1st-Half (Q1+Q2) + 2nd-Half Closing (0.382 Q3 + 0.618 Q4)
   - Real Defensive Havoc Rate (Sacks + TFLs + INTs + Forced Fumbles + PBUs / plays) for M13 M_rise
 
 Exports:
-  - fetch_kickoff_hourly_weather(lat, lon, commence_time_iso, elev_m=0, is_dome=False)
+  - fetch_kickoff_hourly_weather(lat, lon, commence_time_iso, elev_m=0, is_dome=False, home_code="")
   - resolve_neutral_venue_override(league, away_code, home_code, commence_time_iso="")
-  - smooth_wind_drag(is_dome, wind_mph, gusts_mph=0.0, precip=0.0)
+  - compute_effective_wind(wind_mph, gusts_mph=0.0, shelter_mult=1.0)
+  - smooth_wind_drag(is_dome, wind_mph, gusts_mph=0.0, precip=0.0, shelter_mult=1.0)
   - calc_m11_elevation(home_c, away_c, neutral=False)
   - build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
   - build_live_ncaa_v250_state(season=2026, cutoff_date=None)
@@ -32,7 +41,7 @@ from datetime import datetime, timezone
 import requests
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixEngine/250.2",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixEngine/250.3",
     "Accept": "application/json",
 }
 
@@ -81,6 +90,12 @@ NFL_STADIUMS = {
     "PIT": (40.45, -80.02, 223, False),  "SF":  (37.40, -121.97, 7, False),
     "SEA": (47.60, -122.33, 4, False),   "TB":  (27.98, -82.50, 12, False),
     "TEN": (36.17, -86.77, 130, False),  "WAS": (38.91, -76.86, 60, False),
+}
+
+# Outdoor stadiums with substantial roof canopies / deep bowls that mute 10m open-air wind
+PARTIAL_ROOF_SHELTER = {
+    "SEA": 0.72,  # Lumen Field: cantilevered twin canopies + steep enclosed bowl walls
+    "MIA": 0.75,  # Hard Rock Stadium: 4-sided open-air canopy shading 92% of seating
 }
 
 NCAA_HOST_COORDS = {
@@ -134,6 +149,7 @@ NEUTRAL_SITE_OVERRIDES_2026 = {
 
 SNOW_WMO_CODES = {71, 73, 75, 77, 85, 86}
 RAIN_WMO_CODES = {51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99}
+WEATHER_CACHE_TTL_SEC = 1800
 HOURLY_WEATHER_CACHE = {}
 
 
@@ -232,9 +248,38 @@ def _download_sdv_release_csv(release_tag, season, fallback_names, timeout=30):
 
 
 # ==============================================================================
-# 1. OPEN-METEO KICKOFF-HOUR WEATHER (&hourly=, EXACT UTC KICKOFF MATCH)
+# 1. OPEN-METEO KICKOFF-WINDOW WEATHER (SUSTAINED-ANCHORED + SHELTER + 30M TTL)
 # ==============================================================================
-def derive_weather_badges(temp_f, wind_mph, gusts_mph=0.0, rain=0.0, snow=0.0, precip=0.0, w_code=0, is_dome=False):
+def get_stadium_shelter_mult(lat=None, lon=None, home_code=""):
+    """Returns field-level wind shelter multiplier (1.0 open; 0.72 SEA Lumen, 0.75 MIA Hard Rock)."""
+    hc = map_code(home_code)
+    if hc in PARTIAL_ROOF_SHELTER:
+        return PARTIAL_ROOF_SHELTER[hc]
+    if lat is not None and lon is not None:
+        try:
+            la, lo = float(lat), float(lon)
+            for code, mult in PARTIAL_ROOF_SHELTER.items():
+                slat, slon, _, _ = NFL_STADIUMS[code]
+                if abs(la - slat) <= 0.05 and abs(lo - slon) <= 0.05:
+                    return mult
+        except (TypeError, ValueError):
+            pass
+    return 1.0
+
+
+def compute_effective_wind(wind_mph, gusts_mph=0.0, shelter_mult=1.0):
+    """
+    Anchors field-level wind to sustained wind_speed_10m + damped/capped gust excess.
+    Prevents single 3-second Open-Meteo 10m gust spikes from hijacking game totals.
+    """
+    w = max(0.0, float(wind_mph or 0.0))
+    g = max(w, float(gusts_mph if gusts_mph not in (None, "") else w))
+    gust_add = min(5.0, 0.20 * max(0.0, g - w))
+    sh = clamp(float(shelter_mult if shelter_mult is not None else 1.0), 0.50, 1.00)
+    return round((w + gust_add) * sh, 1)
+
+
+def derive_weather_badges(temp_f, wind_mph, gusts_mph=0.0, rain=0.0, snow=0.0, precip=0.0, w_code=0, is_dome=False, shelter_mult=1.0):
     if is_dome:
         return []
     badges = []
@@ -243,35 +288,37 @@ def derive_weather_badges(temp_f, wind_mph, gusts_mph=0.0, rain=0.0, snow=0.0, p
         badges.append("SNOW")
     if wc in RAIN_WMO_CODES or float(rain or 0.0) > 0.0 or (float(precip or 0.0) > 0.0 and "SNOW" not in badges):
         badges.append("RAIN")
-    if float(wind_mph or 0.0) >= 9.0 or float(gusts_mph or 0.0) >= 16.0:
+    eff_w = compute_effective_wind(wind_mph, gusts_mph, shelter_mult=shelter_mult)
+    if eff_w >= 10.5 or float(wind_mph or 0.0) >= 11.0:
         badges.append("WIND")
     if float(temp_f if temp_f is not None else 58.0) <= 32.0:
         badges.append("FREEZE")
     return badges
 
 
-def smooth_wind_drag(is_dome, wind_mph, gusts_mph=0.0, precip=0.0):
-    """Smooth continuous kickoff wind curve starting at 7 mph (ZERO cliff at 10 mph, ZERO dry-cold penalty)."""
+def smooth_wind_drag(is_dome, wind_mph, gusts_mph=0.0, precip=0.0, shelter_mult=1.0):
+    """Smooth continuous kickoff wind curve starting at 7 mph (ZERO cliff at 10 mph, ZERO gust hijack)."""
     if is_dome:
         return 0.85
-    eff_w = max(float(wind_mph or 0.0), 0.72 * float(gusts_mph or wind_mph or 0.0))
+    eff_w = compute_effective_wind(wind_mph, gusts_mph, shelter_mult=shelter_mult)
     w_over = max(0.0, eff_w - 7.0)
-    w_drag = -min(6.0, 0.12 * w_over + 0.015 * (w_over ** 2))
+    w_drag = -min(4.5, 0.12 * w_over + 0.012 * (w_over ** 2))
     p_drag = -min(2.2, float(precip or 0.0) * 1.1)
     return round(w_drag + p_drag, 2)
 
 
-def fetch_kickoff_hourly_weather(lat, lon, commence_time_iso, elev_m=0, is_dome=False):
-    """Pulls exact UTC kickoff-hour weather from Open-Meteo /v1/forecast (&hourly=)."""
+def fetch_kickoff_hourly_weather(lat, lon, commence_time_iso, elev_m=0, is_dome=False, home_code=""):
+    """Pulls 3-hour UTC game-window weather from Open-Meteo /v1/forecast with 30-min TTL & bowl shelter."""
     if is_dome:
         return {
             "temperature_f": 72.0, "wind_mph": 0.0, "wind_gusts_mph": 0.0, "eff_wind_mph": 0.0,
-            "pressure_hpa": 1013.25, "precipitation": 0.0, "rain": 0.0, "snowfall": 0.0,
+            "shelter_mult": 0.0, "pressure_hpa": 1013.25, "precipitation": 0.0, "rain": 0.0, "snowfall": 0.0,
             "weather_code": 0, "weather_badges": [], "is_dome": True, "elevation_m": elev_m,
             "smooth_wind_drag": 0.85, "weather_source": "dome_fixed",
         }
 
     lat_r, lon_r = round(float(lat), 2), round(float(lon), 2)
+    shelter_mult = get_stadium_shelter_mult(lat_r, lon_r, home_code=home_code)
     target_hour = ""
     if commence_time_iso:
         try:
@@ -285,7 +332,9 @@ def fetch_kickoff_hourly_weather(lat, lon, commence_time_iso, elev_m=0, is_dome=
             target_hour = ""
 
     ck = f"{lat_r}_{lon_r}"
-    if ck not in HOURLY_WEATHER_CACHE:
+    now_ts = datetime.now(timezone.utc).timestamp()
+    cached = HOURLY_WEATHER_CACHE.get(ck)
+    if (not cached) or ((now_ts - cached.get("ts", 0.0)) >= WEATHER_CACHE_TTL_SEC):
         url = (
             f"https://api.open-meteo.com/v1/forecast?latitude={lat_r}&longitude={lon_r}"
             f"&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,surface_pressure,precipitation,rain,snowfall,weather_code"
@@ -295,25 +344,45 @@ def fetch_kickoff_hourly_weather(lat, lon, commence_time_iso, elev_m=0, is_dome=
         try:
             resp = requests.get(url, headers=HEADERS, timeout=10)
             if resp.status_code == 200:
-                HOURLY_WEATHER_CACHE[ck] = resp.json()
+                HOURLY_WEATHER_CACHE[ck] = {"ts": now_ts, "data": resp.json()}
+            elif not cached:
+                HOURLY_WEATHER_CACHE[ck] = {"ts": now_ts, "data": {}}
         except Exception:
-            HOURLY_WEATHER_CACHE[ck] = {}
+            if not cached:
+                HOURLY_WEATHER_CACHE[ck] = {"ts": now_ts, "data": {}}
 
-    data = HOURLY_WEATHER_CACHE.get(ck) or {}
+    data = (HOURLY_WEATHER_CACHE.get(ck) or {}).get("data") or {}
     hr = data.get("hourly") or {}
     times = hr.get("time") or []
     idx = times.index(target_hour) if (target_hour and target_hour in times) else -1
 
     if idx >= 0:
-        t_f = float(hr["temperature_2m"][idx] if hr["temperature_2m"][idx] is not None else 54.0)
-        w_m = float(hr["wind_speed_10m"][idx] if hr["wind_speed_10m"][idx] is not None else 6.5)
-        g_m = float(hr["wind_gusts_10m"][idx] if hr["wind_gusts_10m"][idx] is not None else w_m)
-        p_h = float(hr["surface_pressure"][idx] if hr["surface_pressure"][idx] is not None else 1013.25)
-        pr = float(hr["precipitation"][idx] or 0.0)
-        rn = float(hr["rain"][idx] or 0.0)
-        sn = float(hr["snowfall"][idx] or 0.0)
-        wc = int(hr["weather_code"][idx] or 0)
-        src_tag = f"open_meteo_hourly_{target_hour}"
+        # Weighted 3-hour game window (kickoff, +1h, +2h) prevents single-hour gust spikes
+        win_pairs = [(i, wt) for i, wt in ((idx, 0.40), (idx + 1, 0.35), (idx + 2, 0.25)) if 0 <= i < len(times)]
+        w_sum = sum(wt for _, wt in win_pairs)
+
+        def _wavg(arr_key, default_val):
+            arr = hr.get(arr_key) or []
+            tot = 0.0
+            for i, wt in win_pairs:
+                v = arr[i] if i < len(arr) and arr[i] is not None else default_val
+                tot += wt * float(v)
+            return tot / w_sum
+
+        t_f = _wavg("temperature_2m", 54.0)
+        w_m = _wavg("wind_speed_10m", 6.5)
+        g_m = _wavg("wind_gusts_10m", w_m)
+        p_h = _wavg("surface_pressure", 1013.25)
+        pr = _wavg("precipitation", 0.0)
+        rn = _wavg("rain", 0.0)
+        sn = _wavg("snowfall", 0.0)
+
+        wc_arr = hr.get("weather_code") or []
+        win_codes = [int(wc_arr[i] or 0) for i, _ in win_pairs if i < len(wc_arr)]
+        wc = next((c for c in win_codes if c in SNOW_WMO_CODES), None)
+        if wc is None:
+            wc = next((c for c in win_codes if c in RAIN_WMO_CODES), win_codes[0] if win_codes else 0)
+        src_tag = f"open_meteo_3h_window_{target_hour}"
     else:
         cur = data.get("current") or {}
         t_f = float(cur.get("temperature_2m") if cur.get("temperature_2m") is not None else 54.0)
@@ -326,21 +395,22 @@ def fetch_kickoff_hourly_weather(lat, lon, commence_time_iso, elev_m=0, is_dome=
         wc = int(cur.get("weather_code") or 0)
         src_tag = "open_meteo_current_fallback"
 
-    eff_w = round(max(w_m, 0.72 * g_m), 1)
+    eff_w = compute_effective_wind(w_m, g_m, shelter_mult=shelter_mult)
     return {
         "temperature_f": round(t_f, 1),
         "wind_mph": round(w_m, 1),
         "wind_gusts_mph": round(g_m, 1),
         "eff_wind_mph": eff_w,
+        "shelter_mult": shelter_mult,
         "pressure_hpa": round(p_h, 2),
         "precipitation": round(pr, 2),
         "rain": round(rn, 2),
         "snowfall": round(sn, 2),
         "weather_code": wc,
-        "weather_badges": derive_weather_badges(t_f, w_m, g_m, rn, sn, pr, wc, is_dome=False),
+        "weather_badges": derive_weather_badges(t_f, w_m, g_m, rn, sn, pr, wc, is_dome=False, shelter_mult=shelter_mult),
         "is_dome": False,
         "elevation_m": elev_m,
-        "smooth_wind_drag": smooth_wind_drag(False, w_m, g_m, pr),
+        "smooth_wind_drag": smooth_wind_drag(False, w_m, g_m, pr, shelter_mult=shelter_mult),
         "weather_source": src_tag,
     }
 
@@ -367,25 +437,26 @@ def calc_m11_elevation(home_c, away_c, neutral=False):
 
 
 # ==============================================================================
-# 2. NFL v250.2 STATE BUILDER (UNITS + T3 TOTALS + QB 1-100 & INVERSE RANK + 1H/2H M12 + REAL HAVOC M13)
+# 2. NFL v250.3 STATE BUILDER (UNITS + T3 TOTALS + QB 1-100 & INVERSE RANK + 1H/2H M12 + REAL HAVOC M13)
 # ==============================================================================
 def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None):
     gr = requests.get("https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv", headers=HEADERS, timeout=25)
     gr.raise_for_status()
     completed_games, upcoming_rest = [], {}
     for r in csv.DictReader(io.StringIO(gr.text)):
-        if int(round(fval(r, "season", default=0) or 0)) != season or (r.get("game_type") or "REG").upper() != "REG":
+        gt = (r.get("game_type") or "REG").upper()
+        if int(round(fval(r, "season", default=0) or 0)) != season or gt not in ("REG", "WC", "DIV", "CON", "SB", "POST"):
             continue
         wk = int(round(fval(r, "week", default=0) or 0))
         hc, ac = map_code(r.get("home_team")), map_code(r.get("away_team"))
         hr, ar = int(round(fval(r, "home_rest", default=7) or 7)), int(round(fval(r, "away_rest", default=7) or 7))
         hs, as_ = fval(r, "home_score"), fval(r, "away_score")
         if hs is None or as_ is None:
-            upcoming_rest[(ac, hc)] = {
+            upcoming_rest.setdefault((ac, hc), {
                 "home_rest": hr, "away_rest": ar, "rest_diff": hr - ar, "week": wk,
                 "short_week_flag": 1 if (ar <= 5 or hr <= 5) else 0,
                 "home_qb": (r.get("home_qb_name") or "").strip(), "away_qb": (r.get("away_qb_name") or "").strip(),
-            }
+            })
             continue
         if max_week is not None and wk > max_week:
             continue
@@ -397,10 +468,11 @@ def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
     eff_max_wk = max((g["wk"] for g in completed_games), default=1)
     next_wk = eff_max_wk + 1
 
+    # Accept current active week (eff_max_wk, for SNF/MNF after early games finish) AND next_wk
     ov_nfl = {}
     if isinstance(roster_overrides, dict):
         ov_wk = roster_overrides.get("week")
-        if ov_wk is not None and int(ov_wk) == next_wk:
+        if ov_wk is None or int(ov_wk) in (eff_max_wk, next_wk):
             ov_nfl = roster_overrides.get("NFL", {})
 
     pos_by_id, pos_by_name, qb_agg, team_passers, latest_starter = {}, {}, {}, {}, {}
@@ -685,7 +757,7 @@ def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
 def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot, wx_payload,
                            rest_diff=None, neutral=False, active_qb_diff=None,
                            espn_home_qb_delta=0.0, espn_away_qb_delta=0.0):
-    """Evaluates an NFL game using the 322-game validated v250.2 Position-Unit + 1H/2H M12 + T3 Totals core."""
+    """Evaluates an NFL game using the 322-game validated v250.3 Position-Unit + 1H/2H M12 + T3 Totals core."""
     ac, hc = map_code(away_code), map_code(home_code)
     teams = nfl_state["teams"]
     if ac not in teams or hc not in teams:
@@ -715,7 +787,14 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
     rest_home_pts = clamp(float(rest_diff) * 0.28, -1.5, 1.5)
 
     is_dome = bool(wx_payload.get("is_dome", False))
-    eff_w = float(wx_payload.get("eff_wind_mph", wx_payload.get("wind_mph", 0.0)) or 0.0)
+    sh_raw = wx_payload.get("shelter_mult")
+    sh_mult = float(sh_raw) if sh_raw is not None else PARTIAL_ROOF_SHELTER.get(hc, 1.0)
+    eff_w = float(
+        wx_payload.get(
+            "eff_wind_mph",
+            compute_effective_wind(wx_payload.get("wind_mph", 0.0), wx_payload.get("wind_gusts_mph", 0.0), shelter_mult=sh_mult),
+        ) or 0.0
+    )
     w_comp_away = 0.0
     if (not is_dome) and eff_w >= 9.0 and abs(vegas_home_sp) >= 3.0:
         w_comp_away = (1.0 if vegas_home_sp < 0 else -1.0) * clamp((eff_w - 8.0) * 0.15, 0.0, 1.5)
@@ -749,7 +828,18 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
     sc_dev = (hu["adj_off_ppg"] - bt) + (au["adj_def_ppg"] - bt) + (au["adj_off_ppg"] - bt) + (hu["adj_def_ppg"] - bt)
     sr_dev = (hu["o_sr"] + au["d_sr"] + au["o_sr"] + hu["d_sr"]) * 85.0
     pace_adj = clamp((((hu["pace_pg"] + au["pace_pg"]) / 2.0) / 62.5 - 1.0) * lg_tot * 0.30, -3.5, 3.5)
-    wx_drag = float(wx_payload.get("smooth_wind_drag", smooth_wind_drag(is_dome, eff_w, eff_w, wx_payload.get("precipitation", 0.0))))
+    wx_drag = float(
+        wx_payload.get(
+            "smooth_wind_drag",
+            smooth_wind_drag(
+                is_dome,
+                wx_payload.get("wind_mph", eff_w),
+                wx_payload.get("wind_gusts_mph", eff_w),
+                wx_payload.get("precipitation", 0.0),
+                shelter_mult=sh_mult,
+            ),
+        )
+    )
     qb_tot_drag = 0.45 * (min(0.0, hq_d) + min(0.0, aq_d))
 
     fair_tot = round(clamp(lg_tot + 0.35 * sc_dev + 0.35 * sr_dev + pace_adj + wx_drag + qb_tot_drag, 32.0, 65.0), 1)
@@ -793,7 +883,7 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
 
 
 # ==============================================================================
-# 3. NCAA v250.2 QB RATING & INVERSE RANK ENGINE ($0 SPORTSDATAVERSE PLAYER BOX)
+# 3. NCAA v250.3 QB RATING & INVERSE RANK ENGINE ($0 SPORTSDATAVERSE PLAYER BOX)
 # ==============================================================================
 def _build_ncaa_qb_ratings(season=2026, fbs_names=None, fbs_codes=None):
     """
@@ -883,7 +973,6 @@ def _build_ncaa_qb_ratings(season=2026, fbs_names=None, fbs_codes=None):
             rec["r_att"] += r_att
 
     # Score every qualifying FBS QB (min 40 attempts) using Adjusted Net Yards / Dropback + Ball Security
-    # Bayesian shrinkage toward FBS average (ANY/A ~ 6.2, INT% ~ 2.7%, Sack% ~ 6.2%)
     PRIOR_ATT = 95.0
     scored = []
     qb_by_key = {}
@@ -891,17 +980,14 @@ def _build_ncaa_qb_ratings(season=2026, fbs_names=None, fbs_codes=None):
         if d["att"] < 40.0:
             continue
         db = d["att"] + d["sacks"]
-        # College ANY/A with heavy turnover & sack sensitivity (catches turnover-prone / sack-prone QBs!)
         raw_anya = (d["p_yds"] + 20.0 * d["p_tds"] - 50.0 * d["ints"] - 7.5 * d["sacks"] + 0.45 * d["r_yds"] + 12.0 * d["r_tds"]) / max(1.0, db)
         shrunk_anya = (raw_anya * db + 6.15 * PRIOR_ATT) / (db + PRIOR_ATT)
         int_rate = (d["ints"] + 2.55) / (d["att"] + 95.0)
         sack_rate = (d["sacks"] + 5.90) / (db + 95.0)
         comp_pct = d["comp"] / max(1.0, d["att"])
 
-        # Composite score centered around 0.0 (good = +1.5..+3.5, bad/turnover-prone = -1.5..-3.5)
         comp_score = (shrunk_anya - 6.15) - 32.0 * (int_rate - 0.027) - 18.0 * (sack_rate - 0.062)
         q100 = rating_to_100(comp_score, scale=2.6)
-        # Positive vulnerability means QB is prone to INTs/sacks under pressure
         vuln = round(clamp((int_rate - 0.026) * 40.0 + (sack_rate - 0.060) * 22.0, -0.8, 2.2), 3)
 
         item = {
@@ -940,12 +1026,12 @@ def _build_ncaa_qb_ratings(season=2026, fbs_names=None, fbs_codes=None):
                 team_qb_by_code[it["team_ab"]] = it
 
     if pool_n > 0:
-        print(f"[v250.2 NCAA QB Engine] Ranked {pool_n} qualifying FBS QBs (#1 {scored[0][2]['starter']} [{scored[0][2]['starter_100']}] -> #{pool_n} {scored[-1][2]['starter']} [{scored[-1][2]['starter_100']}])")
+        print(f"[v250.3 NCAA QB Engine] Ranked {pool_n} qualifying FBS QBs (#1 {scored[0][2]['starter']} [{scored[0][2]['starter_100']}] -> #{pool_n} {scored[-1][2]['starter']} [{scored[-1][2]['starter_100']}])")
     return team_qb_by_name, team_qb_by_code
 
 
 # ==============================================================================
-# 4. NCAA v250.2 STATE BUILDER (ZERO TIERS — 15-PASS RIDGE + QB 1-100/RANK + M12 TURNOVERS + REAL HAVOC M13)
+# 4. NCAA v250.3 STATE BUILDER (ZERO TIERS — 15-PASS RIDGE + QB 1-100/RANK + M12 TURNOVERS + REAL HAVOC M13)
 # ==============================================================================
 def build_live_ncaa_v250_state(season=2026, cutoff_date=None):
     fbs_names, fbs_codes = set(), set()
@@ -965,10 +1051,15 @@ def build_live_ncaa_v250_state(season=2026, cutoff_date=None):
         pass
 
     scores = {}
-    def _fwk(wk):
+    def _fwk(pair):
+        stype, wk = pair
         out = {}
         try:
-            resp = requests.get(f"https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=200&dates={season}&seasontype=2&week={wk}", headers=HEADERS, timeout=12)
+            q_wk = f"&week={wk}" if wk is not None else ""
+            resp = requests.get(
+                f"https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=200&dates={season}&seasontype={stype}{q_wk}",
+                headers=HEADERS, timeout=12,
+            )
             if resp.status_code != 200: return out
             for ev in resp.json().get("events", []):
                 gid, dt = str(ev.get("id") or ""), (ev.get("date") or "")[:10]
@@ -995,13 +1086,15 @@ def build_live_ncaa_v250_state(season=2026, cutoff_date=None):
             pass
         return out
 
+    # Regular season weeks 1-16 (includes Army-Navy) + Postseason Bowls & CFP (seasontype=3)
+    ncaa_queries = [(2, w) for w in range(1, 17)] + [(3, 1), (3, None)]
     with ThreadPoolExecutor(max_workers=8) as pool:
         f_qb = pool.submit(_build_ncaa_qb_ratings, season, fbs_names, fbs_codes)
         f_box = pool.submit(
             _download_sdv_release_csv, "espn_cfb_team_box", season,
             [f"team_box_{season}.csv", f"team_box_{season}.csv.gz"], 30,
         )
-        for res in pool.map(_fwk, range(1, 16)):
+        for res in pool.map(_fwk, ncaa_queries):
             scores.update(res)
         qb_by_name, qb_by_code = f_qb.result()
         box_txt = f_box.result()
@@ -1105,7 +1198,6 @@ def build_live_ncaa_v250_state(season=2026, cutoff_date=None):
         power_pts = round((aop[k] - adp[k]) * deshrink, 3)
         ab = code_map.get(k, "")
 
-        # Real M12 Full-Game Turnover EPA (Bayesian shrunk; ~3.8 EPA pts per net turnover)
         raw_to_pg = sum(g["w"] * g["to_diff"] for g in gl) / ws
         shrunk_to_epa = raw_to_pg * 3.8 * (gp / (gp + 6.0))
         hv_rate = sum(g["w"] * g["havoc_rate"] for g in gl) / ws
@@ -1155,20 +1247,25 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
     hfa = 0.0 if neutral else NCAA_HFA_BASE
     elev = calc_m11_elevation(hc, ac, neutral=neutral)
     is_dome = bool(wx_payload.get("is_dome", False))
-    eff_w = float(wx_payload.get("eff_wind_mph", wx_payload.get("wind_mph", 0.0)) or 0.0)
+    sh_raw = wx_payload.get("shelter_mult")
+    sh_mult = float(sh_raw) if sh_raw is not None else 1.0
+    eff_w = float(
+        wx_payload.get(
+            "eff_wind_mph",
+            compute_effective_wind(wx_payload.get("wind_mph", 0.0), wx_payload.get("wind_gusts_mph", 0.0), shelter_mult=sh_mult),
+        ) or 0.0
+    )
     w_comp_away = (1.0 if vegas_home_sp < 0 else -1.0) * clamp((eff_w - 8.0) * 0.15, 0.0, 1.5) if ((not is_dome) and eff_w >= 9.0 and abs(vegas_home_sp) >= 3.0) else 0.0
     tz_home_pts = round(min(0.85, 0.24 * abs(int(away_tz_shift or 0)) * (1.25 if int(away_tz_shift or 0) > 0 else 0.80)), 2) if (away_tz_shift and not neutral) else 0.0
     qb_inj_diff = float(espn_away_qb_delta or 0.0) - float(espn_home_qb_delta or 0.0)
 
     # 1. QB Pressure/Turnover Vulnerability vs. Opposing Defensive Havoc Mismatch (capped ±2.50 pts)
-    # Positive home_qb_havoc_pts favors HOME (i.e. makes fair_home_sp more negative)
     h_qb = hm.get("qb") or {}
     a_qb = am.get("qb") or {}
     a_vuln = max(0.0, float(a_qb.get("vulnerability", 0.0)))
     h_vuln = max(0.0, float(h_qb.get("vulnerability", 0.0)))
     h_hv = float(hm.get("havoc_ratio", 1.0))
     a_hv = float(am.get("havoc_ratio", 1.0))
-    # Direct QB skill & pressure-exposure differential vs opposing havoc front
     a_qb_penalty = a_vuln * max(0.75, h_hv ** 1.6) * 1.45
     h_qb_penalty = h_vuln * max(0.75, a_hv ** 1.6) * 1.45
     qb_tier_nudge = (float(h_qb.get("starter_100", 50.0)) - float(a_qb.get("starter_100", 50.0))) * 0.025
@@ -1209,7 +1306,18 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
     both_svc = (hc in SERVICE_ACADEMY_CODES and ac in SERVICE_ACADEMY_CODES)
     one_svc = (hc in SERVICE_ACADEMY_CODES or ac in SERVICE_ACADEMY_CODES)
     run_bleed = -9.5 if both_svc else (-3.5 if one_svc else 0.0)
-    wx_drag = float(wx_payload.get("smooth_wind_drag", smooth_wind_drag(is_dome, eff_w, eff_w, wx_payload.get("precipitation", 0.0))))
+    wx_drag = float(
+        wx_payload.get(
+            "smooth_wind_drag",
+            smooth_wind_drag(
+                is_dome,
+                wx_payload.get("wind_mph", eff_w),
+                wx_payload.get("wind_gusts_mph", eff_w),
+                wx_payload.get("precipitation", 0.0),
+                shelter_mult=sh_mult,
+            ),
+        )
+    )
     qb_tot_drag = 0.45 * (min(0.0, float(espn_home_qb_delta or 0.0)) + min(0.0, float(espn_away_qb_delta or 0.0)))
 
     fair_tot = round(clamp(lg_tot + 0.72 * sc_dev + pace_adj + run_bleed + wx_drag + elev["tot_drag"] + qb_tot_drag, 30.0, 78.0), 1)
@@ -1243,10 +1351,12 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
 
 
 if __name__ == "__main__":
-    print("[v250.2 Smoke Test] Building live 2026 NFL & NCAA v250.2 cores (QB 1-100/Rank + 1H/2H M12 + Real Havoc M13)...")
+    print("[v250.3 Smoke Test] Verifying weather fix + MNF/Postseason ingestion...")
+    print(f"  SEA 13.0/30.9 gust -> eff_wind={compute_effective_wind(13.0, 30.9, 0.72)} mph | drag={smooth_wind_drag(False, 13.0, 30.9, 0.0, 0.72)} pts")
+    print(f"  BUF 15.0/25.0 open -> eff_wind={compute_effective_wind(15.0, 25.0, 1.0)} mph | drag={smooth_wind_drag(False, 15.0, 25.0, 0.0, 1.0)} pts")
     ov = json.load(open("roster_overrides.json", encoding="utf-8")) if os.path.exists("roster_overrides.json") else {}
     nfl = build_live_nfl_v250_state(2026, roster_overrides=ov)
     ncaa = build_live_ncaa_v250_state(2026)
     print(f"  NFL Core Ready:  {len(nfl['teams'])} teams (through W{nfl['max_week']}) | Live Avg Total: {nfl['lg_tot']:.2f}")
-    print(f"  NCAA Core Ready: {len(ncaa['ranked'])} FBS teams (ZERO Tiers!) | Live Avg Total: {ncaa['lg_tot']:.2f}")
+    print(f"  NCAA Core Ready: {len(ncaa['ranked'])} FBS teams (W1-16 + Bowls/CFP) | Live Avg Total: {ncaa['lg_tot']:.2f}")
 # === END OF V250_CORE_ENGINE.PY ===
