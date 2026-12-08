@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX v250.3 — LOCKED PURE-FOOTBALL CORE ENGINE (PRODUCTION MODULE)
+DIXPIX v250.4 — LOCKED PURE-FOOTBALL CORE ENGINE (PRODUCTION MODULE — AUTO NEUTRAL-SITE & VENUE LOOKUP)
 Validated across 322 NFL games (2025 W5-18 + 2026 W5-12) & 133 NCAA FBS games (2026 W12-13).
 v250.3 Upgrades:
   - Fixed Open-Meteo gust hijacking: anchored eff_wind_mph to sustained wind + damped/capped gust
@@ -20,6 +20,7 @@ v250.2 Upgrades:
 Exports:
   - fetch_kickoff_hourly_weather(lat, lon, commence_time_iso, elev_m=0, is_dome=False, home_code="")
   - resolve_neutral_venue_override(league, away_code, home_code, commence_time_iso="")
+  - resolve_venue_from_espn(espn_venue_info, league, away_code, home_code, commence_time_iso="")
   - compute_effective_wind(wind_mph, gusts_mph=0.0, shelter_mult=1.0)
   - smooth_wind_drag(is_dome, wind_mph, gusts_mph=0.0, precip=0.0, shelter_mult=1.0)
   - calc_m11_elevation(home_c, away_c, neutral=False)
@@ -144,7 +145,7 @@ NEUTRAL_SITE_OVERRIDES_2026 = {
     frozenset(("UCLA", "IND")):  {"venue": "Lucas Oil Stadium", "lat": 39.76, "lon": -86.16, "elev_m": 218, "tz": -5, "is_dome": True, "neutral": True, "window": ("2026-12-03", "2026-12-07")},
     frozenset(("WAKE", "MIA")):  {"venue": "Bank of America Stadium", "lat": 35.23, "lon": -80.85, "elev_m": 215, "tz": -5, "is_dome": False, "neutral": True, "window": ("2026-12-03", "2026-12-07")},
     frozenset(("TOL", "UB")):    {"venue": "Ford Field", "lat": 42.34, "lon": -83.05, "elev_m": 183, "tz": -5, "is_dome": True, "neutral": True, "window": ("2026-12-03", "2026-12-07")},
-    frozenset(("ARMY", "NAVY")): {"venue": "Neutral Site", "lat": 39.28, "lon": -76.62, "elev_m": 10, "tz": -5, "is_dome": False, "neutral": True, "window": ("2026-12-10", "2026-12-14")},
+    frozenset(("ARMY", "NAVY")): {"venue": "MetLife Stadium", "lat": 40.81, "lon": -74.07, "elev_m": 2, "tz": -5, "is_dome": False, "neutral": True, "window": ("2026-12-10", "2026-12-14")},
 }
 
 SNOW_WMO_CODES = {71, 73, 75, 77, 85, 86}
@@ -195,6 +196,146 @@ def rating_to_100(pts, scale):
     return round(clamp(50.0 + 48.0 * math.tanh(pts / scale), 1.0, 99.9), 1)
 
 
+# Reusable neutral/bowl/CFP/international stadium directory (instant 0-API-call lookup before geocoding)
+KNOWN_NEUTRAL_VENUES = {
+    "metlife stadium":                 {"venue": "MetLife Stadium", "lat": 40.81, "lon": -74.07, "elev_m": 2, "tz": -5, "is_dome": False},
+    "at&t stadium":                    {"venue": "AT&T Stadium", "lat": 32.75, "lon": -97.09, "elev_m": 184, "tz": -6, "is_dome": True},
+    "mercedes-benz stadium":           {"venue": "Mercedes-Benz Stadium", "lat": 33.76, "lon": -84.40, "elev_m": 305, "tz": -5, "is_dome": True},
+    "lucas oil stadium":               {"venue": "Lucas Oil Stadium", "lat": 39.76, "lon": -86.16, "elev_m": 218, "tz": -5, "is_dome": True},
+    "ford field":                      {"venue": "Ford Field", "lat": 42.34, "lon": -83.05, "elev_m": 183, "tz": -5, "is_dome": True},
+    "caesars superdome":               {"venue": "Caesars Superdome", "lat": 29.95, "lon": -90.08, "elev_m": 2, "tz": -6, "is_dome": True},
+    "hard rock stadium":               {"venue": "Hard Rock Stadium", "lat": 25.96, "lon": -80.24, "elev_m": 3, "tz": -5, "is_dome": False},
+    "rose bowl":                       {"venue": "Rose Bowl", "lat": 34.16, "lon": -118.17, "elev_m": 251, "tz": -8, "is_dome": False},
+    "state farm stadium":              {"venue": "State Farm Stadium", "lat": 33.53, "lon": -112.26, "elev_m": 328, "tz": -7, "is_dome": True},
+    "bank of america stadium":         {"venue": "Bank of America Stadium", "lat": 35.23, "lon": -80.85, "elev_m": 215, "tz": -5, "is_dome": False},
+    "camping world stadium":           {"venue": "Camping World Stadium", "lat": 28.54, "lon": -81.40, "elev_m": 30, "tz": -5, "is_dome": False},
+    "raymond james stadium":           {"venue": "Raymond James Stadium", "lat": 27.98, "lon": -82.50, "elev_m": 12, "tz": -5, "is_dome": False},
+    "everbank stadium":                {"venue": "EverBank Stadium", "lat": 30.32, "lon": -81.64, "elev_m": 5, "tz": -5, "is_dome": False},
+    "allegiant stadium":               {"venue": "Allegiant Stadium", "lat": 36.09, "lon": -115.18, "elev_m": 610, "tz": -8, "is_dome": True},
+    "sofi stadium":                    {"venue": "SoFi Stadium", "lat": 33.95, "lon": -118.34, "elev_m": 40, "tz": -8, "is_dome": True},
+    "nrg stadium":                     {"venue": "NRG Stadium", "lat": 29.68, "lon": -95.41, "elev_m": 15, "tz": -6, "is_dome": True},
+    "alamodome":                       {"venue": "Alamodome", "lat": 29.42, "lon": -98.48, "elev_m": 198, "tz": -6, "is_dome": True},
+    "cotton bowl":                     {"venue": "Cotton Bowl", "lat": 32.78, "lon": -96.76, "elev_m": 140, "tz": -6, "is_dome": False},
+    "sun bowl":                        {"venue": "Sun Bowl", "lat": 31.77, "lon": -106.51, "elev_m": 1189, "tz": -7, "is_dome": False},
+    "simmons bank liberty stadium":    {"venue": "Simmons Bank Liberty Stadium", "lat": 35.12, "lon": -89.98, "elev_m": 85, "tz": -6, "is_dome": False},
+    "nissan stadium":                  {"venue": "Nissan Stadium", "lat": 36.17, "lon": -86.77, "elev_m": 130, "tz": -6, "is_dome": False},
+    "yankee stadium":                  {"venue": "Yankee Stadium", "lat": 40.83, "lon": -73.93, "elev_m": 17, "tz": -5, "is_dome": False},
+    "fenway park":                     {"venue": "Fenway Park", "lat": 42.35, "lon": -71.10, "elev_m": 6, "tz": -5, "is_dome": False},
+    "chase field":                     {"venue": "Chase Field", "lat": 33.45, "lon": -112.07, "elev_m": 331, "tz": -7, "is_dome": True},
+    "snapdragon stadium":              {"venue": "Snapdragon Stadium", "lat": 32.78, "lon": -117.12, "elev_m": 14, "tz": -8, "is_dome": False},
+    "albertsons stadium":              {"venue": "Albertsons Stadium", "lat": 43.60, "lon": -116.20, "elev_m": 823, "tz": -7, "is_dome": False},
+    "amon g. carter stadium":          {"venue": "Amon G. Carter Stadium", "lat": 32.71, "lon": -97.37, "elev_m": 185, "tz": -6, "is_dome": False},
+    "gerald j. ford stadium":          {"venue": "Gerald J. Ford Stadium", "lat": 32.84, "lon": -96.78, "elev_m": 168, "tz": -6, "is_dome": False},
+    "protective stadium":              {"venue": "Protective Stadium", "lat": 33.52, "lon": -86.81, "elev_m": 185, "tz": -6, "is_dome": False},
+    "cramton bowl":                    {"venue": "Cramton Bowl", "lat": 32.38, "lon": -86.29, "elev_m": 68, "tz": -6, "is_dome": False},
+    "hancock whitney stadium":         {"venue": "Hancock Whitney Stadium", "lat": 30.70, "lon": -88.18, "elev_m": 45, "tz": -6, "is_dome": False},
+    "fau stadium":                     {"venue": "FAU Stadium", "lat": 26.38, "lon": -80.10, "elev_m": 5, "tz": -5, "is_dome": False},
+    "fbc mortgage stadium":            {"venue": "FBC Mortgage Stadium", "lat": 28.61, "lon": -81.19, "elev_m": 20, "tz": -5, "is_dome": False},
+    "navy-marine corps memorial stadium": {"venue": "Navy-Marine Corps Memorial Stadium", "lat": 38.98, "lon": -76.51, "elev_m": 12, "tz": -5, "is_dome": False},
+    "m&t bank stadium":                {"venue": "M&T Bank Stadium", "lat": 39.28, "lon": -76.62, "elev_m": 10, "tz": -5, "is_dome": False},
+    "lincoln financial field":         {"venue": "Lincoln Financial Field", "lat": 39.90, "lon": -75.17, "elev_m": 12, "tz": -5, "is_dome": False},
+    "gillette stadium":                {"venue": "Gillette Stadium", "lat": 42.09, "lon": -71.26, "elev_m": 78, "tz": -5, "is_dome": False},
+    "championship stadium":            {"venue": "Toyota Stadium", "lat": 33.15, "lon": -96.84, "elev_m": 225, "tz": -6, "is_dome": False},
+    "toyota stadium":                  {"venue": "Toyota Stadium", "lat": 33.15, "lon": -96.84, "elev_m": 225, "tz": -6, "is_dome": False},
+    "arizona stadium":                 {"venue": "Arizona Stadium", "lat": 32.23, "lon": -110.95, "elev_m": 738, "tz": -7, "is_dome": False},
+    "university stadium":              {"venue": "University Stadium", "lat": 35.07, "lon": -106.63, "elev_m": 1554, "tz": -7, "is_dome": False},
+    "brooks stadium":                  {"venue": "Brooks Stadium", "lat": 33.79, "lon": -79.01, "elev_m": 18, "tz": -5, "is_dome": False},
+    "independence stadium":            {"venue": "Independence Stadium", "lat": 32.48, "lon": -93.79, "elev_m": 67, "tz": -6, "is_dome": False},
+    "clarence t.c. ching athletics complex": {"venue": "Clarence T.C. Ching Athletics Complex", "lat": 21.29, "lon": -157.82, "elev_m": 12, "tz": -10, "is_dome": False},
+    "tottenham hotspur stadium":       {"venue": "Tottenham Hotspur Stadium", "lat": 51.60, "lon": -0.07, "elev_m": 15, "tz": 0, "is_dome": False},
+    "wembley stadium":                 {"venue": "Wembley Stadium", "lat": 51.56, "lon": -0.28, "elev_m": 32, "tz": 0, "is_dome": False},
+    "allianz arena":                   {"venue": "Allianz Arena", "lat": 48.22, "lon": 11.62, "elev_m": 502, "tz": 1, "is_dome": False},
+    "deutsche bank park":              {"venue": "Deutsche Bank Park", "lat": 50.07, "lon": 8.65, "elev_m": 112, "tz": 1, "is_dome": False},
+    "estadio santiago bernabeu":       {"venue": "Estadio Santiago Bernabeu", "lat": 40.45, "lon": -3.69, "elev_m": 710, "tz": 1, "is_dome": True},
+    "santiago bernabeu":               {"venue": "Estadio Santiago Bernabeu", "lat": 40.45, "lon": -3.69, "elev_m": 710, "tz": 1, "is_dome": True},
+    "arena corinthians":               {"venue": "Arena Corinthians", "lat": -23.55, "lon": -46.47, "elev_m": 760, "tz": -3, "is_dome": False},
+    "estadio azteca":                  {"venue": "Estadio Azteca", "lat": 19.30, "lon": -99.15, "elev_m": 2200, "tz": -6, "is_dome": False},
+    "aviva stadium":                   {"venue": "Aviva Stadium", "lat": 53.34, "lon": -6.23, "elev_m": 6, "tz": 0, "is_dome": False},
+}
+
+VENUE_GEOCODE_CACHE = {}
+
+_IANA_STD_TZ_MAP = {
+    "America/New_York": -5, "America/Detroit": -5, "America/Indiana/Indianapolis": -5,
+    "America/Kentucky/Louisville": -5, "America/Toronto": -5, "America/Nassau": -5,
+    "America/Chicago": -6, "America/Mexico_City": -6, "America/Winnipeg": -6,
+    "America/Denver": -7, "America/Phoenix": -7, "America/Boise": -7, "America/Edmonton": -7,
+    "America/Los_Angeles": -8, "America/Vancouver": -8,
+    "America/Anchorage": -9, "Pacific/Honolulu": -10,
+    "America/Sao_Paulo": -3, "Europe/London": 0, "Europe/Dublin": 0,
+    "Europe/Berlin": 1, "Europe/Madrid": 1, "Europe/Paris": 1,
+}
+
+
+def _tz_offset_from_iana(tz_name, lon=0.0):
+    if tz_name and tz_name in _IANA_STD_TZ_MAP:
+        return _IANA_STD_TZ_MAP[tz_name]
+    try:
+        return int(round(float(lon) / 15.0))
+    except (TypeError, ValueError):
+        return -5
+
+
+def geocode_venue_open_meteo(city, state="", country=""):
+    """$0 Open-Meteo Geocoding fallback for unlisted neutral/bowl/international venues."""
+    city_s = str(city or "").strip()
+    state_s = str(state or "").strip()
+    country_s = str(country or "").strip()
+    if not city_s:
+        return None
+    ck = f"{city_s.lower()}|{state_s.lower()}|{country_s.lower()}"
+    if ck in VENUE_GEOCODE_CACHE:
+        return VENUE_GEOCODE_CACHE[ck]
+
+    try:
+        q = requests.utils.quote(city_s)
+        url = f"https://geocoding-api.open-meteo.com/v1/search?name={q}&count=10&language=en&format=json"
+        resp = requests.get(url, headers=HEADERS, timeout=6)
+        if resp.status_code == 200:
+            results = resp.json().get("results") or []
+            best = None
+            st_low = state_s.lower()
+            co_low = country_s.lower()
+            us_state_names = {
+                "al": "alabama", "ak": "alaska", "az": "arizona", "ar": "arkansas", "ca": "california",
+                "co": "colorado", "ct": "connecticut", "de": "delaware", "fl": "florida", "ga": "georgia",
+                "hi": "hawaii", "id": "idaho", "il": "illinois", "in": "indiana", "ia": "iowa",
+                "ks": "kansas", "ky": "kentucky", "la": "louisiana", "me": "maine", "md": "maryland",
+                "ma": "massachusetts", "mi": "michigan", "mn": "minnesota", "ms": "mississippi", "mo": "missouri",
+                "mt": "montana", "ne": "nebraska", "nv": "nevada", "nh": "new hampshire", "nj": "new jersey",
+                "nm": "new mexico", "ny": "new york", "nc": "north carolina", "nd": "north dakota", "oh": "ohio",
+                "ok": "oklahoma", "or": "oregon", "pa": "pennsylvania", "ri": "rhode island", "sc": "south carolina",
+                "sd": "south dakota", "tn": "tennessee", "tx": "texas", "ut": "utah", "vt": "vermont",
+                "va": "virginia", "wa": "washington", "wv": "west virginia", "wi": "wisconsin", "wy": "wyoming",
+                "dc": "district of columbia",
+            }
+            st_full = us_state_names.get(st_low, st_low)
+            for item in results:
+                adm1 = str(item.get("admin1") or "").lower()
+                cc = str(item.get("country_code") or "").lower()
+                cn = str(item.get("country") or "").lower()
+                if st_full and st_full == adm1:
+                    best = item
+                    break
+                if co_low and (co_low in (cc, cn) or (co_low in ("usa", "us", "united states") and cc == "us")):
+                    if best is None:
+                        best = item
+            if best is None and results:
+                best = results[0]
+            if best and best.get("latitude") is not None and best.get("longitude") is not None:
+                lat_v = round(float(best["latitude"]), 2)
+                lon_v = round(float(best["longitude"]), 2)
+                elev_v = int(round(float(best.get("elevation") or 0.0)))
+                tz_v = _tz_offset_from_iana(best.get("timezone"), lon_v)
+                out = {"lat": lat_v, "lon": lon_v, "elev_m": elev_v, "tz": tz_v}
+                VENUE_GEOCODE_CACHE[ck] = out
+                return out
+    except Exception:
+        pass
+    VENUE_GEOCODE_CACHE[ck] = None
+    return None
+
+
 def resolve_neutral_venue_override(league, away_code, home_code, commence_time_iso=""):
     if league != "NCAA":
         return None
@@ -206,6 +347,57 @@ def resolve_neutral_venue_override(league, away_code, home_code, commence_time_i
     if dt and not (ov["window"][0] <= dt <= ov["window"][1]):
         return None
     return ov
+
+
+def resolve_venue_from_espn(espn_venue_info, league, away_code, home_code, commence_time_iso=""):
+    """
+    Automatic neutral-site & bowl/international venue resolver:
+      1. Reads ESPN scoreboard neutralSite + venue metadata (fullName, indoor, city, state, country).
+      2. Matches against KNOWN_NEUTRAL_VENUES (0 network calls, exact dome/coords/elev/tz).
+      3. Falls back to static NEUTRAL_SITE_OVERRIDES_2026 if ESPN has not posted venue yet.
+      4. Falls back to $0 Open-Meteo Geocoding API on ESPN city/state/country for any unlisted venue.
+    Returns None for normal non-neutral home games so existing home stadium logic stays untouched.
+    """
+    info = espn_venue_info if isinstance(espn_venue_info, dict) else {}
+    static_ov = resolve_neutral_venue_override(league, away_code, home_code, commence_time_iso)
+    is_neutral = bool(info.get("neutral_site")) or bool(static_ov and static_ov.get("neutral"))
+    if not is_neutral:
+        return None
+
+    v_name = str(info.get("venue_name") or "").strip()
+    v_norm = re.sub(r"\s+", " ", v_name.lower().replace("é", "e")).strip()
+
+    if v_norm:
+        hit = KNOWN_NEUTRAL_VENUES.get(v_norm)
+        if not hit:
+            for k_vn, v_rec in KNOWN_NEUTRAL_VENUES.items():
+                if k_vn in v_norm or v_norm in k_vn:
+                    hit = v_rec
+                    break
+        if hit:
+            res = dict(hit)
+            res["venue"] = v_name or hit["venue"]
+            res["neutral"] = True
+            return res
+
+    if static_ov:
+        res = dict(static_ov)
+        if v_name:
+            res["venue"] = v_name
+        return res
+
+    geo = geocode_venue_open_meteo(info.get("city", ""), info.get("state", ""), info.get("country", ""))
+    if geo:
+        return {
+            "venue": v_name or f"{info.get('city', 'Neutral')} Stadium",
+            "lat": geo["lat"],
+            "lon": geo["lon"],
+            "elev_m": geo["elev_m"],
+            "tz": geo["tz"],
+            "is_dome": bool(info.get("indoor", False)),
+            "neutral": True,
+        }
+    return None
 
 
 def _download_sdv_release_csv(release_tag, season, fallback_names, timeout=30):
