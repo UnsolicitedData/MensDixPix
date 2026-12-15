@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v267.8 — INTERACTIVE WHY-THIS-CALL HOVER POPOVERS + AUTO BOWL PORTAL/OPT-OUT BADGES + DESCENT ALTITUDE FIX)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v267.9 — DEDUPLICATED LEDGER VAULT CARDS + INTERACTIVE WHY-THIS-CALL HOVER POPOVERS + AUTO BOWL PORTAL/OPT-OUT BADGES + DESCENT ALTITUDE FIX)
  * Synced 1:1 with math_engine.js (v330), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -4359,9 +4359,10 @@ function renderHistoricalLedger() {
 
             <div class="vault-tile ${AppState.activeLedgerVault === "overall_smash" ? "active" : ""}" onclick="window.toggleLedgerVault('overall_smash', event)">
                 <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--emerald);">🔥 OFFICIAL SMASH (&ge;+10.0% EV)</div>
-                <div class="mono" style="font-size:13.5px; font-weight:800; margin:7px 0 4px 0;">${showBallsDeep ? `2-Key / Safe Exec: ${fmtBucket("smash_key_exec")}` : `Raw (-110): ${fmtBucket("overall_smash")}`}</div>
-                <div style="font-size:11px; color:var(--text-2);">
-                    ${showBallsDeep ? `Raw (-110): <strong>${fmtBucket("overall_smash")}</strong><br>` : ""}Spreads: <strong>${fmtBucket("spread_smash")}</strong> · Totals: <strong>${fmtBucket("total_smash")}</strong>
+                <div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px 0;">${fmtBucket("overall_smash")}</div>
+                <div style="font-size:11px; color:var(--text-2); line-height:1.45;">
+                    Spreads: <strong>${fmtBucket("spread_smash")}</strong><br>
+                    Totals: <strong>${fmtBucket("total_smash")}</strong>
                 </div>
             </div>
 
@@ -4378,10 +4379,13 @@ function renderHistoricalLedger() {
             </div>
 
             <div class="vault-tile ${AppState.activeLedgerVault === "floors_ceilings" ? "active" : ""}" onclick="window.toggleLedgerVault('floors_ceilings', event)">
-                <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--cyan);">🔑 2-KEY ALTS &amp; WONG TEASERS</div>
+                <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--cyan);">🔑 2-KEY / SAFE ALTS &amp; WONG</div>
                 ${showBallsDeep
-                    ? `<div class="mono" style="font-size:13.5px; font-weight:800; margin:7px 0 4px 0; color:var(--cyan);">2-Key / Safe: ${fmtBucket("safe_floors")}</div>
-                       <div style="font-size:11px; color:var(--text-2);">Wong: <strong>${fmtBucket("wong_teasers")}</strong> · Ceilings: <strong>${fmtBucket("ceilings")}</strong></div>`
+                    ? `<div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px 0; color:var(--cyan);">${fmtBucket("safe_floors")}</div>
+                       <div style="font-size:11px; color:var(--text-2); line-height:1.45;">
+                           Wong Teasers: <strong>${fmtBucket("wong_teasers")}</strong><br>
+                           Ceilings (+&phi;): <strong>${fmtBucket("ceilings")}</strong>
+                       </div>`
                     : `<div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px 0; color:var(--gold);">🔒 Balls Deep Locked</div>
                        <div style="font-size:11px; color:var(--text-2);">Click to unlock 2-Key Alt &amp; Wong Teaser receipts</div>`
                 }
@@ -4389,10 +4393,14 @@ function renderHistoricalLedger() {
 
             <div class="vault-tile ${AppState.activeLedgerVault === "tip_vs_bd" ? "active" : ""}" onclick="window.toggleLedgerVault('tip_vs_bd', event)">
                 <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--emerald);">⚡ TIP RAW vs. BALLS DEEP LIFT</div>
-                <div class="mono" style="font-size:13.5px; font-weight:800; margin:7px 0 4px 0;">Tip (-110): ${fmtBucket("tip_all")}</div>
                 ${showBallsDeep
-                    ? `<div style="font-size:11.5px; color:var(--emerald); font-weight:700;">BD Exec Lift: ${execLift >= 0 ? "+" : ""}${execLift}% (${floorPct.toFixed(1)}% vs ${tipPct.toFixed(1)}%)</div>`
-                    : `<div style="font-size:11px; color:var(--gold);">🔒 Click to unlock Balls Deep Execution Lift</div>`
+                    ? `<div class="mono" style="font-size:15px; font-weight:800; margin:7px 0 4px 0; color:var(--emerald);">${execLift >= 0 ? "+" : ""}${execLift}% Exec Lift</div>
+                       <div style="font-size:11px; color:var(--text-2); line-height:1.45;">
+                           Tip Raw (-110): <strong>${fmtBucket("tip_all")}</strong><br>
+                           2-Key/Safe: <strong>${floorPct.toFixed(1)}%</strong> vs ${tipPct.toFixed(1)}%
+                       </div>`
+                    : `<div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px 0;">${fmtBucket("tip_all")}</div>
+                       <div style="font-size:11px; color:var(--gold);">🔒 Click to unlock Balls Deep Execution Lift</div>`
                 }
             </div>
 
@@ -4471,4 +4479,4 @@ function renderLiveBottomTicker() {
     track.style.animationDuration = `${durSec}s`;
     track.innerHTML = `<span>${joined}</span>${sep}<span>${joined}</span>`;
 }
-// === END OF APP_CONTROLLER.JS (v267.8) ===
+// === END OF APP_CONTROLLER.JS (v267.9) ===
