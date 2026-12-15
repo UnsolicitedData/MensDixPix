@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX v250.6 — LOCKED PURE-FOOTBALL CORE ENGINE (PRODUCTION MODULE — AUTO BOWL OPT-OUT/PORTAL ENGINE + AUTO NEUTRAL-SITE VENUE LOOKUP)
+DIXPIX v250.7 — LOCKED PURE-FOOTBALL CORE ENGINE (PRODUCTION MODULE — HEAVY-STORM PRECIP/WMO OVERHAUL + AUTO BOWL OPT-OUT/PORTAL ENGINE + AUTO NEUTRAL-SITE VENUE LOOKUP)
 Validated across 322 NFL games (2025 W5-18 + 2026 W5-12) & 133 NCAA FBS games (2026 W12-13).
 v250.3 Upgrades:
   - Fixed Open-Meteo gust hijacking: anchored eff_wind_mph to sustained wind + damped/capped gust
@@ -22,7 +22,8 @@ Exports:
   - resolve_neutral_venue_override(league, away_code, home_code, commence_time_iso="")
   - resolve_venue_from_espn(espn_venue_info, league, away_code, home_code, commence_time_iso="")
   - compute_effective_wind(wind_mph, gusts_mph=0.0, shelter_mult=1.0)
-  - smooth_wind_drag(is_dome, wind_mph, gusts_mph=0.0, precip=0.0, shelter_mult=1.0)
+  - is_heavy_storm_env(precip=0.0, snow=0.0, w_code=0)
+  - smooth_wind_drag(is_dome, wind_mph, gusts_mph=0.0, precip=0.0, shelter_mult=1.0, w_code=0, snow=0.0)
   - calc_m11_elevation(home_c, away_c, neutral=False)
   - build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
   - parse_ncaa_roster_overrides(roster_overrides=None, ref_date=None)
@@ -151,6 +152,8 @@ NEUTRAL_SITE_OVERRIDES_2026 = {
 
 SNOW_WMO_CODES = {71, 73, 75, 77, 85, 86}
 RAIN_WMO_CODES = {51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99}
+HEAVY_STORM_WMO = {65, 67, 75, 82, 86, 95, 96, 99}
+MOD_STORM_WMO   = {63, 66, 73, 81, 85}
 WEATHER_CACHE_TTL_SEC = 1800
 HOURLY_WEATHER_CACHE = {}
 
@@ -491,15 +494,36 @@ def derive_weather_badges(temp_f, wind_mph, gusts_mph=0.0, rain=0.0, snow=0.0, p
     return badges
 
 
-def smooth_wind_drag(is_dome, wind_mph, gusts_mph=0.0, precip=0.0, shelter_mult=1.0):
-    """Smooth continuous kickoff wind curve starting at 7 mph (ZERO cliff at 10 mph, ZERO gust hijack)."""
+def is_heavy_storm_env(precip=0.0, snow=0.0, w_code=0):
+    """True when kickoff window features heavy rain (>=3.0 mm/h), heavy snow (>=1.5 cm/h), or severe storm WMO."""
+    return (
+        float(precip or 0.0) >= 3.0
+        or float(snow or 0.0) >= 1.5
+        or int(w_code or 0) in HEAVY_STORM_WMO
+    )
+
+
+def smooth_wind_drag(is_dome, wind_mph, gusts_mph=0.0, precip=0.0, shelter_mult=1.0, w_code=0, snow=0.0):
+    """Smooth kickoff wind + heavy-precip/storm curve (v250.7). Zero change on dry or dry-windy games."""
     if is_dome:
         return 0.85
     eff_w = compute_effective_wind(wind_mph, gusts_mph, shelter_mult=shelter_mult)
     w_over = max(0.0, eff_w - 7.0)
     w_drag = -min(4.5, 0.12 * w_over + 0.012 * (w_over ** 2))
-    p_drag = -min(2.2, float(precip or 0.0) * 1.1)
-    return round(w_drag + p_drag, 2)
+
+    # Open-Meteo default units: precip in mm/hr, snowfall in cm/hr (weighted 1.5x for slick turf)
+    eff_p = max(0.0, float(precip or 0.0)) + 1.5 * max(0.0, float(snow or 0.0))
+    p_curve = -min(5.0, 1.10 * (eff_p ** 0.65)) if eff_p > 0.0 else 0.0
+
+    # WMO severity floor prevents calm heavy rain / thunderstorms / blizzards from being underpriced
+    wc = int(w_code or 0)
+    wmo_floor = -3.2 if wc in HEAVY_STORM_WMO else (-1.8 if wc in MOD_STORM_WMO else 0.0)
+    p_drag = min(p_curve, wmo_floor)
+
+    # Wet-ball + breeze synergy when steady/heavy precip combines with >= 5 mph effective wind
+    synergy = -min(1.0, 0.08 * max(0.0, eff_w - 5.0)) if (eff_p >= 2.0 or wc in HEAVY_STORM_WMO) else 0.0
+
+    return round(max(-7.5, w_drag + p_drag + synergy), 2)
 
 
 def fetch_kickoff_hourly_weather(lat, lon, commence_time_iso, elev_m=0, is_dome=False, home_code=""):
@@ -508,7 +532,7 @@ def fetch_kickoff_hourly_weather(lat, lon, commence_time_iso, elev_m=0, is_dome=
         return {
             "temperature_f": 72.0, "wind_mph": 0.0, "wind_gusts_mph": 0.0, "eff_wind_mph": 0.0,
             "shelter_mult": 0.0, "pressure_hpa": 1013.25, "precipitation": 0.0, "rain": 0.0, "snowfall": 0.0,
-            "weather_code": 0, "weather_badges": [], "is_dome": True, "elevation_m": elev_m,
+            "weather_code": 0, "weather_badges": [], "is_dome": True, "heavy_storm": False, "elevation_m": elev_m,
             "smooth_wind_drag": 0.85, "weather_source": "dome_fixed",
         }
 
@@ -574,7 +598,11 @@ def fetch_kickoff_hourly_weather(lat, lon, commence_time_iso, elev_m=0, is_dome=
 
         wc_arr = hr.get("weather_code") or []
         win_codes = [int(wc_arr[i] or 0) for i, _ in win_pairs if i < len(wc_arr)]
-        wc = next((c for c in win_codes if c in SNOW_WMO_CODES), None)
+        wc = next((c for c in win_codes if c in HEAVY_STORM_WMO), None)
+        if wc is None:
+            wc = next((c for c in win_codes if c in SNOW_WMO_CODES), None)
+        if wc is None:
+            wc = next((c for c in win_codes if c in MOD_STORM_WMO), None)
         if wc is None:
             wc = next((c for c in win_codes if c in RAIN_WMO_CODES), win_codes[0] if win_codes else 0)
         src_tag = f"open_meteo_3h_window_{target_hour}"
@@ -604,8 +632,9 @@ def fetch_kickoff_hourly_weather(lat, lon, commence_time_iso, elev_m=0, is_dome=
         "weather_code": wc,
         "weather_badges": derive_weather_badges(t_f, w_m, g_m, rn, sn, pr, wc, is_dome=False, shelter_mult=shelter_mult),
         "is_dome": False,
+        "heavy_storm": is_heavy_storm_env(pr, sn, wc),
         "elevation_m": elev_m,
-        "smooth_wind_drag": smooth_wind_drag(False, w_m, g_m, pr, shelter_mult=shelter_mult),
+        "smooth_wind_drag": smooth_wind_drag(False, w_m, g_m, pr, shelter_mult=shelter_mult, w_code=wc, snow=sn),
         "weather_source": src_tag,
     }
 
@@ -1032,6 +1061,8 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
                 wx_payload.get("wind_gusts_mph", eff_w),
                 wx_payload.get("precipitation", 0.0),
                 shelter_mult=sh_mult,
+                w_code=wx_payload.get("weather_code", 0),
+                snow=wx_payload.get("snowfall", 0.0),
             ),
         )
     )
@@ -1043,11 +1074,20 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
     tot_prob = win_prob(tot_gap, K_NFL)
     tot_ev = ev_pct(tot_prob, -110)
 
-    calm_over_hit = (is_dome or eff_w < 7.0) and (fair_tot >= vegas_tot + 2.0)
-    wind_under_hit = (not is_dome) and (eff_w >= 9.0) and (fair_tot <= vegas_tot - 1.0)
-    tot_tier = "DIVERGENCE" if tot_gap > DIV_CAP_TOTAL else (
-        "SMASH" if (calm_over_hit or wind_under_hit or tot_ev >= SMASH_EV_CUTOFF) else "TOO_CLOSE"
+    heavy_storm = (not is_dome) and (
+        bool(wx_payload.get("heavy_storm", False))
+        or is_heavy_storm_env(
+            wx_payload.get("precipitation", 0.0),
+            wx_payload.get("snowfall", 0.0),
+            wx_payload.get("weather_code", 0),
+        )
     )
+    calm_over_hit = (is_dome or (eff_w < 7.0 and not heavy_storm)) and (fair_tot >= vegas_tot + 2.0)
+    wind_under_hit = (not is_dome) and (eff_w >= 9.0 or heavy_storm) and (fair_tot <= vegas_tot - 1.0)
+    raw_tot_smash = (calm_over_hit or wind_under_hit or tot_ev >= SMASH_EV_CUTOFF)
+    if tot_dir == "O" and heavy_storm:
+        raw_tot_smash = False
+    tot_tier = "DIVERGENCE" if tot_gap > DIV_CAP_TOTAL else ("SMASH" if raw_tot_smash else "TOO_CLOSE")
 
     return {
         "league": "NFL", "away": ac, "home": hc, "neutral": neutral,
@@ -1060,7 +1100,7 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
         "tot_win_prob": round(tot_prob, 4), "tot_ev_pct": tot_ev,
         "tot_divergence_quarantined": (tot_tier == "DIVERGENCE"),
         "rest_diff": int(rest_diff), "short_week_flag": int(rest_info.get("short_week_flag", 0)),
-        "lg_tot": lg_tot, "smooth_wind_drag": wx_drag,
+        "lg_tot": lg_tot, "smooth_wind_drag": wx_drag, "heavy_storm": heavy_storm,
         "wx_tag": "DOME" if is_dome else f"{int(round(wx_payload.get('temperature_f', 54)))}F/{eff_w:.0f}mph",
         "unit_breakdown": {
             "wr_te_rb_vs_sec_pts": round(h_sec - a_sec, 2),
@@ -1073,6 +1113,7 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
             "net_home_edge": net_home_edge,
             "calm_over_trigger": calm_over_hit,
             "wind_under_trigger": wind_under_hit,
+            "heavy_storm_guard": heavy_storm,
         },
     }
 
@@ -1622,6 +1663,8 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
                 wx_payload.get("wind_gusts_mph", eff_w),
                 wx_payload.get("precipitation", 0.0),
                 shelter_mult=sh_mult,
+                w_code=wx_payload.get("weather_code", 0),
+                snow=wx_payload.get("snowfall", 0.0),
             ),
         )
     )
@@ -1635,7 +1678,18 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
     tot_gap = round(abs(fair_tot - vegas_tot), 2)
     tot_prob = win_prob(tot_gap, K_NCAA_TOT)
     tot_ev = ev_pct(tot_prob, -110)
-    tot_tier = "DIVERGENCE" if tot_gap > DIV_CAP_TOTAL else ("SMASH" if tot_ev >= SMASH_EV_CUTOFF else "TOO_CLOSE")
+    heavy_storm = (not is_dome) and (
+        bool(wx_payload.get("heavy_storm", False))
+        or is_heavy_storm_env(
+            wx_payload.get("precipitation", 0.0),
+            wx_payload.get("snowfall", 0.0),
+            wx_payload.get("weather_code", 0),
+        )
+    )
+    raw_tot_smash = (tot_ev >= SMASH_EV_CUTOFF)
+    if tot_dir == "O" and heavy_storm:
+        raw_tot_smash = False
+    tot_tier = "DIVERGENCE" if tot_gap > DIV_CAP_TOTAL else ("SMASH" if raw_tot_smash else "TOO_CLOSE")
 
     return {
         "league": "NCAA", "away": ac, "home": hc, "neutral": neutral,
@@ -1647,7 +1701,7 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
         "tot_pick": f"{tot_dir} {vegas_tot}", "tot_tier": tot_tier,
         "tot_win_prob": round(tot_prob, 4), "tot_ev_pct": tot_ev,
         "tot_divergence_quarantined": (tot_tier == "DIVERGENCE"),
-        "lg_tot": lg_tot, "smooth_wind_drag": wx_drag,
+        "lg_tot": lg_tot, "smooth_wind_drag": wx_drag, "heavy_storm": heavy_storm,
         "wx_tag": "DOME" if is_dome else f"{int(round(wx_payload.get('temperature_f', 54)))}F/{eff_w:.0f}mph",
         "elev_1q_signal": elev["q1_signal"],
         "bowl_overrides": {
@@ -1674,9 +1728,10 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
 
 
 if __name__ == "__main__":
-    print("[v250.3 Smoke Test] Verifying weather fix + MNF/Postseason ingestion...")
-    print(f"  SEA 13.0/30.9 gust -> eff_wind={compute_effective_wind(13.0, 30.9, 0.72)} mph | drag={smooth_wind_drag(False, 13.0, 30.9, 0.0, 0.72)} pts")
-    print(f"  BUF 15.0/25.0 open -> eff_wind={compute_effective_wind(15.0, 25.0, 1.0)} mph | drag={smooth_wind_drag(False, 15.0, 25.0, 0.0, 1.0)} pts")
+    print("[v250.7 Smoke Test] Verifying heavy-storm precip curve + dry parity + MNF/Postseason ingestion...")
+    print(f"  SEA 13.0/30.9 dry  -> eff_wind={compute_effective_wind(13.0, 30.9, 0.72)} mph | drag={smooth_wind_drag(False, 13.0, 30.9, 0.0, 0.72)} pts")
+    print(f"  BUF 15.0/25.0 dry  -> eff_wind={compute_effective_wind(15.0, 25.0, 1.0)} mph | drag={smooth_wind_drag(False, 15.0, 25.0, 0.0, 1.0)} pts")
+    print(f"  JAX 8/14 6mm WMO65 -> eff_wind={compute_effective_wind(8.0, 14.0, 1.0)} mph | drag={smooth_wind_drag(False, 8.0, 14.0, 6.0, 1.0, w_code=65)} pts")
     ov = json.load(open("roster_overrides.json", encoding="utf-8")) if os.path.exists("roster_overrides.json") else {}
     nfl = build_live_nfl_v250_state(2026, roster_overrides=ov)
     ncaa = build_live_ncaa_v250_state(2026, roster_overrides=ov)
