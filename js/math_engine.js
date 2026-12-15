@@ -1,6 +1,8 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — 13-MODULE MASTER COMPENDIUM ENGINE (v331 — LOCKED PURE-FOOTBALL CORE: NFL POSITION-UNIT MATCHUPS + T3 SR/PACE/DAMPED-SHELTERED-WIND TOTALS + NCAA ZERO-TIER RIDGE)
- * Synced 1:1 with scraper.py (v250.4) & v250_core_engine.py (v250.3 — 322-game 2-Year NFL + 133-game NCAA validated core)
+ * DIXPIX QUANTITATIVE ENGINE — 13-MODULE MASTER COMPENDIUM ENGINE (v332 — HEAVY-STORM PRECIP/WMO PARITY + LOCKED PURE-FOOTBALL CORE: NFL POSITION-UNIT MATCHUPS + T3 SR/PACE/DAMPED-SHELTERED-WIND TOTALS + NCAA ZERO-TIER RIDGE)
+ * Synced 1:1 with scraper.py & v250_core_engine.py (v250.7 — 322-game 2-Year NFL + 133-game NCAA validated core)
+ *  - v332 Storm Parity: Concave precip/snow curve (-min(5.0, 1.10*effP^0.65)) + WMO storm floors (-3.2/-1.8) +
+ *    wet-wind synergy + warm-rain heavyGrindEnv & heavy-storm Over gatekeeper (0% change on dry/windy games)
  *  - v331 Weather Parity: Sustained-anchored effective wind (min(5.0, 0.20 * gust excess)) + canopy/bowl
  *    shelter multipliers (SEA 0.72, MIA 0.75) + smooth -4.5 max wind drag curve (0.12*w + 0.012*w^2)
  *  - PURE OG MODULES 1–9 RESTORED: 100% Independent Fair Margin (ZERO Vegas-Spread Anchoring)
@@ -43,6 +45,20 @@ const PARTIAL_ROOF_COORDS = {
     SEA: { lat: 47.60, lon: -122.33, mult: 0.72 },
     MIA: { lat: 25.96, lon: -80.24, mult: 0.75 }
 };
+
+// Severe / moderate storm WMO codes synced 1:1 with v250_core_engine.py (v250.7)
+const HEAVY_STORM_WMO = new Set([65, 67, 75, 82, 86, 95, 96, 99]);
+const MOD_STORM_WMO   = new Set([63, 66, 73, 81, 85]);
+
+function isHeavyStormEnv(envPayload = {}) {
+    const env = envPayload || {};
+    if (env.is_dome) return false;
+    if (env.heavy_storm === true) return true;
+    const precip = Math.max(0.0, Number(env.precipitation || env.rain || 0.0));
+    const snow = Math.max(0.0, Number(env.snowfall || 0.0));
+    const wc = parseInt(env.weather_code || 0, 10);
+    return (precip >= 3.0 || snow >= 1.5 || HEAVY_STORM_WMO.has(wc));
+}
 
 function getStadiumShelterMult(envPayload = {}, homeCode = "") {
     const env = envPayload || {};
@@ -947,10 +963,14 @@ function calcReportCalibratedTotal(vegasTotal, ogTipTotal, envPayload = {}, circ
     const domeShootoutThresh = (gameLeague === "NCAA") ? 54.5 : 46.5;
     const grindThresh = (gameLeague === "NCAA") ? 44.5 : 41.5;
     const weatherGrindThresh = (gameLeague === "NCAA") ? 52.5 : 48.5;
-    const heavyGrindEnv = (!isDome && (tempF <= 42.0 || effWind >= 12.0 || rho >= 1.250 || elevZone >= 7)) || Boolean(hasBackupQb);
+    const precipMm = isDome ? 0.0 : Math.max(0.0, Number(envPayload.precipitation || envPayload.rain || 0.0));
+    const snowCm = isDome ? 0.0 : Math.max(0.0, Number(envPayload.snowfall || 0.0));
+    const wCode = isDome ? 0 : parseInt(envPayload.weather_code || 0, 10);
+    const heavyPrecip = (!isDome) && (precipMm >= 2.5 || snowCm >= 1.0 || HEAVY_STORM_WMO.has(wCode) || Boolean(envPayload.heavy_storm));
+    const heavyGrindEnv = (!isDome && (tempF <= 42.0 || effWind >= 12.0 || rho >= 1.250 || elevZone >= 7 || heavyPrecip)) || Boolean(hasBackupQb);
 
     let regime = "TIP_ALIGNED_SAFE";
-    if (tipDir === "O" && (vTot >= shootoutThresh || (isDome && vTot >= domeShootoutThresh && !hasBackupQb))) {
+    if (tipDir === "O" && !heavyPrecip && (vTot >= shootoutThresh || (isDome && vTot >= domeShootoutThresh && !hasBackupQb))) {
         regime = "SHOOTOUT_SAFE_OVER";
     } else if (tipDir === "U" && (vTot <= grindThresh || (vTot <= weatherGrindThresh && heavyGrindEnv))) {
         regime = "GRIND_SAFE_UNDER";
@@ -1166,8 +1186,9 @@ function calcMasterFibonacciAggregate(moduleScores, fibLookupFn = 13, intensityS
 }
 
 // ==========================================
-// SHARED M7 SMOOTH KICKOFF WIND & INDEPENDENT TOTAL ENGINE (v331 — 1:1 PARITY WITH v250_core_engine.py v250.3)
+// SHARED M7 SMOOTH KICKOFF WIND & HEAVY-STORM TOTAL ENGINE (v332 — 1:1 PARITY WITH v250_core_engine.py v250.7)
 //   - Sustained-anchored effective wind + canopy/bowl shelter (SEA 0.72, MIA 0.75) + capped -4.5 wind drag
+//   - Smooth concave precip/snow curve (-min(5.0, 1.10*effP^0.65)) + WMO storm floor (-3.2/-1.8) + wet-wind synergy
 //   - Honors locked v250_fair_total (NFL T3_SR_Pace_SmoothWind | NCAA Ridge Scoring + Pace + Smooth Wind)
 // ==========================================
 function calcM7WeatherTotalDrag(envPayload = {}, gameLeague = "NFL", activeQbOutCnt = 0, isLateSeason = false) {
@@ -1184,12 +1205,23 @@ function calcM7WeatherTotalDrag(envPayload = {}, gameLeague = "NFL", activeQbOut
     }
 
     const effWind = resolveEffectiveWind(env);
-    const precip = Number(env.precipitation || env.rain || env.snowfall || 0.0);
+    const precip = Math.max(0.0, Number(env.precipitation || env.rain || 0.0));
+    const snow = Math.max(0.0, Number(env.snowfall || 0.0));
+    const wc = parseInt(env.weather_code || 0, 10);
+
     const wOver = Math.max(0.0, effWind - 7.0);
     const windDrag = -Math.min(4.5, (0.12 * wOver) + (0.012 * wOver * wOver));
-    const precipDrag = -Math.min(2.2, precip * 1.1);
 
-    return Number(Math.max(-9.5, Math.min(1.5, windDrag + precipDrag + qbDrag)).toFixed(2));
+    const effP = precip + (1.5 * snow);
+    const pCurve = effP > 0 ? -Math.min(5.0, 1.10 * Math.pow(effP, 0.65)) : 0.0;
+    const wmoFloor = HEAVY_STORM_WMO.has(wc) ? -3.2 : (MOD_STORM_WMO.has(wc) ? -1.8 : 0.0);
+    const precipDrag = Math.min(pCurve, wmoFloor);
+    const synergy = (effP >= 2.0 || HEAVY_STORM_WMO.has(wc))
+        ? -Math.min(1.0, 0.08 * Math.max(0.0, effWind - 5.0))
+        : 0.0;
+
+    const outdoorDrag = Math.max(-7.5, windDrag + precipDrag + synergy);
+    return Number(Math.max(-9.5, Math.min(1.5, outdoorDrag + qbDrag)).toFixed(2));
 }
 
 function calcIndependentTotalTip(homeTel = {}, awayTel = {}, gameLeague = "NFL", windMph = 0.0, delayTotalDragPts = 0.0, envPayload = null) {
@@ -1465,4 +1497,4 @@ function applyDaVinciScriptToProp(baseMeanMu, marketType = "", isAwayPlayer = fa
     };
 }
 
-// === END OF MATH_ENGINE.JS (v331) ===
+// === END OF MATH_ENGINE.JS (v332) ===
