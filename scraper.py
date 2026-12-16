@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.7 — 100% AUTOMATED BOWL OPT-OUT / PORTAL / HC SCRAPER + DUAL-KEY FAILOVER + AUTO VENUE LOOKUP)
+DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.8 — UNORDERED NEUTRAL VENUE LOOKUP + VERIFIED BOWL/CFP SITES + SCORE-SWAP GRADER + AUTO BOWL WIRE)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -2036,11 +2036,170 @@ def fetch_live_stadium_weather(home_meta):
 
     return weather_payload
 
+def _norm_venue_key(name):
+    if not name:
+        return ""
+    s = str(name).lower()
+    for ch, rep in (
+        ("á", "a"), ("à", "a"), ("é", "e"), ("è", "e"), ("í", "i"),
+        ("ó", "o"), ("ò", "o"), ("ú", "u"), ("ñ", "n"),
+        ("–", " "), ("—", " "), ("-", " "), ("'", ""), ("’", ""), (".", ""),
+    ):
+        s = s.replace(ch, rep)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+# Verified 2026-27 Bowl, CFP & Major Neutral-Site Stadium Directory
+# Guarantees exact lat/lon/elev/tz/is_dome even when geocoding misses or an upstream table has stale coords.
+SCRAPER_NEUTRAL_VENUE_COORDS = {
+    "hiram bithorn stadium":                {"venue": "Hiram Bithorn Stadium", "lat": 18.4167, "lon": -66.0731, "elev_m": 10,   "tz": -4,  "is_dome": False},
+    "juan ramon loubriel stadium":          {"venue": "Juan Ramón Loubriel Stadium", "lat": 18.3931, "lon": -66.1506, "elev_m": 18, "tz": -4, "is_dome": False},
+    "navy marine corps memorial stadium":   {"venue": "Navy-Marine Corps Memorial Stadium", "lat": 38.9847, "lon": -76.5072, "elev_m": 12, "tz": -5, "is_dome": False},
+    "state farm stadium":                   {"venue": "State Farm Stadium", "lat": 33.5276, "lon": -112.2626, "elev_m": 328,  "tz": -7,  "is_dome": True},
+    "at&t stadium":                         {"venue": "AT&T Stadium", "lat": 32.7473, "lon": -97.0945, "elev_m": 184,         "tz": -6,  "is_dome": True},
+    "mercedes benz stadium":                {"venue": "Mercedes-Benz Stadium", "lat": 33.7554, "lon": -84.4010, "elev_m": 305, "tz": -5, "is_dome": True},
+    "rose bowl":                            {"venue": "Rose Bowl", "lat": 34.1613, "lon": -118.1676, "elev_m": 251,           "tz": -8,  "is_dome": False},
+    "rose bowl stadium":                    {"venue": "Rose Bowl", "lat": 34.1613, "lon": -118.1676, "elev_m": 251,           "tz": -8,  "is_dome": False},
+    "hard rock stadium":                    {"venue": "Hard Rock Stadium", "lat": 25.9580, "lon": -80.2389, "elev_m": 3,      "tz": -5,  "is_dome": False},
+    "caesars superdome":                    {"venue": "Caesars Superdome", "lat": 29.9511, "lon": -90.0812, "elev_m": 2,      "tz": -6,  "is_dome": True},
+    "ford center at the star":              {"venue": "Ford Center at The Star", "lat": 33.1092, "lon": -96.8289, "elev_m": 213, "tz": -6, "is_dome": True},
+    "raymond james stadium":                {"venue": "Raymond James Stadium", "lat": 27.9759, "lon": -82.5033, "elev_m": 12, "tz": -5,  "is_dome": False},
+    "camping world stadium":                {"venue": "Camping World Stadium", "lat": 28.5390, "lon": -81.4028, "elev_m": 30, "tz": -5,  "is_dome": False},
+    "acrisure bounce house":                {"venue": "Acrisure Bounce House", "lat": 28.6080, "lon": -81.1924, "elev_m": 20, "tz": -5,  "is_dome": False},
+    "everbank stadium":                     {"venue": "EverBank Stadium", "lat": 30.3240, "lon": -81.6373, "elev_m": 5,       "tz": -5,  "is_dome": False},
+    "nissan stadium":                       {"venue": "Nissan Stadium", "lat": 36.1665, "lon": -86.7713, "elev_m": 130,       "tz": -6,  "is_dome": False},
+    "bank of america stadium":              {"venue": "Bank of America Stadium", "lat": 35.2258, "lon": -80.8528, "elev_m": 215, "tz": -5, "is_dome": False},
+    "allegiant stadium":                    {"venue": "Allegiant Stadium", "lat": 36.0909, "lon": -115.1833, "elev_m": 610,   "tz": -8,  "is_dome": True},
+    "reliant stadium":                      {"venue": "NRG Stadium", "lat": 29.6847, "lon": -95.4107, "elev_m": 15,           "tz": -6,  "is_dome": True},
+    "nrg stadium":                          {"venue": "NRG Stadium", "lat": 29.6847, "lon": -95.4107, "elev_m": 15,           "tz": -6,  "is_dome": True},
+    "alamodome":                            {"venue": "Alamodome", "lat": 29.4169, "lon": -98.4789, "elev_m": 198,            "tz": -6,  "is_dome": True},
+    "snapdragon stadium":                   {"venue": "Snapdragon Stadium", "lat": 32.7844, "lon": -117.1228, "elev_m": 14,   "tz": -8,  "is_dome": False},
+    "sun bowl":                             {"venue": "Sun Bowl", "lat": 31.7733, "lon": -106.5078, "elev_m": 1189,           "tz": -7,  "is_dome": False},
+    "sun bowl stadium":                     {"venue": "Sun Bowl", "lat": 31.7733, "lon": -106.5078, "elev_m": 1189,           "tz": -7,  "is_dome": False},
+    "university stadium (nm)":              {"venue": "University Stadium (NM)", "lat": 35.0672, "lon": -106.6283, "elev_m": 1554, "tz": -7, "is_dome": False},
+    "albertsons stadium":                   {"venue": "Albertsons Stadium", "lat": 43.6028, "lon": -116.1958, "elev_m": 823,  "tz": -7,  "is_dome": False},
+    "brooks stadium (sc)":                  {"venue": "Brooks Stadium (SC)", "lat": 33.7945, "lon": -79.0136, "elev_m": 18,   "tz": -5,  "is_dome": False},
+    "cramton bowl":                         {"venue": "Cramton Bowl", "lat": 32.3794, "lon": -86.2932, "elev_m": 68,          "tz": -6,  "is_dome": False},
+    "independence stadium":                 {"venue": "Independence Stadium", "lat": 32.4757, "lon": -93.7919, "elev_m": 61,  "tz": -6,  "is_dome": False},
+    "amon g carter stadium":                {"venue": "Amon G. Carter Stadium", "lat": 32.7097, "lon": -97.3681, "elev_m": 185, "tz": -6, "is_dome": False},
+    "clarence tc ching athletics complex":  {"venue": "Clarence T.C. Ching Athletics Complex", "lat": 21.2943, "lon": -157.8160, "elev_m": 12, "tz": -10, "is_dome": False},
+    "yankee stadium":                       {"venue": "Yankee Stadium", "lat": 40.8296, "lon": -73.9262, "elev_m": 15,        "tz": -5,  "is_dome": False},
+    "fenway park":                          {"venue": "Fenway Park", "lat": 42.3467, "lon": -71.0972, "elev_m": 6,            "tz": -5,  "is_dome": False},
+    "hancock whitney stadium":              {"venue": "Hancock Whitney Stadium", "lat": 30.6954, "lon": -88.1819, "elev_m": 45, "tz": -6, "is_dome": False},
+    "mountain america stadium":             {"venue": "Mountain America Stadium", "lat": 33.4264, "lon": -111.9325, "elev_m": 355, "tz": -7, "is_dome": False},
+    "protective stadium":                   {"venue": "Protective Stadium", "lat": 33.5270, "lon": -86.8099, "elev_m": 185,   "tz": -6,  "is_dome": False},
+    "gerald j ford stadium":                {"venue": "Gerald J. Ford Stadium", "lat": 32.8369, "lon": -96.7828, "elev_m": 168, "tz": -6, "is_dome": False},
+    "casino del sol stadium":               {"venue": "Casino Del Sol Stadium", "lat": 32.2289, "lon": -110.9489, "elev_m": 738, "tz": -7, "is_dome": False},
+    "simmons bank liberty stadium":         {"venue": "Simmons Bank Liberty Stadium", "lat": 35.1209, "lon": -89.9771, "elev_m": 85, "tz": -6, "is_dome": False},
+    "metlife stadium":                      {"venue": "MetLife Stadium", "lat": 40.8128, "lon": -74.0742, "elev_m": 2,        "tz": -5,  "is_dome": False},
+    "lucas oil stadium":                    {"venue": "Lucas Oil Stadium", "lat": 39.7601, "lon": -86.1639, "elev_m": 218,    "tz": -5,  "is_dome": True},
+    "ford field":                           {"venue": "Ford Field", "lat": 42.3400, "lon": -83.0456, "elev_m": 183,           "tz": -5,  "is_dome": True},
+}
+
+# Unordered matchup+date-window overrides for 2026-27 Bowl edge cases & CFP Quarterfinal TBD lookaheads
+SCRAPER_NEUTRAL_MATCHUP_OVERRIDES_2026 = {
+    frozenset(("FRES", "USA")):  {**SCRAPER_NEUTRAL_VENUE_COORDS["hiram bithorn stadium"],              "neutral": True, "window": ("2026-12-14", "2026-12-19")},
+    frozenset(("ARMY", "VT")):   {**SCRAPER_NEUTRAL_VENUE_COORDS["navy marine corps memorial stadium"], "neutral": True, "window": ("2026-12-25", "2026-12-30")},
+    # CFP Quarterfinal lookaheads (books post conditional lines before First Round winners populate ESPN)
+    frozenset(("MIA",  "UTAH")): {**SCRAPER_NEUTRAL_VENUE_COORDS["state farm stadium"],                 "neutral": True, "window": ("2026-12-28", "2027-01-02")},
+    frozenset(("TTU",  "UTAH")): {**SCRAPER_NEUTRAL_VENUE_COORDS["state farm stadium"],                 "neutral": True, "window": ("2026-12-28", "2027-01-02")},
+    frozenset(("IOWA", "ND")):   {**SCRAPER_NEUTRAL_VENUE_COORDS["at&t stadium"],                       "neutral": True, "window": ("2026-12-29", "2027-01-03")},
+    frozenset(("TENN", "ND")):   {**SCRAPER_NEUTRAL_VENUE_COORDS["at&t stadium"],                       "neutral": True, "window": ("2026-12-29", "2027-01-03")},
+    frozenset(("BYU",  "UGA")):  {**SCRAPER_NEUTRAL_VENUE_COORDS["mercedes benz stadium"],              "neutral": True, "window": ("2026-12-29", "2027-01-03")},
+    frozenset(("IND",  "UGA")):  {**SCRAPER_NEUTRAL_VENUE_COORDS["mercedes benz stadium"],              "neutral": True, "window": ("2026-12-29", "2027-01-03")},
+    frozenset(("BSU",  "WAKE")): {**SCRAPER_NEUTRAL_VENUE_COORDS["rose bowl"],                          "neutral": True, "window": ("2026-12-29", "2027-01-03")},
+    frozenset(("TEX",  "WAKE")): {**SCRAPER_NEUTRAL_VENUE_COORDS["rose bowl"],                          "neutral": True, "window": ("2026-12-29", "2027-01-03")},
+}
+
+
+def lookup_espn_event(espn_scores, league, away_code, home_code, away_full="", home_full=""):
+    """Looks up an ESPN scoreboard event by exact (away, home) first, then falls back to
+    reversed (home, away) for neutral-site bowls/international games where The Odds API
+    and ESPN disagree on home/away designation. When matched in reverse order, returns a
+    copy with home_score and away_score swapped so grading matches the caller's orientation.
+    """
+    if not espn_scores:
+        return None
+    lg = str(league or "NFL").upper()
+    a_c = ESPN_CODE_MAP.get(str(away_code or "").upper(), str(away_code or "").upper())
+    h_c = ESPN_CODE_MAP.get(str(home_code or "").upper(), str(home_code or "").upper())
+    a_leg = LEGACY_CODE_MAP.get(a_c, a_c)
+    h_leg = LEGACY_CODE_MAP.get(h_c, h_c)
+    a_fn = normalize_team_key(away_full) if away_full else ""
+    h_fn = normalize_team_key(home_full) if home_full else ""
+
+    # 1. Exact orientation lookup
+    exact_keys = []
+    if a_fn and h_fn:
+        exact_keys.append(f"{lg}:name:{a_fn}__{h_fn}")
+    if a_c and h_c:
+        exact_keys.append(f"{lg}_{a_c}_{h_c}")
+    if a_leg and h_leg and (a_leg != a_c or h_leg != h_c):
+        exact_keys.append(f"{lg}_{a_leg}_{h_leg}")
+    for k in exact_keys:
+        hit = espn_scores.get(k)
+        if hit:
+            return hit
+
+    # 2. Unordered / reversed orientation fallback (critical for neutral-site bowls like FRES@USA vs ESPN USA@FRES)
+    rev_keys = []
+    if a_fn and h_fn:
+        rev_keys.append(f"{lg}:name:{h_fn}__{a_fn}")
+    if a_c and h_c:
+        rev_keys.append(f"{lg}_{h_c}_{a_c}")
+    if a_leg and h_leg and (a_leg != a_c or h_leg != h_c):
+        rev_keys.append(f"{lg}_{h_leg}_{a_leg}")
+    for k in rev_keys:
+        hit = espn_scores.get(k)
+        if hit:
+            swapped = dict(hit)
+            swapped["home_score"] = hit.get("away_score", 0)
+            swapped["away_score"] = hit.get("home_score", 0)
+            swapped["_espn_swapped"] = True
+            return swapped
+    return None
+
+
+def resolve_scraper_neutral_venue(espn_venue_info, league, away_code, home_code, commence_str=""):
+    """Resolves verified neutral-site coordinates, elevation, timezone & dome status cleanly:
+      1. Exact 2026-27 unordered matchup+date override (fixes FRES@USA, ARMY@VT, and CFP QF TBD lookaheads).
+      2. Exact ESPN neutralSite=True stadium match against SCRAPER_NEUTRAL_VENUE_COORDS (guarantees accurate
+         coords for every Bowl/CFP venue while preserving home-field advantage on campus bowls like CONN@FAU).
+      3. Falls back to v250.resolve_venue_from_espn / v250.resolve_neutral_venue_override for unlisted venues.
+    """
+    lg = str(league or "NFL").upper()
+    a_c = ESPN_CODE_MAP.get(str(away_code or "").upper(), str(away_code or "").upper())
+    h_c = ESPN_CODE_MAP.get(str(home_code or "").upper(), str(home_code or "").upper())
+    dt_ymd = str(commence_str or "")[:10]
+
+    if lg == "NCAA":
+        ov = SCRAPER_NEUTRAL_MATCHUP_OVERRIDES_2026.get(frozenset((a_c, h_c)))
+        if ov:
+            win = ov.get("window")
+            if not dt_ymd or not win or (win[0] <= dt_ymd <= win[1]):
+                return dict(ov)
+
+    if isinstance(espn_venue_info, dict) and espn_venue_info.get("neutral_site"):
+        v_norm = _norm_venue_key(espn_venue_info.get("venue_name", ""))
+        if v_norm and v_norm in SCRAPER_NEUTRAL_VENUE_COORDS:
+            rec = dict(SCRAPER_NEUTRAL_VENUE_COORDS[v_norm])
+            if espn_venue_info.get("indoor") is not None:
+                rec["is_dome"] = bool(espn_venue_info["indoor"]) or bool(rec.get("is_dome", False))
+            rec["neutral"] = True
+            return rec
+
+    if HAS_V250_CORE and hasattr(v250, "resolve_venue_from_espn"):
+        return v250.resolve_venue_from_espn(espn_venue_info, league, away_code, home_code, commence_str)
+    if HAS_V250_CORE and hasattr(v250, "resolve_neutral_venue_override"):
+        return v250.resolve_neutral_venue_override(league, away_code, home_code, commence_str)
+    return None
+
+
 def fetch_espn_scores():
     score_lookup = {}
     now_utc = datetime.now(timezone.utc)
     start_str = (now_utc - timedelta(days=10)).strftime("%Y%m%d")
-    end_str = (now_utc + timedelta(days=14)).strftime("%Y%m%d")
+    end_str = (now_utc + timedelta(days=25)).strftime("%Y%m%d")
 
     endpoints = [
         ("NFL", f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?limit=100&dates={start_str}-{end_str}"),
@@ -2087,6 +2246,9 @@ def fetch_espn_scores():
                         "league": lg,
                         "state": state,
                         "completed": completed,
+                        "home_abbr": h_abbr,
+                        "away_abbr": a_abbr,
+                        "commence_date": str(ev.get("date") or comp.get("date") or "")[:10],
                         "home_score": h_score,
                         "away_score": a_score,
                         "neutral_site": bool(comp.get("neutralSite", False)),
@@ -3561,18 +3723,12 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
         s_rec["bd_alt_ev_pct"] = calc_ev_pct(lg_eng_s.win_prob(c_sp - bd_sp), 145)
 
     for gid, entry in entries.items():
-        espn_info = None
         e_lg = entry.get("league") or ("NCAA" if gid.startswith("NCAA_") else "NFL")
-        a_fn = normalize_team_key(entry.get("away_full_name", ""))
-        h_fn = normalize_team_key(entry.get("home_full_name", ""))
-        if a_fn and h_fn:
-            espn_info = espn_scores.get(f"{e_lg}:name:{a_fn}__{h_fn}")
-        if not espn_info:
-            espn_info = espn_scores.get(f"{e_lg}_{entry['away_team']}_{entry['home_team']}")
-        if not espn_info:
-            a_c = LEGACY_CODE_MAP.get(entry["away_team"], entry["away_team"])
-            h_c = LEGACY_CODE_MAP.get(entry["home_team"], entry["home_team"])
-            espn_info = espn_scores.get(f"{e_lg}_{a_c}_{h_c}")
+        espn_info = lookup_espn_event(
+            espn_scores, e_lg,
+            entry.get("away_team", ""), entry.get("home_team", ""),
+            entry.get("away_full_name", ""), entry.get("home_full_name", "")
+        )
 
         is_final_game = False
         h_pts = a_pts = None
@@ -3919,9 +4075,7 @@ def build_master_payload():
             try:
                 dt_u = datetime.strptime(c_str, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
                 if -timedelta(hours=4) <= (dt_u - now_utc) <= timedelta(days=8):
-                    ev = espn_scores.get(f"{lg}_{am['code']}_{hm['code']}")
-                    if not ev:
-                        ev = espn_scores.get(f"{lg}:name:{normalize_team_key(a_full)}__{normalize_team_key(h_full)}")
+                    ev = lookup_espn_event(espn_scores, lg, am["code"], hm["code"], a_full, h_full)
                     if ev and ev.get("event_id"):
                         injury_event_tasks.append((f"{lg}_{am['code']}_{hm['code']}", ev["event_id"], lg))
             except Exception:
@@ -3981,11 +4135,7 @@ def build_master_payload():
                 pass
 
         commence_str = game.get("commence_time", "")
-        espn_meta_v = (
-            espn_scores.get(f"{game_league}_{away_code}_{home_code}")
-            or espn_scores.get(f"{game_league}:name:{normalize_team_key(away_full)}__{normalize_team_key(home_full)}")
-            or {}
-        )
+        espn_meta_v = lookup_espn_event(espn_scores, game_league, away_code, home_code, away_full, home_full) or {}
         espn_venue_info = {
             "neutral_site": bool(espn_meta_v.get("neutral_site", False)),
             "venue_name": espn_meta_v.get("venue_name", ""),
@@ -3994,12 +4144,7 @@ def build_master_payload():
             "state": espn_meta_v.get("venue_state", ""),
             "country": espn_meta_v.get("country", ""),
         }
-        if HAS_V250_CORE and hasattr(v250, "resolve_venue_from_espn"):
-            neutral_ov = v250.resolve_venue_from_espn(espn_venue_info, game_league, away_code, home_code, commence_str)
-        elif HAS_V250_CORE:
-            neutral_ov = v250.resolve_neutral_venue_override(game_league, away_code, home_code, commence_str)
-        else:
-            neutral_ov = None
+        neutral_ov = resolve_scraper_neutral_venue(espn_venue_info, game_league, away_code, home_code, commence_str)
         is_neutral_site = bool(neutral_ov and neutral_ov.get("neutral")) or bool(espn_venue_info["neutral_site"])
         venue_name = (neutral_ov.get("venue") if neutral_ov else "") or espn_venue_info.get("venue_name", "")
 
@@ -4018,7 +4163,8 @@ def build_master_payload():
         if commence_str:
             try:
                 dt_utc = datetime.strptime(commence_str, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-                dst_offset = 1 if (is_us_dst_utc(dt_utc) and venue_tz not in (-10,) and home_code not in ("ARI", "ARIZ", "ASU")) else 0
+                is_az_venue = (31.3 <= float(venue_lat) <= 37.0 and -114.8 <= float(venue_lon) <= -109.0)
+                dst_offset = 1 if (is_us_dst_utc(dt_utc) and venue_tz not in (-10, -4) and not is_az_venue and home_code not in ("ARI", "ARIZ", "ASU")) else 0
                 dt_local = dt_utc + timedelta(hours=venue_tz + dst_offset)
                 kickoff_local_hour = dt_local.hour
                 is_game_started = (now_utc >= dt_utc)
@@ -4026,7 +4172,7 @@ def build_master_payload():
             except Exception:
                 pass
 
-        espn_live_chk = espn_scores.get(f"{game_league}_{away_code}_{home_code}")
+        espn_live_chk = espn_meta_v if espn_meta_v else lookup_espn_event(espn_scores, game_league, away_code, home_code, away_full, home_full)
         if espn_live_chk and (espn_live_chk.get("state") in ("in", "post") or espn_live_chk.get("completed")):
             is_game_started = True
 
@@ -4486,6 +4632,8 @@ def build_master_payload():
             "top25_spread_quarantined": top25_q,
             "neutral_site": is_neutral_site,
             "venue_name": venue_name,
+            "venue_lat": round(float(venue_lat), 4),
+            "venue_lon": round(float(venue_lon), 4),
             "portal_optout_summary": portal_optout_summary,
             "v250_model": v250_res,
             "game_id": game_id,
@@ -4683,7 +4831,7 @@ def build_master_payload():
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v250.7_auto_bowl_portal_wire_dual_key",
+            "telemetry_version": "v250.8_auto_venue_flip_cfp_fix",
             "odds_api_key_slot": ODDS_API_STATUS.get("key_slot"),
             "odds_api_credits_remaining": ODDS_API_STATUS.get("credits_remaining"),
             "ranked_ncaa_teams": live_ranked_ncaa
@@ -4700,7 +4848,7 @@ def write_atomic_json(payload, filepath=DATA_FILE):
 
 def run_daemon():
     print("=========================================================")
-    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v250.7 — 100% AUTOMATED BOWL OPT-OUT / PORTAL / HC SCRAPER)")
+    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v250.8 — UNORDERED NEUTRAL VENUE LOOKUP + VERIFIED BOWL/CFP SITES)")
     print(f" Target Feed: ./{DATA_FILE} | Refresh Cadence: {POLL_INTERVAL_SECONDS}s")
     print("=========================================================")
 
