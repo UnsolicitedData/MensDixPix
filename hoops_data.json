@@ -2,10 +2,10 @@
   "slate_info": {
     "league": "NCAAB",
     "season": 2027,
-    "last_updated": "2026-12-17T20:47:18Z",
+    "last_updated": "2026-12-17T20:47:45Z",
     "telemetry_version": "v335.4_ncaab_block3_p1elite",
     "odds_api_key_slot": "KEY_1",
-    "odds_api_credits_remaining": "68",
+    "odds_api_credits_remaining": "65",
     "teams_rated": 370,
     "pbp_games_loaded": 2402,
     "games_active": 38,
@@ -8716,7 +8716,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -43.5,
           "vegas_tot": 164.5,
           "venue_name": "Texas A&M Aggies Arena",
@@ -8794,7 +8794,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -2.5,
           "vegas_tot": 136.5,
           "venue_name": "Spiro Sports Center",
@@ -8950,7 +8950,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -5.5,
           "vegas_tot": 149.5,
           "venue_name": "UAB Blazers Arena",
@@ -9106,7 +9106,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": 1.5,
           "vegas_tot": 149.5,
           "venue_name": "North Dakota Fighting Hawks Arena",
@@ -9184,7 +9184,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -6.5,
           "vegas_tot": 143.5,
           "venue_name": "Burr Gymnasium",
@@ -9340,7 +9340,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -24.5,
           "vegas_tot": 140.5,
           "venue_name": "Carver-Hawkeye Arena",
@@ -9418,7 +9418,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -5.5,
           "vegas_tot": 146.5,
           "venue_name": "University Credit Union Center",
@@ -9652,7 +9652,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -1.5,
           "vegas_tot": 141.5,
           "venue_name": "Credit Union 1 Arena",
@@ -9730,7 +9730,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -8.5,
           "vegas_tot": 150.5,
           "venue_name": "Simon Skjodt Assembly Hall",
@@ -9808,7 +9808,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -10.5,
           "vegas_tot": 150.5,
           "venue_name": "Florida Gators Arena",
@@ -9886,7 +9886,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -9.5,
           "vegas_tot": 154.5,
           "venue_name": "LSU Tigers Arena",
@@ -9964,7 +9964,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": 1.5,
           "vegas_tot": 150.5,
           "venue_name": "Florida Atlantic Owls Arena",
@@ -10120,7 +10120,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -38.5,
           "vegas_tot": 148.5,
           "venue_name": "Memorial Gymnasium (TN)",
@@ -10198,7 +10198,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -1.5,
           "vegas_tot": 147.5,
           "venue_name": "East Carolina Pirates Arena",
@@ -10276,7 +10276,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -12.5,
           "vegas_tot": 163.5,
           "venue_name": "Charleston Cougars Arena",
@@ -10354,7 +10354,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -4.5,
           "vegas_tot": 136.5,
           "venue_name": "John M. Belk Arena",
@@ -10588,7 +10588,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -7.5,
           "vegas_tot": 162.5,
           "venue_name": "Robins Center",
@@ -10666,7 +10666,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -12.5,
           "vegas_tot": 138.5,
           "venue_name": "Athletics-Recreation Center",
@@ -10822,7 +10822,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": 3.5,
           "vegas_tot": 129.5,
           "venue_name": "Bradley Braves Arena",
@@ -10900,7 +10900,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -7.5,
           "vegas_tot": 154.5,
           "venue_name": "Southern Illinois Salukis Arena",
@@ -10978,7 +10978,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -5.5,
           "vegas_tot": 154.5,
           "venue_name": "UC Riverside Highlanders Arena",
@@ -11056,7 +11056,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": 4.5,
           "vegas_tot": 138.5,
           "venue_name": "Dahlberg Arena",
@@ -11134,7 +11134,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -19.5,
           "vegas_tot": 147.5,
           "venue_name": "UC Santa Barbara Gauchos Arena",
@@ -11290,7 +11290,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -23.5,
           "vegas_tot": 143.5,
           "venue_name": "Saint Mary's Gaels Arena",
@@ -11368,7 +11368,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": 4.5,
           "vegas_tot": 151.5,
           "venue_name": "Bren Events Center",
@@ -11524,7 +11524,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -8.5,
           "vegas_tot": 153.5,
           "venue_name": "Murray State Racers Arena",
@@ -11602,7 +11602,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -20.5,
           "vegas_tot": 135.5,
           "venue_name": "Liberty Arena (VA)",
@@ -11680,7 +11680,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -35.5,
           "vegas_tot": 143.5,
           "venue_name": "Nebraska Cornhuskers Arena",
@@ -11758,7 +11758,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -35.5,
           "vegas_tot": 147.5,
           "venue_name": "Cameron Indoor Stadium",
@@ -11836,7 +11836,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -9.5,
           "vegas_tot": 143.5,
           "venue_name": "Houston Christian Huskies Arena",
@@ -11914,7 +11914,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -24.5,
           "vegas_tot": 143.5,
           "venue_name": "Oklahoma Sooners Arena",
@@ -11992,7 +11992,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -22.5,
           "vegas_tot": 158.5,
           "venue_name": "Gill Coliseum",
@@ -12070,7 +12070,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -4.5,
           "vegas_tot": 149.5,
           "venue_name": "Lawlor Events Center",
@@ -12148,7 +12148,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": 3.5,
           "vegas_tot": 150.5,
           "venue_name": "Baptist Health Arena",
@@ -12226,7 +12226,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -19.5,
           "vegas_tot": 149.5,
           "venue_name": "Petersen Events Center",
@@ -12304,7 +12304,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -13.5,
           "vegas_tot": 156.5,
           "venue_name": "Kansas State Wildcats Arena",
@@ -12382,7 +12382,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": 31.5,
           "vegas_tot": 133.5,
           "venue_name": "Missouri State Bears Arena",
@@ -12460,7 +12460,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:47:18Z",
+          "locked_at_utc": "2026-12-17T20:47:45Z",
           "vegas_home_sp": -11.5,
           "vegas_tot": 142.5,
           "venue_name": "Maples Pavilion",
