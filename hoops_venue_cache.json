@@ -1,4 +1,22 @@
 {
+  "bloomington|in|usa": {
+    "elev_m": 235,
+    "lat": 39.17,
+    "lon": -86.53,
+    "tz": -5
+  },
+  "charlotte|nc|usa": {
+    "elev_m": 229,
+    "lat": 35.23,
+    "lon": -80.84,
+    "tz": -5
+  },
+  "chicago|il|usa": {
+    "elev_m": 179,
+    "lat": 41.85,
+    "lon": -87.65,
+    "tz": -6
+  },
   "davis|ca|usa": {
     "elev_m": 16,
     "lat": 38.54,
@@ -9,6 +27,12 @@
     "elev_m": 123,
     "lat": 35.99,
     "lon": -78.9,
+    "tz": -5
+  },
+  "high point|nc|usa": {
+    "elev_m": 281,
+    "lat": 35.96,
+    "lon": -80.01,
     "tz": -5
   },
   "iowa city|ia|usa": {
