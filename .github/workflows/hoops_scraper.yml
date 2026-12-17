@@ -24,6 +24,7 @@ concurrency:
 jobs:
   scrape-hoops:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -40,7 +41,7 @@ jobs:
         env:
           DIXPIX_ODDS_API_KEY: ${{ secrets.DIXPIX_ODDS_API_KEY }}
           DIXPIX_ODDS_API_KEY_2: ${{ secrets.DIXPIX_ODDS_API_KEY_2 }}
-        run: python hoops_scraper.py --once
+        run: python -u hoops_scraper.py --once
 
       - name: Commit and push hoops_data.json (Isolated from Football data.json)
         run: |
@@ -48,11 +49,12 @@ jobs:
           git config user.email "actions@github.com"
           git add hoops_data.json
           if [ -f hoops_venue_cache.json ]; then git add hoops_venue_cache.json; fi
+          if [ -f hoops_pbp_summary.json ]; then git add hoops_pbp_summary.json; fi
           if git diff --staged --quiet; then
             echo "No hoops_data.json changes to commit."
             exit 0
           fi
-          git commit -m "🏀 Auto-update hoops_data.json (Men's CBB v333)"
+          git commit -m "🏀 Auto-update hoops_data.json (Men's CBB v335 Block 3)"
           for i in 1 2 3; do
             git pull --rebase origin main && git push && break
             sleep 5
