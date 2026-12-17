@@ -1,32 +1,30 @@
-name: DixPix Auto-Scraper
+name: DixPix Men's CBB Auto-Scraper
 
 on:
   schedule:
-    # Standard 8-hour pulse (00:00, 08:00, 16:00 UTC)
-    - cron: '0 */8 * * *'
-    # Saturday NCAA Closing Line Locks (DST-safe for both EDT & EST):
-    # 11:30 AM EDT / 10:30 AM EST (Noon slate) & 3:00 PM EDT / 2:00 PM EST (3:30 PM slate)
-    - cron: '30 15 * * 6'
-    - cron: '0 19 * * 6'
-    # Sunday NFL Early Closing Lock: 12:45 PM EDT / 11:45 AM EST (after 11:30 AM inactives, before 1:00 PM kickoff year-round)
-    - cron: '45 16 * * 0'
-    # Sunday NFL Late Closing Lock: 3:45 PM EDT / 2:45 PM EST (after 2:35 PM inactives, before 4:05 PM kickoff year-round)
-    - cron: '45 19 * * 0'
-    # Primetime NFL Locks (TNF Thu, SNF Sun, MNF Mon): 7:55 PM EDT / 6:55 PM EST (after 6:45 PM inactives, before 8:15 PM kickoff year-round)
-    - cron: '55 23 * * 0,1,4'
+    # Offset off :00 top-of-hour to avoid GitHub Actions cron scheduler congestion
+    # Runs 4x daily during CBB season (Nov-Apr):
+    #   9:17 AM EST (14:17 UTC)  - Morning board + overnight final score grading
+    #  11:43 AM EST (16:43 UTC)  - Early/MTE midday tip-off lock
+    #   5:41 PM EST (22:41 UTC)  - Prime-time East/Central evening lock
+    #   8:47 PM EST (01:47 UTC)  - West Coast late tip-off lock + early East final grading
+    - cron: '17 14 * 11,12,1,2,3,4 *'
+    - cron: '43 16 * 11,12,1,2,3,4 *'
+    - cron: '41 22 * 11,12,1,2,3,4 *'
+    - cron: '47 1 * 11,12,1,2,3,4 *'
   workflow_dispatch:
-
-concurrency:
-  group: dixpix-auto-scraper
-  cancel-in-progress: false
 
 permissions:
   contents: write
 
-jobs:
-  scrape-and-update:
-    runs-on: ubuntu-latest
+concurrency:
+  group: dixpix-hoops-scraper
+  cancel-in-progress: false
 
+jobs:
+  scrape-hoops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -39,20 +37,24 @@ jobs:
       - name: Install dependencies
         run: pip install requests
 
-      - name: Run DixPix Scraper & Auto-Grader
+      - name: Run DixPix Men's CBB Scraper & Auto-Grader
         env:
-          GITHUB_ACTIONS: "true"
           DIXPIX_ODDS_API_KEY: ${{ secrets.DIXPIX_ODDS_API_KEY }}
           DIXPIX_ODDS_API_KEY_2: ${{ secrets.DIXPIX_ODDS_API_KEY_2 }}
-        run: python scraper.py
+        run: python -u hoops_scraper.py --once
 
-      - name: Commit and Push updated data.json
+      - name: Commit and push hoops_data.json (Isolated from Football data.json)
         run: |
-          git config --global user.name "DixPix Auto-Bot"
-          git config --global user.email "actions@github.com"
-          git add data.json
-          git diff --quiet && git diff --staged --quiet || (
-            git commit -m "Auto-update calibrated odds & graded ledger"
-            git pull --rebase -X theirs origin main
-            git push
-          )
+          git config user.name "DixPix Hoops Bot"
+          git config user.email "actions@github.com"
+          git add hoops_data.json
+          if [ -f hoops_venue_cache.json ]; then git add hoops_venue_cache.json; fi
+          if git diff --staged --quiet; then
+            echo "No hoops_data.json changes to commit."
+            exit 0
+          fi
+          git commit -m "🏀 Auto-update hoops_data.json (Men's CBB v333)"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && break
+            sleep 5
+          done
