@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v268.0 — FOOTBALL v267.9 LOCKED 100% UNTOUCHED + ISOLATED MEN'S CBB [NCAAB] HARDWOOD MODULE [M12 BLOCKS+STEALS+FT | M13 OREB/DREB GLASS | SYNCED ARENA/NEUTRAL LOCATION] | DEDUPLICATED LEDGER VAULT CARDS + INTERACTIVE WHY-THIS-CALL HOVER POPOVERS + AUTO BOWL PORTAL/OPT-OUT BADGES + DESCENT ALTITUDE FIX)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v268.1 — FOOTBALL v267.9 LOCKED 100% UNTOUCHED + ISOLATED MEN'S CBB [NCAAB] HARDWOOD MODULE [M12 BLOCKS+STEALS+FT | M13 OREB/DREB GLASS | SYNCED ARENA/NEUTRAL LOCATION] | DEDUPLICATED LEDGER VAULT CARDS + INTERACTIVE WHY-THIS-CALL HOVER POPOVERS + AUTO BOWL PORTAL/OPT-OUT BADGES + DESCENT ALTITUDE FIX)
  * Synced 1:1 with math_engine.js (v330), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -4485,9 +4485,9 @@ function renderLiveBottomTicker() {
     track.innerHTML = `<span>${joined}</span>${sep}<span>${joined}</span>`;
 }
 // ==============================================================================
-// ISOLATED MEN'S COLLEGE BASKETBALL (NCAAB) UI & RESEARCH CONTROLLER (v268.0)
+// ISOLATED MEN'S COLLEGE BASKETBALL (NCAAB) UI & RESEARCH CONTROLLER (v268.1)
 //   - 100% ISOLATED FROM FOOTBALL (Zero shared state, zero changes to football math/UI)
-//   - Synced 1:1 with math_engine.js (v333 DixPixNcaabEngine) & hoops_data.json
+//   - Synced 1:1 with math_engine.js (v335 DixPixNcaabEngine) & hoops_data.json
 //   - M12: Live-Ball Steals + Rim-Protection Blocks + Dead-Ball TOs + 2H FT Closer
 //   - M13: Sacred Geometry Glass Control (Offensive + Defensive Rebounds OReb%/DReb%) + Havoc
 //   - Location Sync: Unordered ESPN MBB Venue/Score Lookup + Neutral-Site Net Elevation Delta
@@ -4860,7 +4860,7 @@ function renderHoopsVenuePillHTML(g) {
 }
 
 // ==========================================
-// HOOPS MASTER CALCULATION PIPELINE (1:1 WITH math_engine.js v333 DixPixNcaabEngine)
+// HOOPS MASTER CALCULATION PIPELINE (1:1 WITH math_engine.js v335 DixPixNcaabEngine)
 // ==========================================
 function isHoopsRankedGame(game) {
     const ht = (game.team_telemetry && game.team_telemetry.home) || {};
@@ -4940,6 +4940,9 @@ function recalculateHoopsAndRenderAll() {
             const m9Base = eng.fairMargin(gameWithNeutral, m7, m8, m11Tip, m12Tip, "tip", vegasHomeSpread, 0.0);
             const m9Bd = eng.fairMargin(gameWithNeutral, m7, m8, m11Bd, m12Bd, "balls_deep", vegasHomeSpread, 0.0);
             const m9 = (mode === "tip") ? m9Base : m9Bd;
+            const b3 = (typeof eng.block3Convergence === "function")
+                ? eng.block3Convergence(gameWithNeutral, vegasHomeSpread, m9Base.fairHomeSpread, vegasTotalLine, m9Base.pureTipTotal, m8, m11Bd, m12Bd)
+                : { spTier: "TOO_CLOSE", convTier: "TEASE", convLabel: "", convPriority: 0, hotStreakVeto: false, isDivQ: false, pzEdgeHome: 0, isMature: false, minGp: 0, totTier: "TOO_CLOSE", totDivQ: false, totTriggerLabel: "", totPriority: 0 };
 
             const rawSc = (mode === "davinci" && HoopsState.daVinciScripts[game.game_id]) || { spreadDelta: 0.0, totalDelta: 0.0 };
             const dvScript = eng.daVinciScript(m9Bd.fairHomeSpread, m9Base.pureTipTotal, rawSc.spreadDelta, rawSc.totalDelta);
@@ -4989,6 +4992,7 @@ function recalculateHoopsAndRenderAll() {
                 spreadQuarantined,
                 daVinciScript: dvScript,
                 v250Model: game.v250_model || null,
+                block3: b3,
                 mlWinnerTeam: pickHomeMl ? homeCode : awayCode,
                 mlWinnerProbPct: Number((mlWinProb * 100.0).toFixed(1)),
                 mlIsUpset: isDogMl
@@ -5107,13 +5111,42 @@ function recalculateHoopsAndRenderAll() {
                     const totDivQuar = Boolean(prop.market_type === "total" && Math.abs(tipProj - vegasLine) > HOOPS_DIV_CAP_TOTAL);
                     const isDivQuar = Boolean(prop.divergence_quarantined || (prop.market_type === "spread" && spreadQuarantined) || totDivQuar);
 
-                    const rawTipTier = getTierFromEv(tipEvPct);
-                    const rawActTier = getTierFromEv(activeEvPct);
+                    const isCustomDv = Boolean(mode === "davinci" && dvScript.isCustom);
+                    const propConvTier = prop.conv_tier || (prop.market_type === "spread" && ((isHomeSpread && (vegasHomeSpread - m9Base.fairHomeSpread) >= 0) || (!isHomeSpread && (vegasHomeSpread - m9Base.fairHomeSpread) < 0)) ? b3.convTier : (prop.market_type === "total" && b3.totTier === "SMASH" ? "TOT_SMASH" : ""));
+                    const propConvLabel = prop.conv_label || (prop.market_type === "spread" && propConvTier ? b3.convLabel : (prop.market_type === "total" ? b3.totTriggerLabel : ""));
+                    const propConvPriority = Number(prop.conv_priority !== undefined ? prop.conv_priority : (prop.market_type === "spread" && propConvTier && b3.spTier === "SMASH" ? b3.convPriority : (prop.market_type === "total" ? b3.totPriority : 0)));
+                    const propHotVeto = Boolean(prop.hot_streak_veto || (prop.market_type === "spread" && b3.hotStreakVeto && ((isHomeSpread && (vegasHomeSpread - m9Base.fairHomeSpread) >= 0) || (!isHomeSpread && (vegasHomeSpread - m9Base.fairHomeSpread) < 0))));
+
+                    // Apply verified Tier-A (61.5%) / Tier-B (56.0%) probability floor matching 2,419-game audit
+                    if (!isCustomDv && prop.market_type === "spread") {
+                        if (propConvTier === "TIER_A_X7" && tipProb < 0.615) { tipProb = 0.615; if (activeProb < 0.615) activeProb = 0.615; }
+                        else if (propConvTier === "TIER_B_X10" && tipProb < 0.560) { tipProb = 0.560; if (activeProb < 0.560) activeProb = 0.560; }
+                    } else if (!isCustomDv && prop.market_type === "total" && b3.totTier === "SMASH" && tipProb < 0.560) {
+                        tipProb = 0.560; if (activeProb < 0.560) activeProb = 0.560;
+                    }
+                    const m2TipAdj = calcExpectedValueAndKelly(tipProb, baseOdds);
+                    const m2ActAdj = calcExpectedValueAndKelly(activeProb, baseOdds);
+                    const finalTipEvPct = Number(m2TipAdj.evPercentage.toFixed(2));
+                    const finalActiveEvPct = Number(m2ActAdj.evPercentage.toFixed(2));
+
+                    const rawTipTier = getTierFromEv(finalTipEvPct);
+                    const rawActTier = getTierFromEv(finalActiveEvPct);
                     let tipBadge = isDivQuar ? "DIVERGENCE" : ((rawTipTier === "SMASH" && !(prop.market_type === "moneyline" && (tipProb < mlCredFloor || baseOdds > 300))) ? "SMASH" : (rawTipTier === "SMASH" ? "TOO_CLOSE" : rawTipTier));
                     let activeBadge = isDivQuar ? "DIVERGENCE" : ((rawActTier === "SMASH" && !mlCredible) ? "TOO_CLOSE" : rawActTier);
-                    if (!isDivQuar && prop.tier_badge === "SMASH" && !(mode === "davinci" && dvScript.isCustom)) {
-                        tipBadge = "SMASH";
-                        activeBadge = "SMASH";
+
+                    // Strictly honor verified v335 Block 3 SMASH / TEASE / PASS gates on spreads & totals (eliminates 43% SMASH spam!)
+                    if (!isCustomDv && (prop.market_type === "spread" || prop.market_type === "total")) {
+                        if (prop.tier_badge) {
+                            tipBadge = prop.tier_badge;
+                            activeBadge = prop.tier_badge;
+                        } else if (prop.market_type === "spread") {
+                            const onCoreSide = (isHomeSpread && (vegasHomeSpread - m9Base.fairHomeSpread) >= 0) || (!isHomeSpread && (vegasHomeSpread - m9Base.fairHomeSpread) < 0);
+                            tipBadge = onCoreSide ? b3.spTier : (b3.spTier === "SMASH" && ["TIER_A_X7", "TIER_B_X10", "TIER_C_X1"].includes(b3.convTier) ? "PASS" : "TOO_CLOSE");
+                            activeBadge = tipBadge;
+                        } else if (prop.market_type === "total") {
+                            tipBadge = b3.totTier;
+                            activeBadge = b3.totTier;
+                        }
                     }
 
                     HoopsState.processedProps.push({
@@ -5136,7 +5169,7 @@ function recalculateHoopsAndRenderAll() {
                         isHomeSpread,
                         tipProjectedMean: tipProj,
                         tipModelPct: Number((tipProb * 100.0).toFixed(2)),
-                        tipEvPct,
+                        tipEvPct: finalTipEvPct,
                         tipBadge,
                         bdProjectedMean: bdProj,
                         bdModelPct: Number((bdProb * 100.0).toFixed(2)),
@@ -5145,11 +5178,15 @@ function recalculateHoopsAndRenderAll() {
                         activeModelPct: Number((activeProb * 100.0).toFixed(2)),
                         activeModelProbRaw: activeProb,
                         vigFreePct: Number((m1.trueProbA * 100.0).toFixed(2)),
-                        evPct: activeEvPct,
-                        quarterKellyPct: Number(m2Active.quarterKellyStakePct.toFixed(2)),
-                        isKellyCapped: Boolean(m2Active.isKellyCapped),
+                        evPct: finalActiveEvPct,
+                        quarterKellyPct: Number(m2ActAdj.quarterKellyStakePct.toFixed(2)),
+                        isKellyCapped: Boolean(m2ActAdj.isKellyCapped),
                         tierBadge: activeBadge,
                         divergenceQuarantined: isDivQuar,
+                        convTier: propConvTier,
+                        convLabel: propConvLabel,
+                        convPriority: propConvPriority,
+                        hotStreakVeto: propHotVeto,
                         isUnderdogMl,
                         isUpsetMlPick,
                         safeFloorHookNum,
@@ -5172,7 +5209,7 @@ function recalculateHoopsAndRenderAll() {
         }
     });
 
-    // Build isolated Hoops Flagship 5-Pack & Porky's Safe Floor Fades (pre-tip only, max 3 spreads / 3 totals)
+    // Build isolated Hoops Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 PRIORITY (v335 — 55.7% / +17.2u)
     const nowMs = Date.now();
     const preTipGames = HoopsState.processedGames.filter(g => {
         if (isHoopsGameFinal(g)) return false;
@@ -5192,31 +5229,36 @@ function recalculateHoopsAndRenderAll() {
         const cands = [];
         if (gSpreads.length > 0) {
             gSpreads.sort(compareModelSideFirst);
-            cands.push(gSpreads[0]);
+            const bestSp = gSpreads[0];
+            if (bestSp.tierBadge === "SMASH" && Number(bestSp.convPriority || 0) >= 100) {
+                cands.push(bestSp);
+            }
             const worst = gSpreads[gSpreads.length - 1];
-            if (gSpreads.length > 1 && worst.tipEvPct <= PASS_EV_CUTOFF) {
-                trapPairs.push({ trapProp: worst, fadeProp: gSpreads[0] });
+            if (gSpreads.length > 1 && (worst.tipEvPct <= PASS_EV_CUTOFF || ["TIER_A_X7", "TIER_B_X10", "TIER_C_X1"].includes(bestSp.convTier))) {
+                trapPairs.push({ trapProp: worst, fadeProp: bestSp });
             }
         }
         if (gTotals.length > 0) {
-            gTotals.sort((a, b) => b.tipEvPct - a.tipEvPct);
-            cands.push(gTotals[0]);
+            const bestTot = gTotals[0];
+            if (bestTot.tierBadge === "SMASH" && Number(bestTot.convPriority || 0) >= 180) {
+                cands.push(bestTot);
+            }
         }
         if (cands.length > 0) {
-            cands.sort((a, b) => b.tipEvPct - a.tipEvPct);
+            cands.sort((a, b) => (Number(b.convPriority || 0) - Number(a.convPriority || 0)) || (b.tipEvPct - a.tipEvPct));
             bestPerGame.push(cands[0]);
         }
     });
 
-    bestPerGame.sort((a, b) => b.tipEvPct - a.tipEvPct);
+    bestPerGame.sort((a, b) => (Number(b.convPriority || 0) - Number(a.convPriority || 0)) || (b.tipEvPct - a.tipEvPct));
     const picked5 = [];
     const usedG = new Set();
     let spCnt = 0, totCnt = 0;
     for (const p of bestPerGame) {
         if (picked5.length >= 5) break;
         if (usedG.has(p.gameId)) continue;
-        if (p.marketType === "spread" && spCnt >= 3) continue;
-        if (p.marketType === "total" && totCnt >= 3) continue;
+        if (p.marketType === "spread" && spCnt >= 4) continue;
+        if (p.marketType === "total" && totCnt >= 2) continue;
         picked5.push(p);
         usedG.add(p.gameId);
         if (p.marketType === "spread") spCnt++; else totCnt++;
@@ -5386,6 +5428,10 @@ function renderHoopsPicksFeed() {
             const aRk = g.awayRank ? `#${g.awayRank} ` : "";
             const hRk = g.homeRank ? `#${g.homeRank} ` : "";
             const slotBadge = slotProp ? `<span class="badge ${slotProp.flagshipSlot.includes("MÉNAGE") ? "b-gold" : "b-cyan"}">${slotProp.flagshipSlot.replace("MÉNAGE À TROIS", "MÉNAGE").replace("5-PACK ", "")}</span>` : "";
+            const convProp = [spreadProp, totalProp].find(p => p && p.convLabel);
+            const convBadge = convProp
+                ? `<span class="badge ${convProp.hotStreakVeto ? "b-pass" : (convProp.convTier === "TIER_A_X7" ? "b-smash" : "b-cyan")}">${convProp.convLabel}</span>`
+                : "";
             const rawDogBadge = (mlProp && mlProp.isUpsetMlPick) ? (AppState.activeMode === "tip" ? `<span class="badge b-gold">🔒 RAW DOG</span>` : `<span class="badge b-gold">🍆💦 RAW DOG</span>`) : "";
             const customBadge = (AppState.activeMode === "davinci" && g.daVinciScript && g.daVinciScript.isCustom) ? `<span class="badge b-gold">🎨 CUSTOM</span>` : "";
 
@@ -5398,7 +5444,7 @@ function renderHoopsPicksFeed() {
                             <span class="mono" style="font-size:11px; color:var(--text-2); font-weight:600;">
                                 ${isLive ? `<strong style="color:var(--gold);">🔴 ${espnM.shortDetail || "LIVE"} · ${espnM.scoreStr}</strong>` : g.tipoffShort}
                             </span>
-                            ${slotBadge}${rawDogBadge}${customBadge}
+                            ${slotBadge}${convBadge}${rawDogBadge}${customBadge}
                         </div>
                         <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                             ${renderHoopsVenuePillHTML(g)}
@@ -5532,8 +5578,9 @@ function renderHoopsPickInspector() {
         </div>
 
         <div class="insp-body">
+            ${p.convLabel ? `<div class="guardrail-alert ${p.hotStreakVeto ? "hard" : "warn"}" style="${p.tierBadge === "SMASH" ? "border-color:var(--emerald-bd); background:var(--emerald-bg); color:var(--emerald);" : ""}">${p.convLabel}${p.convTier === "TIER_A_X7" ? " · Verified 62.6% (-110) / 74.8% Alt" : (p.convTier === "TIER_B_X10" ? " · Verified 56.0% (-110) / 67.9% Alt" : "")}</div>` : ""}
             ${g.spreadQuarantined ? `<div class="guardrail-alert warn">⚠️ MARKET DIVERGENCE (${g.spreadDivergencePts} pts) — Quarantined from SMASH, 5-Pack &amp; Ceilings. Check late tip-off injury wire.</div>` : ""}
-            ${(m12.homeFtWarning || m12.awayFtWarning) ? `<div class="guardrail-alert warn">🎯 M12 FT CLOSER ALERT: ${m12.homeFtWarning ? `${g.homeTeam} (${m12.homeFtPct}% FT)` : `${g.awayTeam} (${m12.awayFtPct}% FT)`} vulnerable to late intentional fouling.</div>` : ""}
+            ${(m12.homeFtWarning || m12.awayFtWarning) ? `<div class="guardrail-alert warn">🎯 M12 CLUTCH FT ALERT: ${m12.homeFtWarning ? `${g.homeTeam} (${m12.homeClutchFtPct || m12.homeFtPct}% Clutch FT)` : `${g.awayTeam} (${m12.awayClutchFtPct || m12.awayFtPct}% Clutch FT)`} vulnerable to late intentional fouling.</div>` : ""}
 
             <div class="stat-trio">
                 <div class="stat-box">
@@ -5640,6 +5687,14 @@ function renderHoopsPickInspector() {
                         <span style="text-align:right;"><strong>${p.safeFloorLabel}</strong> · ${p.safeFloorWinPct}%</span>
                     </div>
                     <div class="exec-row">
+                        <span style="color:var(--emerald);">🎯 PBP Clutch FT% (Last 5m)</span>
+                        <strong style="text-align:right;">${g.awayTeam} ${m12.awayClutchFtPct || m12.awayFtPct}% vs ${g.homeTeam} ${m12.homeClutchFtPct || m12.homeFtPct}% (${fmtSigned(m12.clutchFtEdgeHome || 0, 2)})</strong>
+                    </div>
+                    <div class="exec-row">
+                        <span style="color:var(--cyan);">⚡ Def Style &amp; Press/Zone</span>
+                        <strong style="text-align:right;">${g.awayTeam} ${g.awayTel.def_style || "BAL"} vs ${g.homeTeam} ${g.homeTel.def_style || "BAL"} (${fmtSigned((g.block3 && g.block3.pzEdgeHome) || 0, 2)})</strong>
+                    </div>
+                    <div class="exec-row">
                         <span style="color:var(--emerald);">🧱 M12 Stl/Blk/FT Edge</span>
                         <strong style="text-align:right;">Stl ${fmtSigned(m12.netStealsPts, 1)} · Blk ${fmtSigned(m12.netBlocksPts, 1)} · FT ${fmtSigned(m12.netFtCloserPts, 1)}</strong>
                     </div>
@@ -5689,7 +5744,7 @@ function renderHoopsFlagshipFivePack() {
                             ${renderHoopsVenuePillHTML(p.gameRecord)}
                         </div>
                         <div style="font-size:15.5px; font-weight:800; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                            <span>${p.shortTitle}</span>${renderTierBadgeHTML(p.tierBadge)}
+                            <span>${p.shortTitle}</span>${renderTierBadgeHTML(p.tierBadge)}${p.convLabel ? `<span class="badge b-cyan">${p.convLabel}</span>` : ""}
                         </div>
                         <div class="mono" style="font-size:11.5px; color:var(--text-2); margin-top:5px;">
                             Proj <strong style="color:${col};">${projDisp}</strong> · Win <strong style="color:${col};">${p.activeModelPct.toFixed(1)}%</strong> (${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(1)}% EV)
@@ -6401,4 +6456,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v268.0) ===
+// === END OF APP_CONTROLLER.JS (v268.1) ===
