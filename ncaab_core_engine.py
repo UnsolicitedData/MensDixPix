@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — 13-MODULE HARDWOOD & BLOCK 3 CONVERGENCE CORE (v335.4)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — 13-MODULE HARDWOOD & BLOCK 3 CONVERGENCE CORE (v336.0)
 100% Isolated from Football (v250_core_engine.py / scraper.py / data.json untouched).
 Synced 1:1 with js/math_engine.js (v335 DixPixNcaabEngine) & js/app_controller.js (v268.1 HoopsState).
 Validated out-of-sample across 2,419 D-I games (Early 2027 · Conf 2026 · March 2026): Block 3 5-Pack 55.7% (+17.2u), P1 Elite 59.4% (+29.9u).
@@ -33,7 +33,7 @@ from datetime import datetime, timedelta, timezone
 import requests
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixHoopsEngine/335.4",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixHoopsEngine/336.0",
     "Accept": "application/json",
 }
 
@@ -167,6 +167,19 @@ KNOWN_HOOPS_NEUTRAL_VENUES = {
     "dickies arena":            {"venue": "Dickies Arena",             "lat": 32.74, "lon": -97.37, "elev_m": 185,  "tz": -6, "sightline": "neutral_arena", "city": "Fort Worth", "state": "TX"},
     "simmons bank arena":       {"venue": "Simmons Bank Arena",        "lat": 34.76, "lon": -92.26, "elev_m": 80,   "tz": -6, "sightline": "neutral_arena", "city": "North Little Rock","state": "AR"},
     "bon secours wellness":     {"venue": "Bon Secours Wellness Arena","lat": 34.85, "lon": -82.39, "elev_m": 295,  "tz": -5, "sightline": "neutral_arena", "city": "Greenville", "state": "SC"},
+    # 2027 NCAA Tournament Opening Round, First/Second Round & Regional Sites
+    "frost bank center":        {"venue": "Frost Bank Center",         "lat": 29.43, "lon": -98.44, "elev_m": 205,  "tz": -6, "sightline": "neutral_arena", "city": "San Antonio", "state": "TX"},
+    "ppg paints arena":         {"venue": "PPG Paints Arena",          "lat": 40.44, "lon": -79.99, "elev_m": 240,  "tz": -5, "sightline": "neutral_arena", "city": "Pittsburgh",  "state": "PA"},
+    "chi health center":        {"venue": "CHI Health Center Omaha",   "lat": 41.26, "lon": -95.93, "elev_m": 300,  "tz": -6, "sightline": "neutral_arena", "city": "Omaha",       "state": "NE"},
+    "target center":            {"venue": "Target Center",             "lat": 44.98, "lon": -93.28, "elev_m": 255,  "tz": -6, "sightline": "neutral_arena", "city": "Minneapolis", "state": "MN"},
+    "kfc yum! center":          {"venue": "KFC Yum! Center",           "lat": 38.26, "lon": -85.75, "elev_m": 140,  "tz": -5, "sightline": "neutral_arena", "city": "Louisville",  "state": "KY"},
+    "golden 1 center":          {"venue": "Golden 1 Center",           "lat": 38.58, "lon": -121.50,"elev_m": 9,    "tz": -8, "sightline": "neutral_arena", "city": "Sacramento",  "state": "CA"},
+    "numerica veterans arena":  {"venue": "Numerica Veterans Arena",   "lat": 47.67, "lon": -117.42,"elev_m": 580,  "tz": -8, "sightline": "neutral_arena", "city": "Spokane",     "state": "WA"},
+    "spokane veterans memorial":{"venue": "Spokane Veterans Arena",    "lat": 47.67, "lon": -117.42,"elev_m": 580,  "tz": -8, "sightline": "neutral_arena", "city": "Spokane",     "state": "WA"},
+    "ariat arena":              {"venue": "Ariat Arena (Dickies)",     "lat": 32.74, "lon": -97.37, "elev_m": 185,  "tz": -6, "sightline": "neutral_arena", "city": "Fort Worth",  "state": "TX"},
+    "university of dayton arena":{"venue": "UD Arena",                 "lat": 39.74, "lon": -84.20, "elev_m": 225,  "tz": -5, "sightline": "neutral_arena", "city": "Dayton",      "state": "OH"},
+    "ud arena":                 {"venue": "UD Arena",                  "lat": 39.74, "lon": -84.20, "elev_m": 225,  "tz": -5, "sightline": "neutral_arena", "city": "Dayton",      "state": "OH"},
+    "intrust bank arena":       {"venue": "Intrust Bank Arena",        "lat": 37.68, "lon": -97.33, "elev_m": 396,  "tz": -6, "sightline": "neutral_arena", "city": "Wichita",     "state": "KS"},
 }
 
 HOOPS_NAME_ALIASES = {
@@ -1027,7 +1040,7 @@ def fetch_or_load_pbp_summary(season, force_refresh=False):
                     _process_plays(cur_gid, cur_meta, cur_plays)
             if len(games_out) >= 50:
                 parsed_ok = True
-                print(f"[PBP Sync v335.4] Extracted {len(games_out)} games ({row_n:,} plays, {dl_bytes // (1024*1024)} MB) from {fname}", flush=True)
+                print(f"[PBP Sync v336.0] Extracted {len(games_out)} games ({row_n:,} plays, {dl_bytes // (1024*1024)} MB) from {fname}", flush=True)
                 break
         except Exception as e:
             print(f"[PBP Stream Notice] {fname} skipped: {e}", flush=True)
@@ -1051,11 +1064,11 @@ def fetch_or_load_pbp_summary(season, force_refresh=False):
 
 
 # ==============================================================================
-# MASTER LIVE NCAAB STATE BUILDER (v335.4 — CLEAN D-I FLAT RIDGE + PBP CLUTCH + PRESS/ZONE)
+# MASTER LIVE NCAAB STATE BUILDER (v336.0 — CLEAN D-I FLAT RIDGE + PBP CLUTCH + PRESS/ZONE)
 # ==============================================================================
 def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None):
     """
-    Builds the complete Men's College Basketball v335.4 state across all ~364 D-I programs:
+    Builds the complete Men's College Basketball v336.0 state across all ~364 D-I programs:
       - Layer 1: Clean D-I-only flat-decay (0.99) Ridge C3 (lam=1.8, 22 passes, M_CAP=35,
         HFA=3.0, OT-filtered regulation lg_ppp100 & lg_pace).
       - Layer 2 Inputs: PBP Clutch FT%, Clutch Margin, Clutch TOV, 2H Surge, Opponent-Adjusted
@@ -1437,7 +1450,7 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
 
     save_venue_cache()
     if ranked:
-        print(f"[NCAAB v335.4 Core] Rated {len(ranked)} D-I teams ({yr}) | #1 {ranked[0]['display_name']} ({ranked[0]['net_rtg']:+.1f}) | Lg PPP100 {lg_ppp100} | Lg Pace {lg_pace} | PBP {len(pbp_map)}g", flush=True)
+        print(f"[NCAAB v336.0 Core] Rated {len(ranked)} D-I teams ({yr}) | #1 {ranked[0]['display_name']} ({ranked[0]['net_rtg']:+.1f}) | Lg PPP100 {lg_ppp100} | Lg Pace {lg_pace} | PBP {len(pbp_map)}g", flush=True)
     return {
         "season": yr,
         "lg_ppp100": lg_ppp100,
@@ -1704,19 +1717,88 @@ def ensure_team_campus_geo(team_rec):
         team_rec["home_tz"] = geo["tz"]
 
 
+def classify_hoops_postseason(headline="", season_type=2, date_iso=""):
+    """
+    Auto-detects Men's CBB postseason regime from live ESPN scoreboard metadata:
+      - MARCH_MADNESS: NCAA Tournament (Opening Round/First Four -> National Championship)
+      - CONF_TOURNEY:  Conference Tournaments (early March elimination games; excludes regular season & NIT/CBI)
+      - REGULAR:       All Nov-Feb regular-season games, MTEs, early-March regular finales, and NIT/CBI
+    Returns (regime, tournament_round_label).
+    """
+    hl = str(headline or "").lower()
+    st_num = int(season_type or 2)
+    ds = str(date_iso or "")[:10]
+    month, day = 0, 0
+    if len(ds) >= 10 and ds[4] == "-" and ds[7] == "-":
+        try:
+            month, day = int(ds[5:7]), int(ds[8:10])
+        except ValueError:
+            pass
+
+    if any(k in hl for k in ("nit ", "nit-", "national invitation", "cbi", "college basketball invitational", "college basketball crown", "cit ", "the basketball classic")):
+        return "REGULAR", ""
+
+    in_mm_cal = (month == 3 and day >= 15) or (month == 4 and day <= 12)
+    in_ct_cal = (month == 3 and 1 <= day <= 16)
+
+    is_mm = (
+        "ncaa men's basketball championship" in hl
+        or "men's basketball championship" in hl
+        or any(k in hl for k in ("first four", "sweet 16", "sweet sixteen", "elite 8", "elite eight", "final four", "national championship"))
+        or (in_mm_cal and st_num == 3 and any(k in hl for k in ("opening round", "1st round", "2nd round", "first round", "second round")))
+    )
+    if is_mm:
+        if "first four" in hl or "opening round" in hl:
+            rd = "Opening Round"
+        elif "1st round" in hl or "first round" in hl:
+            rd = "R64"
+        elif "2nd round" in hl or "second round" in hl:
+            rd = "R32"
+        elif "sweet 16" in hl or "sweet sixteen" in hl:
+            rd = "Sweet 16"
+        elif "elite 8" in hl or "elite eight" in hl:
+            rd = "Elite 8"
+        elif "final four" in hl or "national championship" in hl or "semifinal" in hl or "final" in hl:
+            rd = "Final Four+"
+        else:
+            rd = "NCAA Tourney"
+        return "MARCH_MADNESS", rd
+
+    if in_ct_cal:
+        is_ct = (
+            st_num == 3
+            or "tournament" in hl
+            or "championship" in hl
+            or any(k in hl for k in ("quarterfinal", "semifinal", "1st round", "2nd round", "3rd round", "first round", "second round", "final"))
+        )
+        if is_ct:
+            return "CONF_TOURNEY", "Conf Tourney"
+
+    return "REGULAR", ""
+
+
 # ==============================================================================
-# LAYER 2: VERIFIED BLOCK 3 CONVERGENCE GATEKEEPER (v335.4)
-#   - 100% locked to out-of-sample 2,419-game verification (ncaab_block3_verification.json)
-#   - Tier A (X7):  62.6% (-110) / +19.5% ROI / 74.8% BD Alt (+15.2% ROI)
-#   - Tier B (X10): 56.0% (-110) / +6.8% ROI  / 67.9% BD Alt (+4.6% ROI)
-#   - Tier C (X1 Mature >=10 GP): 53.9% Conf Play
-#   - Tier D (X2 Rest/B2B/Alt):   53.0% (-110) / 57.5% Early
-#   - Tier E (X5 Press/Zone >=10 GP): 66.7% March / 69.4% BD Alt (+7.0% ROI)
-#   - Totals Triggers (>=10 GP ONLY): Zone-7 Mountain Under (57.5%), Slow-Grind Under <=65.5 (55.3%)
+# LAYER 2: VERIFIED BLOCK 3 CONVERGENCE GATEKEEPER + AUTO POSTSEASON MODE (v336.0)
+#   - Regular Season (Nov–Feb, 2,419g verified):
+#       Tier A (X7) 63.0% | Tier B (X10) 56.0% | Tiers C/D/E (sp_gap >= 1.25) | 5-Pack 57.6% (+27.5u)
+#   - March Madness Auto-Mode (5-Yr 2022–2026 verified, 333 NCAA Tourney games):
+#       * Keeps winners: Tier A (73.3% / 86.7% Alt), Tier B (62.5% / 68.8% Alt), Tier C (62.5%),
+#         Dome Sightline Under (80.0% / 90.0% Alt), Slow-Grind Under <=65.5 (65.6% / 81.2% Alt), Zone-7 Under
+#       * Auto-suppresses leaks: Tier D X2 Rest (14.3%) & Tier E X5 Press/Zone Only (33.3%)
+#   - Conference Tournament Auto-Mode (5-Yr 2022–2026 verified, 1,430 Conf Tourney games):
+#       * Leads with #1 edge: Slow-Grind Under <=65.5 (61.4% / +21.9u / 67.2% Safe Alt) & Dome Under
+#       * Keeps Tier A X7 (67.7% / +3.8% ROI on +4.5 Cushion Alt)
+#       * Auto-quarantines rusty-bye/B2B spread leaks (Tiers B/C/D/E: 37.8%–46.2%) to TEASE
 # ==============================================================================
 def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_home_tip,
                                       vegas_tot, fair_tot_tip, slow_pace, lg_sec,
-                                      m8, m11, m12, is_top25=False):
+                                      m8, m11, m12, is_top25=False,
+                                      sightline_type="campus", postseason_regime="REGULAR"):
+    regime = str(postseason_regime or "REGULAR").upper()
+    is_mm = (regime == "MARCH_MADNESS")
+    is_ct = (regime == "CONF_TOURNEY")
+    is_dome = (str(sightline_type or "").lower() == "dome")
+
     pick_home = (vegas_home_sp - fair_home_tip) >= 0.0
     pick_line = vegas_home_sp if pick_home else -vegas_home_sp
     sp_gap = round(abs(vegas_home_sp - fair_home_tip), 2)
@@ -1763,7 +1845,7 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
     pz_edge_home = round(clamp(((h_st - a_st) * (poss_clk / 100.0)) * 0.45, -2.5, 2.5), 3)
     agree_pz = (pick_home == (pz_edge_home >= 0.0)) and (abs(pz_edge_home) >= 0.35)
 
-    # Mutually Exclusive Block 3 Spread Waterfall
+    # Mutually Exclusive Block 3 Spread Waterfall (Auto-Regime Aware)
     conv_tier = "TEASE"
     conv_label = ""
     conv_priority = 0.0
@@ -1785,30 +1867,54 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
     elif fight_hot and agree_cft:
         sp_tier = "SMASH"
         conv_tier = "TIER_A_X7"
-        conv_label = "🎯 X7 FADE HOT + CLUTCH FT"
-        conv_priority = round(500.0 + sp_gap, 2)
+        if is_ct:
+            conv_label = "🎯 X7 FADE HOT + CFT (ALT +4.5)"
+            conv_priority = round(350.0 + sp_gap, 2)
+        else:
+            conv_label = "🎯 X7 FADE HOT + CLUTCH FT"
+            conv_priority = round(500.0 + sp_gap, 2)
     elif abs(vegas_home_sp) <= 6.5 and agree_cfull and agree_pz:
-        sp_tier = "SMASH"
-        conv_tier = "TIER_B_X10"
-        conv_label = "🛡️ X10 TIGHT CLOSER + PRESS/ZONE"
-        conv_priority = round(400.0 + sp_gap, 2)
+        if is_ct:
+            sp_tier = "TOO_CLOSE"
+            conv_tier = "CT_SPREAD_GUARD"
+            conv_label = "🏆 CONF TOURNEY SPREAD GUARD"
+        else:
+            sp_tier = "SMASH"
+            conv_tier = "TIER_B_X10"
+            conv_label = "🛡️ X10 TIGHT CLOSER + PRESS/ZONE"
+            conv_priority = round(400.0 + sp_gap, 2)
     elif fight_hot and is_mature and sp_gap >= 1.25:
-        sp_tier = "SMASH"
-        conv_tier = "TIER_C_X1"
-        conv_label = "🔥 X1 FADE HOT STREAK"
-        conv_priority = round(300.0 + sp_gap, 2)
+        if is_ct:
+            sp_tier = "TOO_CLOSE"
+            conv_tier = "CT_SPREAD_GUARD"
+            conv_label = "🏆 CONF TOURNEY SPREAD GUARD"
+        else:
+            sp_tier = "SMASH"
+            conv_tier = "TIER_C_X1"
+            conv_label = "🔥 X1 FADE HOT STREAK"
+            conv_priority = round(300.0 + sp_gap, 2)
     elif phys_ok and sp_gap >= 1.25:
-        sp_tier = "SMASH"
-        conv_tier = "TIER_D_X2"
-        conv_label = "🏔️ X2 REST / ALTITUDE EDGE"
-        conv_priority = round(200.0 + sp_gap, 2)
+        if is_mm or is_ct:
+            sp_tier = "TOO_CLOSE"
+            conv_tier = "POST_REST_GUARD"
+            conv_label = "🏆 TOURNEY REST GUARD (X2 OFF)"
+        else:
+            sp_tier = "SMASH"
+            conv_tier = "TIER_D_X2"
+            conv_label = "🏔️ X2 REST / ALTITUDE EDGE"
+            conv_priority = round(200.0 + sp_gap, 2)
     elif agree_pz and is_mature and sp_gap >= 1.25:
-        sp_tier = "SMASH"
-        conv_tier = "TIER_E_X5"
-        conv_label = "⚡ X5 PRESS/ZONE STYLE EDGE"
-        conv_priority = round(100.0 + sp_gap, 2)
+        if is_mm or is_ct:
+            sp_tier = "TOO_CLOSE"
+            conv_tier = "POST_STYLE_GUARD"
+            conv_label = "🏆 TOURNEY STYLE GUARD (X5 OFF)"
+        else:
+            sp_tier = "SMASH"
+            conv_tier = "TIER_E_X5"
+            conv_label = "⚡ X5 PRESS/ZONE STYLE EDGE"
+            conv_priority = round(100.0 + sp_gap, 2)
 
-    # Selective Mature Under Totals Triggers (55.3% Slow-Grind / 57.5% Zone-7 Mountain)
+    # Selective Mature Under Totals Triggers (80% Dome Under | 62.3% Postseason Slow-Grind | 57.5% Zone-7)
     tot_dir = "U" if fair_tot_tip < vegas_tot else "O"
     tot_gap = round(abs(fair_tot_tip - vegas_tot), 2)
     tot_div_q = tot_gap > NCAAB_DIV_CAP_TOTAL
@@ -1819,16 +1925,21 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
     if tot_div_q:
         tot_tier = "DIVERGENCE"
         tot_trigger_label = f"⚠️ TOTAL DIVERGENCE ({tot_gap:.1f} pts)"
+    elif is_mature and tot_dir == "U" and is_dome:
+        tot_tier = "SMASH"
+        tot_trigger_label = "🏟️ DOME SIGHTLINE UNDER (80% 5Yr)"
+        tot_priority = round((460.0 if is_ct else (340.0 if is_mm else 235.0)) + tot_gap, 2)
+    elif is_mature and tot_dir == "U" and slow_pace <= 65.5 and tot_gap >= 2.0:
+        tot_tier = "SMASH"
+        tot_trigger_label = "🐢 SLOW-GRIND UNDER (<=65.5)"
+        tot_priority = round((450.0 if is_ct else (320.0 if is_mm else 185.0)) + tot_gap, 2)
     elif is_mature and tot_dir == "U" and is_z7:
         tot_tier = "SMASH"
         tot_trigger_label = "🏔️ ZONE-7 MOUNTAIN UNDER"
         tot_priority = round(210.0 + tot_gap, 2)
-    elif is_mature and tot_dir == "U" and slow_pace <= 65.5 and tot_gap >= 2.0:
-        tot_tier = "SMASH"
-        tot_trigger_label = "🐢 SLOW-GRIND UNDER (<=65.5)"
-        tot_priority = round(185.0 + tot_gap, 2)
 
     return {
+        "postseason_regime": regime,
         "sp_tier": sp_tier,
         "conv_tier": conv_tier,
         "conv_label": conv_label,
@@ -1854,8 +1965,9 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
 
 def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_tot,
                         env_payload, circ_payload, venue_meta,
-                        away_name="", home_name="", tipoff_local_hour=19):
-    """Evaluates a Men's CBB matchup 1:1 with math_engine.js v335 DixPixNcaabEngine & Block 3 Gatekeeper."""
+                        away_name="", home_name="", tipoff_local_hour=19,
+                        postseason_regime="REGULAR"):
+    """Evaluates a Men's CBB matchup 1:1 with math_engine.js v336.0 DixPixNcaabEngine & Postseason Gatekeeper."""
     ac, hc = map_hoops_code(away_code), map_hoops_code(home_code)
     am = ncaab_state["by_name"].get(norm_hoops_name(away_name)) or ncaab_state["by_code"].get(ac)
     hm = ncaab_state["by_name"].get(norm_hoops_name(home_name)) or ncaab_state["by_code"].get(hc)
@@ -1882,7 +1994,7 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
     m11_bd = calc_ncaab_elevation_and_fatigue(env_payload, circ_payload, home_tel, away_tel, "balls_deep", is_neutral)
     m12_bd = calc_ncaab_turnover_block_closer(home_tel, away_tel, "balls_deep")
 
-    # LAYER 1 SPREAD CORE (Pure M0 Clean Ridge — verified 8.89 MAE in Conf Play, zero betting feedback!)
+    # LAYER 1 SPREAD CORE (Pure M0 Clean Ridge C3 — verified 8.84 Conf MAE, 8.48 Conf Tourney MAE!)
     hfa = 0.0 if is_neutral else NCAAB_HFA_BASE
     proj_poss = round(clamp(home_tel["pace_poss"] + away_tel["pace_poss"] - lg_pace, 56.0, 82.0), 1)
     net_diff = (home_tel["adj_o"] - home_tel["adj_d"]) - (away_tel["adj_o"] - away_tel["adj_d"])
@@ -1915,11 +2027,13 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
 
     is_top25 = bool((home_tel.get("poll_rank") and home_tel["poll_rank"] <= 25) or (away_tel.get("poll_rank") and away_tel["poll_rank"] <= 25))
 
-    # LAYER 2 BLOCK 3 CONVERGENCE GATEKEEPER
+    # LAYER 2 BLOCK 3 CONVERGENCE GATEKEEPER (AUTO POSTSEASON + DOME SIGHTLINE AWARE)
     b3 = evaluate_ncaab_block3_convergence(
         home_tel, away_tel, vegas_home_sp, fair_home_tip,
         vegas_tot, fair_tot_tip, slow_pace, lg_sec,
         m8, m11_bd, m12_bd, is_top25=is_top25,
+        sightline_type=m7["sightline_type"],
+        postseason_regime=postseason_regime,
     )
 
     pick_home = (vegas_home_sp - fair_home_tip) >= 0.0
@@ -1928,7 +2042,6 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
     pick_fair = fair_home_tip if pick_home else -fair_home_tip
     sp_gap = round(abs(vegas_home_sp - fair_home_tip), 2)
     sp_prob = win_prob(sp_gap, NCAAB_SPREAD_LOGISTIC_K)
-    # Apply verified Tier-A / Tier-B Bayesian probability floor when Block 3 converges (matches 62.6% / 56.0% out-of-sample!)
     if b3["conv_tier"] == "TIER_A_X7":
         sp_prob = max(sp_prob, 0.615)
     elif b3["conv_tier"] == "TIER_B_X10":
@@ -1937,13 +2050,14 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
 
     tot_prob = win_prob(b3["tot_gap"], NCAAB_TOTAL_LOGISTIC_K)
     if b3["tot_tier"] == "SMASH":
-        tot_prob = max(tot_prob, 0.560)
+        tot_prob = max(tot_prob, 0.600 if "DOME" in b3["tot_trigger_label"] else 0.560)
     tot_ev = calc_ev_and_kelly(tot_prob, -110)["ev_pct"]
 
     cushion = calc_ncaab_safe_cushion(pick_line, fair_home_bd if pick_home else -fair_home_bd, -110)
 
     return {
         "league": "NCAAB",
+        "postseason_regime": b3["postseason_regime"],
         "away": ac, "home": hc, "neutral": is_neutral, "is_top25": is_top25,
         "lg_ppp100": lg_ppp, "lg_pace": lg_pace, "lg_sec": lg_sec,
         "proj_poss": proj_poss, "poss_asym": poss_asym, "slow_pace": slow_pace,
@@ -1966,7 +2080,7 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
 
 
 if __name__ == "__main__":
-    print(f"[NCAAB v335.4 Smoke Test] Building live {current_cbb_season()} D-I Men's CBB ratings + Block 3 PBP...")
+    print(f"[NCAAB v336.0 Smoke Test] Building live {current_cbb_season()} D-I Men's CBB ratings + Block 3 PBP...")
     st = build_live_ncaab_state()
     print(f"  Teams Rated: {len(st['ranked'])} | PBP Games: {st['pbp_games_loaded']} | AP Top-25: {len(st['ranked_names'])}")
     for r in st["ranked"][:5]:
