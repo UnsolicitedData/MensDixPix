@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v268.2 — FOOTBALL v267.9 LOCKED 100% UNTOUCHED + ISOLATED MEN'S CBB [NCAAB] HARDWOOD MODULE [M12 BLOCKS+STEALS+FT | M13 OREB/DREB GLASS | SYNCED ARENA/NEUTRAL LOCATION] | DEDUPLICATED LEDGER VAULT CARDS + INTERACTIVE WHY-THIS-CALL HOVER POPOVERS + AUTO BOWL PORTAL/OPT-OUT BADGES + DESCENT ALTITUDE FIX)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v268.3 — FOOTBALL v267.9 LOCKED 100% UNTOUCHED + ISOLATED MEN'S CBB [NCAAB] HARDWOOD MODULE [M12 BLOCKS+STEALS+FT | M13 OREB/DREB GLASS | SYNCED ARENA/NEUTRAL LOCATION] | DEDUPLICATED LEDGER VAULT CARDS + INTERACTIVE WHY-THIS-CALL HOVER POPOVERS + AUTO BOWL PORTAL/OPT-OUT BADGES + DESCENT ALTITUDE FIX)
  * Synced 1:1 with math_engine.js (v330), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -4485,7 +4485,7 @@ function renderLiveBottomTicker() {
     track.innerHTML = `<span>${joined}</span>${sep}<span>${joined}</span>`;
 }
 // ==============================================================================
-// ISOLATED MEN'S COLLEGE BASKETBALL (NCAAB) UI & RESEARCH CONTROLLER (v268.2)
+// ISOLATED MEN'S COLLEGE BASKETBALL (NCAAB) UI & RESEARCH CONTROLLER (v268.3)
 //   - 100% ISOLATED FROM FOOTBALL (Zero shared state, zero changes to football math/UI)
 //   - Synced 1:1 with math_engine.js (v335 DixPixNcaabEngine) & hoops_data.json
 //   - M12: Live-Ball Steals + Rim-Protection Blocks + Dead-Ball TOs + 2H FT Closer
@@ -4506,6 +4506,8 @@ const HoopsState = {
     scopeFilter: "ALL",            // "ALL" | "TOP25" | "POWER5"
     marketFilter: "ALL",           // "ALL" | "spread" | "total" | "moneyline"
     smashOnly: false,
+    p1EliteOnly: false,
+    tierAOnly: false,
     arenaEdgeOnly: false,
     searchQuery: "",
     sortOrder: "tipoff",           // "tipoff" | "ev" | "prob" | "arena"
@@ -5187,6 +5189,8 @@ function recalculateHoopsAndRenderAll() {
                         convTier: propConvTier,
                         convLabel: propConvLabel,
                         convPriority: propConvPriority,
+                        isTierA: (propConvTier === "TIER_A_X7"),
+                        isP1Elite: (propConvTier === "TIER_A_X7" || propConvTier === "TIER_B_X10"),
                         hotStreakVeto: propHotVeto,
                         isUnderdogMl,
                         isUpsetMlPick,
@@ -5322,6 +5326,8 @@ function getVisibleHoopsProps() {
     });
     return pool.filter(p => {
         if (HoopsState.marketFilter !== "ALL" && p.marketType !== HoopsState.marketFilter) return false;
+        if (HoopsState.tierAOnly && !p.isTierA) return false;
+        if (HoopsState.p1EliteOnly && !p.isP1Elite) return false;
         if (HoopsState.smashOnly && p.tierBadge !== "SMASH") return false;
         if (HoopsState.arenaEdgeOnly && !(p.gameRecord && p.gameRecord.arenaImpact && p.gameRecord.arenaImpact.isEdge)) return false;
         if (HoopsState.searchQuery) {
@@ -5330,6 +5336,17 @@ function getVisibleHoopsProps() {
         }
         return true;
     });
+}
+
+function renderHoopsEliteBadgeHTML(p) {
+    if (!p) return "";
+    if (p.isTierA || p.convTier === "TIER_A_X7") {
+        return `<span class="badge b-gold" style="box-shadow:0 0 8px rgba(245,158,11,0.28);">🎯 TIER A · P1 ELITE</span>`;
+    }
+    if (p.isP1Elite || p.convTier === "TIER_B_X10") {
+        return `<span class="badge b-purple">💎 P1 ELITE · TIER B</span>`;
+    }
+    return "";
 }
 
 function buildHoopsMarketCellHTML(p, labelTag) {
@@ -5429,15 +5446,18 @@ function renderHoopsPicksFeed() {
             const aRk = g.awayRank ? `#${g.awayRank} ` : "";
             const hRk = g.homeRank ? `#${g.homeRank} ` : "";
             const slotBadge = slotProp ? `<span class="badge ${slotProp.flagshipSlot.includes("MÉNAGE") ? "b-gold" : "b-cyan"}">${slotProp.flagshipSlot.replace("MÉNAGE À TROIS", "MÉNAGE").replace("5-PACK ", "")}</span>` : "";
+            const eliteProp = [spreadProp, totalProp].find(p => p && p.isP1Elite);
+            const eliteBadge = eliteProp ? renderHoopsEliteBadgeHTML(eliteProp) : "";
             const convProp = [spreadProp, totalProp].find(p => p && p.convLabel);
             const convBadge = convProp
                 ? `<span class="badge ${convProp.hotStreakVeto ? "b-pass" : (convProp.convTier === "TIER_A_X7" ? "b-smash" : "b-cyan")}">${convProp.convLabel}</span>`
                 : "";
             const rawDogBadge = (mlProp && mlProp.isUpsetMlPick) ? (AppState.activeMode === "tip" ? `<span class="badge b-gold">🔒 RAW DOG</span>` : `<span class="badge b-gold">🍆💦 RAW DOG</span>`) : "";
             const customBadge = (AppState.activeMode === "davinci" && g.daVinciScript && g.daVinciScript.isCustom) ? `<span class="badge b-gold">🎨 CUSTOM</span>` : "";
+            const eliteBorderStyle = eliteProp ? ` style="border-color:${eliteProp.isTierA ? "var(--gold-bd)" : "var(--purple-bd)"};"` : "";
 
             return `
-                <div class="matchup-card ${hasSel ? "selected" : ""} ${isLive ? "is-live" : ""}">
+                <div class="matchup-card ${hasSel ? "selected" : ""} ${isLive ? "is-live" : ""}"${eliteBorderStyle}>
                     <div class="matchup-head">
                         <div class="matchup-title-row">
                             <span class="badge b-cbb">NCAAB</span>
@@ -5445,7 +5465,7 @@ function renderHoopsPicksFeed() {
                             <span class="mono" style="font-size:11px; color:var(--text-2); font-weight:600;">
                                 ${isLive ? `<strong style="color:var(--gold);">🔴 ${espnM.shortDetail || "LIVE"} · ${espnM.scoreStr}</strong>` : g.tipoffShort}
                             </span>
-                            ${slotBadge}${convBadge}${rawDogBadge}${customBadge}
+                            ${eliteBadge}${slotBadge}${convBadge}${rawDogBadge}${customBadge}
                         </div>
                         <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                             ${renderHoopsVenuePillHTML(g)}
@@ -5488,6 +5508,8 @@ function renderHoopsPicksFeed() {
                     </div>
                     <div class="pick-title">
                         <span>${p.shortTitle}</span>
+                        ${renderHoopsEliteBadgeHTML(p)}
+                        ${p.convLabel ? `<span class="badge ${p.hotStreakVeto ? "b-pass" : (p.isTierA ? "b-smash" : "b-cyan")}">${p.convLabel}</span>` : ""}
                         ${renderHoopsVenuePillHTML(g)}
                     </div>
                 </div>
@@ -5573,15 +5595,22 @@ function renderHoopsPickInspector() {
                 <div style="font-size:18px; font-weight:800; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <span>${p.shortTitle}</span>
                     <span id="insp-tier-badge-wrap">${renderTierBadgeHTML(p.tierBadge)}</span>
+                    ${renderHoopsEliteBadgeHTML(p)}
                 </div>
             </div>
             <button type="button" class="chip mobile-close-btn" onclick="window.closeMobileInspector()">✕</button>
         </div>
 
         <div class="insp-body">
-            ${p.convLabel ? `<div class="guardrail-alert ${p.hotStreakVeto ? "hard" : "warn"}" style="${p.tierBadge === "SMASH" ? "border-color:var(--emerald-bd); background:var(--emerald-bg); color:var(--emerald);" : ""}">${p.convLabel}${p.convTier === "TIER_A_X7" ? " · Verified 62.6% (-110) / 74.8% Alt" : (p.convTier === "TIER_B_X10" ? " · Verified 56.0% (-110) / 67.9% Alt" : "")}</div>` : ""}
+            ${p.convLabel ? `<div class="guardrail-alert ${p.hotStreakVeto ? "hard" : "warn"}" style="${p.isTierA ? "border-color:var(--gold-bd); background:var(--gold-bg); color:var(--gold);" : (p.isP1Elite ? "border-color:var(--purple-bd); background:var(--purple-bg); color:var(--purple);" : (p.tierBadge === "SMASH" ? "border-color:var(--emerald-bd); background:var(--emerald-bg); color:var(--emerald);" : ""))}">${p.isTierA ? "🎯 TIER A · P1 ELITE — " : (p.isP1Elite ? "💎 P1 ELITE · TIER B — " : "")}${p.convLabel}${p.isTierA ? " · Verified 63.0% (-110) / 74.8% Alt" : (p.isP1Elite ? " · P1 Elite 61.4% (-110) / 71.4% Alt" : "")}</div>` : ""}
             ${g.spreadQuarantined ? `<div class="guardrail-alert warn">⚠️ MARKET DIVERGENCE (${g.spreadDivergencePts} pts) — Quarantined from SMASH, 5-Pack &amp; Ceilings. Check late tip-off injury wire.</div>` : ""}
-            ${(m12.homeFtWarning || m12.awayFtWarning) ? `<div class="guardrail-alert warn">🎯 M12 CLUTCH FT ALERT: ${m12.homeFtWarning ? `${g.homeTeam} (${m12.homeClutchFtPct || m12.homeFtPct}% Clutch FT)` : `${g.awayTeam} (${m12.awayClutchFtPct || m12.awayFtPct}% Clutch FT)`} vulnerable to late intentional fouling.</div>` : ""}
+            ${(m12.homeFtWarning || m12.awayFtWarning) ? (() => {
+                const tm = m12.homeFtWarning ? g.homeTeam : g.awayTeam;
+                const cft = m12.homeFtWarning ? m12.homeClutchFtPct : m12.awayClutchFtPct;
+                const sft = m12.homeFtWarning ? m12.homeFtPct : m12.awayFtPct;
+                const statLbl = (cft < 66.0) ? `${cft}% Clutch FT` : `${sft}% Season FT`;
+                return `<div class="guardrail-alert warn">🎯 M12 FT CLOSER ALERT: ${tm} (${statLbl}) vulnerable to late intentional fouling.</div>`;
+            })() : ""}
 
             <div class="stat-trio">
                 <div class="stat-box">
@@ -5745,7 +5774,7 @@ function renderHoopsFlagshipFivePack() {
                             ${renderHoopsVenuePillHTML(p.gameRecord)}
                         </div>
                         <div style="font-size:15.5px; font-weight:800; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                            <span>${p.shortTitle}</span>${renderTierBadgeHTML(p.tierBadge)}${p.convLabel ? `<span class="badge b-cyan">${p.convLabel}</span>` : ""}
+                            <span>${p.shortTitle}</span>${renderTierBadgeHTML(p.tierBadge)}${renderHoopsEliteBadgeHTML(p)}${p.convLabel ? `<span class="badge ${p.isTierA ? "b-smash" : "b-cyan"}">${p.convLabel}</span>` : ""}
                         </div>
                         <div class="mono" style="font-size:11.5px; color:var(--text-2); margin-top:5px;">
                             Proj <strong style="color:${col};">${projDisp}</strong> · Win <strong style="color:${col};">${p.activeModelPct.toFixed(1)}%</strong> (${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(1)}% EV)
@@ -6028,11 +6057,11 @@ function renderHoopsHistoricalLedger() {
         else b.misses++;
     };
     const b = {
-        fp: makeB(), menage: makeB(), smash: makeB(), spSmash: makeB(), totSmash: makeB(),
+        fp: makeB(), menage: makeB(), p1Elite: makeB(), tierA: makeB(), smash: makeB(), spSmash: makeB(), totSmash: makeB(),
         tease: makeB(), floors: makeB(), ceil: makeB(), tipAll: makeB(), ml: makeB(), rawDogs: makeB(),
         dodged: 0
     };
-    const rows = { flagship_5pack: [], overall_smash: [], all_tease: [], grenades_dodged: [], floors_ceilings: [], tip_vs_bd: [], ml_winners: [] };
+    const rows = { flagship_5pack: [], p1_elite: [], overall_smash: [], all_tease: [], grenades_dodged: [], floors_ceilings: [], tip_vs_bd: [], ml_winners: [] };
 
     entryKeys.forEach(eid => {
         const e = entries[eid];
@@ -6052,7 +6081,15 @@ function renderHoopsHistoricalLedger() {
             const res = r.result_tip;
             if (!["HIT", "MISS", "BLUE_BALLS"].includes(res)) return;
             const tier = r.tier_badge || getTierFromEv(r.tip_ev_pct || 0);
-            const rowStr = `<tr><td>${dt}<br><strong>${e.matchup}</strong><br><small style="color:var(--emerald);">${sc}</small></td><td>${t}</td><td><strong>${r.pick_label}</strong> ${renderTierBadgeHTML(tier)}</td><td>Proj ${r.tip_proj} (${r.tip_ev_pct > 0 ? "+" : ""}${r.tip_ev_pct}%)</td><td>${res === "HIT" ? "<span class='badge b-smash'>✅ HIT</span>" : (res === "BLUE_BALLS" ? "<span class='badge b-blue'>🔵 BB</span>" : "<span class='badge b-pass'>❌ MISS</span>")}</td></tr>`;
+            const isTierA = Boolean(r.is_tier_a || r.conv_tier === "TIER_A_X7");
+            const isP1Elite = Boolean(r.is_p1_elite || isTierA || r.conv_tier === "TIER_B_X10");
+            const eliteTag = isTierA ? ` <span class="badge b-gold">🎯 TIER A</span>` : (isP1Elite ? ` <span class="badge b-purple">💎 P1 ELITE</span>` : "");
+            const rowStr = `<tr><td>${dt}<br><strong>${e.matchup}</strong><br><small style="color:var(--emerald);">${sc}</small></td><td>${t}</td><td><strong>${r.pick_label}</strong> ${renderTierBadgeHTML(tier)}${eliteTag}</td><td>Proj ${r.tip_proj} (${r.tip_ev_pct > 0 ? "+" : ""}${r.tip_ev_pct}%)</td><td>${res === "HIT" ? "<span class='badge b-smash'>✅ HIT</span>" : (res === "BLUE_BALLS" ? "<span class='badge b-blue'>🔵 BB</span>" : "<span class='badge b-pass'>❌ MISS</span>")}</td></tr>`;
+            if (isP1Elite) {
+                tallyB(b.p1Elite, res);
+                if (isTierA) tallyB(b.tierA, res);
+                rows.p1_elite.push(rowStr);
+            }
             if (tier === "SMASH") {
                 tallyB(b.smash, res);
                 tallyB(t === "SPREAD" ? b.spSmash : b.totSmash, res);
@@ -6083,6 +6120,7 @@ function renderHoopsHistoricalLedger() {
     container.innerHTML = `
         <div class="vault-grid">
             <div class="vault-tile ${activeV === "flagship_5pack" ? "active" : ""}" onclick="window.setHoopsLedgerVault('flagship_5pack')"><div class="mono" style="font-size:10.5px; font-weight:800; color:var(--gold);">👑 HOOPS 5-PACK</div><div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px;">${fmtB(b.fp)}</div><div style="font-size:11px; color:var(--text-2);">Ménage à Trois: ${fmtB(b.menage)}</div></div>
+            <div class="vault-tile ${activeV === "p1_elite" ? "active" : ""}" onclick="window.setHoopsLedgerVault('p1_elite')"><div class="mono" style="font-size:10.5px; font-weight:800; color:var(--purple);">💎 P1 ELITE &amp; TIER A</div><div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px;">${fmtB(b.p1Elite)}</div><div style="font-size:11px; color:var(--text-2);">🎯 Tier A (X7): <strong>${fmtB(b.tierA)}</strong></div></div>
             <div class="vault-tile ${activeV === "overall_smash" ? "active" : ""}" onclick="window.setHoopsLedgerVault('overall_smash')"><div class="mono" style="font-size:10.5px; font-weight:800; color:var(--emerald);">🔥 OFFICIAL SMASH</div><div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px;">${fmtB(b.smash)}</div><div style="font-size:11px; color:var(--text-2);">Spreads: ${fmtB(b.spSmash)}<br>Totals: ${fmtB(b.totSmash)}</div></div>
             <div class="vault-tile ${activeV === "all_tease" ? "active" : ""}" onclick="window.setHoopsLedgerVault('all_tease')"><div class="mono" style="font-size:10.5px; font-weight:800; color:var(--blue);">🔵 ALL TEASE SKIPPED</div><div class="mono" style="font-size:15px; font-weight:800; margin:7px 0 4px;">${b.tease.total} Coin-Flips</div></div>
             <div class="vault-tile ${activeV === "grenades_dodged" ? "active" : ""}" onclick="window.setHoopsLedgerVault('grenades_dodged')"><div class="mono" style="font-size:10.5px; font-weight:800; color:var(--red);">💣 GRENADES DODGED</div><div class="mono" style="font-size:16px; font-weight:800; margin:7px 0 4px; color:var(--emerald);">${b.dodged} Dodged</div></div>
@@ -6210,6 +6248,26 @@ window.setHoopsMarketFilter = function(mk) {
         const el = document.getElementById(`hf-mk-${k}`);
         if (el) el.classList.toggle("active", k === HoopsState.marketFilter);
     });
+    renderHoopsPicksFeed();
+};
+
+window.toggleHoopsP1EliteFilter = function() {
+    HoopsState.p1EliteOnly = !HoopsState.p1EliteOnly;
+    if (HoopsState.p1EliteOnly) HoopsState.tierAOnly = false;
+    const elP1 = document.getElementById("hf-p1elite");
+    const elTA = document.getElementById("hf-tiera");
+    if (elP1) elP1.classList.toggle("active-gold", HoopsState.p1EliteOnly);
+    if (elTA) elTA.classList.toggle("active-smash", HoopsState.tierAOnly);
+    renderHoopsPicksFeed();
+};
+
+window.toggleHoopsTierAFilter = function() {
+    HoopsState.tierAOnly = !HoopsState.tierAOnly;
+    if (HoopsState.tierAOnly) HoopsState.p1EliteOnly = false;
+    const elP1 = document.getElementById("hf-p1elite");
+    const elTA = document.getElementById("hf-tiera");
+    if (elP1) elP1.classList.toggle("active-gold", HoopsState.p1EliteOnly);
+    if (elTA) elTA.classList.toggle("active-smash", HoopsState.tierAOnly);
     renderHoopsPicksFeed();
 };
 
@@ -6457,4 +6515,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v268.2) ===
+// === END OF APP_CONTROLLER.JS (v268.3) ===
