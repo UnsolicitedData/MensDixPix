@@ -2,10 +2,10 @@
   "slate_info": {
     "league": "NCAAB",
     "season": 2027,
-    "last_updated": "2026-12-17T20:25:35Z",
+    "last_updated": "2026-12-17T20:47:18Z",
     "telemetry_version": "v335.4_ncaab_block3_p1elite",
     "odds_api_key_slot": "KEY_1",
-    "odds_api_credits_remaining": "71",
+    "odds_api_credits_remaining": "68",
     "teams_rated": 370,
     "pbp_games_loaded": 2402,
     "games_active": 38,
@@ -384,7 +384,7 @@
         "vegas_home_sp": -20.5,
         "fair_tot": 139.1,
         "fair_tot_bd": 139.1,
-        "vegas_tot": 134.5,
+        "vegas_tot": 135.5,
         "lg_ppp100": 107.87,
         "lg_pace": 68.46,
         "lg_sec": 16.83,
@@ -406,8 +406,8 @@
         "is_mature": false,
         "min_gp": 8,
         "tot_dir": "O",
-        "tot_win_prob": 0.5932,
-        "tot_ev_pct": 13.25,
+        "tot_win_prob": 0.5733,
+        "tot_ev_pct": 9.44,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -453,13 +453,13 @@
           "hot_streak_veto": false
         },
         {
-          "player": "COPP@LIB Total (O 134.5)",
+          "player": "COPP@LIB Total (O 135.5)",
           "team": "LIB",
           "market_type": "total",
           "is_away_player": false,
-          "base_line": 134.5,
-          "base_odds_over": -114,
-          "base_odds_under": -106,
+          "base_line": 135.5,
+          "base_odds_over": -106,
+          "base_odds_under": -114,
           "tier_badge": "TOO_CLOSE",
           "divergence_quarantined": false,
           "conv_tier": "",
@@ -2167,8 +2167,8 @@
           "is_home_spread": true,
           "is_away_player": false,
           "base_line": -9.5,
-          "base_odds_over": -109,
-          "base_odds_under": -111,
+          "base_odds_over": -104,
+          "base_odds_under": -117,
           "tier_badge": "TOO_CLOSE",
           "divergence_quarantined": false,
           "conv_tier": "TEASE",
@@ -2183,8 +2183,8 @@
           "is_home_spread": false,
           "is_away_player": true,
           "base_line": 9.5,
-          "base_odds_over": -111,
-          "base_odds_under": -109,
+          "base_odds_over": -117,
+          "base_odds_under": -104,
           "tier_badge": "TOO_CLOSE",
           "divergence_quarantined": false,
           "conv_tier": "",
@@ -2911,20 +2911,20 @@
       "away_full_name": "Cleveland St Vikings",
       "home_full_name": "Oregon St Beavers",
       "commence_time": "2026-12-18T02:30:00Z",
-      "tipoff_local_hour": 21,
+      "tipoff_local_hour": 18,
       "neutral_site": false,
       "venue_name": "Gill Coliseum",
       "venue_city": "Corvallis",
       "venue_state": "OR",
-      "venue_lat": 39.5,
-      "venue_lon": -86.15,
-      "venue_elev_m": 180,
+      "venue_lat": 44.56,
+      "venue_lon": -123.26,
+      "venue_elev_m": 71,
       "sightline_type": "campus",
       "is_top25": false,
       "home_conf": "PAC-12",
       "away_conf": "HORIZON",
       "environmental_payload": {
-        "elevation_m": 180,
+        "elevation_m": 71,
         "venue_name": "Gill Coliseum",
         "venue_city": "Corvallis",
         "venue_state": "OR",
@@ -2932,9 +2932,9 @@
         "neutral_site": false
       },
       "circadian_payload": {
-        "away_travel_miles": 271.5,
+        "away_travel_miles": 2086.9,
         "home_travel_miles": 0.0,
-        "away_tz_shift": 0,
+        "away_tz_shift": -3,
         "home_tz_shift": 0,
         "away_elev_m": 199,
         "home_elev_m": 71,
@@ -3067,8 +3067,8 @@
           "is_home_spread": true,
           "is_away_player": false,
           "base_line": -22.5,
-          "base_odds_over": -115,
-          "base_odds_under": -105,
+          "base_odds_over": -109,
+          "base_odds_under": -111,
           "tier_badge": "TOO_CLOSE",
           "divergence_quarantined": false,
           "conv_tier": "",
@@ -3083,8 +3083,8 @@
           "is_home_spread": false,
           "is_away_player": true,
           "base_line": 22.5,
-          "base_odds_over": -105,
-          "base_odds_under": -115,
+          "base_odds_over": -111,
+          "base_odds_under": -109,
           "tier_badge": "TOO_CLOSE",
           "divergence_quarantined": false,
           "conv_tier": "TEASE",
@@ -4653,8 +4653,8 @@
           "market_type": "total",
           "is_away_player": false,
           "base_line": 147.5,
-          "base_odds_over": -110,
-          "base_odds_under": -110,
+          "base_odds_over": -115,
+          "base_odds_under": -105,
           "tier_badge": "TOO_CLOSE",
           "divergence_quarantined": false,
           "conv_tier": "",
@@ -5253,8 +5253,8 @@
         "fair_home_bd": 2.7,
         "vegas_home_sp": 3.5,
         "fair_tot": 150.5,
-        "fair_tot_bd": 150.5,
-        "vegas_tot": 149.5,
+        "fair_tot_bd": 150.7,
+        "vegas_tot": 150.5,
         "lg_ppp100": 107.87,
         "lg_pace": 68.46,
         "lg_sec": 16.83,
@@ -5276,8 +5276,8 @@
         "is_mature": false,
         "min_gp": 8,
         "tot_dir": "O",
-        "tot_win_prob": 0.5205,
-        "tot_ev_pct": -0.63,
+        "tot_win_prob": 0.5,
+        "tot_ev_pct": -4.55,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -5323,11 +5323,11 @@
           "hot_streak_veto": false
         },
         {
-          "player": "SDST@EKU Total (O 149.5)",
+          "player": "SDST@EKU Total (O 150.5)",
           "team": "EKU",
           "market_type": "total",
           "is_away_player": false,
-          "base_line": 149.5,
+          "base_line": 150.5,
           "base_odds_over": -115,
           "base_odds_under": -105,
           "tier_badge": "TOO_CLOSE",
@@ -5337,12 +5337,12 @@
           "conv_priority": 0.0
         },
         {
-          "player": "EKU ML (+125)",
+          "player": "EKU ML (+126)",
           "team": "EKU",
           "market_type": "moneyline",
           "is_away_player": false,
           "base_line": 0.0,
-          "base_odds_over": 125,
+          "base_odds_over": 126,
           "base_odds_under": -150,
           "is_underdog": true
         },
@@ -5353,7 +5353,7 @@
           "is_away_player": true,
           "base_line": 0.0,
           "base_odds_over": -150,
-          "base_odds_under": 125,
+          "base_odds_under": 126,
           "is_underdog": false
         }
       ]
@@ -6228,8 +6228,8 @@
           "market_type": "total",
           "is_away_player": false,
           "base_line": 156.5,
-          "base_odds_over": -110,
-          "base_odds_under": -110,
+          "base_odds_over": -115,
+          "base_odds_under": -105,
           "tier_badge": "DIVERGENCE",
           "divergence_quarantined": true,
           "conv_tier": "",
@@ -6237,23 +6237,23 @@
           "conv_priority": 0.0
         },
         {
-          "player": "KSU ML (-1400)",
+          "player": "KSU ML (-1250)",
           "team": "KSU",
           "market_type": "moneyline",
           "is_away_player": false,
           "base_line": 0.0,
-          "base_odds_over": -1400,
-          "base_odds_under": 810,
+          "base_odds_over": -1250,
+          "base_odds_under": 760,
           "is_underdog": false
         },
         {
-          "player": "ARKR ML (+810)",
+          "player": "ARKR ML (+760)",
           "team": "ARKR",
           "market_type": "moneyline",
           "is_away_player": true,
           "base_line": 0.0,
-          "base_odds_over": 810,
-          "base_odds_under": -1400,
+          "base_odds_over": 760,
+          "base_odds_under": -1250,
           "is_underdog": true
         }
       ]
@@ -6453,8 +6453,8 @@
           "market_type": "total",
           "is_away_player": false,
           "base_line": 129.5,
-          "base_odds_over": -110,
-          "base_odds_under": -110,
+          "base_odds_over": -115,
+          "base_odds_under": -105,
           "tier_badge": "TOO_CLOSE",
           "divergence_quarantined": false,
           "conv_tier": "",
@@ -7729,7 +7729,7 @@
         "vegas_home_sp": 31.5,
         "fair_tot": 125.4,
         "fair_tot_bd": 125.4,
-        "vegas_tot": 132.5,
+        "vegas_tot": 133.5,
         "lg_ppp100": 107.87,
         "lg_pace": 68.46,
         "lg_sec": 16.83,
@@ -7751,10 +7751,10 @@
         "is_mature": false,
         "min_gp": 6,
         "tot_dir": "U",
-        "tot_win_prob": 0.6416,
-        "tot_ev_pct": 22.48,
-        "tot_tier": "TOO_CLOSE",
-        "tot_trigger_label": "",
+        "tot_win_prob": 0.6602,
+        "tot_ev_pct": 26.04,
+        "tot_tier": "DIVERGENCE",
+        "tot_trigger_label": "\u26a0\ufe0f TOTAL DIVERGENCE (8.1 pts)",
         "tot_priority": 0.0,
         "safe_cushion": {
           "alt_line": 35.5,
@@ -7798,17 +7798,17 @@
           "hot_streak_veto": false
         },
         {
-          "player": "ISU@MOST Total (U 132.5)",
+          "player": "ISU@MOST Total (U 133.5)",
           "team": "MOST",
           "market_type": "total",
           "is_away_player": false,
-          "base_line": 132.5,
+          "base_line": 133.5,
           "base_odds_over": -115,
           "base_odds_under": -105,
-          "tier_badge": "TOO_CLOSE",
-          "divergence_quarantined": false,
+          "tier_badge": "DIVERGENCE",
+          "divergence_quarantined": true,
           "conv_tier": "",
-          "conv_label": "",
+          "conv_label": "\u26a0\ufe0f TOTAL DIVERGENCE (8.1 pts)",
           "conv_priority": 0.0
         }
       ]
@@ -7934,7 +7934,7 @@
         "vegas_home_sp": -23.5,
         "fair_tot": 146.8,
         "fair_tot_bd": 146.8,
-        "vegas_tot": 144.5,
+        "vegas_tot": 143.5,
         "lg_ppp100": 107.87,
         "lg_pace": 68.46,
         "lg_sec": 16.83,
@@ -7956,8 +7956,8 @@
         "is_mature": true,
         "min_gp": 12,
         "tot_dir": "O",
-        "tot_win_prob": 0.547,
-        "tot_ev_pct": 4.43,
+        "tot_win_prob": 0.5672,
+        "tot_ev_pct": 8.29,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -8003,11 +8003,11 @@
           "hot_streak_veto": false
         },
         {
-          "player": "IONA@STMC Total (O 144.5)",
+          "player": "IONA@STMC Total (O 143.5)",
           "team": "STMC",
           "market_type": "total",
           "is_away_player": false,
-          "base_line": 144.5,
+          "base_line": 143.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
           "tier_badge": "TOO_CLOSE",
@@ -8716,7 +8716,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -43.5,
           "vegas_tot": 164.5,
           "venue_name": "Texas A&M Aggies Arena",
@@ -8794,7 +8794,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -2.5,
           "vegas_tot": 136.5,
           "venue_name": "Spiro Sports Center",
@@ -8950,7 +8950,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -5.5,
           "vegas_tot": 149.5,
           "venue_name": "UAB Blazers Arena",
@@ -9106,7 +9106,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": 1.5,
           "vegas_tot": 149.5,
           "venue_name": "North Dakota Fighting Hawks Arena",
@@ -9184,7 +9184,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -6.5,
           "vegas_tot": 143.5,
           "venue_name": "Burr Gymnasium",
@@ -9340,7 +9340,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -24.5,
           "vegas_tot": 140.5,
           "venue_name": "Carver-Hawkeye Arena",
@@ -9418,7 +9418,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -5.5,
           "vegas_tot": 146.5,
           "venue_name": "University Credit Union Center",
@@ -9652,7 +9652,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -1.5,
           "vegas_tot": 141.5,
           "venue_name": "Credit Union 1 Arena",
@@ -9730,7 +9730,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -8.5,
           "vegas_tot": 150.5,
           "venue_name": "Simon Skjodt Assembly Hall",
@@ -9808,7 +9808,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -10.5,
           "vegas_tot": 150.5,
           "venue_name": "Florida Gators Arena",
@@ -9886,7 +9886,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -9.5,
           "vegas_tot": 154.5,
           "venue_name": "LSU Tigers Arena",
@@ -9964,7 +9964,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": 1.5,
           "vegas_tot": 150.5,
           "venue_name": "Florida Atlantic Owls Arena",
@@ -10120,7 +10120,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -38.5,
           "vegas_tot": 148.5,
           "venue_name": "Memorial Gymnasium (TN)",
@@ -10198,7 +10198,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -1.5,
           "vegas_tot": 147.5,
           "venue_name": "East Carolina Pirates Arena",
@@ -10276,7 +10276,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -12.5,
           "vegas_tot": 163.5,
           "venue_name": "Charleston Cougars Arena",
@@ -10354,7 +10354,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -4.5,
           "vegas_tot": 136.5,
           "venue_name": "John M. Belk Arena",
@@ -10588,7 +10588,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -7.5,
           "vegas_tot": 162.5,
           "venue_name": "Robins Center",
@@ -10666,7 +10666,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -12.5,
           "vegas_tot": 138.5,
           "venue_name": "Athletics-Recreation Center",
@@ -10822,7 +10822,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": 3.5,
           "vegas_tot": 129.5,
           "venue_name": "Bradley Braves Arena",
@@ -10900,7 +10900,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -7.5,
           "vegas_tot": 154.5,
           "venue_name": "Southern Illinois Salukis Arena",
@@ -10978,7 +10978,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -5.5,
           "vegas_tot": 154.5,
           "venue_name": "UC Riverside Highlanders Arena",
@@ -11056,7 +11056,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": 4.5,
           "vegas_tot": 138.5,
           "venue_name": "Dahlberg Arena",
@@ -11134,7 +11134,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -19.5,
           "vegas_tot": 147.5,
           "venue_name": "UC Santa Barbara Gauchos Arena",
@@ -11265,16 +11265,16 @@
         },
         "total_record": {
           "direction": "O",
-          "pick_label": "IONA/STMC O 144.5",
-          "vegas_line": 144.5,
+          "pick_label": "IONA/STMC O 143.5",
+          "vegas_line": 143.5,
           "odds": -110,
           "tip_proj": 146.8,
-          "tip_win_pct": 54.7,
-          "tip_ev_pct": 4.43,
+          "tip_win_pct": 56.7,
+          "tip_ev_pct": 8.29,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
-          "safe_floor_line": 139.5,
-          "ceiling_line": 148.5,
+          "safe_floor_line": 138.5,
+          "ceiling_line": 147.5,
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_floor": "PENDING",
@@ -11290,9 +11290,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -23.5,
-          "vegas_tot": 144.5,
+          "vegas_tot": 143.5,
           "venue_name": "Saint Mary's Gaels Arena",
           "venue_elev_m": 180,
           "neutral_site": false,
@@ -11368,7 +11368,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": 4.5,
           "vegas_tot": 151.5,
           "venue_name": "Bren Events Center",
@@ -11524,7 +11524,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -8.5,
           "vegas_tot": 153.5,
           "venue_name": "Murray State Racers Arena",
@@ -11577,16 +11577,16 @@
         },
         "total_record": {
           "direction": "O",
-          "pick_label": "COPP/LIB O 134.5",
-          "vegas_line": 134.5,
+          "pick_label": "COPP/LIB O 135.5",
+          "vegas_line": 135.5,
           "odds": -110,
           "tip_proj": 139.1,
-          "tip_win_pct": 59.3,
-          "tip_ev_pct": 13.25,
+          "tip_win_pct": 57.3,
+          "tip_ev_pct": 9.44,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
-          "safe_floor_line": 129.5,
-          "ceiling_line": 138.5,
+          "safe_floor_line": 130.5,
+          "ceiling_line": 139.5,
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_floor": "PENDING",
@@ -11602,9 +11602,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -20.5,
-          "vegas_tot": 134.5,
+          "vegas_tot": 135.5,
           "venue_name": "Liberty Arena (VA)",
           "venue_elev_m": 192,
           "neutral_site": false,
@@ -11680,7 +11680,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -35.5,
           "vegas_tot": 143.5,
           "venue_name": "Nebraska Cornhuskers Arena",
@@ -11758,7 +11758,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -35.5,
           "vegas_tot": 147.5,
           "venue_name": "Cameron Indoor Stadium",
@@ -11836,7 +11836,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -9.5,
           "vegas_tot": 143.5,
           "venue_name": "Houston Christian Huskies Arena",
@@ -11914,7 +11914,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -24.5,
           "vegas_tot": 143.5,
           "venue_name": "Oklahoma Sooners Arena",
@@ -11992,11 +11992,11 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -22.5,
           "vegas_tot": 158.5,
           "venue_name": "Gill Coliseum",
-          "venue_elev_m": 180,
+          "venue_elev_m": 71,
           "neutral_site": false,
           "sightline_type": "campus"
         }
@@ -12070,7 +12070,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -4.5,
           "vegas_tot": 149.5,
           "venue_name": "Lawlor Events Center",
@@ -12123,16 +12123,16 @@
         },
         "total_record": {
           "direction": "O",
-          "pick_label": "SDST/EKU O 149.5",
-          "vegas_line": 149.5,
+          "pick_label": "SDST/EKU O 150.5",
+          "vegas_line": 150.5,
           "odds": -110,
           "tip_proj": 150.5,
-          "tip_win_pct": 52.0,
-          "tip_ev_pct": -0.63,
+          "tip_win_pct": 50.0,
+          "tip_ev_pct": -4.55,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
-          "safe_floor_line": 144.5,
-          "ceiling_line": 153.5,
+          "safe_floor_line": 145.5,
+          "ceiling_line": 154.5,
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_floor": "PENDING",
@@ -12148,9 +12148,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": 3.5,
-          "vegas_tot": 149.5,
+          "vegas_tot": 150.5,
           "venue_name": "Baptist Health Arena",
           "venue_elev_m": 289,
           "neutral_site": false,
@@ -12226,7 +12226,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -19.5,
           "vegas_tot": 149.5,
           "venue_name": "Petersen Events Center",
@@ -12297,14 +12297,14 @@
         },
         "ml_record": {
           "pick_team": "KSU",
-          "ml_odds": -1400,
+          "ml_odds": -1250,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 87.7,
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -13.5,
           "vegas_tot": 156.5,
           "venue_name": "Kansas State Wildcats Arena",
@@ -12357,16 +12357,16 @@
         },
         "total_record": {
           "direction": "U",
-          "pick_label": "ISU/MOST U 132.5",
-          "vegas_line": 132.5,
+          "pick_label": "ISU/MOST U 133.5",
+          "vegas_line": 133.5,
           "odds": -110,
           "tip_proj": 125.4,
-          "tip_win_pct": 64.2,
-          "tip_ev_pct": 22.48,
-          "tier_badge": "TOO_CLOSE",
-          "conv_label": "",
-          "safe_floor_line": 137.5,
-          "ceiling_line": 128.5,
+          "tip_win_pct": 66.0,
+          "tip_ev_pct": 26.04,
+          "tier_badge": "DIVERGENCE",
+          "conv_label": "\u26a0\ufe0f TOTAL DIVERGENCE (8.1 pts)",
+          "safe_floor_line": 138.5,
+          "ceiling_line": 129.5,
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_floor": "PENDING",
@@ -12382,9 +12382,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": 31.5,
-          "vegas_tot": 132.5,
+          "vegas_tot": 133.5,
           "venue_name": "Missouri State Bears Arena",
           "venue_elev_m": 180,
           "neutral_site": false,
@@ -12460,7 +12460,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-17T20:25:35Z",
+          "locked_at_utc": "2026-12-17T20:47:18Z",
           "vegas_home_sp": -11.5,
           "vegas_tot": 142.5,
           "venue_name": "Maples Pavilion",
