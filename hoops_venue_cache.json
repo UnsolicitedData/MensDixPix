@@ -101,6 +101,12 @@
     "lon": -92.71,
     "tz": -6
   },
+  "greeley|co|usa": {
+    "elev_m": 1425,
+    "lat": 40.42,
+    "lon": -104.71,
+    "tz": -7
+  },
   "high point|nc|usa": {
     "elev_m": 281,
     "lat": 35.96,
@@ -118,6 +124,12 @@
     "lat": 33.67,
     "lon": -117.82,
     "tz": -8
+  },
+  "little rock|ar|usa": {
+    "elev_m": 102,
+    "lat": 34.75,
+    "lon": -92.29,
+    "tz": -6
   },
   "lynchburg|va|usa": {
     "elev_m": 192,
