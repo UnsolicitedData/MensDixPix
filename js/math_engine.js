@@ -1806,10 +1806,8 @@ function calcNcaabSacredGeometryGlass(gameData = {}, vegasHomeSpread = 0, rawHom
     const favOreb = homeIsUnderdog ? aOreb : hOreb;
     const favDreb = homeIsUnderdog ? aDreb : hDreb;
 
-    // Extra-possession glass differential (Home minus Away; positive favors Home)
-    const homeOrebEdge = (hOreb - (100.0 - aDreb));
-    const awayOrebEdge = (aOreb - (100.0 - hDreb));
-    const netGlassHomePts = Number(Math.max(-1.85, Math.min(1.85, (homeOrebEdge - awayOrebEdge) * 0.14)).toFixed(2));
+    // Extra-possession glass differential: (Home OReb - Away OReb) + (Home DReb - Away DReb)
+    const netGlassHomePts = Number(Math.max(-1.85, Math.min(1.85, ((hOreb - aOreb) + (hDreb - aDreb)) * 0.11)).toFixed(2));
 
     // Underdog Glass Hustle Ratio: > 1.0 when dog crashes O-glass AND finishes D-glass above average
     const dogOrebRatio = dogOreb / 29.0;
@@ -2029,4 +2027,99 @@ function calcNcaabSafeTotal(vegasTotal, tipTotal, m7 = {}, m8 = {}, m11 = {}) {
         regime = "GRIND_SAFE_UNDER";
     }
 
-    const safeLine = (tipDir === "U") ? (Math.floor(vTot + 5.0) +
+    const safeLine = (tipDir === "U") ? (Math.floor(vTot + 5.0) + 0.5) : (Math.floor(vTot - 5.0) + 0.5);
+    const safeOdds = -175;
+    const safeEdge = (tipDir === "U") ? (safeLine - bdTot) : (bdTot - safeLine);
+    const probFn = (gap) => Math.max(0.01, Math.min(0.99, 1.0 / (1.0 + Math.exp(-NCAAB_TOTAL_LOGISTIC_K * gap))));
+    const confirmBonus = (regime !== "TIP_ALIGNED_SAFE") ? 0.03 : 0.0;
+    const safeProb = Math.min(0.95, Math.max(0.55, probFn(safeEdge) + confirmBonus));
+    const safeEvObj = calcExpectedValueAndKelly(safeProb, safeOdds);
+
+    return {
+        regime,
+        ballsDeepTotal: Number(bdTot.toFixed(1)),
+        safeDir: tipDir,
+        safeLine: Number(safeLine.toFixed(1)),
+        safeOdds,
+        safeProb,
+        safeProbPct: Number((safeProb * 100.0).toFixed(1)),
+        safeEvPct: Number(safeEvObj.evPercentage.toFixed(2)),
+        safeLabel: `Alt ${tipDir} ${safeLine.toFixed(1)} (${safeOdds})`
+    };
+}
+
+// ==========================================
+// NCAAB DUAL-SLIDER DAVINCI GAME-SCRIPT SIMULATOR (±25 PT MARGIN / ±25 PT PACE-TOTAL)
+// ==========================================
+function calcNcaabDaVinciScript(baseHomeSpread, baseTotal, spreadDelta = 0.0, totalDelta = 0.0) {
+    const baseSp = Number(baseHomeSpread || 0);
+    const baseTot = Number(baseTotal || NCAAB_TOTAL_INTERCEPT);
+    const sDelta = Math.max(-25.0, Math.min(25.0, Number(spreadDelta || 0)));
+    const tDelta = Math.max(-25.0, Math.min(25.0, Number(totalDelta || 0)));
+
+    const simHomeSpread = Number((baseSp + sDelta).toFixed(1));
+    const simTotal = Number(Math.max(98.5, Math.min(210.5, baseTot + tDelta)).toFixed(1));
+    const simHomePts = Math.max(40.0, Number(((simTotal - simHomeSpread) / 2.0).toFixed(1)));
+    const simAwayPts = Math.max(40.0, Number(((simTotal + simHomeSpread) / 2.0).toFixed(1)));
+    const simHomeMlProb = DixPixNcaabEngine.winProb(0.0 - simHomeSpread);
+
+    return {
+        isCustom: (Math.abs(sDelta) >= 0.05 || Math.abs(tDelta) >= 0.05),
+        spreadDelta: Number(sDelta.toFixed(1)),
+        totalDelta: Number(tDelta.toFixed(1)),
+        simHomeSpread,
+        simAwaySpread: Number((-simHomeSpread).toFixed(1)),
+        simTotal,
+        simHomePts,
+        simAwayPts,
+        simHomeMlProb: Number(simHomeMlProb.toFixed(4)),
+        simAwayMlProb: Number((1.0 - simHomeMlProb).toFixed(4)),
+        simHomeMlPct: Number((simHomeMlProb * 100.0).toFixed(1)),
+        simAwayMlPct: Number(((1.0 - simHomeMlProb) * 100.0).toFixed(1))
+    };
+}
+
+const DixPixNcaabEngine = {
+    league: "NCAAB",
+    hfaBase: NCAAB_HFA_BASE,
+    totalIntercept: NCAAB_TOTAL_INTERCEPT,
+    logisticK: NCAAB_SPREAD_LOGISTIC_K,
+    totalLogisticK: NCAAB_TOTAL_LOGISTIC_K,
+    winProb(pointGap) {
+        const p = 1.0 / (1.0 + Math.exp(-this.logisticK * pointGap));
+        return Math.max(0.01, Math.min(0.99, p));
+    },
+    totalWinProb(pointGap) {
+        const p = 1.0 / (1.0 + Math.exp(-this.totalLogisticK * pointGap));
+        return Math.max(0.01, Math.min(0.99, p));
+    },
+    arenaPhysics(envPayload, venueMeta) {
+        return calcNcaabArenaPhysics(envPayload, venueMeta);
+    },
+    scheduleStrain(circPayload, tipHour, isNeutral) {
+        return calcNcaabScheduleStrain(circPayload, tipHour, isNeutral);
+    },
+    elevationAndFatigue(envPayload, circPayload, homeTel, awayTel, mode, slider, isNeutral) {
+        return calcNcaabElevationAndFatigue(envPayload, circPayload, homeTel, awayTel, mode, slider, isNeutral);
+    },
+    turnoverBlockCloser(teamTel, mode, slider) {
+        return calcNcaabTurnoverBlockCloser(teamTel, mode, slider);
+    },
+    sacredGeometryGlass(gameData, vegasHomeSpread, rawHomeSpread, elevMatrix) {
+        return calcNcaabSacredGeometryGlass(gameData, vegasHomeSpread, rawHomeSpread, elevMatrix);
+    },
+    fairMargin(gameData, m7, m8, m11, m12, mode, vegasHomeSpread, slider) {
+        return calcNcaabFairMargin(gameData, m7, m8, m11, m12, mode, vegasHomeSpread, slider);
+    },
+    keyAlt(baseLine, modelFairLine, baseOdds = -110) {
+        return calcNcaabSafeSpreadLadder(baseLine, modelFairLine, baseOdds);
+    },
+    safeTotal(vegasTotal, tipTotal, m7, m8, m11) {
+        return calcNcaabSafeTotal(vegasTotal, tipTotal, m7, m8, m11);
+    },
+    daVinciScript(baseHomeSpread, baseTotal, spreadDelta, totalDelta) {
+        return calcNcaabDaVinciScript(baseHomeSpread, baseTotal, spreadDelta, totalDelta);
+    }
+};
+
+// === END OF MATH_ENGINE.JS (v333) ===
