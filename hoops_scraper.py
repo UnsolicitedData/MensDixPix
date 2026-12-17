@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v335.3)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v335.4)
 100% Isolated from Football (NEVER reads or writes data.json, scraper.py, or v250_core_engine.py).
 Target Feed: ./hoops_data.json  |  Consumed by: js/app_controller.js (v268.0 HoopsState) & js/math_engine.js (v333)
 
@@ -854,7 +854,7 @@ def build_hoops_payload():
             "props_board": props_board,
         })
 
-    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 CONVERGENCE PRIORITY (v335.3)
+    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 CONVERGENCE PRIORITY (v335.4)
     #   Out-of-sample verified: 55.7% (-110 / +17.2u) vs. 46.3% (-37.6u) old raw-edge 5-Pack!
     cands = []
     porkys_by_gid = {}
@@ -906,7 +906,7 @@ def build_hoops_payload():
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v335.3_ncaab_block3_p1elite",
+            "telemetry_version": "v335.4_ncaab_block3_p1elite",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
             "teams_rated": len(ncaab_state["ranked"]),
@@ -927,14 +927,14 @@ def write_atomic_json(payload, filepath=HOOPS_DATA_FILE):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v335.3)")
+    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v335.4)")
     parser.add_argument("--once", action="store_true", help="Run a single scrape/grade pass and exit (default for GitHub Actions).")
     parser.add_argument("--daemon", action="store_true", help="Run continuously every 4 hours.")
     args = parser.parse_args()
 
     if args.daemon:
         print("=========================================================")
-        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v335.3)")
+        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v335.4)")
         print(f" Target Feed: ./{HOOPS_DATA_FILE} | Cadence: {POLL_INTERVAL_SECONDS}s")
         print("=========================================================")
         while True:
