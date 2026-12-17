@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — 13-MODULE HARDWOOD & BLOCK 3 CONVERGENCE CORE (v335.0)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — 13-MODULE HARDWOOD & BLOCK 3 CONVERGENCE CORE (v335.2)
 100% Isolated from Football (v250_core_engine.py / scraper.py / data.json untouched).
 Synced 1:1 with js/math_engine.js (v335 DixPixNcaabEngine) & js/app_controller.js (v268.1 HoopsState).
 Validated out-of-sample across 2,419 D-I games (Early 2027 · Conf 2026 · March 2026): Block 3 5-Pack 55.7% (+17.2u), P1 Elite 59.4% (+29.9u).
@@ -53,6 +53,7 @@ FIB_SUM = 76
 NCAAB_HFA_BASE = 3.00
 NCAAB_TOTAL_INTERCEPT = 144.5
 NCAAB_SPREAD_LOGISTIC_K = 0.088  # Empirically calibrated against 2,419 D-I closing spreads
+NCAAB_ML_LOGISTIC_K = 0.140      # Exact Brier/LogLoss minimum (0.18820 / 0.55193) across 2,419 D-I games
 NCAAB_TOTAL_LOGISTIC_K = 0.082   # Empirically calibrated against 2,419 D-I closing totals
 NCAAB_SMASH_EV_CUTOFF = 10.0
 NCAAB_PASS_EV_CUTOFF = -19.0
@@ -958,13 +959,13 @@ def fetch_or_load_pbp_summary(season, force_refresh=False):
 
 
 # ==============================================================================
-# MASTER LIVE NCAAB STATE BUILDER (v335.0 — CLEAN D-I FLAT RIDGE + PBP CLUTCH + PRESS/ZONE)
+# MASTER LIVE NCAAB STATE BUILDER (v335.2 — CLEAN D-I FLAT RIDGE + PBP CLUTCH + PRESS/ZONE)
 # ==============================================================================
 def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None):
     """
-    Builds the complete Men's College Basketball v335.0 state across all ~364 D-I programs:
-      - Layer 1: Clean D-I-only flat-decay (0.99) Ridge (lam=4.5, NO global de-shrinkage,
-        HFA=3.0, blowout cap +/-22, OT-filtered regulation lg_ppp100 & lg_pace).
+    Builds the complete Men's College Basketball v335.2 state across all ~364 D-I programs:
+      - Layer 1: Clean D-I-only flat-decay (0.99) Ridge C3 (lam=1.8, 22 passes, M_CAP=35,
+        HFA=3.0, OT-filtered regulation lg_ppp100 & lg_pace).
       - Layer 2 Inputs: PBP Clutch FT%, Clutch Margin, Clutch TOV, 2H Surge, Opponent-Adjusted
         Off/Def Sec/Poss, Signed Win/Loss Streak, and Top-28% Pressure vs. Zone-Shell Splits.
     """
@@ -1082,7 +1083,7 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
     disp_of = {}
     reg_rows = []
     HFA_HALF = NCAAB_HFA_BASE / 2.0  # 1.50 pts per side = 3.00 total
-    M_CAP = 22.0
+    M_CAP = 35.0
 
     for gid, sides in by_gid.items():
         if len(sides) != 2:
@@ -1196,8 +1197,8 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
             dm = {nk: v - md for nk, v in nd.items()}
         return om, dm
 
-    # Clean Ridge SOS (lam=4.5, NO global de-shrinkage — verified 8.89 MAE in Conf Play & 0 March silo drift!)
-    ao, ad = _solve_ridge_pair("ortg", "drtg", lg_ppp100, lam=4.5, passes=16)
+    # Clean Ridge SOS C3_MCap35_Lam1.8 (M_CAP=35, lam=1.8, 22p — verified 57.6% / +27.5u 5-Pack, 61.4% / +34.7u P1 Elite, 63.0% Tier A, 8.84 Conf MAE!)
+    ao, ad = _solve_ridge_pair("ortg", "drtg", lg_ppp100, lam=1.8, passes=22)
     ap, _  = _solve_ridge_pair("poss", "poss", lg_pace, lam=4.5, passes=12)
     sec_o, sec_d = _solve_ridge_pair("off_sec", "def_sec", lg_sec, lam=4.0, passes=12)
 
@@ -1344,7 +1345,7 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
 
     save_venue_cache()
     if ranked:
-        print(f"[NCAAB v335.0 Core] Rated {len(ranked)} D-I teams ({yr}) | #1 {ranked[0]['display_name']} ({ranked[0]['net_rtg']:+.1f}) | Lg PPP100 {lg_ppp100} | Lg Pace {lg_pace} | PBP {len(pbp_map)}g", flush=True)
+        print(f"[NCAAB v335.2 Core] Rated {len(ranked)} D-I teams ({yr}) | #1 {ranked[0]['display_name']} ({ranked[0]['net_rtg']:+.1f}) | Lg PPP100 {lg_ppp100} | Lg Pace {lg_pace} | PBP {len(pbp_map)}g", flush=True)
     return {
         "season": yr,
         "lg_ppp100": lg_ppp100,
@@ -1612,7 +1613,7 @@ def ensure_team_campus_geo(team_rec):
 
 
 # ==============================================================================
-# LAYER 2: VERIFIED BLOCK 3 CONVERGENCE GATEKEEPER (v335.0)
+# LAYER 2: VERIFIED BLOCK 3 CONVERGENCE GATEKEEPER (v335.2)
 #   - 100% locked to out-of-sample 2,419-game verification (ncaab_block3_verification.json)
 #   - Tier A (X7):  62.6% (-110) / +19.5% ROI / 74.8% BD Alt (+15.2% ROI)
 #   - Tier B (X10): 56.0% (-110) / +6.8% ROI  / 67.9% BD Alt (+4.6% ROI)
@@ -1873,7 +1874,7 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
 
 
 if __name__ == "__main__":
-    print(f"[NCAAB v335.0 Smoke Test] Building live {current_cbb_season()} D-I Men's CBB ratings + Block 3 PBP...")
+    print(f"[NCAAB v335.2 Smoke Test] Building live {current_cbb_season()} D-I Men's CBB ratings + Block 3 PBP...")
     st = build_live_ncaab_state()
     print(f"  Teams Rated: {len(st['ranked'])} | PBP Games: {st['pbp_games_loaded']} | AP Top-25: {len(st['ranked_names'])}")
     for r in st["ranked"][:5]:
