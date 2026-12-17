@@ -1,0 +1,59 @@
+name: DixPix Men's CBB Auto-Scraper
+
+on:
+  schedule:
+    # Offset off :00 top-of-hour to avoid GitHub Actions cron scheduler congestion
+    # Runs 4x daily during CBB season (Nov-Apr):
+    #   9:17 AM EST (14:17 UTC)  - Morning board + overnight final score grading
+    #  11:43 AM EST (16:43 UTC)  - Early/MTE midday tip-off lock
+    #   5:41 PM EST (22:41 UTC)  - Prime-time East/Central evening lock
+    #   8:47 PM EST (01:47 UTC)  - West Coast late tip-off lock + early East final grading
+    - cron: '17 14 * 11,12,1,2,3,4 *'
+    - cron: '43 16 * 11,12,1,2,3,4 *'
+    - cron: '41 22 * 11,12,1,2,3,4 *'
+    - cron: '47 1 * 11,12,1,2,3,4 *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dixpix-hoops-scraper
+  cancel-in-progress: false
+
+jobs:
+  scrape-hoops:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run DixPix Men's CBB Scraper & Auto-Grader
+        env:
+          DIXPIX_ODDS_API_KEY: ${{ secrets.DIXPIX_ODDS_API_KEY }}
+          DIXPIX_ODDS_API_KEY_2: ${{ secrets.DIXPIX_ODDS_API_KEY_2 }}
+        run: python hoops_scraper.py --once
+
+      - name: Commit and push hoops_data.json (Isolated from Football data.json)
+        run: |
+          git config user.name "DixPix Hoops Bot"
+          git config user.email "actions@github.com"
+          git add hoops_data.json
+          if [ -f hoops_venue_cache.json ]; then git add hoops_venue_cache.json; fi
+          if git diff --staged --quiet; then
+            echo "No hoops_data.json changes to commit."
+            exit 0
+          fi
+          git commit -m "🏀 Auto-update hoops_data.json (Men's CBB v333)"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && break
+            sleep 5
+          done
