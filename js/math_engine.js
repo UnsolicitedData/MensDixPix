@@ -1,1837 +1,2032 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v268.0 — FOOTBALL v267.9 LOCKED 100% UNTOUCHED + ISOLATED MEN'S CBB [NCAAB] HARDWOOD MODULE [M12 BLOCKS+STEALS+FT | M13 OREB/DREB GLASS | SYNCED ARENA/NEUTRAL LOCATION] | DEDUPLICATED LEDGER VAULT CARDS + INTERACTIVE WHY-THIS-CALL HOVER POPOVERS + AUTO BOWL PORTAL/OPT-OUT BADGES + DESCENT ALTITUDE FIX)
- * Synced 1:1 with math_engine.js (v330), v250_core_engine.py (v250.2) & scraper.py (v250.2)
- *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
- *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
- *  - Flagship 5-Pack (Ménage à Trois) & Porky's Safe Floor Fades + Weather Lab + 13 Modules (Home-Team Frame) + FAGquestions + 6 Ledger Vaults + Slide-Over Bet Slip
+ * DIXPIX QUANTITATIVE ENGINE — 13-MODULE MASTER COMPENDIUM ENGINE (v333 — FOOTBALL v332 LOCKED UNTOUCHED + ISOLATED MEN'S CBB [NCAAB] 13-MODULE HARDWOOD ENGINE | M12 STEALS+BLOCKS+FT & M13 OREB/DREB GLASS + SYNCED VENUE/NEUTRAL ELEVATION | HEAVY-STORM PRECIP/WMO PARITY + LOCKED PURE-FOOTBALL CORE: NFL POSITION-UNIT MATCHUPS + T3 SR/PACE/DAMPED-SHELTERED-WIND TOTALS + NCAA ZERO-TIER RIDGE)
+ * Synced 1:1 with scraper.py & v250_core_engine.py (v250.7 — 322-game 2-Year NFL + 133-game NCAA validated core)
+ *  - v332 Storm Parity: Concave precip/snow curve (-min(5.0, 1.10*effP^0.65)) + WMO storm floors (-3.2/-1.8) +
+ *    wet-wind synergy + warm-rain heavyGrindEnv & heavy-storm Over gatekeeper (0% change on dry/windy games)
+ *  - v331 Weather Parity: Sustained-anchored effective wind (min(5.0, 0.20 * gust excess)) + canopy/bowl
+ *    shelter multipliers (SEA 0.72, MIA 0.75) + smooth -4.5 max wind drag curve (0.12*w + 0.012*w^2)
+ *  - PURE OG MODULES 1–9 RESTORED: 100% Independent Fair Margin (ZERO Vegas-Spread Anchoring)
+ *  - Live Roster/Injury Integration (qb_replacement_delta) + Fixed opp_rz_dvoa Sign
+ *  - Strict M1–M9 Firewall in Just the Tip | Full M11–M13 Physics & Sacred Geometry in Balls Deep/DaVinci
+ *  - Symmetric M9 Fair Margin Fix: True full-game play volume (62.32 NFL / 68.0 NCAA), zero-safe EPA,
+ *    mismatch taper >10 pts, fixed opp_rz_dvoa sign, symmetric soft cap (zero pull-to-zero, zero bloat)
+ * Core Modules 1–9 Preserved | Upgraded Guardrails & Fixed M13 Architecture:
+ *  - Module 2: Hard 4.0% Quarter-Kelly Single-Bet Exposure Cap
+ *  - Module 4 & 5: Unified Prop Gatekeepers (TOP Rush-Att Starvation & O-Line/RB Pass-Pro Sack-Trauma)
+ *  - Module 8: Charter/Tarmac Delay Shock (I_delay) weighted to Totals/Offense (damped on side spreads)
+ *  - Module 9: Red-Zone TD/Kicker Finishing (Delta_RZ_fin) + 3rd-String QB TOP Redirect (Opp TT Under)
+ *  - Module 11: Full 10-Zone 0.1*Fz Ascent/Descent Matrix (Psi_elev) + Hierarchy Rule #1 (M11 > M13)
+ *  - Module 13: Objective Poll/Mkt-to-EPA x Defensive Havoc, Bidirectional Suppression & Coach/QB Roster Lock
  */
 
-const AppState = {
-    activeSport: "football",          // "football" (NFL/NCAA untouched) | "ncaab" (Isolated Men's CBB)
-    rawPayload: null,
-    lastDataHash: "",
-    activeView: "picks",              // "picks" | "fivepack" | "weather" | "ledger" | "modules" | "faq"
-    activeMode: "tip",                // "tip" | "balls_deep" | "davinci"
-    intensitySlider: 0.0,             // Legacy compatibility (0.0 default)
-    daVinciScripts: {},               // { [gameId]: { spreadDelta: 0.0, totalDelta: 0.0 } }
-    filters: { nfl: true, ncaa: true },
-    leagueFilter: "ALL",              // "ALL" | "NFL" | "NCAA"
-    ncaaTop25Only: false,             // Default false = All FBS, Army-Navy & Bowls visible on Main Picks & Ledger; 1-click toggle to Top-25 Only
-    marketFilter: "ALL",              // "ALL" | "spread" | "total" | "moneyline"
-    smashOnly: false,
-    weatherOnly: false,
-    searchQuery: "",
-    sortOrder: "kickoff",             // Default chronological kickoff order (Upgrade #2)
-    selectedPropKey: null,
-    ledgerWeekFilter: "CURRENT",      // Default Active Week; W13+ Overall Strip always visible; Legacy Beta W10-W12 on demand
-    ledgerOutcomeFilter: "ALL",       // "ALL" | "HIT" | "BLUE_BALLS" | "MISS"
-    ledgerMarketFilter: "ALL",        // "ALL" | "SPREAD" | "TOTAL" | "ML"
-    ledgerSearchQuery: "",
-    activeDossier: null,              // { kind: "live" | "ledger", id: string }
-    fivePackView: "main_stage",       // "main_stage" | "porkys"
-    weatherLabView: "cards",          // "cards" | "table"
-    modulesSubView: "compendium",     // "compendium" | "telemetry"
-    showModuleGuide: false,
-    showHorseCocks: false,
-    ledgerFivePackView: "flagship",   // "flagship" | "porkys"
-    activeLedgerVault: "flagship_5pack",
-    selectedFivePackWeek: "ALL",
-    selectedPorkysWeek: "ALL",
-    ledgerShowAllCompleted: true,
-    selectedParlayLegs: new Set(),
-    safeFloorParlayLegs: new Set(),
-    wongTeaserParlayLegs: new Set(),
-    openFaq: new Set([0, 2, 4]),
-    mnfCutoffMs: Infinity,
-    processedGames: [],
-    processedProps: [],
-    flagshipFivePack: [],
-    porkysFivePack: []
+const GOLDEN_RATIO_PHI = 1.6180339887;
+const SACRED_PHI_OVER_PI = GOLDEN_RATIO_PHI / Math.PI; // ~0.5150362
+const PI_OVER_PHI_HFA = 1.9416110252;
+const GOLDEN_PLAY_SCALER = 38.5145;
+const LOGISTIC_K_TIGHT = GOLDEN_RATIO_PHI / (4.0 * Math.PI); // ~0.12875903
+const SMASH_EV_THRESHOLD = 10.0; // +10.0% EV (~57.62% Win Prob at -110)
+const QUARTER_KELLY_MAX_CAP_PCT = 4.0; // Hard single-bet bankroll ceiling
+
+const FIBONACCI_TIERS = {
+    TIER_1: 34, // 44.74% Core Efficiency & Market Baseline Weight
+    TIER_2: 21, // 27.63% High-Leverage Variance
+    TIER_3: 13, // 17.11% Tempo, Bio & 10-Zone Elevation
+    TIER_4: 8,  // 10.53% Friction & Circadian Schedule
+    SUM_F: 76
 };
 
-const MODEL_TOTAL_INTERCEPT = 42.986;
-const SMASH_EV_CUTOFF = 10.0;         // >= +10.0% EV threshold for SMASH
-const PASS_EV_CUTOFF = -19.0;         // <= -19.0% EV threshold for definitive PASS (exact -110 mirror of +10.0% SMASH)
-const BLUE_BALLS_MARGIN = 3.0;        // <= 3.0 pts miss from Vegas line = BLUE BALLS
-const ML_DOG_SMASH_FLOOR = 0.587;     // 58.7% minimum win prob for NFL & NCAA underdog ML SMASH badge ONLY (every >50% dog in both leagues is a 🍆💦 Raw Dog)
-const TOP25_SPREAD_DIVERGENCE_CAP = 6.0; // Quarantine Top-25 NCAA spreads >6.0 pts off Vegas from SMASH/5-Pack/Porky's/Ceilings
-const PROD_ENGINE_MIN_WEEK = 14;      // Production v250 engine starts Week 14 (W10-W13 tucked in Legacy Beta)
-const BLOWOUT_SMASH_CAP = 21.5;       // Exclude >21.5-pt blowouts from Flagship 5-Pack & Porky's
-
-function compareModelSideFirst(a, b) {
-    const aFav = (Number(a.tipModelPct || 0) >= 50.0) ? 1 : 0;
-    const bFav = (Number(b.tipModelPct || 0) >= 50.0) ? 1 : 0;
-    if (bFav !== aFav) return bFav - aFav;
-    const pDiff = Number(b.tipModelPct || 0) - Number(a.tipModelPct || 0);
-    if (Math.abs(pDiff) > 0.001) return pDiff;
-    return Number(b.tipEvPct || 0) - Number(a.tipEvPct || 0);
-}
-const PHI = (typeof GOLDEN_RATIO_PHI !== "undefined") ? GOLDEN_RATIO_PHI : 1.6180339887;
-let sliderDragTimer = null;
-let dvRafPending = false;
-
-// Official AP / CFP Top-25 Ranked NCAA Programs (Fallback if slate_info.ranked_ncaa_teams is empty)
-const RANKED_NCAA_FULL_NAMES = [
-    "Georgia Bulldogs", "Utah Utes", "Notre Dame Fighting Irish", "UCLA Bruins",
-    "Miami Hurricanes", "Indiana Hoosiers", "Alabama Crimson Tide", "Texas Longhorns",
-    "Tennessee Volunteers", "Wake Forest Demon Deacons", "BYU Cougars", "Texas Tech Red Raiders",
-    "Kentucky Wildcats", "Houston Cougars", "Iowa Hawkeyes", "USC Trojans",
-    "Oregon Ducks", "Ole Miss Rebels", "Ohio State Buckeyes", "LSU Tigers",
-    "Boise State Broncos", "South Carolina Gamecocks", "Arizona Wildcats",
-    "New Mexico Lobos", "SMU Mustangs", "Oklahoma State Cowboys"
-];
-
-const RANKED_NCAA_CODES = new Set([
-    "UGA", "UTAH", "ND", "UCLA", "UCBR", "MIA", "IND", "ALA", "TEX",
-    "TENN", "WAKE", "WAFO", "BYU", "TTU", "UK", "KEWI", "HOU", "HOCO", "IOWA",
-    "IOHA", "USC", "ORE", "MISS", "OSU", "LSU", "BSU", "SCAR", "ARI", "ARWI",
-    "UNM", "SMU", "OKST", "FLA", "TAMU", "OU", "LOU", "PSU", "MIZZ"
-]);
-
-const CLEAN_CODE_OVERRIDES = {
-    "TCHO": "TCU", "KAJA": "KAN", "KAST": "KSU", "OKST": "OKST", "IOST": "ISU",
-    "WEVI": "WVU", "BABE": "BAY", "TETE": "TTU", "BYCO": "BYU", "UTUT": "UTAH",
-    "ARWI": "ARIZ", "COBU": "COLO", "UCKN": "UCF", "CIBE": "CIN", "HOCO": "HOU",
-    "NECO": "NEB", "IOHA": "IOWA", "ILFI": "ILL", "NOWI": "NW", "WIBA": "WIS",
-    "MIGO": "MINN", "PUBO": "PUR", "INHO": "IND", "OHST": "OSU", "MIWO": "MICH",
-    "PEST": "PSU", "RUSC": "RUTG", "MATE": "MD", "ORDU": "ORE", "WAHU": "WASH",
-    "USTR": "USC", "UCBR": "UCLA", "ALCR": "ALA", "GEBU": "UGA", "TELO": "TEX",
-    "OKSO": "OU", "TEVO": "TENN", "OLMI": "MISS", "LSTI": "LSU", "TEA&": "TAMU",
-    "TEAG": "TAMU", "MITI": "MIZZ", "KEWI": "UK", "SOCA": "SCAR", "FLGA": "FLA",
-    "AUTI": "AUB", "ARRA": "ARK", "VACO": "VAN", "NODA": "NDSU", "MIHU": "MIA",
-    "CLTI": "CLEM", "SMMU": "SMU", "PIPA": "PITT", "LOCA": "LOU", "GETE": "GT",
-    "WAFO": "WAKE", "DUBL": "DUKE", "NOCA": "UNC", "NCST": "NCST", "VATE": "VT",
-    "VICA": "UVA", "BOCO": "BC", "SYOR": "SYR", "FLST": "FSU", "CAGO": "CAL",
-    "STCA": "STAN", "UCHU": "CONN", "UMMI": "MASS", "WOTE": "WOF", "CHMO": "UTC",
-    "NOIL": "NIU", "WYCO": "WYO", "NEME": "UNM", "BOST": "BSU", "UNRE": "UNLV",
-    "COST": "CSU", "FRST": "FRES", "SADI": "SDSU", "SAJO": "SJSU", "AIFO": "AFA",
-    "UTST": "USU", "NEWO": "NEV", "HARA": "HAW", "ORST": "ORST", "WAST": "WSU",
-    "ARBL": "ARMY", "NAMI": "NAVY", "TUGR": "TULN", "METI": "MEM", "USBU": "USF",
-    "EACA": "ECU", "UTRO": "UTSA", "LIBL": "LIB", "JAMA": "JMU", "APST": "APP",
-    "COCH": "CCU", "GESO": "GASO", "GEST": "GAST", "MAHE": "MRSH", "WEKE": "WKU",
-    "WACA": "WCU", "MEME": "MERC", "THCI": "CIT", "EAMI": "EMU", "KEST": "KENT",
-    "WEMI": "WMU", "AKZI": "AKR", "BAST": "BALL", "CEMI": "CMU", "DEBL": "DEL",
-    "NOTE": "UNT", "TEOW": "TEM", "SOMI": "USM", "ULMO": "ULM", "LORA": "ULL",
-    "SAHO": "SHSU",
-    "BUBU": "UB", "TORO": "TOL", "OHBO": "OHIO", "TUGO": "TLSA", "SOAL": "USA",
-    "LOTE": "LT", "FLAT": "FAU", "MATH": "MRSH", "OLDO": "ODU", "RIOW": "RICE",
-    "COCA": "CCU", "FLIN": "FIU", "MITE": "MTSU", "TRTR": "TROY", "BOGR": "BGSU",
-    "JAST": "JVST", "UABL": "UAB", "CH49": "CLT", "TEST": "TXST", "SAST": "SAC",
-    "MI(O": "MIOH", "SOFL": "USF", "LIFL": "LIB", "SABU": "SAM", "VITE": "VT",
-    "TA&M": "TAMU", "MIZ": "MIZZ", "SC": "SCAR", "KU": "KAN", "WSH": "WAS",
-    "JAC": "JAX", "LA": "LAR", "M-OH": "MIOH", "UL": "ULL", "BOIS": "BSU",
-    "BUFF": "UB", "UCONN": "CONN", "UMASS": "MASS", "TLS": "TLSA", "OKLA": "OU",
-    "BAMA": "ALA", "SFLA": "USF", "SMISS": "USM", "LATECH": "LT", "SACST": "SAC", "CSUS": "SAC"
+// Outdoor stadiums with substantial roof canopies / deep bowls that mute 10m open-air wind (1:1 with v250_core_engine.py v250.3)
+const PARTIAL_ROOF_SHELTER = {
+    SEA: 0.72, // Lumen Field: cantilevered twin canopies + steep enclosed bowl walls
+    MIA: 0.75  // Hard Rock Stadium: 4-sided open-air canopy shading 92% of seating
 };
 
-function resolveCanonicalLedgerCode(rawCode, fullName = "", oppCode = "") {
-    const c = String(rawCode || "").trim().toUpperCase();
-    const fn = normNameKey(fullName);
-    if (c === "KEST") {
-        if (fn.includes("kennesaw") || ["WKU", "WEKE"].includes(String(oppCode || "").toUpperCase())) return "KENN";
-        return "KENT";
+const PARTIAL_ROOF_COORDS = {
+    SEA: { lat: 47.60, lon: -122.33, mult: 0.72 },
+    MIA: { lat: 25.96, lon: -80.24, mult: 0.75 }
+};
+
+// Severe / moderate storm WMO codes synced 1:1 with v250_core_engine.py (v250.7)
+const HEAVY_STORM_WMO = new Set([65, 67, 75, 82, 86, 95, 96, 99]);
+const MOD_STORM_WMO   = new Set([63, 66, 73, 81, 85]);
+
+function isHeavyStormEnv(envPayload = {}) {
+    const env = envPayload || {};
+    if (env.is_dome) return false;
+    if (env.heavy_storm === true) return true;
+    const precip = Math.max(0.0, Number(env.precipitation || env.rain || 0.0));
+    const snow = Math.max(0.0, Number(env.snowfall || 0.0));
+    const wc = parseInt(env.weather_code || 0, 10);
+    return (precip >= 3.0 || snow >= 1.5 || HEAVY_STORM_WMO.has(wc));
+}
+
+function getStadiumShelterMult(envPayload = {}, homeCode = "") {
+    const env = envPayload || {};
+    if (env.is_dome) return 0.0;
+    if (env.shelter_mult !== undefined && env.shelter_mult !== null && !isNaN(Number(env.shelter_mult))) {
+        const s = Number(env.shelter_mult);
+        if (s > 0) return Math.max(0.50, Math.min(1.00, s));
     }
-    if (c === "MIST") {
-        if (fn.includes("missouri state") || ["LIB", "LIFL", "LIBL", "JVST", "JAST", "DEL", "DEBL", "WKU", "WEKE"].includes(String(oppCode || "").toUpperCase())) return "MOST";
-        if (fn.includes("michigan state") || ["ORE", "ORDU", "MICH", "MIWO", "RUTG", "RUSC", "OSU", "OHST", "PSU", "PEST", "IND", "INHO"].includes(String(oppCode || "").toUpperCase())) return "MSU";
-        return "MOST";
+    const hc = String(homeCode || env.home_code || env.home_team || "").trim().toUpperCase();
+    if (hc && PARTIAL_ROOF_SHELTER[hc] !== undefined) {
+        return PARTIAL_ROOF_SHELTER[hc];
     }
-    return CLEAN_CODE_OVERRIDES[c] || c;
-}
-
-function isLegacyGhostCode(rawCode) {
-    const c = String(rawCode || "").trim().toUpperCase();
-    return Boolean((CLEAN_CODE_OVERRIDES[c] && CLEAN_CODE_OVERRIDES[c] !== c) || c === "KEST" || c === "MIST");
-}
-
-function parseEngineVerNum(verStr) {
-    const m = String(verStr || "").match(/v(\d+)/i);
-    return m ? parseInt(m[1], 10) : 0;
-}
-
-function normNameKey(str) {
-    return String(str || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-}
-
-function cleanTeamCode(code) {
-    return CLEAN_CODE_OVERRIDES[code] || code;
-}
-
-function escapeRegexChars(str) {
-    return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-const CLEAN_LABEL_PATTERNS = Object.keys(CLEAN_CODE_OVERRIDES)
-    .filter(bad => CLEAN_CODE_OVERRIDES[bad] && CLEAN_CODE_OVERRIDES[bad] !== bad)
-    .map(bad => {
-        const esc = escapeRegexChars(bad);
-        const hasPunct = /[^A-Za-z0-9]/.test(bad);
-        const re = hasPunct
-            ? new RegExp(`(^|[\\s(@])${esc}(?=$|[\\s)@])`, "g")
-            : new RegExp(`\\b${esc}\\b`, "g");
-        return { re, good: CLEAN_CODE_OVERRIDES[bad], hasPunct };
-    });
-
-function cleanLabelCodes(labelStr) {
-    if (!labelStr) return "";
-    let out = String(labelStr);
-    for (let i = 0; i < CLEAN_LABEL_PATTERNS.length; i++) {
-        const item = CLEAN_LABEL_PATTERNS[i];
-        out = item.hasPunct
-            ? out.replace(item.re, `$1${item.good}`)
-            : out.replace(item.re, item.good);
-    }
-    return out;
-}
-
-function fmtSigned(val, decimals = 1) {
-    const n = Number(val || 0);
-    const s = n.toFixed(decimals);
-    return n > 0 ? `+${s}` : s;
-}
-
-function getTierFromEv(evPct) {
-    const ev = Number(evPct);
-    if (ev >= SMASH_EV_CUTOFF) return "SMASH";
-    if (ev <= PASS_EV_CUTOFF) return "PASS";
-    return "TOO_CLOSE";
-}
-
-function getTierColor(tierBadge) {
-    if (tierBadge === "SMASH") return "var(--emerald)";
-    if (tierBadge === "DIVERGENCE") return "var(--gold)";
-    if (tierBadge === "PASS") return "var(--red)";
-    return "var(--text-2)";
-}
-
-function renderTierBadgeHTML(tierBadge) {
-    if (tierBadge === "SMASH") return `<span class="badge b-smash">SMASH</span>`;
-    if (tierBadge === "DIVERGENCE") return `<span class="badge b-gold">⚠️ DIVERGENCE</span>`;
-    if (tierBadge === "PASS") return `<span class="badge b-pass">PASS</span>`;
-    return `<span class="badge b-muted">TEASE</span>`;
-}
-
-function renderGatekeeperPillsHTML(flags, action = "ALLOW") {
-    if (!Array.isArray(flags) || flags.length === 0) return "";
-    const isHard = (action === "PASS" || action === "PIVOT_TEAM_TOTAL_UNDER" || action === "PIVOT_SAFE_FLOOR");
-    const icon = action === "PIVOT_TEAM_TOTAL_UNDER" ? "🔄" : (isHard ? "🛑" : "⚠️");
-    return flags.map(flagText => `
-        <div class="guardrail-alert ${isHard ? "hard" : "warn"}">${icon} ${flagText}</div>
-    `).join("");
-}
-
-function renderGameGuardrailChipsHTML(gameRecord) {
-    if (!gameRecord) return "";
-    const chips = [];
-    const isUnlocked = (AppState.activeMode !== "tip");
-
-    if (isUnlocked && gameRecord.elevMatrix && gameRecord.elevMatrix.hypoxicOverrideM13) {
-        chips.push(`<span class="badge b-gold">🏔️ M11&gt;M13 ZONE ${gameRecord.elevMatrix.zoneNumber} HYPOXIA</span>`);
-    }
-    if (isUnlocked && gameRecord.m13Details && gameRecord.m13Details.coachSyncBlocked) {
-        chips.push(`<span class="badge b-pass">🔒 M13 COACH/QB LOCK</span>`);
-    }
-    if (gameRecord.thirdStringQbAlert) {
-        chips.push(`<span class="badge b-cyan">🔄 3RD-STRING QB → ${gameRecord.thirdStringTeam} TT UNDER</span>`);
-    }
-    if (gameRecord.m8 && gameRecord.m8.charterDelayShock > 0) {
-        chips.push(`<span class="badge b-purple">✈️ FAA DELAY (${gameRecord.m8.delayTotalDragPts} TOT)</span>`);
-    }
-    if (gameRecord.m9Base && Math.abs(gameRecord.m9Base.injurySpreadDiff || 0) >= 0.75) {
-        const injPts = gameRecord.m9Base.injurySpreadDiff;
-        const favTeam = injPts < 0 ? gameRecord.homeTeam : gameRecord.awayTeam;
-        chips.push(`<span class="badge b-pass">🚑 INJURY WIRE (${favTeam} +${Math.abs(injPts).toFixed(1)} pts)</span>`);
-    }
-    if (Array.isArray(gameRecord.portalOptouts) && gameRecord.portalOptouts.length > 0) {
-        gameRecord.portalOptouts.forEach(noteTxt => {
-            chips.push(`<span class="badge b-gold">⚠️ PORTAL / OPT-OUT: ${noteTxt}</span>`);
-        });
-    }
-    if (gameRecord.divergenceAlert) {
-        chips.push(`<span class="badge b-gold">⚠️ MARKET DIVERGENCE (${Number(gameRecord.spreadDivergencePts || 0).toFixed(1)} pts)</span>`);
-    }
-    if (chips.length === 0) return "";
-    return `<div class="chip-group" style="gap:5px;">${chips.join("")}</div>`;
-}
-
-function isRankedNCAAGame(game) {
-    const hFull = game.home_full_name || "";
-    const aFull = game.away_full_name || "";
-    const homeTel = (game.team_telemetry && game.team_telemetry.home) || {};
-    const awayTel = (game.team_telemetry && game.team_telemetry.away) || {};
-    if ((homeTel.poll_rank && homeTel.poll_rank <= 25) || (awayTel.poll_rank && awayTel.poll_rank <= 25)) {
-        return true;
-    }
-    const hasLivePoll = Boolean(
-        AppState.rawPayload &&
-        AppState.rawPayload.slate_info &&
-        Array.isArray(AppState.rawPayload.slate_info.ranked_ncaa_teams) &&
-        AppState.rawPayload.slate_info.ranked_ncaa_teams.length >= 20
-    );
-    if (hasLivePoll) {
-        const liveRanked = AppState.rawPayload.slate_info.ranked_ncaa_teams;
-        return liveRanked.includes(hFull) || liveRanked.includes(aFull);
-    }
-    if (RANKED_NCAA_FULL_NAMES.includes(hFull) || RANKED_NCAA_FULL_NAMES.includes(aFull)) {
-        return true;
-    }
-    return RANKED_NCAA_CODES.has(game.home_team) || RANKED_NCAA_CODES.has(game.away_team);
-}
-
-function shouldIncludeGame(game, defaultLeague = "NFL") {
-    const lg = game.league || defaultLeague;
-    if (lg === "NFL") return AppState.filters.nfl;
-    if (lg === "NCAA") return AppState.filters.ncaa && (!AppState.ncaaTop25Only || isRankedNCAAGame(game));
-    return true;
-}
-
-function computeUpcomingMnfCutoffMs(gamesList) {
-    const validTimes = (gamesList || [])
-        .map(g => g.commence_time || g.commenceTime)
-        .filter(Boolean)
-        .map(t => new Date(t).getTime())
-        .filter(ms => !isNaN(ms));
-
-    const anchorMs = validTimes.length > 0 ? Math.min(...validTimes) : Date.now();
-    const EST_OFFSET_MS = 5 * 60 * 60 * 1000;
-    const estAnchor = new Date(anchorMs - EST_OFFSET_MS);
-    const day = estAnchor.getUTCDay();
-    const daysUntilTueAfterMnf = (day === 2) ? 7 : ((9 - day) % 7 || 7);
-
-    const cutoffEstMs = Date.UTC(
-        estAnchor.getUTCFullYear(),
-        estAnchor.getUTCMonth(),
-        estAnchor.getUTCDate() + daysUntilTueAfterMnf,
-        5, 0, 0, 0
-    );
-    return cutoffEstMs + EST_OFFSET_MS;
-}
-
-function isGameInCurrentWeek(commenceTimeStr, cutoffMs) {
-    if (!commenceTimeStr) return true;
-    const ms = new Date(commenceTimeStr).getTime();
-    if (isNaN(ms)) return true;
-    return ms <= cutoffMs;
-}
-
-function inferFootballWeekLabel(entryOrGame, fallbackLabel = "Week 11") {
-    if (!entryOrGame) return fallbackLabel;
-    if (entryOrGame.week_label) return entryOrGame.week_label;
-    if (entryOrGame.week) return `Week ${entryOrGame.week}`;
-    const timeStr = entryOrGame.commence_time || entryOrGame.commenceTime || entryOrGame.timestamp;
-    if (timeStr) {
-        const ms = new Date(timeStr).getTime();
-        if (!isNaN(ms)) {
-            const week1StartMs = new Date("2026-09-02T00:00:00Z").getTime();
-            const diffDays = Math.floor((ms - week1StartMs) / (1000 * 60 * 60 * 24));
-            const weekNum = Math.max(1, Math.min(22, Math.floor(diffDays / 7) + 1));
-            if (weekNum === 19) return "Wild Card";
-            if (weekNum === 20) return "Divisional";
-            if (weekNum === 21) return "Conf Champ";
-            if (weekNum >= 22) return "Super Bowl";
-            return `Week ${weekNum}`;
+    if (env.lat !== undefined && env.lon !== undefined && env.lat !== null && env.lon !== null) {
+        const la = Number(env.lat);
+        const lo = Number(env.lon);
+        if (!isNaN(la) && !isNaN(lo)) {
+            const keys = Object.keys(PARTIAL_ROOF_COORDS);
+            for (let i = 0; i < keys.length; i++) {
+                const c = PARTIAL_ROOF_COORDS[keys[i]];
+                if (Math.abs(la - c.lat) <= 0.05 && Math.abs(lo - c.lon) <= 0.05) {
+                    return c.mult;
+                }
+            }
         }
     }
-    return fallbackLabel;
+    return 1.0;
 }
 
-function formatKickoffShort(commenceTimeStr) {
-    if (!commenceTimeStr) return "TBD";
-    const dt = new Date(commenceTimeStr);
-    if (isNaN(dt.getTime())) return "TBD";
-    const day = dt.toLocaleDateString("en-US", { weekday: "short" });
-    const tm = dt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-    return `${day} ${tm}`;
+function computeEffectiveWind(windMph, gustsMph = 0.0, shelterMult = 1.0) {
+    const w = Math.max(0.0, Number(windMph || 0.0));
+    const gRaw = (gustsMph !== undefined && gustsMph !== null && gustsMph !== "") ? Number(gustsMph) : w;
+    const g = Math.max(w, isNaN(gRaw) ? w : gRaw);
+    const gustAdd = Math.min(5.0, 0.20 * Math.max(0.0, g - w));
+    const shRaw = (shelterMult !== undefined && shelterMult !== null) ? Number(shelterMult) : 1.0;
+    const sh = Math.max(0.50, Math.min(1.00, isNaN(shRaw) ? 1.0 : shRaw));
+    return Number(((w + gustAdd) * sh).toFixed(1));
 }
 
-const ESPN_SCORE_CACHE = {
-    lastFetchMs: 0,
-    gamesByMatchup: {}
-};
-
-function getEspnScoreMatch(league, matchupKey, awayFull = "", homeFull = "") {
-    const lg = String(league || "NFL").toUpperCase();
-    if (matchupKey) {
-        const direct = ESPN_SCORE_CACHE.gamesByMatchup[`${lg}_${matchupKey}`] || ESPN_SCORE_CACHE.gamesByMatchup[matchupKey];
-        if (direct) return direct;
+function resolveEffectiveWind(envPayload = {}, homeCode = "") {
+    const env = envPayload || {};
+    if (env.is_dome) return 0.0;
+    // Trust server eff_wind_mph directly when produced by v250.3+ (identified by shelter_mult field)
+    if (env.shelter_mult !== undefined && env.shelter_mult !== null && env.eff_wind_mph !== undefined && env.eff_wind_mph !== null && !isNaN(Number(env.eff_wind_mph))) {
+        return Number(Number(env.eff_wind_mph).toFixed(1));
     }
-    if (awayFull && homeFull) {
-        const nk = `${lg}:name:${normNameKey(awayFull)}__${normNameKey(homeFull)}`;
-        if (ESPN_SCORE_CACHE.gamesByMatchup[nk]) return ESPN_SCORE_CACHE.gamesByMatchup[nk];
+    const w = (env.wind_mph !== undefined && env.wind_mph !== null)
+        ? Number(env.wind_mph)
+        : Number(env.wind_speed_mph || 0.0);
+    const g = (env.wind_gusts_mph !== undefined && env.wind_gusts_mph !== null) ? Number(env.wind_gusts_mph) : w;
+    const sh = getStadiumShelterMult(env, homeCode);
+    return computeEffectiveWind(w, g, sh);
+}
+
+// ==========================================
+// MODULE 1: IMPLIED BREAK-EVEN & VIG-FREE PROBABILITY (UNTOUCHED)
+// ==========================================
+function calcImpliedProbability(americanOdds) {
+    if (americanOdds < 0) {
+        return Math.abs(americanOdds) / (Math.abs(americanOdds) + 100);
+    } else {
+        return 100 / (americanOdds + 100);
     }
-    return null;
 }
 
-function isGameCompletedFinal(game) {
-    if (!game) return false;
-    if (game.status === "FINAL") return true;
-    const cleanHome = cleanTeamCode(game.home_team || game.homeTeam || "");
-    const cleanAway = cleanTeamCode(game.away_team || game.awayTeam || "");
-    const matchupKey = game.matchup || `${cleanAway} @ ${cleanHome}`;
-    const gameLeague = game.league || "NFL";
-    const espnMatch = getEspnScoreMatch(
-        gameLeague, matchupKey,
-        game.awayFullName || game.away_full_name || "",
-        game.homeFullName || game.home_full_name || ""
-    );
-    return Boolean(espnMatch && espnMatch.state === "post");
+function calcVigFreeProbability(oddsA, oddsB) {
+    const probA = calcImpliedProbability(oddsA);
+    const probB = calcImpliedProbability(oddsB);
+    const trueProbA = probA / (probA + probB);
+    const trueProbB = probB / (probA + probB);
+    return { impliedA: probA, impliedB: probB, trueProbA, trueProbB };
 }
 
-function computeWeatherImpact(envPayload, m7, elevObj) {
-    const isDome = Boolean(envPayload && envPayload.is_dome);
-    const tempF = isDome ? 72 : Number(envPayload.temperature_f !== undefined ? envPayload.temperature_f : 58);
-    const windMph = isDome ? 0 : Number(envPayload.wind_mph !== undefined ? envPayload.wind_mph : 5);
-    const rho = Number((m7 && m7.airDensityRho) || 1.225);
-    const fgShift = Number((m7 && m7.fgRangeShiftYards) || 0);
-    const zone = Number((elevObj && elevObj.zoneNumber) || 1);
-    const elevFt = Math.round(Number((envPayload && envPayload.elevation_m) || 0) * 3.28084);
+// ==========================================
+// MODULE 2: EXPECTED VALUE & QUARTER-KELLY SIZING (PURE OG — UNTOUCHED)
+// ==========================================
+function americanToDecimal(americanOdds) {
+    if (americanOdds > 0) {
+        return (americanOdds / 100) + 1;
+    } else {
+        return (100 / Math.abs(americanOdds)) + 1;
+    }
+}
 
-    if (isDome) {
+function calcExpectedValueAndKelly(modelProb, americanOdds) {
+    const decimalOdds = americanToDecimal(americanOdds);
+    const b = decimalOdds - 1;
+    const expectedValue = (modelProb * b) - (1 - modelProb);
+    const fullKelly = b > 0 ? ((modelProb * b) - (1 - modelProb)) / b : 0;
+    const rawQuarterKellyPct = fullKelly > 0 ? (fullKelly * 0.25 * 100) : 0;
+
+    const isKellyCapped = rawQuarterKellyPct > QUARTER_KELLY_MAX_CAP_PCT;
+    const cappedQuarterKellyPct = isKellyCapped ? QUARTER_KELLY_MAX_CAP_PCT : rawQuarterKellyPct;
+
+    return {
+        evPercentage: expectedValue * 100,
+        quarterKellyStakePct: cappedQuarterKellyPct,
+        rawQuarterKellyPct: rawQuarterKellyPct,
+        isKellyCapped: isKellyCapped
+    };
+}
+
+// ==========================================
+// MODULE 3: SPREAD POINT-BUY / SELL MARGINAL EFFICIENCY RATIO (UNTOUCHED)
+// ==========================================
+function calcSpreadMER(baseTrueProb, altTrueProb, baseOdds, altOdds) {
+    const baseImplied = calcImpliedProbability(baseOdds);
+    const altImplied = calcImpliedProbability(altOdds);
+    const trueProbGain = altTrueProb - baseTrueProb;
+    const juiceTax = altImplied - baseImplied;
+    if (juiceTax === 0) return { merRatio: 0, isApproved: false };
+    const mer = trueProbGain / juiceTax;
+    return { merRatio: mer, isApproved: mer > 1.15 };
+}
+
+// ==========================================
+// MODULE 4: DISCRETE COUNT PROPS (POISSON & NEGATIVE BINOMIAL — CORE UNTOUCHED)
+// ==========================================
+function factorial(n) {
+    if (n <= 1) return 1;
+    let res = 1;
+    for (let i = 2; i <= n; i++) res *= i;
+    return res;
+}
+
+function logGamma(z) {
+    const g = 7;
+    const p = [
+        0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+        771.32342877765313, -176.61502916214059, 12.507343278686905,
+        -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7
+    ];
+    if (z < 0.5) {
+        return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+    }
+    z -= 1;
+    let x = p[0];
+    for (let i = 1; i < g + 2; i++) x += p[i] / (z + i);
+    const t = z + g + 0.5;
+    return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+}
+
+function calcPoissonPMF(lambda, k) {
+    if (lambda <= 0 || k < 0) return 0;
+    return (Math.pow(lambda, k) * Math.exp(-lambda)) / factorial(k);
+}
+
+function calcPoissonOverProb(lambda, thresholdLine) {
+    const minK = Math.floor(thresholdLine) + 1;
+    let cdf = 0;
+    for (let k = 0; k < minK; k++) cdf += calcPoissonPMF(lambda, k);
+    return Math.max(0, Math.min(1, 1 - cdf));
+}
+
+function calcNegBinPMF(mu, r, x) {
+    if (mu <= 0 || r <= 0 || x < 0) return 0;
+    const logComb = logGamma(x + r) - logGamma(x + 1) - logGamma(r);
+    const probTerm = r * Math.log(r / (r + mu)) + x * Math.log(mu / (r + mu));
+    return Math.exp(logComb + probTerm);
+}
+
+function calcNegBinOverProb(mu, r, thresholdLine) {
+    const minX = Math.floor(thresholdLine) + 1;
+    let cdf = 0;
+    for (let x = 0; x < minX; x++) cdf += calcNegBinPMF(mu, r, x);
+    return Math.max(0, Math.min(1, 1 - cdf));
+}
+
+// ==========================================
+// MODULE 5: CONTINUOUS YARDAGE PROPS (GAMMA SURVIVAL — CORE UNTOUCHED)
+// ==========================================
+function lowerIncompleteGammaRatio(alpha, x) {
+    if (x <= 0) return 0;
+    const eps = 1e-10;
+    const maxIter = 200;
+    if (x < alpha + 1) {
+        let ap = alpha;
+        let sum = 1.0 / alpha;
+        let del = sum;
+        for (let n = 1; n <= maxIter; n++) {
+            ap += 1;
+            del *= x / ap;
+            sum += del;
+            if (Math.abs(del) < Math.abs(sum) * eps) {
+                return sum * Math.exp(-x + alpha * Math.log(x) - logGamma(alpha));
+            }
+        }
+    } else {
+        let b = x + 1 - alpha;
+        let c = 1 / 1e-30;
+        let d = 1 / b;
+        let h = d;
+        for (let i = 1; i <= maxIter; i++) {
+            const an = -i * (i - alpha);
+            b += 2;
+            d = an * d + b;
+            if (Math.abs(d) < 1e-30) d = 1e-30;
+            c = b + an / c;
+            if (Math.abs(c) < 1e-30) c = 1e-30;
+            d = 1 / d;
+            const del = d * c;
+            h *= del;
+            if (Math.abs(del - 1.0) < eps) break;
+        }
+        const upperQ = h * Math.exp(-x + alpha * Math.log(x) - logGamma(alpha));
+        return 1.0 - upperQ;
+    }
+    return 0.5;
+}
+
+function calcGammaSurvivalProb(meanMu, varianceSigma2, milestoneLine) {
+    if (meanMu <= 0 || varianceSigma2 <= 0) return { alpha: 0, beta: 0, trueOverProb: 0.5, trueUnderProb: 0.5 };
+    if (milestoneLine <= 0) return { alpha: 0, beta: 0, trueOverProb: 1, trueUnderProb: 0 };
+    const alpha = Math.pow(meanMu, 2) / varianceSigma2;
+    const beta = varianceSigma2 / meanMu;
+    const scaledX = milestoneLine / beta;
+    const cdf = lowerIncompleteGammaRatio(alpha, scaledX);
+    const survivalProb = Math.max(0, Math.min(1, 1.0 - cdf));
+    return { alpha, beta, trueOverProb: survivalProb, trueUnderProb: 1.0 - survivalProb };
+}
+
+// ==========================================
+// MODULE 6: PROP ALT-LINE ARBITRAGE EFFICIENCY (UNTOUCHED)
+// ==========================================
+function calcPropAltMER(baseTrueProb, altTrueProb, baseOdds, altOdds) {
+    const baseBE = calcImpliedProbability(baseOdds);
+    const altBE = calcImpliedProbability(altOdds);
+    const deltaTrueProb = Math.abs(altTrueProb - baseTrueProb);
+    const deltaBE = Math.abs(altBE - baseBE);
+    if (deltaBE === 0) return { merProp: 0, isAuthorized: false };
+    const merProp = deltaTrueProb / deltaBE;
+    return { deltaTrueProb, deltaBreakEven: deltaBE, merProp, isAuthorized: merProp > 1.15 };
+}
+
+// ==========================================
+// MODULE 7: BAROMETRIC AIR DENSITY & BALLISTIC DRAG (v331 SHELTERED EFFECTIVE WIND)
+// ==========================================
+function calcBarometricBallistics(envPayload) {
+    const env = envPayload || {};
+    if (env.is_dome) {
         return {
-            score: 3.5,
-            isEdge: false,
-            summary: `Controlled 72°F dome air (ρ ${rho}) removes wind friction and adds +${Math.abs(fgShift).toFixed(1)} yds FG carry.`
+            airDensityRho: 1.204,
+            dragForceFd: 0,
+            fgRangeShiftYards: 1.15,
+            deepPassShiftYards: 0.75,
+            passGameModifierYards: 2.52,
+            effectiveWindMph: 0.0,
+            shelterMult: 0.0
         };
     }
+    const Rd = 287.058, Rv = 461.495, rho0 = 1.225;
+    const T = env.temp_kelvin !== undefined
+        ? env.temp_kelvin
+        : (env.temperature_f !== undefined ? ((env.temperature_f - 32) * 5 / 9) + 273.15 : 288.15);
 
-    let score = 0;
-    score += Math.min(4.8, Math.max(0, (windMph - 6) * 0.38));
-    score += Math.min(2.6, Math.max(0, (46 - tempF) * 0.14));
-    score += Math.min(2.4, Math.abs(rho - 1.225) * 35.0);
-    const isAscent = !elevObj || elevObj.direction !== "DESCENT";
-    if (zone >= 7 && isAscent) {
-        score = Math.max(score, 8.2 + (zone - 7) * 0.55);
-    } else if (zone >= 7) {
-        score = Math.max(score, 5.8 + (zone - 7) * 0.35);
-    }
-    score = Number(Math.min(10.0, Math.max(1.0, score)).toFixed(1));
+    const pTotalPa = (env.pressure_hpa || 1013.25) * 100;
+    const pvPa = (env.vapor_pressure || 10.0) * 100;
+    const pdPa = Math.max(0, pTotalPa - pvPa);
+    const rho = (pdPa / (Rd * T)) + (pvPa / (Rv * T));
 
-    const rawBadges = Array.isArray(envPayload && envPayload.weather_badges) ? envPayload.weather_badges : [];
-    const badges = [...rawBadges];
-    if (!isDome) {
-        if (windMph >= 12 && !badges.includes("WIND")) badges.push("WIND");
-        if (tempF <= 32 && !badges.includes("FREEZE")) badges.push("FREEZE");
-    }
-    const isEdge = (zone >= 7 || windMph >= 12 || tempF <= 40 || Math.abs(fgShift) >= 2.2 || badges.includes("SNOW") || badges.includes("RAIN") || badges.includes("FREEZE"));
-    let summary = "";
-    if (zone >= 7 && isAscent) {
-        summary = `Zone ${zone} ASCENT (${elevFt.toLocaleString()} ft, Δ+${Math.abs(elevObj.deltaFeet || 0).toLocaleString()} ft) triggers mountain air & 4Q hypoxic stamina drag.`;
-    } else if (zone >= 7 && !isAscent) {
-        summary = `Zone ${zone} DESCENT (Δ${(elevObj.deltaFeet || 0).toLocaleString()} ft down to ${elevFt.toLocaleString()} ft) gives the road team a 1Q oxygen burst — zero mountain hypoxia drag.`;
-    } else if (windMph >= 12 && tempF <= 42) {
-        summary = `Heavy ${windMph} mph wind + cold ${tempF}°F air (ρ ${rho}) drags kicks ${fmtSigned(fgShift)} yds and suppresses downfield passing.`;
-    } else if (windMph >= 12) {
-        summary = `Sustained ${windMph} mph wind shifts FG range ${fmtSigned(fgShift)} yds and tightens deep passing efficiency.`;
-    } else if (tempF <= 40) {
-        summary = `Cold ${tempF}°F dense air (ρ ${rho}) increases ballistic drag (${fmtSigned(fgShift)} yds FG shift).`;
-    } else {
-        summary = `Mild outdoor conditions (${tempF}°F · ${windMph} mph · ρ ${rho}); efficiency & matchup physics lead.`;
-    }
+    const vRel = 27.0, Cd = 0.055, areaCross = 0.024;
+    const dragForceFd = 0.5 * rho * Math.pow(vRel, 2) * Cd * areaCross;
 
-    return { score, isEdge, summary, badges };
+    const shelterMult = getStadiumShelterMult(env);
+    const windSpeed = resolveEffectiveWind(env);
+    const windType = env.wind_direction_head_cross || "cross";
+    let wHead = 0, wCross = 0;
+    if (windType === "head") wHead = windSpeed;
+    else if (windType === "tail") wHead = -windSpeed;
+    else wCross = windSpeed;
+
+    const fgRangeShift = -0.45 * ((rho - rho0) / 0.01) - (0.38 * wHead) - (0.22 * Math.abs(wCross));
+    const deepPassShift = fgRangeShift * 0.65;
+    const passGameMod = -1.20 * ((rho - rho0) / 0.01) - (Math.max(0, windSpeed - 10) * 1.50);
+
+    return {
+        airDensityRho: Number(rho.toFixed(4)),
+        dragForceFd: Number(dragForceFd.toFixed(4)),
+        fgRangeShiftYards: Number(fgRangeShift.toFixed(2)),
+        deepPassShiftYards: Number(deepPassShift.toFixed(2)),
+        passGameModifierYards: Number(passGameMod.toFixed(2)),
+        effectiveWindMph: windSpeed,
+        shelterMult: shelterMult
+    };
 }
-
-function renderWeatherPillHTML(gameRecord) {
-    if (!gameRecord) return "";
-    const env = gameRecord.envPayload || {};
-    const em = gameRecord.elevActive || gameRecord.elevMatrix || { zoneNumber: 1, venueElevFeet: 0, direction: "ASCENT", deltaFeet: 0 };
-    if (env.is_dome) return `<span class="weather-pill">🏟️ Dome 72°F</span>`;
-
-    const pills = [];
-    const badges = (gameRecord.weatherImpact && Array.isArray(gameRecord.weatherImpact.badges))
-        ? gameRecord.weatherImpact.badges
-        : (Array.isArray(env.weather_badges) ? env.weather_badges : []);
-
-    if (em.zoneNumber >= 7) {
-        if (em.direction === "DESCENT") {
-            const dFt = Number(em.deltaFeet || 0);
-            const dFtStr = dFt < 0 ? dFt.toLocaleString() : `-${Math.abs(dFt).toLocaleString()}`;
-            pills.push(`<span class="weather-pill">⬇️ ${dFtStr}ft Z${em.zoneNumber}</span>`);
-        } else {
-            pills.push(`<span class="weather-pill edge">🏔️ ${(em.venueElevFeet || 0).toLocaleString()}ft Z${em.zoneNumber}</span>`);
-        }
-    }
-    if (badges.includes("SNOW")) pills.push(`<span class="weather-pill snow">❄️ Snow</span>`);
-    if (badges.includes("RAIN")) pills.push(`<span class="weather-pill rain">🌧️ Rain</span>`);
-
-    const tempDisp = env.temperature_f !== undefined ? `${Math.round(env.temperature_f)}°F` : "--°F";
-    const windDisp = `${Math.round(gameRecord.windMph || 0)}mph`;
-    const gusts = Number(env.wind_gusts_mph || 0);
-    const hasFreeze = badges.includes("FREEZE");
-    const hasWind = badges.includes("WIND");
-
-    if (hasFreeze && hasWind) {
-        pills.push(`<span class="weather-pill freeze">🥶 ${tempDisp}</span>`);
-        pills.push(`<span class="weather-pill wind">💨 ${windDisp}${gusts >= 20 ? ` (G${Math.round(gusts)})` : ""}</span>`);
-    } else if (hasFreeze) {
-        pills.push(`<span class="weather-pill freeze">🥶 ${tempDisp} · ${windDisp}</span>`);
-    } else if (hasWind) {
-        pills.push(`<span class="weather-pill wind">💨 ${tempDisp} · ${windDisp}${gusts >= 20 ? ` (G${Math.round(gusts)})` : ""}</span>`);
-    } else {
-        const edgeCls = gameRecord.weatherImpact && gameRecord.weatherImpact.isEdge ? "edge" : "";
-        pills.push(`<span class="weather-pill ${edgeCls}">🌬️ ${tempDisp} · ${windDisp}</span>`);
-    }
-    const wxTipKey = registerTipHTML(`wx_${gameRecord.gameId}`, buildM7WeatherTipHTML(gameRecord));
-    return `<span class="has-tip" data-tip-key="${wxTipKey}" style="display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap;">${pills.join(" ")}</span>`;
-}
-
-function renderLockSpanHTML(text = "🔒 Balls Deep") {
-    return `<span onclick="window.unlockBallsDeepMode(event)" title="Click to unlock Balls Deep Telemetry" style="cursor:pointer; color:var(--gold); font-weight:700; user-select:none;">${text}</span>`;
-}
-
 
 // ==========================================
-// INTERACTIVE "WHY THIS CALL?" HOVER & TAP POPOVER SYSTEM (v267.8)
+// MODULE 8: CIRCADIAN FATIGUE & REST STRAIN (PURE OG — UNTOUCHED)
 // ==========================================
-const TIP_REGISTRY = new Map();
-let _activeTipEl = null;
+function calcCircadianStrain(circPayload, kickoffLocalHour) {
+    const tzShift = circPayload.away_tz_shift || 0;
+    const absTz = Math.abs(tzShift);
+    const omegaDir = tzShift > 0 ? 1.35 : (tzShift < 0 ? 0.85 : 1.0);
+    const travelMiles = circPayload.away_travel_miles || 0;
+    const restDelta = circPayload.rest_differential_days || 0;
+    const mnfShortFlag = circPayload.short_week_flag ? 1.0 : 0.0;
+    const dAccl = circPayload.acclimation_days || 1;
 
-function registerTipHTML(key, htmlContent) {
-    TIP_REGISTRY.set(key, htmlContent);
-    return key;
+    const bodyClockKickoff = (kickoffLocalHour || 13) - tzShift;
+    const troughPenalty = absTz > 0 ? Math.max(0, 13 - bodyClockKickoff) : 0;
+
+    const alpha = 0.45, gamma = 0.35, beta = 0.30;
+    const phiCirc = alpha * (absTz * omegaDir * Math.exp(-gamma * dAccl)) + (beta * troughPenalty);
+    const csi = (0.40 * absTz * omegaDir) + (0.35 * (travelMiles / 1000)) - (0.50 * restDelta) + mnfShortFlag;
+
+    return {
+        phiCircadianPenalty: Number(phiCirc.toFixed(3)),
+        circadianStrainIndex: Number(csi.toFixed(3)),
+        bodyClockKickoffHour: bodyClockKickoff,
+        absTzShift: absTz,
+        charterDelayShock: 0.0,
+        delaySideDampedPts: 0.0,
+        delayTotalDragPts: 0.0
+    };
 }
 
-function positionDixPixPopover(targetEl, popEl) {
-    if (!targetEl || !popEl) return;
-    const rect = targetEl.getBoundingClientRect();
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const margin = 12;
+// MODULE 11.2: 10-ZONE 0.1*Fz FIBONACCI ELEVATION MATRIX (PSI_ELEV) + M11 > M13 OVERRIDE
+function calcTenZoneElevationMatrix(envPayload, circPayload = {}, mode = "tip", intensitySlider = 0.0) {
+    const hVenueM = envPayload.elevation_m || 0;
+    const hAwayM = (circPayload && circPayload.away_elev_m !== undefined) ? circPayload.away_elev_m : 150;
+    const awayElevFeet = hAwayM * 3.28084;
+    const deltaHFeet = (hVenueM - hAwayM) * 3.28084;
+    const absFeet = Math.abs(deltaHFeet);
+    const restDelta = (circPayload && circPayload.rest_differential_days !== undefined)
+        ? Number(circPayload.rest_differential_days)
+        : 0;
 
-    popEl.style.left = "0px";
-    popEl.style.top = "0px";
-    popEl.classList.add("open");
-    popEl.setAttribute("aria-hidden", "false");
+    const zones = [
+        { maxFt: 100,   wz: 0.1, ascPt: -0.03, descPt: -0.01 },
+        { maxFt: 200,   wz: 0.2, ascPt: -0.06, descPt: -0.02 },
+        { maxFt: 300,   wz: 0.3, ascPt: -0.10, descPt: -0.03 },
+        { maxFt: 500,   wz: 0.5, ascPt: -0.16, descPt: -0.05 },
+        { maxFt: 800,   wz: 0.8, ascPt: -0.26, descPt: -0.09 },
+        { maxFt: 1300,  wz: 1.3, ascPt: -0.42, descPt: -0.14 },
+        { maxFt: 2100,  wz: 2.1, ascPt: -0.68, descPt: -0.23 },
+        { maxFt: 3400,  wz: 3.4, ascPt: -1.10, descPt: -0.37 },
+        { maxFt: 5500,  wz: 5.5, ascPt: -1.78, descPt: -0.60 },
+        { maxFt: 99999, wz: 8.9, ascPt: -2.88, descPt: -0.97 }
+    ];
 
-    const pw = popEl.offsetWidth || 320;
-    const ph = popEl.offsetHeight || 160;
-
-    // Prefer opening above the hovered element; flip below if not enough top clearance
-    let top = rect.top - ph - 10;
-    if (top < margin) {
-        top = rect.bottom + 10;
+    let activeZone = zones[0];
+    let zoneIndex = 1;
+    for (let i = 0; i < zones.length; i++) {
+        if (absFeet <= zones[i].maxFt) {
+            activeZone = zones[i];
+            zoneIndex = i + 1;
+            break;
+        }
     }
-    if (top + ph > vh - margin) {
-        top = Math.max(margin, vh - ph - margin);
+
+    const venueElevFeet = hVenueM * 3.28084;
+    const isAscent = deltaHFeet >= 0;
+    const qCurve = isAscent ? [0.382, 0.618, 1.618, 1.618] : [1.618, 1.000, 0.618, 0.382];
+    const rawBasePt = isAscent ? activeZone.ascPt : activeZone.descPt;
+
+    // Report-Calibrated High-Altitude Ascent Amplification (Zone 7+ or 6000+ ft mountain venues like Laramie/Air Force)
+    const highAltMult = (isAscent && zoneIndex >= 7)
+        ? (venueElevFeet >= 6000 ? GOLDEN_RATIO_PHI : 1.382)
+        : 1.0;
+    const baseNetPt = rawBasePt * highAltMult;
+
+    // Mode Firewall: 0.0 in "tip", 1.0 in "balls_deep", continuous slider scaling in "davinci"
+    const modeScale = (mode === "tip")
+        ? 0.0
+        : (mode === "balls_deep"
+            ? 1.0
+            : Math.max(0.15, 1.0 + (intensitySlider * (FIBONACCI_TIERS.TIER_3 / FIBONACCI_TIERS.SUM_F))));
+
+    const psiElevPts = Number((baseNetPt * modeScale).toFixed(3));
+    const rawPsiElevPts = Number(baseNetPt.toFixed(3));
+
+    const hypoxicOverrideM13 = Boolean(isAscent && restDelta <= 0 && (zoneIndex >= 7 || (venueElevFeet >= 6000 && deltaHFeet >= 1000)));
+    let elevationTotalDragPts = 0.0;
+    if (isAscent && zoneIndex >= 7) {
+        elevationTotalDragPts = Number(Math.max(-3.8, -(0.70 * activeZone.wz) - (venueElevFeet >= 6500 ? 0.85 : 0.0)).toFixed(2));
+    } else if (isAscent && venueElevFeet >= 5000 && deltaHFeet >= 500) {
+        elevationTotalDragPts = Number((-0.55 * activeZone.wz).toFixed(2));
     }
 
-    let left = rect.left + (rect.width / 2) - (pw / 2);
-    if (left < margin) left = margin;
-    if (left + pw > vw - margin) left = Math.max(margin, vw - pw - margin);
-
-    popEl.style.left = `${Math.round(left)}px`;
-    popEl.style.top = `${Math.round(top)}px`;
+    return {
+        zoneNumber: zoneIndex,
+        wzWeight: activeZone.wz,
+        deltaFeet: Math.round(deltaHFeet),
+        venueElevFeet: Math.round(venueElevFeet),
+        awayElevFeet: Math.round(awayElevFeet),
+        direction: isAscent ? "ASCENT" : "DESCENT",
+        qCurve,
+        psiElevPts,
+        rawPsiElevPts,
+        hypoxicOverrideM13,
+        elevationTotalDragPts
+    };
 }
+// ==========================================
+// MODULE 13: FIXED SACRED GEOMETRY "RISE TO THE OCCASION" & INVERSE FAVORITE TRAP (M_RISE)
+// Objective Poll/Market-to-EPA Divergence x Defensive Havoc + Coach/QB Lock + M11 > M13 Override
+// ==========================================
+function calcSacredGeometryRise(gameData, vegasHomeSpread = 0, rawHomeSpread = 0, elevMatrix = null, league = "NFL") {
+    const home = (gameData.team_telemetry && gameData.team_telemetry.home) || {};
+    const away = (gameData.team_telemetry && gameData.team_telemetry.away) || {};
 
-function showDixPixPopover(targetEl) {
-    const popEl = document.getElementById("dixpix-popover");
-    if (!popEl || !targetEl) return;
-    const key = targetEl.getAttribute("data-tip-key");
-    if (!key || !TIP_REGISTRY.has(key)) return;
-    _activeTipEl = targetEl;
-    popEl.innerHTML = TIP_REGISTRY.get(key);
-    positionDixPixPopover(targetEl, popEl);
-}
+    const homeIsUnderdog = vegasHomeSpread > 0;
+    const dogTel = homeIsUnderdog ? home : away;
+    const favTel = homeIsUnderdog ? away : home;
 
-function hideDixPixPopover() {
-    const popEl = document.getElementById("dixpix-popover");
-    _activeTipEl = null;
-    if (!popEl) return;
-    popEl.classList.remove("open");
-    popEl.setAttribute("aria-hidden", "true");
-}
+    // 1. Objective Poll/Market-to-EPA Efficiency Divergence (N_scale = 25 NCAA / 16 NFL)
+    const nScale = (league === "NCAA") ? 25.0 : 16.0;
+    let normDivergence = 0;
+    const favPollOrMktRank = (favTel.poll_rank !== undefined && favTel.poll_rank !== null)
+        ? Number(favTel.poll_rank)
+        : ((favTel.market_rank !== undefined && favTel.market_rank !== null) ? Number(favTel.market_rank) : null);
 
-function initDixPixPopovers() {
-    if (window._dpPopoversBound) return;
-    window._dpPopoversBound = true;
+    const dogStreak = Number(dogTel.active_win_streak || 0);
+    const favStreak = Number(favTel.active_win_streak || 0);
 
-    document.addEventListener("mouseover", (e) => {
-        if (!e.target || typeof e.target.closest !== "function") return;
-        const tipTarget = e.target.closest("[data-tip-key]");
-        if (tipTarget) {
-            if (tipTarget !== _activeTipEl) showDixPixPopover(tipTarget);
-        } else if (_activeTipEl) {
-            hideDixPixPopover();
+    if (favTel.epa_rank !== undefined && favTel.epa_rank !== null && favPollOrMktRank !== null) {
+        normDivergence = Math.max(-1.35, Math.min(1.35, (Number(favTel.epa_rank) - favPollOrMktRank) / nScale));
+    } else {
+        // Report-Calibrated Unranked / NFL Momentum & Home-Dog Spot (zero double-counting of FPI spread gap)
+        const streakDiff = Math.max(-4, Math.min(5, dogStreak - favStreak));
+        normDivergence = Math.max(-1.10, Math.min(1.35, (0.22 * streakDiff) + (homeIsUnderdog ? 0.35 : 0.0)));
+    }
+
+    // 2. Objective Underdog Defensive Havoc Multiplier (Havoc_def,dog / Havoc_league)
+    const havocLeague = (league === "NCAA") ? 0.162 : 0.148;
+    let dogHavocRatio = 1.0;
+    if (dogTel.def_havoc_rate !== undefined && dogTel.def_havoc_rate !== null) {
+        dogHavocRatio = Math.max(0.55, Math.min(1.45, Number(dogTel.def_havoc_rate) / havocLeague));
+    } else {
+        dogHavocRatio = Math.max(
+            0.75,
+            Math.min(1.35, 1.0 - (dogTel.opp_rz_dvoa || 0) + (((dogTel.closing_rank_pct || 0.5) - 0.5) * 0.45))
+        );
+    }
+
+    // Passive Dog Filter: Suppress fake spoiler boosts for passive / traded-away-defense underdogs
+    const passiveDogDampener = (dogHavocRatio < 0.85 && normDivergence > 0 && dogStreak < 3) ? 0.35 : 1.0;
+
+    // 3. Venue & Schedule Spot Scalar (I_venue/spot: 1.25x primetime/night, 1.382x lookahead/hangover)
+    let spotScalar = 1.0;
+    if (gameData.spot_scalar !== undefined) {
+        spotScalar = Number(gameData.spot_scalar);
+    } else if (gameData.lookahead_trap || gameData.hangover_spot) {
+        spotScalar = 1.382;
+    } else if (gameData.is_primetime || gameData.is_night_game || Number(gameData.kickoff_local_hour || 13) >= 19) {
+        spotScalar = 1.25;
+    }
+
+    let deltaContext = Math.max(-1.618, Math.min(1.618, normDivergence * dogHavocRatio * passiveDogDampener * spotScalar));
+
+    // 4. Live Coach / QB Roster-Sync Lock
+    let coachSyncBlocked = false;
+    if (dogTel.coach_roster_verified === false || dogTel.hc_changed === true || gameData.stale_coach_tag === true) {
+        if (deltaContext > 0) {
+            deltaContext = 0.0;
+            coachSyncBlocked = true;
         }
-    });
+    }
 
-    document.addEventListener("mouseout", (e) => {
-        if (!_activeTipEl) return;
-        const rel = e.relatedTarget;
-        if (rel && typeof rel.closest === "function" && rel.closest("[data-tip-key]") === _activeTipEl) {
-            return;
-        }
-        hideDixPixPopover();
-    });
+    // 5. Hierarchy Rule #1 (Physiology Beats Emotion — M11 > M13)
+    let m11OverrideApplied = false;
+    if (!homeIsUnderdog && elevMatrix && elevMatrix.hypoxicOverrideM13 && deltaContext > 0) {
+        deltaContext = 0.0;
+        m11OverrideApplied = true;
+    }
 
-    document.addEventListener("click", (e) => {
-        if (!e.target || typeof e.target.closest !== "function") return;
-        const tipTarget = e.target.closest("[data-tip-key]");
-        if (tipTarget && tipTarget.getAttribute("data-tip-tap") === "1") {
-            if (_activeTipEl === tipTarget) hideDixPixPopover();
-            else showDixPixPopover(tipTarget);
-            return;
-        }
-        if (!tipTarget) hideDixPixPopover();
-    });
+    // 6. Sacred Geometry Bidirectional Multiplier: M_rise = 1.0 +/- (phi/pi) * (Fn/76) * deltaContext
+    const Fn = Math.abs(vegasHomeSpread) <= 7.5 ? FIBONACCI_TIERS.TIER_1 : FIBONACCI_TIERS.TIER_2;
+    const mRiseDelta = SACRED_PHI_OVER_PI * (Fn / FIBONACCI_TIERS.SUM_F) * deltaContext;
 
-    window.addEventListener("scroll", hideDixPixPopover, true);
-    window.addEventListener("resize", hideDixPixPopover);
+    const mRiseDog = 1.0 + mRiseDelta;
+    const mRiseFav = 1.0 - mRiseDelta;
+
+    const propMeanMultDog = Number((1.0 + (0.382 * mRiseDelta)).toFixed(4));
+    const propMeanMultFav = Number((1.0 - (0.382 * mRiseDelta)).toFixed(4));
+    const tdLambdaMultDog = Number(mRiseDog.toFixed(4));
+    const tdLambdaMultFav = Number(mRiseFav.toFixed(4));
+
+    // Soft-bounded M13 spread adjustment (only active in Balls Deep / DaVinci)
+    const riseHomeSpreadAdj = (homeIsUnderdog ? -1 : 1) * (mRiseDelta * 3.5);
+
+    return {
+        mRiseMultiplier: Number(mRiseDog.toFixed(4)),
+        mRiseDog: Number(mRiseDog.toFixed(4)),
+        mRiseFav: Number(mRiseFav.toFixed(4)),
+        mRiseSignedHomeDelta: Number((homeIsUnderdog ? mRiseDelta : -mRiseDelta).toFixed(4)),
+        deltaContext: Number(deltaContext.toFixed(3)),
+        dogHavocRatio: Number(dogHavocRatio.toFixed(3)),
+        riseHomeSpreadAdj: Number(riseHomeSpreadAdj.toFixed(2)),
+        propMeanMultDog,
+        propMeanMultFav,
+        tdLambdaMultDog,
+        tdLambdaMultFav,
+        m11OverrideApplied,
+        coachSyncBlocked
+    };
 }
 
-function _popRow(k, v, color = "") {
-    return `<div class="dp-pop-row"><span class="dp-pop-k">${k}</span><span class="dp-pop-v"${color ? ` style="color:${color};"` : ""}>${v}</span></div>`;
-}
+// ==========================================
+// MODULE 9: PURE OG FULL-GAME FAIR MARGIN (100% INDEPENDENT OF VEGAS LINE)
+// ==========================================
+function calcFullGameFairMargin(gameData, phiCirc, psiCoupled11_12 = 0, mode = "tip", vegasHomeSpread = null, psiElev = 0, elevMatrix = null, intensitySlider = 0.0) {
+    const hfaBase = gameData.hfa_base !== undefined ? gameData.hfa_base : PI_OVER_PHI_HFA;
+    const home = (gameData.team_telemetry && gameData.team_telemetry.home) || {};
+    const away = (gameData.team_telemetry && gameData.team_telemetry.away) || {};
+    const league = gameData.league || "NFL";
 
-function buildM9WhyTipHTML(p) {
-    const g = p.gameRecord;
-    const vm = g.v250Model || {};
-    const ht = g.homeTel || {};
-    const at = g.awayTel || {};
-    const rows = [];
-    let whyTxt = "";
+    const homeEpa = Number(home.net_epa_per_play || 0);
+    const awayEpa = Number(away.net_epa_per_play || 0);
+    const epaDiff = awayEpa - homeEpa;
+    const deltaTOReg = (away.turnover_reg_delta || 0) - (home.turnover_reg_delta || 0);
 
-    const fmtQbShort = (tm, tel) => {
-        if (!tel || !tel.qb_starter || tel.qb_starter === "Unknown") return `${tm} --`;
-        const rk = tel.qb_rank ? `#${tel.qb_rank}` : "";
-        const sc = tel.qb_100 !== undefined ? ` (${Number(tel.qb_100).toFixed(0)})` : "";
-        return `${tm}: ${tel.qb_starter} ${rk}${sc}`;
+    // Back-to-Our-Roots ΔQB-ONLY Injury Filter (Zero non-QB IR double-counting!)
+    const awayQbDelta = getVerifiedQbDelta(away);
+    const homeQbDelta = getVerifiedQbDelta(home);
+    const injurySpreadDiff = awayQbDelta - homeQbDelta;
+
+    // Module 9 Red-Zone TD Finishing & Road Kicker Reliability Coefficient (Delta_RZ_fin)
+    // Fixed Sign: negative opp_rz_dvoa = stronger defense (good home RZ defense moves home spread negative)
+    let deltaRzFin = ((home.opp_rz_dvoa || 0) - (away.opp_rz_dvoa || 0)) * 4.0;
+    if (away.rz_td_pct_off !== undefined && home.rz_td_pct_def !== undefined) {
+        const nRzProj = Number(away.rz_trips_proj || 3.2);
+        const fgAcc = (away.fg_pct_u45 !== undefined) ? Number(away.fg_pct_u45) : 0.84;
+        const fgBaseline = (league === "NCAA") ? 0.82 : 0.88;
+        const awayRzScore = nRzProj * ((4.0 * (Number(away.rz_td_pct_off) - Number(home.rz_td_pct_def))) + (3.0 * (fgAcc - fgBaseline)));
+        const homeRzScore = (home.rz_td_pct_off !== undefined && away.rz_td_pct_def !== undefined)
+            ? Number(home.rz_trips_proj || 3.2) * (4.0 * (Number(home.rz_td_pct_off) - Number(away.rz_td_pct_def)))
+            : 0;
+        deltaRzFin = Math.max(-2.8, Math.min(2.8, awayRzScore - homeRzScore));
+    }
+
+    // Hierarchy Rule #2: 3rd-String QB Time-of-Possession Feedback Loop
+    const homeIsThirdString = Boolean((home.qb_depth && home.qb_depth >= 3) || home.is_third_string_qb);
+    const awayIsThirdString = Boolean((away.qb_depth && away.qb_depth >= 3) || away.is_third_string_qb);
+    const thirdStringQbAlert = Boolean(
+        (homeIsThirdString && awayEpa >= 0.0) ||
+        (awayIsThirdString && homeEpa >= 0.0)
+    );
+    const thirdStringTeam = homeIsThirdString ? (gameData.home_team || "HOME") : (awayIsThirdString ? (gameData.away_team || "AWAY") : null);
+
+    // v331 LOCKED PURE-FOOTBALL CORE FAIR SPREAD (1:1 parity with scraper.py v250.4 & v250_core_engine.py v250.3)
+    // Uses locked v250_model.fair_home_sp (NFL Position-Unit Matchups + Rest + Wind Compression | NCAA Zero-Tier Ridge)
+    // when present in data.json, falling back cleanly to the legacy EPA formula for archived pre-v250 ledger replays.
+    const epaPoints = GOLDEN_PLAY_SCALER * epaDiff;
+    const dampedToReg = 0.50 * deltaTOReg;
+    const awayOlPen = away.lt_or_rb_pass_pro_out ? -0.50 : 0.0;
+    const homeOlPen = home.lt_or_rb_pass_pro_out ? -0.50 : 0.0;
+    const olSpreadDiff = awayOlPen - homeOlPen;
+    const legacyTipHomeSpread = epaPoints + dampedToReg + injurySpreadDiff + olSpreadDiff - hfaBase - phiCirc;
+    const v250FairHome = (gameData && gameData.v250_model && gameData.v250_model.fair_home_sp !== undefined && gameData.v250_model.fair_home_sp !== null)
+        ? Number(gameData.v250_model.fair_home_sp)
+        : ((home && home.v250_fair_home_spread !== undefined && home.v250_fair_home_spread !== null)
+            ? Number(home.v250_fair_home_spread)
+            : null);
+    const pureOgTipHomeSpread = (v250FairHome !== null && !isNaN(v250FairHome)) ? v250FairHome : legacyTipHomeSpread;
+
+    // Strict Mode Firewall: "tip" returns PURE OG M1–M9 untouched
+    const activePsi = (mode === "tip") ? 0 : psiCoupled11_12;
+    const activeElev = (mode === "tip") ? 0 : psiElev;
+
+    let m13 = {
+        mRiseMultiplier: 1.0,
+        mRiseDog: 1.0,
+        mRiseFav: 1.0,
+        mRiseSignedHomeDelta: 0.0,
+        deltaContext: 0.0,
+        dogHavocRatio: 1.0,
+        riseHomeSpreadAdj: 0.0,
+        m11OverrideApplied: false,
+        coachSyncBlocked: false
     };
 
-    if (p.marketType === "total") {
-        const isUnder = p.projectedMean < p.baseLine;
-        const gapPts = Math.abs(p.projectedMean - p.baseLine).toFixed(1);
-        const env = g.envPayload || {};
-        const wxDrag = Number(ht.weather_total_drag !== undefined ? ht.weather_total_drag : (vm.smooth_wind_drag || 0));
-        whyTxt = `DixPix projects <strong>${Number(p.projectedMean).toFixed(1)}</strong> vs Vegas <strong>${p.baseLine}</strong> (${gapPts} pts ${isUnder ? "lower → Under" : "higher → Over"}), driven by opponent-adjusted scoring, pace, and kickoff weather.`;
+    const hasVegasRef = (vegasHomeSpread !== null && vegasHomeSpread !== undefined && !isNaN(vegasHomeSpread));
+    const refVegas = hasVegasRef ? Number(vegasHomeSpread) : pureOgTipHomeSpread;
 
-        if (vm.lg_tot) rows.push(_popRow("Live League Avg Total", `${Number(vm.lg_tot).toFixed(1)} pts`));
-        if (at.adj_off_ppg !== undefined && ht.adj_off_ppg !== undefined) {
-            rows.push(_popRow("Adj Offense PPG", `${g.awayTeam} ${Number(at.adj_off_ppg).toFixed(1)} · ${g.homeTeam} ${Number(ht.adj_off_ppg).toFixed(1)}`));
-            rows.push(_popRow("Adj Defense Allowed", `${g.awayTeam} ${Number(at.adj_def_ppg).toFixed(1)} · ${g.homeTeam} ${Number(ht.adj_def_ppg).toFixed(1)}`));
-        }
-        if (at.pace_pg !== undefined && ht.pace_pg !== undefined) {
-            const avgPace = ((Number(at.pace_pg) + Number(ht.pace_pg)) / 2).toFixed(1);
-            rows.push(_popRow("Combined Team Pace", `${avgPace} plays/gm (${g.awayTeam} ${at.pace_pg} / ${g.homeTeam} ${ht.pace_pg})`));
-        }
-        if (g.league === "NFL" && at.o_sr !== undefined && ht.o_sr !== undefined) {
-            rows.push(_popRow("Off Success Rate Δ", `${g.awayTeam} ${fmtSigned(at.o_sr * 100, 1)}% · ${g.homeTeam} ${fmtSigned(ht.o_sr * 100, 1)}%`));
-        }
-        if (wxDrag !== 0) {
-            rows.push(_popRow("M7 Kickoff Weather Drag", `${fmtSigned(wxDrag, 2)} pts`, wxDrag < 0 ? "var(--cyan)" : "var(--emerald)"));
-        }
-        if (g.league === "NCAA" && (["ARMY", "NAVY", "AFA"].includes(g.homeTeam) || ["ARMY", "NAVY", "AFA"].includes(g.awayTeam))) {
-            const bothSvc = ["ARMY", "NAVY", "AFA"].includes(g.homeTeam) && ["ARMY", "NAVY", "AFA"].includes(g.awayTeam);
-            rows.push(_popRow("Service-Academy Bleed", bothSvc ? "-9.5 pts (Dual Option)" : "-3.5 pts (Triple Option)", "var(--gold)"));
-        }
-        if (vm.bowl_overrides && vm.bowl_overrides.optout_tot_drag) {
-            rows.push(_popRow("Auto Bowl Opt-Out Drag", `${fmtSigned(vm.bowl_overrides.optout_tot_drag, 2)} pts`, "var(--gold)"));
-        }
-        if (vm.unit_breakdown && (vm.unit_breakdown.calm_over_trigger || vm.unit_breakdown.wind_under_trigger)) {
-            rows.push(_popRow("Regime Trigger", vm.unit_breakdown.calm_over_trigger ? "Calm / Dome Over Trigger" : "Windy Outdoor Under Trigger", "var(--emerald)"));
-        }
-    } else if (g.league === "NFL") {
-        const ub = vm.unit_breakdown || {};
-        const edgePts = (p.marketType === "moneyline")
-            ? Math.abs(p.projectedMean).toFixed(1)
-            : Math.abs(p.baseLine - p.projectedMean).toFixed(1);
-        whyTxt = p.marketType === "moneyline"
-            ? `Model projects <strong>${p.pickTeamCode}</strong> at <strong>${p.activeModelPct.toFixed(1)}%</strong> straight-up win prob (fair margin ${fmtSigned(p.projectedMean, 1)}) from position-unit trench &amp; secondary matchups.`
-            : `Model makes fair line <strong>${p.pickTeamCode} ${fmtSigned(p.projectedMean, 1)}</strong> vs Vegas <strong>${p.lineDisplay}</strong> (${edgePts} pt edge) from NFL position-unit &amp; trench ratings.`;
+    m13 = calcSacredGeometryRise(gameData, refVegas, pureOgTipHomeSpread, elevMatrix, league);
+    const m13FlowScale = (mode === "davinci")
+        ? Math.max(0.0, 1.0 + (intensitySlider * (FIBONACCI_TIERS.TIER_2 / FIBONACCI_TIERS.SUM_F)))
+        : 1.0;
+    const activeRiseAdj = (mode === "tip") ? 0.0 : (m13.riseHomeSpreadAdj * m13FlowScale);
 
-        if (at.rating_100 !== undefined && ht.rating_100 !== undefined) {
-            rows.push(_popRow("Power Index (1–100)", `${g.awayTeam} ${Number(at.rating_100).toFixed(1)} vs ${g.homeTeam} ${Number(ht.rating_100).toFixed(1)}`));
-        }
-        if (ub.wr_te_rb_vs_sec_pts !== undefined) {
-            rows.push(_popRow("WR/TE/RB vs Secondary", `${g.homeTeam} ${fmtSigned(ub.wr_te_rb_vs_sec_pts, 2)} pts`, ub.wr_te_rb_vs_sec_pts > 0 ? "var(--emerald)" : "var(--cyan)"));
-        }
-        if (ub.run_trench_fit_pts !== undefined) {
-            rows.push(_popRow("Run Trench Matchup", `${g.homeTeam} ${fmtSigned(ub.run_trench_fit_pts, 2)} pts`));
-        }
-        if (ub.pass_trench_linear_pts !== undefined && Math.abs(ub.pass_trench_linear_pts) >= 0.05) {
-            rows.push(_popRow("Pass Protection Trench", `${g.homeTeam} ${fmtSigned(ub.pass_trench_linear_pts, 2)} pts`));
-        }
-        if (ub.m12_turnover_pts !== undefined && Math.abs(ub.m12_turnover_pts) >= 0.05) {
-            rows.push(_popRow("M12 1H/2H Turnovers", `${g.homeTeam} ${fmtSigned(ub.m12_turnover_pts, 2)} pts`));
-        }
-        if (ub.rest_home_pts !== undefined && Math.abs(ub.rest_home_pts) >= 0.05) {
-            rows.push(_popRow("Rest Differential", `${g.homeTeam} ${fmtSigned(ub.rest_home_pts, 2)} pts`));
-        }
-        if (ub.qb_home_edge !== undefined && Math.abs(ub.qb_home_edge) >= 0.05) {
-            rows.push(_popRow("Active QB Delta", `${g.homeTeam} ${fmtSigned(ub.qb_home_edge, 2)} pts`, "var(--gold)"));
-        }
-        if (at.qb_starter || ht.qb_starter) {
-            rows.push(_popRow("QB1 (Rank / 1–100)", `${fmtQbShort(g.awayTeam, at)} | ${fmtQbShort(g.homeTeam, ht)}`));
-        }
-    } else {
-        // NCAA 15-Pass Ridge + QB-vs-Havoc + M12/M13 + Auto Bowl Opt-Outs
-        const nb = vm.ncaa_breakdown || {};
-        const edgePts = (p.marketType === "moneyline")
-            ? Math.abs(p.projectedMean).toFixed(1)
-            : Math.abs(p.baseLine - p.projectedMean).toFixed(1);
-        whyTxt = p.marketType === "moneyline"
-            ? `15-Pass Ridge projects <strong>${p.pickTeamCode}</strong> at <strong>${p.activeModelPct.toFixed(1)}%</strong> outright win prob (fair margin ${fmtSigned(p.projectedMean, 1)}).`
-            : `15-Pass Ridge makes <strong>${p.pickTeamCode} ${fmtSigned(p.projectedMean, 1)}</strong> vs Vegas <strong>${p.lineDisplay}</strong> (${edgePts} pt edge) after SOS, QB-vs-Havoc, and venue adjustments.`;
+    // Final Fair Spread:
+    //  - "tip": 100% Pure Untouched OG M1–M9
+    //  - "balls_deep" / "davinci": Pure Additive M11–M13 + ΔQB Enhancement on top of OG Tip (ZERO Vegas anchoring, NEVER overrules Tip!)
+    let fairHomeSpread = pureOgTipHomeSpread;
+    if (mode !== "tip") {
+        // v325: Verified QB injury shock now lives cleanly in Tip (zero double-counting in Balls Deep!)
+        const isHypoxicHome = Boolean(elevMatrix && elevMatrix.hypoxicOverrideM13);
+        const effPsi = activePsi * ((isHypoxicHome && activePsi > 0) ? 0.25 : 0.65);
+        const rawOverlay = effPsi + activeElev + activeRiseAdj;
+        const cappedOverlay = Math.max(-3.5, Math.min(3.5, rawOverlay));
+        let candidateBd = pureOgTipHomeSpread + cappedOverlay;
 
-        if (at.power_pts !== undefined && ht.power_pts !== undefined) {
-            const aRk = at.epa_rank ? ` #${at.epa_rank}` : "";
-            const hRk = ht.epa_rank ? ` #${ht.epa_rank}` : "";
-            rows.push(_popRow("15-Pass Ridge Power", `${g.awayTeam}${aRk} (${fmtSigned(at.power_pts, 1)}) vs ${g.homeTeam}${hRk} (${fmtSigned(ht.power_pts, 1)})`));
+        // STRICT NO-OVERRULE GUARDRAIL: Balls Deep enhances or tempers Just the Tip — NEVER flips across Vegas onto the opposite team!
+        const tipEdge = pureOgTipHomeSpread - refVegas;
+        if (hasVegasRef && tipEdge !== 0) {
+            const bdEdge = candidateBd - refVegas;
+            if (Math.sign(bdEdge) !== Math.sign(tipEdge)) {
+                candidateBd = refVegas + (Math.sign(tipEdge) * Math.min(0.25, Math.abs(tipEdge)));
+            }
         }
-        if (nb.qb_havoc_home_pts !== undefined && Math.abs(nb.qb_havoc_home_pts) >= 0.05) {
-            rows.push(_popRow("QB-vs-Havoc Mismatch", `${g.homeTeam} ${fmtSigned(nb.qb_havoc_home_pts, 2)} pts`, "var(--cyan)"));
-        }
-        if (nb.m12_turnover_home_pts !== undefined && Math.abs(nb.m12_turnover_home_pts) >= 0.05) {
-            rows.push(_popRow("M12 Turnover Edge", `${g.homeTeam} ${fmtSigned(nb.m12_turnover_home_pts, 2)} pts`));
-        }
-        if (nb.m13_havoc_home_pts !== undefined && Math.abs(nb.m13_havoc_home_pts) >= 0.05) {
-            rows.push(_popRow("M13 Havoc Spoiler", `${g.homeTeam} ${fmtSigned(nb.m13_havoc_home_pts, 2)} pts`, "var(--gold)"));
-        }
-        rows.push(_popRow("Venue / HFA", g.neutralSite ? `Neutral Site (0.0 HFA${g.venueName ? " · " + g.venueName : ""})` : `${g.homeTeam} Home Field (+2.6 pts)`));
-        if (at.qb_starter || ht.qb_starter) {
-            rows.push(_popRow("QB1 (Rank / 1–100)", `${fmtQbShort(g.awayTeam, at)} | ${fmtQbShort(g.homeTeam, ht)}`));
-        }
+        fairHomeSpread = candidateBd;
     }
 
-    if (g.m9Base && Math.abs(g.m9Base.injurySpreadDiff || 0) >= 0.25) {
-        rows.push(_popRow("Verified QB Wire", `${g.homeTeam} ${fmtSigned(-g.m9Base.injurySpreadDiff, 1)} pts`, "var(--red)"));
+    // DaVinci Continuous Flow Spread Escalator
+    if (mode === "davinci" && intensitySlider !== 0) {
+        const edgeVsVegas = fairHomeSpread - refVegas;
+        const flowDir = edgeVsVegas !== 0 ? Math.sign(edgeVsVegas) : -1;
+        const davinciSpreadFlow = flowDir * intensitySlider * (FIBONACCI_TIERS.TIER_2 / FIBONACCI_TIERS.SUM_F) * GOLDEN_RATIO_PHI * 1.85;
+        fairHomeSpread += davinciSpreadFlow;
     }
-    if (Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0) {
-        rows.push(_popRow("⚠️ Auto Portal/Opt-Out", g.portalOptouts[0], "var(--gold)"));
-    }
 
-    return `
-        <div class="dp-pop-head">
-            <span>WHY M9 EPA EDGE (${p.tipModelPct.toFixed(1)}%)</span>
-            <span style="color:${getTierColor(p.tipBadge)};">${p.shortTitle}</span>
-        </div>
-        <div class="dp-pop-why">${whyTxt}</div>
-        ${rows.length ? `<div class="dp-pop-rows">${rows.join("")}</div>` : ""}
-    `;
-}
-
-function buildM7WeatherTipHTML(g) {
-    const env = g.envPayload || {};
-    const m7 = g.m7 || {};
-    const isDome = Boolean(env.is_dome);
-    const wScore = Number((g.weatherImpact && g.weatherImpact.score) || 2.0);
-    const sh = Number(env.shelter_mult !== undefined ? env.shelter_mult : 1.0);
-    const effW = Number(env.eff_wind_mph !== undefined ? env.eff_wind_mph : (g.windMph || 0));
-    const gusts = Number(env.wind_gusts_mph || 0);
-    const wxDrag = Number((g.homeTel && g.homeTel.weather_total_drag !== undefined) ? g.homeTel.weather_total_drag : (env.smooth_wind_drag || 0));
-    const rows = [
-        _popRow("Kickoff Forecast", isDome ? "Indoor Dome (72°F · 0 mph)" : `${Math.round(env.temperature_f || 54)}°F · ${Math.round(env.wind_mph || 0)} mph${gusts > 0 ? ` (G${Math.round(gusts)})` : ""}`),
-        _popRow("Effective Field Wind", isDome ? "0.0 mph" : `${effW.toFixed(1)} mph${sh < 0.99 ? ` (${Math.round(sh * 100)}% canopy shelter)` : ""}`),
-        _popRow("Air Density (ρ)", `${m7.airDensityRho || 1.225} kg/m³ (sea lvl 1.225)`),
-        _popRow("Total Weather Impact", `${fmtSigned(wxDrag, 2)} pts`, wxDrag < 0 ? "var(--cyan)" : "var(--emerald)"),
-        _popRow("FG Shift / Pass Mod", `${fmtSigned(m7.fgRangeShiftYards || 0, 1)} yds / ${fmtSigned(m7.passGameModifierYards || 0, 1)} yds`)
-    ];
-    return `
-        <div class="dp-pop-head">
-            <span>M7 WEATHER &amp; BALLISTICS</span>
-            <span style="color:var(--cyan);">${wScore.toFixed(1)}/10</span>
-        </div>
-        <div class="dp-pop-why">${(g.weatherImpact && g.weatherImpact.summary) || "3-hour kickoff weather window from Open-Meteo."}</div>
-        <div class="dp-pop-rows">${rows.join("")}</div>
-    `;
-}
-
-function buildM8TravelTipHTML(g) {
-    const circ = g.circPayload || {};
-    const m8 = g.m8 || {};
-    const miles = Math.round(circ.away_travel_miles || 0);
-    const tz = Number(circ.away_tz_shift || 0);
-    const rest = Number(circ.rest_differential_days || 0);
-    const csi = Number(m8.circadianStrainIndex || 0);
-    const dirTxt = tz > 0 ? `+${tz} TZ Eastbound (harder)` : (tz < 0 ? `${tz} TZ Westbound` : "Same Time Zone (0 TZ)");
-    const whyTxt = g.neutralSite
-        ? `Neutral-site game (${g.venueName || "Bowl/Neutral"}) — home-field &amp; road circadian bias are zeroed out.`
-        : (csi > 0.8
-            ? `Heavy road travel strain on <strong>${g.awayTeam}</strong> (${miles.toLocaleString()} mi, ${dirTxt}) gives <strong>${g.homeTeam}</strong> a late-game fatigue edge.`
-            : `Manageable travel for <strong>${g.awayTeam}</strong> (${miles.toLocaleString()} mi, ${dirTxt}) — minimal circadian disruption.`);
-    const rows = [
-        _popRow("Road Travel Distance", `${miles.toLocaleString()} miles`),
-        _popRow("Timezone Shift", dirTxt),
-        _popRow("Circadian Penalty (Φ)", `${fmtSigned(m8.phiCircadianPenalty || 0, 2)} pts`),
-        _popRow("Rest Differential", rest !== 0 ? `${g.homeTeam} ${rest > 0 ? "+" : ""}${rest} days` : "Even Rest (0 days)")
-    ];
-    return `
-        <div class="dp-pop-head">
-            <span>M8 TRAVEL &amp; CIRCADIAN</span>
-            <span style="color:${csi > 0.8 ? "var(--red)" : "var(--text-1)"};">CSI ${csi.toFixed(2)}</span>
-        </div>
-        <div class="dp-pop-why">${whyTxt}</div>
-        <div class="dp-pop-rows">${rows.join("")}</div>
-    `;
-}
-
-function buildM11AltitudeTipHTML(g) {
-    const em = g.elevActive || g.elevMatrix || { zoneNumber: 1, venueElevFeet: 0, direction: "ASCENT", deltaFeet: 0, psiElevPts: 0, qCurve: [0.382, 0.618, 1.618, 1.618] };
-    const isDesc = em.direction === "DESCENT";
-    const dFt = Number(em.deltaFeet || 0);
-    const whyTxt = em.zoneNumber >= 7
-        ? (isDesc
-            ? `<strong>${g.awayTeam}</strong> is dropping <strong>${Math.abs(dFt).toLocaleString()} ft</strong> down to sea-level air — gives the visitor a 1Q oxygen burst with <strong>zero</strong> mountain hypoxia drag.`
-            : `<strong>${g.awayTeam}</strong> is climbing <strong>+${Math.abs(dFt).toLocaleString()} ft</strong> into thin mountain air — triggers 4Q visitor hypoxia drag and overrides M13 underdog hype.`)
-        : `Lowland / modest elevation change (${dFt >= 0 ? "+" : ""}${dFt.toLocaleString()} ft) — stays inside neutral Zones 1–6 with minimal altitude fatigue.`;
-    const rows = [
-        _popRow("Venue Elevation", `${Math.round(em.venueElevFeet || 0).toLocaleString()} ft`),
-        _popRow("Elevation Swing (Δh)", `${dFt >= 0 ? "+" : ""}${dFt.toLocaleString()} ft (${em.direction})`),
-        _popRow("M11 Spread Impact (Ψ)", `${fmtSigned(em.psiElevPts || 0, 2)} pts`),
-        _popRow("Q1–Q4 Stamina Curve", (em.qCurve || [0.382, 0.618, 1.618, 1.618]).join(" → "))
-    ];
-    return `
-        <div class="dp-pop-head">
-            <span>M11 10-ZONE ALTITUDE</span>
-            <span style="color:${em.zoneNumber >= 7 ? "var(--gold)" : "var(--text-1)"};">Zone ${em.zoneNumber} ${em.direction}</span>
-        </div>
-        <div class="dp-pop-why">${whyTxt}</div>
-        <div class="dp-pop-rows">${rows.join("")}</div>
-    `;
-}
-
-function buildProjTipHTML(p) {
-    const g = p.gameRecord;
-    const isMl = p.marketType === "moneyline";
-    const gapPts = isMl ? Math.abs(p.projectedMean) : Math.abs(p.baseLine - p.projectedMean);
-    const tipStr = p.marketType === "spread" ? fmtSigned(p.tipProjectedMean, 1) : Number(p.tipProjectedMean).toFixed(1);
-    const bdStr = p.marketType === "spread" ? fmtSigned(p.bdProjectedMean, 1) : Number(p.bdProjectedMean).toFixed(1);
-    const whyTxt = isMl
-        ? `Fair margin of <strong>${fmtSigned(p.projectedMean, 1)}</strong> converts via our ${g.league} logistic curve into a <strong>${p.activeModelPct.toFixed(1)}%</strong> straight-up win probability.`
-        : `DixPix's fair line sits <strong>${gapPts.toFixed(1)} pts</strong> off Vegas (${p.lineDisplay}), putting real value on <strong>${p.shortTitle}</strong>.`;
-    const rows = [
-        _popRow("Vegas Line", p.lineDisplay),
-        _popRow("Just the Tip Fair", isMl ? `${p.tipModelPct.toFixed(1)}% Win` : tipStr),
-        _popRow("Balls Deep Fair", AppState.activeMode === "tip" ? "🔒 Locked in Tip Mode" : (isMl ? `${p.bdModelPct.toFixed(1)}% Win` : bdStr)),
-        _popRow("Mode Active", AppState.activeMode.replace("_", " ").toUpperCase())
-    ];
-    return `
-        <div class="dp-pop-head"><span>WHY THIS PROJECTION</span><span>${p.shortTitle}</span></div>
-        <div class="dp-pop-why">${whyTxt}</div>
-        <div class="dp-pop-rows">${rows.join("")}</div>
-    `;
-}
-
-function buildEvTipHTML(p) {
-    const tierExplain = p.tierBadge === "SMASH"
-        ? "Clears our ≥+10.0% EV (or validated v250.3 edge) SMASH threshold."
-        : (p.tierBadge === "DIVERGENCE"
-            ? "Quarantined (>6.0 pt Top-25 / >6.5 pt NFL divergence) — verify late QB/opt-out news before betting."
-            : (p.tierBadge === "PASS"
-                ? "≤-19.0% EV public trap or guardrail-blocked spot — fade or stay away."
-                : "Inside the -18.9% to +9.9% EV TEASE zone — sportsbook vig eats most of the standalone edge."));
-    const rows = [
-        _popRow("Model Win Prob", `${p.activeModelPct.toFixed(1)}%`, getTierColor(p.tierBadge)),
-        _popRow("Vegas Vig-Free Implied", `${p.vigFreePct.toFixed(1)}% (${p.baseOdds > 0 ? "+" : ""}${p.baseOdds})`),
-        _popRow("Expected Value (EV)", `${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(1)}%`, getTierColor(p.tierBadge)),
-        _popRow("Quarter-Kelly Stake", p.quarterKellyPct > 0 ? `${p.quarterKellyPct}% bankroll${p.isKellyCapped ? " (4% CAP)" : ""}` : "0.0% (No Bet)")
-    ];
-    return `
-        <div class="dp-pop-head"><span>EXPECTED VALUE &amp; TIER</span><span>${p.tierBadge}</span></div>
-        <div class="dp-pop-why">${tierExplain}</div>
-        <div class="dp-pop-rows">${rows.join("")}</div>
-    `;
-}
-
-function buildMarketCellTipHTML(p) {
-    const g = p.gameRecord;
-    const vm = g.v250Model || {};
-    const rows = [];
-    if (p.marketType === "spread") {
-        const edge = Math.abs(p.baseLine - p.projectedMean).toFixed(1);
-        rows.push(_popRow("Fair Line vs Vegas", `${fmtSigned(p.projectedMean, 1)} vs ${p.lineDisplay} (${edge} pt edge)`));
-        if (g.league === "NFL" && vm.unit_breakdown) {
-            const ub = vm.unit_breakdown;
-            rows.push(_popRow("Unit Fit (Sec / Run)", `${fmtSigned(ub.wr_te_rb_vs_sec_pts || 0, 1)} / ${fmtSigned(ub.run_trench_fit_pts || 0, 1)} pts`));
-            if (Math.abs(ub.qb_home_edge || 0) >= 0.1) rows.push(_popRow("QB Edge", `${g.homeTeam} ${fmtSigned(ub.qb_home_edge, 1)} pts`, "var(--gold)"));
-        } else if (g.league === "NCAA" && vm.ncaa_breakdown) {
-            const nb = vm.ncaa_breakdown;
-            if (Math.abs(nb.qb_havoc_home_pts || 0) >= 0.1) rows.push(_popRow("QB-vs-Havoc", `${g.homeTeam} ${fmtSigned(nb.qb_havoc_home_pts, 1)} pts`, "var(--cyan)"));
-            if (Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0) rows.push(_popRow("⚠️ Portal/Opt-Out", g.portalOptouts[0], "var(--gold)"));
-        }
-    } else if (p.marketType === "total") {
-        const isU = p.projectedMean < p.baseLine;
-        const wxDrag = Number((g.homeTel && g.homeTel.weather_total_drag !== undefined) ? g.homeTel.weather_total_drag : (vm.smooth_wind_drag || 0));
-        rows.push(_popRow("Proj vs Vegas O/U", `${Number(p.projectedMean).toFixed(1)} vs ${p.baseLine} (${isU ? "Under" : "Over"})`));
-        rows.push(_popRow("Kickoff Weather Drag", `${fmtSigned(wxDrag, 2)} pts`, wxDrag < 0 ? "var(--cyan)" : "var(--emerald)"));
-        if (g.awayTel && g.awayTel.pace_pg && g.homeTel && g.homeTel.pace_pg) {
-            rows.push(_popRow("Avg Pace", `${((Number(g.awayTel.pace_pg) + Number(g.homeTel.pace_pg)) / 2).toFixed(1)} plays/gm`));
-        }
-    } else {
-        rows.push(_popRow("Win% vs Market Imp", `${p.activeModelPct.toFixed(1)}% vs ${p.vigFreePct.toFixed(1)}%`));
-        rows.push(_popRow("Fair Spread Margin", `${p.pickTeamCode} ${fmtSigned(p.projectedMean, 1)}`));
-        if (p.isUpsetMlPick) rows.push(_popRow("Spot", "🍆💦 Raw Dog Outright Call", "var(--gold)"));
-    }
-    rows.push(_popRow("Win% · EV%", `${p.activeModelPct.toFixed(1)}% · ${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(1)}%`, getTierColor(p.tierBadge)));
-    return `
-        <div class="dp-pop-head"><span>WHY ${p.shortTitle}?</span><span>${p.tierBadge}</span></div>
-        <div class="dp-pop-rows" style="border-top:none; padding-top:0;">${rows.join("")}</div>
-        <div class="mono" style="font-size:9.5px; color:var(--text-3); margin-top:7px;">Click card for full Research Inspector breakdown →</div>
-    `;
+    return {
+        fairHomeSpread: Number(fairHomeSpread.toFixed(2)),
+        rawTelemetrySpread: Number(pureOgTipHomeSpread.toFixed(2)),
+        epaContribution: Number(epaPoints.toFixed(2)),
+        deltaRzFin: Number(deltaRzFin.toFixed(2)),
+        injurySpreadDiff: Number(injurySpreadDiff.toFixed(2)),
+        activeCoupledOverlay: Number(activePsi.toFixed(3)),
+        mRiseMultiplier: m13.mRiseMultiplier,
+        m13Details: m13,
+        thirdStringQbAlert,
+        thirdStringTeam
+    };
 }
 
 // ==========================================
-// LIFECYCLE & LIVE POLLING
+// UNIFIED PROP & TOTAL GATEKEEPERS (FIXES #1, #3 & #4)
+// Enforces M4 TOP Rush-Att Starvation, M5 O-Line/RB Sack-Trauma, M9 3rd-String QB Loop & M11 Zone 8-10 Cap
 // ==========================================
-document.addEventListener("DOMContentLoaded", () => {
-    initDixPixPopovers();
-    bindUIControls();
-    syncModeButtonsUI();
-    pollDataFeed();
-    syncEspnLiveScores();
-    setInterval(pollDataFeed, 5000);
-    setInterval(syncEspnLiveScores, 60000);
-});
+function evaluatePropGatekeepers(prop, gameContext = {}) {
+    const market = (prop.market_type || "").toLowerCase();
+    const label = (prop.player || "").toLowerCase();
+    const baseMu = Number(prop.projected_mean_mu || prop.base_line || 0);
+    const vegasTeamSpread = Number(prop.team_spread !== undefined ? prop.team_spread : (gameContext.playerTeamSpread || 0));
+    const isRoadPlayer = Boolean(prop.is_away_player || gameContext.isRoadPlayer);
+    const elevMatrix = gameContext.elevMatrix || null;
 
-function syncNcaaScopeUI() {
-    const btn = document.getElementById("f-ncaa-scope");
-    if (!btn) return;
-    btn.classList.toggle("active-gold", AppState.ncaaTop25Only);
-    btn.textContent = AppState.ncaaTop25Only ? "🏆 Top-25 Only" : "📋 All FBS & Bowls";
+    const flags = [];
+    let blocked = false;
+    let action = "ALLOW";
+    let adjustedMu = baseMu;
+
+    // 1. Module 4 Gatekeeper: Time-of-Possession Rush-Attempt Starvation on >= 10-pt Underdogs
+    const isRushAttProp = (
+        market.includes("rush_att") || market.includes("carries") ||
+        label.includes("rush att") || label.includes("carries")
+    );
+    if (isRushAttProp && vegasTeamSpread >= 10.0) {
+        blocked = true;
+        action = "PASS";
+        flags.push("M4 TOP STARVATION: Rush Att Over banned on >=10pt Underdog");
+    }
+
+    // 2. Module 5 Gatekeeper: Trench / Pass-Pro Sack-Trauma on Raw QB Passing Yards Overs
+    const isPassYdsProp = (
+        market.includes("pass_yds") || market.includes("passing_yards") ||
+        (label.includes("pass") && label.includes("yd"))
+    );
+    const passProCompromised = Boolean(
+        prop.lt_or_rb_pass_pro_out ||
+        (gameContext.teamTelemetry && gameContext.teamTelemetry.lt_or_rb_pass_pro_out)
+    );
+    const oppPassRushRank = Number(
+        prop.opp_pass_rush_rank ||
+        (gameContext.oppTelemetry && gameContext.oppTelemetry.pass_rush_rank) ||
+        99
+    );
+    if (isPassYdsProp && passProCompromised && oppPassRushRank <= 10) {
+        adjustedMu = Math.max(0, Number((baseMu - 18.0).toFixed(1)));
+        blocked = true;
+        action = "PIVOT_SAFE_FLOOR";
+        flags.push("M5 SACK-TRAUMA (-18 yds): LT/RB Pass-Pro Out vs Top-10 Rush -> Pivot to Quick-Outlet / Safe Floor");
+    }
+
+    // 3. Module 9 Hierarchy Rule #2: 3rd-String QB TOP Avalanche Redirect on Full-Game Unders
+    if (market === "total" && gameContext.thirdStringQbAlert && gameContext.isUnderLean) {
+        blocked = true;
+        action = "PIVOT_TEAM_TOTAL_UNDER";
+        flags.push(`M9 3RD-STRING QB TOP LOOP (${gameContext.thirdStringTeam || "3rd-String QB"}): Pivot Full-Game Under -> Opp Team Total Under`);
+    }
+
+    // 4. Module 11 Zone 8–10 Hypoxic Ascent Dampener on Road Base Passing/Total Overs
+    if (isRoadPlayer && elevMatrix && elevMatrix.hypoxicOverrideM13 && (isPassYdsProp || market.includes("total_yds"))) {
+        adjustedMu = Number((adjustedMu * 0.94).toFixed(1));
+        flags.push(`M11 ZONE ${elevMatrix.zoneNumber} HYPOXIA (-6% Base Cap): Prefer Safe Floor (-2φ)`);
+    }
+
+    return {
+        blocked,
+        action,
+        adjustedMu,
+        flags
+    };
 }
 
-function bindUIControls() {
-    const sortSel = document.getElementById("sort-select");
-    if (sortSel) sortSel.value = AppState.sortOrder;
-    syncNcaaScopeUI();
+function calcPointGapWinProb(pointGap) {
+    const prob = 1.0 / (1.0 + Math.exp(-LOGISTIC_K_TIGHT * pointGap));
+    return Math.max(0.01, Math.min(0.99, prob));
 }
-
-function updateDaVinciCustomCountBadge() {
-    const badge = document.getElementById("davinci-custom-count");
-    if (!badge) return;
-    const cnt = Object.values(AppState.daVinciScripts).filter(
-        s => s && (Math.abs(s.spreadDelta || 0) >= 0.05 || Math.abs(s.totalDelta || 0) >= 0.05)
-    ).length;
-    badge.textContent = `${cnt} Custom Script${cnt === 1 ? "" : "s"}`;
-}
-
-function syncModeButtonsUI() {
-    const m = AppState.activeMode;
-    const bTip = document.getElementById("btn-mode-tip");
-    const bBd = document.getElementById("btn-mode-bd");
-    const bDv = document.getElementById("btn-mode-dv");
-    const dvBar = document.getElementById("davinci-bar");
-    if (bTip) bTip.className = `mode-btn ${m === "tip" ? "active-tip" : ""}`;
-    if (bBd) bBd.className = `mode-btn ${m === "balls_deep" ? "active-bd" : ""}`;
-    if (bDv) bDv.className = `mode-btn ${m === "davinci" ? "active-dv" : ""}`;
-    if (dvBar) dvBar.classList.toggle("open", m === "davinci");
-    updateDaVinciCustomCountBadge();
-}
-
-// ==========================================
-// GLOBAL WINDOW HANDLERS (MATCHING index.html 1:1)
-// ==========================================
-window.setAppView = function(viewName) {
-    AppState.activeView = viewName;
-    document.querySelectorAll(".view-section").forEach(sec => {
-        sec.classList.toggle("active", sec.id === `view-${viewName}`);
-    });
-    document.querySelectorAll(".nav-btn, .mob-tab, .mob-faq-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.view === viewName);
-    });
-    const filterBar = document.getElementById("picks-filter-bar");
-    if (filterBar) filterBar.style.display = (viewName === "picks") ? "flex" : "none";
-    window.closeMobileInspector();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-};
-
-window.setEngineMode = function(modeName) {
-    AppState.activeMode = modeName;
-    syncModeButtonsUI();
-    recalculateAndRenderAll({ isSliderDrag: false });
-};
-
-window.unlockBallsDeepMode = function(event) {
-    if (event) {
-        event.preventDefault();
-        event.stopPropagation();
-    }
-    window.setEngineMode("balls_deep");
-};
-
-function patchInspectorDaVinciLive(gameId) {
-    const p = AppState.processedProps.find(x => x.propKey === AppState.selectedPropKey);
-    if (!p || !p.gameRecord || p.gameRecord.gameId !== gameId) return;
-    const g = p.gameRecord;
-    const rawSc = AppState.daVinciScripts[gameId] || { spreadDelta: 0.0, totalDelta: 0.0 };
-    const sc = (typeof calcDaVinciGameScript === "function")
-        ? calcDaVinciGameScript(g.m9Bd.fairHomeSpread, g.baseTelemetryTotal, rawSc.spreadDelta, rawSc.totalDelta, g.league)
-        : { isCustom: false, spreadDelta: rawSc.spreadDelta || 0, totalDelta: rawSc.totalDelta || 0, simHomeSpread: g.m9Bd.fairHomeSpread + (rawSc.spreadDelta || 0), simTotal: g.baseTelemetryTotal + (rawSc.totalDelta || 0), simHomePts: 21, simAwayPts: 21 };
-
-    const spLbl = document.getElementById("insp-dv-spread-lbl");
-    const totLbl = document.getElementById("insp-dv-total-lbl");
-    const scLeft = document.getElementById("insp-dv-score-left");
-    const scRight = document.getElementById("insp-dv-score-right");
-    const stEl = document.getElementById("insp-dv-status");
-    if (spLbl) spLbl.textContent = `${sc.spreadDelta > 0 ? "+" : ""}${sc.spreadDelta.toFixed(1)} pts`;
-    if (totLbl) totLbl.textContent = `${sc.totalDelta > 0 ? "+" : ""}${sc.totalDelta.toFixed(1)} pts`;
-    if (scLeft) scLeft.textContent = `Script: ${g.awayTeam} ${sc.simAwayPts} – ${g.homeTeam} ${sc.simHomePts}`;
-    if (scRight) scRight.textContent = `${g.homeTeam} ${fmtSigned(sc.simHomeSpread, 1)} · O/U ${sc.simTotal}`;
-    if (stEl) {
-        stEl.innerHTML = sc.isCustom
-            ? `<button type="button" class="chip" style="padding:2px 8px; font-size:10.5px;" onclick="window.resetDaVinciGameScript('${g.gameId}')">Reset Game</button>`
-            : `<span class="mono" style="font-size:10px; color:var(--text-3);">Model Baseline</span>`;
-    }
-
-    // Live-recalculate selected prop Proj, Win%, EV%, and Badge without rebuilding the slider DOM
-    const lgE = (typeof getLeagueEngine === "function") ? getLeagueEngine(g.league) : null;
-    const spProbFn = (gap) => (lgE && g.league === "NCAA") ? lgE.winProb(gap) : calcPointGapWinProb(gap);
-    const totProbFn = (gap) => (lgE && g.league === "NCAA" && lgE.totalWinProb) ? lgE.totalWinProb(gap) : calcPointGapWinProb(gap);
-
-    let projVal = p.projectedMean;
-    let winProb = p.activeModelProbRaw;
-    if (p.marketType === "spread") {
-        const dvSp = p.isHomeSpread ? sc.spreadDelta : -sc.spreadDelta;
-        projVal = Number((p.bdProjectedMean + dvSp).toFixed(2));
-        winProb = spProbFn(p.baseLine - projVal);
-    } else if (p.marketType === "total") {
-        projVal = Number(Math.max(17.5, Math.min(99.5, p.bdProjectedMean + sc.totalDelta)).toFixed(1));
-        winProb = Math.max(0.50, totProbFn(Math.abs(projVal - p.baseLine)));
-    } else if (p.marketType === "moneyline") {
-        const isHomeMl = (p.pickTeamCode === g.homeTeam);
-        const dvSp = isHomeMl ? sc.spreadDelta : -sc.spreadDelta;
-        projVal = Number((p.bdProjectedMean + dvSp).toFixed(2));
-        winProb = spProbFn(0.0 - projVal);
-    }
-
-    const evRes = calcExpectedValueAndKelly(winProb, p.baseOdds || -110);
-    const evPct = Number(evRes.evPercentage.toFixed(1));
-    const winPct = Number((winProb * 100.0).toFixed(1));
-    const tier = p.gatekeeperBlocked ? "PASS" : getTierFromEv(evPct);
-    const col = getTierColor(tier);
-
-    const projEl = document.getElementById("insp-proj-val");
-    const evEl = document.getElementById("insp-ev-val");
-    const badgeWrap = document.getElementById("insp-tier-badge-wrap");
-    const sigMeta = document.getElementById("insp-sig-meta");
-    if (projEl) {
-        projEl.style.color = col;
-        projEl.textContent = (p.marketType === "moneyline")
-            ? `${winPct.toFixed(1)}%`
-            : (p.marketType === "spread" ? fmtSigned(projVal, 1) : Number(projVal).toFixed(1));
-    }
-    if (evEl) {
-        evEl.style.color = col;
-        evEl.textContent = `${evPct > 0 ? "+" : ""}${evPct.toFixed(1)}%`;
-    }
-    if (badgeWrap) badgeWrap.innerHTML = renderTierBadgeHTML(tier);
-    if (sigMeta) {
-        const kStr = evRes.quarterKellyStakePct > 0
-            ? `f*: ${evRes.quarterKellyStakePct.toFixed(2)}%${evRes.isKellyCapped ? " (4% CAP)" : ""}`
-            : "0% Kelly";
-        sigMeta.textContent = `Win ${winPct.toFixed(1)}% · ${kStr}`;
-    }
-
-    // Also update Outright Winner callout live
-    const mlWrap = document.getElementById("insp-ml-winner-txt");
-    if (mlWrap) {
-        const simWinner = (sc.simHomeSpread <= 0) ? g.homeTeam : g.awayTeam;
-        const simWp = Number((spProbFn(Math.abs(sc.simHomeSpread)) * 100.0).toFixed(1));
-        mlWrap.innerHTML = `🏆 Outright Winner: <strong style="color:var(--text-1);">${simWinner}</strong> (${simWp}%)`;
-    }
-}
-
-window.updateDaVinciGameScript = function(gameId, field, rawVal) {
-    if (!gameId) return;
-    const val = parseFloat(rawVal) || 0.0;
-    if (!AppState.daVinciScripts[gameId]) {
-        AppState.daVinciScripts[gameId] = { spreadDelta: 0.0, totalDelta: 0.0 };
-    }
-    AppState.daVinciScripts[gameId][field] = val;
-    updateDaVinciCustomCountBadge();
-    if (dvRafPending) return;
-    dvRafPending = true;
-    requestAnimationFrame(() => {
-        dvRafPending = false;
-        patchInspectorDaVinciLive(gameId);
-    });
-};
-
-window.commitDaVinciGameScript = function() {
-    recalculateAndRenderAll({ isSliderDrag: false });
-};
-
-window.resetDaVinciGameScript = function(gameId) {
-    if (gameId && AppState.daVinciScripts[gameId]) {
-        delete AppState.daVinciScripts[gameId];
-    }
-    updateDaVinciCustomCountBadge();
-    recalculateAndRenderAll({ isSliderDrag: false });
-};
-
-window.resetAllDaVinciScripts = function() {
-    AppState.daVinciScripts = {};
-    AppState.intensitySlider = 0.0;
-    updateDaVinciCustomCountBadge();
-    recalculateAndRenderAll({ isSliderDrag: false });
-};
-
-window.setLeagueFilter = function(lg) {
-    AppState.leagueFilter = lg;
-    AppState.filters.nfl = (lg === "ALL" || lg === "NFL");
-    AppState.filters.ncaa = (lg === "ALL" || lg === "NCAA");
-    ["ALL", "NFL", "NCAA"].forEach(k => {
-        const el = document.getElementById(`f-lg-${k}`);
-        if (el) el.classList.toggle("active", k === lg);
-    });
-    recalculateAndRenderAll({ isSliderDrag: false });
-};
-
-window.toggleNcaaTop25Filter = function() {
-    AppState.ncaaTop25Only = !AppState.ncaaTop25Only;
-    AppState.ledgerShowAllCompleted = !AppState.ncaaTop25Only;
-    syncNcaaScopeUI();
-    recalculateAndRenderAll({ isSliderDrag: false });
-};
-
-window.setMarketFilter = function(mk) {
-    AppState.marketFilter = mk;
-    ["ALL", "spread", "total", "moneyline"].forEach(k => {
-        const el = document.getElementById(`f-mk-${k}`);
-        if (el) el.classList.toggle("active", k === mk);
-    });
-    renderPicksFeed();
-};
-
-window.toggleSmashFilter = function() {
-    AppState.smashOnly = !AppState.smashOnly;
-    const el = document.getElementById("f-smash");
-    if (el) el.classList.toggle("active-smash", AppState.smashOnly);
-    renderPicksFeed();
-};
-
-window.toggleWeatherFilter = function() {
-    AppState.weatherOnly = !AppState.weatherOnly;
-    const el = document.getElementById("f-weather");
-    if (el) el.classList.toggle("active-weather", AppState.weatherOnly);
-    renderPicksFeed();
-};
-
-window.setSearchFilter = function(val) {
-    AppState.searchQuery = String(val || "").trim().toLowerCase();
-    renderPicksFeed();
-};
-
-window.setSortOrder = function(val) {
-    AppState.sortOrder = val || "ev";
-    renderPicksFeed();
-};
-
-window.selectPick = function(propKey, openMobileSheet = false) {
-    AppState.selectedPropKey = propKey;
-    renderPicksFeed();
-    renderPickInspector();
-    if (openMobileSheet && window.innerWidth <= 960) {
-        const wrap = document.getElementById("inspector-wrap");
-        const bd = document.getElementById("drawer-backdrop");
-        if (wrap) wrap.classList.add("mobile-open");
-        if (bd) bd.classList.add("open");
-    }
-};
-
-window.closeMobileInspector = function() {
-    const wrap = document.getElementById("inspector-wrap");
-    const slip = document.getElementById("slip-drawer");
-    const bd = document.getElementById("drawer-backdrop");
-    if (wrap) wrap.classList.remove("mobile-open");
-    if (bd && (!slip || !slip.classList.contains("open"))) {
-        bd.classList.remove("open");
-    }
-};
-
-window.toggleSlipDrawer = function(open) {
-    const drawer = document.getElementById("slip-drawer");
-    const bd = document.getElementById("drawer-backdrop");
-    const wrap = document.getElementById("inspector-wrap");
-    if (wrap && open) wrap.classList.remove("mobile-open");
-    if (drawer) drawer.classList.toggle("open", Boolean(open));
-    if (bd) bd.classList.toggle("open", Boolean(open));
-};
-
-window.closeModuleDossier = function() {
-    AppState.activeDossier = null;
-    const drawer = document.getElementById("dossier-drawer");
-    const slip = document.getElementById("slip-drawer");
-    const wrap = document.getElementById("inspector-wrap");
-    const bd = document.getElementById("drawer-backdrop");
-    if (drawer) drawer.classList.remove("open");
-    if (bd && (!slip || !slip.classList.contains("open")) && (!wrap || !wrap.classList.contains("mobile-open"))) {
-        bd.classList.remove("open");
-    }
-};
-
-window.closeAllOverlays = function() {
-    window.toggleSlipDrawer(false);
-    window.closeMobileInspector();
-    window.closeModuleDossier();
-};
-
-window.setFivePackView = function(view) {
-    AppState.fivePackView = view || "main_stage";
-    const mainBtn = document.getElementById("fp-tab-main");
-    const porkyBtn = document.getElementById("fp-tab-porkys");
-    if (mainBtn) mainBtn.classList.toggle("active", AppState.fivePackView === "main_stage");
-    if (porkyBtn) porkyBtn.classList.toggle("active", AppState.fivePackView === "porkys");
-    renderFlagshipFivePack();
-};
-
-window.setWeatherLabView = function(mode) {
-    AppState.weatherLabView = mode || "cards";
-    const cBtn = document.getElementById("wl-view-cards");
-    const tBtn = document.getElementById("wl-view-table");
-    const grid = document.getElementById("weather-lab-grid");
-    const tbl = document.getElementById("biolab-container");
-    if (cBtn) cBtn.classList.toggle("active", AppState.weatherLabView === "cards");
-    if (tBtn) tBtn.classList.toggle("active", AppState.weatherLabView === "table");
-    if (grid) grid.style.display = (AppState.weatherLabView === "cards") ? "grid" : "none";
-    if (tbl) tbl.style.display = (AppState.weatherLabView === "table") ? "block" : "none";
-};
-
-window.setModulesSubView = function(sub) {
-    AppState.modulesSubView = sub || "compendium";
-    const compBtn = document.getElementById("mod-tab-comp");
-    const telBtn = document.getElementById("mod-tab-tel");
-    const compPanel = document.getElementById("modules-compendium-panel");
-    const telPanel = document.getElementById("modules-telemetry-panel");
-    if (compBtn) compBtn.classList.toggle("active", AppState.modulesSubView === "compendium");
-    if (telBtn) telBtn.classList.toggle("active", AppState.modulesSubView === "telemetry");
-    if (compPanel) compPanel.style.display = (AppState.modulesSubView === "compendium") ? "block" : "none";
-    if (telPanel) telPanel.style.display = (AppState.modulesSubView === "telemetry") ? "block" : "none";
-};
-
-window.toggleModuleGuide = function() {
-    AppState.showModuleGuide = !AppState.showModuleGuide;
-    const box = document.getElementById("module-reader-guide");
-    const btn = document.getElementById("mod-tab-guide");
-    if (box) box.style.display = AppState.showModuleGuide ? "grid" : "none";
-    if (btn) {
-        btn.classList.toggle("active", AppState.showModuleGuide);
-        btn.textContent = AppState.showModuleGuide ? "How to Read ▲" : "How to Read ▼";
-    }
-};
-
-window.toggleHorseCocks = function() {
-    AppState.showHorseCocks = !AppState.showHorseCocks;
-    const box = document.getElementById("horsecocks-stage-wrap");
-    const btn = document.getElementById("mod-tab-horse");
-    if (box) box.style.display = AppState.showHorseCocks ? "block" : "none";
-    if (btn) btn.classList.toggle("active-gold", AppState.showHorseCocks);
-};
-
-window.toggleParlayLeg = function(propKey, event) {
-    if (event) {
-        event.preventDefault();
-        event.stopPropagation();
-    }
-    if (AppState.selectedParlayLegs.has(propKey)) {
-        AppState.selectedParlayLegs.delete(propKey);
-        AppState.safeFloorParlayLegs.delete(propKey);
-        AppState.wongTeaserParlayLegs.delete(propKey);
-    } else {
-        AppState.selectedParlayLegs.add(propKey);
-    }
-    renderPicksFeed();
-    renderPickInspector();
-    renderFlagshipFivePack();
-    if (typeof renderCombinatoricsDeck === "function") renderCombinatoricsDeck();
-};
-
-window.loadFlagshipPreset = function(onlyMenage = false, useKeyAlts = false, useWongTeaser = false) {
-    AppState.selectedParlayLegs.clear();
-    AppState.safeFloorParlayLegs.clear();
-    AppState.wongTeaserParlayLegs.clear();
-    AppState.flagshipFivePack.forEach(p => {
-        if (!onlyMenage || (p.flagshipSlot && p.flagshipSlot.includes("MÉNAGE"))) {
-            AppState.selectedParlayLegs.add(p.propKey);
-            if (useWongTeaser) AppState.wongTeaserParlayLegs.add(p.propKey);
-            else if (useKeyAlts) AppState.safeFloorParlayLegs.add(p.propKey);
-        }
-    });
-    renderPicksFeed();
-    renderPickInspector();
-    renderFlagshipFivePack();
-    if (typeof renderCombinatoricsDeck === "function") renderCombinatoricsDeck();
-    window.toggleSlipDrawer(true);
-};
-
-window.loadPorkysPreset = function(event) {
-    if (event) {
-        event.preventDefault();
-        event.stopPropagation();
-    }
-    AppState.selectedParlayLegs.clear();
-    AppState.safeFloorParlayLegs.clear();
-    AppState.wongTeaserParlayLegs.clear();
-    AppState.porkysFivePack.forEach(item => {
-        if (item.fadeProp && item.fadeProp.propKey) {
-            AppState.selectedParlayLegs.add(item.fadeProp.propKey);
-            AppState.safeFloorParlayLegs.add(item.fadeProp.propKey);
-        }
-    });
-    renderPicksFeed();
-    renderPickInspector();
-    renderFlagshipFivePack();
-    if (typeof renderCombinatoricsDeck === "function") renderCombinatoricsDeck();
-    window.toggleSlipDrawer(true);
-};
-
-window.clearParlaySlip = function(event) {
-    if (event) {
-        event.preventDefault();
-        event.stopPropagation();
-    }
-    AppState.selectedParlayLegs.clear();
-    AppState.safeFloorParlayLegs.clear();
-    AppState.wongTeaserParlayLegs.clear();
-    renderPicksFeed();
-    renderPickInspector();
-    renderFlagshipFivePack();
-    if (typeof renderCombinatoricsDeck === "function") renderCombinatoricsDeck();
-};
 
 // ==========================================
-// DATA FEED POLLING & MATH SAFE WRAPPERS
+// BACK-TO-OUR-ROOTS ΔQB-ONLY GUARDRAIL (ELIMINATES NON-QB IR DOUBLE-COUNTING)
 // ==========================================
-async function pollDataFeed() {
-    let textData = "";
-    try {
-        const response = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!response.ok) return;
-        textData = await response.text();
-    } catch (err) {
-        console.warn("DixPix Polling Notice: Waiting for data.json feed...", err.message);
-        return;
-    }
-    if (textData !== AppState.lastDataHash) {
-        try {
-            AppState.rawPayload = JSON.parse(textData);
-            AppState.lastDataHash = textData;
-        } catch (parseErr) {
-            console.error("DixPix data.json Parse Error:", parseErr);
-            return;
-        }
-        if (AppState.activeSport === "football") {
-            recalculateAndRenderAll({ isSliderDrag: false });
-        }
-    }
-}
-
-function snapToHalfPointHook(lineVal, deltaPts) {
-    return Math.floor(lineVal + deltaPts) + 0.5;
-}
-
-function calcMomentumArc(sliderVal, scale = 1.0) {
-    if (!sliderVal) return 0.0;
-    const norm = Math.max(-1.0, Math.min(1.0, sliderVal / (2.0 * PHI)));
-    const exponent = 2.0 / PHI;
-    const arc = Math.sign(norm) * Math.pow(Math.abs(norm), exponent) * (PHI * PHI) * scale;
-    return Number(arc.toFixed(3));
-}
-
-function getVerifiedQbDeltaSafe(teamTel) {
-    if (typeof getVerifiedQbDelta === "function") return getVerifiedQbDelta(teamTel);
+function getVerifiedQbDelta(teamTel) {
     if (!teamTel) return 0.0;
     const raw = Number(teamTel.qb_replacement_delta || 0);
     if (raw === 0) return 0.0;
+    // If injuries_summary is present, verify an actual QB is listed; otherwise ignore legacy non-QB IR sums
     if (Array.isArray(teamTel.injuries_summary) && teamTel.injuries_summary.length > 0) {
-        if (!teamTel.injuries_summary.some(s => String(s).toUpperCase().includes("(QB,"))) return 0.0;
+        const hasQbOut = teamTel.injuries_summary.some(s => String(s).toUpperCase().includes("(QB,"));
+        if (!hasQbOut) return 0.0;
     }
-    return Number(Math.max(-3.5, Math.min(0.0, raw)).toFixed(2));
+    return Number(Math.max(-4.0, Math.min(0.0, raw)).toFixed(2));
 }
 
-function calcKeyNumberAltSpreadSafe(baseLine, modelFairLine, baseOdds = -110) {
-    if (typeof calcKeyNumberAltSpread === "function") {
-        return calcKeyNumberAltSpread(baseLine, modelFairLine, baseOdds);
+// ==========================================
+// MODULE 3 UPGRADE: FULL-BOARD KEY-NUMBER ALT-BUY + 1-DEV SAFER WONG TEASER ENGINE (v316)
+// Favorites (clear margin):  -2.5 (#3), -6.5 (#7), -9.5 (#10), -12.5 (#13/#14), -16.5 (#17), -20.5 (#21)
+// Underdogs (catch margin):  +3.5 (#3), +7.5 (#7), +10.5 (#10), +13.5/+14.5 (#13/#14), +17.5 (#17), +21.5 (#21)
+// Tier-2 (1-Dev Safer):      Evaluates exact 6-pt Wong Teasers (-7.5..-8.5 -> -1.5..-2.5; +1.5..+2.5 -> +7.5..+8.5)
+//                            and multi-key 6-pt/7-pt teaser jumps without paying -320 standalone alt juice!
+// ==========================================
+function _getInfiniteKeyNumbers(minK = -105, maxK = 105) {
+    // Generates the infinite football scoring key-number ladder:
+    // ..., -28, -24, -21, -17, -14, -10, -7, -3, 0, 3, 7, 10, 14, 17, 21, 24, 28, ...
+    // (alternating +3 / +4 scoring increments: 7*n and +/-(7*n + 3) in perpetuity)
+    const keySet = new Set([0]);
+    for (let n = 0; ; n++) {
+        const k7 = 7 * n;
+        const k3 = 7 * n + 3;
+        if (k7 > maxK && k3 > maxK) break;
+        if (k7 <= maxK) {
+            keySet.add(k7);
+            keySet.add(-k7);
+        }
+        if (k3 <= maxK) {
+            keySet.add(k3);
+            keySet.add(-k3);
+        }
     }
+    return Array.from(keySet).filter(k => k >= minK && k <= maxK).sort((a, b) => a - b);
+}
+
+const _PERPETUAL_KEY_NUMBERS = _getInfiniteKeyNumbers(-105, 105);
+
+function _calcKeyMassBonus(lo, hi) {
+    // Sums historical probability mass across ALL key numbers crossed in [lo, hi) in perpetuity.
+    // Because a push is NOT a win (blue balls), crossing a whole key number at lo (lo <= k < hi) earns full mass credit.
+    const coreWeights = {
+        0: 0.015,
+        3: 0.045,
+        7: 0.035,
+        10: 0.025,
+        13: 0.016,
+        14: 0.022,
+        17: 0.020,
+        21: 0.014
+    };
+    const maxNeeded = Math.max(105, Math.ceil(Math.max(Math.abs(lo), Math.abs(hi))) + 14);
+    const baseKeys = maxNeeded <= 105 ? _PERPETUAL_KEY_NUMBERS : _getInfiniteKeyNumbers(-maxNeeded, maxNeeded);
+    const checkSet = new Set(baseKeys);
+    checkSet.add(-13);
+    checkSet.add(13);
+    const checkKeys = Array.from(checkSet).sort((a, b) => a - b);
+
+    let bonus = 0.0;
+    let count = 0;
+    for (let i = 0; i < checkKeys.length; i++) {
+        const kn = checkKeys[i];
+        if ((lo - 1e-9) <= kn && kn < (hi - 1e-9)) {
+            const absK = Math.abs(kn);
+            const w = coreWeights[absK] !== undefined ? coreWeights[absK] : 0.010;
+            bonus += w;
+            if (absK !== 13) count += 1;
+        }
+    }
+    return { bonus, count };
+}
+
+function calcKeyNumberAltSpread(baseLine, modelFairLine, baseOdds = -110, logisticK = LOGISTIC_K_TIGHT) {
+    // MODULE 3 UPGRADE (v323): 2-KEY-RUNG LADDER IN PERPETUITY (VARIANCE OF 2) + ALWAYS-ON WONG TEASER.
+    // Every spread buys across STRICTLY TWO full football key-number rungs in perpetuity
+    // (e.g. -20.5 -> -12.5, -14.5 -> -9.5, -8.5 -> -2.5, +2.5 -> +7.5, +5.5 -> +10.5, +13.5 -> +17.5),
+    // and ALWAYS pairs an active 6-pt (-120) or 7-pt (-135) Wong Teaser on every spread.
     const line = Number(baseLine || 0);
     const fair = Number(modelFairLine !== undefined ? modelFairLine : line);
-    const altLine = snapToHalfPointHook(line, +3.5);
-    const altProb = Math.min(0.95, Math.max(0.05, calcPointGapWinProb(altLine - fair)));
-    const evObj = calcExpectedValueAndKelly(altProb, -185);
-    return {
-        altLine, altOdds: -185, altProb, altProbPct: Number((altProb * 100).toFixed(1)),
-        merRatio: 1.2, isMerApproved: true, altEvPct: Number(evObj.evPercentage.toFixed(2)),
-        keyLabel: "2-Key Alt Buy", altStr: `Alt ${altLine > 0 ? "+" : ""}${altLine.toFixed(1)} (-185)`,
-        tier2Line: null, tier2Mode: null, tier2Approved: false, tier2Label: ""
-    };
-}
+    const bo = Number(baseOdds || -110) || -110;
+    const probAtK = (gap) => Math.max(0.01, Math.min(0.99, 1.0 / (1.0 + Math.exp(-logisticK * gap))));
+    const baseProb = probAtK(line - fair);
 
-function calcReportCalibratedTotalSafe(vegasTotal, ogTipTotal, envPayload = {}, circPayload = {}, elevMatrix = null, gameLeague = "NFL", hasBackupQb = false) {
-    if (typeof calcReportCalibratedTotal === "function") {
-        const res = calcReportCalibratedTotal(vegasTotal, ogTipTotal, envPayload, circPayload, elevMatrix, gameLeague, hasBackupQb);
-        if (res && res.regime) return res;
+    const maxBound = Math.max(105, Math.ceil(Math.abs(line)) + 28);
+    const keys = maxBound <= 105 ? _PERPETUAL_KEY_NUMBERS : _getInfiniteKeyNumbers(-maxBound, maxBound);
+    const above = keys.filter(k => k >= line - 1e-9);
+    const k1 = above[0];
+    const k2 = above[1];
+
+    // Clear k2 cleanly with a .5 hook (never push); when k2 == -14, also clear -13 -> -12.5!
+    const altLine = (k2 === -14) ? -12.5 : Number((k2 + 0.5).toFixed(1));
+    const ptsBought = Number((altLine - line).toFixed(1));
+    let altOdds = -295;
+    if (ptsBought <= 4.0) altOdds = -185;
+    else if (ptsBought <= 5.0) altOdds = -210;
+    else if (ptsBought <= 6.0) altOdds = -235;
+    else if (ptsBought <= 7.0) altOdds = -265;
+
+    const k1Lbl = k1 !== 0 ? `#${Math.abs(k1)}` : "#0";
+    const k2Lbl = (k2 === -14) ? "#13/#14" : (k2 !== 0 ? `#${Math.abs(k2)}` : "#0");
+    const fmtAlt = `${altLine > 0 ? '+' : ''}${altLine.toFixed(1)}`;
+    const keyLabel = `2-Key Buy (${k1Lbl}/${k2Lbl} -> ${fmtAlt})`;
+
+    const km1 = _calcKeyMassBonus(Math.min(line, altLine), Math.max(line, altLine));
+    const altProb = Math.min(0.96, Math.max(0.05, probAtK(altLine - fair) + km1.bonus));
+    const beBase = calcImpliedProbability(bo);
+    const beAlt = calcImpliedProbability(altOdds);
+    const dTax = Math.max(0.01, beAlt - beBase);
+    const merRatio = (altLine !== line) ? Number(((altProb - baseProb) / dTax).toFixed(2)) : 1.0;
+    const evObj = calcExpectedValueAndKelly(altProb, altOdds);
+
+    // ALWAYS-ON WONG TEASER: 6-pt (-120) if it crosses >=2 keys without landing on a push; else 7-pt (-135)
+    const t6 = Number((line + 6.0).toFixed(1));
+    const crossed6 = keys.filter(k => (line - 1e-9) <= k && k < (t6 - 1e-9));
+    const landsOnKey6 = keys.some(k => Math.abs(t6 - k) < 1e-9);
+    let tier2Line, tier2Mode, tPtsStr;
+    if (crossed6.length >= 2 && !landsOnKey6) {
+        tier2Line = t6;
+        tier2Mode = "WONG_6PT";
+        tPtsStr = "6-pt";
+    } else {
+        tier2Line = Number((line + 7.0).toFixed(1));
+        tier2Mode = "WONG_7PT";
+        tPtsStr = "7-pt";
     }
-    const vTot = Number(vegasTotal || ogTipTotal || 45.0);
-    const tipTot = Number(ogTipTotal !== undefined && ogTipTotal !== null ? ogTipTotal : vTot);
-    const safeDir = tipTot < vTot ? "U" : "O";
-    const safeLine = safeDir === "U" ? (Math.floor(vTot + 4.0) + 0.5) : (Math.floor(vTot - 4.0) + 0.5);
+
+    const km2 = _calcKeyMassBonus(Math.min(line, tier2Line), Math.max(line, tier2Line));
+    const t2Prob = Math.min(0.96, Math.max(0.05, probAtK(tier2Line - fair) + km2.bonus));
+    const tier2ProbPct = Number((t2Prob * 100).toFixed(1));
+    const t2TicketDec = americanToDecimal(tier2Mode === "WONG_7PT" ? -135 : -120);
+    const tier2EvPct = Number((((t2Prob * t2Prob) * t2TicketDec - 1.0) * 100.0).toFixed(2));
+    const onModelSide = (line - fair) >= -0.25;
+    // Wong Teaser ALWAYS plays on the model's favored side!
+    const tier2Approved = Boolean(onModelSide);
+    const fmtT2 = `${tier2Line > 0 ? '+' : ''}${tier2Line.toFixed(1)}`;
+    const tier2Note = `Wong ${tPtsStr} Teaser (${fmtT2} crosses ${km2.count} keys)`;
+    const tier2Label = `🎯 WONG TEASER (${fmtT2} via ${tPtsStr} • ${tier2ProbPct}% Win • ${tier2EvPct > 0 ? '+' : ''}${tier2EvPct}% 2L EV)`;
+
     return {
-        regime: "TIP_ALIGNED_SAFE",
-        ballsDeepTotal: Number(tipTot.toFixed(1)),
-        safeDir, safeLine, safeOdds: -175, safeProb: 0.75, safeProbPct: 75.0, safeEvPct: 17.8,
-        safeLabel: `Alt ${safeDir} ${safeLine.toFixed(1)} (-175)`
+        altLine: Number(altLine.toFixed(1)),
+        altOdds,
+        altProb,
+        altProbPct: Number((altProb * 100).toFixed(1)),
+        merRatio,
+        isMerApproved: merRatio >= 1.15,
+        altEvPct: Number(evObj.evPercentage.toFixed(2)),
+        keyLabel,
+        altStr: `Alt ${fmtAlt} (${altOdds})`,
+        tier2Line,
+        tier2Mode,
+        tier2Note,
+        tier2ProbPct,
+        tier2EvPct,
+        tier2Approved,
+        tier2Label
     };
 }
 
 // ==========================================
-// MASTER CALCULATION PIPELINE (1:1 WITH math_engine.js v323)
+// BACK-TO-OUR-ROOTS REGIME SAFE TOTALS ENGINE (v331 — SYNCED WITH DAMPED & SHELTERED EFFECTIVE WIND)
+//   - Inflated / Dome Shootouts -> Drop DOWN 4–5 pts to Safe Alt OVER (-175 / -180)
+//   - Grind-Fests / Cold / Wind / Backup QB / Zone 7+ Altitude -> Buy UP 4 pts to Safe Alt UNDER (-175)
+//   - Neutral Mid-Range -> TIP_ALIGNED_SAFE
 // ==========================================
-function recalculateAndRenderAll(opts = {}) {
-    const isSliderDrag = Boolean(opts && opts.isSliderDrag);
-    if (!AppState.rawPayload || !AppState.rawPayload.games) return;
+function calcReportCalibratedTotal(vegasTotal, ogTipTotal, envPayload = {}, circPayload = {}, elevMatrix = null, gameLeague = "NFL", hasBackupQb = false) {
+    const vTot = Number(vegasTotal || ogTipTotal || 45.0);
+    const isDome = Boolean(envPayload && envPayload.is_dome);
+    const tempF = isDome ? 72.0 : Number(envPayload.temperature_f !== undefined ? envPayload.temperature_f : 58.0);
+    const absTz = Math.abs(Number((circPayload && circPayload.away_tz_shift) || 0));
+    const elevZone = (elevMatrix && elevMatrix.zoneNumber) ? Number(elevMatrix.zoneNumber) : 1;
+    const elevTotDrag = (elevMatrix && elevMatrix.elevationTotalDragPts) ? Number(elevMatrix.elevationTotalDragPts) : 0.0;
 
-    const defaultLeague = (AppState.rawPayload.slate_info && AppState.rawPayload.slate_info.league) || "NFL";
-    const mode = AppState.activeMode;
-    const sliderVal = (mode === "davinci") ? AppState.intensitySlider : 0.0;
-    const isActiveMomentumArc = (mode === "davinci" && sliderVal !== 0);
-    const playScaler = (typeof GOLDEN_PLAY_SCALER !== "undefined") ? GOLDEN_PLAY_SCALER : 38.5145;
+    const ballistics = calcBarometricBallistics(envPayload || {});
+    const rho = ballistics.airDensityRho || 1.225;
 
-    const eligibleGamesForCutoff = AppState.rawPayload.games.filter(g => shouldIncludeGame(g, defaultLeague));
-    AppState.mnfCutoffMs = computeUpcomingMnfCutoffMs(eligibleGamesForCutoff);
+    const effWind = isDome ? 0.0 : resolveEffectiveWind(envPayload || {});
+    const tipTot = Number(ogTipTotal !== undefined && ogTipTotal !== null ? ogTipTotal : vTot);
+    // v325+: M7 weather/cold/wind/active-QB drag now live inside Tip; Balls Deep adds ONLY M8 TZ + M11 Elevation hypoxia!
+    const coldDrag = 0.0;
+    const windDrag = 0.0;
+    const tzDrag = absTz >= 3 ? -1.35 : (absTz === 2 ? -0.60 : 0.0);
+    const envAdj = Math.max(-3.0, Math.min(1.5, tzDrag + elevTotDrag));
 
-    AppState.processedGames = [];
-    AppState.processedProps = [];
+    // STRICT NO-OVERRULE GUARDRAIL: Balls Deep enhances or tempers Just the Tip's Total — NEVER flips O <-> U!
+    const tipDir = (tipTot < vTot) ? "U" : "O";
+    const safeDir = tipDir;
+    let fairTotal = tipTot + envAdj;
+    if (tipDir === "U") {
+        fairTotal = Math.min(vTot - 0.2, fairTotal);
+    } else {
+        fairTotal = Math.max(vTot + 0.2, fairTotal);
+    }
 
-    AppState.rawPayload.games.forEach(game => {
-        try {
-            const gameLeague = game.league || defaultLeague;
-            if (!shouldIncludeGame(game, defaultLeague)) return;
+    const shootoutThresh = (gameLeague === "NCAA") ? 58.5 : 49.5;
+    const domeShootoutThresh = (gameLeague === "NCAA") ? 54.5 : 46.5;
+    const grindThresh = (gameLeague === "NCAA") ? 44.5 : 41.5;
+    const weatherGrindThresh = (gameLeague === "NCAA") ? 52.5 : 48.5;
+    const precipMm = isDome ? 0.0 : Math.max(0.0, Number(envPayload.precipitation || envPayload.rain || 0.0));
+    const snowCm = isDome ? 0.0 : Math.max(0.0, Number(envPayload.snowfall || 0.0));
+    const wCode = isDome ? 0 : parseInt(envPayload.weather_code || 0, 10);
+    const heavyPrecip = (!isDome) && (precipMm >= 2.5 || snowCm >= 1.0 || HEAVY_STORM_WMO.has(wCode) || Boolean(envPayload.heavy_storm));
+    const heavyGrindEnv = (!isDome && (tempF <= 42.0 || effWind >= 12.0 || rho >= 1.250 || elevZone >= 7 || heavyPrecip)) || Boolean(hasBackupQb);
 
-            const isCurrentWeek = isGameInCurrentWeek(game.commence_time, AppState.mnfCutoffMs);
-            const cleanHome = cleanTeamCode(game.home_team);
-            const cleanAway = cleanTeamCode(game.away_team);
+    let regime = "TIP_ALIGNED_SAFE";
+    if (tipDir === "O" && !heavyPrecip && (vTot >= shootoutThresh || (isDome && vTot >= domeShootoutThresh && !hasBackupQb))) {
+        regime = "SHOOTOUT_SAFE_OVER";
+    } else if (tipDir === "U" && (vTot <= grindThresh || (vTot <= weatherGrindThresh && heavyGrindEnv))) {
+        regime = "GRIND_SAFE_UNDER";
+    }
 
-            const envPayload = game.environmental_payload || {};
-            const circPayload = game.circadian_payload || {};
-            const homeTel = (game.team_telemetry && game.team_telemetry.home) || {};
-            const awayTel = (game.team_telemetry && game.team_telemetry.away) || {};
+    const kTotSlope = (gameLeague === "NCAA") ? (LOGISTIC_K_TIGHT * 0.786) : LOGISTIC_K_TIGHT;
+    const totWinProb = (gap) => Math.max(0.01, Math.min(0.99, 1.0 / (1.0 + Math.exp(-kTotSlope * gap))));
 
-            const m7 = calcBarometricBallistics(envPayload);
-            const m8 = calcCircadianStrain(circPayload, game.kickoff_local_hour);
+    const safeLine = (safeDir === "U") ? (Math.floor(vTot + 4.0) + 0.5) : (Math.floor(vTot - 4.0) + 0.5);
+    const safeOdds = -175;
+    const safeEdge = (safeDir === "U") ? (safeLine - fairTotal) : (fairTotal - safeLine);
+    const confirmBonus = (regime !== "TIP_ALIGNED_SAFE") ? 0.03 : 0.0;
+    const safeProb = Math.min(0.94, Math.max(0.55, totWinProb(safeEdge) + confirmBonus));
 
-            let vegasHomeSpread = 0;
-            let vegasTotalLine = (gameLeague === "NCAA") ? 51.5 : 43.5;
-            if (Array.isArray(game.props_board)) {
-                const homeSpreadObj = game.props_board.find(
-                    p => p.market_type === "spread" && p.player.startsWith(`${game.home_team} `)
-                );
-                const awaySpreadObj = game.props_board.find(
-                    p => p.market_type === "spread" && p.player.startsWith(`${game.away_team} `)
-                );
-                if (homeSpreadObj && homeSpreadObj.base_line !== undefined) {
-                    vegasHomeSpread = Number(homeSpreadObj.base_line);
-                } else if (awaySpreadObj && awaySpreadObj.base_line !== undefined) {
-                    vegasHomeSpread = -Number(awaySpreadObj.base_line);
-                }
-                const totalObj = game.props_board.find(p => p.market_type === "total");
-                if (totalObj && totalObj.base_line !== undefined) {
-                    vegasTotalLine = Number(totalObj.base_line);
-                }
+    const safeEvObj = calcExpectedValueAndKelly(safeProb, safeOdds);
+    return {
+        regime,
+        ballsDeepTotal: Number(fairTotal.toFixed(1)),
+        safeDir,
+        safeLine: Number(safeLine.toFixed(1)),
+        safeOdds,
+        safeProb,
+        safeProbPct: Number((safeProb * 100).toFixed(1)),
+        safeEvPct: Number(safeEvObj.evPercentage.toFixed(2)),
+        safeLabel: `Alt ${safeDir} ${safeLine.toFixed(1)} (${safeOdds})`,
+        coldDrag: Number(coldDrag.toFixed(2)),
+        windDrag: Number(windDrag.toFixed(2)),
+        tzDrag: Number(tzDrag.toFixed(2)),
+        elevTotDrag: Number(elevTotDrag.toFixed(2)),
+        effLean: Number((tipTot - vTot).toFixed(2))
+    };
+}
+
+// ==========================================
+// MODULE 10: 30% PROFIT BOOST PARLAY & ROUND ROBIN COMBINATORICS (UNTOUCHED)
+// ==========================================
+function calcProfitBoostParlayEV(legsArray, boostMultiplier = 1.30) {
+    if (!legsArray || legsArray.length === 0) {
+        return { dRaw: 1, dBoost: 1, trueParlayProb: 0, evBoostPct: 0 };
+    }
+    let dRaw = 1.0, pTrueParlay = 1.0;
+    for (let i = 0; i < legsArray.length; i++) {
+        const dec = americanToDecimal(legsArray[i].americanOdds);
+        dRaw *= dec;
+        pTrueParlay *= legsArray[i].trueProb;
+    }
+    const dBoost = 1.0 + (boostMultiplier * (dRaw - 1.0));
+    const evBoost = (pTrueParlay * dBoost) - 1.0;
+    return {
+        dRaw: Number(dRaw.toFixed(3)),
+        dBoost: Number(dBoost.toFixed(3)),
+        trueParlayProb: Number((pTrueParlay * 100).toFixed(2)),
+        evBoostPct: Number((evBoost * 100).toFixed(2))
+    };
+}
+
+function calcRoundRobinMatrix(legsArray) {
+    const n = legsArray ? legsArray.length : 0;
+    if (n < 2) return [];
+
+    function getCombinations(arr, k) {
+        if (k === 1) return arr.map(el => [el]);
+        const combs = [];
+        for (let i = 0; i <= arr.length - k; i++) {
+            const head = arr[i];
+            const tailCombs = getCombinations(arr.slice(i + 1), k - 1);
+            tailCombs.forEach(tc => combs.push([head, ...tc]));
+        }
+        return combs;
+    }
+
+    const tiers = [];
+    const maxK = Math.min(n, 4);
+    for (let k = 2; k <= maxK; k++) {
+        const combos = getCombinations(legsArray, k);
+        let totalEv = 0, avgMult = 0, avgProb = 0;
+        combos.forEach(c => {
+            const res = calcProfitBoostParlayEV(c, 1.0);
+            totalEv += res.evBoostPct;
+            avgMult += res.dRaw;
+            avgProb += res.trueParlayProb;
+        });
+        const count = combos.length;
+        tiers.push({
+            legSize: `${k}-Leg Round Robin (${count}x)`,
+            ticketCount: count,
+            avgMultiplier: Number((avgMult / count).toFixed(2)),
+            avgWinProbPct: Number((avgProb / count).toFixed(2)),
+            expectedRoiPct: Number((totalEv / count).toFixed(2))
+        });
+    }
+    return tiers;
+}
+
+// ==========================================
+// MODULE 11.1: BIOPHYSICAL MASS DENSITY & CLOSING MULTIPLIERS (UNTOUCHED)
+// ==========================================
+function calcBiophysicalMassLoad(envPayload, homeTelemetry, playerMassKg = 95.0, fH2O = 0.62, mode = "balls_deep", intensitySlider = 0.0) {
+    const h = envPayload.elevation_m || 0;
+    const Re = 6371000, gSea = 9.80665;
+    const gAlt = gSea * Math.pow(Re / (Re + h), 2);
+    const deltaG = gAlt - gSea;
+
+    const rhoH2O = 997.0, rhoLean = 1100.0;
+    const fLean = 1.0 - fH2O - 0.015;
+    const traceSum = (0.00006 / 7874) + (0.0005 / 1738) + (0.012 / 1550) + (0.002 / 862) + (0.0015 / 968);
+    const ballistics = calcBarometricBallistics(envPayload);
+    const rhoAirH = ballistics.airDensityRho;
+
+    const invBaseDensity = (fH2O / rhoH2O) + (fLean / rhoLean) + traceSum;
+    const rhoPlayerH = (1.0 / invBaseDensity) - rhoAirH;
+    const rhoPlayer0 = (1.0 / invBaseDensity) - 1.225;
+
+    const deltaFgBio = playerMassKg * (fH2O + 0.014) * deltaG;
+    const pO2RatioDrop = 1.0 - Math.exp(-h / 8500);
+    const hypoxicTerm = 1.45 * pO2RatioDrop;
+
+    const phiBioRaw = (100.0 * (deltaFgBio / (playerMassKg * gSea))) +
+                      (10.0 * ((rhoPlayerH / rhoPlayer0) - 1.0)) +
+                      (2.5 * hypoxicTerm);
+
+    const rankPct = homeTelemetry.closing_rank_pct || 0.5;
+    const winStreak = homeTelemetry.active_win_streak || 0;
+    let closingMultiplier = 0.382;
+
+    if (mode === "balls_deep" || mode === "unsolicited") {
+        closingMultiplier = (rankPct >= 0.53) ? 0.786 : 0.618;
+    } else if (mode === "davinci") {
+        const baseDavinci = (rankPct >= 0.53 && winStreak >= 2) ? 1.618 : ((rankPct >= 0.53) ? 1.0 : 0.618);
+        closingMultiplier = Number((baseDavinci * (1.0 + (intensitySlider * (13 / 76)))).toFixed(3));
+    }
+
+    const phiBioAdjusted = phiBioRaw * closingMultiplier;
+    return {
+        rhoPlayerDensity: Number(rhoPlayerH.toFixed(2)),
+        localGravityG: Number(gAlt.toFixed(5)),
+        closingMultiplier,
+        phiBioScore: Number(phiBioAdjusted.toFixed(4))
+    };
+}
+
+// ==========================================
+// MODULE 12: TURNOVER VALUE & EXPECTED POINTS MATRIX (UNTOUCHED)
+// ==========================================
+function calcTurnoverEPAMatrix(teamTelemetry, league = "NFL", mode = "balls_deep", intensitySlider = 0.0) {
+    const N = (league === "NCAA") ? 138 : 32;
+    const homeRankPct = teamTelemetry.home.closing_rank_pct !== undefined
+        ? teamTelemetry.home.closing_rank_pct
+        : 1.0 - (((teamTelemetry.home.closing_rank || 16) - 1) / (N - 1));
+    const awayRankPct = teamTelemetry.away.closing_rank_pct !== undefined
+        ? teamTelemetry.away.closing_rank_pct
+        : 1.0 - (((teamTelemetry.away.closing_rank || 16) - 1) / (N - 1));
+
+    let home4QWeight = 0.382, away4QWeight = 0.382;
+    if (mode === "balls_deep" || mode === "unsolicited") {
+        home4QWeight = homeRankPct >= 0.53 ? 0.786 : 0.618;
+        away4QWeight = awayRankPct >= 0.53 ? 0.786 : 0.618;
+    } else if (mode === "davinci") {
+        const sliderScale = 1.0 + (intensitySlider * (21 / 76));
+        home4QWeight = (homeRankPct >= 0.53 ? 1.618 : 0.618) * sliderScale;
+        away4QWeight = (awayRankPct >= 0.53 ? 1.618 : 0.618) * sliderScale;
+    }
+
+    const baseEPConv = 3.85;
+    const homeOppRzFactor = 1.0 - (teamTelemetry.away.opp_rz_dvoa || 0);
+    const awayOppRzFactor = 1.0 - (teamTelemetry.home.opp_rz_dvoa || 0);
+
+    const homeTovEPA = baseEPConv * homeOppRzFactor * ((0.382 * homeRankPct) + (home4QWeight * homeRankPct));
+    const awayTovEPA = baseEPConv * awayOppRzFactor * ((0.382 * awayRankPct) + (away4QWeight * awayRankPct));
+    const netTovEPADiff = homeTovEPA - awayTovEPA;
+
+    return {
+        homeRankPercentile: Number(homeRankPct.toFixed(3)),
+        awayRankPercentile: Number(awayRankPct.toFixed(3)),
+        homeTovEPA: Number(homeTovEPA.toFixed(3)),
+        awayTovEPA: Number(awayTovEPA.toFixed(3)),
+        netTurnoverEPA: Number(netTovEPADiff.toFixed(3))
+    };
+}
+
+// ==========================================
+// COUPLED MODULE 11 & 12 ROOTED INTERACTION (PSI_11,12 — UNTOUCHED)
+// ==========================================
+function calcCoupledInteractionPsi(phiBio, epaTov, intensitySlider = 0.0) {
+    const sumVal = phiBio + epaTov;
+    const sign = sumVal > 0 ? 1 : (sumVal < 0 ? -1 : 0);
+    const rootProduct = Math.sqrt(Math.abs(phiBio * epaTov));
+    const scalar = 1.0 + (intensitySlider * (13 / 76));
+    return Number((sign * rootProduct * scalar).toFixed(4));
+}
+
+// ==========================================
+// MASTER EQUATION: AGGREGATE FIBONACCI PROBABILITY (UNTOUCHED)
+// ==========================================
+function calcMasterFibonacciAggregate(moduleScores, fibLookupFn = 13, intensitySlider = 0, mRiseMultiplier = 1.0) {
+    const m = moduleScores;
+    const tier1 = FIBONACCI_TIERS.TIER_1 * ((m.m1 || 0) + (m.m5 || 0) + (m.m7 || 0));
+    const tier2 = FIBONACCI_TIERS.TIER_2 * ((m.m6 || 0) + (m.m10 || 0) + (m.m12 || 0));
+    const tier3 = FIBONACCI_TIERS.TIER_3 * ((m.m2 || 0) + (m.m3 || 0) + (m.m11 || 0));
+    const tier4 = FIBONACCI_TIERS.TIER_4 * ((m.m4 || 0) + (m.m8 || 0));
+
+    const omegaFib = (tier1 + tier2 + tier3 + tier4) / FIBONACCI_TIERS.SUM_F;
+    const omegaFibRise = omegaFib * mRiseMultiplier;
+    const baseLogisticProb = 1.0 / (1.0 + Math.exp(-GOLDEN_RATIO_PHI * omegaFibRise));
+    const volatilityMultiplier = 1.0 + ((fibLookupFn / FIBONACCI_TIERS.SUM_F) * intensitySlider);
+    const pAgg = Math.max(0.01, Math.min(0.99, baseLogisticProb * volatilityMultiplier));
+
+    return {
+        omegaFibScore: Number(omegaFibRise.toFixed(4)),
+        lockedObjectiveProb: Number((baseLogisticProb * 100).toFixed(2)),
+        liveAdjustedProb: Number((pAgg * 100).toFixed(2))
+    };
+}
+
+// ==========================================
+// SHARED M7 SMOOTH KICKOFF WIND & HEAVY-STORM TOTAL ENGINE (v332 — 1:1 PARITY WITH v250_core_engine.py v250.7)
+//   - Sustained-anchored effective wind + canopy/bowl shelter (SEA 0.72, MIA 0.75) + capped -4.5 wind drag
+//   - Smooth concave precip/snow curve (-min(5.0, 1.10*effP^0.65)) + WMO storm floor (-3.2/-1.8) + wet-wind synergy
+//   - Honors locked v250_fair_total (NFL T3_SR_Pace_SmoothWind | NCAA Ridge Scoring + Pace + Smooth Wind)
+// ==========================================
+function calcM7WeatherTotalDrag(envPayload = {}, gameLeague = "NFL", activeQbOutCnt = 0, isLateSeason = false) {
+    const env = envPayload || {};
+    const isDome = Boolean(env.is_dome);
+    const qbDrag = -1.65 * Number(activeQbOutCnt || 0);
+
+    if (isDome) {
+        return Number((0.85 + qbDrag).toFixed(2));
+    }
+
+    if (env.shelter_mult !== undefined && env.shelter_mult !== null && env.smooth_wind_drag !== undefined && env.smooth_wind_drag !== null && !isNaN(Number(env.smooth_wind_drag))) {
+        return Number(Math.max(-9.5, Math.min(1.5, Number(env.smooth_wind_drag) + qbDrag)).toFixed(2));
+    }
+
+    const effWind = resolveEffectiveWind(env);
+    const precip = Math.max(0.0, Number(env.precipitation || env.rain || 0.0));
+    const snow = Math.max(0.0, Number(env.snowfall || 0.0));
+    const wc = parseInt(env.weather_code || 0, 10);
+
+    const wOver = Math.max(0.0, effWind - 7.0);
+    const windDrag = -Math.min(4.5, (0.12 * wOver) + (0.012 * wOver * wOver));
+
+    const effP = precip + (1.5 * snow);
+    const pCurve = effP > 0 ? -Math.min(5.0, 1.10 * Math.pow(effP, 0.65)) : 0.0;
+    const wmoFloor = HEAVY_STORM_WMO.has(wc) ? -3.2 : (MOD_STORM_WMO.has(wc) ? -1.8 : 0.0);
+    const precipDrag = Math.min(pCurve, wmoFloor);
+    const synergy = (effP >= 2.0 || HEAVY_STORM_WMO.has(wc))
+        ? -Math.min(1.0, 0.08 * Math.max(0.0, effWind - 5.0))
+        : 0.0;
+
+    const outdoorDrag = Math.max(-7.5, windDrag + precipDrag + synergy);
+    return Number(Math.max(-9.5, Math.min(1.5, outdoorDrag + qbDrag)).toFixed(2));
+}
+
+function calcIndependentTotalTip(homeTel = {}, awayTel = {}, gameLeague = "NFL", windMph = 0.0, delayTotalDragPts = 0.0, envPayload = null) {
+    const totalIntercept = (gameLeague === "NCAA") ? 51.97 : 46.21;
+    const maxTotCap = (gameLeague === "NCAA") ? 78.0 : 65.0;
+    const delayDrag = Number(delayTotalDragPts || 0);
+
+    // 1:1 v250.3 LOCKED TOTAL PARITY (NFL T3_SR_Pace_SmoothWind | NCAA Ridge Scoring + Pace + Smooth Kickoff Wind)
+    if (homeTel && homeTel.v250_fair_total !== undefined && homeTel.v250_fair_total !== null && !isNaN(homeTel.v250_fair_total)) {
+        return Number(Math.max(28.0, Math.min(maxTotCap, Number(homeTel.v250_fair_total) + delayDrag)).toFixed(1));
+    }
+
+    let wAdj;
+    if (envPayload && typeof envPayload === "object") {
+        const activeQbCnt = (getVerifiedQbDelta(homeTel) <= -2.0 ? 1 : 0) + (getVerifiedQbDelta(awayTel) <= -2.0 ? 1 : 0);
+        wAdj = calcM7WeatherTotalDrag(envPayload, gameLeague, activeQbCnt, false);
+    } else if (homeTel && homeTel.weather_total_drag !== undefined && homeTel.weather_total_drag !== null) {
+        wAdj = Number(homeTel.weather_total_drag);
+    } else {
+        const wOver = Math.max(0.0, Number(windMph || 0) - 7.0);
+        wAdj = -Math.min(4.5, (0.12 * wOver) + (0.012 * wOver * wOver));
+    }
+
+    // Live NFL T3_SR_Pace_SmoothWind fallback when o_sr/d_sr telemetry is present without precomputed v250_fair_total
+    const hasT3Sr = (
+        gameLeague === "NFL" &&
+        homeTel.o_sr !== undefined && homeTel.d_sr !== undefined &&
+        awayTel.o_sr !== undefined && awayTel.d_sr !== undefined &&
+        homeTel.adj_off_ppg !== undefined && awayTel.adj_off_ppg !== undefined
+    );
+    if (hasT3Sr) {
+        const bt = totalIntercept / 2.0;
+        const scDev = (Number(homeTel.adj_off_ppg) - bt) + (Number(awayTel.adj_def_ppg) - bt)
+                    + (Number(awayTel.adj_off_ppg) - bt) + (Number(homeTel.adj_def_ppg) - bt);
+        const srDev = (Number(homeTel.o_sr) + Number(awayTel.d_sr) + Number(awayTel.o_sr) + Number(homeTel.d_sr)) * 85.0;
+        const hPace = Number(homeTel.pace_pg || 62.5);
+        const aPace = Number(awayTel.pace_pg || 62.5);
+        const paceAdj = Math.max(-3.5, Math.min(3.5, (((hPace + aPace) / 2.0) / 62.5 - 1.0) * totalIntercept * 0.30));
+        return Number(Math.max(32.0, Math.min(65.0, totalIntercept + 0.35 * scDev + 0.35 * srDev + paceAdj + wAdj + delayDrag)).toFixed(1));
+    }
+
+    const hasSplitEpa = (
+        homeTel.off_epa_per_play !== undefined && homeTel.off_epa_per_play !== null &&
+        homeTel.def_epa_per_play !== undefined && homeTel.def_epa_per_play !== null &&
+        awayTel.off_epa_per_play !== undefined && awayTel.off_epa_per_play !== null &&
+        awayTel.def_epa_per_play !== undefined && awayTel.def_epa_per_play !== null
+    );
+    let epaTotal = null;
+    if (hasSplitEpa) {
+        const epaSlope = (gameLeague === "NCAA") ? 28.0 : 26.0;
+        epaTotal = totalIntercept + epaSlope * (
+            Number(homeTel.off_epa_per_play) + Number(homeTel.def_epa_per_play) +
+            Number(awayTel.off_epa_per_play) + Number(awayTel.def_epa_per_play)
+        );
+    }
+
+    const hasScoring = (
+        homeTel.adj_off_ppg !== undefined && homeTel.adj_off_ppg !== null &&
+        homeTel.adj_def_ppg !== undefined && homeTel.adj_def_ppg !== null &&
+        awayTel.adj_off_ppg !== undefined && awayTel.adj_off_ppg !== null &&
+        awayTel.adj_def_ppg !== undefined && awayTel.adj_def_ppg !== null
+    );
+    if (hasScoring) {
+        const baseTm = totalIntercept / 2.0;
+        const rawScDev = (Number(homeTel.adj_off_ppg) - baseTm) + (Number(awayTel.adj_def_ppg) - baseTm)
+                       + (Number(awayTel.adj_off_ppg) - baseTm) + (Number(homeTel.adj_def_ppg) - baseTm);
+        const kScore = (gameLeague === "NCAA") ? 0.64 : 0.62;
+        let scoreTotal = totalIntercept + (kScore * rawScDev);
+
+        if (homeTel.pace_pg !== undefined && homeTel.pace_pg !== null && awayTel.pace_pg !== undefined && awayTel.pace_pg !== null) {
+            const basePace = (gameLeague === "NCAA") ? 68.5 : 62.5;
+            const paceRatio = ((Number(homeTel.pace_pg) + Number(awayTel.pace_pg)) / 2.0) / basePace;
+            const paceAdj = Math.max(-4.5, Math.min(4.5, (paceRatio - 1.0) * totalIntercept * 0.35));
+            scoreTotal += paceAdj;
+        }
+
+        let basePreWeather = scoreTotal;
+        if (epaTotal !== null) {
+            const wSc = (gameLeague === "NCAA") ? 0.70 : 0.50;
+            basePreWeather = (wSc * scoreTotal) + ((1.0 - wSc) * epaTotal);
+        }
+        return Number(Math.max(28.0, Math.min(maxTotCap, basePreWeather + wAdj + delayDrag)).toFixed(1));
+    }
+
+    if (epaTotal !== null) {
+        return Number(Math.max(28.0, Math.min(maxTotCap, epaTotal + wAdj + delayDrag)).toFixed(1));
+    }
+
+    const hasFpiOffDef = (
+        homeTel.off_eff !== undefined && homeTel.off_eff !== null &&
+        homeTel.def_eff !== undefined && homeTel.def_eff !== null &&
+        awayTel.off_eff !== undefined && awayTel.off_eff !== null &&
+        awayTel.def_eff !== undefined && awayTel.def_eff !== null
+    );
+    if (hasFpiOffDef) {
+        const effScaler = (gameLeague === "NCAA") ? 0.16 : 0.12;
+        const effDelta = effScaler * (
+            (Number(homeTel.off_eff) - 50.0) + (Number(awayTel.off_eff) - 50.0) -
+            (Number(homeTel.def_eff) - 50.0) - (Number(awayTel.def_eff) - 50.0)
+        );
+        return Number(Math.max(28.0, Math.min(78.0, totalIntercept + effDelta + wAdj + delayDrag)).toFixed(1));
+    }
+
+    const epaSum = Math.max(-0.20, Math.min(0.20, (Number(homeTel.net_epa_per_play || 0)) + (Number(awayTel.net_epa_per_play || 0))));
+    const epaTotalPts = epaSum * GOLDEN_PLAY_SCALER;
+    const rzTotalPts = (Number(homeTel.opp_rz_dvoa || 0) + Number(awayTel.opp_rz_dvoa || 0)) * 10.0;
+    return Number(Math.max(28.0, Math.min(78.0, totalIntercept + epaTotalPts + rzTotalPts + wAdj + delayDrag)).toFixed(1));
+}
+
+// ==============================================================================
+// DEDICATED DUAL-ENGINE ARCHITECTURE (v317 — SEPARATE NFL ENGINE & NCAA ENGINE)
+//   - DixPixNflEngine:  62.32-play NFL volume, tight logistic spread slope (1.0x),
+//                       pro weather/circadian/HFA (+1.9416), NFL key numbers & Wong 6-pt teasers.
+//   - DixPixNcaaEngine: High-tempo college pace/variance (0.618x = 1/phi spread slope; 0.786x totals slope),
+//                       hostile campus HFA (+2.6180), full 136-team FBS + FCS coverage,
+//                       rank-differential M_rise & college key-number / teaser routing.
+// ==============================================================================
+const DixPixNflEngine = {
+    league: "NFL",
+    hfaBase: PI_OVER_PHI_HFA,
+    totalIntercept: 42.986,
+    logisticK: LOGISTIC_K_TIGHT,
+    playScaler: GOLDEN_PLAY_SCALER,
+    totalLogisticK: LOGISTIC_K_TIGHT,
+    winProb(pointGap) {
+        return calcPointGapWinProb(pointGap);
+    },
+    totalWinProb(pointGap) {
+        return calcPointGapWinProb(pointGap);
+    },
+    keyAlt(baseLine, modelFairLine, baseOdds = -110) {
+        return calcKeyNumberAltSpread(baseLine, modelFairLine, baseOdds);
+    },
+    safeTotal(vegasTotal, ogTipTotal, envPayload = {}, circPayload = {}, elevMatrix = null, hasBackupQb = false) {
+        return calcReportCalibratedTotal(vegasTotal, ogTipTotal, envPayload, circPayload, elevMatrix, "NFL", hasBackupQb);
+    }
+};
+
+const DixPixNcaaEngine = {
+    league: "NCAA",
+    hfaBase: 2.6180339887,
+    totalIntercept: 51.450,
+    logisticK: Number((LOGISTIC_K_TIGHT * (1.0 / GOLDEN_RATIO_PHI)).toFixed(6)),
+    totalLogisticK: Number((LOGISTIC_K_TIGHT * 0.786).toFixed(6)),
+    playScaler: GOLDEN_PLAY_SCALER,
+    winProb(pointGap) {
+        const p = 1.0 / (1.0 + Math.exp(-this.logisticK * pointGap));
+        return Math.max(0.01, Math.min(0.99, p));
+    },
+    totalWinProb(pointGap) {
+        const p = 1.0 / (1.0 + Math.exp(-this.totalLogisticK * pointGap));
+        return Math.max(0.01, Math.min(0.99, p));
+    },
+    keyAlt(baseLine, modelFairLine, baseOdds = -110) {
+        const res = calcKeyNumberAltSpread(baseLine, modelFairLine, baseOdds, this.logisticK);
+        return Object.assign({}, res, { engineLeague: "NCAA" });
+    },
+    safeTotal(vegasTotal, ogTipTotal, envPayload = {}, circPayload = {}, elevMatrix = null, hasBackupQb = false) {
+        return calcReportCalibratedTotal(vegasTotal, ogTipTotal, envPayload, circPayload, elevMatrix, "NCAA", hasBackupQb);
+    }
+};
+
+function getLeagueEngine(league = "NFL") {
+    const lg = String(league || "NFL").toUpperCase();
+    if (lg === "NCAAB" || lg === "CBB" || lg === "MBB") return DixPixNcaabEngine;
+    return (lg === "NCAA") ? DixPixNcaaEngine : DixPixNflEngine;
+}
+
+// ==============================================================================
+// UPGRADE #8 (v324): EXPANSIVE DUAL-SLIDER DAVINCI GAME-SCRIPT SIMULATOR
+//   - Per-Game Margin Shift (spreadDelta in [-30.0, +30.0] pts, home-spread sign)
+//   - Per-Game Total / Pace Shift (totalDelta in [-20.0, +20.0] pts)
+//   - Computes Simulated Implied Final Score, Outright ML Win %, and directional
+//     Run / Pass / TD game-script multipliers for M4 (Poisson/NegBin) & M5 (Gamma)
+//     so live player prop pulls react organically when a user flips a game script
+//     (e.g., dragging a +17.5 underdog all the way to -10.5 favorite).
+// ==============================================================================
+function calcDaVinciGameScript(baseHomeSpread, baseTotal, spreadDelta = 0.0, totalDelta = 0.0, league = "NFL") {
+    const baseSp = Number(baseHomeSpread || 0);
+    const baseTot = Number(baseTotal || (league === "NCAA" ? 51.5 : 43.5));
+    const sDelta = Math.max(-30.0, Math.min(30.0, Number(spreadDelta || 0)));
+    const tDelta = Math.max(-20.0, Math.min(20.0, Number(totalDelta || 0)));
+
+    const simHomeSpread = Number((baseSp + sDelta).toFixed(1));
+    const simTotal = Number(Math.max(17.5, Math.min(99.5, baseTot + tDelta)).toFixed(1));
+
+    // Implied team scores: Home = (T - S_home)/2, Away = (T + S_home)/2
+    const baseHomePts = Math.max(3.0, (baseTot - baseSp) / 2.0);
+    const baseAwayPts = Math.max(3.0, (baseTot + baseSp) / 2.0);
+    const simHomePts = Math.max(3.0, Number(((simTotal - simHomeSpread) / 2.0).toFixed(1)));
+    const simAwayPts = Math.max(3.0, Number(((simTotal + simHomeSpread) / 2.0).toFixed(1)));
+
+    const eng = getLeagueEngine(league);
+    const simHomeMlProb = eng.winProb(0.0 - simHomeSpread);
+    const simAwayMlProb = Number((1.0 - simHomeMlProb).toFixed(4));
+
+    // Pace & scoring ratios relative to untouched Balls Deep baseline
+    const totalPaceRatio = simTotal / Math.max(20.0, baseTot);
+    const homeScoreRatio = simHomePts / Math.max(6.0, baseHomePts);
+    const awayScoreRatio = simAwayPts / Math.max(6.0, baseAwayPts);
+
+    // Margin shift in team-favoring units (+ = team becomes stronger favorite / leads more)
+    const homeLeadShift = -sDelta; // negative home spread = home favored
+    const awayLeadShift = sDelta;
+
+    function buildTeamScript(leadShift, scoreRatio, simTeamSpread) {
+        // Leading teams bleed clock (+RB rush attempts/yards); trailing teams throw more (+QB pass att/yds, +WR rec)
+        const rushAttMult = Math.max(0.55, Math.min(1.55, (1.0 + (leadShift * 0.016)) * Math.pow(totalPaceRatio, 0.45)));
+        const rushYdsMult = Math.max(0.50, Math.min(1.65, (1.0 + (leadShift * 0.018)) * Math.pow(scoreRatio, 0.35)));
+        const passAttMult = Math.max(0.65, Math.min(1.50, (1.0 - (leadShift * 0.012)) * Math.pow(totalPaceRatio, 0.65)));
+        const passYdsMult = Math.max(0.55, Math.min(1.65, (1.0 - (leadShift * 0.008)) * Math.pow(scoreRatio, 0.45) * Math.pow(totalPaceRatio, 0.40)));
+        const recMult     = Math.max(0.65, Math.min(1.55, (1.0 - (leadShift * 0.011)) * Math.pow(totalPaceRatio, 0.60)));
+        const tdLambdaMult = Math.max(0.35, Math.min(2.25, scoreRatio));
+        const topStarvationTriggered = (simTeamSpread >= 10.0);
+
+        return {
+            simTeamSpread: Number(simTeamSpread.toFixed(1)),
+            rushAttMult: Number(rushAttMult.toFixed(4)),
+            rushYdsMult: Number(rushYdsMult.toFixed(4)),
+            passAttMult: Number(passAttMult.toFixed(4)),
+            passYdsMult: Number(passYdsMult.toFixed(4)),
+            recMult: Number(recMult.toFixed(4)),
+            tdLambdaMult: Number(tdLambdaMult.toFixed(4)),
+            topStarvationTriggered
+        };
+    }
+
+    return {
+        isCustom: (Math.abs(sDelta) >= 0.05 || Math.abs(tDelta) >= 0.05),
+        spreadDelta: Number(sDelta.toFixed(1)),
+        totalDelta: Number(tDelta.toFixed(1)),
+        simHomeSpread,
+        simAwaySpread: Number((-simHomeSpread).toFixed(1)),
+        simTotal,
+        simHomePts,
+        simAwayPts,
+        simHomeMlProb: Number(simHomeMlProb.toFixed(4)),
+        simAwayMlProb,
+        simHomeMlPct: Number((simHomeMlProb * 100.0).toFixed(1)),
+        simAwayMlPct: Number((simAwayMlProb * 100.0).toFixed(1)),
+        homeScript: buildTeamScript(homeLeadShift, homeScoreRatio, simHomeSpread),
+        awayScript: buildTeamScript(awayLeadShift, awayScoreRatio, -simHomeSpread)
+    };
+}
+
+function applyDaVinciScriptToProp(baseMeanMu, marketType = "", isAwayPlayer = false, scriptObj = null) {
+    const mu = Number(baseMeanMu || 0);
+    if (!scriptObj || !scriptObj.isCustom || mu <= 0) {
+        return { adjustedMu: mu, multiplier: 1.0, topStarvationTriggered: false };
+    }
+    const ts = isAwayPlayer ? scriptObj.awayScript : scriptObj.homeScript;
+    const mk = String(marketType || "").toLowerCase();
+    let mult = 1.0;
+
+    if (mk.includes("rush_att") || mk.includes("carries")) {
+        mult = ts.rushAttMult;
+    } else if (mk.includes("rush")) {
+        mult = ts.rushYdsMult;
+    } else if (mk.includes("pass_att") || mk.includes("completions")) {
+        mult = ts.passAttMult;
+    } else if (mk.includes("pass")) {
+        mult = ts.passYdsMult;
+    } else if (mk.includes("rec")) {
+        mult = ts.recMult;
+    } else if (mk.includes("td") || mk.includes("touchdown") || mk.includes("anytime")) {
+        mult = ts.tdLambdaMult;
+    } else {
+        mult = (ts.rushYdsMult + ts.passYdsMult) / 2.0;
+    }
+
+    return {
+        adjustedMu: Number(Math.max(0.1, mu * mult).toFixed(2)),
+        multiplier: Number(mult.toFixed(4)),
+        topStarvationTriggered: Boolean(ts.topStarvationTriggered && (mk.includes("rush_att") || mk.includes("carries")))
+    };
+}
+
+// ==============================================================================
+// ISOLATED MEN'S COLLEGE BASKETBALL (NCAAB) — 13-MODULE HARDWOOD ENGINE (v333)
+//   - ZERO SHARED MUTABLE STATE WITH FOOTBALL (NFL / NCAA FBS UNTOUCHED ABOVE)
+//   - Location-Synced Venue & Neutral-Site Resolution (Exact Arena Lat/Lon/Elev/Sightline)
+//   - M7: Indoor Arena Air Density (rho), Ball PSI Elevation Calibration & Sightline 3PT Mod
+//   - M8: MTE 3-in-3 / B2B Schedule Compression, Road Turnarounds & Body-Clock Tip Strain
+//   - M9: Pace-Adjusted Net Rating / 15-Pass Ridge Core + Strict No-Overrule Guardrail
+//   - M11: 10-Zone Elevation (Neutral-Site Net Delta) + Rotation/Bench Depth 2H Stamina
+//   - M12: Transition & Rim Deterrence Matrix (Live-Ball Steals + Blocks + Dead-Ball TO + 2H FT Closer)
+//   - M13: Sacred Geometry Glass & Havoc Overlay (Offensive + Defensive Rebounds OReb%/DReb% + Havoc)
+// ==============================================================================
+const NCAAB_HFA_BASE = 3.25;
+const NCAAB_TOTAL_INTERCEPT = 144.5;
+const NCAAB_SPREAD_LOGISTIC_K = 0.155; // Calibrated to Men's D-I spread sigma (~10.8 pts)
+const NCAAB_TOTAL_LOGISTIC_K = LOGISTIC_K_TIGHT; // ~0.128759
+const NCAAB_DIV_CAP_TOP25_SP = 6.5;
+const NCAAB_DIV_CAP_UNRANKED_SP = 8.5;
+const NCAAB_DIV_CAP_TOTAL = 8.0;
+const NCAAB_BLOWOUT_CAP = 22.5;
+
+const NCAAB_SIGHTLINE_EFG_PENALTY = {
+    campus: 0.0,
+    neutral_arena: -0.8,
+    ballroom: -2.4,
+    dome: -2.8
+};
+
+// ==========================================
+// NCAAB MODULE 7: INDOOR ARENA AIR DENSITY, BALL PSI ELEVATION & SIGHTLINE PHYSICS
+// ==========================================
+function calcNcaabArenaPhysics(envPayload = {}, venueMeta = {}) {
+    const env = envPayload || {};
+    const vm = venueMeta || {};
+    const elevM = Number(env.elevation_m !== undefined ? env.elevation_m : (vm.elevation_m || 150));
+    const elevFt = Math.round(elevM * 3.28084);
+
+    // Indoor arena climate (~70F = 294.26K) with true barometric pressure scaled by exact venue elevation
+    const pHpa = env.pressure_hpa !== undefined && env.pressure_hpa !== null
+        ? Number(env.pressure_hpa)
+        : (1013.25 * Math.pow(1.0 - (2.25577e-5 * Math.max(0, elevM)), 5.25588));
+    const tempK = 294.26; // 70°F climate-controlled hardwood
+    const Rd = 287.058;
+    const rho = (pHpa * 100.0) / (Rd * tempK);
+
+    const rawSight = String(env.sightline_type || vm.sightline_type || (vm.neutral_site ? "neutral_arena" : "campus")).toLowerCase();
+    const sightlineType = (NCAAB_SIGHTLINE_EFG_PENALTY[rawSight] !== undefined) ? rawSight : "campus";
+    const sightlineEfgDeltaPct = (env.sightline_efg_delta_pct !== undefined && env.sightline_efg_delta_pct !== null)
+        ? Number(env.sightline_efg_delta_pct)
+        : NCAAB_SIGHTLINE_EFG_PENALTY[sightlineType];
+
+    // Basketball PSI / release-weight air-pressure differential at altitude (matters on rim/FT/3PT arcs >= 4,000 ft)
+    const airRatioDrop = Math.max(0.0, (1.204 - rho) / 1.204);
+    const ballPsiShiftPct = Number((airRatioDrop * 100.0).toFixed(2));
+    // Sightline backdrop + thin-air shooting adjustment to game total (ballrooms/domes suppress 3PT eFG%)
+    const sightlineTotalPts = Number((sightlineEfgDeltaPct * 1.45).toFixed(2));
+
+    const venueName = vm.venue_name || env.venue_name || "Campus Arena";
+    const venueCity = vm.venue_city || env.venue_city || "";
+    const venueState = vm.venue_state || env.venue_state || "";
+    const venueLoc = [venueCity, venueState].filter(Boolean).join(", ");
+
+    return {
+        airDensityRho: Number(rho.toFixed(4)),
+        pressureHpa: Number(pHpa.toFixed(1)),
+        venueElevM: Math.round(elevM),
+        venueElevFeet: elevFt,
+        sightlineType,
+        sightlineEfgDeltaPct: Number(sightlineEfgDeltaPct.toFixed(2)),
+        sightlineTotalPts,
+        ballPsiShiftPct,
+        isNeutralSite: Boolean(vm.neutral_site || env.neutral_site),
+        venueName,
+        venueLocation: venueLoc,
+        venueLabel: venueLoc ? `${venueName} (${venueLoc})` : venueName
+    };
+}
+
+// ==========================================
+// NCAAB MODULE 8: MTE COMPRESSION, B2B / 3-IN-3, TRAVEL & BODY-CLOCK TIP STRAIN
+// ==========================================
+function calcNcaabScheduleStrain(circPayload = {}, tipoffLocalHour = 19, isNeutralSite = false) {
+    const c = circPayload || {};
+    const awayTz = Number(c.away_tz_shift || 0);
+    const homeTz = isNeutralSite ? Number(c.home_tz_shift || 0) : 0;
+    const awayMiles = Number(c.away_travel_miles || 0);
+    const homeMiles = isNeutralSite ? Number(c.home_travel_miles || 0) : 0;
+
+    const awayB2B = Boolean(c.away_is_b2b || c.short_week_flag);
+    const homeB2B = Boolean(c.home_is_b2b);
+    const awayG4 = Number(c.away_games_in_4_days || (awayB2B ? 2 : 1));
+    const homeG4 = Number(c.home_games_in_4_days || (homeB2B ? 2 : 1));
+    const restDelta = Number(c.rest_differential_days || 0); // positive favors Home
+
+    function sideStrain(tz, miles, isB2b, g4) {
+        const absTz = Math.abs(tz);
+        const dirMult = tz > 0 ? 1.30 : (tz < 0 ? 0.85 : 1.0);
+        const bodyHour = (tipoffLocalHour || 19) - tz;
+        const earlyTrough = (absTz > 0 && bodyHour < 12.5) ? (12.5 - bodyHour) * 0.25 : 0.0;
+        const mteLoad = (g4 >= 3 ? 1.35 : (isB2b ? 0.85 : 0.0));
+        const travelLoad = (0.32 * absTz * dirMult) + (0.28 * (miles / 1000.0)) + earlyTrough;
+        return travelLoad + mteLoad;
+    }
+
+    const awayStrain = sideStrain(awayTz, awayMiles, awayB2B, awayG4);
+    const homeStrain = isNeutralSite ? sideStrain(homeTz, homeMiles, homeB2B, homeG4) : (homeG4 >= 3 ? 1.35 : (homeB2B ? 0.85 : 0.0));
+    const netStrain = awayStrain - homeStrain - (0.28 * Math.max(-3, Math.min(3, -restDelta)));
+    // Positive phiCircadianPenalty favors Home (subtracts from fairHomeSpread)
+    const phiCirc = Math.max(-1.75, Math.min(1.75, netStrain * 0.42));
+    // Combined fatigue drags total scoring when either or both teams are on B2B / 3-in-3 legs
+    const fatigueTotalDrag = Number(Math.max(-4.5, -0.85 * ((awayB2B ? 1 : 0) + (homeB2B ? 1 : 0)) - 0.90 * ((awayG4 >= 3 ? 1 : 0) + (homeG4 >= 3 ? 1 : 0))).toFixed(2));
+
+    return {
+        phiCircadianPenalty: Number(phiCirc.toFixed(3)),
+        circadianStrainIndex: Number(awayStrain.toFixed(3)),
+        netStrainIndex: Number(netStrain.toFixed(3)),
+        awayB2B,
+        homeB2B,
+        awayGamesIn4: awayG4,
+        homeGamesIn4: homeG4,
+        fatigueTotalDragPts: fatigueTotalDrag,
+        awayTravelMiles: Math.round(awayMiles),
+        awayTzShift: awayTz
+    };
+}
+
+// ==========================================
+// NCAAB MODULE 11: 10-ZONE ELEVATION (NEUTRAL-SITE NET SYNC) + BENCH / ROTATION STAMINA
+//   (Zero rebounding overlap — OReb% & DReb% live cleanly in M13!)
+// ==========================================
+function calcNcaabElevationAndFatigue(envPayload = {}, circPayload = {}, homeTel = {}, awayTel = {}, mode = "tip", intensitySlider = 0.0, isNeutralSite = false) {
+    const env = envPayload || {};
+    const c = circPayload || {};
+    const venueElevM = Number(env.elevation_m || 150);
+    const awayHomeElevM = (c.away_elev_m !== undefined && c.away_elev_m !== null) ? Number(c.away_elev_m) : 150;
+    const homeHomeElevM = isNeutralSite
+        ? ((c.home_elev_m !== undefined && c.home_elev_m !== null) ? Number(c.home_elev_m) : 150)
+        : venueElevM;
+
+    const awayDeltaFt = (venueElevM - awayHomeElevM) * 3.28084;
+    const homeDeltaFt = (venueElevM - homeHomeElevM) * 3.28084;
+    // Net elevation climb hitting Away relative to Home (positive = Away climbs more -> helps Home)
+    const netDeltaFt = awayDeltaFt - homeDeltaFt;
+    const absFeet = Math.abs(netDeltaFt);
+    const venueElevFt = venueElevM * 3.28084;
+
+    const zones = [
+        { maxFt: 100,   wz: 0.1, ascPt: -0.02, descPt: -0.01 },
+        { maxFt: 200,   wz: 0.2, ascPt: -0.05, descPt: -0.02 },
+        { maxFt: 300,   wz: 0.3, ascPt: -0.09, descPt: -0.03 },
+        { maxFt: 500,   wz: 0.5, ascPt: -0.15, descPt: -0.05 },
+        { maxFt: 800,   wz: 0.8, ascPt: -0.25, descPt: -0.08 },
+        { maxFt: 1300,  wz: 1.3, ascPt: -0.42, descPt: -0.14 },
+        { maxFt: 2100,  wz: 2.1, ascPt: -0.72, descPt: -0.24 },
+        { maxFt: 3400,  wz: 3.4, ascPt: -1.18, descPt: -0.39 },
+        { maxFt: 5500,  wz: 5.5, ascPt: -1.85, descPt: -0.62 },
+        { maxFt: 99999, wz: 8.9, ascPt: -2.80, descPt: -0.95 }
+    ];
+
+    let activeZone = zones[0];
+    let zoneIndex = 1;
+    for (let i = 0; i < zones.length; i++) {
+        if (absFeet <= zones[i].maxFt) {
+            activeZone = zones[i];
+            zoneIndex = i + 1;
+            break;
+        }
+    }
+
+    const isAscent = netDeltaFt >= 0;
+    const halfCurve = isAscent ? [0.382, 1.618] : [1.618, 0.382]; // 1H -> 2H (Final 12 Min)
+    const highAltMult = (isAscent && zoneIndex >= 7 && venueElevFt >= 4200)
+        ? (venueElevFt >= 6000 ? GOLDEN_RATIO_PHI : 1.382)
+        : 1.0;
+    const rawElevPts = (isAscent ? activeZone.ascPt : activeZone.descPt) * highAltMult;
+
+    // Bench Depth & Rotation Stamina Edge (bench_min_pct: typical D-I avg ~31.0%)
+    const hBench = Number((homeTel && homeTel.bench_min_pct !== undefined) ? homeTel.bench_min_pct : 31.0);
+    const aBench = Number((awayTel && awayTel.bench_min_pct !== undefined) ? awayTel.bench_min_pct : 31.0);
+    // Deeper bench = fresher 2H shooting legs (negative shifts Home spread toward Home)
+    const benchFatigueHomePts = Math.max(-1.10, Math.min(1.10, -((hBench - aBench) * 0.055) * (zoneIndex >= 7 ? 1.35 : 1.0)));
+
+    const modeScale = (mode === "tip")
+        ? 0.0
+        : (mode === "balls_deep"
+            ? 1.0
+            : Math.max(0.15, 1.0 + (intensitySlider * (FIBONACCI_TIERS.TIER_3 / FIBONACCI_TIERS.SUM_F))));
+
+    const psiElevPts = Number((rawElevPts * modeScale).toFixed(3));
+    const benchPtsActive = Number((benchFatigueHomePts * modeScale).toFixed(3));
+    const restDelta = Number(c.rest_differential_days || 0);
+    const hypoxicOverrideM13 = Boolean(isAscent && restDelta <= 0 && (zoneIndex >= 7 || (venueElevFt >= 5000 && netDeltaFt >= 1500)));
+
+    // Altitude shooting-leg + ball-PSI total drag in mountain gyms
+    let elevTotalDrag = 0.0;
+    if (venueElevFt >= 4200 && Math.max(awayDeltaFt, homeDeltaFt) >= 1500) {
+        elevTotalDrag = Number(Math.max(-4.5, -0.55 * activeZone.wz - (venueElevFt >= 6000 ? 0.90 : 0.0)).toFixed(2));
+    }
+
+    return {
+        zoneNumber: zoneIndex,
+        wzWeight: activeZone.wz,
+        deltaFeet: Math.round(netDeltaFt),
+        awayDeltaFeet: Math.round(awayDeltaFt),
+        homeDeltaFeet: Math.round(homeDeltaFt),
+        venueElevFeet: Math.round(venueElevFt),
+        direction: isAscent ? "ASCENT" : "DESCENT",
+        halfCurve,
+        psiElevPts,
+        rawPsiElevPts: Number(rawElevPts.toFixed(3)),
+        benchFatigueHomePts: benchPtsActive,
+        homeBenchPct: Number(hBench.toFixed(1)),
+        awayBenchPct: Number(aBench.toFixed(1)),
+        hypoxicOverrideM13,
+        elevationTotalDragPts: elevTotalDrag
+    };
+}
+
+// ==========================================
+// NCAAB MODULE 12: STEALS, BLOCKS (RIM DETERRENCE), TURNOVER VALUE & 2H FREE-THROW CLOSER MATRIX
+// ==========================================
+function calcNcaabTurnoverBlockCloser(teamTelemetry = {}, mode = "balls_deep", intensitySlider = 0.0) {
+    const home = (teamTelemetry && teamTelemetry.home) || {};
+    const away = (teamTelemetry && teamTelemetry.away) || {};
+
+    // Steals (live-ball runouts ~1.32 PPP) + Blocks (rim deterrence & transition sparks ~0.82 PPP)
+    const hStl = Number(home.stl_pct !== undefined ? home.stl_pct : 9.2);   // D-I avg ~9.2% of opp poss
+    const aStl = Number(away.stl_pct !== undefined ? away.stl_pct : 9.2);
+    const hBlk = Number(home.blk_pct !== undefined ? home.blk_pct : 9.0);   // D-I avg ~9.0% of opp 2PA
+    const aBlk = Number(away.blk_pct !== undefined ? away.blk_pct : 9.0);
+    const hTovNet = Number(home.net_tov_pct !== undefined ? home.net_tov_pct : 0.0); // forced - committed
+    const aTovNet = Number(away.net_tov_pct !== undefined ? away.net_tov_pct : 0.0);
+
+    // 2H / Late-Game Free-Throw Closing Efficiency (D-I avg ~72.0%)
+    const hFtPct = Number(home.ft_pct !== undefined ? home.ft_pct : 72.0);
+    const aFtPct = Number(away.ft_pct !== undefined ? away.ft_pct : 72.0);
+    const hFtr = Number(home.ftr !== undefined ? home.ftr : 32.0);
+    const aFtr = Number(away.ftr !== undefined ? away.ftr : 32.0);
+
+    // Convert differentials into expected points (positive favors Home)
+    const netStealsPts = ((hStl - aStl) * 0.24) + ((hTovNet - aTovNet) * 0.16);
+    const netBlocksPts = (hBlk - aBlk) * 0.14; // Rim-protection deterrence + live-ball transition blocks
+    const ftCloserWeight = 0.11 * (1.0 + Math.max(0, ((hFtr + aFtr) / 2.0) - 30.0) * 0.015);
+    const netFtCloserPts = (hFtPct - aFtPct) * ftCloserWeight;
+
+    const rawNetM12 = netStealsPts + netBlocksPts + netFtCloserPts;
+    const modeScale = (mode === "tip")
+        ? 0.0
+        : (mode === "balls_deep"
+            ? 1.0
+            : Math.max(0.25, 1.0 + (intensitySlider * (FIBONACCI_TIERS.TIER_2 / FIBONACCI_TIERS.SUM_F))));
+
+    const netM12Pts = Number(Math.max(-2.25, Math.min(2.25, rawNetM12 * 0.65 * modeScale)).toFixed(3));
+    const homeFtWarning = hFtPct < 66.0;
+    const awayFtWarning = aFtPct < 66.0;
+
+    return {
+        homeStlPct: Number(hStl.toFixed(1)),
+        awayStlPct: Number(aStl.toFixed(1)),
+        homeBlkPct: Number(hBlk.toFixed(1)),
+        awayBlkPct: Number(aBlk.toFixed(1)),
+        homeFtPct: Number(hFtPct.toFixed(1)),
+        awayFtPct: Number(aFtPct.toFixed(1)),
+        netStealsPts: Number(netStealsPts.toFixed(2)),
+        netBlocksPts: Number(netBlocksPts.toFixed(2)),
+        netFtCloserPts: Number(netFtCloserPts.toFixed(2)),
+        netM12Points: netM12Pts, // Positive favors Home
+        homeFtWarning,
+        awayFtWarning
+    };
+}
+
+// ==========================================
+// NCAAB MODULE 13: SACRED GEOMETRY GLASS (OFFENSIVE + DEFENSIVE REBOUNDS) & HAVOC OVERLAY (M_RISE)
+// ==========================================
+function calcNcaabSacredGeometryGlass(gameData = {}, vegasHomeSpread = 0, rawHomeSpread = 0, elevMatrix = null) {
+    const home = (gameData.team_telemetry && gameData.team_telemetry.home) || {};
+    const away = (gameData.team_telemetry && gameData.team_telemetry.away) || {};
+
+    const homeIsUnderdog = vegasHomeSpread > 0;
+    const dogTel = homeIsUnderdog ? home : away;
+    const favTel = homeIsUnderdog ? away : home;
+
+    // 1. Poll / Market-to-Ridge Efficiency Divergence (N_scale = 25 for AP Top 25)
+    let normDivergence = 0.0;
+    const favPollRank = (favTel.poll_rank !== undefined && favTel.poll_rank !== null) ? Number(favTel.poll_rank) : null;
+    const favPowerRank = (favTel.power_rank !== undefined && favTel.power_rank !== null) ? Number(favTel.power_rank) : null;
+    const dogStreak = Number(dogTel.active_win_streak || 0);
+    const favStreak = Number(favTel.active_win_streak || 0);
+
+    if (favPollRank !== null && favPowerRank !== null) {
+        normDivergence = Math.max(-1.35, Math.min(1.35, (favPowerRank - favPollRank) / 25.0));
+    } else {
+        const streakDiff = Math.max(-5, Math.min(5, dogStreak - favStreak));
+        normDivergence = Math.max(-1.0, Math.min(1.35, (0.18 * streakDiff) + (homeIsUnderdog && !gameData.neutral_site ? 0.35 : 0.0)));
+    }
+
+    // 2. Offensive & Defensive Rebounding Glass Control (OReb% avg 29.0%, DReb% avg 71.0%)
+    const hOreb = Number(home.oreb_pct !== undefined ? home.oreb_pct : 29.0);
+    const aOreb = Number(away.oreb_pct !== undefined ? away.oreb_pct : 29.0);
+    const hDreb = Number(home.dreb_pct !== undefined ? home.dreb_pct : 71.0);
+    const aDreb = Number(away.dreb_pct !== undefined ? away.dreb_pct : 71.0);
+
+    const dogOreb = homeIsUnderdog ? hOreb : aOreb;
+    const dogDreb = homeIsUnderdog ? hDreb : aDreb;
+    const favOreb = homeIsUnderdog ? aOreb : hOreb;
+    const favDreb = homeIsUnderdog ? aDreb : hDreb;
+
+    // Extra-possession glass differential (Home minus Away; positive favors Home)
+    const homeOrebEdge = (hOreb - (100.0 - aDreb));
+    const awayOrebEdge = (aOreb - (100.0 - hDreb));
+    const netGlassHomePts = Number(Math.max(-1.85, Math.min(1.85, (homeOrebEdge - awayOrebEdge) * 0.14)).toFixed(2));
+
+    // Underdog Glass Hustle Ratio: > 1.0 when dog crashes O-glass AND finishes D-glass above average
+    const dogOrebRatio = dogOreb / 29.0;
+    const dogDrebRatio = dogDreb / 71.0;
+    const glassRatio = Number(Math.max(0.65, Math.min(1.45, (0.55 * dogOrebRatio) + (0.45 * dogDrebRatio))).toFixed(3));
+
+    // Defensive Disruption (Steals + Blocks) blended with Glass Dominance
+    const dogStl = Number(dogTel.stl_pct !== undefined ? dogTel.stl_pct : 9.2);
+    const dogBlk = Number(dogTel.blk_pct !== undefined ? dogTel.blk_pct : 9.0);
+    const dogHavocRatio = Number(Math.max(0.65, Math.min(1.45, ((dogStl / 9.2) * 0.55) + ((dogBlk / 9.0) * 0.45))).toFixed(3));
+    const combinedAmbushRatio = (0.62 * glassRatio) + (0.38 * dogHavocRatio);
+
+    // Spot Scalar (conference rivalry / ranked visitor at unranked home / tournament elimination)
+    let spotScalar = 1.0;
+    if (gameData.is_tournament || gameData.is_rivalry) spotScalar = 1.25;
+    else if (homeIsUnderdog && !gameData.neutral_site && favPollRank !== null && favPollRank <= 25) spotScalar = 1.32;
+
+    let deltaContext = Math.max(-1.618, Math.min(1.618, normDivergence * combinedAmbushRatio * spotScalar));
+
+    // Coach / Star-Out Sync Lock
+    let coachSyncBlocked = false;
+    if (dogTel.hc_changed === true || dogTel.star_out_lock === true) {
+        if (deltaContext > 0) {
+            deltaContext = 0.0;
+            coachSyncBlocked = true;
+        }
+    }
+
+    // Hierarchy Rule #1 (Physiology Beats Emotion — M11 Zone 7+ Ascent > M13 Road Dog Hype)
+    let m11OverrideApplied = false;
+    if (!homeIsUnderdog && elevMatrix && elevMatrix.hypoxicOverrideM13 && deltaContext > 0) {
+        deltaContext = 0.0;
+        m11OverrideApplied = true;
+    }
+
+    const Fn = Math.abs(vegasHomeSpread) <= 8.5 ? FIBONACCI_TIERS.TIER_1 : FIBONACCI_TIERS.TIER_2;
+    const mRiseDelta = SACRED_PHI_OVER_PI * (Fn / FIBONACCI_TIERS.SUM_F) * deltaContext;
+    const mRiseDog = 1.0 + mRiseDelta;
+    const mRiseFav = 1.0 - mRiseDelta;
+
+    // Combine Sacred Geometry lift + direct OReb/DReb glass control (spread sign: negative favors Home)
+    const riseHomeSpreadAdj = Number(
+        Math.max(-2.10, Math.min(2.10, ((homeIsUnderdog ? -1 : 1) * (mRiseDelta * 3.2)) - (netGlassHomePts * 0.55))).toFixed(2)
+    );
+
+    return {
+        mRiseMultiplier: Number(mRiseDog.toFixed(4)),
+        mRiseDog: Number(mRiseDog.toFixed(4)),
+        mRiseFav: Number(mRiseFav.toFixed(4)),
+        mRiseSignedHomeDelta: Number((homeIsUnderdog ? mRiseDelta : -mRiseDelta).toFixed(4)),
+        deltaContext: Number(deltaContext.toFixed(3)),
+        homeOrebPct: Number(hOreb.toFixed(1)),
+        awayOrebPct: Number(aOreb.toFixed(1)),
+        homeDrebPct: Number(hDreb.toFixed(1)),
+        awayDrebPct: Number(aDreb.toFixed(1)),
+        dogOrebPct: Number(dogOreb.toFixed(1)),
+        dogDrebPct: Number(dogDreb.toFixed(1)),
+        favOrebPct: Number(favOreb.toFixed(1)),
+        favDrebPct: Number(favDreb.toFixed(1)),
+        netGlassHomePts,
+        glassRatio,
+        dogHavocRatio,
+        riseHomeSpreadAdj,
+        m11OverrideApplied,
+        coachSyncBlocked
+    };
+}
+
+// ==========================================
+// NCAAB MODULE 9: PURE HARDWOOD FAIR MARGIN & TOTAL (ZERO VEGAS ANCHORING + NO-OVERRULE GUARDRAIL)
+// ==========================================
+function calcNcaabFairMargin(gameData = {}, m7 = {}, m8 = {}, m11 = {}, m12 = {}, mode = "tip", vegasHomeSpread = null, intensitySlider = 0.0) {
+    const home = (gameData.team_telemetry && gameData.team_telemetry.home) || {};
+    const away = (gameData.team_telemetry && gameData.team_telemetry.away) || {};
+    const isNeutral = Boolean(gameData.neutral_site || (m7 && m7.isNeutralSite));
+    const hfaBase = isNeutral ? 0.0 : (gameData.hfa_base !== undefined ? Number(gameData.hfa_base) : NCAAB_HFA_BASE);
+
+    const hPace = Number(home.pace_poss !== undefined ? home.pace_poss : 68.5);
+    const aPace = Number(away.pace_poss !== undefined ? away.pace_poss : 68.5);
+    const lgPace = Number((gameData.v250_model && gameData.v250_model.lg_pace) || 68.5);
+    const projPoss = Math.max(56.0, Math.min(82.0, hPace + aPace - lgPace));
+
+    const hAdjO = Number(home.adj_o !== undefined ? home.adj_o : 105.5);
+    const hAdjD = Number(home.adj_d !== undefined ? home.adj_d : 105.5);
+    const aAdjO = Number(away.adj_o !== undefined ? away.adj_o : 105.5);
+    const aAdjD = Number(away.adj_d !== undefined ? away.adj_d : 105.5);
+
+    const netRatingDiff = (hAdjO - hAdjD) - (aAdjO - aAdjD); // Positive favors Home
+    const starInjDiff = Number(away.star_injury_delta || 0) - Number(home.star_injury_delta || 0); // negative star_injury_delta hurts team
+    const threePtLuckReg = (Number(home.three_pt_luck_reg || 0) - Number(away.three_pt_luck_reg || 0)); // positive = home due to regress down
+
+    const legacyTipHomeSpread = Number(
+        (-(projPoss / 100.0) * netRatingDiff - hfaBase - Number(m8.phiCircadianPenalty || 0) + starInjDiff + threePtLuckReg).toFixed(2)
+    );
+    const lockedFairHome = (gameData.v250_model && gameData.v250_model.fair_home_sp !== undefined && gameData.v250_model.fair_home_sp !== null)
+        ? Number(gameData.v250_model.fair_home_sp)
+        : null;
+    const pureTipHomeSpread = (lockedFairHome !== null && !isNaN(lockedFairHome)) ? lockedFairHome : legacyTipHomeSpread;
+
+    const hasVegas = (vegasHomeSpread !== null && vegasHomeSpread !== undefined && !isNaN(vegasHomeSpread));
+    const refVegas = hasVegas ? Number(vegasHomeSpread) : pureTipHomeSpread;
+    const m13 = calcNcaabSacredGeometryGlass(gameData, refVegas, pureTipHomeSpread, m11);
+
+    let fairHomeSpread = pureTipHomeSpread;
+    if (mode !== "tip") {
+        // Additive M11 (10-Zone Elevation + Bench) + M12 (Steals + Blocks + 2H FT) + M13 (OReb/DReb Glass + M_rise)
+        const m11Adj = Number(m11.psiElevPts || 0) + Number(m11.benchFatigueHomePts || 0);
+        const m12Adj = -Number(m12.netM12Points || 0); // convert Home-positive into spread-negative
+        const m13Adj = Number(m13.riseHomeSpreadAdj || 0);
+        const cappedOverlay = Math.max(-3.5, Math.min(3.5, m11Adj + m12Adj + m13Adj));
+        let candidateBd = pureTipHomeSpread + cappedOverlay;
+
+        // STRICT NO-OVERRULE GUARDRAIL: Balls Deep NEVER flips Just the Tip's side of Vegas
+        const tipEdge = pureTipHomeSpread - refVegas;
+        if (hasVegas && tipEdge !== 0) {
+            const bdEdge = candidateBd - refVegas;
+            if (Math.sign(bdEdge) !== Math.sign(tipEdge)) {
+                candidateBd = refVegas + (Math.sign(tipEdge) * Math.min(0.25, Math.abs(tipEdge)));
             }
+        }
+        fairHomeSpread = candidateBd;
+    }
 
-            const elevTip = calcTenZoneElevationMatrix(envPayload, circPayload, "tip", 0.0);
-            const elevBd = calcTenZoneElevationMatrix(envPayload, circPayload, "balls_deep", 0.0);
-            const elevActive = calcTenZoneElevationMatrix(envPayload, circPayload, mode, sliderVal);
+    // Independent Fair Total
+    const lgPpp100 = Number((gameData.v250_model && gameData.v250_model.lg_ppp100) || 105.5);
+    const lockedFairTot = (gameData.v250_model && gameData.v250_model.fair_tot !== undefined && gameData.v250_model.fair_tot !== null)
+        ? Number(gameData.v250_model.fair_tot)
+        : null;
+    const rawTotBase = (projPoss / 100.0) * (hAdjO + aAdjD + aAdjO + hAdjD - (2.0 * lgPpp100));
+    const siteDrag = Number(m7.sightlineTotalPts || 0) + Number(m8.fatigueTotalDragPts || 0);
+    const pureTipTotal = (lockedFairTot !== null && !isNaN(lockedFairTot))
+        ? lockedFairTot
+        : Number(Math.max(108.0, Math.min(188.0, rawTotBase + siteDrag)).toFixed(1));
 
-            const m11Bd = calcBiophysicalMassLoad(envPayload, homeTel, 95.0, 0.62, "balls_deep", 0.0);
-            const m12Bd = calcTurnoverEPAMatrix({ home: homeTel, away: awayTel }, gameLeague, "balls_deep", 0.0);
+    return {
+        fairHomeSpread: Number(fairHomeSpread.toFixed(2)),
+        rawTelemetrySpread: Number(pureTipHomeSpread.toFixed(2)),
+        pureTipTotal,
+        projectedPossessions: Number(projPoss.toFixed(1)),
+        hfaApplied: hfaBase,
+        starInjuryDiff: Number(starInjDiff.toFixed(2)),
+        m13Details: m13,
+        mRiseMultiplier: m13.mRiseMultiplier
+    };
+}
 
-            const m11 = calcBiophysicalMassLoad(envPayload, homeTel, 95.0, 0.62, mode, sliderVal);
-            const m12 = calcTurnoverEPAMatrix({ home: homeTel, away: awayTel }, gameLeague, mode, sliderVal);
+// ==========================================
+// NCAAB MODULE 3: FOUL-CLUSTER HOOKS & BALLS DEEP SAFE CUSHION LADDER (NO FOOTBALL WONG TEASERS)
+// ==========================================
+function calcNcaabSafeSpreadLadder(baseLine, modelFairLine, baseOdds = -110) {
+    const line = Number(baseLine || 0);
+    const fair = Number(modelFairLine !== undefined ? modelFairLine : line);
+    const bo = Number(baseOdds || -110) || -110;
+    const probFn = (gap) => Math.max(0.01, Math.min(0.99, 1.0 / (1.0 + Math.exp(-NCAAB_SPREAD_LOGISTIC_K * gap))));
+    const baseProb = probFn(line - fair);
 
-            const rawCoupledBd = -calcCoupledInteractionPsi(m11Bd.phiBioScore, m12Bd.netTurnoverEPA, 0.0);
-            const psiCoupledBd = Number(Math.max(-2.85, Math.min(2.85, rawCoupledBd)).toFixed(3));
+    // Hardwood Safe Cushion: buy +4.0 to +4.5 pts cleanly onto a .5 hook past intentional-foul clusters (4,5,6,7,8,10)
+    const cushionLine = Math.floor(line + 4.0) + 0.5;
+    const ptsBought = Number((cushionLine - line).toFixed(1));
+    const altOdds = ptsBought <= 4.0 ? -185 : -200;
 
-            const rawCoupledActive = (mode === "tip")
-                ? 0.0
-                : -calcCoupledInteractionPsi(m11.phiBioScore, m12.netTurnoverEPA, sliderVal);
-            const psiCoupledActive = Number(Math.max(-3.65, Math.min(3.65, rawCoupledActive)).toFixed(3));
+    const foulClusters = [3, 4, 5, 6, 7, 8, 10];
+    let clusterBonus = 0.0;
+    const crossed = [];
+    for (let i = 0; i < foulClusters.length; i++) {
+        const fc = foulClusters[i];
+        if ((line <= fc && fc < cushionLine) || (line <= -fc && -fc < cushionLine)) {
+            clusterBonus += 0.018;
+            crossed.push(`#${fc}`);
+        }
+    }
+    const altProb = Math.min(0.96, Math.max(0.05, probFn(cushionLine - fair) + Math.min(0.055, clusterBonus)));
+    const dTax = Math.max(0.01, calcImpliedProbability(altOdds) - calcImpliedProbability(bo));
+    const merRatio = Number(((altProb - baseProb) / dTax).toFixed(2));
+    const evObj = calcExpectedValueAndKelly(altProb, altOdds);
+    const fmtAlt = `${cushionLine > 0 ? "+" : ""}${cushionLine.toFixed(1)}`;
 
-            const gameWithLeague = Object.assign({}, game, { league: gameLeague });
+    return {
+        altLine: Number(cushionLine.toFixed(1)),
+        altOdds,
+        altProb,
+        altProbPct: Number((altProb * 100.0).toFixed(1)),
+        merRatio,
+        isMerApproved: merRatio >= 1.15,
+        altEvPct: Number(evObj.evPercentage.toFixed(2)),
+        keyLabel: crossed.length > 0 ? `Foul-Cluster Cushion (${crossed.slice(0, 2).join("/")})` : "Hardwood +4.5 Cushion",
+        altStr: `Alt ${fmtAlt} (${altOdds})`,
+        tier2Line: null,
+        tier2Mode: null,
+        tier2Approved: false,
+        tier2Label: ""
+    };
+}
 
-            const m9Base = calcFullGameFairMargin(
-                gameWithLeague, m8.phiCircadianPenalty, 0, "tip", vegasHomeSpread, 0, elevTip, 0.0
-            );
-            const m9Bd = calcFullGameFairMargin(
-                gameWithLeague, m8.phiCircadianPenalty, psiCoupledBd, "balls_deep", vegasHomeSpread, elevBd.psiElevPts, elevBd, 0.0
-            );
-            const m9 = (mode === "tip")
-                ? m9Base
-                : ((mode === "balls_deep")
-                    ? m9Bd
-                    : calcFullGameFairMargin(
-                        gameWithLeague, m8.phiCircadianPenalty, psiCoupledActive, "davinci", vegasHomeSpread, elevActive.psiElevPts, elevActive, sliderVal
-                    ));
+// ==========================================
+// NCAAB REGIME SAFE TOTALS ENGINE (SCALED FOR ~144-PT MEN'S CBB)
+// ==========================================
+function calcNcaabSafeTotal(vegasTotal, tipTotal, m7 = {}, m8 = {}, m11 = {}) {
+    const vTot = Number(vegasTotal || tipTotal || NCAAB_TOTAL_INTERCEPT);
+    const tTot = Number(tipTotal !== undefined && tipTotal !== null ? tipTotal : vTot);
+    const tipDir = (tTot < vTot) ? "U" : "O";
 
-            const psiBd = Number((m9Bd.fairHomeSpread - m9Base.fairHomeSpread).toFixed(2));
-            const psi11_12 = (mode === "tip") ? 0 : Number((m9.fairHomeSpread - m9Base.fairHomeSpread).toFixed(2));
+    // Balls Deep adds ONLY M11 altitude total drag (never double-counts M7/M8 already in Tip)
+    const elevDrag = Number((m11 && m11.elevationTotalDragPts) || 0);
+    let bdTot = tTot + elevDrag;
+    // STRICT NO-OVERRULE GUARDRAIL: Never flip O <-> U across Vegas
+    bdTot = (tipDir === "U") ? Math.min(vTot - 0.2, bdTot) : Math.max(vTot + 0.2, bdTot);
 
-            const windMph = envPayload.is_dome ? 0 : (envPayload.wind_mph || 0);
-            const windPenalty = Math.max(0, (windMph - 10.0) * 0.25);
-            const totalIntercept = (gameLeague === "NCAA") ? 51.450 : MODEL_TOTAL_INTERCEPT;
+    const hasTightSightline = Number((m7 && m7.sightlineEfgDeltaPct) || 0) <= -1.5;
+    const hasHeavyFatigue = Number((m8 && m8.fatigueTotalDragPts) || 0) <= -1.5;
+    const hasHighAlt = Number((m11 && m11.zoneNumber) || 1) >= 7;
 
-            let baseTelemetryTotal;
-            if (typeof calcIndependentTotalTip === "function") {
-                baseTelemetryTotal = calcIndependentTotalTip(homeTel, awayTel, gameLeague, windMph, m8.delayTotalDragPts);
-            } else {
-                const epaSum = Math.max(-0.20, Math.min(0.20, (homeTel.net_epa_per_play || 0) + (awayTel.net_epa_per_play || 0)));
-                baseTelemetryTotal = Number(Math.max(28.0, Math.min(78.0, totalIntercept + (epaSum * playScaler) - windPenalty)).toFixed(1));
-            }
+    let regime = "TIP_ALIGNED_SAFE";
+    if (tipDir === "O" && vTot >= 152.5 && !hasTightSightline && !hasHeavyFatigue) {
+        regime = "UPTEMPO_SAFE_OVER";
+    } else if (tipDir === "U" && (vTot <= 134.5 || hasTightSightline || hasHeavyFatigue || hasHighAlt)) {
+        regime = "GRIND_SAFE_UNDER";
+    }
 
-            const m13Details = (mode === "davinci" ? m9.m13Details : m9Bd.m13Details) || {
-                mRiseMultiplier: 1.0, mRiseDog: 1.0, mRiseFav: 1.0, mRiseSignedHomeDelta: 0.0,
-                deltaContext: 0.0, dogHavocRatio: 1.0, riseHomeSpreadAdj: 0.0,
-                propMeanMultDog: 1.0, propMeanMultFav: 1.0, m11OverrideApplied: false, coachSyncBlocked: false
-            };
-
-            const thirdStringTeamClean = m9Base.thirdStringTeam ? cleanTeamCode(m9Base.thirdStringTeam) : null;
-            const weatherImpact = computeWeatherImpact(envPayload, m7, elevBd);
-
-            const gameRecord = {
-                gameId: game.game_id,
-                league: gameLeague,
-                isCurrentWeek,
-                weekLabel: inferFootballWeekLabel(game, "Week 11"),
-                matchup: `${cleanAway} @ ${cleanHome}`,
-                homeTeam: cleanHome,
-                awayTeam: cleanAway,
-                homeFullName: game.home_full_name || cleanHome,
-                awayFullName: game.away_full_name || cleanAway,
-                commenceTime: game.commence_time,
-                kickoffShort: formatKickoffShort(game.commence_time),
-                envPayload,
-                circPayload,
-                elevationM: envPayload.elevation_m || 0,
-                windMph,
-                vegasHomeSpread,
-                vegasTotalLine,
-                m7, m8, m9Base, m9Bd, m9, m11, m12,
-                elevMatrix: elevBd,
-                elevActive,
-                psiElev: elevActive.psiElevPts,
-                m11CombinedDisplay: Number((m11.phiBioScore + Math.abs(elevActive.psiElevPts)).toFixed(4)),
-                m13Details,
-                m13Rise: m13Details.mRiseSignedHomeDelta,
-                thirdStringQbAlert: m9Base.thirdStringQbAlert,
-                thirdStringTeam: thirdStringTeamClean,
-                psiBd,
-                psi11_12,
-                baseTelemetryTotal,
-                weatherImpact,
-                spreadDivergencePts: Number(Math.abs(m9Base.fairHomeSpread - vegasHomeSpread).toFixed(2)),
-                top25SpreadQuarantined: Boolean(gameLeague === "NCAA" && isRankedNCAAGame(game) && Math.abs(m9Base.fairHomeSpread - vegasHomeSpread) > TOP25_SPREAD_DIVERGENCE_CAP),
-                divergenceAlert: Boolean(game.divergence_alert || (gameLeague === "NCAA" && isRankedNCAAGame(game) && Math.abs(m9Base.fairHomeSpread - vegasHomeSpread) > TOP25_SPREAD_DIVERGENCE_CAP)),
-                portalOptouts: Array.isArray(game.portal_optout_summary) ? game.portal_optout_summary : [],
-                v250Model: game.v250_model || null,
-                venueName: game.venue_name || "",
-                neutralSite: Boolean(game.neutral_site),
-                homeTel,
-                awayTel,
-                daVinciScript: (() => {
-                    const rawSc = (mode === "davinci" && AppState.daVinciScripts[game.game_id]) || { spreadDelta: 0, totalDelta: 0 };
-                    const baseSp = m9Bd.fairHomeSpread;
-                    const baseTot = baseTelemetryTotal;
-                    if (typeof calcDaVinciGameScript === "function") {
-                        return calcDaVinciGameScript(baseSp, baseTot, rawSc.spreadDelta, rawSc.totalDelta, gameLeague);
-                    }
-                    return { isCustom: false, spreadDelta: 0, totalDelta: 0, simHomeSpread: baseSp, simTotal: baseTot, simHomePts: 21, simAwayPts: 21, simHomeMlPct: 50, simAwayMlPct: 50 };
-                })(),
-                ...(() => {
-                    const rawSc = (mode === "davinci" && AppState.daVinciScripts[game.game_id]) || null;
-                    const effHomeSp = (rawSc && (rawSc.spreadDelta || 0) !== 0) ? (m9Bd.fairHomeSpread + rawSc.spreadDelta) : m9.fairHomeSpread;
-                    const lgE = (typeof getLeagueEngine === "function") ? getLeagueEngine(gameLeague) : null;
-                    const pFn = (gap) => (lgE && gameLeague === "NCAA") ? lgE.winProb(gap) : calcPointGapWinProb(gap);
-                    const pickHome = (effHomeSp <= 0);
-                    const winProb = pFn(Math.abs(effHomeSp));
-                    const isDog = Boolean((pickHome && vegasHomeSpread > 0) || (!pickHome && vegasHomeSpread < 0));
-                    // v267.3 RAW DOGS: Every >50% outright Vegas underdog (NFL & NCAA) is a 🍆💦 Raw Dog (58.7% gates underdog ML SMASH for both leagues)
-                    return {
-                        mlWinnerTeam: pickHome ? cleanHome : cleanAway,
-                        mlTipWinnerTeam: (m9Base.fairHomeSpread <= 0) ? cleanHome : cleanAway,
-                        mlWinnerProbPct: Number((winProb * 100.0).toFixed(1)),
-                        mlIsDog: isDog,
-                        mlIsUpset: isDog
-                    };
-                })(),
-                mlHomeOdds: (() => {
-                    const m = Array.isArray(game.props_board) && game.props_board.find(x => x.market_type === "moneyline" && !x.is_away_player);
-                    return m ? Number(m.base_odds_over) : null;
-                })(),
-                mlAwayOdds: (() => {
-                    const m = Array.isArray(game.props_board) && game.props_board.find(x => x.market_type === "moneyline" && x.is_away_player);
-                    return m ? Number(m.base_odds_over) : null;
-                })()
-            };
-
-            AppState.processedGames.push(gameRecord);
-
-            if (Array.isArray(game.props_board)) {
-                game.props_board.forEach((prop, idx) => {
-                    const propKey = `${game.game_id}_${prop.market_type}_${idx}`;
-                    const m1 = calcVigFreeProbability(prop.base_odds_over || -110, prop.base_odds_under || -110);
-                    const vigFreeOver = m1.trueProbA;
-                    const vegasLine = (prop.base_line !== undefined && prop.base_line !== null) ? Number(prop.base_line) : 0;
-                    const isHomeSpread = prop.market_type === "spread" && prop.player.startsWith(`${game.home_team} `);
-                    const isAwayPlayer = Boolean(
-                        prop.is_away_player ||
-                        (prop.team && cleanTeamCode(prop.team) === cleanAway) ||
-                        (prop.player && prop.player.startsWith(`${game.away_team} `))
-                    );
-                    const playerTeamSpread = isAwayPlayer ? -vegasHomeSpread : vegasHomeSpread;
-                    const isUnderdogPlayer = playerTeamSpread > 0;
-
-                    const gatekeeper = evaluatePropGatekeepers(prop, {
-                        playerTeamSpread,
-                        isRoadPlayer: isAwayPlayer,
-                        elevMatrix: (mode === "tip") ? null : elevActive,
-                        teamTelemetry: isAwayPlayer ? awayTel : homeTel,
-                        oppTelemetry: isAwayPlayer ? homeTel : awayTel,
-                        thirdStringQbAlert: m9Base.thirdStringQbAlert,
-                        thirdStringTeam: thirdStringTeamClean,
-                        isUnderLean: (prop.market_type === "total" && baseTelemetryTotal < vegasLine)
-                    });
-
-                    let baseProjectedLine = vegasLine, tipModelProb = 0.50;
-                    let bdProjectedLine = vegasLine, bdModelProb = 0.50;
-                    let finalCalculatedLine = vegasLine, activeModelProb = 0.50;
-
-                    let safeFloorHookNum = vegasLine, safeFloorLabel = "", safeFloorOdds = -175;
-                    let safeFloorWinPct = 82.0, safeFloorEvPct = 0.0, keyAltMer = 1.0, keyAltNote = "";
-                    let tier2Line = null, tier2ProbPct = 78.0, tier2Approved = false, tier2Mode = null, tier2Label = "";
-                    let totalRegime = "", ceilingHookNum = vegasLine, bdAltLineLabel = "", bdLongerOdds = 145, bdReachProb = 0.50;
-                    const hasBackupQb = Boolean(getVerifiedQbDeltaSafe(homeTel) < 0 || getVerifiedQbDeltaSafe(awayTel) < 0);
-
-                    if (prop.market_type === "spread") {
-                        baseProjectedLine = isHomeSpread ? m9Base.fairHomeSpread : Number((-m9Base.fairHomeSpread).toFixed(2));
-                        bdProjectedLine = isHomeSpread ? m9Bd.fairHomeSpread : Number((-m9Bd.fairHomeSpread).toFixed(2));
-                        const dvSpDelta = (mode === "davinci" && gameRecord.daVinciScript && gameRecord.daVinciScript.isCustom)
-                            ? (isHomeSpread ? gameRecord.daVinciScript.spreadDelta : -gameRecord.daVinciScript.spreadDelta)
-                            : 0.0;
-                        finalCalculatedLine = (mode === "balls_deep")
-                            ? bdProjectedLine
-                            : ((mode === "davinci")
-                                ? Number((bdProjectedLine + dvSpDelta).toFixed(2))
-                                : baseProjectedLine);
-
-                        const lgEng = (typeof getLeagueEngine === "function") ? getLeagueEngine(gameLeague) : null;
-                        const probFn = (gap) => (lgEng && gameLeague === "NCAA") ? lgEng.winProb(gap) : calcPointGapWinProb(gap);
-                        tipModelProb = probFn(vegasLine - baseProjectedLine);
-                        bdModelProb = probFn(vegasLine - bdProjectedLine);
-                        activeModelProb = (mode === "balls_deep") ? bdModelProb : ((mode === "davinci") ? probFn(vegasLine - finalCalculatedLine) : tipModelProb);
-
-                        const keyAltObj = (lgEng && gameLeague === "NCAA")
-                            ? lgEng.keyAlt(vegasLine, bdProjectedLine, prop.base_odds_over || -110)
-                            : calcKeyNumberAltSpreadSafe(vegasLine, bdProjectedLine, prop.base_odds_over || -110);
-                        const baseAltSpread = snapToHalfPointHook(vegasLine, -3.0);
-                        const spreadArc = isActiveMomentumArc ? calcMomentumArc(sliderVal, 1.0) : 0.0;
-
-                        const safeSpreadVal = isActiveMomentumArc ? Number((keyAltObj.altLine - spreadArc).toFixed(2)) : keyAltObj.altLine;
-                        safeFloorHookNum = safeSpreadVal;
-                        safeFloorOdds = keyAltObj.altOdds;
-                        keyAltMer = keyAltObj.merRatio;
-                        keyAltNote = keyAltObj.keyLabel;
-                        tier2Line = keyAltObj.tier2Line;
-                        tier2ProbPct = keyAltObj.tier2ProbPct || 78.0;
-                        tier2Approved = Boolean(keyAltObj.tier2Approved);
-                        tier2Mode = keyAltObj.tier2Mode || null;
-                        tier2Label = keyAltObj.tier2Label || "";
-
-                        if (isActiveMomentumArc) {
-                            const safeProbRaw = Math.min(0.96, Math.max(0.05, probFn(safeSpreadVal - finalCalculatedLine)));
-                            safeFloorWinPct = Number((safeProbRaw * 100).toFixed(1));
-                            safeFloorEvPct = Number(calcExpectedValueAndKelly(safeProbRaw, safeFloorOdds).evPercentage.toFixed(2));
-                            safeFloorLabel = `Alt ${safeSpreadVal > 0 ? "+" : ""}${safeSpreadVal.toFixed(2)} (${safeFloorOdds})`;
-                        } else {
-                            safeFloorWinPct = keyAltObj.altProbPct;
-                            safeFloorEvPct = keyAltObj.altEvPct;
-                            safeFloorLabel = keyAltObj.altStr;
-                        }
-
-                        const altSpreadVal = isActiveMomentumArc ? Number((baseAltSpread - spreadArc).toFixed(2)) : baseAltSpread;
-                        ceilingHookNum = altSpreadVal;
-                        const altFmt = isActiveMomentumArc ? altSpreadVal.toFixed(2) : altSpreadVal.toFixed(1);
-                        bdAltLineLabel = `Alt ${altSpreadVal > 0 ? "+" : ""}${altFmt} (+145)`;
-                        bdLongerOdds = 145;
-                        bdReachProb = probFn(altSpreadVal - finalCalculatedLine);
-
-                    } else if (prop.market_type === "total") {
-                        baseProjectedLine = baseTelemetryTotal;
-                        const lgTotEng = (typeof getLeagueEngine === "function") ? getLeagueEngine(gameLeague) : null;
-                        const totProbFn = (gap) => lgTotEng ? (lgTotEng.totalWinProb ? lgTotEng.totalWinProb(gap) : lgTotEng.winProb(gap)) : calcPointGapWinProb(gap);
-                        tipModelProb = Math.max(0.50, totProbFn(Math.abs(baseProjectedLine - vegasLine)));
-
-                        const bdTotObj = (lgTotEng && gameLeague === "NCAA")
-                            ? lgTotEng.safeTotal(vegasLine, baseProjectedLine, envPayload, circPayload, elevBd, hasBackupQb)
-                            : calcReportCalibratedTotalSafe(vegasLine, baseProjectedLine, envPayload, circPayload, elevBd, gameLeague, hasBackupQb);
-                        bdProjectedLine = bdTotObj.ballsDeepTotal;
-                        totalRegime = bdTotObj.regime || "TIP_ALIGNED_SAFE";
-                        bdModelProb = Math.max(0.50, totProbFn(Math.abs(bdProjectedLine - vegasLine)));
-
-                        const bdDirSign = (bdTotObj.safeDir === "U") ? -1 : 1;
-                        const totalArc = isActiveMomentumArc ? calcMomentumArc(sliderVal, 1.15) : 0.0;
-                        if (mode === "balls_deep") {
-                            finalCalculatedLine = bdProjectedLine;
-                            activeModelProb = bdModelProb;
-                        } else if (mode === "davinci") {
-                            const dvTotDelta = (gameRecord.daVinciScript && gameRecord.daVinciScript.isCustom) ? gameRecord.daVinciScript.totalDelta : 0.0;
-                            finalCalculatedLine = Number(Math.max(17.5, Math.min(99.5, bdProjectedLine + dvTotDelta)).toFixed(1));
-                            activeModelProb = Math.max(0.50, totProbFn(Math.abs(finalCalculatedLine - vegasLine)));
-                        } else {
-                            finalCalculatedLine = baseProjectedLine;
-                            activeModelProb = tipModelProb;
-                        }
-
-                        const isUnderActive = (mode === "tip") ? (finalCalculatedLine < vegasLine) : (bdTotObj.safeDir === "U");
-                        safeFloorOdds = bdTotObj.safeOdds || -175;
-                        keyAltNote = (totalRegime === "SHOOTOUT_SAFE_OVER")
-                            ? "Shootout Safe Over"
-                            : (totalRegime === "GRIND_SAFE_UNDER" ? "Grind Safe Under" : "Tip-Aligned Safe Alt");
-
-                        const safeTotalVal = isActiveMomentumArc
-                            ? Number((isUnderActive ? (bdTotObj.safeLine - totalArc) : (bdTotObj.safeLine + totalArc)).toFixed(1))
-                            : bdTotObj.safeLine;
-                        safeFloorHookNum = safeTotalVal;
-                        if (isActiveMomentumArc) {
-                            const safeTotalEdge = isUnderActive ? (safeTotalVal - finalCalculatedLine) : (finalCalculatedLine - safeTotalVal);
-                            const safeTotalProb = Math.min(0.96, Math.max(0.05, totProbFn(safeTotalEdge)));
-                            safeFloorWinPct = Number((safeTotalProb * 100).toFixed(1));
-                            safeFloorEvPct = Number(calcExpectedValueAndKelly(safeTotalProb, safeFloorOdds).evPercentage.toFixed(2));
-                            safeFloorLabel = `Alt ${isUnderActive ? "U" : "O"} ${safeTotalVal.toFixed(1)} (${safeFloorOdds})`;
-                        } else {
-                            safeFloorWinPct = bdTotObj.safeProbPct;
-                            safeFloorEvPct = bdTotObj.safeEvPct;
-                            safeFloorLabel = bdTotObj.safeLabel;
-                        }
-
-                        const baseAltTotal = isUnderActive ? (Math.floor(vegasLine - 3.0) + 0.5) : (Math.floor(vegasLine + 3.0) + 0.5);
-                        const altTotalVal = isActiveMomentumArc
-                            ? Number((isUnderActive ? (baseAltTotal - totalArc) : (baseAltTotal + totalArc)).toFixed(1))
-                            : baseAltTotal;
-                        ceilingHookNum = altTotalVal;
-                        bdAltLineLabel = `Alt ${isUnderActive ? "U" : "O"} ${altTotalVal.toFixed(1)} (+155)`;
-                        bdLongerOdds = 155;
-                        const altTotalEdge = isUnderActive ? (altTotalVal - finalCalculatedLine) : (finalCalculatedLine - altTotalVal);
-                        bdReachProb = totProbFn(altTotalEdge);
-
-                    } else if (prop.market_type === "moneyline") {
-                        const isHomeMl = !isAwayPlayer;
-                        baseProjectedLine = isHomeMl ? m9Base.fairHomeSpread : Number((-m9Base.fairHomeSpread).toFixed(2));
-                        bdProjectedLine = isHomeMl ? m9Bd.fairHomeSpread : Number((-m9Bd.fairHomeSpread).toFixed(2));
-                        const dvMlDelta = (mode === "davinci" && gameRecord.daVinciScript && gameRecord.daVinciScript.isCustom)
-                            ? (isHomeMl ? gameRecord.daVinciScript.spreadDelta : -gameRecord.daVinciScript.spreadDelta)
-                            : 0.0;
-                        finalCalculatedLine = (mode === "balls_deep")
-                            ? bdProjectedLine
-                            : ((mode === "davinci")
-                                ? Number((bdProjectedLine + dvMlDelta).toFixed(2))
-                                : baseProjectedLine);
-
-                        const lgMlEng = (typeof getLeagueEngine === "function") ? getLeagueEngine(gameLeague) : null;
-                        const mlProbFn = (gap) => (lgMlEng && gameLeague === "NCAA") ? lgMlEng.winProb(gap) : calcPointGapWinProb(gap);
-                        tipModelProb = mlProbFn(0.0 - baseProjectedLine);
-                        bdModelProb = mlProbFn(0.0 - bdProjectedLine);
-                        activeModelProb = (mode === "balls_deep") ? bdModelProb : ((mode === "davinci") ? mlProbFn(0.0 - finalCalculatedLine) : tipModelProb);
-
-                        const mlPx = Number(prop.base_odds_over || -110);
-                        const mlPxStr = `${mlPx > 0 ? "+" : ""}${mlPx}`;
-                        safeFloorHookNum = 0.0;
-                        safeFloorOdds = mlPx;
-                        safeFloorWinPct = Number((activeModelProb * 100.0).toFixed(1));
-                        safeFloorEvPct = Number(calcExpectedValueAndKelly(activeModelProb, mlPx).evPercentage.toFixed(2));
-                        keyAltNote = (mlPx > 0) ? "Underdog ML Ambush" : "Straight-Up Favorite ML";
-                        safeFloorLabel = `ML ${mlPxStr}`;
-                        bdAltLineLabel = `${isHomeMl ? cleanHome : cleanAway} -3.5 (+145)`;
-                        bdLongerOdds = 145;
-                        bdReachProb = mlProbFn(-3.5 - finalCalculatedLine);
-
-                    } else {
-                        const gatedMu = gatekeeper.adjustedMu > 0 ? gatekeeper.adjustedMu : (prop.projected_mean_mu || vegasLine || 50);
-                        baseProjectedLine = Number(gatedMu.toFixed(1));
-                        const varianceSigma2 = prop.projected_variance_sigma2 || 225;
-                        tipModelProb = calcGammaSurvivalProb(baseProjectedLine, varianceSigma2, vegasLine || 45.5).trueOverProb;
-
-                        const m13PropMult = isUnderdogPlayer ? (m13Details.propMeanMultDog || 1.0) : (m13Details.propMeanMultFav || 1.0);
-                        bdProjectedLine = Number((baseProjectedLine * m13PropMult).toFixed(1));
-                        bdModelProb = Math.max(0.01, Math.min(0.99, calcGammaSurvivalProb(bdProjectedLine, varianceSigma2, vegasLine || 45.5).trueOverProb));
-
-                        const propArcPct = isActiveMomentumArc ? calcMomentumArc(sliderVal, 0.085) : 0.0;
-                        if (mode === "tip") {
-                            finalCalculatedLine = baseProjectedLine;
-                            activeModelProb = tipModelProb;
-                        } else if (mode === "balls_deep") {
-                            finalCalculatedLine = bdProjectedLine;
-                            activeModelProb = bdModelProb;
-                        } else {
-                            finalCalculatedLine = Math.max(1, Number((bdProjectedLine * (1.0 + propArcPct)).toFixed(1)));
-                            activeModelProb = calcGammaSurvivalProb(finalCalculatedLine, varianceSigma2, vegasLine || 45.5).trueOverProb;
-                        }
-
-                        const baseFloorMilestone = Math.max(5, Math.round((baseProjectedLine * 0.70) / 5) * 5);
-                        const safeFloorMilestone = isActiveMomentumArc ? Math.max(1, Number((finalCalculatedLine * 0.70).toFixed(1))) : baseFloorMilestone;
-                        safeFloorHookNum = safeFloorMilestone;
-                        safeFloorOdds = -190;
-                        safeFloorWinPct = Number((Math.min(0.97, Math.max(0.05, calcGammaSurvivalProb(finalCalculatedLine, varianceSigma2, safeFloorMilestone).trueOverProb)) * 100).toFixed(1));
-                        safeFloorLabel = `${safeFloorMilestone}+ Safe Floor (-190)`;
-
-                        const baseCeilMilestone = Math.max(10, Math.round((baseProjectedLine * 1.25) / 5) * 5);
-                        const ceilingMilestone = isActiveMomentumArc ? Math.max(5, Number((finalCalculatedLine * 1.25).toFixed(1))) : baseCeilMilestone;
-                        ceilingHookNum = ceilingMilestone;
-                        bdAltLineLabel = `${ceilingMilestone}+ Escalator (+160)`;
-                        bdLongerOdds = 160;
-                        bdReachProb = Math.max(0.05, calcGammaSurvivalProb(finalCalculatedLine, varianceSigma2, ceilingMilestone).trueOverProb);
-                    }
-
-                    const pickTeamCode = (prop.market_type === "spread")
-                        ? (isHomeSpread ? cleanHome : cleanAway)
-                        : (prop.market_type === "moneyline" ? (isAwayPlayer ? cleanAway : cleanHome) : `${cleanAway}/${cleanHome}`);
-                    let shortTitle = cleanLabelCodes(prop.player);
-                    let tipDisplayLabel = cleanLabelCodes(prop.player);
-                    let activeDisplayLabel = cleanLabelCodes(prop.player);
-                    let lineDisplay = fmtSigned(vegasLine);
-                    const mlOddsVal = Number(prop.base_odds_over || -110);
-                    const isUnderdogMl = Boolean(prop.market_type === "moneyline" && (prop.is_underdog || mlOddsVal > 0));
-                    const mlCredFloor = isUnderdogMl ? ML_DOG_SMASH_FLOOR : 0.48;
-                    const mlCredible = Boolean(prop.market_type !== "moneyline" || (activeModelProb >= mlCredFloor && mlOddsVal <= 300));
-                    const isUpsetMlPick = Boolean(prop.market_type === "moneyline" && isUnderdogMl && activeModelProb > 0.50);
-
-                    if (prop.market_type === "spread") {
-                        shortTitle = `${pickTeamCode} ${fmtSigned(vegasLine)}`;
-                        lineDisplay = fmtSigned(vegasLine);
-                    } else if (prop.market_type === "moneyline") {
-                        const mlPx = Number(prop.base_odds_over || -110);
-                        const mlPxStr = `${mlPx > 0 ? "+" : ""}${mlPx}`;
-                        shortTitle = `${pickTeamCode} ML (${mlPxStr})`;
-                        lineDisplay = `ML ${mlPxStr}`;
-                    } else if (prop.market_type === "total") {
-                        const isUnderTip = baseProjectedLine < vegasLine;
-                        const isUnderActive = finalCalculatedLine < vegasLine;
-                        shortTitle = `${cleanAway}/${cleanHome} ${isUnderActive ? "U" : "O"} ${vegasLine}`;
-                        lineDisplay = `${isUnderActive ? "U" : "O"} ${vegasLine}`;
-                        tipDisplayLabel = `${cleanAway}@${cleanHome} Total (${isUnderTip ? "U" : "O"} ${vegasLine})`;
-                        activeDisplayLabel = `${cleanAway}@${cleanHome} Total (${isUnderActive ? "U" : "O"} ${vegasLine})`;
-                    }
-
-                    let bdSideOdds = prop.base_odds_over || -110;
-                    let activeSideOdds = prop.base_odds_over || -110;
-                    if (prop.market_type === "total") {
-                        const tipIsUnder = baseProjectedLine < vegasLine;
-                        if ((bdProjectedLine < vegasLine) !== tipIsUnder && prop.base_odds_under) bdSideOdds = prop.base_odds_under;
-                        if ((finalCalculatedLine < vegasLine) !== tipIsUnder && prop.base_odds_under) activeSideOdds = prop.base_odds_under;
-                    }
-
-                    const m2Tip = calcExpectedValueAndKelly(tipModelProb, prop.base_odds_over || -110);
-                    const m2Bd = calcExpectedValueAndKelly(bdModelProb, bdSideOdds);
-                    const m2BdAlt = calcExpectedValueAndKelly(bdReachProb, bdLongerOdds);
-                    const m2Active = calcExpectedValueAndKelly(activeModelProb, activeSideOdds);
-
-                    const tipEvPct = Number(m2Tip.evPercentage.toFixed(2));
-                    const activeEvPct = Number(m2Active.evPercentage.toFixed(2));
-                    const rawTipTier = getTierFromEv(tipEvPct);
-                    const rawActiveTier = getTierFromEv(activeEvPct);
-                    const tipCredible = (prop.market_type !== "moneyline") || (tipModelProb >= mlCredFloor && mlOddsVal <= 300);
-                    const isDivQuarantine = Boolean(
-                        prop.divergence_quarantined ||
-                        prop.tier_badge === "DIVERGENCE" ||
-                        (prop.market_type === "spread" && gameRecord.top25SpreadQuarantined)
-                    );
-                    let tipBadge = gatekeeper.blocked ? "PASS" : ((rawTipT
+    const safeLine = (tipDir === "U") ? (Math.floor(vTot + 5.0) +
