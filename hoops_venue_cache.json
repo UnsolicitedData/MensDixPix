@@ -1,4 +1,16 @@
 {
+  "albuquerque|nm|usa": {
+    "elev_m": 1511,
+    "lat": 35.08,
+    "lon": -106.65,
+    "tz": -7
+  },
+  "ames|ia|usa": {
+    "elev_m": 287,
+    "lat": 42.03,
+    "lon": -93.62,
+    "tz": -6
+  },
   "bloomington|in|usa": {
     "elev_m": 235,
     "lat": 39.17,
@@ -17,17 +29,35 @@
     "lon": -87.65,
     "tz": -6
   },
+  "davidson|nc|usa": {
+    "elev_m": 256,
+    "lat": 35.5,
+    "lon": -80.84,
+    "tz": -5
+  },
   "davis|ca|usa": {
     "elev_m": 16,
     "lat": 38.54,
     "lon": -121.74,
     "tz": -8
   },
+  "des moines|ia|usa": {
+    "elev_m": 266,
+    "lat": 41.6,
+    "lon": -93.61,
+    "tz": -6
+  },
   "durham|nc|usa": {
     "elev_m": 123,
     "lat": 35.99,
     "lon": -78.9,
     "tz": -5
+  },
+  "edwardsville|il|usa": {
+    "elev_m": 165,
+    "lat": 38.81,
+    "lon": -89.95,
+    "tz": -6
   },
   "evansville|in|usa": {
     "elev_m": 118,
@@ -47,17 +77,47 @@
     "lon": -91.53,
     "tz": -6
   },
+  "irvine|ca|usa": {
+    "elev_m": 17,
+    "lat": 33.67,
+    "lon": -117.82,
+    "tz": -8
+  },
   "lynchburg|va|usa": {
     "elev_m": 192,
     "lat": 37.41,
     "lon": -79.14,
     "tz": -5
   },
+  "missoula|mt|usa": {
+    "elev_m": 978,
+    "lat": 46.87,
+    "lon": -113.99,
+    "tz": -7
+  },
   "nashville|tn|usa": {
     "elev_m": 170,
     "lat": 36.17,
     "lon": -86.78,
     "tz": -6
+  },
+  "new rochelle|ny|usa": {
+    "elev_m": 26,
+    "lat": 40.91,
+    "lon": -73.78,
+    "tz": -5
+  },
+  "ogden|ut|usa": {
+    "elev_m": 1311,
+    "lat": 41.22,
+    "lon": -111.97,
+    "tz": -7
+  },
+  "pittsburgh|pa|usa": {
+    "elev_m": 233,
+    "lat": 40.44,
+    "lon": -80.0,
+    "tz": -5
   },
   "pocatello|id|usa": {
     "elev_m": 1360,
@@ -71,10 +131,34 @@
     "lon": -119.81,
     "tz": -8
   },
+  "richmond|ky|usa": {
+    "elev_m": 289,
+    "lat": 37.75,
+    "lon": -84.29,
+    "tz": -5
+  },
+  "richmond|va|usa": {
+    "elev_m": 64,
+    "lat": 37.55,
+    "lon": -77.46,
+    "tz": -5
+  },
   "riverdale|ny|usa": {
     "elev_m": 159,
     "lat": 34.14,
     "lon": -118.26,
+    "tz": -8
+  },
+  "st. george|ut|usa": {
+    "elev_m": 823,
+    "lat": 37.1,
+    "lon": -113.58,
+    "tz": -7
+  },
+  "stanford|ca|usa": {
+    "elev_m": 23,
+    "lat": 37.42,
+    "lon": -122.17,
     "tz": -8
   },
   "staten island|ny|usa": {
@@ -82,6 +166,12 @@
     "lat": 40.56,
     "lon": -74.14,
     "tz": -5
+  },
+  "valparaiso|in|usa": {
+    "elev_m": 242,
+    "lat": 41.47,
+    "lon": -87.06,
+    "tz": -6
   },
   "washington|dc|usa": {
     "elev_m": 7,
