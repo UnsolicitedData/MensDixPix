@@ -576,9 +576,40 @@ def build_hoops_payload():
         except Exception:
             roster_ov = {}
 
-    ncaab_state = ncaab.build_live_ncaab_state(season=season_yr, roster_overrides=roster_ov)
-    espn_lookup, free_odds_games = fetch_espn_hoops_events(now_utc, days_back=2, days_forward=3)
+    t0 = time.time()
+    print(f"[1/4] Building live {season_yr} D-I Men's CBB ratings + ESPN schedules...", flush=True)
+    with ThreadPoolExecutor(max_workers=2) as boot_pool:
+        f_state = boot_pool.submit(ncaab.build_live_ncaab_state, season_yr, None, roster_ov)
+        f_espn = boot_pool.submit(fetch_espn_hoops_events, now_utc, 2, 3)
+        ncaab_state = f_state.result()
+        espn_lookup, free_odds_games = f_espn.result()
+    print(f"[2/4] Core + ESPN synced in {time.time() - t0:.1f}s | Fetching basketball_ncaab odds...", flush=True)
     odds_games, key_slot, credits_rem = fetch_live_hoops_odds(free_odds_games)
+
+    # Pre-geocode ONLY active-slate cities concurrently (10-40 cities in ~2s instead of 364 sequentially!)
+    active_geo_tasks = []
+    seen_city_keys = set()
+    for og in odds_games:
+        hf = str(og.get("home_team") or "").strip()
+        af = str(og.get("away_team") or "").strip()
+        for nm in (hf, af):
+            tm = ncaab_state["by_name"].get(ncaab.norm_hoops_name(nm))
+            if tm and tm.get("home_city"):
+                ck = (tm.get("home_city", ""), tm.get("home_state", ""), tm.get("home_country", "USA"))
+                if ck not in seen_city_keys:
+                    seen_city_keys.add(ck)
+                    active_geo_tasks.append(ck)
+        ev_pre = lookup_espn_hoops_event(espn_lookup, og.get("away_code_hint", ""), og.get("home_code_hint", ""), af, hf)
+        if ev_pre and ev_pre.get("venue_city"):
+            ck = (ev_pre.get("venue_city", ""), ev_pre.get("venue_state", ""), ev_pre.get("venue_country", "USA"))
+            if ck not in seen_city_keys:
+                seen_city_keys.add(ck)
+                active_geo_tasks.append(ck)
+    if active_geo_tasks:
+        print(f"[3/4] Syncing exact coordinates/elevation for {len(active_geo_tasks)} active-slate cities...", flush=True)
+        with ThreadPoolExecutor(max_workers=8) as gpool:
+            list(gpool.map(lambda t: ncaab.geocode_city_open_meteo(t[0], t[1], t[2]), active_geo_tasks))
+    print(f"[4/4] Evaluating {len(odds_games)} matchups & auto-grading finals ({time.time() - t0:.1f}s elapsed)...", flush=True)
 
     games_slate = []
     seen_gids = set()
@@ -633,6 +664,8 @@ def build_hoops_payload():
         v_info = ncaab.resolve_hoops_venue(espn_ev, home_code, home_team_meta=hm_state)
         is_neutral = bool(v_info["neutral_site"])
 
+        ncaab.ensure_team_campus_geo(am_state)
+        ncaab.ensure_team_campus_geo(hm_state)
         # True travel miles & timezone shifts from each team's campus to the ACTUAL synced venue
         a_lat = (am_state or {}).get("home_lat", 39.50)
         a_lon = (am_state or {}).get("home_lon", -86.15)
