@@ -11,11 +11,23 @@
     "lon": -93.62,
     "tz": -6
   },
+  "atlanta|ga|usa": {
+    "elev_m": 320,
+    "lat": 33.75,
+    "lon": -84.39,
+    "tz": -5
+  },
   "bloomington|in|usa": {
     "elev_m": 235,
     "lat": 39.17,
     "lon": -86.53,
     "tz": -5
+  },
+  "brookings|sd|usa": {
+    "elev_m": 494,
+    "lat": 44.31,
+    "lon": -96.8,
+    "tz": -6
   },
   "charlotte|nc|usa": {
     "elev_m": 229,
@@ -28,6 +40,18 @@
     "lat": 41.85,
     "lon": -87.65,
     "tz": -6
+  },
+  "cleveland|oh|usa": {
+    "elev_m": 199,
+    "lat": 41.5,
+    "lon": -81.7,
+    "tz": -5
+  },
+  "corvallis|or|usa": {
+    "elev_m": 71,
+    "lat": 44.56,
+    "lon": -123.26,
+    "tz": -8
   },
   "davidson|nc|usa": {
     "elev_m": 256,
@@ -63,6 +87,18 @@
     "elev_m": 118,
     "lat": 37.97,
     "lon": -87.56,
+    "tz": -6
+  },
+  "fort collins|co|usa": {
+    "elev_m": 1525,
+    "lat": 40.59,
+    "lon": -105.08,
+    "tz": -7
+  },
+  "grambling|la|usa": {
+    "elev_m": 93,
+    "lat": 32.53,
+    "lon": -92.71,
     "tz": -6
   },
   "high point|nc|usa": {
@@ -107,6 +143,12 @@
     "lon": -73.78,
     "tz": -5
   },
+  "normal|il|usa": {
+    "elev_m": 244,
+    "lat": 40.51,
+    "lon": -88.99,
+    "tz": -6
+  },
   "ogden|ut|usa": {
     "elev_m": 1311,
     "lat": 41.22,
@@ -147,6 +189,12 @@
     "elev_m": 159,
     "lat": 34.14,
     "lon": -118.26,
+    "tz": -8
+  },
+  "san jose|ca|usa": {
+    "elev_m": 26,
+    "lat": 37.34,
+    "lon": -121.89,
     "tz": -8
   },
   "st. george|ut|usa": {
