@@ -1,20 +1,25 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v335.4)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v336.1)
 100% Isolated from Football (NEVER reads or writes data.json, scraper.py, or v250_core_engine.py).
-Target Feed: ./hoops_data.json  |  Consumed by: js/app_controller.js (v268.0 HoopsState) & js/math_engine.js (v333)
+Target Feed: ./hoops_data.json  |  Consumed by: js/app_controller.js (v268.5 HoopsState) & js/math_engine.js (v336.0)
 
 Pipeline:
-  1. Pulls live Men's CBB odds (spreads, totals, h2h) from The Odds API (basketball_ncaab) with
-     automatic Key #1 -> Key #2 failover AND $0 ESPN MBB Free Odds fallback.
-  2. Pulls live ESPN MBB Scoreboard across yesterday + today + next 3 days (groups=50&limit=400)
-     with UNORDERED (away, home) / (home, away) matching + automatic score swap so flipped
-     neutral-site tournaments NEVER sync the wrong venue or grade backwards.
-  3. Runs ncaab_core_engine.py (15-pass Ridge SOS, M7 Arena/Ball-PSI/Sightline, M8 MTE/B2B/Travel,
-     M11 Neutral-Site Net Elevation + Bench, M12 Steals + Blocks + 2H FT Closer, M13 OReb%/DReb% Glass).
-  4. Enforces PRE-TIP LOCK FIREWALL (live/started games retain frozen pre-tip lines; never overwritten
-     by halftime spreads), locks Flagship 5-Pack & Porky's Fades, auto-grades completed finals into
-     all 7 Ledger Vaults, and writes ./hoops_data.json atomically.
+  1. Pulls live & recent Men's CBB events + opening/closing odds (`timestamped_odds` & `odd.closing`)
+     from theScore (`api.thescore.com/ncaab/events`) concurrently with ESPN MBB Scoreboard & Ridge Core.
+  2. 3-Tier Live Odds Chain:
+       - Tier 1: The Odds API (`basketball_ncaab`, Key #1 -> Key #2 failover) enriched with theScore
+                 Open -> Current Steam & missing-market backfill (totals/MLs/mid-majors).
+       - Tier 2 (#1 $0 Backup): theScore (`THESCORE_FREE`) full D-I board with open/current odds.
+       - Tier 3 (#2 $0 Backup): ESPN Free Odds (`ESPN_FREE`).
+  3. Unordered ESPN MBB Scoreboard sync across [today - 2d .. today + 3d] (groups=50&limit=400) for
+     exact neutral-site/venue metadata, automatic Postseason Regime detection (`REGULAR` / `CONF_TOURNEY` /
+     `MARCH_MADNESS`), and score grading with automatic score-swap on flipped neutral matchups.
+  4. Runs ncaab_core_engine.py (v336.0: Clean D-I Flat-Decay Ridge C3, T1 Asymmetric Tempo, PBP Clutch FT
+     & Pressure/Zone splits, Block 3 Convergence, Dome Sightline Under & Auto Postseason Guards).
+  5. Enforces PRE-TIP LOCK FIREWALL + theScore Closing Line Value (CLV) & Missed-Window Receipt Backfill,
+     locks Flagship 5-Pack & Porky's Fades, auto-grades finals into all 7 Ledger Vaults, and writes
+     ./hoops_data.json atomically.
 """
 
 import argparse
@@ -39,7 +44,12 @@ ODDS_API_KEYS = [
 ]
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixHoopsScraper/335.0",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixHoopsScraper/336.1",
+    "Accept": "application/json",
+}
+
+THESCORE_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
     "Accept": "application/json",
 }
 
@@ -51,7 +61,361 @@ BLOWOUT_SMASH_CAP = 22.5
 
 
 # ==============================================================================
-# 1. UNORDERED ESPN MBB SCOREBOARD, VENUE & FREE-ODDS FETCHERS
+# 1. theScore PUBLIC API — OPEN/CURRENT/CLOSING ODDS, STEAM & CLV ENGINE ($0)
+# ==============================================================================
+def _match_thescore_team_tok(tok, team_obj):
+    if not tok or not isinstance(team_obj, dict):
+        return False
+    t_up = str(tok).strip().upper()
+    t_nk = ncaab.norm_hoops_name(tok)
+    for k in ("abbreviation", "short_name", "medium_name", "name", "full_name", "location", "market"):
+        v = team_obj.get(k)
+        if not v:
+            continue
+        v_up = str(v).strip().upper()
+        if t_up == v_up or ncaab.map_hoops_code(t_up) == ncaab.map_hoops_code(v_up):
+            return True
+        if t_nk and t_nk == ncaab.norm_hoops_name(v):
+            return True
+    return False
+
+
+def _parse_thescore_spread_str(line_str, home_obj, away_obj):
+    """Parses theScore spread strings like 'DUKE -6.5', 'PK', 'EVEN', or '-6.5' into home_spread."""
+    if line_str is None:
+        return None
+    if isinstance(line_str, (int, float)):
+        return float(line_str)
+    s = str(line_str).strip()
+    if not s:
+        return None
+    if "," in s:
+        s = s.split(",", 1)[0].strip()
+    su = s.upper()
+    if su in ("PK", "PICK", "EVEN", "EV", "0", "0.0"):
+        return 0.0
+    m = re.match(r"^([A-Z0-9&.\-\s']+?)\s+([+-]?\d+(?:\.\d+)?)$", su)
+    if m:
+        tok, num_s = m.group(1).strip(), m.group(2)
+        val = ncaab.fval({"v": num_s}, "v")
+        if val is None:
+            return None
+        if _match_thescore_team_tok(tok, home_obj):
+            return float(val)
+        if _match_thescore_team_tok(tok, away_obj):
+            return float(-val)
+        h_full = str((home_obj or {}).get("full_name") or "").upper()
+        a_full = str((away_obj or {}).get("full_name") or "").upper()
+        if tok in h_full and tok not in a_full:
+            return float(val)
+        if tok in a_full and tok not in h_full:
+            return float(-val)
+    bare = ncaab.fval({"v": su}, "v")
+    return float(bare) if bare is not None else None
+
+
+def _parse_thescore_ou_str(ou_val, closing_str=None):
+    v = ncaab.fval({"v": ou_val}, "v")
+    if v is not None and 85.0 <= v <= 230.0:
+        return float(v)
+    if closing_str:
+        m = re.search(r"o\s*/\s*u\s*([0-9]+(?:\.[0-9]+)?)", str(closing_str), re.I)
+        if m:
+            v2 = ncaab.fval({"v": m.group(1)}, "v")
+            if v2 is not None and 85.0 <= v2 <= 230.0:
+                return float(v2)
+    return None
+
+
+def parse_thescore_event_odds(ev):
+    """
+    Extracts current/closing AND opening spread, total, and moneyline from a theScore event.
+    Reads `timestamped_odds` (first snapshot = open, last snapshot = latest/close) AND `odd`.
+    """
+    if not isinstance(ev, dict):
+        return None
+    h_obj = ev.get("home_team") or {}
+    a_obj = ev.get("away_team") or {}
+    odd = ev.get("odd") or {}
+    ts_list = ev.get("timestamped_odds") or []
+
+    home_sp = None
+    tot = None
+    home_ml = None
+    away_ml = None
+    open_sp = None
+    open_tot = None
+
+    if isinstance(ts_list, list) and ts_list:
+        for snap in ts_list:
+            if not isinstance(snap, dict):
+                continue
+            sp_s = ncaab.fval(snap, "point_spread_home", "home_spread", "spread_home")
+            tot_s = ncaab.fval(snap, "total", "over_under")
+            hml_s = ncaab.fval(snap, "money_line_home", "home_money_line", "home_odd")
+            aml_s = ncaab.fval(snap, "money_line_away", "away_money_line", "away_odd")
+            if sp_s is not None:
+                if open_sp is None:
+                    open_sp = float(sp_s)
+                home_sp = float(sp_s)
+            if tot_s is not None and 85.0 <= tot_s <= 230.0:
+                if open_tot is None:
+                    open_tot = float(tot_s)
+                tot = float(tot_s)
+            if hml_s is not None:
+                home_ml = int(round(hml_s))
+            if aml_s is not None:
+                away_ml = int(round(aml_s))
+
+    if isinstance(odd, dict) and odd:
+        if home_sp is None:
+            num_sp = ncaab.fval(odd, "point_spread_home", "home_spread", "home_point_spread")
+            if num_sp is not None:
+                home_sp = float(num_sp)
+        if home_sp is None and odd.get("closing"):
+            home_sp = _parse_thescore_spread_str(odd.get("closing"), h_obj, a_obj)
+        if home_sp is None and odd.get("line"):
+            home_sp = _parse_thescore_spread_str(odd.get("line"), h_obj, a_obj)
+
+        if tot is None:
+            tot = _parse_thescore_ou_str(odd.get("over_under") or odd.get("total"), odd.get("closing"))
+
+        if home_ml is None:
+            hml = ncaab.fval(odd, "money_line_home", "home_money_line", "home_odd")
+            if hml is not None:
+                home_ml = int(round(hml))
+        if away_ml is None:
+            aml = ncaab.fval(odd, "money_line_away", "away_money_line", "away_odd")
+            if aml is not None:
+                away_ml = int(round(aml))
+
+    if home_sp is None and tot is None and home_ml is None:
+        return None
+
+    ev_status = str(ev.get("event_status") or ev.get("status") or "").lower()
+    is_closed = bool(
+        ev_status in ("final", "in_progress", "completed", "post")
+        or (isinstance(odd, dict) and odd.get("closing"))
+    )
+
+    return {
+        "home_spread": home_sp,
+        "total": tot,
+        "home_ml": home_ml,
+        "away_ml": away_ml,
+        "open_home_sp": open_sp,
+        "open_tot": open_tot,
+        "closing_home_sp": home_sp if is_closed else None,
+        "closing_tot": tot if is_closed else None,
+        "event_status": ev_status,
+    }
+
+
+def _build_synthetic_odds_game(game_id_str, commence_iso, home_full, away_full, home_code, away_code, od, book_key, book_title):
+    """Wraps free odds (theScore or ESPN) into the exact consensus bookmaker schema used by extract_consensus_markets."""
+    markets = []
+    if od.get("home_spread") is not None:
+        markets.append({
+            "key": "spreads",
+            "outcomes": [
+                {"name": home_full, "point": float(od["home_spread"]), "price": -110},
+                {"name": away_full, "point": float(-od["home_spread"]), "price": -110},
+            ],
+        })
+    if od.get("total") is not None:
+        markets.append({
+            "key": "totals",
+            "outcomes": [
+                {"name": "Over", "point": float(od["total"]), "price": -110},
+                {"name": "Under", "point": float(od["total"]), "price": -110},
+            ],
+        })
+    if od.get("home_ml") is not None and od.get("away_ml") is not None:
+        markets.append({
+            "key": "h2h",
+            "outcomes": [
+                {"name": home_full, "price": int(round(od["home_ml"]))},
+                {"name": away_full, "price": int(round(od["away_ml"]))},
+            ],
+        })
+    if not markets:
+        return None
+    return {
+        "id": game_id_str,
+        "commence_time": commence_iso,
+        "home_team": home_full,
+        "away_team": away_full,
+        "home_code_hint": home_code,
+        "away_code_hint": away_code,
+        "odds_source_hint": book_key,
+        "bookmakers": [{"key": book_key, "title": book_title, "markets": markets}],
+    }
+
+
+def fetch_thescore_hoops_odds(now_utc=None, days_back=2, days_forward=3):
+    """
+    Pulls all NCAAB events from api.thescore.com across [today - days_back .. today + days_forward]
+    in 12-hour UTC slices (rpp=250).
+    Returns:
+      - ts_lookup: unordered index (direct + reversed orientation with auto-inverted spreads/MLs)
+      - ts_pregame_games: Odds-API-compatible list of pre-game events for $0 primary failover & mid-major backfill
+      - stats: dict(events_total, events_with_odds, open_close_pairs)
+    """
+    ref = now_utc or datetime.now(timezone.utc)
+    d0 = (ref - timedelta(days=days_back)).date()
+    d1 = (ref + timedelta(days=days_forward)).date()
+    slices = []
+    cur = d0
+    while cur <= d1:
+        nxt = cur + timedelta(days=1)
+        c_s, n_s = cur.strftime("%Y-%m-%d"), nxt.strftime("%Y-%m-%d")
+        slices.append((c_s, f"{c_s}T08:00:00Z,{c_s}T21:00:00Z"))
+        slices.append((c_s, f"{c_s}T21:00:00Z,{n_s}T08:00:00Z"))
+        cur = nxt
+
+    def _pull_slice(item):
+        day_iso, rng = item
+        url = f"https://api.thescore.com/ncaab/events?game_date.in={rng}&rpp=250"
+        for _ in range(2):
+            try:
+                r = requests.get(url, headers=THESCORE_HEADERS, timeout=14)
+                if r.status_code == 200:
+                    data = r.json()
+                    if isinstance(data, list):
+                        return day_iso, data
+                elif r.status_code == 429:
+                    time.sleep(1.0)
+            except Exception:
+                time.sleep(0.35)
+        return day_iso, []
+
+    ts_lookup = {}
+    ts_pregame_games = []
+    seen_ids = set()
+    ev_total = 0
+    ev_odds = 0
+    ev_open_close = 0
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for day_iso, ev_list in pool.map(_pull_slice, slices):
+            for ev in ev_list:
+                if not isinstance(ev, dict):
+                    continue
+                eid = ev.get("id")
+                if eid in seen_ids:
+                    continue
+                seen_ids.add(eid)
+                ev_total += 1
+                od = parse_thescore_event_odds(ev)
+                if not od:
+                    continue
+                ev_odds += 1
+                if od.get("open_home_sp") is not None and od.get("home_spread") is not None:
+                    ev_open_close += 1
+
+                h_obj = ev.get("home_team") or {}
+                a_obj = ev.get("away_team") or {}
+                h_ab = ncaab.map_hoops_code(h_obj.get("abbreviation"))
+                a_ab = ncaab.map_hoops_code(a_obj.get("abbreviation"))
+                h_full = str(h_obj.get("full_name") or h_obj.get("name") or h_ab).strip()
+                a_full = str(a_obj.get("full_name") or a_obj.get("name") or a_ab).strip()
+
+                raw_gd = str(ev.get("game_date") or "").strip()
+                commence_iso = raw_gd
+                if commence_iso and not commence_iso.endswith("Z"):
+                    commence_iso = commence_iso[:19] + "Z" if len(commence_iso) >= 19 else f"{day_iso}T00:00:00Z"
+
+                rec = dict(od)
+                rec.update({
+                    "thescore_id": eid,
+                    "commence_time": commence_iso,
+                    "home_code": h_ab, "away_code": a_ab,
+                    "home_full": h_full, "away_full": a_full,
+                    "swapped": False,
+                })
+                rev_rec = {
+                    "thescore_id": eid,
+                    "commence_time": commence_iso,
+                    "home_code": a_ab, "away_code": h_ab,
+                    "home_full": a_full, "away_full": h_full,
+                    "home_spread": (-od["home_spread"]) if od["home_spread"] is not None else None,
+                    "total": od["total"],
+                    "home_ml": od["away_ml"],
+                    "away_ml": od["home_ml"],
+                    "open_home_sp": (-od["open_home_sp"]) if od["open_home_sp"] is not None else None,
+                    "open_tot": od["open_tot"],
+                    "closing_home_sp": (-od["closing_home_sp"]) if od["closing_home_sp"] is not None else None,
+                    "closing_tot": od["closing_tot"],
+                    "event_status": od["event_status"],
+                    "swapped": True,
+                }
+
+                h_nks = {ncaab.norm_hoops_name(h_obj.get(k)) for k in ("full_name", "name", "medium_name", "short_name") if h_obj.get(k)}
+                a_nks = {ncaab.norm_hoops_name(a_obj.get(k)) for k in ("full_name", "name", "medium_name", "short_name") if a_obj.get(k)}
+                h_nks.discard(""); a_nks.discard("")
+
+                d_dt = datetime.strptime(day_iso, "%Y-%m-%d").date()
+                day_keys = [
+                    day_iso,
+                    (d_dt - timedelta(days=1)).strftime("%Y-%m-%d"),
+                    (d_dt + timedelta(days=1)).strftime("%Y-%m-%d"),
+                ]
+                for dk in day_keys:
+                    if a_ab and h_ab:
+                        ts_lookup.setdefault(f"{dk}|code:{a_ab}__{h_ab}", rec)
+                        ts_lookup.setdefault(f"{dk}|code:{h_ab}__{a_ab}", rev_rec)
+                    for an in a_nks:
+                        for hn in h_nks:
+                            ts_lookup.setdefault(f"{dk}|name:{an}__{hn}", rec)
+                            ts_lookup.setdefault(f"{dk}|name:{hn}__{an}", rev_rec)
+
+                # Also index dateless latest entry as gentle fallback for ledger lookup
+                if a_ab and h_ab:
+                    ts_lookup.setdefault(f"any|code:{a_ab}__{h_ab}", rec)
+                    ts_lookup.setdefault(f"any|code:{h_ab}__{a_ab}", rev_rec)
+                for an in a_nks:
+                    for hn in h_nks:
+                        ts_lookup.setdefault(f"any|name:{an}__{hn}", rec)
+                        ts_lookup.setdefault(f"any|name:{hn}__{an}", rev_rec)
+
+                if od["event_status"] in ("pre_game", "pre", "scheduled", ""):
+                    syn = _build_synthetic_odds_game(
+                        f"thescore_{eid}", commence_iso, h_full, a_full, h_ab, a_ab, od,
+                        "thescore", "theScore Free Odds",
+                    )
+                    if syn:
+                        ts_pregame_games.append(syn)
+
+    stats = {"events_total": ev_total, "events_with_odds": ev_odds, "open_close_pairs": ev_open_close}
+    print(f"[theScore - NCAAB] Synced {ev_total} events ({ev_odds} w/odds, {ev_open_close} w/Open->Current history)", flush=True)
+    return ts_lookup, ts_pregame_games, stats
+
+
+def lookup_thescore_hoops_odds(ts_lookup, date_iso, away_code, home_code, away_full="", home_full=""):
+    """Unordered theScore odds lookup with +/-1d tolerance and automatic neutral-site spread/ML flip."""
+    if not ts_lookup:
+        return None
+    dt_s = str(date_iso or "")[:10]
+    ac = ncaab.map_hoops_code(away_code)
+    hc = ncaab.map_hoops_code(home_code)
+    an = ncaab.norm_hoops_name(away_full)
+    hn = ncaab.norm_hoops_name(home_full)
+
+    prefixes = [dt_s, "any"] if dt_s else ["any"]
+    for pref in prefixes:
+        if an and hn:
+            hit = ts_lookup.get(f"{pref}|name:{an}__{hn}")
+            if hit:
+                return hit
+        if ac and hc:
+            hit = ts_lookup.get(f"{pref}|code:{ac}__{hc}")
+            if hit:
+                return hit
+    return None
+
+
+# ==============================================================================
+# 2. UNORDERED ESPN MBB SCOREBOARD, VENUE & SECONDARY FREE-ODDS FETCHERS
 # ==============================================================================
 def _parse_espn_odds_list(odds_list, home_code, away_code):
     """Extracts home_spread, total, home_ml, away_ml from ESPN pickcenter/odds."""
@@ -157,6 +521,11 @@ def fetch_espn_hoops_events(now_utc=None, days_back=2, days_forward=3):
             if commence_iso and not commence_iso.endswith("Z"):
                 commence_iso = commence_iso[:16] + ":00Z" if len(commence_iso) == 16 else commence_iso
 
+            notes = c0.get("notes") or []
+            headline = " | ".join(str(n.get("headline") or "") for n in notes if isinstance(n, dict))
+            st_num = int((ev.get("season") or {}).get("type") or 2)
+            post_regime, post_round = ncaab.classify_hoops_postseason(headline, st_num, commence_iso[:10])
+
             base_rec = {
                 "event_id": eid,
                 "commence_time": commence_iso,
@@ -165,7 +534,10 @@ def fetch_espn_hoops_events(now_utc=None, days_back=2, days_forward=3):
                 "home_code": h_abbr, "away_code": a_abbr,
                 "home_full": h_full, "away_full": a_full,
                 "home_score": h_sc, "away_score": a_sc,
-                "neutral_site": bool(c0.get("neutralSite", False)),
+                "neutral_site": bool(c0.get("neutralSite", False) or post_regime == "MARCH_MADNESS"),
+                "postseason_regime": post_regime,
+                "tournament_round": post_round,
+                "headline": headline,
                 "venue_name": str(venue.get("fullName") or "").strip(),
                 "venue_city": str(addr.get("city") or "").strip(),
                 "venue_state": str(addr.get("state") or "").strip(),
@@ -181,7 +553,6 @@ def fetch_espn_hoops_events(now_utc=None, days_back=2, days_forward=3):
                 "swapped": True,
             })
 
-            # Index direct + reversed by code AND full normalized team name
             if a_abbr and h_abbr:
                 lookup[f"code:{a_abbr}__{h_abbr}"] = base_rec
                 lookup.setdefault(f"code:{h_abbr}__{a_abbr}", rev_rec)
@@ -189,42 +560,14 @@ def fetch_espn_hoops_events(now_utc=None, days_back=2, days_forward=3):
                 lookup[f"name:{a_nk}__{h_nk}"] = base_rec
                 lookup.setdefault(f"name:{h_nk}__{a_nk}", rev_rec)
 
-            # Build $0 ESPN Free Odds item for pre-game events with lines
             parsed_od = _parse_espn_odds_list(c0.get("odds"), h_abbr, a_abbr)
             if parsed_od and state == "pre":
-                markets = [
-                    {
-                        "key": "spreads",
-                        "outcomes": [
-                            {"name": h_full, "point": parsed_od["home_spread"], "price": -110},
-                            {"name": a_full, "point": -parsed_od["home_spread"], "price": -110},
-                        ],
-                    },
-                    {
-                        "key": "totals",
-                        "outcomes": [
-                            {"name": "Over", "point": parsed_od["total"], "price": -110},
-                            {"name": "Under", "point": parsed_od["total"], "price": -110},
-                        ],
-                    },
-                ]
-                if parsed_od["home_ml"] is not None and parsed_od["away_ml"] is not None:
-                    markets.append({
-                        "key": "h2h",
-                        "outcomes": [
-                            {"name": h_full, "price": parsed_od["home_ml"]},
-                            {"name": a_full, "price": parsed_od["away_ml"]},
-                        ],
-                    })
-                free_odds_games.append({
-                    "id": f"espn_{eid}",
-                    "commence_time": commence_iso,
-                    "home_team": h_full,
-                    "away_team": a_full,
-                    "home_code_hint": h_abbr,
-                    "away_code_hint": a_abbr,
-                    "bookmakers": [{"key": "espnbet", "title": "ESPN Free Odds", "markets": markets}],
-                })
+                syn = _build_synthetic_odds_game(
+                    f"espn_{eid}", commence_iso, h_full, a_full, h_abbr, a_abbr, parsed_od,
+                    "espnbet", "ESPN Free Odds",
+                )
+                if syn:
+                    free_odds_games.append(syn)
 
     return lookup, free_odds_games
 
@@ -243,10 +586,16 @@ def lookup_espn_hoops_event(espn_lookup, away_code, home_code, away_full="", hom
     return None
 
 
-def fetch_live_hoops_odds(free_odds_fallback):
-    """Pulls basketball_ncaab odds via The Odds API (Key 1 -> Key 2 failover) with $0 ESPN fallback."""
-    key_slot_used = "ESPN_FREE"
+def fetch_live_hoops_odds(thescore_fallback, espn_fallback):
+    """
+    3-Tier Live Odds Failover:
+      1. The Odds API (KEY_1 -> KEY_2) + appends any D-I pre-game matchups only on theScore.
+      2. theScore (`THESCORE_FREE` — #1 $0 backup with full D-I coverage & open/current lines).
+      3. ESPN (`ESPN_FREE` — #2 $0 backup).
+    """
     credits_rem = "N/A"
+    primary_games = None
+    key_slot_used = "ESPN_FREE"
 
     for slot_lbl, api_key in ODDS_API_KEYS:
         if not api_key or api_key == "PASTE_YOUR_API_KEY_HERE":
@@ -262,19 +611,48 @@ def fetch_live_hoops_odds(free_odds_fallback):
                 rem = resp.headers.get("x-requests-remaining", "Unknown")
                 if isinstance(data, list) and len(data) > 0:
                     print(f"[Odds API - NCAAB ({slot_lbl})] Pulled {len(data)} matchups | Credits Remaining: {rem}")
-                    return data, slot_lbl, rem
+                    primary_games = data
+                    key_slot_used = slot_lbl
+                    credits_rem = rem
+                    break
                 print(f"[Odds API - NCAAB ({slot_lbl})] Returned 0 matchups (Credits: {rem}).")
             else:
                 print(f"[Odds API - NCAAB ({slot_lbl})] HTTP {resp.status_code} — trying failover.")
         except Exception as e:
             print(f"[Odds API - NCAAB ({slot_lbl})] Error: {e} — trying failover.")
 
-    print(f"[ESPN Free Odds Fallback - NCAAB] Using {len(free_odds_fallback)} live matchups ($0 credits).")
-    return free_odds_fallback, key_slot_used, credits_rem
+    if primary_games is not None:
+        # Supplement with any pre-game matchups present on theScore that The Odds API omitted
+        seen_pairs = set()
+        for g in primary_games:
+            hn = ncaab.norm_hoops_name(g.get("home_team"))
+            an = ncaab.norm_hoops_name(g.get("away_team"))
+            if hn and an:
+                seen_pairs.add((an, hn))
+                seen_pairs.add((hn, an))
+        added_ts = 0
+        for tg in (thescore_fallback or []):
+            hn = ncaab.norm_hoops_name(tg.get("home_team"))
+            an = ncaab.norm_hoops_name(tg.get("away_team"))
+            if hn and an and (an, hn) not in seen_pairs:
+                seen_pairs.add((an, hn))
+                seen_pairs.add((hn, an))
+                primary_games.append(tg)
+                added_ts += 1
+        if added_ts > 0:
+            print(f"[theScore Supplement] Added {added_ts} extra D-I matchups missed by Odds API ($0 credits).", flush=True)
+        return primary_games, f"{key_slot_used}+THESCORE", credits_rem
+
+    if thescore_fallback and len(thescore_fallback) > 0:
+        print(f"[theScore Free Odds Failover - NCAAB] Using {len(thescore_fallback)} live matchups ($0 credits).", flush=True)
+        return thescore_fallback, "THESCORE_FREE", "0 (Free)"
+
+    print(f"[ESPN Free Odds Fallback - NCAAB] Using {len(espn_fallback)} live matchups ($0 credits).", flush=True)
+    return espn_fallback, "ESPN_FREE", "0 (Free)"
 
 
 # ==============================================================================
-# 2. SCHEDULE FATIGUE, ODDS EXTRACTION & PROPS BOARD BUILDER
+# 3. SCHEDULE FATIGUE, ODDS EXTRACTION & PROPS BOARD BUILDER
 # ==============================================================================
 def compute_recent_load(play_dates_list, game_date_str):
     """Computes is_b2b, games_in_4_days, and days_since_last_game from ESPN recent schedule."""
@@ -302,12 +680,13 @@ def compute_recent_load(play_dates_list, game_date_str):
     return is_b2b, g_in_4, min(7, days_rest)
 
 
-def extract_consensus_markets(bookmakers, home_full, away_full):
-    """Extracts consensus DraftKings/FanDuel/first-bookmaker Spread, Total & Moneyline."""
-    if not bookmakers:
-        return None
-    pref_order = {"draftkings": 0, "fanduel": 1, "betmgm": 2, "caesars": 3, "espnbet": 4}
-    sorted_bks = sorted(bookmakers, key=lambda b: pref_order.get(str(b.get("key") or "").lower(), 50))
+def extract_consensus_markets(bookmakers, home_full, away_full, ts_odds=None):
+    """
+    Extracts consensus DraftKings/FanDuel/first-bookmaker Spread, Total & Moneyline,
+    then fills any missing market fields + Opening Lines (`open_home_sp`, `open_tot`) from theScore.
+    """
+    pref_order = {"draftkings": 0, "fanduel": 1, "betmgm": 2, "caesars": 3, "thescore": 4, "espnbet": 5}
+    sorted_bks = sorted(bookmakers or [], key=lambda b: pref_order.get(str(b.get("key") or "").lower(), 50))
 
     h_nk = ncaab.norm_hoops_name(home_full)
     a_nk = ncaab.norm_hoops_name(away_full)
@@ -315,8 +694,10 @@ def extract_consensus_markets(bookmakers, home_full, away_full):
     home_sp, home_sp_odds, away_sp_odds = None, -110, -110
     tot_line, over_odds, under_odds = None, -110, -110
     home_ml, away_ml = None, None
+    odds_src = ""
 
     for bk in sorted_bks:
+        bk_key = str(bk.get("key") or "").lower()
         for mk in bk.get("markets") or []:
             k = mk.get("key")
             outs = mk.get("outcomes") or []
@@ -332,6 +713,8 @@ def extract_consensus_markets(bookmakers, home_full, away_full):
                     home_sp = float(outs[0].get("point", 0.0))
                     home_sp_odds = int(round(float(outs[0].get("price", -110))))
                     away_sp_odds = int(round(float(outs[1].get("price", -110))))
+                if not odds_src:
+                    odds_src = bk_key or "odds_api"
             elif k == "totals" and tot_line is None and len(outs) >= 2:
                 for o in outs:
                     nm = str(o.get("name") or "").lower()
@@ -348,17 +731,41 @@ def extract_consensus_markets(bookmakers, home_full, away_full):
                     elif onk == a_nk:
                         away_ml = int(round(float(o.get("price", -110))))
 
+    # Enrich & backfill any missing spreads / totals / MLs + opening lines from theScore
+    ts = ts_odds if isinstance(ts_odds, dict) else {}
+    if home_sp is None and ts.get("home_spread") is not None:
+        home_sp = float(ts["home_spread"])
+        if not odds_src:
+            odds_src = "thescore"
+    if tot_line is None and ts.get("total") is not None:
+        tot_line = float(ts["total"])
+    if home_ml is None and ts.get("home_ml") is not None:
+        home_ml = int(round(ts["home_ml"]))
+    if away_ml is None and ts.get("away_ml") is not None:
+        away_ml = int(round(ts["away_ml"]))
+
     if home_sp is None and tot_line is None and home_ml is None:
         return None
+
+    final_sp = home_sp if home_sp is not None else 0.0
+    final_tot = tot_line if tot_line is not None else 144.5
+    open_sp = float(ts["open_home_sp"]) if ts.get("open_home_sp") is not None else None
+    open_tot = float(ts["open_tot"]) if ts.get("open_tot") is not None else None
+
     return {
-        "home_spread": home_sp if home_sp is not None else 0.0,
+        "home_spread": final_sp,
         "home_spread_odds": home_sp_odds,
         "away_spread_odds": away_sp_odds,
-        "total": tot_line if tot_line is not None else 144.5,
+        "total": final_tot,
         "over_odds": over_odds,
         "under_odds": under_odds,
         "home_ml": home_ml,
         "away_ml": away_ml,
+        "open_home_sp": open_sp,
+        "open_tot": open_tot,
+        "spread_steam_home": round(final_sp - open_sp, 1) if open_sp is not None else 0.0,
+        "total_steam": round(final_tot - open_tot, 1) if open_tot is not None else 0.0,
+        "odds_source": odds_src or "thescore",
     }
 
 
@@ -372,7 +779,7 @@ def make_fallback_code(full_name):
 
 
 # ==============================================================================
-# 3. AUTO-GRADER & ISOLATED 7-VAULT HISTORICAL LEDGER
+# 4. AUTO-GRADER, CLV TRACKER & ISOLATED 7-VAULT HISTORICAL LEDGER
 # ==============================================================================
 def grade_spread(is_home, line, home_sc, away_sc):
     margin = (home_sc - away_sc) if is_home else (away_sc - home_sc)
@@ -396,7 +803,23 @@ def grade_total(direction, line, home_sc, away_sc):
     return ("BLUE_BALLS" if miss <= BLUE_BALLS_MARGIN else "MISS"), miss
 
 
-def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, now_utc, flagship_slots, porkys_by_gid):
+def calc_spread_clv(locked_pick_line, closing_pick_line):
+    """Positive CLV = locked a better number than close (e.g. -6.5 locked vs -8.0 close -> +1.5; +6.5 vs +5.0 -> +1.5)."""
+    if locked_pick_line is None or closing_pick_line is None:
+        return None
+    return round(float(locked_pick_line) - float(closing_pick_line), 1)
+
+
+def calc_total_clv(direction, locked_tot, closing_tot):
+    """Positive CLV = beat closing total (Under: locked > close; Over: close > locked)."""
+    if locked_tot is None or closing_tot is None:
+        return None
+    if str(direction).upper() == "U":
+        return round(float(locked_tot) - float(closing_tot), 1)
+    return round(float(closing_tot) - float(locked_tot), 1)
+
+
+def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts_lookup, now_utc, flagship_slots, porkys_by_gid):
     entries = dict((existing_ledger or {}).get("entries") or {})
 
     # 1. Upsert pre-tip / active games into ledger entries & freeze snapshot when tip-off hits
@@ -423,6 +846,12 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, no
         tot_dir = vm["tot_dir"]
         tot_line = vm["vegas_tot"]
         tot_label = f"{g['away_team']}/{g['home_team']} {tot_dir} {tot_line}"
+
+        open_home_sp = g.get("open_home_sp")
+        open_tot = g.get("open_tot")
+        open_pick_line = (float(open_home_sp) if pick_home else float(-open_home_sp)) if open_home_sp is not None else None
+        sp_steam_for_pick = round(open_pick_line - sp_line, 1) if open_pick_line is not None else None
+        tot_steam_for_pick = calc_total_clv(tot_dir, open_tot, tot_line) if open_tot is not None else None
 
         # Determine outright ML winner call
         ml_pick_home = vm["fair_home_sp"] <= 0.0
@@ -453,6 +882,7 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, no
             "away_team": g["away_team"], "home_team": g["home_team"],
             "away_full_name": g["away_full_name"], "home_full_name": g["home_full_name"],
             "venue_name": g["venue_name"], "neutral_site": g["neutral_site"],
+            "postseason_regime": g.get("postseason_regime", "REGULAR"),
             "status": "LOCKED" if started else "PENDING",
             "is_locked": started,
             "final_score": "",
@@ -463,6 +893,8 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, no
             "spread_record": {
                 "pick_team": sp_team, "is_home": pick_home, "pick_label": sp_label,
                 "vegas_line": sp_line, "odds": -110,
+                "open_line": open_pick_line, "steam_pts": sp_steam_for_pick,
+                "closing_line": None, "clv_pts": None,
                 "tip_proj": round(vm["pick_fair"], 2),
                 "tip_win_pct": round(vm["sp_win_prob"] * 100.0, 1),
                 "tip_ev_pct": vm["sp_ev_pct"],
@@ -480,6 +912,8 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, no
             "total_record": {
                 "direction": tot_dir, "pick_label": tot_label,
                 "vegas_line": tot_line, "odds": -110,
+                "open_line": open_tot, "steam_pts": tot_steam_for_pick,
+                "closing_line": None, "clv_pts": None,
                 "tip_proj": vm["fair_tot"],
                 "tip_win_pct": round(vm["tot_win_prob"] * 100.0, 1),
                 "tip_ev_pct": vm["tot_ev_pct"],
@@ -498,13 +932,15 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, no
             "pre_tip_snapshot": {
                 "locked_at_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "vegas_home_sp": vm["vegas_home_sp"], "vegas_tot": vm["vegas_tot"],
+                "open_home_sp": open_home_sp, "open_tot": open_tot,
+                "odds_source": g.get("odds_source", ""),
                 "venue_name": g["venue_name"], "venue_elev_m": g["venue_elev_m"],
                 "neutral_site": g["neutral_site"], "sightline_type": g["sightline_type"],
             },
         }
         entries[gid] = entry_obj
 
-    # 2. Grade all non-FINAL entries against live ESPN MBB final scores (unordered + auto score-swap!)
+    # 2. Grade all non-FINAL entries against live ESPN MBB final scores + compute theScore CLV!
     for gid, ent in entries.items():
         if ent.get("status") == "FINAL":
             continue
@@ -520,9 +956,24 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, no
         ent["is_locked"] = True
         ent["final_score"] = f"{ent['away_team']} {a_sc} - {ent['home_team']} {h_sc}"
 
+        # Pull theScore closing receipt for true Closing Line Value (CLV) calculation
+        ts_close = lookup_thescore_hoops_odds(
+            ts_lookup, ent.get("date_label", ""),
+            ent.get("away_team", ""), ent.get("home_team", ""),
+            ent.get("away_full_name", ""), ent.get("home_full_name", ""),
+        )
+
         sr = ent.get("spread_record")
         if sr:
             is_h = bool(sr.get("is_home", sr.get("pick_team") == ent.get("home_team")))
+            if ts_close and ts_close.get("home_spread") is not None:
+                c_home = float(ts_close["home_spread"])
+                c_pick = c_home if is_h else -c_home
+                sr["closing_line"] = round(c_pick, 1)
+                sr["clv_pts"] = calc_spread_clv(sr.get("vegas_line"), c_pick)
+                if sr.get("open_line") is None and ts_close.get("open_home_sp") is not None:
+                    o_home = float(ts_close["open_home_sp"])
+                    sr["open_line"] = round(o_home if is_h else -o_home, 1)
             res_t, miss_t = grade_spread(is_h, sr["vegas_line"], h_sc, a_sc)
             res_f, _ = grade_spread(is_h, sr.get("safe_floor_line", sr["vegas_line"] + 4.5), h_sc, a_sc)
             res_c, _ = grade_spread(is_h, sr.get("ceiling_line", sr["vegas_line"] - 3.5), h_sc, a_sc)
@@ -537,6 +988,12 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, no
         tr = ent.get("total_record")
         if tr:
             d_c = tr.get("direction", "O")
+            if ts_close and ts_close.get("total") is not None:
+                c_tot = float(ts_close["total"])
+                tr["closing_line"] = round(c_tot, 1)
+                tr["clv_pts"] = calc_total_clv(d_c, tr.get("vegas_line"), c_tot)
+                if tr.get("open_line") is None and ts_close.get("open_tot") is not None:
+                    tr["open_line"] = round(float(ts_close["open_tot"]), 1)
             rt, mt = grade_total(d_c, tr["vegas_line"], h_sc, a_sc)
             rf, _ = grade_total(d_c, tr.get("safe_floor_line", tr["vegas_line"]), h_sc, a_sc)
             rc, _ = grade_total(d_c, tr.get("ceiling_line", tr["vegas_line"]), h_sc, a_sc)
@@ -557,7 +1014,7 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, no
 
 
 # ==============================================================================
-# 4. MASTER HOOPS PAYLOAD BUILDER (ATOMIC WRITE -> ./hoops_data.json)
+# 5. MASTER HOOPS PAYLOAD BUILDER (ATOMIC WRITE -> ./hoops_data.json)
 # ==============================================================================
 def build_hoops_payload():
     now_utc = datetime.now(timezone.utc)
@@ -582,14 +1039,16 @@ def build_hoops_payload():
             roster_ov = {}
 
     t0 = time.time()
-    print(f"[1/4] Building live {season_yr} D-I Men's CBB ratings + ESPN schedules...", flush=True)
-    with ThreadPoolExecutor(max_workers=2) as boot_pool:
+    print(f"[1/4] Building live {season_yr} D-I Men's CBB ratings + ESPN schedules + theScore odds...", flush=True)
+    with ThreadPoolExecutor(max_workers=3) as boot_pool:
         f_state = boot_pool.submit(ncaab.build_live_ncaab_state, season_yr, None, roster_ov)
         f_espn = boot_pool.submit(fetch_espn_hoops_events, now_utc, 2, 3)
+        f_ts = boot_pool.submit(fetch_thescore_hoops_odds, now_utc, 2, 3)
         ncaab_state = f_state.result()
-        espn_lookup, free_odds_games = f_espn.result()
-    print(f"[2/4] Core + ESPN synced in {time.time() - t0:.1f}s | Fetching basketball_ncaab odds...", flush=True)
-    odds_games, key_slot, credits_rem = fetch_live_hoops_odds(free_odds_games)
+        espn_lookup, espn_free_odds = f_espn.result()
+        ts_lookup, ts_free_odds, ts_stats = f_ts.result()
+    print(f"[2/4] Core + ESPN + theScore synced in {time.time() - t0:.1f}s | Fetching basketball_ncaab odds...", flush=True)
+    odds_games, key_slot, credits_rem = fetch_live_hoops_odds(ts_free_odds, espn_free_odds)
 
     # Pre-geocode ONLY active-slate cities concurrently (10-40 cities in ~2s instead of 364 sequentially!)
     active_geo_tasks = []
@@ -618,6 +1077,7 @@ def build_hoops_payload():
 
     games_slate = []
     seen_gids = set()
+    steam_matched_cnt = 0
 
     for og in odds_games:
         home_full = str(og.get("home_team") or "").strip()
@@ -626,7 +1086,7 @@ def build_hoops_payload():
         if not home_full or not away_full:
             continue
 
-        # Limit active board to games within [-6 hours .. +72 hours] so daily hoops stays crisp
+        # Limit active board to games within [-8 hours .. +72 hours] so daily hoops stays crisp
         comm_dt = None
         if commence_str:
             try:
@@ -646,24 +1106,40 @@ def build_hoops_payload():
             if espn_ev.get("home_code"): home_code = espn_ev["home_code"]
             if espn_ev.get("away_code"): away_code = espn_ev["away_code"]
 
-        date_tok = (commence_str[:10] or now_utc.strftime("%Y-%m-%d")).replace("-", "")
+        date_iso = commence_str[:10] or now_utc.strftime("%Y-%m-%d")
+        date_tok = date_iso.replace("-", "")
         game_id = f"NCAAB_{away_code}_{home_code}_{date_tok}"
         if game_id in seen_gids:
             continue
         seen_gids.add(game_id)
 
+        ts_od = lookup_thescore_hoops_odds(ts_lookup, date_iso, away_code, home_code, away_full, home_full)
+
         # PRE-TIP LOCK FIREWALL: Never overwrite live/started games with halftime odds!
+        # If a game started between 4-hour cron runs and has NO frozen snapshot yet, use theScore's
+        # pre-tip/closing receipt so the ledger still captures & grades the closing line cleanly.
         is_started = bool((comm_dt and now_utc >= comm_dt) or (espn_ev and espn_ev["state"] in ("in", "post")))
         if is_started:
             preserved = old_games_by_id.get(game_id)
             if preserved:
                 games_slate.append(preserved)
                 print(f"[PRE-TIP LOCK] Preserved frozen pre-tip lines for live/final {game_id}")
-            continue
+                continue
+            elif not (ts_od and ts_od.get("closing_home_sp") is not None):
+                continue
+            else:
+                # Backfill missed-window started game from theScore's frozen closing receipt ONLY
+                mkt = extract_consensus_markets([], home_full, away_full, ts_odds=ts_od)
+                if not mkt:
+                    continue
+                print(f"[theScore Closing Backfill] Captured missed-window closing receipt for {game_id}")
+        else:
+            mkt = extract_consensus_markets(og.get("bookmakers"), home_full, away_full, ts_odds=ts_od)
+            if not mkt:
+                continue
 
-        mkt = extract_consensus_markets(og.get("bookmakers"), home_full, away_full)
-        if not mkt:
-            continue
+        if mkt.get("open_home_sp") is not None:
+            steam_matched_cnt += 1
 
         # Location-Synced Venue & Neutral-Site Resolution
         v_info = ncaab.resolve_hoops_venue(espn_ev, home_code, home_team_meta=hm_state)
@@ -671,7 +1147,6 @@ def build_hoops_payload():
 
         ncaab.ensure_team_campus_geo(am_state)
         ncaab.ensure_team_campus_geo(hm_state)
-        # True travel miles & timezone shifts from each team's campus to the ACTUAL synced venue
         a_lat = (am_state or {}).get("home_lat", 39.50)
         a_lon = (am_state or {}).get("home_lon", -86.15)
         a_elev = (am_state or {}).get("home_elev_m", 180)
@@ -716,21 +1191,27 @@ def build_hoops_payload():
             "rest_differential_days": rest_diff,
         }
 
+        post_regime = (espn_ev or {}).get("postseason_regime") or ncaab.classify_hoops_postseason("", 2, date_iso)[0]
+        post_round = (espn_ev or {}).get("tournament_round") or ""
         ev = ncaab.evaluate_ncaab_game(
             ncaab_state, away_code, home_code,
             mkt["home_spread"], mkt["total"],
             env_payload, circ_payload, v_info,
             away_name=away_full, home_name=home_full,
             tipoff_local_hour=tipoff_local_hour,
+            postseason_regime=post_regime,
         )
 
-        # Build props_board matching app_controller.js HoopsState v268.1 1:1 (Block 3 Convergence Gates!)
+        # Build props_board matching app_controller.js HoopsState v268.5 1:1 (Block 3 + Auto Postseason + Steam)
         sp_opp_badge = "PASS" if (ev["sp_tier"] == "SMASH" and ev["conv_tier"] in ("TIER_A_X7", "TIER_B_X10", "TIER_C_X1")) else "TOO_CLOSE"
+        open_home_sp = mkt.get("open_home_sp")
+        open_tot = mkt.get("open_tot")
         props_board = [
             {
                 "player": f"{home_code} Spread ({mkt['home_spread']:+.1f})",
                 "team": home_code, "market_type": "spread", "is_home_spread": True, "is_away_player": False,
-                "base_line": mkt["home_spread"], "base_odds_over": mkt["home_spread_odds"], "base_odds_under": mkt["away_spread_odds"],
+                "base_line": mkt["home_spread"], "open_line": open_home_sp,
+                "base_odds_over": mkt["home_spread_odds"], "base_odds_under": mkt["away_spread_odds"],
                 "tier_badge": ev["sp_tier"] if ev["pick_home"] else sp_opp_badge,
                 "divergence_quarantined": ev["divergence_quarantined"],
                 "conv_tier": ev["conv_tier"] if ev["pick_home"] else "",
@@ -741,7 +1222,8 @@ def build_hoops_payload():
             {
                 "player": f"{away_code} Spread ({-mkt['home_spread']:+.1f})",
                 "team": away_code, "market_type": "spread", "is_home_spread": False, "is_away_player": True,
-                "base_line": -mkt["home_spread"], "base_odds_over": mkt["away_spread_odds"], "base_odds_under": mkt["home_spread_odds"],
+                "base_line": -mkt["home_spread"], "open_line": (-open_home_sp if open_home_sp is not None else None),
+                "base_odds_over": mkt["away_spread_odds"], "base_odds_under": mkt["home_spread_odds"],
                 "tier_badge": ev["sp_tier"] if (not ev["pick_home"]) else sp_opp_badge,
                 "divergence_quarantined": ev["divergence_quarantined"],
                 "conv_tier": ev["conv_tier"] if (not ev["pick_home"]) else "",
@@ -752,7 +1234,8 @@ def build_hoops_payload():
             {
                 "player": f"{away_code}@{home_code} Total ({ev['tot_dir']} {mkt['total']})",
                 "team": home_code, "market_type": "total", "is_away_player": False,
-                "base_line": mkt["total"], "base_odds_over": mkt["over_odds"], "base_odds_under": mkt["under_odds"],
+                "base_line": mkt["total"], "open_line": open_tot,
+                "base_odds_over": mkt["over_odds"], "base_odds_under": mkt["under_odds"],
                 "tier_badge": ev["tot_tier"],
                 "divergence_quarantined": ev["tot_divergence_quarantined"],
                 "conv_tier": "TOT_SMASH" if ev["tot_tier"] == "SMASH" else "",
@@ -783,6 +1266,13 @@ def build_hoops_payload():
             "commence_time": commence_str,
             "tipoff_local_hour": tipoff_local_hour,
             "neutral_site": is_neutral,
+            "postseason_regime": post_regime,
+            "tournament_round": post_round,
+            "odds_source": mkt.get("odds_source", ""),
+            "open_home_sp": open_home_sp,
+            "open_tot": open_tot,
+            "spread_steam_home": mkt.get("spread_steam_home", 0.0),
+            "total_steam": mkt.get("total_steam", 0.0),
             "venue_name": v_info["venue_name"],
             "venue_city": v_info["venue_city"],
             "venue_state": v_info["venue_state"],
@@ -836,6 +1326,7 @@ def build_hoops_payload():
                 },
             },
             "v250_model": {
+                "postseason_regime": ev["postseason_regime"],
                 "fair_home_sp": ev["fair_home_sp"], "fair_home_bd": ev["fair_home_bd"],
                 "vegas_home_sp": ev["vegas_home_sp"], "fair_tot": ev["fair_tot"],
                 "fair_tot_bd": ev["fair_tot_bd"], "vegas_tot": ev["vegas_tot"],
@@ -854,8 +1345,7 @@ def build_hoops_payload():
             "props_board": props_board,
         })
 
-    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 CONVERGENCE PRIORITY (v335.4)
-    #   Out-of-sample verified: 55.7% (-110 / +17.2u) vs. 46.3% (-37.6u) old raw-edge 5-Pack!
+    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 + AUTO POSTSEASON PRIORITY (v336.1)
     cands = []
     porkys_by_gid = {}
     for g in games_slate:
@@ -864,7 +1354,6 @@ def build_hoops_payload():
         tot_prio = float(vm.get("tot_priority", 0.0) or 0.0)
         if vm["sp_tier"] == "SMASH" and sp_prio >= 100.0 and abs(vm["pick_line"]) <= BLOWOUT_SMASH_CAP:
             cands.append((sp_prio, g["game_id"], "spread"))
-            # Flag opposing side of Tier A/B/C Fade-Hot-3W spots as Porky's Public Chalk Traps
             opp_prob = 1.0 - vm["sp_win_prob"]
             opp_ev = ncaab.calc_ev_and_kelly(opp_prob, -110)["ev_pct"]
             if opp_ev <= PASS_EV_CUTOFF or vm.get("conv_tier") in ("TIER_A_X7", "TIER_C_X1"):
@@ -880,6 +1369,8 @@ def build_hoops_payload():
     cands.sort(key=lambda x: x[0], reverse=True)
     flagship_slots = {}
     used_g, sp_n, tot_n, slot_i = set(), 0, 0, 0
+    has_post = any(g.get("postseason_regime", "REGULAR") != "REGULAR" for g in games_slate)
+    tot_cap = 3 if has_post else 2
     for prio_v, gid, mk in cands:
         if slot_i >= 5:
             break
@@ -887,7 +1378,7 @@ def build_hoops_payload():
             continue
         if mk == "spread" and sp_n >= 4:
             continue
-        if mk == "total" and tot_n >= 2:
+        if mk == "total" and tot_n >= tot_cap:
             continue
         slot_i += 1
         used_g.add(gid)
@@ -897,7 +1388,7 @@ def build_hoops_payload():
         else: tot_n += 1
 
     updated_ledger = update_and_grade_hoops_ledger(
-        old_payload.get("historical_ledger"), games_slate, espn_lookup, now_utc, flagship_slots, porkys_by_gid
+        old_payload.get("historical_ledger"), games_slate, espn_lookup, ts_lookup, now_utc, flagship_slots, porkys_by_gid
     )
     ncaab.save_venue_cache()
 
@@ -906,9 +1397,11 @@ def build_hoops_payload():
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v335.4_ncaab_block3_p1elite",
+            "telemetry_version": "v336.1_ncaab_thescore_clv_postseason",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
+            "thescore_events_synced": ts_stats.get("events_with_odds", 0),
+            "thescore_open_close_matched": steam_matched_cnt,
             "teams_rated": len(ncaab_state["ranked"]),
             "pbp_games_loaded": ncaab_state.get("pbp_games_loaded", 0),
             "games_active": len(games_slate),
@@ -927,14 +1420,14 @@ def write_atomic_json(payload, filepath=HOOPS_DATA_FILE):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v335.4)")
+    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v336.1 — theScore + Postseason)")
     parser.add_argument("--once", action="store_true", help="Run a single scrape/grade pass and exit (default for GitHub Actions).")
     parser.add_argument("--daemon", action="store_true", help="Run continuously every 4 hours.")
     args = parser.parse_args()
 
     if args.daemon:
         print("=========================================================")
-        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v335.4)")
+        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v336.1)")
         print(f" Target Feed: ./{HOOPS_DATA_FILE} | Cadence: {POLL_INTERVAL_SECONDS}s")
         print("=========================================================")
         while True:
@@ -942,7 +1435,7 @@ def main():
                 payload = build_hoops_payload()
                 write_atomic_json(payload)
                 si = payload["slate_info"]
-                print(f"[SUCCESS] Wrote {HOOPS_DATA_FILE}: {si['games_active']} active games | {si['teams_rated']} D-I teams | Key: {si['odds_api_key_slot']} ({si['odds_api_credits_remaining']})")
+                print(f"[SUCCESS] Wrote {HOOPS_DATA_FILE}: {si['games_active']} active games | {si['teams_rated']} D-I teams | Key: {si['odds_api_key_slot']} ({si['odds_api_credits_remaining']}) | theScore: {si['thescore_events_synced']}g ({si['thescore_open_close_matched']} w/steam)")
             except Exception as e:
                 print(f"[ERROR] Hoops daemon pass failed: {e}")
             time.sleep(POLL_INTERVAL_SECONDS)
@@ -950,7 +1443,7 @@ def main():
         payload = build_hoops_payload()
         write_atomic_json(payload)
         si = payload["slate_info"]
-        print(f"[SUCCESS] Wrote {HOOPS_DATA_FILE}: {si['games_active']} active games | {si['teams_rated']} D-I teams | Key: {si['odds_api_key_slot']} ({si['odds_api_credits_remaining']})")
+        print(f"[SUCCESS] Wrote {HOOPS_DATA_FILE}: {si['games_active']} active games | {si['teams_rated']} D-I teams | Key: {si['odds_api_key_slot']} ({si['odds_api_credits_remaining']}) | theScore: {si['thescore_events_synced']}g ({si['thescore_open_close_matched']} w/steam)")
 
 
 if __name__ == "__main__":
