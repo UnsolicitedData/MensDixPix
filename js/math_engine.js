@@ -1947,17 +1947,17 @@ function calcNcaabBlock3Convergence(gameData = {}, vegasHomeSpread = 0, fairHome
         convTier = "TIER_B_X10";
         convLabel = "🛡️ X10 TIGHT CLOSER + PRESS/ZONE";
         convPriority = Number((400.0 + spGap).toFixed(2));
-    } else if (fightHot && isMature) {
+    } else if (fightHot && isMature && spGap >= 1.25) {
         spTier = "SMASH";
         convTier = "TIER_C_X1";
         convLabel = "🔥 X1 FADE HOT STREAK";
         convPriority = Number((300.0 + spGap).toFixed(2));
-    } else if (physOk) {
+    } else if (physOk && spGap >= 1.25) {
         spTier = "SMASH";
         convTier = "TIER_D_X2";
         convLabel = "🏔️ X2 REST / ALTITUDE EDGE";
         convPriority = Number((200.0 + spGap).toFixed(2));
-    } else if (agreePz && isMature) {
+    } else if (agreePz && isMature && spGap >= 1.25) {
         spTier = "SMASH";
         convTier = "TIER_E_X5";
         convLabel = "⚡ X5 PRESS/ZONE STYLE EDGE";
@@ -2239,4 +2239,4 @@ const DixPixNcaabEngine = {
     }
 };
 
-// === END OF MATH_ENGINE.JS (v335.2) ===
+// === END OF MATH_ENGINE.JS (v335.4) ===
