@@ -72,6 +72,7 @@ POWER_CONFERENCES = {"ACC", "BIG TEN", "BIG 10", "B1G", "BIG 12", "B12", "SEC", 
 
 VENUE_CACHE_FILE = "hoops_venue_cache.json"
 _VENUE_GEO_CACHE = {}
+_GEO_MISSES = set()
 
 _IANA_STD_TZ_MAP = {
     "America/New_York": -5, "America/Detroit": -5, "America/Indiana/Indianapolis": -5,
@@ -348,6 +349,8 @@ def geocode_city_open_meteo(city, state="", country=""):
     ck = f"{city_s.lower()}|{state_s.lower()}|{country_s.lower()}"
     if ck in cache:
         return cache[ck]
+    if ck in _GEO_MISSES:
+        return None
 
     us_states = {
         "al": "alabama", "ak": "alaska", "az": "arizona", "ar": "arkansas", "ca": "california",
@@ -365,7 +368,7 @@ def geocode_city_open_meteo(city, state="", country=""):
     try:
         q = requests.utils.quote(city_s)
         url = f"https://geocoding-api.open-meteo.com/v1/search?name={q}&count=10&language=en&format=json"
-        resp = requests.get(url, headers=HEADERS, timeout=6)
+        resp = requests.get(url, headers=HEADERS, timeout=3.5)
         if resp.status_code == 200:
             results = resp.json().get("results") or []
             st_full = us_states.get(state_s.lower(), state_s.lower())
@@ -393,6 +396,7 @@ def geocode_city_open_meteo(city, state="", country=""):
                 return out
     except Exception:
         pass
+    _GEO_MISSES.add(ck)
     return None
 
 
@@ -493,20 +497,21 @@ def resolve_hoops_venue(espn_event, home_code, home_team_meta=None):
 # ==============================================================================
 # SPORTSDATAVERSE + ESPN MBB $0 LIVE DATA INGESTION
 # ==============================================================================
-def _download_sdv_mbb_csv(release_tag, season, fallback_names, timeout=35):
+def _download_sdv_mbb_csv(release_tag, season, fallback_names, timeout=20):
     urls = []
     try:
         r_meta = requests.get(
             f"https://api.github.com/repos/sportsdataverse/sportsdataverse-data/releases/tags/{release_tag}",
-            headers=HEADERS, timeout=10,
+            headers=HEADERS, timeout=8,
         )
         if r_meta.status_code == 200:
             yr_s = str(season)
             assets = [
                 a for a in (r_meta.json().get("assets") or [])
-                if yr_s in (a.get("name") or "") and (a.get("name") or "").endswith((".csv", ".csv.gz"))
+                if yr_s in (a.get("name") or "") and (a.get("name") or "").endswith((".csv.gz", ".csv"))
             ]
-            assets.sort(key=lambda a: 0 if (a.get("name") or "").endswith(".csv") else 1)
+            # Prefer compressed .csv.gz first (10-20x faster download in GitHub Actions!)
+            assets.sort(key=lambda a: 0 if (a.get("name") or "").endswith(".csv.gz") else 1)
             for a in assets:
                 if a.get("browser_download_url"):
                     urls.append(a["browser_download_url"])
@@ -525,6 +530,7 @@ def _download_sdv_mbb_csv(release_tag, season, fallback_names, timeout=35):
                 raw = gzip.decompress(r.content) if (u.endswith(".gz") or r.content[:2] == b"\x1f\x8b") else r.content
                 txt = raw.decode("utf-8", errors="replace")
                 if len(txt) > 500 and "," in txt[:500]:
+                    print(f"[SDV Fast-Pull] Loaded {u.split('/')[-1]} ({len(r.content)//1024} KB)", flush=True)
                     return txt
         except Exception:
             continue
@@ -585,32 +591,58 @@ def fetch_espn_mbb_directory():
 
 
 def _build_bench_minutes_map(season):
-    """Computes real bench_min_pct (non-starter min / total min * 100) from hoopR player_box."""
+    """Computes real bench_min_pct (non-starter min / total min * 100) via fast column-indexed csv.reader."""
     txt = _download_sdv_mbb_csv(
         "espn_mens_college_basketball_player_boxscores", season,
-        [f"player_box_{season}.csv", f"player_box_{season}.csv.gz"],
-        timeout=35,
+        [f"player_box_{season}.csv.gz", f"mbb_player_box_{season}.csv.gz", f"player_box_{season}.csv"],
+        timeout=18,
     )
     if not txt:
+        txt = _download_sdv_mbb_csv(
+            "ncaa_mbb_player_box", season,
+            [f"ncaa_mbb_player_box_{season}.csv.gz"],
+            timeout=15,
+        )
+    if not txt:
+        return {}
+    reader = csv.reader(io.StringIO(txt))
+    hdr = next(reader, None)
+    if not hdr:
+        return {}
+    col = {re.sub(r"[^a-z0-9]", "", (h or "").lower()): i for i, h in enumerate(hdr)}
+    i_min = col.get("minutes", col.get("min", -1))
+    i_ab = col.get("teamabbreviation", col.get("abbreviation", -1))
+    i_tn = col.get("teamdisplayname", col.get("teamname", -1))
+    i_st = col.get("starter", -1)
+    if i_min < 0 or i_st < 0 or (i_ab < 0 and i_tn < 0):
         return {}
     agg = {}
-    for rr in csv.DictReader(io.StringIO(txt)):
-        nr = {re.sub(r"[^a-z0-9]", "", (k or "").lower()): v for k, v in rr.items() if k}
-        mins = fval(nr, "minutes", "min", default=0.0) or 0.0
+    for row in reader:
+        if len(row) <= max(i_min, i_st):
+            continue
+        raw_m = row[i_min]
+        if not raw_m or raw_m in ("NA", "0", "0.0"):
+            continue
+        try:
+            mins = float(raw_m)
+        except ValueError:
+            continue
         if mins <= 0:
             continue
-        ab = map_hoops_code(nr.get("teamabbreviation") or nr.get("abbreviation") or "")
-        tn = norm_hoops_name(nr.get("teamdisplayname") or nr.get("teamname") or "")
-        st_raw = str(nr.get("starter") or "").strip().lower()
-        is_starter = st_raw in ("true", "1", "t", "yes")
+        is_starter = row[i_st].strip().lower() in ("true", "1", "t", "yes")
+        ab = map_hoops_code(row[i_ab]) if (0 <= i_ab < len(row)) else ""
+        tn = norm_hoops_name(row[i_tn]) if (0 <= i_tn < len(row)) else ""
         for key in (ab, tn):
             if not key:
                 continue
-            b = agg.setdefault(key, {"tot": 0.0, "bench": 0.0})
-            b["tot"] += mins
-            if not is_starter:
-                b["bench"] += mins
-    return {k: round(clamp((v["bench"] / v["tot"]) * 100.0, 12.0, 52.0), 1) for k, v in agg.items() if v["tot"] >= 200.0}
+            b = agg.get(key)
+            if b is None:
+                agg[key] = [mins, 0.0 if is_starter else mins]
+            else:
+                b[0] += mins
+                if not is_starter:
+                    b[1] += mins
+    return {k: round(clamp((v[1] / v[0]) * 100.0, 12.0, 52.0), 1) for k, v in agg.items() if v[0] >= 200.0}
 
 
 def _fetch_recent_espn_schedule_dates(now_utc=None, days_back=6):
@@ -676,7 +708,7 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
     with ThreadPoolExecutor(max_workers=5) as pool:
         f_box = pool.submit(
             _download_sdv_mbb_csv, "espn_mens_college_basketball_team_boxscores", yr,
-            [f"team_box_{yr}.csv", f"team_box_{yr}.csv.gz"], 40,
+            [f"team_box_{yr}.csv.gz", f"mbb_team_box_{yr}.csv.gz", f"team_box_{yr}.csv"], 25,
         )
         f_bench = pool.submit(_build_bench_minutes_map, yr)
         f_rank = pool.submit(fetch_espn_mbb_rankings)
@@ -689,12 +721,17 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
         conf_by_code, conf_by_name, code_by_name, name_by_code = f_dir.result()
         team_play_dates, campus_loc = f_sched.result()
 
-    # Fallback to previous season if early November before current-year CSV publishes
+    # Fallback to ncaa_mbb_team_box tag, then previous season if early November
     if not box_txt:
-        print(f"[NCAAB Core Notice] {yr} team_box unavailable; checking {yr - 1} prior-season baseline.")
+        box_txt = _download_sdv_mbb_csv(
+            "ncaa_mbb_team_box", yr,
+            [f"ncaa_mbb_team_box_{yr}.csv.gz"], 20,
+        )
+    if not box_txt:
+        print(f"[NCAAB Core Notice] {yr} team_box unavailable; checking {yr - 1} prior-season baseline.", flush=True)
         box_txt = _download_sdv_mbb_csv(
             "espn_mens_college_basketball_team_boxscores", yr - 1,
-            [f"team_box_{yr - 1}.csv", f"team_box_{yr - 1}.csv.gz"], 35,
+            [f"team_box_{yr - 1}.csv.gz", f"team_box_{yr - 1}.csv"], 25,
         )
 
     # Parse game rows paired by game_id
@@ -886,7 +923,10 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
             cl = campus_loc.get(ab) or campus_loc.get(nk)
             if cl:
                 home_meta.update(cl)
-                geo = geocode_city_open_meteo(cl.get("home_city", ""), cl.get("home_state", ""), cl.get("home_country", "USA"))
+                # Fast 0ms cache-only check here; uncached active-slate cities geocode concurrently in hoops_scraper.py!
+                cache = _load_venue_cache()
+                ck = f"{str(cl.get('home_city','')).strip().lower()}|{str(cl.get('home_state','')).strip().lower()}|{str(cl.get('home_country','USA')).strip().lower()}"
+                geo = cache.get(ck)
                 if geo:
                     home_meta.update({"home_lat": geo["lat"], "home_lon": geo["lon"], "home_elev_m": geo["elev_m"], "home_tz": geo["tz"]})
 
@@ -922,7 +962,7 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
 
     save_venue_cache()
     if ranked:
-        print(f"[NCAAB v333 Core] Rated {len(ranked)} D-I teams ({yr}) | #1 {ranked[0]['display_name']} ({ranked[0]['net_rtg']:+.1f}) | Lg PPP100 {lg_ppp100} | Lg Pace {lg_pace}")
+        print(f"[NCAAB v333.1 Core] Rated {len(ranked)} D-I teams ({yr}) | #1 {ranked[0]['display_name']} ({ranked[0]['net_rtg']:+.1f}) | Lg PPP100 {lg_ppp100} | Lg Pace {lg_pace}", flush=True)
     return {
         "season": yr,
         "lg_ppp100": lg_ppp100,
@@ -1148,6 +1188,23 @@ def calc_ncaab_safe_cushion(base_line, fair_line, base_odds=-110):
         "alt_ev_pct": ev_o["ev_pct"],
         "alt_label": f"Alt {cushion:+.1f} ({alt_odds})",
     }
+
+
+def ensure_team_campus_geo(team_rec):
+    """Lazily geocodes a single team's campus city ONLY when that team is on today's active slate."""
+    if not isinstance(team_rec, dict):
+        return
+    if team_rec.get("home_elev_m") != 180 or team_rec.get("home_lat") != 39.50:
+        return
+    city = team_rec.get("home_city") or ""
+    if not city:
+        return
+    geo = geocode_city_open_meteo(city, team_rec.get("home_state", ""), team_rec.get("home_country", "USA"))
+    if geo:
+        team_rec["home_lat"] = geo["lat"]
+        team_rec["home_lon"] = geo["lon"]
+        team_rec["home_elev_m"] = geo["elev_m"]
+        team_rec["home_tz"] = geo["tz"]
 
 
 def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_tot,
