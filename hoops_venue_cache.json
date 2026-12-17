@@ -1,0 +1,56 @@
+{
+  "davis|ca|usa": {
+    "elev_m": 16,
+    "lat": 38.54,
+    "lon": -121.74,
+    "tz": -8
+  },
+  "durham|nc|usa": {
+    "elev_m": 123,
+    "lat": 35.99,
+    "lon": -78.9,
+    "tz": -5
+  },
+  "iowa city|ia|usa": {
+    "elev_m": 204,
+    "lat": 41.66,
+    "lon": -91.53,
+    "tz": -6
+  },
+  "lynchburg|va|usa": {
+    "elev_m": 192,
+    "lat": 37.41,
+    "lon": -79.14,
+    "tz": -5
+  },
+  "pocatello|id|usa": {
+    "elev_m": 1360,
+    "lat": 42.87,
+    "lon": -112.45,
+    "tz": -7
+  },
+  "riverdale|ny|usa": {
+    "elev_m": 159,
+    "lat": 34.14,
+    "lon": -118.26,
+    "tz": -8
+  },
+  "staten island|ny|usa": {
+    "elev_m": 21,
+    "lat": 40.56,
+    "lon": -74.14,
+    "tz": -5
+  },
+  "washington|dc|usa": {
+    "elev_m": 7,
+    "lat": 38.9,
+    "lon": -77.04,
+    "tz": -5
+  },
+  "worcester|ma|usa": {
+    "elev_m": 147,
+    "lat": 42.26,
+    "lon": -71.8,
+    "tz": -5
+  }
+}
