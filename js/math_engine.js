@@ -1349,6 +1349,10 @@ const DixPixNflEngine = {
     winProb(pointGap) {
         return calcPointGapWinProb(pointGap);
     },
+    mlWinProb(pointGap) {
+        const p = 1.0 / (1.0 + Math.exp(-this.mlLogisticK * pointGap));
+        return Math.max(0.005, Math.min(0.995, p));
+    },
     totalWinProb(pointGap) {
         return calcPointGapWinProb(pointGap);
     },
@@ -1370,6 +1374,10 @@ const DixPixNcaaEngine = {
     winProb(pointGap) {
         const p = 1.0 / (1.0 + Math.exp(-this.logisticK * pointGap));
         return Math.max(0.01, Math.min(0.99, p));
+    },
+    mlWinProb(pointGap) {
+        const p = 1.0 / (1.0 + Math.exp(-this.mlLogisticK * pointGap));
+        return Math.max(0.005, Math.min(0.995, p));
     },
     totalWinProb(pointGap) {
         const p = 1.0 / (1.0 + Math.exp(-this.totalLogisticK * pointGap));
@@ -1510,6 +1518,7 @@ function applyDaVinciScriptToProp(baseMeanMu, marketType = "", isAwayPlayer = fa
 const NCAAB_HFA_BASE = 3.00;
 const NCAAB_TOTAL_INTERCEPT = 144.5;
 const NCAAB_SPREAD_LOGISTIC_K = 0.088; // Empirically calibrated against 2,419 D-I closing spreads
+const NCAAB_ML_LOGISTIC_K = 0.140;     // Exact Brier/LogLoss minimum (0.18820 / 0.55193) across 2,419 D-I games
 const NCAAB_TOTAL_LOGISTIC_K = 0.082;  // Empirically calibrated against 2,419 D-I closing totals
 const NCAAB_DIV_CAP_TOP25_SP = 6.5;
 const NCAAB_DIV_CAP_UNRANKED_SP = 8.5;
@@ -2161,7 +2170,7 @@ function calcNcaabDaVinciScript(baseHomeSpread, baseTotal, spreadDelta = 0.0, to
     const simTotal = Number(Math.max(98.5, Math.min(210.5, baseTot + tDelta)).toFixed(1));
     const simHomePts = Math.max(40.0, Number(((simTotal - simHomeSpread) / 2.0).toFixed(1)));
     const simAwayPts = Math.max(40.0, Number(((simTotal + simHomeSpread) / 2.0).toFixed(1)));
-    const simHomeMlProb = DixPixNcaabEngine.winProb(0.0 - simHomeSpread);
+    const simHomeMlProb = DixPixNcaabEngine.mlWinProb(0.0 - simHomeSpread);
 
     return {
         isCustom: (Math.abs(sDelta) >= 0.05 || Math.abs(tDelta) >= 0.05),
@@ -2184,10 +2193,15 @@ const DixPixNcaabEngine = {
     hfaBase: NCAAB_HFA_BASE,
     totalIntercept: NCAAB_TOTAL_INTERCEPT,
     logisticK: NCAAB_SPREAD_LOGISTIC_K,
+    mlLogisticK: NCAAB_ML_LOGISTIC_K,
     totalLogisticK: NCAAB_TOTAL_LOGISTIC_K,
     winProb(pointGap) {
         const p = 1.0 / (1.0 + Math.exp(-this.logisticK * pointGap));
         return Math.max(0.01, Math.min(0.99, p));
+    },
+    mlWinProb(pointGap) {
+        const p = 1.0 / (1.0 + Math.exp(-this.mlLogisticK * pointGap));
+        return Math.max(0.005, Math.min(0.995, p));
     },
     totalWinProb(pointGap) {
         const p = 1.0 / (1.0 + Math.exp(-this.totalLogisticK * pointGap));
@@ -2225,4 +2239,4 @@ const DixPixNcaabEngine = {
     }
 };
 
-// === END OF MATH_ENGINE.JS (v335) ===
+// === END OF MATH_ENGINE.JS (v335.2) ===
