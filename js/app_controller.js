@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v267.9 — DEDUPLICATED LEDGER VAULT CARDS + INTERACTIVE WHY-THIS-CALL HOVER POPOVERS + AUTO BOWL PORTAL/OPT-OUT BADGES + DESCENT ALTITUDE FIX)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v268.0 — FOOTBALL v267.9 LOCKED 100% UNTOUCHED + ISOLATED MEN'S CBB [NCAAB] HARDWOOD MODULE [M12 BLOCKS+STEALS+FT | M13 OREB/DREB GLASS | SYNCED ARENA/NEUTRAL LOCATION] | DEDUPLICATED LEDGER VAULT CARDS + INTERACTIVE WHY-THIS-CALL HOVER POPOVERS + AUTO BOWL PORTAL/OPT-OUT BADGES + DESCENT ALTITUDE FIX)
  * Synced 1:1 with math_engine.js (v330), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -7,6 +7,7 @@
  */
 
 const AppState = {
+    activeSport: "football",          // "football" (NFL/NCAA untouched) | "ncaab" (Isolated Men's CBB)
     rawPayload: null,
     lastDataHash: "",
     activeView: "picks",              // "picks" | "fivepack" | "weather" | "ledger" | "modules" | "faq"
@@ -1309,7 +1310,9 @@ async function pollDataFeed() {
             console.error("DixPix data.json Parse Error:", parseErr);
             return;
         }
-        recalculateAndRenderAll({ isSliderDrag: false });
+        if (AppState.activeSport === "football") {
+            recalculateAndRenderAll({ isSliderDrag: false });
+        }
     }
 }
 
@@ -3510,9 +3513,11 @@ async function syncEspnLiveScores() {
         }
     }
 
-    renderPicksFeed();
-    renderHistoricalLedger();
-    renderLiveBottomTicker();
+    if (AppState.activeSport === "football") {
+        renderPicksFeed();
+        renderHistoricalLedger();
+        renderLiveBottomTicker();
+    }
 }
 
 window.toggleLedgerVault = function(vaultKey, event) {
@@ -4479,4 +4484,1921 @@ function renderLiveBottomTicker() {
     track.style.animationDuration = `${durSec}s`;
     track.innerHTML = `<span>${joined}</span>${sep}<span>${joined}</span>`;
 }
-// === END OF APP_CONTROLLER.JS (v267.9) ===
+// ==============================================================================
+// ISOLATED MEN'S COLLEGE BASKETBALL (NCAAB) UI & RESEARCH CONTROLLER (v268.0)
+//   - 100% ISOLATED FROM FOOTBALL (Zero shared state, zero changes to football math/UI)
+//   - Synced 1:1 with math_engine.js (v333 DixPixNcaabEngine) & hoops_data.json
+//   - M12: Live-Ball Steals + Rim-Protection Blocks + Dead-Ball TOs + 2H FT Closer
+//   - M13: Sacred Geometry Glass Control (Offensive + Defensive Rebounds OReb%/DReb%) + Havoc
+//   - Location Sync: Unordered ESPN MBB Venue/Score Lookup + Neutral-Site Net Elevation Delta
+// ==============================================================================
+const HOOPS_POWER_CONFS = new Set(["ACC", "BIG 10", "BIG TEN", "B1G", "BIG 12", "B12", "SEC", "BIG EAST", "BE"]);
+const HOOPS_DIV_CAP_TOP25 = 6.5;
+const HOOPS_DIV_CAP_UNRANKED = 8.5;
+const HOOPS_DIV_CAP_TOTAL = 8.0;
+const HOOPS_BLOWOUT_CAP = 22.5;
+const HOOPS_BLUE_BALLS_MARGIN = 3.0;
+
+const HoopsState = {
+    rawPayload: null,
+    lastDataHash: "",
+    feedStatus: "loading",         // "loading" | "ready" | "missing"
+    scopeFilter: "ALL",            // "ALL" | "TOP25" | "POWER5"
+    marketFilter: "ALL",           // "ALL" | "spread" | "total" | "moneyline"
+    smashOnly: false,
+    arenaEdgeOnly: false,
+    searchQuery: "",
+    sortOrder: "tipoff",           // "tipoff" | "ev" | "prob" | "arena"
+    selectedPropKey: null,
+    daVinciScripts: {},            // { [gameId]: { spreadDelta: 0.0, totalDelta: 0.0 } }
+    selectedParlayLegs: new Set(),
+    safeFloorParlayLegs: new Set(),
+    processedGames: [],
+    processedProps: [],
+    flagshipFivePack: [],
+    porkysFivePack: [],
+    ledgerDateFilter: "ALL",
+    ledgerOutcomeFilter: "ALL",
+    ledgerMarketFilter: "ALL",
+    ledgerSearchQuery: "",
+    activeLedgerVault: "flagship_5pack",
+    ledgerFivePackView: "flagship",
+    selectedFivePackDate: "ALL",
+    selectedPorkysDate: "ALL",
+    espnScoreCache: {
+        lastFetchMs: 0,
+        gamesByKey: {}
+    },
+    pollingStarted: false
+};
+
+// Snapshot original Football chrome labels on first load so switching Football <-> Hoops restores 100% verbatim
+const _FOOTBALL_CHROME_SNAPSHOT = {
+    captured: false,
+    weatherNav: "Weather Lab",
+    mobWeatherIco: "🌬️",
+    mobWeatherLbl: "Weather",
+    davinciMsg: "",
+    weatherTitle: "",
+    weatherSub: "",
+    ledgerSub: "",
+    modulesTitle: "",
+    modulesSub: "",
+    compendiumHeadHTML: "",
+    moduleGuideHTML: ""
+};
+
+function captureFootballChromeOnce() {
+    if (_FOOTBALL_CHROME_SNAPSHOT.captured) return;
+    _FOOTBALL_CHROME_SNAPSHOT.captured = true;
+    const g = (id) => document.getElementById(id);
+    if (g("davinci-bar-msg")) _FOOTBALL_CHROME_SNAPSHOT.davinciMsg = g("davinci-bar-msg").innerHTML;
+    if (g("weather-section-title")) _FOOTBALL_CHROME_SNAPSHOT.weatherTitle = g("weather-section-title").innerHTML;
+    if (g("weather-section-sub")) _FOOTBALL_CHROME_SNAPSHOT.weatherSub = g("weather-section-sub").innerHTML;
+    if (g("ledger-section-sub")) _FOOTBALL_CHROME_SNAPSHOT.ledgerSub = g("ledger-section-sub").innerHTML;
+    if (g("modules-section-title")) _FOOTBALL_CHROME_SNAPSHOT.modulesTitle = g("modules-section-title").innerHTML;
+    if (g("modules-section-sub")) _FOOTBALL_CHROME_SNAPSHOT.modulesSub = g("modules-section-sub").innerHTML;
+    if (g("compendium-table-head")) _FOOTBALL_CHROME_SNAPSHOT.compendiumHeadHTML = g("compendium-table-head").innerHTML;
+    if (g("module-reader-guide")) _FOOTBALL_CHROME_SNAPSHOT.moduleGuideHTML = g("module-reader-guide").innerHTML;
+}
+
+function applySportChrome(sport) {
+    captureFootballChromeOnce();
+    const isHoops = (sport === "ncaab");
+    const g = (id) => document.getElementById(id);
+
+    const fbBtn = g("btn-sport-football");
+    const cbbBtn = g("btn-sport-ncaab");
+    if (fbBtn) fbBtn.className = `sport-btn ${!isHoops ? "active-fb" : ""}`;
+    if (cbbBtn) cbbBtn.className = `sport-btn ${isHoops ? "active-cbb" : ""}`;
+
+    const fbBar = g("picks-filter-bar");
+    const cbbBar = g("hoops-filter-bar");
+    const onPicks = (AppState.activeView === "picks");
+    if (fbBar) fbBar.style.display = (!isHoops && onPicks) ? "flex" : "none";
+    if (cbbBar) cbbBar.style.display = (isHoops && onPicks) ? "flex" : "none";
+
+    if (g("nav-weather-btn")) g("nav-weather-btn").textContent = isHoops ? "Arena & Altitude" : _FOOTBALL_CHROME_SNAPSHOT.weatherNav;
+    if (g("mob-weather-ico")) g("mob-weather-ico").textContent = isHoops ? "🏟️" : _FOOTBALL_CHROME_SNAPSHOT.mobWeatherIco;
+    if (g("mob-weather-lbl")) g("mob-weather-lbl").textContent = isHoops ? "Arenas" : _FOOTBALL_CHROME_SNAPSHOT.mobWeatherLbl;
+
+    if (g("davinci-bar-msg")) {
+        g("davinci-bar-msg").innerHTML = isHoops
+            ? "🎨 DAVINCI HARDWOOD SIMULATOR ACTIVE — Select any CBB matchup to bend Margin (&plusmn;25 pts) &amp; Pace/Total (&plusmn;25 pts) in the Research Inspector"
+            : _FOOTBALL_CHROME_SNAPSHOT.davinciMsg;
+    }
+    if (g("weather-section-title")) {
+        g("weather-section-title").innerHTML = isHoops
+            ? "Arena, Sightline &amp; 10-Zone Altitude Lab (Men's CBB)"
+            : _FOOTBALL_CHROME_SNAPSHOT.weatherTitle;
+    }
+    if (g("weather-section-sub")) {
+        g("weather-section-sub").innerHTML = isHoops
+            ? "Location-synced venue elevation, indoor air density (&rho;), ball PSI elevation calibration, MTE ballroom/dome sightlines (&Delta;eFG%), and neutral-site net altitude deltas."
+            : _FOOTBALL_CHROME_SNAPSHOT.weatherSub;
+    }
+    if (g("ledger-section-sub")) {
+        g("ledger-section-sub").innerHTML = isHoops
+            ? "Men's CBB closing lines lock automatically at tip-off and grade live against ESPN MBB final scores (SMASH &ge; +10.0% EV)."
+            : _FOOTBALL_CHROME_SNAPSHOT.ledgerSub;
+    }
+    if (g("modules-section-title")) {
+        g("modules-section-title").innerHTML = isHoops
+            ? "13-Module Hardwood Fibonacci Compendium (&Sigma;F = 76)"
+            : _FOOTBALL_CHROME_SNAPSHOT.modulesTitle;
+    }
+    if (g("modules-section-sub")) {
+        g("modules-section-sub").innerHTML = isHoops
+            ? "Men's CBB module telemetry — M12 Steals + Blocks + 2H FT Closer, M13 Offensive &amp; Defensive Rebounds (OReb%/DReb%) + M_rise, and Home ATS Cover (P_agg)."
+            : _FOOTBALL_CHROME_SNAPSHOT.modulesSub;
+    }
+    if (g("compendium-table-head")) {
+        g("compendium-table-head").innerHTML = isHoops
+            ? `<tr>
+                <th>Matchup &amp; Synced Venue</th>
+                <th>M7 Arena &rho; / Sightline</th>
+                <th>M8 MTE / Travel</th>
+                <th>M11 10-Zone + Bench</th>
+                <th>M12 Stl &middot; Blk &middot; FT</th>
+                <th>M13 Glass (OReb/DReb) &amp; M_rise</th>
+                <th>Home Master (&Omega;_fib)</th>
+                <th>Home ATS Cover (P_agg)</th>
+              </tr>`
+            : _FOOTBALL_CHROME_SNAPSHOT.compendiumHeadHTML;
+    }
+    if (g("module-reader-guide")) {
+        g("module-reader-guide").innerHTML = isHoops
+            ? `
+                <div class="guide-tile">
+                  <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--cyan); margin-bottom:5px;">M7 ARENA PHYSICS &amp; M8 MTE/TRAVEL</div>
+                  <strong>M7:</strong> Tracks exact synced venue elevation, indoor air density (<strong>&rho;</strong>), ball PSI elevation shift (&ge;4,000 ft), and sightline 3PT penalties (<strong>-2.4%</strong> MTE ballrooms, <strong>-2.8%</strong> NFL domes).<br />
+                  <strong>M8:</strong> Penalizes B2B, 3-in-3 MTE legs, road miles, and eastward early tip-offs.
+                </div>
+                <div class="guide-tile">
+                  <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--cyan); margin-bottom:5px;">M11 10-ZONE ELEVATION + BENCH STAMINA</div>
+                  Compares <strong>each team's home elevation vs. the actual synced arena</strong> (even on neutral sites!), driving 1H&rarr;2H hypoxic fatigue + rotation bench depth. Zone 7+ climbs override M13 hype.
+                </div>
+                <div class="guide-tile">
+                  <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--emerald); margin-bottom:5px;">M12 STEALS &middot; BLOCKS &middot; 2H FT CLOSER</div>
+                  Combines live-ball <strong>Steals</strong> (~1.32 PPP), rim-protection <strong>Blocks</strong> (~0.82 PPP deterrence + runouts), net turnovers, and late-game <strong>Free-Throw %</strong> closing reliability (flags &lt;66% FT favorites).
+                </div>
+                <div class="guide-tile">
+                  <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--gold); margin-bottom:5px;">M13 GLASS (OREB% / DREB%) &amp; SACRED GEO</div>
+                  Powers <strong>M_rise</strong> with <strong>Offensive &amp; Defensive Rebounding</strong> (second-chance possessions + one-and-done stops) blended with defensive havoc. Feeds into Home <strong>&Omega;_fib</strong> and <strong>Home ATS P_agg</strong>.
+                </div>
+            `
+            : _FOOTBALL_CHROME_SNAPSHOT.moduleGuideHTML;
+    }
+
+    // Update DaVinci custom count badge for active sport
+    const dvBadge = g("davinci-custom-count");
+    if (dvBadge) {
+        const mapObj = isHoops ? HoopsState.daVinciScripts : AppState.daVinciScripts;
+        const cnt = Object.values(mapObj).filter(s => s && (Math.abs(s.spreadDelta || 0) >= 0.05 || Math.abs(s.totalDelta || 0) >= 0.05)).length;
+        dvBadge.textContent = `${cnt} Custom Script${cnt === 1 ? "" : "s"}`;
+    }
+}
+
+// ==========================================
+// LOCATION-SYNCED ESPN MBB LIVE SCORES & VENUE FEED (UNORDERED MATCHING)
+// ==========================================
+async function syncEspnHoopsLiveScores() {
+    const now = Date.now();
+    if (now - HoopsState.espnScoreCache.lastFetchMs < 60000) return;
+    HoopsState.espnScoreCache.lastFetchMs = now;
+
+    try {
+        const res = await fetch("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=250", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        (data.events || []).forEach(ev => {
+            const comp = (ev.competitions && ev.competitions[0]) || {};
+            const competitors = comp.competitors || [];
+            const homeObj = competitors.find(c => c.homeAway === "home");
+            const awayObj = competitors.find(c => c.homeAway === "away");
+            if (!homeObj || !awayObj) return;
+
+            const homeCode = String((homeObj.team && homeObj.team.abbreviation) || "").toUpperCase();
+            const awayCode = String((awayObj.team && awayObj.team.abbreviation) || "").toUpperCase();
+            const homeScore = parseFloat(homeObj.score || "0");
+            const awayScore = parseFloat(awayObj.score || "0");
+            const state = (ev.status && ev.status.type && ev.status.type.state) || "pre";
+            const shortDetail = (ev.status && ev.status.type && ev.status.type.shortDetail) || "";
+            const venue = comp.venue || {};
+            const addr = venue.address || {};
+            const baseObj = {
+                homeCode, awayCode, homeScore, awayScore, state, shortDetail,
+                scoreStr: `${awayCode} ${awayScore} - ${homeCode} ${homeScore}`,
+                neutralSite: Boolean(comp.neutralSite),
+                venueName: venue.fullName || "",
+                venueCity: addr.city || "",
+                venueState: addr.state || "",
+                indoor: venue.indoor !== undefined ? Boolean(venue.indoor) : true,
+                swapped: false
+            };
+            const revObj = Object.assign({}, baseObj, {
+                homeCode: awayCode, awayCode: homeCode,
+                homeScore: awayScore, awayScore: homeScore,
+                scoreStr: `${homeCode} ${homeScore} - ${awayCode} ${awayScore}`,
+                swapped: true
+            });
+
+            if (awayCode && homeCode) {
+                HoopsState.espnScoreCache.gamesByKey[`${awayCode}@${homeCode}`] = baseObj;
+                HoopsState.espnScoreCache.gamesByKey[`${homeCode}@${awayCode}`] = revObj;
+            }
+            const hDisp = normNameKey((homeObj.team && (homeObj.team.displayName || homeObj.team.name)) || "");
+            const aDisp = normNameKey((awayObj.team && (awayObj.team.displayName || awayObj.team.name)) || "");
+            if (hDisp && aDisp) {
+                HoopsState.espnScoreCache.gamesByKey[`name:${aDisp}__${hDisp}`] = baseObj;
+                HoopsState.espnScoreCache.gamesByKey[`name:${hDisp}__${aDisp}`] = revObj;
+            }
+        });
+    } catch (e) {
+        // Silent fallback
+    }
+
+    if (AppState.activeSport === "ncaab") {
+        renderHoopsPicksFeed();
+        renderHoopsHistoricalLedger();
+        renderHoopsLiveBottomTicker();
+    }
+}
+
+function getHoopsEspnMatch(awayCode, homeCode, awayFull = "", homeFull = "") {
+    const cache = HoopsState.espnScoreCache.gamesByKey;
+    const ac = String(awayCode || "").toUpperCase();
+    const hc = String(homeCode || "").toUpperCase();
+    if (ac && hc && cache[`${ac}@${hc}`]) return cache[`${ac}@${hc}`];
+    if (awayFull && homeFull) {
+        const nk = `name:${normNameKey(awayFull)}__${normNameKey(homeFull)}`;
+        if (cache[nk]) return cache[nk];
+    }
+    return null;
+}
+
+function isHoopsGameFinal(g) {
+    if (!g) return false;
+    if (g.status === "FINAL") return true;
+    const m = getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName);
+    return Boolean(m && m.state === "post");
+}
+
+// ==========================================
+// ISOLATED HOOPS DATA POLLING (./hoops_data.json)
+// ==========================================
+async function pollHoopsDataFeed() {
+    let textData = "";
+    try {
+        const resp = await fetch(`./hoops_data.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) {
+            HoopsState.feedStatus = "missing";
+            if (AppState.activeSport === "ncaab") renderAllHoopsViews();
+            return;
+        }
+        textData = await resp.text();
+    } catch (err) {
+        HoopsState.feedStatus = "missing";
+        if (AppState.activeSport === "ncaab") renderAllHoopsViews();
+        return;
+    }
+
+    if (textData !== HoopsState.lastDataHash) {
+        try {
+            HoopsState.rawPayload = JSON.parse(textData);
+            HoopsState.lastDataHash = textData;
+            HoopsState.feedStatus = "ready";
+        } catch (parseErr) {
+            console.error("DixPix hoops_data.json Parse Error:", parseErr);
+            return;
+        }
+        recalculateHoopsAndRenderAll();
+    } else if (AppState.activeSport === "ncaab") {
+        renderAllHoopsViews();
+    }
+}
+
+function startHoopsPollingIfNeeded() {
+    if (HoopsState.pollingStarted) return;
+    HoopsState.pollingStarted = true;
+    pollHoopsDataFeed();
+    syncEspnHoopsLiveScores();
+    setInterval(() => {
+        if (AppState.activeSport === "ncaab") pollHoopsDataFeed();
+    }, 10000);
+    setInterval(() => {
+        if (AppState.activeSport === "ncaab") syncEspnHoopsLiveScores();
+    }, 60000);
+}
+
+// ==========================================
+// HOOPS ARENA / ALTITUDE IMPACT & PILLS
+// ==========================================
+function computeHoopsArenaImpact(m7, m8, m11) {
+    const zone = Number((m11 && m11.zoneNumber) || 1);
+    const isAsc = !m11 || m11.direction !== "DESCENT";
+    const sightPen = Number((m7 && m7.sightlineEfgDeltaPct) || 0);
+    const psiShift = Number((m7 && m7.ballPsiShiftPct) || 0);
+    const fatigue = Number((m8 && m8.fatigueTotalDragPts) || 0);
+    const isNeu = Boolean(m7 && m7.isNeutralSite);
+
+    let score = 2.0;
+    if (zone >= 7 && isAsc) score += 5.5 + (zone - 7) * 0.6;
+    else if (zone >= 7) score += 2.8;
+    score += Math.min(3.2, Math.abs(sightPen) * 1.15);
+    score += Math.min(2.5, Math.abs(fatigue) * 0.85);
+    score = Number(Math.min(10.0, Math.max(1.0, score)).toFixed(1));
+
+    const isEdge = (zone >= 7 || Math.abs(sightPen) >= 1.5 || Math.abs(fatigue) >= 1.2 || psiShift >= 12.0);
+    let summary = "";
+    if (zone >= 7 && isAsc) {
+        summary = `Zone ${zone} Mountain Ascent at ${m7.venueLabel} (${m7.venueElevFeet.toLocaleString()} ft, net +${Math.abs(m11.deltaFeet).toLocaleString()} ft) triggers 2H hypoxic leg fatigue & ${psiShift}% ball-PSI air drop.`;
+    } else if (Math.abs(sightPen) >= 2.0) {
+        summary = `${m7.sightlineType.toUpperCase()} sightlines at ${m7.venueLabel} apply ${sightPen}% eFG 3PT backdrop drag (${fmtSigned(m7.sightlineTotalPts, 1)} pts to total).`;
+    } else if (Math.abs(fatigue) >= 1.2) {
+        summary = `Compressed MTE / B2B leg at ${m7.venueLabel} applies ${fmtSigned(fatigue, 1)} pts leg-fatigue drag.`;
+    } else {
+        summary = `${isNeu ? "Neutral court" : "Campus gym"}: ${m7.venueLabel} (${m7.venueElevFeet.toLocaleString()} ft · ρ ${m7.airDensityRho} kg/m³).`;
+    }
+    return { score, isEdge, summary };
+}
+
+function renderHoopsVenuePillHTML(g) {
+    if (!g) return "";
+    const pills = [];
+    const m7 = g.m7 || {};
+    const m11 = g.m11 || {};
+    const m8 = g.m8 || {};
+    if (m7.isNeutralSite) {
+        pills.push(`<span class="weather-pill edge">🏟️ Neutral${m7.sightlineType === "ballroom" ? " Ballroom" : (m7.sightlineType === "dome" ? " Dome" : "")}</span>`);
+    }
+    if (m11.zoneNumber >= 7) {
+        if (m11.direction === "DESCENT") {
+            pills.push(`<span class="weather-pill">⬇️ -${Math.abs(m11.deltaFeet || 0).toLocaleString()}ft Z${m11.zoneNumber}</span>`);
+        } else {
+            pills.push(`<span class="weather-pill edge">🏔️ ${(m7.venueElevFeet || 0).toLocaleString()}ft Z${m11.zoneNumber}</span>`);
+        }
+    }
+    if (m8.awayB2B || m8.homeB2B) {
+        pills.push(`<span class="weather-pill freeze">⏱️ B2B / MTE</span>`);
+    }
+    if (pills.length === 0) {
+        pills.push(`<span class="weather-pill">🏀 ${m7.venueLocation || m7.venueName || "Campus"}</span>`);
+    }
+    const tipKey = registerTipHTML(`hwx_${g.gameId}`, `
+        <div class="dp-pop-head"><span>SYNCED VENUE &amp; ARENA PHYSICS</span><span>${m7.venueElevFeet ? m7.venueElevFeet.toLocaleString() + " ft" : "--"}</span></div>
+        <div class="dp-pop-why">${g.arenaImpact.summary}</div>
+        <div class="dp-pop-rows">
+            ${_popRow("Arena", m7.venueLabel || "Campus Arena")}
+            ${_popRow("Court Type", m7.isNeutralSite ? `Neutral (${m7.sightlineType})` : "Campus Home Court (3.25 HFA)")}
+            ${_popRow("Indoor Air Density (ρ)", `${m7.airDensityRho} kg/m³ (PSI shift ${m7.ballPsiShiftPct}%)`)}
+            ${_popRow("Sightline 3PT Mod", `${fmtSigned(m7.sightlineEfgDeltaPct, 1)}% eFG (${fmtSigned(m7.sightlineTotalPts, 1)} pts)`)}
+            ${_popRow("10-Zone Net Δh", `Z${m11.zoneNumber} ${m11.direction} (${m11.deltaFeet >= 0 ? "+" : ""}${m11.deltaFeet} ft)`)}
+        </div>
+    `);
+    return `<span class="has-tip" data-tip-key="${tipKey}" style="display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap;">${pills.join(" ")}</span>`;
+}
+
+// ==========================================
+// HOOPS MASTER CALCULATION PIPELINE (1:1 WITH math_engine.js v333 DixPixNcaabEngine)
+// ==========================================
+function isHoopsRankedGame(game) {
+    const ht = (game.team_telemetry && game.team_telemetry.home) || {};
+    const at = (game.team_telemetry && game.team_telemetry.away) || {};
+    return Boolean((ht.poll_rank && ht.poll_rank <= 25) || (at.poll_rank && at.poll_rank <= 25) || game.is_top25);
+}
+
+function isHoopsPowerGame(game) {
+    const ht = (game.team_telemetry && game.team_telemetry.home) || {};
+    const at = (game.team_telemetry && game.team_telemetry.away) || {};
+    const hc = String(ht.conference || game.home_conf || "").toUpperCase();
+    const ac = String(at.conference || game.away_conf || "").toUpperCase();
+    return HOOPS_POWER_CONFS.has(hc) || HOOPS_POWER_CONFS.has(ac) || isHoopsRankedGame(game);
+}
+
+function recalculateHoopsAndRenderAll() {
+    if (!HoopsState.rawPayload || !Array.isArray(HoopsState.rawPayload.games)) {
+        HoopsState.processedGames = [];
+        HoopsState.processedProps = [];
+        HoopsState.flagshipFivePack = [];
+        HoopsState.porkysFivePack = [];
+        if (AppState.activeSport === "ncaab") renderAllHoopsViews();
+        return;
+    }
+
+    const mode = AppState.activeMode;
+    const eng = DixPixNcaabEngine;
+    HoopsState.processedGames = [];
+    HoopsState.processedProps = [];
+
+    HoopsState.rawPayload.games.forEach(game => {
+        try {
+            const awayCode = String(game.away_team || "").toUpperCase();
+            const homeCode = String(game.home_team || "").toUpperCase();
+            const awayFull = game.away_full_name || awayCode;
+            const homeFull = game.home_full_name || homeCode;
+
+            // Live ESPN venue/neutral cross-check so location stays synced even if odds feed lags
+            const espnMatch = getHoopsEspnMatch(awayCode, homeCode, awayFull, homeFull);
+            const isNeutral = Boolean(game.neutral_site || (espnMatch && espnMatch.neutralSite));
+            const envPayload = Object.assign({}, game.environmental_payload || {});
+            const circPayload = Object.assign({}, game.circadian_payload || {});
+            const homeTel = (game.team_telemetry && game.team_telemetry.home) || {};
+            const awayTel = (game.team_telemetry && game.team_telemetry.away) || {};
+
+            const venueMeta = {
+                venue_name: game.venue_name || (espnMatch && espnMatch.venueName) || envPayload.venue_name || `${homeCode} Arena`,
+                venue_city: game.venue_city || (espnMatch && espnMatch.venueCity) || envPayload.venue_city || "",
+                venue_state: game.venue_state || (espnMatch && espnMatch.venueState) || envPayload.venue_state || "",
+                elevation_m: game.venue_elev_m !== undefined ? game.venue_elev_m : envPayload.elevation_m,
+                sightline_type: game.sightline_type || envPayload.sightline_type || (isNeutral ? "neutral_arena" : "campus"),
+                neutral_site: isNeutral
+            };
+
+            let vegasHomeSpread = 0.0;
+            let vegasTotalLine = 144.5;
+            if (Array.isArray(game.props_board)) {
+                const hs = game.props_board.find(p => p.market_type === "spread" && (p.player.startsWith(`${homeCode} `) || p.is_home_spread));
+                const as_ = game.props_board.find(p => p.market_type === "spread" && (p.player.startsWith(`${awayCode} `) || !p.is_home_spread));
+                if (hs && hs.base_line !== undefined) vegasHomeSpread = Number(hs.base_line);
+                else if (as_ && as_.base_line !== undefined) vegasHomeSpread = -Number(as_.base_line);
+                const totObj = game.props_board.find(p => p.market_type === "total");
+                if (totObj && totObj.base_line !== undefined) vegasTotalLine = Number(totObj.base_line);
+            }
+
+            const m7 = eng.arenaPhysics(envPayload, venueMeta);
+            const m8 = eng.scheduleStrain(circPayload, game.tipoff_local_hour || 19, isNeutral);
+            const m11Tip = eng.elevationAndFatigue(envPayload, circPayload, homeTel, awayTel, "tip", 0.0, isNeutral);
+            const m11Bd = eng.elevationAndFatigue(envPayload, circPayload, homeTel, awayTel, "balls_deep", 0.0, isNeutral);
+            const m11 = (mode === "tip") ? m11Tip : m11Bd;
+
+            const m12Tip = eng.turnoverBlockCloser({ home: homeTel, away: awayTel }, "tip", 0.0);
+            const m12Bd = eng.turnoverBlockCloser({ home: homeTel, away: awayTel }, "balls_deep", 0.0);
+            const m12 = (mode === "tip") ? m12Tip : m12Bd;
+
+            const gameWithNeutral = Object.assign({}, game, { neutral_site: isNeutral });
+            const m9Base = eng.fairMargin(gameWithNeutral, m7, m8, m11Tip, m12Tip, "tip", vegasHomeSpread, 0.0);
+            const m9Bd = eng.fairMargin(gameWithNeutral, m7, m8, m11Bd, m12Bd, "balls_deep", vegasHomeSpread, 0.0);
+            const m9 = (mode === "tip") ? m9Base : m9Bd;
+
+            const rawSc = (mode === "davinci" && HoopsState.daVinciScripts[game.game_id]) || { spreadDelta: 0.0, totalDelta: 0.0 };
+            const dvScript = eng.daVinciScript(m9Bd.fairHomeSpread, m9Base.pureTipTotal, rawSc.spreadDelta, rawSc.totalDelta);
+            const effHomeSp = (mode === "davinci" && dvScript.isCustom) ? dvScript.simHomeSpread : m9.fairHomeSpread;
+            const pickHomeMl = (effHomeSp <= 0);
+            const mlWinProb = eng.winProb(Math.abs(effHomeSp));
+            const isDogMl = Boolean((pickHomeMl && vegasHomeSpread > 0) || (!pickHomeMl && vegasHomeSpread < 0));
+
+            const isTop25 = isHoopsRankedGame(game);
+            const isPower = isHoopsPowerGame(game);
+            const spreadDivPts = Number(Math.abs(m9Base.fairHomeSpread - vegasHomeSpread).toFixed(2));
+            const divCap = isTop25 ? HOOPS_DIV_CAP_TOP25 : HOOPS_DIV_CAP_UNRANKED;
+            const spreadQuarantined = Boolean(spreadDivPts > divCap);
+            const arenaImpact = computeHoopsArenaImpact(m7, m8, m11Bd);
+            const slateDate = String(game.commence_time || "").slice(0, 10) || "Today";
+
+            const gameRecord = {
+                gameId: game.game_id,
+                league: "NCAAB",
+                slateDate,
+                matchup: `${awayCode} @ ${homeCode}`,
+                awayTeam: awayCode,
+                homeTeam: homeCode,
+                awayFullName: awayFull,
+                homeFullName: homeFull,
+                awayRank: awayTel.poll_rank || null,
+                homeRank: homeTel.poll_rank || null,
+                isTop25,
+                isPower,
+                commenceTime: game.commence_time,
+                tipoffShort: formatKickoffShort(game.commence_time),
+                neutralSite: isNeutral,
+                venueName: m7.venueName,
+                venueLabel: m7.venueLabel,
+                envPayload,
+                circPayload,
+                homeTel,
+                awayTel,
+                vegasHomeSpread,
+                vegasTotalLine,
+                m7, m8, m9Base, m9Bd, m9, m11: m11Bd, m11Active: m11, m12: m12Bd, m12Active: m12,
+                m13Details: m9Bd.m13Details,
+                psiBd: Number((m9Bd.fairHomeSpread - m9Base.fairHomeSpread).toFixed(2)),
+                baseTelemetryTotal: m9Base.pureTipTotal,
+                arenaImpact,
+                spreadDivergencePts: spreadDivPts,
+                spreadQuarantined,
+                daVinciScript: dvScript,
+                v250Model: game.v250_model || null,
+                mlWinnerTeam: pickHomeMl ? homeCode : awayCode,
+                mlWinnerProbPct: Number((mlWinProb * 100.0).toFixed(1)),
+                mlIsUpset: isDogMl
+            };
+            HoopsState.processedGames.push(gameRecord);
+
+            if (Array.isArray(game.props_board)) {
+                game.props_board.forEach((prop, idx) => {
+                    const propKey = `cbb_${game.game_id}_${prop.market_type}_${idx}`;
+                    const m1 = calcVigFreeProbability(prop.base_odds_over || -110, prop.base_odds_under || -110);
+                    const vegasLine = (prop.base_line !== undefined && prop.base_line !== null) ? Number(prop.base_line) : 0;
+                    const isHomeSpread = prop.market_type === "spread" && (prop.is_home_spread || (prop.player && prop.player.startsWith(`${homeCode} `)));
+                    const isAwaySide = Boolean(prop.is_away_player || (prop.player && prop.player.startsWith(`${awayCode} `)));
+
+                    let tipProj = vegasLine, bdProj = vegasLine, activeProj = vegasLine;
+                    let tipProb = 0.50, bdProb = 0.50, activeProb = 0.50;
+                    let safeFloorLabel = "", safeFloorOdds = -185, safeFloorWinPct = 78.0, safeFloorEvPct = 0.0, safeFloorHookNum = vegasLine, keyAltNote = "";
+                    let bdAltLabel = "", bdLongerOdds = 145, bdReachProb = 0.50, totalRegime = "";
+
+                    if (prop.market_type === "spread") {
+                        tipProj = isHomeSpread ? m9Base.fairHomeSpread : Number((-m9Base.fairHomeSpread).toFixed(2));
+                        bdProj = isHomeSpread ? m9Bd.fairHomeSpread : Number((-m9Bd.fairHomeSpread).toFixed(2));
+                        const dvDelta = (mode === "davinci" && dvScript.isCustom) ? (isHomeSpread ? dvScript.spreadDelta : -dvScript.spreadDelta) : 0.0;
+                        activeProj = (mode === "tip") ? tipProj : Number((bdProj + dvDelta).toFixed(2));
+                        tipProb = eng.winProb(vegasLine - tipProj);
+                        bdProb = eng.winProb(vegasLine - bdProj);
+                        activeProb = eng.winProb(vegasLine - activeProj);
+
+                        const ladder = eng.keyAlt(vegasLine, bdProj, prop.base_odds_over || -110);
+                        safeFloorHookNum = ladder.altLine;
+                        safeFloorOdds = ladder.altOdds;
+                        safeFloorWinPct = ladder.altProbPct;
+                        safeFloorEvPct = ladder.altEvPct;
+                        safeFloorLabel = ladder.altStr;
+                        keyAltNote = ladder.keyLabel;
+
+                        const ceilHook = Math.floor(vegasLine - 3.5) + 0.5;
+                        bdAltLabel = `Alt ${ceilHook > 0 ? "+" : ""}${ceilHook.toFixed(1)} (+145)`;
+                        bdLongerOdds = 145;
+                        bdReachProb = eng.winProb(ceilHook - activeProj);
+                    } else if (prop.market_type === "total") {
+                        tipProj = m9Base.pureTipTotal;
+                        const totObj = eng.safeTotal(vegasLine, tipProj, m7, m8, m11Bd);
+                        bdProj = totObj.ballsDeepTotal;
+                        totalRegime = totObj.regime;
+                        const dvTotDelta = (mode === "davinci" && dvScript.isCustom) ? dvScript.totalDelta : 0.0;
+                        activeProj = (mode === "tip") ? tipProj : Number(Math.max(98.5, Math.min(210.5, bdProj + dvTotDelta)).toFixed(1));
+                        tipProb = Math.max(0.50, eng.totalWinProb(Math.abs(tipProj - vegasLine)));
+                        bdProb = Math.max(0.50, eng.totalWinProb(Math.abs(bdProj - vegasLine)));
+                        activeProb = Math.max(0.50, eng.totalWinProb(Math.abs(activeProj - vegasLine)));
+
+                        safeFloorHookNum = totObj.safeLine;
+                        safeFloorOdds = totObj.safeOdds;
+                        safeFloorWinPct = totObj.safeProbPct;
+                        safeFloorEvPct = totObj.safeEvPct;
+                        safeFloorLabel = totObj.safeLabel;
+                        keyAltNote = (totalRegime === "UPTEMPO_SAFE_OVER") ? "Uptempo Safe Over" : (totalRegime === "GRIND_SAFE_UNDER" ? "Grind Safe Under" : "Tip-Aligned Safe Alt");
+
+                        const isU = activeProj < vegasLine;
+                        const ceilHook = isU ? (Math.floor(vegasLine - 4.0) + 0.5) : (Math.floor(vegasLine + 4.0) + 0.5);
+                        bdAltLabel = `Alt ${isU ? "U" : "O"} ${ceilHook.toFixed(1)} (+155)`;
+                        bdLongerOdds = 155;
+                        bdReachProb = eng.totalWinProb(isU ? (ceilHook - activeProj) : (activeProj - ceilHook));
+                    } else if (prop.market_type === "moneyline") {
+                        const isHomeMl = !isAwaySide;
+                        tipProj = isHomeMl ? m9Base.fairHomeSpread : Number((-m9Base.fairHomeSpread).toFixed(2));
+                        bdProj = isHomeMl ? m9Bd.fairHomeSpread : Number((-m9Bd.fairHomeSpread).toFixed(2));
+                        const dvDelta = (mode === "davinci" && dvScript.isCustom) ? (isHomeMl ? dvScript.spreadDelta : -dvScript.spreadDelta) : 0.0;
+                        activeProj = (mode === "tip") ? tipProj : Number((bdProj + dvDelta).toFixed(2));
+                        tipProb = eng.winProb(0.0 - tipProj);
+                        bdProb = eng.winProb(0.0 - bdProj);
+                        activeProb = eng.winProb(0.0 - activeProj);
+
+                        const mlPx = Number(prop.base_odds_over || -110);
+                        safeFloorOdds = mlPx;
+                        safeFloorWinPct = Number((activeProb * 100.0).toFixed(1));
+                        safeFloorEvPct = Number(calcExpectedValueAndKelly(activeProb, mlPx).evPercentage.toFixed(2));
+                        safeFloorLabel = `ML ${mlPx > 0 ? "+" : ""}${mlPx}`;
+                        keyAltNote = (mlPx > 0) ? "Hardwood Raw Dog ML" : "Straight-Up Favorite ML";
+                        bdAltLabel = `${isHomeMl ? homeCode : awayCode} -4.5 (+145)`;
+                        bdReachProb = eng.winProb(-4.5 - activeProj);
+                    }
+
+                    const pickTeamCode = (prop.market_type === "spread")
+                        ? (isHomeSpread ? homeCode : awayCode)
+                        : (prop.market_type === "moneyline" ? (isAwaySide ? awayCode : homeCode) : `${awayCode}/${homeCode}`);
+                    let shortTitle = prop.player || gameRecord.matchup;
+                    let lineDisplay = fmtSigned(vegasLine);
+                    if (prop.market_type === "spread") {
+                        shortTitle = `${pickTeamCode} ${fmtSigned(vegasLine)}`;
+                        lineDisplay = fmtSigned(vegasLine);
+                    } else if (prop.market_type === "total") {
+                        const dirC = activeProj < vegasLine ? "U" : "O";
+                        shortTitle = `${awayCode}/${homeCode} ${dirC} ${vegasLine}`;
+                        lineDisplay = `${dirC} ${vegasLine}`;
+                    } else if (prop.market_type === "moneyline") {
+                        const px = Number(prop.base_odds_over || -110);
+                        const pxStr = `${px > 0 ? "+" : ""}${px}`;
+                        shortTitle = `${pickTeamCode} ML (${pxStr})`;
+                        lineDisplay = `ML ${pxStr}`;
+                    }
+
+                    const baseOdds = Number(prop.base_odds_over || -110);
+                    const m2Tip = calcExpectedValueAndKelly(tipProb, baseOdds);
+                    const m2Bd = calcExpectedValueAndKelly(bdProb, baseOdds);
+                    const m2Active = calcExpectedValueAndKelly(activeProb, baseOdds);
+                    const m2Ceil = calcExpectedValueAndKelly(bdReachProb, bdLongerOdds);
+
+                    const tipEvPct = Number(m2Tip.evPercentage.toFixed(2));
+                    const activeEvPct = Number(m2Active.evPercentage.toFixed(2));
+                    const isUnderdogMl = Boolean(prop.market_type === "moneyline" && (prop.is_underdog || baseOdds > 0));
+                    const mlCredFloor = isUnderdogMl ? ML_DOG_SMASH_FLOOR : 0.48;
+                    const mlCredible = Boolean(prop.market_type !== "moneyline" || (activeProb >= mlCredFloor && baseOdds <= 300));
+                    const isUpsetMlPick = Boolean(prop.market_type === "moneyline" && isUnderdogMl && activeProb > 0.50);
+
+                    const totDivQuar = Boolean(prop.market_type === "total" && Math.abs(tipProj - vegasLine) > HOOPS_DIV_CAP_TOTAL);
+                    const isDivQuar = Boolean(prop.divergence_quarantined || (prop.market_type === "spread" && spreadQuarantined) || totDivQuar);
+
+                    const rawTipTier = getTierFromEv(tipEvPct);
+                    const rawActTier = getTierFromEv(activeEvPct);
+                    let tipBadge = isDivQuar ? "DIVERGENCE" : ((rawTipTier === "SMASH" && !(prop.market_type === "moneyline" && (tipProb < mlCredFloor || baseOdds > 300))) ? "SMASH" : (rawTipTier === "SMASH" ? "TOO_CLOSE" : rawTipTier));
+                    let activeBadge = isDivQuar ? "DIVERGENCE" : ((rawActTier === "SMASH" && !mlCredible) ? "TOO_CLOSE" : rawActTier);
+                    if (!isDivQuar && prop.tier_badge === "SMASH" && !(mode === "davinci" && dvScript.isCustom)) {
+                        tipBadge = "SMASH";
+                        activeBadge = "SMASH";
+                    }
+
+                    HoopsState.processedProps.push({
+                        propKey,
+                        gameRecord,
+                        gameId: game.game_id,
+                        league: "NCAAB",
+                        slateDate,
+                        commenceTime: game.commence_time,
+                        commenceMs: game.commence_time ? (new Date(game.commence_time).getTime() || 0) : 0,
+                        matchup: gameRecord.matchup,
+                        homeTeam: homeCode,
+                        awayTeam: awayCode,
+                        pickTeamCode,
+                        shortTitle,
+                        lineDisplay,
+                        marketType: prop.market_type,
+                        baseLine: vegasLine,
+                        baseOdds,
+                        isHomeSpread,
+                        tipProjectedMean: tipProj,
+                        tipModelPct: Number((tipProb * 100.0).toFixed(2)),
+                        tipEvPct,
+                        tipBadge,
+                        bdProjectedMean: bdProj,
+                        bdModelPct: Number((bdProb * 100.0).toFixed(2)),
+                        bdEvPct: Number(m2Bd.evPercentage.toFixed(2)),
+                        projectedMean: activeProj,
+                        activeModelPct: Number((activeProb * 100.0).toFixed(2)),
+                        activeModelProbRaw: activeProb,
+                        vigFreePct: Number((m1.trueProbA * 100.0).toFixed(2)),
+                        evPct: activeEvPct,
+                        quarterKellyPct: Number(m2Active.quarterKellyStakePct.toFixed(2)),
+                        isKellyCapped: Boolean(m2Active.isKellyCapped),
+                        tierBadge: activeBadge,
+                        divergenceQuarantined: isDivQuar,
+                        isUnderdogMl,
+                        isUpsetMlPick,
+                        safeFloorHookNum,
+                        safeFloorLabel,
+                        safeFloorOdds,
+                        safeFloorWinPct,
+                        safeFloorEvPct,
+                        keyAltNote,
+                        totalRegime,
+                        bdAltLabel,
+                        bdAltEvPct: Number(m2Ceil.evPercentage.toFixed(2)),
+                        flagshipSlot: "",
+                        porkysSlot: "",
+                        psiActive: gameRecord.psiBd
+                    });
+                });
+            }
+        } catch (err) {
+            console.error("DixPix Hoops Game Skip:", game && game.game_id, err);
+        }
+    });
+
+    // Build isolated Hoops Flagship 5-Pack & Porky's Safe Floor Fades (pre-tip only, max 3 spreads / 3 totals)
+    const nowMs = Date.now();
+    const preTipGames = HoopsState.processedGames.filter(g => {
+        if (isHoopsGameFinal(g)) return false;
+        const ms = g.commenceTime ? new Date(g.commenceTime).getTime() : NaN;
+        return isNaN(ms) || ms > nowMs;
+    });
+
+    const bestPerGame = [];
+    const trapPairs = [];
+    preTipGames.forEach(g => {
+        const gSpreads = g.spreadQuarantined ? [] : HoopsState.processedProps.filter(
+            p => p.gameId === g.gameId && p.marketType === "spread" && !p.divergenceQuarantined && Math.abs(p.baseLine) <= HOOPS_BLOWOUT_CAP && Math.abs(p.baseOdds) < 220
+        );
+        const gTotals = HoopsState.processedProps.filter(
+            p => p.gameId === g.gameId && p.marketType === "total" && !p.divergenceQuarantined && Math.abs(p.baseOdds) < 220
+        );
+        const cands = [];
+        if (gSpreads.length > 0) {
+            gSpreads.sort(compareModelSideFirst);
+            cands.push(gSpreads[0]);
+            const worst = gSpreads[gSpreads.length - 1];
+            if (gSpreads.length > 1 && worst.tipEvPct <= PASS_EV_CUTOFF) {
+                trapPairs.push({ trapProp: worst, fadeProp: gSpreads[0] });
+            }
+        }
+        if (gTotals.length > 0) {
+            gTotals.sort((a, b) => b.tipEvPct - a.tipEvPct);
+            cands.push(gTotals[0]);
+        }
+        if (cands.length > 0) {
+            cands.sort((a, b) => b.tipEvPct - a.tipEvPct);
+            bestPerGame.push(cands[0]);
+        }
+    });
+
+    bestPerGame.sort((a, b) => b.tipEvPct - a.tipEvPct);
+    const picked5 = [];
+    const usedG = new Set();
+    let spCnt = 0, totCnt = 0;
+    for (const p of bestPerGame) {
+        if (picked5.length >= 5) break;
+        if (usedG.has(p.gameId)) continue;
+        if (p.marketType === "spread" && spCnt >= 3) continue;
+        if (p.marketType === "total" && totCnt >= 3) continue;
+        picked5.push(p);
+        usedG.add(p.gameId);
+        if (p.marketType === "spread") spCnt++; else totCnt++;
+    }
+    picked5.slice(0, 3).forEach((p, i) => { p.flagshipSlot = `MÉNAGE À TROIS #${i + 1}`; });
+    picked5.slice(3, 5).forEach((p, i) => { p.flagshipSlot = `5-PACK FLEX #${i + 4}`; });
+    HoopsState.flagshipFivePack = picked5;
+
+    trapPairs.sort((a, b) => a.trapProp.tipEvPct - b.trapProp.tipEvPct);
+    HoopsState.porkysFivePack = trapPairs.slice(0, 5).map((pair, idx) => {
+        const slotLabel = idx < 3 ? `DAY-SHIFT TRAP #${idx + 1}` : `KEEP IT IN YOUR PANTS #${idx + 1}`;
+        pair.trapProp.porkysSlot = slotLabel;
+        return { slotLabel, isTopThreeTrap: idx < 3, trapProp: pair.trapProp, fadeProp: pair.fadeProp };
+    });
+
+    const activeProps = HoopsState.processedProps.filter(p => !isHoopsGameFinal(p.gameRecord));
+    if (!HoopsState.selectedPropKey || !activeProps.some(p => p.propKey === HoopsState.selectedPropKey)) {
+        HoopsState.selectedPropKey = (HoopsState.flagshipFivePack[0] && HoopsState.flagshipFivePack[0].propKey)
+            || (activeProps[0] && activeProps[0].propKey)
+            || null;
+    }
+
+    if (AppState.activeSport === "ncaab") {
+        renderAllHoopsViews();
+    }
+}
+
+function renderAllHoopsViews() {
+    applySportChrome("ncaab");
+    renderHoopsPicksFeed();
+    renderHoopsPickInspector();
+    renderHoopsFlagshipFivePack();
+    renderHoopsArenaLab();
+    renderHoopsCompendiumBoard();
+    renderHoopsTelemetryInspector();
+    renderHoopsCombinatoricsDeck();
+    renderHoopsHistoricalLedger();
+    renderHoopsFaqAccordion();
+    renderHoopsLiveBottomTicker();
+}
+
+// ==========================================
+// HOOPS VIEW 1: PICKS FEED & SPLIT RESEARCH INSPECTOR
+// ==========================================
+function getVisibleHoopsProps() {
+    const activeGames = HoopsState.processedGames.filter(g => !isHoopsGameFinal(g));
+    const pool = [];
+    activeGames.forEach(g => {
+        if (HoopsState.scopeFilter === "TOP25" && !g.isTop25) return;
+        if (HoopsState.scopeFilter === "POWER5" && !g.isPower) return;
+        const gSpreads = HoopsState.processedProps.filter(p => p.gameId === g.gameId && p.marketType === "spread").sort(compareModelSideFirst);
+        const gTotals = HoopsState.processedProps.filter(p => p.gameId === g.gameId && p.marketType === "total");
+        const gMls = HoopsState.processedProps.filter(p => p.gameId === g.gameId && p.marketType === "moneyline").sort((a, b) => b.activeModelPct - a.activeModelPct);
+        if (gSpreads[0]) pool.push(gSpreads[0]);
+        if (gTotals[0]) pool.push(gTotals[0]);
+        if (gMls.length > 0) {
+            if (HoopsState.marketFilter === "moneyline") gMls.forEach(m => pool.push(m));
+            else pool.push(gMls[0]);
+        }
+    });
+    return pool.filter(p => {
+        if (HoopsState.marketFilter !== "ALL" && p.marketType !== HoopsState.marketFilter) return false;
+        if (HoopsState.smashOnly && p.tierBadge !== "SMASH") return false;
+        if (HoopsState.arenaEdgeOnly && !(p.gameRecord && p.gameRecord.arenaImpact && p.gameRecord.arenaImpact.isEdge)) return false;
+        if (HoopsState.searchQuery) {
+            const hay = `${p.matchup} ${p.shortTitle} ${p.gameRecord.homeFullName} ${p.gameRecord.awayFullName} ${p.gameRecord.venueLabel}`.toLowerCase();
+            if (!hay.includes(HoopsState.searchQuery)) return false;
+        }
+        return true;
+    });
+}
+
+function buildHoopsMarketCellHTML(p, labelTag) {
+    if (!p) {
+        return `<div class="market-cell" style="opacity:0.45; cursor:default;"><div class="mc-top"><span>${labelTag}</span></div><div class="mc-line" style="color:var(--text-3);">N/A</div><div class="mc-foot"><span style="color:var(--text-3);">--</span></div></div>`;
+    }
+    const isSel = (p.propKey === HoopsState.selectedPropKey);
+    const inSlip = HoopsState.selectedParlayLegs.has(p.propKey);
+    const col = getTierColor(p.tierBadge);
+    const isMl = (p.marketType === "moneyline");
+    const projTxt = isMl ? `${p.activeModelPct.toFixed(0)}% Win` : `Proj ${p.marketType === "spread" ? fmtSigned(p.projectedMean, 1) : Number(p.projectedMean).toFixed(1)}`;
+    const cellTitle = isMl ? `${p.pickTeamCode} ${p.baseOdds > 0 ? "+" : ""}${p.baseOdds}` : (p.marketType === "spread" ? p.shortTitle : p.lineDisplay);
+    const g = p.gameRecord;
+    const tipKey = registerTipHTML(`hmc_${p.propKey}`, `
+        <div class="dp-pop-head"><span>WHY ${p.shortTitle}?</span><span>${p.tierBadge}</span></div>
+        <div class="dp-pop-rows" style="border-top:none; padding-top:0;">
+            ${_popRow("Arena", g.venueLabel)}
+            ${_popRow("M12 Steals / Blocks / FT", `${g.awayTeam} ${g.m12.awayStlPct}%/${g.m12.awayBlkPct}%/${g.m12.awayFtPct}% | ${g.homeTeam} ${g.m12.homeStlPct}%/${g.m12.homeBlkPct}%/${g.m12.homeFtPct}%`)}
+            ${_popRow("M13 OReb% / DReb%", `${g.awayTeam} ${g.m13Details.awayOrebPct}%/${g.m13Details.awayDrebPct}% | ${g.homeTeam} ${g.m13Details.homeOrebPct}%/${g.m13Details.homeDrebPct}%`)}
+            ${_popRow("Win% · EV%", `${p.activeModelPct.toFixed(1)}% · ${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(1)}%`, col)}
+        </div>
+    `);
+
+    return `
+        <div class="market-cell ${isSel ? "selected" : ""}" data-tip-key="${tipKey}" onclick="window.selectPick('${p.propKey}', true)">
+            <div class="mc-top">
+                <span>${labelTag}</span>
+                ${renderTierBadgeHTML(p.tierBadge)}
+            </div>
+            <div class="mc-line">${cellTitle}</div>
+            <div class="mc-foot">
+                <span style="color:${col}; font-weight:700;">${projTxt} · ${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(0)}%</span>
+                <button type="button" class="mini-add-btn ${inSlip ? "in-slip" : ""}" onclick="window.toggleParlayLeg('${p.propKey}', event)">${inSlip ? "✓" : "+"}</button>
+            </div>
+        </div>
+    `;
+}
+
+function renderHoopsPicksFeed() {
+    const container = document.getElementById("picks-feed-list");
+    if (!container) return;
+
+    if (HoopsState.feedStatus === "missing" || !HoopsState.rawPayload) {
+        container.innerHTML = `
+            <div class="empty-state" style="text-align:left; padding:24px 22px;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                    <span class="badge b-cbb">🏀 MEN'S CBB ENGINE READY</span>
+                    <span class="badge b-cyan">v333 HARDWOOD MATH LIVE</span>
+                </div>
+                <div style="font-size:15px; font-weight:800; color:var(--text-1); margin-bottom:6px;">Waiting for <code>./hoops_data.json</code> Feed</div>
+                <div style="color:var(--text-2); line-height:1.55;">
+                    The Men's College Basketball frontend &amp; 13-Module Hardwood Math Engine (M12 Steals + Blocks + 2H FT Closer, M13 Offensive/Defensive Rebounds + M_rise, and Location-Synced Neutral/Campus Venues) are live and completely isolated from Football.<br><br>
+                    Next step: deploy <strong>ncaab_core_engine.py</strong> + <strong>hoops_scraper.py</strong> to generate <code>./hoops_data.json</code> automatically. Your Football tab remains 100% untouched.
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    const visible = getVisibleHoopsProps();
+    if (visible.length === 0) {
+        container.innerHTML = `<div class="empty-state">No active Men's CBB picks match the current filters.</div>`;
+        return;
+    }
+
+    if (HoopsState.marketFilter === "ALL") {
+        const byGame = new Map();
+        visible.forEach(p => {
+            if (!byGame.has(p.gameId)) byGame.set(p.gameId, { g: p.gameRecord, spreadProp: null, totalProp: null, mlProp: null, bestScore: -999, maxProb: 0 });
+            const b = byGame.get(p.gameId);
+            if (p.marketType === "spread" && !b.spreadProp) b.spreadProp = p;
+            else if (p.marketType === "total" && !b.totalProp) b.totalProp = p;
+            else if (p.marketType === "moneyline" && !b.mlProp) b.mlProp = p;
+            b.bestScore = Math.max(b.bestScore, getConfidenceScore(p));
+            b.maxProb = Math.max(b.maxProb, p.activeModelPct || 0);
+        });
+        const bundles = Array.from(byGame.values());
+        if (HoopsState.sortOrder === "prob") bundles.sort((a, b) => b.maxProb - a.maxProb);
+        else if (HoopsState.sortOrder === "arena") bundles.sort((a, b) => (b.g.arenaImpact.score || 0) - (a.g.arenaImpact.score || 0));
+        else if (HoopsState.sortOrder === "ev") bundles.sort((a, b) => b.bestScore - a.bestScore);
+        else {
+            bundles.sort((a, b) => {
+                const aLive = Boolean(getHoopsEspnMatch(a.g.awayTeam, a.g.homeTeam, a.g.awayFullName, a.g.homeFullName)?.state === "in") ? 0 : 1;
+                const bLive = Boolean(getHoopsEspnMatch(b.g.awayTeam, b.g.homeTeam, b.g.awayFullName, b.g.homeFullName)?.state === "in") ? 0 : 1;
+                if (aLive !== bLive) return aLive - bLive;
+                const aMs = a.g.commenceTime ? (new Date(a.g.commenceTime).getTime() || 0) : 0;
+                const bMs = b.g.commenceTime ? (new Date(b.g.commenceTime).getTime() || 0) : 0;
+                return aMs !== bMs ? (aMs - bMs) : (b.bestScore - a.bestScore);
+            });
+        }
+
+        container.innerHTML = bundles.map(({ g, spreadProp, totalProp, mlProp }) => {
+            const espnM = getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName);
+            const isLive = Boolean(espnM && espnM.state === "in");
+            const hasSel = [spreadProp, totalProp, mlProp].some(p => p && p.propKey === HoopsState.selectedPropKey);
+            const slotProp = [spreadProp, totalProp].find(p => p && p.flagshipSlot);
+            const aRk = g.awayRank ? `#${g.awayRank} ` : "";
+            const hRk = g.homeRank ? `#${g.homeRank} ` : "";
+            const slotBadge = slotProp ? `<span class="badge ${slotProp.flagshipSlot.includes("MÉNAGE") ? "b-gold" : "b-cyan"}">${slotProp.flagshipSlot.replace("MÉNAGE À TROIS", "MÉNAGE").replace("5-PACK ", "")}</span>` : "";
+            const rawDogBadge = (mlProp && mlProp.isUpsetMlPick) ? (AppState.activeMode === "tip" ? `<span class="badge b-gold">🔒 RAW DOG</span>` : `<span class="badge b-gold">🍆💦 RAW DOG</span>`) : "";
+            const customBadge = (AppState.activeMode === "davinci" && g.daVinciScript && g.daVinciScript.isCustom) ? `<span class="badge b-gold">🎨 CUSTOM</span>` : "";
+
+            return `
+                <div class="matchup-card ${hasSel ? "selected" : ""} ${isLive ? "is-live" : ""}">
+                    <div class="matchup-head">
+                        <div class="matchup-title-row">
+                            <span class="badge b-cbb">NCAAB</span>
+                            <span>${aRk}${g.awayTeam} @ ${hRk}${g.homeTeam}</span>
+                            <span class="mono" style="font-size:11px; color:var(--text-2); font-weight:600;">
+                                ${isLive ? `<strong style="color:var(--gold);">🔴 ${espnM.shortDetail || "LIVE"} · ${espnM.scoreStr}</strong>` : g.tipoffShort}
+                            </span>
+                            ${slotBadge}${rawDogBadge}${customBadge}
+                        </div>
+                        <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                            ${renderHoopsVenuePillHTML(g)}
+                        </div>
+                    </div>
+                    <div class="market-strip">
+                        ${buildHoopsMarketCellHTML(spreadProp, "SPREAD")}
+                        ${buildHoopsMarketCellHTML(totalProp, "TOTAL")}
+                        ${buildHoopsMarketCellHTML(mlProp, "MONEYLINE")}
+                    </div>
+                </div>
+            `;
+        }).join("");
+        return;
+    }
+
+    // Single-Market Leaderboard
+    const sorted = [...visible];
+    if (HoopsState.sortOrder === "prob") sorted.sort((a, b) => b.activeModelPct - a.activeModelPct);
+    else if (HoopsState.sortOrder === "arena") sorted.sort((a, b) => (b.gameRecord.arenaImpact.score || 0) - (a.gameRecord.arenaImpact.score || 0));
+    else if (HoopsState.sortOrder === "ev") sorted.sort((a, b) => getConfidenceScore(b) - getConfidenceScore(a));
+    else sorted.sort((a, b) => (a.commenceMs - b.commenceMs) || (getConfidenceScore(b) - getConfidenceScore(a)));
+
+    container.innerHTML = sorted.map(p => {
+        const g = p.gameRecord;
+        const isSel = (p.propKey === HoopsState.selectedPropKey);
+        const inSlip = HoopsState.selectedParlayLegs.has(p.propKey);
+        const col = getTierColor(p.tierBadge);
+        const isMl = (p.marketType === "moneyline");
+        const projDisp = isMl ? `${p.activeModelPct.toFixed(0)}% Win` : (p.marketType === "spread" ? fmtSigned(p.projectedMean, 1) : Number(p.projectedMean).toFixed(1));
+        return `
+            <div class="pick-row ${isSel ? "selected" : ""}" onclick="window.selectPick('${p.propKey}', true)">
+                <div class="pick-id-col">
+                    <div class="pick-top-meta">
+                        <span class="badge b-cbb">NCAAB</span>
+                        <span>•</span>
+                        <span>${g.tipoffShort}</span>
+                        <span>•</span>
+                        <span>${g.venueLabel}</span>
+                    </div>
+                    <div class="pick-title">
+                        <span>${p.shortTitle}</span>
+                        ${renderHoopsVenuePillHTML(g)}
+                    </div>
+                </div>
+                <div class="pick-line-col">
+                    <div class="line-main">${isMl ? projDisp : `Proj ${projDisp}`}</div>
+                    <div class="line-sub">${isMl ? `Imp ${p.vigFreePct.toFixed(0)}%` : `Vegas ${p.lineDisplay}`}</div>
+                </div>
+                <div class="prob-col">
+                    <div class="prob-nums">
+                        <span style="color:${col};">${p.activeModelPct.toFixed(1)}%</span>
+                        <span style="font-size:10.5px; color:${col};">${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(1)}%</span>
+                    </div>
+                    <div class="meter-track"><div class="meter-fill" style="width:${Math.min(100, Math.max(5, p.activeModelPct))}%; background:${col};"></div></div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    ${renderTierBadgeHTML(p.tierBadge)}
+                    <button type="button" class="add-btn ${inSlip ? "in-slip" : ""}" onclick="window.toggleParlayLeg('${p.propKey}', event)">${inSlip ? "✓" : "+"}</button>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+function renderHoopsPickInspector() {
+    const container = document.getElementById("pick-inspector");
+    if (!container) return;
+
+    const p = HoopsState.processedProps.find(x => x.propKey === HoopsState.selectedPropKey)
+        || HoopsState.flagshipFivePack[0]
+        || HoopsState.processedProps[0];
+
+    if (!p) {
+        container.innerHTML = `<div class="empty-state" style="border:none;">Select any Men's CBB matchup to inspect Arena Physics, M12 Steals/Blocks/FT, and M13 OReb%/DReb% Glass control.</div>`;
+        return;
+    }
+
+    const g = p.gameRecord;
+    const locked = (AppState.activeMode === "tip");
+    const inSlip = HoopsState.selectedParlayLegs.has(p.propKey);
+    const col = getTierColor(p.tierBadge);
+    const isMl = (p.marketType === "moneyline");
+    const projDisp = isMl ? `${p.activeModelPct.toFixed(1)}%` : (p.marketType === "spread" ? fmtSigned(p.projectedMean, 1) : Number(p.projectedMean).toFixed(1));
+    const m7 = g.m7, m8 = g.m8, m11 = g.m11, m12 = g.m12, m13 = g.m13Details;
+
+    const tipM12Key = registerTipHTML(`h_m12_${p.propKey}`, `
+        <div class="dp-pop-head"><span>M12 STEALS &middot; BLOCKS &middot; 2H FT CLOSER</span><span style="color:${m12.netM12Points >= 0 ? "var(--emerald)" : "var(--red)"};">${fmtSigned(m12.netM12Points, 2)} pts</span></div>
+        <div class="dp-pop-why">Combines live-ball steals (~1.32 PPP), rim-protection blocks (~0.82 PPP deterrence + transition), net turnovers, and late-game FT% closing accuracy.</div>
+        <div class="dp-pop-rows">
+            ${_popRow("Steal % (Away / Home)", `${m12.awayStlPct}% / ${m12.homeStlPct}% (${fmtSigned(m12.netStealsPts, 2)} pts)`)}
+            ${_popRow("Block % (Away / Home)", `${m12.awayBlkPct}% / ${m12.homeBlkPct}% (${fmtSigned(m12.netBlocksPts, 2)} pts)`)}
+            ${_popRow("FT % (Away / Home)", `${m12.awayFtPct}% / ${m12.homeFtPct}% (${fmtSigned(m12.netFtCloserPts, 2)} pts)`)}
+        </div>
+    `);
+    const tipM13Key = registerTipHTML(`h_m13_${p.propKey}`, `
+        <div class="dp-pop-head"><span>M13 GLASS (OREB% / DREB%) &amp; M_RISE</span><span style="color:var(--gold);">${m13.mRiseMultiplier.toFixed(3)}x</span></div>
+        <div class="dp-pop-why">Measures extra-possession offensive rebounding and one-and-done defensive rebounding blended with defensive disruption to price live spoilers &amp; trap chalk.</div>
+        <div class="dp-pop-rows">
+            ${_popRow("OReb % (Away / Home)", `${m13.awayOrebPct}% / ${m13.homeOrebPct}%`)}
+            ${_popRow("DReb % (Away / Home)", `${m13.awayDrebPct}% / ${m13.homeDrebPct}%`)}
+            ${_popRow("Net Glass Edge (Home)", `${fmtSigned(m13.netGlassHomePts, 2)} pts`)}
+            ${_popRow("Underdog Glass / Havoc", `${m13.glassRatio}x Glass · ${m13.dogHavocRatio}x Havoc`)}
+        </div>
+    `);
+
+    const signalBars = [
+        { label: "M9 Ridge Core", val: Math.min(96, Math.max(15, p.tipModelPct)), txt: `${p.tipModelPct.toFixed(1)}%`, color: getTierColor(p.tipBadge), tipKey: "" },
+        { label: "M7 Arena/Alt", val: Math.min(96, Math.max(12, g.arenaImpact.score * 10)), txt: `${g.arenaImpact.score.toFixed(1)}/10`, color: g.arenaImpact.isEdge ? "var(--cyan)" : "var(--text-2)", tipKey: "" },
+        { label: "M12 Stl/Blk/FT", val: Math.min(96, Math.max(15, 50 + m12.netM12Points * 18)), txt: `${fmtSigned(m12.netM12Points, 2)}`, color: m12.netM12Points >= 0 ? "var(--emerald)" : "var(--red)", tipKey: tipM12Key },
+        { label: "M13 Glass/Reb", val: Math.min(96, Math.max(15, 50 + m13.netGlassHomePts * 20)), txt: `${fmtSigned(m13.netGlassHomePts, 2)}`, color: m13.netGlassHomePts >= 0 ? "var(--gold)" : "var(--cyan)", tipKey: tipM13Key }
+    ];
+
+    const sc = g.daVinciScript;
+    const kellyStr = p.quarterKellyPct > 0 ? `f*: ${p.quarterKellyPct}%${p.isKellyCapped ? " (4% CAP)" : ""}` : "0% Kelly";
+
+    container.innerHTML = `
+        <div class="insp-head">
+            <div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+                    <span class="badge b-cbb">NCAAB</span>
+                    <span class="mono" style="font-size:11px; color:var(--text-2);">${g.matchup} • ${g.tipoffShort}</span>
+                    ${p.flagshipSlot ? `<span class="badge ${p.flagshipSlot.includes("MÉNAGE") ? "b-gold" : "b-cyan"}">${p.flagshipSlot}</span>` : ""}
+                </div>
+                <div style="font-size:18px; font-weight:800; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span>${p.shortTitle}</span>
+                    <span id="insp-tier-badge-wrap">${renderTierBadgeHTML(p.tierBadge)}</span>
+                </div>
+            </div>
+            <button type="button" class="chip mobile-close-btn" onclick="window.closeMobileInspector()">✕</button>
+        </div>
+
+        <div class="insp-body">
+            ${g.spreadQuarantined ? `<div class="guardrail-alert warn">⚠️ MARKET DIVERGENCE (${g.spreadDivergencePts} pts) — Quarantined from SMASH, 5-Pack &amp; Ceilings. Check late tip-off injury wire.</div>` : ""}
+            ${(m12.homeFtWarning || m12.awayFtWarning) ? `<div class="guardrail-alert warn">🎯 M12 FT CLOSER ALERT: ${m12.homeFtWarning ? `${g.homeTeam} (${m12.homeFtPct}% FT)` : `${g.awayTeam} (${m12.awayFtPct}% FT)`} vulnerable to late intentional fouling.</div>` : ""}
+
+            <div class="stat-trio">
+                <div class="stat-box">
+                    <div class="stat-k">${isMl ? "Vegas ML" : "Vegas Line"}</div>
+                    <div class="stat-v">${p.lineDisplay}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-k">${isMl ? "DixPix Win %" : "DixPix Proj"}</div>
+                    <div class="stat-v" id="insp-proj-val" style="color:${col};">${projDisp}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-k">Model EV</div>
+                    <div class="stat-v" id="insp-ev-val" style="color:${col};">${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(1)}%</div>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:9px 12px; border-radius:var(--r-sm); background:var(--bg-input); border:1px solid ${g.mlIsUpset && !locked ? "var(--gold-bd)" : "var(--border)"}; font-family:var(--font-mono); font-size:11.5px;">
+                <span id="insp-ml-winner-txt">🏆 Outright Winner: <strong style="color:var(--text-1);">${g.mlWinnerTeam}</strong> (${g.mlWinnerProbPct}%) · Poss ${g.m9Base.projectedPossessions}</span>
+                ${g.mlIsUpset ? (locked ? renderLockSpanHTML("🔒 Raw Dog") : `<span class="badge b-gold">🍆💦 RAW DOG</span>`) : `<span style="color:var(--text-3); font-size:10.5px;">HFA ${g.m9Base.hfaApplied}</span>`}
+            </div>
+
+            <!-- LOCATION-SYNCED ARENA, SIGHTLINE & ALTITUDE MOAT -->
+            <div class="weather-edge-box">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <span style="font-weight:800; font-size:12.5px; color:var(--cyan);">🏟️ Synced Arena &amp; Altitude Edge</span>
+                    <span class="mono" style="font-size:11px; color:var(--text-2);">${m7.isNeutralSite ? "Neutral Site" : "Campus Gym"}</span>
+                </div>
+                <p style="font-size:12px; color:var(--text-2); margin-top:6px;">${g.arenaImpact.summary}</p>
+                <div class="weather-grid">
+                    <div class="w-metric">
+                        <div class="w-metric-k">LOCATION / ELEV</div>
+                        <div class="w-metric-v">${m7.venueLocation || m7.venueName} (${m7.venueElevFeet.toLocaleString()} ft)</div>
+                    </div>
+                    <div class="w-metric">
+                        <div class="w-metric-k">AIR &rho; / BALL PSI</div>
+                        <div class="w-metric-v">${m7.airDensityRho} kg/m³ · PSI ${m7.ballPsiShiftPct}%</div>
+                    </div>
+                    <div class="w-metric">
+                        <div class="w-metric-k">SIGHTLINE 3PT MOD</div>
+                        <div class="w-metric-v">${fmtSigned(m7.sightlineEfgDeltaPct, 1)}% eFG (${fmtSigned(m7.sightlineTotalPts, 1)} pts)</div>
+                    </div>
+                    <div class="w-metric">
+                        <div class="w-metric-k">10-ZONE NET ALT</div>
+                        <div class="w-metric-v" style="color:${m11.zoneNumber >= 7 ? "var(--gold)" : "var(--text-1)"};">${locked ? `${m7.venueElevM}m` : `Z${m11.zoneNumber} ${m11.direction} (${m11.deltaFeet >= 0 ? "+" : ""}${m11.deltaFeet} ft)`}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIGNAL DRIVERS -->
+            <div class="chart-box">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-weight:700; font-size:12.5px;">Hardwood Signal Drivers</span>
+                    <span class="mono" id="insp-sig-meta" style="font-size:11px; color:var(--text-3);">Win ${p.activeModelPct.toFixed(1)}% · ${kellyStr}</span>
+                </div>
+                <div class="bar-chart">
+                    ${signalBars.map(b => `
+                        <div class="bar-row ${b.tipKey ? "has-tip" : ""}" ${b.tipKey ? `data-tip-key="${b.tipKey}" data-tip-tap="1"` : ""}>
+                            <span style="color:var(--text-2);">${b.label}${b.tipKey ? `<span class="tip-hint">ⓘ</span>` : ""}</span>
+                            <div class="bar-track"><div class="bar-fill" style="width:${b.val}%; background:${b.color};"></div></div>
+                            <span style="text-align:right; font-weight:700; color:${b.color};">${b.txt}</span>
+                        </div>
+                    `).join("")}
+                </div>
+            </div>
+
+            <!-- DAVINCI HARDWOOD DUAL-SLIDER (±25 PT MARGIN / ±25 PT PACE-TOTAL) -->
+            ${AppState.activeMode === "davinci" ? `
+                <div class="dv-script-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <span class="mono" style="font-size:11px; font-weight:800; color:var(--gold);">🎨 DAVINCI HARDWOOD SIMULATOR</span>
+                        <span id="insp-dv-status">${sc.isCustom ? `<button type="button" class="chip" style="padding:2px 8px; font-size:10.5px;" onclick="window.resetDaVinciGameScript('${g.gameId}')">Reset Game</button>` : `<span class="mono" style="font-size:10px; color:var(--text-3);">Model Baseline</span>`}</span>
+                    </div>
+                    <div class="dv-score-banner">
+                        <span id="insp-dv-score-left">Script: ${g.awayTeam} ${sc.simAwayPts} – ${g.homeTeam} ${sc.simHomePts}</span>
+                        <span id="insp-dv-score-right" style="color:var(--cyan);">${g.homeTeam} ${fmtSigned(sc.simHomeSpread, 1)} · O/U ${sc.simTotal}</span>
+                    </div>
+                    <div class="dv-slider-row">
+                        <div class="dv-slider-meta"><span>Margin Shift (${g.homeTeam} Spread)</span><strong id="insp-dv-spread-lbl" style="color:var(--gold);">${sc.spreadDelta > 0 ? "+" : ""}${sc.spreadDelta.toFixed(1)} pts</strong></div>
+                        <input type="range" class="dv-range" min="-25" max="25" step="0.5" value="${sc.spreadDelta}" oninput="window.updateDaVinciGameScript('${g.gameId}', 'spreadDelta', this.value)" onchange="window.commitDaVinciGameScript()" />
+                    </div>
+                    <div class="dv-slider-row">
+                        <div class="dv-slider-meta"><span>Pace / Total Shift</span><strong id="insp-dv-total-lbl" style="color:var(--cyan);">${sc.totalDelta > 0 ? "+" : ""}${sc.totalDelta.toFixed(1)} pts</strong></div>
+                        <input type="range" class="dv-range" min="-25" max="25" step="0.5" value="${sc.totalDelta}" oninput="window.updateDaVinciGameScript('${g.gameId}', 'totalDelta', this.value)" onchange="window.commitDaVinciGameScript()" />
+                    </div>
+                </div>
+            ` : ""}
+
+            ${locked ? `
+                <div class="bd-panel locked">
+                    <div class="mono" style="font-size:11px; font-weight:800; color:var(--gold); margin-bottom:5px;">🔒 BALLS DEEP HARDWOOD LOCKED</div>
+                    <div style="font-size:12px; color:var(--text-2); margin-bottom:12px;">
+                        Unlock Foul-Cluster Safe Cushion Alts, Regime Safe Totals, M12 Steals/Blocks/FT, M13 OReb%/DReb% Glass &amp; Ceiling (+&phi;).
+                    </div>
+                    <button type="button" class="primary-btn gold" onclick="window.unlockBallsDeepMode(event)">Unlock Balls Deep Mode</button>
+                </div>
+            ` : `
+                <div class="bd-panel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+                        <span style="font-weight:800; font-size:12.5px; color:var(--emerald);">🔓 Balls Deep Hardwood Execution</span>
+                        <span class="mono" style="font-size:10.5px; color:var(--text-2);">M11–13 Overlay: <strong>${fmtSigned(g.psiBd, 2)} pts</strong></span>
+                    </div>
+                    <div class="exec-row">
+                        <span style="color:var(--cyan);">🔑 ${p.keyAltNote || "Hardwood Safe Cushion"}</span>
+                        <span style="text-align:right;"><strong>${p.safeFloorLabel}</strong> · ${p.safeFloorWinPct}%</span>
+                    </div>
+                    <div class="exec-row">
+                        <span style="color:var(--emerald);">🧱 M12 Stl/Blk/FT Edge</span>
+                        <strong style="text-align:right;">Stl ${fmtSigned(m12.netStealsPts, 1)} · Blk ${fmtSigned(m12.netBlocksPts, 1)} · FT ${fmtSigned(m12.netFtCloserPts, 1)}</strong>
+                    </div>
+                    <div class="exec-row">
+                        <span style="color:var(--gold);">🏀 M13 Glass (OReb/DReb)</span>
+                        <strong style="text-align:right;">${g.awayTeam} ${m13.awayOrebPct}/${m13.awayDrebPct}% vs ${g.homeTeam} ${m13.homeOrebPct}/${m13.homeDrebPct}%</strong>
+                    </div>
+                    <div class="exec-row">
+                        <span style="color:var(--gold);">🎯 Ceiling (+&phi;)</span>
+                        ${p.divergenceQuarantined ? `<strong style="color:var(--gold);">⚠️ Quarantined</strong>` : `<strong>${p.bdAltLabel} (${p.bdAltEvPct > 0 ? "+" : ""}${p.bdAltEvPct.toFixed(1)}% EV)</strong>`}
+                    </div>
+                </div>
+            `}
+
+            <button type="button" class="primary-btn ${inSlip ? "cyan" : ""}" onclick="window.toggleParlayLeg('${p.propKey}', event)">
+                ${inSlip ? "✓ In Hoops Slip (Click to Remove)" : "+ Add to Hoops Bet Slip"}
+            </button>
+        </div>
+    `;
+}
+
+// ==========================================
+// HOOPS VIEW 2: FLAGSHIP 5-PACK & PORKY'S FADES
+// ==========================================
+function renderHoopsFlagshipFivePack() {
+    const container = document.getElementById("flagship-five-pack-container");
+    if (!container) return;
+    const locked = (AppState.activeMode === "tip");
+    const isPorkys = (AppState.fivePackView === "porkys");
+
+    if (!isPorkys) {
+        if (HoopsState.flagshipFivePack.length === 0) {
+            container.innerHTML = `<div class="empty-state">No pre-tip Men's CBB Flagship 5-Pack plays loaded yet (waiting for <code>hoops_data.json</code>).</div>`;
+            return;
+        }
+        container.innerHTML = HoopsState.flagshipFivePack.map(p => {
+            const inSlip = HoopsState.selectedParlayLegs.has(p.propKey);
+            const col = getTierColor(p.tierBadge);
+            const projDisp = p.marketType === "spread" ? fmtSigned(p.projectedMean, 1) : Number(p.projectedMean).toFixed(1);
+            return `
+                <div class="clean-card" style="display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; cursor:pointer;" onclick="window.setAppView('picks'); window.selectPick('${p.propKey}', true);">
+                    <div style="flex:1; min-width:240px;">
+                        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:6px;">
+                            <span class="badge ${p.flagshipSlot.includes("MÉNAGE") ? "b-gold" : "b-cyan"}">${p.flagshipSlot}</span>
+                            <span class="badge b-cbb">NCAAB</span>
+                            <span class="mono" style="font-size:11px; color:var(--text-3);">${p.matchup} • ${p.gameRecord.tipoffShort}</span>
+                            ${renderHoopsVenuePillHTML(p.gameRecord)}
+                        </div>
+                        <div style="font-size:15.5px; font-weight:800; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <span>${p.shortTitle}</span>${renderTierBadgeHTML(p.tierBadge)}
+                        </div>
+                        <div class="mono" style="font-size:11.5px; color:var(--text-2); margin-top:5px;">
+                            Proj <strong style="color:${col};">${projDisp}</strong> · Win <strong style="color:${col};">${p.activeModelPct.toFixed(1)}%</strong> (${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(1)}% EV)
+                        </div>
+                        <div class="mono" style="font-size:11px; margin-top:6px;">
+                            ${locked ? renderLockSpanHTML("🔒 Unlock Balls Deep for Foul-Cluster Safe Cushion & Ceiling (+φ)") : `<span style="color:var(--cyan);">🔑 ${p.safeFloorLabel} (${p.safeFloorWinPct}%)</span> · <span style="color:var(--gold);">🎯 ${p.bdAltLabel}</span>`}
+                        </div>
+                    </div>
+                    <button type="button" class="add-btn ${inSlip ? "in-slip" : ""}" onclick="window.toggleParlayLeg('${p.propKey}', event)">${inSlip ? "✓" : "+"}</button>
+                </div>
+            `;
+        }).join("");
+        return;
+    }
+
+    if (HoopsState.porkysFivePack.length === 0) {
+        container.innerHTML = `<div class="empty-state">No Men's CBB &le;-19.0% EV public traps flagged on today's board yet.</div>`;
+        return;
+    }
+    container.innerHTML = HoopsState.porkysFivePack.map(item => {
+        const trap = item.trapProp, fade = item.fadeProp;
+        const inSlip = HoopsState.selectedParlayLegs.has(fade.propKey);
+        return `
+            <div class="clean-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <span class="badge b-pass">🐷 ${item.slotLabel}</span>
+                        <span class="badge b-cbb">NCAAB</span>
+                        <span class="mono" style="font-size:11px; color:var(--text-3);">${fade.matchup}</span>
+                        ${renderHoopsVenuePillHTML(fade.gameRecord)}
+                    </div>
+                    <button type="button" class="add-btn ${inSlip ? "in-slip" : ""}" onclick="window.toggleParlayLeg('${fade.propKey}', event)">${inSlip ? "✓" : "+"}</button>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:10px;">
+                    <div style="padding:10px 12px; border-radius:8px; background:var(--red-bg); border:1px solid var(--red-bd);">
+                        <div class="mono" style="font-size:10px; font-weight:800; color:var(--red);">🚫 PUBLIC CHALK TRAP (PASS)</div>
+                        <div style="font-weight:800; font-size:14px; margin-top:3px;">${trap.shortTitle}</div>
+                        <div class="mono" style="font-size:11.5px; color:var(--red); margin-top:2px;">Proj ${fmtSigned(trap.tipProjectedMean, 1)} · Win ${trap.tipModelPct.toFixed(1)}% (${trap.tipEvPct.toFixed(1)}% EV)</div>
+                    </div>
+                    <div style="padding:10px 12px; border-radius:8px; background:var(--cyan-bg); border:1px solid var(--cyan-bd);">
+                        <div class="mono" style="font-size:10px; font-weight:800; color:var(--cyan);">🛡️ COUNTER-STRIKE SAFE CUSHION FADE</div>
+                        <div style="font-weight:800; font-size:14px; margin-top:3px;">${locked ? `${fade.shortTitle} · ${renderLockSpanHTML("🔒 Floor Locked")}` : `${fade.pickTeamCode} ${fade.safeFloorLabel}`}</div>
+                        <div class="mono" style="font-size:11.5px; color:var(--cyan); margin-top:2px;">${locked ? `Straight Fade Win: ${fade.tipModelPct.toFixed(1)}%` : `Floor Win ${fade.safeFloorWinPct}% · Base ${fade.lineDisplay}`}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+// ==========================================
+// HOOPS VIEW 3: ARENA, SIGHTLINE & 10-ZONE ALTITUDE LAB
+// ==========================================
+function renderHoopsArenaLab() {
+    const grid = document.getElementById("weather-lab-grid");
+    const tbl = document.getElementById("biolab-container");
+    const games = HoopsState.processedGames.filter(g => !isHoopsGameFinal(g));
+    const locked = (AppState.activeMode === "tip");
+
+    if (grid) {
+        if (games.length === 0) {
+            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No active Men's CBB arenas loaded yet.</div>`;
+        } else {
+            const sorted = [...games].sort((a, b) => (b.arenaImpact.score || 0) - (a.arenaImpact.score || 0));
+            grid.innerHTML = sorted.map(g => `
+                <div class="clean-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                        <div>
+                            <span class="mono" style="font-size:10.5px; color:var(--text-3);">NCAAB · ${g.tipoffShort} · ${g.m7.isNeutralSite ? "NEUTRAL" : "CAMPUS"}</span>
+                            <div style="font-size:16px; font-weight:800;">${g.matchup}</div>
+                        </div>
+                        ${renderHoopsVenuePillHTML(g)}
+                    </div>
+                    <p style="font-size:12px; color:var(--text-2); margin-bottom:10px;">${g.arenaImpact.summary}</p>
+                    <div class="weather-grid">
+                        <div class="w-metric"><div class="w-metric-k">SYNCED VENUE</div><div class="w-metric-v">${g.m7.venueLabel}</div></div>
+                        <div class="w-metric"><div class="w-metric-k">AIR &rho; / BALL PSI</div><div class="w-metric-v">${g.m7.airDensityRho} · ${g.m7.ballPsiShiftPct}% PSI</div></div>
+                        <div class="w-metric"><div class="w-metric-k">SIGHTLINE &Delta;eFG%</div><div class="w-metric-v">${fmtSigned(g.m7.sightlineEfgDeltaPct, 1)}% (${fmtSigned(g.m7.sightlineTotalPts, 1)} pts)</div></div>
+                        <div class="w-metric"><div class="w-metric-k">10-ZONE NET ALT</div><div class="w-metric-v" style="color:${g.m11.zoneNumber >= 7 ? "var(--gold)" : "var(--cyan)"};">${locked ? `${g.m7.venueElevFeet.toLocaleString()} ft` : `Z${g.m11.zoneNumber} ${g.m11.direction} (${g.m11.psiElevPts} pts)`}</div></div>
+                    </div>
+                </div>
+            `).join("");
+        }
+    }
+
+    if (tbl) {
+        tbl.innerHTML = `
+            <table class="pf-table">
+                <thead>
+                    <tr>
+                        <th>Matchup</th><th>Synced Arena &amp; Site</th><th>Elev (ft) / Net &Delta;h</th><th>Indoor &rho;</th>
+                        <th>Ball PSI Shift</th><th>Sightline &Delta;eFG%</th><th>1H&rarr;2H Curve</th><th>M11 &Psi;_elev / Bench</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${games.map(g => `
+                        <tr>
+                            <td><strong>${g.matchup}</strong></td>
+                            <td>${g.m7.venueLabel}<br><small style="color:var(--text-3);">${g.m7.isNeutralSite ? "Neutral (" + g.m7.sightlineType + ")" : "Campus Home"}</small></td>
+                            <td>${g.m7.venueElevFeet.toLocaleString()} ft<br><small style="color:var(--text-2);">Net ${g.m11.deltaFeet >= 0 ? "+" : ""}${g.m11.deltaFeet} ft (Z${g.m11.zoneNumber})</small></td>
+                            <td>${g.m7.airDensityRho}</td>
+                            <td>${g.m7.ballPsiShiftPct}%</td>
+                            <td>${fmtSigned(g.m7.sightlineEfgDeltaPct, 1)}%</td>
+                            <td>${locked ? renderLockSpanHTML("🔒") : g.m11.halfCurve.join(" → ")}</td>
+                            <td>${locked ? renderLockSpanHTML("🔒") : `&Psi;: ${g.m11.psiElevPts} · Bench ${g.m11.benchFatigueHomePts}`}</td>
+                        </tr>
+                    `).join("") || `<tr><td colspan="8" style="text-align:center; padding:18px; color:var(--text-2);">No active Men's CBB arenas loaded.</td></tr>`}
+                </tbody>
+            </table>
+        `;
+    }
+}
+
+// ==========================================
+// HOOPS VIEW 5: 13-MODULE HARDWOOD COMPENDIUM & TELEMETRY + DOSSIER
+// ==========================================
+function renderHoopsCompendiumBoard() {
+    const tbody = document.getElementById("compendium-board-body");
+    if (!tbody) return;
+    const games = HoopsState.processedGames;
+    if (games.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-2); padding:20px;">No active Men's CBB matchups loaded yet.</td></tr>`;
+        return;
+    }
+    const locked = (AppState.activeMode === "tip");
+    tbody.innerHTML = games.map(g => {
+        if (locked) {
+            return `
+                <tr class="clickable-row" onclick="window.openModuleDossier('hoops_live', '${g.gameId}')">
+                    <td><strong>${g.matchup}</strong> ↗<br><small style="color:var(--text-3);">${g.m7.venueLabel} · 🏆 ${g.mlWinnerTeam} ${g.mlWinnerProbPct}%</small></td>
+                    <td colspan="7" onclick="window.unlockBallsDeepMode(event)">${renderLockSpanHTML("🔒 Unlock Balls Deep for M7–M13 Hardwood Compendium (M12 Blocks/Steals/FT & M13 OReb/DReb Glass) →")}</td>
+                </tr>
+            `;
+        }
+        const m7 = g.m7, m8 = g.m8, m11 = g.m11, m12 = g.m12, m13 = g.m13Details;
+        const fib = calcMasterFibonacciAggregate({
+            m1: (g.vegasHomeSpread - g.m9Base.fairHomeSpread) * 0.08,
+            m5: 0,
+            m7: (1.204 - m7.airDensityRho) * 2.5 + (m7.sightlineEfgDeltaPct * 0.08),
+            m6: 0, m10: 0,
+            m12: m12.netM12Points * 0.18,
+            m2: 0, m3: 0,
+            m11: (-m11.psiElevPts - m11.benchFatigueHomePts) * 0.25,
+            m4: 0,
+            m8: m8.netStrainIndex * 0.12
+        }, 13, 0.618, m13.mRiseMultiplier);
+        const probCol = fib.liveAdjustedProb >= 52.4 ? "var(--emerald)" : "var(--red)";
+
+        return `
+            <tr class="clickable-row" onclick="window.openModuleDossier('hoops_live', '${g.gameId}')">
+                <td><strong>${g.matchup}</strong> ↗<br><small style="color:var(--text-3);">${g.m7.venueLabel}</small><br><small style="color:var(--gold); font-weight:700;">🏆 ${g.mlWinnerTeam} ML ${g.mlWinnerProbPct}%</small></td>
+                <td>${m7.airDensityRho}<br><small style="color:var(--text-2);">${fmtSigned(m7.sightlineEfgDeltaPct, 1)}% eFG</small></td>
+                <td style="color:${m8.netStrainIndex > 0.8 ? "var(--red)" : "var(--text-1)"};">CSI ${m8.circadianStrainIndex}${m8.awayB2B ? "<br><small style='color:var(--gold);'>B2B</small>" : ""}</td>
+                <td style="color:var(--cyan); font-weight:700;">Z${m11.zoneNumber} ${m11.direction.slice(0,4)} (${m11.psiElevPts})<br><small style="color:var(--text-2);">Bench ${m11.homeBenchPct}%/${m11.awayBenchPct}%</small></td>
+                <td style="color:${m12.netM12Points >= 0 ? "var(--emerald)" : "var(--red)"}; font-weight:700;">${fmtSigned(m12.netM12Points, 2)} pts<br><small style="color:var(--text-2);">Blk ${fmtSigned(m12.netBlocksPts, 1)} · Stl ${fmtSigned(m12.netStealsPts, 1)} · FT ${fmtSigned(m12.netFtCloserPts, 1)}</small></td>
+                <td style="color:${m13.netGlassHomePts >= 0 ? "var(--emerald)" : "var(--red)"}; font-weight:700;">${m13.mRiseMultiplier.toFixed(3)}x (${fmtSigned(m13.netGlassHomePts, 2)} Glass)<br><small style="color:var(--text-2);">OReb ${m13.homeOrebPct}%/${m13.awayOrebPct}% · DReb ${m13.homeDrebPct}%/${m13.awayDrebPct}%</small></td>
+                <td style="font-weight:700; color:${fib.omegaFibScore >= 0 ? "var(--emerald)" : "var(--red)"};">${fmtSigned(fib.omegaFibScore, 4)}</td>
+                <td style="font-weight:800; color:${probCol};">${fib.liveAdjustedProb.toFixed(1)}%</td>
+            </tr>
+        `;
+    }).join("");
+}
+
+function renderHoopsTelemetryInspector() {
+    const container = document.getElementById("telemetry-container");
+    if (!container) return;
+    const games = HoopsState.processedGames;
+    if (games.length === 0) {
+        container.innerHTML = `<div class="empty-state" style="border:none;">No active Men's CBB telemetry loaded.</div>`;
+        return;
+    }
+    const showBd = (AppState.activeMode !== "tip");
+    container.innerHTML = `
+        <table class="pf-table">
+            <thead>
+                <tr><th>Matchup</th><th>Synced Arena</th><th>Proj Poss</th><th>M12 Stl/Blk/FT</th><th>M13 OReb/DReb</th><th>M11–13 Overlay</th><th>Fair Home Spread (M9)</th></tr>
+            </thead>
+            <tbody>
+                ${games.map(g => `
+                    <tr class="clickable-row" onclick="window.openModuleDossier('hoops_live', '${g.gameId}')">
+                        <td><strong>${g.matchup}</strong> ↗</td>
+                        <td>${g.m7.venueLabel}</td>
+                        <td>${g.m9Base.projectedPossessions}</td>
+                        <td style="color:${g.m12.netM12Points >= 0 ? "var(--emerald)" : "var(--red)"};">${fmtSigned(g.m12.netM12Points, 2)} pts</td>
+                        <td style="color:${g.m13Details.netGlassHomePts >= 0 ? "var(--emerald)" : "var(--red)"};">${fmtSigned(g.m13Details.netGlassHomePts, 2)} pts</td>
+                        <td>${showBd ? `<span style="color:var(--gold); font-weight:700;">${fmtSigned(g.psiBd, 2)} pts</span>` : renderLockSpanHTML("🔒")}</td>
+                        <td><strong>${g.homeTeam} ${fmtSigned(g.m9.fairHomeSpread, 1)}</strong> (Vegas ${fmtSigned(g.vegasHomeSpread, 1)})</td>
+                    </tr>
+                `).join("")}
+            </tbody>
+        </table>
+    `;
+}
+
+function openHoopsModuleDossier(kind, id) {
+    const drawer = document.getElementById("dossier-drawer");
+    const bd = document.getElementById("drawer-backdrop");
+    const titleEl = document.getElementById("dossier-drawer-title");
+    const subEl = document.getElementById("dossier-drawer-sub");
+    const bodyEl = document.getElementById("dossier-drawer-body");
+    const footEl = document.getElementById("dossier-drawer-foot");
+    if (!drawer || !bodyEl) return;
+
+    const g = HoopsState.processedGames.find(x => x.gameId === id);
+    const locked = (AppState.activeMode === "tip");
+    if (kind === "hoops_live" && g) {
+        const m7 = g.m7, m8 = g.m8, m11 = g.m11, m12 = g.m12, m13 = g.m13Details;
+        if (titleEl) titleEl.textContent = `${g.matchup} — 13-Module Hardwood Dossier`;
+        if (subEl) subEl.textContent = `NCAAB · ${m7.venueLabel} · HOME-TEAM ATS FRAME`;
+        bodyEl.innerHTML = `
+            <div class="stat-trio">
+                <div class="stat-box"><div class="stat-k">Home Fair (Tip)</div><div class="stat-v">${g.homeTeam} ${fmtSigned(g.m9Base.fairHomeSpread, 1)}</div></div>
+                <div class="stat-box"><div class="stat-k">Home Fair (BD)</div><div class="stat-v" style="color:${locked ? "var(--gold)" : "var(--cyan)"};">${locked ? renderLockSpanHTML("🔒 BD") : `${g.homeTeam} ${fmtSigned(g.m9Bd.fairHomeSpread, 1)}`}</div></div>
+                <div class="stat-box"><div class="stat-k">Fair Total</div><div class="stat-v">${g.baseTelemetryTotal}</div></div>
+            </div>
+            <div class="dossier-tier-card">
+                <div class="dossier-tier-head"><span>TIER 1 — CORE &amp; ARENA PHYSICS (WT 34)</span><span>M1 · M5 · M7</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">M1 Vegas Closing</span><span class="dossier-mod-v">${g.homeTeam} ${fmtSigned(g.vegasHomeSpread, 1)} · O/U ${g.vegasTotalLine}</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">M7 Synced Arena</span><span class="dossier-mod-v">${m7.venueLabel} (${m7.isNeutralSite ? "Neutral" : "Campus"})</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">M7 Air &rho; &amp; Ball PSI</span><span class="dossier-mod-v">${m7.airDensityRho} kg/m³ · ${m7.ballPsiShiftPct}% PSI shift (${m7.venueElevFeet.toLocaleString()} ft)</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">M7 Sightline 3PT Mod</span><span class="dossier-mod-v">${m7.sightlineType} (${fmtSigned(m7.sightlineEfgDeltaPct, 1)}% eFG / ${fmtSigned(m7.sightlineTotalPts, 1)} pts)</span></div>
+            </div>
+            <div class="dossier-tier-card">
+                <div class="dossier-tier-head"><span>TIER 2 — STEALS, BLOCKS &amp; 2H FT CLOSER (WT 21)</span><span>M6 · M10 · M12</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">M12 Live-Ball Steal %</span><span class="dossier-mod-v">${g.awayTeam} ${m12.awayStlPct}% vs ${g.homeTeam} ${m12.homeStlPct}% (${fmtSigned(m12.netStealsPts, 2)} pts)</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">M12 Rim-Protection Block %</span><span class="dossier-mod-v">${g.awayTeam} ${m12.awayBlkPct}% vs ${g.homeTeam} ${m12.homeBlkPct}% (${fmtSigned(m12.netBlocksPts, 2)} pts)</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">M12 2H Free-Throw Closer</span><span class="dossier-mod-v">${g.awayTeam} ${m12.awayFtPct}% vs ${g.homeTeam} ${m12.homeFtPct}% (${fmtSigned(m12.netFtCloserPts, 2)} pts)</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">M12 Net Closer Edge (Home)</span><span class="dossier-mod-v" style="color:${locked ? "var(--gold)" : (m12.netM12Points >= 0 ? "var(--emerald)" : "var(--red)")};">${locked ? renderLockSpanHTML() : `${fmtSigned(m12.netM12Points, 2)} pts`}</span></div>
+            </div>
+            <div class="dossier-tier-card">
+                <div class="dossier-tier-head"><span>TIER 3 — SIZING, ALTITUDE &amp; BENCH (WT 13)</span><span>M2 · M3 · M11</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">M2 Quarter-Kelly Cap</span><span class="dossier-mod-v">4.0% Hard Single-Bet Ceiling</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">M3 Foul-Cluster Cushion</span><span class="dossier-mod-v">${locked ? renderLockSpanHTML() : "Hardwood +4.5 Safe Cushion (No Football Wong)"}</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">M11 10-Zone Net Elevation</span><span class="dossier-mod-v">${locked ? renderLockSpanHTML() : `Z${m11.zoneNumber} ${m11.direction} (Net ${m11.deltaFeet >= 0 ? "+" : ""}${m11.deltaFeet} ft · Ψ ${m11.psiElevPts} pts)`}</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">M11 Bench Depth (Min %)</span><span class="dossier-mod-v">${locked ? renderLockSpanHTML() : `${g.awayTeam} ${m11.awayBenchPct}% vs ${g.homeTeam} ${m11.homeBenchPct}% (${fmtSigned(m11.benchFatigueHomePts, 2)} pts)`}</span></div>
+            </div>
+            <div class="dossier-tier-card">
+                <div class="dossier-tier-head"><span>TIER 4, M9 HUB &amp; M13 GLASS (OREB/DREB)</span><span>M4 · M8 · M9 · M13</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">M8 MTE / Travel Strain</span><span class="dossier-mod-v">${m8.awayTravelMiles} mi · CSI ${m8.circadianStrainIndex} · B2B ${m8.awayB2B || m8.homeB2B ? "YES" : "No"}</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">M9 Pace &amp; HFA</span><span class="dossier-mod-v">${g.m9Base.projectedPossessions} poss · HFA ${g.m9Base.hfaApplied} pts</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">M13 Offensive Rebound %</span><span class="dossier-mod-v">${g.awayTeam} ${m13.awayOrebPct}% vs ${g.homeTeam} ${m13.homeOrebPct}%</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">M13 Defensive Rebound %</span><span class="dossier-mod-v">${g.awayTeam} ${m13.awayDrebPct}% vs ${g.homeTeam} ${m13.homeDrebPct}%</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">M13 Glass + Havoc M_rise</span><span class="dossier-mod-v">${locked ? renderLockSpanHTML() : `${m13.mRiseMultiplier.toFixed(3)}x · Glass ${fmtSigned(m13.netGlassHomePts, 2)} pts (${m13.glassRatio}x)`}</span></div>
+            </div>
+        `;
+        if (footEl) footEl.innerHTML = `<button type="button" class="primary-btn cyan" onclick="window.closeModuleDossier()">Close Hardwood Dossier</button>`;
+        drawer.classList.add("open");
+        if (bd) bd.classList.add("open");
+    }
+}
+
+// ==========================================
+// HOOPS VIEW 4: ISOLATED 7-VAULT HISTORICAL LEDGER
+// ==========================================
+function renderHoopsHistoricalLedger() {
+    const container = document.getElementById("ledger-container");
+    if (!container) return;
+
+    const ledgerObj = (HoopsState.rawPayload && HoopsState.rawPayload.historical_ledger) || {};
+    const entries = ledgerObj.entries || {};
+    const entryKeys = Object.keys(entries);
+
+    if (entryKeys.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state" style="padding:28px 18px;">
+                <div style="font-weight:800; color:#fb923c; margin-bottom:6px;">🏀 Men's CBB Living Ledger Initialized</div>
+                <div>Graded Men's College Basketball receipts from <code>hoops_data.json</code> will automatically lock at tip-off and populate all 7 Vaults here—completely isolated from your Football W14+ Ledger.</div>
+            </div>
+        `;
+        return;
+    }
+
+    const showBd = (AppState.activeMode !== "tip");
+    const makeB = () => ({ hits: 0, misses: 0, blueBalls: 0, total: 0 });
+    const tallyB = (b, r) => {
+        if (!["HIT", "MISS", "BLUE_BALLS"].includes(r)) return;
+        b.total++;
+        if (r === "HIT") b.hits++;
+        else if (r === "BLUE_BALLS") b.blueBalls++;
+        else b.misses++;
+    };
+    const b = {
+        fp: makeB(), menage: makeB(), smash: makeB(), spSmash: makeB(), totSmash: makeB(),
+        tease: makeB(), floors: makeB(), ceil: makeB(), tipAll: makeB(), ml: makeB(), rawDogs: makeB(),
+        dodged: 0
+    };
+    const rows = { flagship_5pack: [], overall_smash: [], all_tease: [], grenades_dodged: [], floors_ceilings: [], tip_vs_bd: [], ml_winners: [] };
+
+    entryKeys.forEach(eid => {
+        const e = entries[eid];
+        if (!e || e.status !== "FINAL") return;
+        const dt = e.date_label || String(e.commence_time || "").slice(0, 10) || "Final";
+        const sc = e.final_score || "FINAL";
+        if (e.trap_avoided) {
+            b.dodged++;
+            rows.grenades_dodged.push(`<tr><td>${dt}<br><strong>${e.matchup}</strong><br><small style="color:var(--emerald);">${sc}</small></td><td>PASS TRAP</td><td style="color:var(--red);">${e.trap_pick_label || "Trap"}</td><td><span class="badge b-smash">💣 DODGED</span></td></tr>`);
+        }
+        if (e.ml_record && (e.ml_record.result_tip === "HIT" || e.ml_record.result_tip === "MISS")) {
+            tallyB(b.ml, e.ml_record.result_tip);
+            if (e.ml_record.is_underdog || e.ml_record.is_upset_pick) tallyB(b.rawDogs, e.ml_record.result_tip);
+            rows.ml_winners.push(`<tr><td>${dt}<br><strong>${e.matchup}</strong><br><small style="color:var(--emerald);">${sc}</small></td><td>${e.ml_record.is_underdog ? "<span class='badge b-gold'>🍆💦 RAW DOG</span>" : "<span class='badge b-muted'>FAV</span>"}</td><td><strong>${e.ml_record.pick_team} ML</strong></td><td>${e.ml_record.result_tip === "HIT" ? "<span class='badge b-smash'>✅ WIN</span>" : "<span class='badge b-pass'>❌ LOSS</span>"}</td></tr>`);
+        }
+        [{ t: "SPREAD", r: e.spread_record }, { t: "TOTAL", r: e.total_record }].filter(x => x.r).forEach(({ t, r }) => {
+            const res = r.result_tip;
+            if (!["HIT", "MISS", "BLUE_BALLS"].includes(res)) return;
+            const tier = r.tier_badge || getTierFromEv(r.tip_ev_pct || 0);
+            const rowStr = `<tr><td>${dt}<br><strong>${e.matchup}</strong><br><small style="color:var(--emerald);">${sc}</small></td><td>${t}</td><td><strong>${r.pick_label}</strong> ${renderTierBadgeHTML(tier)}</td><td>Proj ${r.tip_proj} (${r.tip_ev_pct > 0 ? "+" : ""}${r.tip_ev_pct}%)</td><td>${res === "HIT" ? "<span class='badge b-smash'>✅ HIT</span>" : (res === "BLUE_BALLS" ? "<span class='badge b-blue'>🔵 BB</span>" : "<span class='badge b-pass'>❌ MISS</span>")}</td></tr>`;
+            if (tier === "SMASH") {
+                tallyB(b.smash, res);
+                tallyB(t === "SPREAD" ? b.spSmash : b.totSmash, res);
+                rows.overall_smash.push(rowStr);
+            } else if (tier === "TOO_CLOSE") {
+                tallyB(b.tease, res);
+                rows.all_tease.push(rowStr);
+            }
+            if (tier !== "TOO_CLOSE") {
+                tallyB(b.tipAll, res);
+                if (r.result_floor) tallyB(b.floors, r.result_floor);
+                if (r.result_ceiling) tallyB(b.ceil, r.result_ceiling);
+                rows.tip_vs_bd.push(rowStr);
+                rows.floors_ceilings.push(rowStr);
+            }
+            if (r.flagship_slot) {
+                tallyB(b.fp, res);
+                if (r.flagship_slot.includes("MÉNAGE")) tallyB(b.menage, res);
+                rows.flagship_5pack.push(rowStr);
+            }
+        });
+    });
+
+    const fmtB = (x) => x.total ? `${x.hits}W - ${x.misses}L - <span style="color:var(--blue);">${x.blueBalls}BB</span> (${((x.hits / x.total) * 100).toFixed(1)}%)` : "0W - 0L - 0BB (0.0%)";
+    const activeV = HoopsState.activeLedgerVault || "flagship_5pack";
+    const activeRows = rows[activeV] || [];
+
+    container.innerHTML = `
+        <div class="vault-grid">
+            <div class="vault-tile ${activeV === "flagship_5pack" ? "active" : ""}" onclick="window.setHoopsLedgerVault('flagship_5pack')"><div class="mono" style="font-size:10.5px; font-weight:800; color:var(--gold);">👑 HOOPS 5-PACK</div><div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px;">${fmtB(b.fp)}</div><div style="font-size:11px; color:var(--text-2);">Ménage à Trois: ${fmtB(b.menage)}</div></div>
+            <div class="vault-tile ${activeV === "overall_smash" ? "active" : ""}" onclick="window.setHoopsLedgerVault('overall_smash')"><div class="mono" style="font-size:10.5px; font-weight:800; color:var(--emerald);">🔥 OFFICIAL SMASH</div><div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px;">${fmtB(b.smash)}</div><div style="font-size:11px; color:var(--text-2);">Spreads: ${fmtB(b.spSmash)}<br>Totals: ${fmtB(b.totSmash)}</div></div>
+            <div class="vault-tile ${activeV === "all_tease" ? "active" : ""}" onclick="window.setHoopsLedgerVault('all_tease')"><div class="mono" style="font-size:10.5px; font-weight:800; color:var(--blue);">🔵 ALL TEASE SKIPPED</div><div class="mono" style="font-size:15px; font-weight:800; margin:7px 0 4px;">${b.tease.total} Coin-Flips</div></div>
+            <div class="vault-tile ${activeV === "grenades_dodged" ? "active" : ""}" onclick="window.setHoopsLedgerVault('grenades_dodged')"><div class="mono" style="font-size:10.5px; font-weight:800; color:var(--red);">💣 GRENADES DODGED</div><div class="mono" style="font-size:16px; font-weight:800; margin:7px 0 4px; color:var(--emerald);">${b.dodged} Dodged</div></div>
+            <div class="vault-tile ${activeV === "floors_ceilings" ? "active" : ""}" onclick="window.setHoopsLedgerVault('floors_ceilings')"><div class="mono" style="font-size:10.5px; font-weight:800; color:var(--cyan);">🔑 SAFE CUSHION &amp; CEILINGS</div><div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px; color:${showBd ? "var(--cyan)" : "var(--gold)"};">${showBd ? fmtB(b.floors) : "🔒 Balls Deep Locked"}</div></div>
+            <div class="vault-tile ${activeV === "ml_winners" ? "active" : ""}" onclick="window.setHoopsLedgerVault('ml_winners')"><div class="mono" style="font-size:10.5px; font-weight:800; color:var(--gold);">🏆 ML WINNERS &amp; RAW DOGS</div><div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px; color:var(--emerald);">${b.ml.total ? `${b.ml.hits}W - ${b.ml.misses}L (${((b.ml.hits / b.ml.total) * 100).toFixed(1)}%)` : "0W - 0L"}</div><div style="font-size:11px; color:var(--text-2);">🍆💦 Raw Dogs: ${b.rawDogs.hits}W - ${b.rawDogs.misses}L</div></div>
+        </div>
+        <div class="vault-drawer">
+            <div class="vault-drawer-head"><span class="mono" style="font-size:12px; font-weight:800;">🏀 MEN'S CBB VAULT RECEIPTS (${activeRows.length})</span></div>
+            <div class="table-box" style="border:none; border-radius:0;">
+                <table class="pf-table"><tbody>${activeRows.join("") || `<tr><td style="text-align:center; padding:18px; color:var(--text-2);">No graded receipts in this vault yet.</td></tr>`}</tbody></table>
+            </div>
+        </div>
+    `;
+}
+
+// ==========================================
+// HOOPS BET SLIP, FAQ & LIVE WIRE TICKER
+// ==========================================
+function renderHoopsCombinatoricsDeck() {
+    const countBadge = document.getElementById("slip-count-badge");
+    const mobCount = document.getElementById("mob-slip-n");
+    const triggerBtn = document.getElementById("slip-trigger-btn");
+    const modeSub = document.getElementById("slip-mode-sub");
+    const body = document.getElementById("slip-drawer-body");
+    const foot = document.getElementById("slip-drawer-foot");
+
+    const sel = HoopsState.processedProps.filter(p => HoopsState.selectedParlayLegs.has(p.propKey));
+    if (countBadge) countBadge.textContent = String(sel.length);
+    if (mobCount) mobCount.textContent = String(sel.length);
+    if (triggerBtn) triggerBtn.classList.toggle("has-legs", sel.length > 0);
+    if (modeSub) modeSub.textContent = `🏀 MEN'S CBB PARLAY & ROUND ROBIN (${AppState.activeMode.toUpperCase()})`;
+    if (!body || !foot) return;
+
+    const legsPayload = sel.map(p => {
+        const useFloor = HoopsState.safeFloorParlayLegs.has(p.propKey);
+        return {
+            americanOdds: useFloor ? (p.safeFloorOdds || -185) : (p.baseOdds || -110),
+            trueProb: useFloor ? ((p.safeFloorWinPct || 76.0) / 100.0) : p.activeModelProbRaw
+        };
+    });
+    const m10 = calcProfitBoostParlayEV(legsPayload, 1.30);
+    const rrTiers = (typeof calcRoundRobinMatrix === "function") ? calcRoundRobinMatrix(legsPayload) : [];
+    const locked = (AppState.activeMode === "tip");
+
+    body.innerHTML = `
+        <div class="chip-group">
+            <button type="button" class="chip" onclick="window.loadFlagshipPreset(true, false, false)">👑 Ménage (3)</button>
+            <button type="button" class="chip" onclick="window.loadFlagshipPreset(false, false, false)">🔥 5-Pack</button>
+            <button type="button" class="chip" onclick="${locked ? "window.unlockBallsDeepMode(event)" : "window.loadFlagshipPreset(false, true, false)"}">${locked ? "🔒" : "🔑"} Safe Cushions</button>
+            <button type="button" class="chip" onclick="window.loadPorkysPreset(event)">🐷 Porky's Fades</button>
+        </div>
+        ${sel.length === 0 ? `<div class="empty-state" style="padding:28px 14px;">Tap <strong>+</strong> on any Men's CBB pick to calculate Parlay, 30% Profit Boost &amp; Round Robin EV.</div>` : sel.map(p => {
+            const isF = HoopsState.safeFloorParlayLegs.has(p.propKey);
+            return `<div class="slip-leg-item"><div><div class="mono" style="font-size:10.5px; color:var(--text-3);">NCAAB · ${p.matchup}</div><div style="font-weight:700; font-size:13px;">${isF ? `🔑 ${p.pickTeamCode} ${p.safeFloorLabel}` : p.shortTitle}</div><div class="mono" style="font-size:11px; color:var(--cyan);">Win ${isF ? p.safeFloorWinPct : p.activeModelPct.toFixed(1)}%</div></div><button type="button" class="chip" style="padding:3px 8px;" onclick="window.toggleParlayLeg('${p.propKey}', event)">✕</button></div>`;
+        }).join("")}
+        ${rrTiers.length > 0 ? `<div class="rr-matrix-box"><div style="color:var(--gold); font-weight:800; font-size:10.5px;">ROUND ROBIN MATRIX</div>${rrTiers.map(t => `<div style="display:flex; justify-content:space-between;"><span><strong>${t.legSize}</strong> · ${t.avgMultiplier}x (${t.avgWinProbPct}%)</span><span style="color:${getTierColor(getTierFromEv(t.expectedRoiPct))}; font-weight:800;">${t.expectedRoiPct > 0 ? "+" : ""}${t.expectedRoiPct}% EV</span></div>`).join("")}</div>` : ""}
+    `;
+    const evCol = getTierColor(getTierFromEv(m10.evBoostPct));
+    foot.innerHTML = `
+        <div class="stat-trio" style="margin-bottom:10px;">
+            <div class="stat-box"><div class="stat-k">Win %</div><div class="stat-v" style="font-size:14px; color:var(--cyan);">${sel.length ? m10.trueParlayProb + "%" : "0.0%"}</div></div>
+            <div class="stat-box"><div class="stat-k">$10 +30%</div><div class="stat-v" style="font-size:14px; color:var(--gold);">${sel.length ? "$" + (10 * m10.dBoost).toFixed(2) : "--"}</div></div>
+            <div class="stat-box"><div class="stat-k">Boost EV</div><div class="stat-v" style="font-size:14px; color:${evCol};">${sel.length ? (m10.evBoostPct > 0 ? "+" : "") + m10.evBoostPct + "%" : "0.0%"}</div></div>
+        </div>
+        <div style="display:flex; gap:8px;">
+            <button type="button" class="chip" style="flex:1; justify-content:center;" onclick="window.clearParlaySlip(event)">Clear (${sel.length})</button>
+            <button type="button" class="primary-btn cyan" style="flex:2;" onclick="window.toggleSlipDrawer(false)">Done</button>
+        </div>
+    `;
+}
+
+function renderHoopsFaqAccordion() {
+    const el = document.getElementById("faq-accordion-list");
+    if (!el) return;
+    const hoopsFaqItem = {
+        q: "🏀 How does the Men's College Basketball (NCAAB) 13-Module Hardwood Engine work?",
+        a: "Men's CBB runs on its own isolated <strong>13-Module Hardwood Engine</strong> (<code>hoops_data.json</code> + <code>DixPixNcaabEngine</code>) so it never touches Football:<br><br>• <strong>Synced Arena Location &amp; M7 Physics:</strong> Resolves exact campus vs. neutral-site venues (MTE ballrooms, March Madness domes, mountain gyms) automatically, pricing indoor air density (&rho;), ball-PSI air drop at &ge;4,000 ft, and sightline 3PT penalties.<br>• <strong>M11 10-Zone Elevation + Bench Depth:</strong> Computes <strong>net</strong> elevation climb/drop against the actual venue (even on neutral courts!) plus rotation bench stamina.<br>• <strong>M12 Steals, Blocks &amp; 2H FT Closer:</strong> Combines live-ball steals (~1.32 PPP), rim-protection <strong>blocks</strong> (~0.82 PPP deterrence + transition sparks), net turnovers, and late-game free-throw accuracy.<br>• <strong>M13 Glass Control (OReb% &amp; DReb%) + M_rise:</strong> Uses <strong>Offensive &amp; Defensive Rebounding</strong> alongside defensive havoc to price second-chance possessions and live spoilers."
+    };
+    const combined = [hoopsFaqItem, ...FAG_QUESTIONS_LIST];
+    el.innerHTML = combined.map((item, idx) => {
+        const isOpen = AppState.openFaq.has(idx);
+        return `<div class="faq-item ${isOpen ? "open" : ""}"><button type="button" class="faq-q" onclick="window.toggleFaqItem(${idx})"><span>${item.q}</span><span class="faq-chev">▼</span></button><div class="faq-a">${item.a}</div></div>`;
+    }).join("");
+}
+
+function renderHoopsLiveBottomTicker() {
+    const track = document.getElementById("dixpix-live-wire-track");
+    if (!track) return;
+    const items = [];
+    HoopsState.processedGames.slice(0, 20).forEach(g => {
+        const em = getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName);
+        const topSp = HoopsState.processedProps.filter(p => p.gameId === g.gameId && p.marketType === "spread").sort(compareModelSideFirst)[0];
+        if (!topSp) return;
+        const tag = `${topSp.shortTitle} (${topSp.tipEvPct > 0 ? "+" : ""}${topSp.tipEvPct.toFixed(1)}% EV)`;
+        if (em && em.state === "in") items.push(`<span style="color:var(--red); font-weight:800;">🔴 LIVE (${em.shortDetail}): ${em.scoreStr}</span> <span>[${tag}]</span>`);
+        else if (em && em.state === "post") items.push(`<span style="color:var(--emerald); font-weight:800;">🟢 FINAL: ${em.scoreStr}</span> <span>[${tag}]</span>`);
+        else items.push(`<span style="color:#fb923c; font-weight:700;">🏀 ${g.tipoffShort}: ${g.matchup} (${g.m7.venueLocation || g.m7.venueName})</span> <span style="color:${getTierColor(topSp.tipBadge)};">[${tag}]</span>`);
+    });
+    if (items.length === 0) {
+        track.innerHTML = `<span style="color:#fb923c; font-weight:700;">🏀 DIXPIX MEN'S CBB ENGINE LIVE — M12 STEALS/BLOCKS/FT · M13 OREB/DREB GLASS · SYNCED ARENA LOCATIONS · WAITING FOR HOOPS_DATA.JSON</span>`;
+        track.style.animationDuration = "40s";
+        return;
+    }
+    const sep = `<span style="color:var(--border-strong); margin:0 16px;">//</span>`;
+    const joined = items.join(sep);
+    track.style.animationDuration = `${Math.max(24, Math.min(180, items.length * 9))}s`;
+    track.innerHTML = `<span>${joined}</span>${sep}<span>${joined}</span>`;
+}
+
+// ==========================================
+// HOOPS-SPECIFIC FILTER HANDLERS & SPORT ROUTER WRAPPERS
+// ==========================================
+window.setHoopsScopeFilter = function(sc) {
+    HoopsState.scopeFilter = sc || "ALL";
+    ["ALL", "TOP25", "POWER5"].forEach(k => {
+        const el = document.getElementById(`hf-sc-${k}`);
+        if (el) el.classList.toggle("active", k === HoopsState.scopeFilter);
+    });
+    renderHoopsPicksFeed();
+};
+
+window.setHoopsMarketFilter = function(mk) {
+    HoopsState.marketFilter = mk || "ALL";
+    ["ALL", "spread", "total", "moneyline"].forEach(k => {
+        const el = document.getElementById(`hf-mk-${k}`);
+        if (el) el.classList.toggle("active", k === HoopsState.marketFilter);
+    });
+    renderHoopsPicksFeed();
+};
+
+window.toggleHoopsSmashFilter = function() {
+    HoopsState.smashOnly = !HoopsState.smashOnly;
+    const el = document.getElementById("hf-smash");
+    if (el) el.classList.toggle("active-smash", HoopsState.smashOnly);
+    renderHoopsPicksFeed();
+};
+
+window.toggleHoopsArenaFilter = function() {
+    HoopsState.arenaEdgeOnly = !HoopsState.arenaEdgeOnly;
+    const el = document.getElementById("hf-arena");
+    if (el) el.classList.toggle("active-weather", HoopsState.arenaEdgeOnly);
+    renderHoopsPicksFeed();
+};
+
+window.setHoopsSearchFilter = function(val) {
+    HoopsState.searchQuery = String(val || "").trim().toLowerCase();
+    renderHoopsPicksFeed();
+};
+
+window.setHoopsSortOrder = function(val) {
+    HoopsState.sortOrder = val || "tipoff";
+    renderHoopsPicksFeed();
+};
+
+window.setHoopsLedgerVault = function(vKey) {
+    HoopsState.activeLedgerVault = vKey;
+    renderHoopsHistoricalLedger();
+};
+
+window.setActiveSport = function(sportName) {
+    const target = (sportName === "ncaab") ? "ncaab" : "football";
+    if (AppState.activeSport === target) return;
+    AppState.activeSport = target;
+    window.closeAllOverlays();
+    applySportChrome(target);
+
+    if (target === "ncaab") {
+        startHoopsPollingIfNeeded();
+        if (HoopsState.rawPayload) recalculateHoopsAndRenderAll();
+        else renderAllHoopsViews();
+    } else {
+        // Restore Football 100% identically from its untouched state
+        recalculateAndRenderAll({ isSliderDrag: false });
+    }
+};
+
+// Non-invasive sport router wrappers around shared window.* handlers (100% transparent pass-through in Football mode!)
+(function bindSportRouters() {
+    const origSetAppView = window.setAppView;
+    window.setAppView = function(viewName) {
+        origSetAppView(viewName);
+        applySportChrome(AppState.activeSport);
+    };
+
+    const origSetEngineMode = window.setEngineMode;
+    window.setEngineMode = function(modeName) {
+        if (AppState.activeSport === "ncaab") {
+            AppState.activeMode = modeName;
+            syncModeButtonsUI();
+            recalculateHoopsAndRenderAll();
+            return;
+        }
+        origSetEngineMode(modeName);
+    };
+
+    const origSelectPick = window.selectPick;
+    window.selectPick = function(propKey, openMobileSheet = false) {
+        if (AppState.activeSport === "ncaab") {
+            HoopsState.selectedPropKey = propKey;
+            renderHoopsPicksFeed();
+            renderHoopsPickInspector();
+            if (openMobileSheet && window.innerWidth <= 960) {
+                const wrap = document.getElementById("inspector-wrap");
+                const bd = document.getElementById("drawer-backdrop");
+                if (wrap) wrap.classList.add("mobile-open");
+                if (bd) bd.classList.add("open");
+            }
+            return;
+        }
+        origSelectPick(propKey, openMobileSheet);
+    };
+
+    const origToggleLeg = window.toggleParlayLeg;
+    window.toggleParlayLeg = function(propKey, event) {
+        if (AppState.activeSport === "ncaab") {
+            if (event) { event.preventDefault(); event.stopPropagation(); }
+            if (HoopsState.selectedParlayLegs.has(propKey)) {
+                HoopsState.selectedParlayLegs.delete(propKey);
+                HoopsState.safeFloorParlayLegs.delete(propKey);
+            } else {
+                HoopsState.selectedParlayLegs.add(propKey);
+            }
+            renderHoopsPicksFeed();
+            renderHoopsPickInspector();
+            renderHoopsFlagshipFivePack();
+            renderHoopsCombinatoricsDeck();
+            return;
+        }
+        origToggleLeg(propKey, event);
+    };
+
+    const origLoadFp = window.loadFlagshipPreset;
+    window.loadFlagshipPreset = function(onlyMenage = false, useKeyAlts = false, useWongTeaser = false) {
+        if (AppState.activeSport === "ncaab") {
+            HoopsState.selectedParlayLegs.clear();
+            HoopsState.safeFloorParlayLegs.clear();
+            HoopsState.flagshipFivePack.forEach(p => {
+                if (!onlyMenage || (p.flagshipSlot && p.flagshipSlot.includes("MÉNAGE"))) {
+                    HoopsState.selectedParlayLegs.add(p.propKey);
+                    if (useKeyAlts) HoopsState.safeFloorParlayLegs.add(p.propKey);
+                }
+            });
+            renderHoopsPicksFeed();
+            renderHoopsPickInspector();
+            renderHoopsFlagshipFivePack();
+            renderHoopsCombinatoricsDeck();
+            window.toggleSlipDrawer(true);
+            return;
+        }
+        origLoadFp(onlyMenage, useKeyAlts, useWongTeaser);
+    };
+
+    const origLoadPorkys = window.loadPorkysPreset;
+    window.loadPorkysPreset = function(event) {
+        if (AppState.activeSport === "ncaab") {
+            if (event) { event.preventDefault(); event.stopPropagation(); }
+            HoopsState.selectedParlayLegs.clear();
+            HoopsState.safeFloorParlayLegs.clear();
+            HoopsState.porkysFivePack.forEach(item => {
+                if (item.fadeProp && item.fadeProp.propKey) {
+                    HoopsState.selectedParlayLegs.add(item.fadeProp.propKey);
+                    HoopsState.safeFloorParlayLegs.add(item.fadeProp.propKey);
+                }
+            });
+            renderHoopsPicksFeed();
+            renderHoopsPickInspector();
+            renderHoopsFlagshipFivePack();
+            renderHoopsCombinatoricsDeck();
+            window.toggleSlipDrawer(true);
+            return;
+        }
+        origLoadPorkys(event);
+    };
+
+    const origClearSlip = window.clearParlaySlip;
+    window.clearParlaySlip = function(event) {
+        if (AppState.activeSport === "ncaab") {
+            if (event) { event.preventDefault(); event.stopPropagation(); }
+            HoopsState.selectedParlayLegs.clear();
+            HoopsState.safeFloorParlayLegs.clear();
+            renderHoopsPicksFeed();
+            renderHoopsPickInspector();
+            renderHoopsFlagshipFivePack();
+            renderHoopsCombinatoricsDeck();
+            return;
+        }
+        origClearSlip(event);
+    };
+
+    const origSetFivePack = window.setFivePackView;
+    window.setFivePackView = function(view) {
+        if (AppState.activeSport === "ncaab") {
+            AppState.fivePackView = view || "main_stage";
+            const mainBtn = document.getElementById("fp-tab-main");
+            const porkyBtn = document.getElementById("fp-tab-porkys");
+            if (mainBtn) mainBtn.classList.toggle("active", AppState.fivePackView === "main_stage");
+            if (porkyBtn) porkyBtn.classList.toggle("active", AppState.fivePackView === "porkys");
+            renderHoopsFlagshipFivePack();
+            return;
+        }
+        origSetFivePack(view);
+    };
+
+    const origOpenDossier = window.openModuleDossier;
+    window.openModuleDossier = function(kind, id, event) {
+        if (AppState.activeSport === "ncaab" || kind === "hoops_live") {
+            if (event) { event.preventDefault(); event.stopPropagation(); }
+            openHoopsModuleDossier(kind, id);
+            return;
+        }
+        origOpenDossier(kind, id, event);
+    };
+
+    const origUpdateDv = window.updateDaVinciGameScript;
+    window.updateDaVinciGameScript = function(gameId, field, rawVal) {
+        if (AppState.activeSport === "ncaab") {
+            if (!HoopsState.daVinciScripts[gameId]) HoopsState.daVinciScripts[gameId] = { spreadDelta: 0.0, totalDelta: 0.0 };
+            HoopsState.daVinciScripts[gameId][field] = parseFloat(rawVal) || 0.0;
+            const g = HoopsState.processedGames.find(x => x.gameId === gameId);
+            if (g) {
+                const sc = DixPixNcaabEngine.daVinciScript(g.m9Bd.fairHomeSpread, g.baseTelemetryTotal, HoopsState.daVinciScripts[gameId].spreadDelta, HoopsState.daVinciScripts[gameId].totalDelta);
+                const spL = document.getElementById("insp-dv-spread-lbl");
+                const totL = document.getElementById("insp-dv-total-lbl");
+                const scL = document.getElementById("insp-dv-score-left");
+                const scR = document.getElementById("insp-dv-score-right");
+                if (spL) spL.textContent = `${sc.spreadDelta > 0 ? "+" : ""}${sc.spreadDelta.toFixed(1)} pts`;
+                if (totL) totL.textContent = `${sc.totalDelta > 0 ? "+" : ""}${sc.totalDelta.toFixed(1)} pts`;
+                if (scL) scL.textContent = `Script: ${g.awayTeam} ${sc.simAwayPts} – ${g.homeTeam} ${sc.simHomePts}`;
+                if (scR) scR.textContent = `${g.homeTeam} ${fmtSigned(sc.simHomeSpread, 1)} · O/U ${sc.simTotal}`;
+            }
+            applySportChrome("ncaab");
+            return;
+        }
+        origUpdateDv(gameId, field, rawVal);
+    };
+
+    const origCommitDv = window.commitDaVinciGameScript;
+    window.commitDaVinciGameScript = function() {
+        if (AppState.activeSport === "ncaab") { recalculateHoopsAndRenderAll(); return; }
+        origCommitDv();
+    };
+
+    const origResetDvGame = window.resetDaVinciGameScript;
+    window.resetDaVinciGameScript = function(gameId) {
+        if (AppState.activeSport === "ncaab") {
+            delete HoopsState.daVinciScripts[gameId];
+            recalculateHoopsAndRenderAll();
+            return;
+        }
+        origResetDvGame(gameId);
+    };
+
+    const origResetAllDv = window.resetAllDaVinciScripts;
+    window.resetAllDaVinciScripts = function() {
+        if (AppState.activeSport === "ncaab") {
+            HoopsState.daVinciScripts = {};
+            recalculateHoopsAndRenderAll();
+            return;
+        }
+        origResetAllDv();
+    };
+
+    const origToggleFaq = window.toggleFaqItem;
+    window.toggleFaqItem = function(idx) {
+        if (AppState.activeSport === "ncaab") {
+            if (AppState.openFaq.has(idx)) AppState.openFaq.delete(idx);
+            else AppState.openFaq.add(idx);
+            renderHoopsFaqAccordion();
+            return;
+        }
+        origToggleFaq(idx);
+    };
+})();
+
+// === END OF APP_CONTROLLER.JS (v268.0) ===
