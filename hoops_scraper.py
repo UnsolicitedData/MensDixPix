@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v335.2)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v335.3)
 100% Isolated from Football (NEVER reads or writes data.json, scraper.py, or v250_core_engine.py).
 Target Feed: ./hoops_data.json  |  Consumed by: js/app_controller.js (v268.0 HoopsState) & js/math_engine.js (v333)
 
@@ -467,6 +467,10 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, no
                 "tip_win_pct": round(vm["sp_win_prob"] * 100.0, 1),
                 "tip_ev_pct": vm["sp_ev_pct"],
                 "tier_badge": vm["sp_tier"],
+                "conv_tier": vm.get("conv_tier", ""),
+                "conv_label": vm.get("conv_label", ""),
+                "is_tier_a": vm.get("conv_tier") == "TIER_A_X7",
+                "is_p1_elite": vm.get("conv_tier") in ("TIER_A_X7", "TIER_B_X10"),
                 "safe_floor_line": cushion["alt_line"],
                 "safe_floor_label": cushion["alt_label"],
                 "ceiling_line": sp_ceil_line,
@@ -480,6 +484,7 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, no
                 "tip_win_pct": round(vm["tot_win_prob"] * 100.0, 1),
                 "tip_ev_pct": vm["tot_ev_pct"],
                 "tier_badge": vm["tot_tier"],
+                "conv_label": vm.get("tot_trigger_label", ""),
                 "safe_floor_line": tot_floor_line,
                 "ceiling_line": tot_ceil_line,
                 "flagship_slot": tot_slot,
@@ -849,7 +854,7 @@ def build_hoops_payload():
             "props_board": props_board,
         })
 
-    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 CONVERGENCE PRIORITY (v335.2)
+    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 CONVERGENCE PRIORITY (v335.3)
     #   Out-of-sample verified: 55.7% (-110 / +17.2u) vs. 46.3% (-37.6u) old raw-edge 5-Pack!
     cands = []
     porkys_by_gid = {}
@@ -901,7 +906,7 @@ def build_hoops_payload():
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v335.2_ncaab_block3_c3_ml140",
+            "telemetry_version": "v335.3_ncaab_block3_p1elite",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
             "teams_rated": len(ncaab_state["ranked"]),
@@ -922,14 +927,14 @@ def write_atomic_json(payload, filepath=HOOPS_DATA_FILE):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v335.2)")
+    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v335.3)")
     parser.add_argument("--once", action="store_true", help="Run a single scrape/grade pass and exit (default for GitHub Actions).")
     parser.add_argument("--daemon", action="store_true", help="Run continuously every 4 hours.")
     args = parser.parse_args()
 
     if args.daemon:
         print("=========================================================")
-        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v335.2)")
+        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v335.3)")
         print(f" Target Feed: ./{HOOPS_DATA_FILE} | Cadence: {POLL_INTERVAL_SECONDS}s")
         print("=========================================================")
         while True:
