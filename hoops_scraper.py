@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v336.1)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v336.2)
 100% Isolated from Football (NEVER reads or writes data.json, scraper.py, or v250_core_engine.py).
 Target Feed: ./hoops_data.json  |  Consumed by: js/app_controller.js (v268.5 HoopsState) & js/math_engine.js (v336.0)
 
@@ -44,7 +44,7 @@ ODDS_API_KEYS = [
 ]
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixHoopsScraper/336.1",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixHoopsScraper/336.2",
     "Accept": "application/json",
 }
 
@@ -152,8 +152,8 @@ def parse_thescore_event_odds(ev):
                 continue
             sp_s = ncaab.fval(snap, "point_spread_home", "home_spread", "spread_home")
             tot_s = ncaab.fval(snap, "total", "over_under")
-            hml_s = ncaab.fval(snap, "money_line_home", "home_money_line", "home_odd")
-            aml_s = ncaab.fval(snap, "money_line_away", "away_money_line", "away_odd")
+            hml_s = ncaab.fval(snap, "money_line_home", "home_money_line")
+            aml_s = ncaab.fval(snap, "money_line_away", "away_money_line")
             if sp_s is not None:
                 if open_sp is None:
                     open_sp = float(sp_s)
@@ -162,9 +162,9 @@ def parse_thescore_event_odds(ev):
                 if open_tot is None:
                     open_tot = float(tot_s)
                 tot = float(tot_s)
-            if hml_s is not None:
+            if hml_s is not None and abs(hml_s) >= 100:
                 home_ml = int(round(hml_s))
-            if aml_s is not None:
+            if aml_s is not None and abs(aml_s) >= 100:
                 away_ml = int(round(aml_s))
 
     if isinstance(odd, dict) and odd:
@@ -172,31 +172,30 @@ def parse_thescore_event_odds(ev):
             num_sp = ncaab.fval(odd, "point_spread_home", "home_spread", "home_point_spread")
             if num_sp is not None:
                 home_sp = float(num_sp)
-        if home_sp is None and odd.get("closing"):
-            home_sp = _parse_thescore_spread_str(odd.get("closing"), h_obj, a_obj)
         if home_sp is None and odd.get("line"):
             home_sp = _parse_thescore_spread_str(odd.get("line"), h_obj, a_obj)
+        if home_sp is None and odd.get("closing"):
+            home_sp = _parse_thescore_spread_str(odd.get("closing"), h_obj, a_obj)
 
         if tot is None:
             tot = _parse_thescore_ou_str(odd.get("over_under") or odd.get("total"), odd.get("closing"))
 
+        # Note: theScore's odd.home_odd / odd.away_odd hold spread/total display strings (e.g. '-8.5', 'T:144.5')
+        # so ONLY read explicit money_line_* fields and enforce |ML| >= 100.
         if home_ml is None:
-            hml = ncaab.fval(odd, "money_line_home", "home_money_line", "home_odd")
-            if hml is not None:
+            hml = ncaab.fval(odd, "money_line_home", "home_money_line")
+            if hml is not None and abs(hml) >= 100:
                 home_ml = int(round(hml))
         if away_ml is None:
-            aml = ncaab.fval(odd, "money_line_away", "away_money_line", "away_odd")
-            if aml is not None:
+            aml = ncaab.fval(odd, "money_line_away", "away_money_line")
+            if aml is not None and abs(aml) >= 100:
                 away_ml = int(round(aml))
 
     if home_sp is None and tot is None and home_ml is None:
         return None
 
     ev_status = str(ev.get("event_status") or ev.get("status") or "").lower()
-    is_closed = bool(
-        ev_status in ("final", "in_progress", "completed", "post")
-        or (isinstance(odd, dict) and odd.get("closing"))
-    )
+    is_closed = bool(ev_status in ("final", "in_progress", "completed", "post"))
 
     return {
         "home_spread": home_sp,
@@ -1029,6 +1028,7 @@ def build_hoops_payload():
         except Exception:
             old_payload = {}
     old_games_by_id = {g["game_id"]: g for g in (old_payload.get("games") or []) if isinstance(g, dict) and g.get("game_id")}
+    old_ledger_by_id = ((old_payload.get("historical_ledger") or {}).get("entries") or {})
 
     roster_ov = {}
     if os.path.exists(ROSTER_OVERRIDES_FILE):
@@ -1137,6 +1137,31 @@ def build_hoops_payload():
             mkt = extract_consensus_markets(og.get("bookmakers"), home_full, away_full, ts_odds=ts_od)
             if not mkt:
                 continue
+
+        # Zero-Request First-Seen Opener Lock: preserve first-seen spread/total across 4-hour scrapes
+        # whenever theScore's bulk list endpoint returns timestamped_odds: []!
+        prev_g = old_games_by_id.get(game_id) or {}
+        prev_snap = (old_ledger_by_id.get(game_id) or {}).get("pre_tip_snapshot") or {}
+        if mkt.get("open_home_sp") is None:
+            prior_open_sp = prev_g.get("open_home_sp")
+            if prior_open_sp is None:
+                prior_open_sp = prev_snap.get("open_home_sp")
+            if prior_open_sp is None:
+                prior_open_sp = (prev_g.get("v250_model") or {}).get("vegas_home_sp")
+            if prior_open_sp is None:
+                prior_open_sp = prev_snap.get("vegas_home_sp")
+            mkt["open_home_sp"] = float(prior_open_sp) if prior_open_sp is not None else float(mkt["home_spread"])
+            mkt["spread_steam_home"] = round(float(mkt["home_spread"]) - float(mkt["open_home_sp"]), 1)
+        if mkt.get("open_tot") is None:
+            prior_open_tot = prev_g.get("open_tot")
+            if prior_open_tot is None:
+                prior_open_tot = prev_snap.get("open_tot")
+            if prior_open_tot is None:
+                prior_open_tot = (prev_g.get("v250_model") or {}).get("vegas_tot")
+            if prior_open_tot is None:
+                prior_open_tot = prev_snap.get("vegas_tot")
+            mkt["open_tot"] = float(prior_open_tot) if prior_open_tot is not None else float(mkt["total"])
+            mkt["total_steam"] = round(float(mkt["total"]) - float(mkt["open_tot"]), 1)
 
         if mkt.get("open_home_sp") is not None:
             steam_matched_cnt += 1
@@ -1345,7 +1370,7 @@ def build_hoops_payload():
             "props_board": props_board,
         })
 
-    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 + AUTO POSTSEASON PRIORITY (v336.1)
+    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 + AUTO POSTSEASON PRIORITY (v336.2)
     cands = []
     porkys_by_gid = {}
     for g in games_slate:
@@ -1397,7 +1422,7 @@ def build_hoops_payload():
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v336.1_ncaab_thescore_clv_postseason",
+            "telemetry_version": "v336.2_ncaab_thescore_clv_postseason",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
             "thescore_events_synced": ts_stats.get("events_with_odds", 0),
@@ -1420,14 +1445,14 @@ def write_atomic_json(payload, filepath=HOOPS_DATA_FILE):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v336.1 — theScore + Postseason)")
+    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v336.2 — theScore + Postseason)")
     parser.add_argument("--once", action="store_true", help="Run a single scrape/grade pass and exit (default for GitHub Actions).")
     parser.add_argument("--daemon", action="store_true", help="Run continuously every 4 hours.")
     args = parser.parse_args()
 
     if args.daemon:
         print("=========================================================")
-        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v336.1)")
+        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v336.2)")
         print(f" Target Feed: ./{HOOPS_DATA_FILE} | Cadence: {POLL_INTERVAL_SECONDS}s")
         print("=========================================================")
         while True:
