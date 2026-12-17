@@ -1593,6 +1593,46 @@
     .dp-pop-k { color: var(--text-2); }
     .dp-pop-v { color: var(--text-1); font-weight: 700; text-align: right; }
 
+
+    /* Sport Switcher Pill (Football | Men's CBB — Zero Football Chrome Disturbance) */
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .sport-seg {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 2px;
+      flex-shrink: 0;
+    }
+    .sport-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 6px;
+      transition: 0.14s ease;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sport-btn:hover { color: var(--text-1); }
+    .sport-btn.active-fb { background: var(--bg-card-hover); color: var(--text-1); }
+    .sport-btn.active-cbb { background: rgba(249, 115, 22, 0.16); color: #fb923c; }
+    .badge.b-cbb { background: rgba(249, 115, 22, 0.14); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.42); }
+    @media (max-width: 768px) {
+      .brand-cluster { gap: 6px; }
+      .brand span:last-child { display: none; }
+      .sport-btn { padding: 5px 7px; font-size: 11px; }
+      .sport-btn .sport-txt { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -1600,15 +1640,21 @@
   <!-- SLIM SINGLE-ROW TOPBAR -->
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand" onclick="window.setAppView('picks')">
-        <span class="brand-mark">D</span>
-        <span>DixPix</span>
+      <div class="brand-cluster">
+        <div class="brand" onclick="window.setAppView('picks')">
+          <span class="brand-mark">D</span>
+          <span>DixPix</span>
+        </div>
+        <div class="sport-seg" role="group" aria-label="Active Sport">
+          <button type="button" class="sport-btn active-fb" id="btn-sport-football" onclick="window.setActiveSport('football')" title="NFL &amp; NCAA Football">🏈 <span class="sport-txt">Football</span></button>
+          <button type="button" class="sport-btn" id="btn-sport-ncaab" onclick="window.setActiveSport('ncaab')" title="Men's College Basketball (NCAAB)">🏀 <span class="sport-txt">Men's CBB</span></button>
+        </div>
       </div>
 
       <nav class="nav-pills" id="desktop-nav">
         <button type="button" class="nav-btn active" data-view="picks" onclick="window.setAppView('picks')">Picks</button>
         <button type="button" class="nav-btn" data-view="fivepack" onclick="window.setAppView('fivepack')">5-Pack &amp; Porky's</button>
-        <button type="button" class="nav-btn" data-view="weather" onclick="window.setAppView('weather')">Weather Lab</button>
+        <button type="button" class="nav-btn" id="nav-weather-btn" data-view="weather" onclick="window.setAppView('weather')">Weather Lab</button>
         <button type="button" class="nav-btn" data-view="ledger" onclick="window.setAppView('ledger')">Ledger</button>
         <button type="button" class="nav-btn" data-view="modules" onclick="window.setAppView('modules')">13 Modules</button>
         <button type="button" class="nav-btn" data-view="faq" onclick="window.setAppView('faq')">FAGquestions</button>
@@ -1633,7 +1679,7 @@
     <!-- Slim DaVinci Game-Script Status Bar (opens only in DaVinci mode) -->
     <div class="davinci-bar" id="davinci-bar">
       <div class="davinci-bar-inner">
-        <span class="mono" style="font-size:11px; font-weight:800; color:var(--gold);">
+        <span class="mono" id="davinci-bar-msg" style="font-size:11px; font-weight:800; color:var(--gold);">
           🎨 DAVINCI GAME-SCRIPT SIMULATOR ACTIVE — Select any matchup to bend Margin (&plusmn;30 pts) &amp; Total (&plusmn;20 pts) in the Research Inspector
         </span>
         <div style="display:flex; align-items:center; gap:8px;">
@@ -1667,6 +1713,33 @@
         <option value="ev">Sort: Best Confidence Edge</option>
         <option value="prob">Sort: Highest Win %</option>
         <option value="weather">Sort: Biggest Weather Shift</option>
+      </select>
+    </div>
+  </div>
+
+
+  <!-- MEN'S CBB (NCAAB) FILTER STRIP (Active ONLY in Hoops Mode on Picks View) -->
+  <div class="filter-bar" id="hoops-filter-bar" style="display:none;">
+    <div class="chip-group">
+      <button type="button" class="chip active" id="hf-sc-ALL" onclick="window.setHoopsScopeFilter('ALL')">All D-I</button>
+      <button type="button" class="chip" id="hf-sc-TOP25" onclick="window.setHoopsScopeFilter('TOP25')">🏆 AP Top-25</button>
+      <button type="button" class="chip" id="hf-sc-POWER5" onclick="window.setHoopsScopeFilter('POWER5')">⭐ Power Conf</button>
+      <span class="chip-divider"></span>
+      <button type="button" class="chip active" id="hf-mk-ALL" onclick="window.setHoopsMarketFilter('ALL')">All Markets</button>
+      <button type="button" class="chip" id="hf-mk-spread" onclick="window.setHoopsMarketFilter('spread')">Spreads</button>
+      <button type="button" class="chip" id="hf-mk-total" onclick="window.setHoopsMarketFilter('total')">Totals</button>
+      <button type="button" class="chip" id="hf-mk-moneyline" onclick="window.setHoopsMarketFilter('moneyline')">Moneyline</button>
+      <button type="button" class="chip" id="hf-smash" onclick="window.toggleHoopsSmashFilter()">🔥 SMASH</button>
+      <button type="button" class="chip" id="hf-arena" onclick="window.toggleHoopsArenaFilter()">🏟️ Altitude / Site Edge</button>
+    </div>
+
+    <div class="chip-group">
+      <input type="text" class="search-input" id="hoops-search-input" placeholder="Filter team or arena..." oninput="window.setHoopsSearchFilter(this.value)" />
+      <select class="search-select" id="hoops-sort-select" onchange="window.setHoopsSortOrder(this.value)">
+        <option value="tipoff" selected>Sort: Tip-Off Time</option>
+        <option value="ev">Sort: Best Confidence Edge</option>
+        <option value="prob">Sort: Highest Win %</option>
+        <option value="arena">Sort: Biggest Altitude/Site Shift</option>
       </select>
     </div>
   </div>
@@ -1709,8 +1782,8 @@
     <section class="view-section" id="view-weather">
       <div class="section-head">
         <div>
-          <h2 class="section-title">Synoptic Weather, Air Density &amp; 10-Zone Altitude Lab</h2>
-          <p class="section-sub">Live Open-Meteo barometrics, kick/pass drag shifts (&Delta;D_FG / &Delta;Y), somatic density, and Q1–Q4 hypoxic ascent curves.</p>
+          <h2 class="section-title" id="weather-section-title">Synoptic Weather, Air Density &amp; 10-Zone Altitude Lab</h2>
+          <p class="section-sub" id="weather-section-sub">Live Open-Meteo barometrics, kick/pass drag shifts (&Delta;D_FG / &Delta;Y), somatic density, and Q1–Q4 hypoxic ascent curves.</p>
         </div>
         <div class="chip-group">
           <button type="button" class="chip active" id="wl-view-cards" onclick="window.setWeatherLabView('cards')">Cards</button>
@@ -1726,7 +1799,7 @@
       <div class="section-head">
         <div>
           <h2 class="section-title">Living Historical Archive &amp; Auto-Graded Ledger</h2>
-          <p class="section-sub">Lines lock automatically at kickoff and grade live against ESPN final scores (SMASH &ge; +10.0% EV).</p>
+          <p class="section-sub" id="ledger-section-sub">Lines lock automatically at kickoff and grade live against ESPN final scores (SMASH &ge; +10.0% EV).</p>
         </div>
         <span class="badge b-cyan">AUTO-GRADED VIA ESPN</span>
       </div>
@@ -1737,8 +1810,8 @@
     <section class="view-section" id="view-modules">
       <div class="section-head">
         <div>
-          <h2 class="section-title">13-Module Fibonacci Compendium (&Sigma;F = 76)</h2>
-          <p class="section-sub">Full-slate module telemetry, Fibonacci tier weighting, and Home ATS spread-cover probabilities (with Outright ML Winner shown per matchup).</p>
+          <h2 class="section-title" id="modules-section-title">13-Module Fibonacci Compendium (&Sigma;F = 76)</h2>
+          <p class="section-sub" id="modules-section-sub">Full-slate module telemetry, Fibonacci tier weighting, and Home ATS spread-cover probabilities (with Outright ML Winner shown per matchup).</p>
         </div>
         <div class="chip-group">
           <button type="button" class="chip active" id="mod-tab-comp" onclick="window.setModulesSubView('compendium')">Compendium Matrix</button>
@@ -1800,7 +1873,7 @@
       <div id="modules-compendium-panel">
         <div class="table-box">
           <table class="pf-table">
-            <thead>
+            <thead id="compendium-table-head">
               <tr>
                 <th>Matchup</th>
                 <th>M7 Air Density (&rho;)</th>
@@ -1906,7 +1979,7 @@
   <nav class="mobile-tabbar" aria-label="Mobile Navigation">
     <button type="button" class="mob-tab active" data-view="picks" onclick="window.setAppView('picks')"><span class="ico">⚡</span>Picks</button>
     <button type="button" class="mob-tab" data-view="fivepack" onclick="window.setAppView('fivepack')"><span class="ico">👑</span>5-Pack</button>
-    <button type="button" class="mob-tab" data-view="weather" onclick="window.setAppView('weather')"><span class="ico">🌬️</span>Weather</button>
+    <button type="button" class="mob-tab" data-view="weather" onclick="window.setAppView('weather')"><span class="ico" id="mob-weather-ico">🌬️</span><span id="mob-weather-lbl">Weather</span></button>
     <button type="button" class="mob-tab" data-view="ledger" onclick="window.setAppView('ledger')"><span class="ico">📊</span>Ledger</button>
     <button type="button" class="mob-tab" onclick="window.toggleSlipDrawer(true)"><span class="ico">🧾</span>Slip (<span id="mob-slip-n">0</span>)</button>
   </nav>
@@ -1915,7 +1988,7 @@
   <div id="dixpix-popover" class="dp-popover" role="tooltip" aria-hidden="true"></div>
 
   <!-- Live Engine & Controller Scripts -->
-  <script src="./js/math_engine.js?v=332"></script>
-  <script src="./js/app_controller.js?v=2678"></script>
+  <script src="./js/math_engine.js?v=333"></script>
+  <script src="./js/app_controller.js?v=2680"></script>
 </body>
 </html>
