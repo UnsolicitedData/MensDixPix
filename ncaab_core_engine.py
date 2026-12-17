@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — 13-MODULE HARDWOOD & BLOCK 3 CONVERGENCE CORE (v335.2)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — 13-MODULE HARDWOOD & BLOCK 3 CONVERGENCE CORE (v335.4)
 100% Isolated from Football (v250_core_engine.py / scraper.py / data.json untouched).
 Synced 1:1 with js/math_engine.js (v335 DixPixNcaabEngine) & js/app_controller.js (v268.1 HoopsState).
 Validated out-of-sample across 2,419 D-I games (Early 2027 · Conf 2026 · March 2026): Block 3 5-Pack 55.7% (+17.2u), P1 Elite 59.4% (+29.9u).
@@ -33,7 +33,7 @@ from datetime import datetime, timedelta, timezone
 import requests
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixHoopsEngine/335.0",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixHoopsEngine/335.4",
     "Accept": "application/json",
 }
 
@@ -174,12 +174,8 @@ HOOPS_NAME_ALIASES = {
     "ole miss rebels": "mississippi rebels",
     "pitt panthers": "pittsburgh panthers",
     "nc state wolfpack": "north carolina state wolfpack",
-    "miami (fl) hurricanes": "miami hurricanes",
-    "miami (oh) redhawks": "miami oh redhawks",
-    "st johns red storm": "st john s red storm",
-    "saint marys gaels": "saint mary s gaels",
-    "saint josephs hawks": "saint joseph s hawks",
-    "saint louis billikens": "st louis billikens",
+    "miami fl hurricanes": "miami hurricanes",
+    "miami oh redhawks": "miami oh redhawks",
     "umass minutemen": "massachusetts minutemen",
     "unc tar heels": "north carolina tar heels",
     "usc trojans": "southern california trojans",
@@ -201,10 +197,30 @@ HOOPS_NAME_ALIASES = {
     "umkc kangaroos": "kansas city roos",
     "app state mountaineers": "appalachian state mountaineers",
     "loyola chicago ramblers": "loyola il ramblers",
-    "miami fl hurricanes": "miami hurricanes",
-    "se louisiana lions": "southeastern louisiana lions",
     "siu edwardsville cougars": "siue cougars",
     "texas a&m commerce lions": "east texas a&m lions",
+    "nicholls state colonels": "nicholls colonels",
+    "grambling state tigers": "grambling tigers",
+    "mcneese state cowboys": "mcneese cowboys",
+    "sam houston state bearkats": "sam houston bearkats",
+    "louisiana ragin cajuns": "louisiana ragin cajuns",
+    "ul monroe warhawks": "ul monroe warhawks",
+    "louisiana monroe warhawks": "ul monroe warhawks",
+    "ut martin skyhawks": "tennessee martin skyhawks",
+    "ut arlington mavericks": "texas arlington mavericks",
+    "ut rio grande valley vaqueros": "utrgv vaqueros",
+    "cal state bakersfield roadrunners": "csu bakersfield roadrunners",
+    "cal state fullerton titans": "csu fullerton titans",
+    "cal state northridge matadors": "csu northridge matadors",
+    "st francis pa red flash": "st francis red flash",
+    "gardner webb runnin bulldogs": "gardner webb runnin bulldogs",
+    "texas a&m corpus christi islanders": "texas a&m cc islanders",
+}
+
+_SAINT_FOLLOWERS = {
+    "john", "johns", "joseph", "josephs", "mary", "marys", "louis", "bonaventure",
+    "peter", "peters", "thomas", "francis", "stephen", "charles", "elizabeth",
+    "clair", "cloud", "edward", "leo", "rose", "xavier", "martin", "anselm",
 }
 
 HOOPS_CODE_MAP = {
@@ -214,6 +230,8 @@ HOOPS_CODE_MAP = {
     "NCSU": "NCST", "NU": "NW", "WISC": "WIS", "K-STATE": "KSU",
     "SJU": "STJ", "SMC": "STMC", "SLU": "STL", "GON": "GONZ",
     "BOIS": "BSU", "M-OH": "MIOH", "UL": "ULL",
+    "ILLS": "ILST", "MURS": "MUR", "COPS": "COPP", "NICS": "NICH",
+    "JACS": "JKST", "GRAS": "GRAM",
 }
 
 
@@ -232,13 +250,54 @@ def map_hoops_code(raw):
 
 
 def norm_hoops_name(name):
+    """Canonicalizes Odds API, ESPN & SportsDataverse team names (expands 'St' -> 'State', directions, saints)."""
     if not name:
         return ""
     s = str(name).lower()
     s = s.replace("é", "e").replace("á", "a").replace("ó", "o").replace("í", "i").replace("ú", "u")
-    s = s.replace("'", " ").replace("’", " ").replace(".", " ").replace("-", " ")
+    s = s.replace("’", "'")
+    s = re.sub(r"'s\b", "s", s)
+    s = s.replace("'", " ").replace(".", " ").replace("-", " ")
     s = re.sub(r"[^a-z0-9&\s]+", " ", s)
     s = re.sub(r"\s+", " ", s).strip()
+    s = re.sub(r"\bsaint\b", "st", s)
+    s = re.sub(r"\bn\s+carolina\b", "north carolina", s)
+    s = re.sub(r"\bs\s+carolina\b", "south carolina", s)
+    s = re.sub(r"\bn\s+dakota\b", "north dakota", s)
+    s = re.sub(r"\bs\s+dakota\b", "south dakota", s)
+    s = re.sub(r"\bw\s+virginia\b", "west virginia", s)
+    s = re.sub(r"\bn\s+illinois\b", "northern illinois", s)
+    s = re.sub(r"\bs\s+illinois\b", "southern illinois", s)
+    s = re.sub(r"\be\s+illinois\b", "eastern illinois", s)
+    s = re.sub(r"\bw\s+illinois\b", "western illinois", s)
+    s = re.sub(r"\bn\s+kentucky\b", "northern kentucky", s)
+    s = re.sub(r"\be\s+kentucky\b", "eastern kentucky", s)
+    s = re.sub(r"\bw\s+kentucky\b", "western kentucky", s)
+    s = re.sub(r"\be\s+michigan\b", "eastern michigan", s)
+    s = re.sub(r"\bw\s+michigan\b", "western michigan", s)
+    s = re.sub(r"\bc\s+michigan\b", "central michigan", s)
+    s = re.sub(r"\be\s+washington\b", "eastern washington", s)
+    s = re.sub(r"\bse\s+missouri\b", "southeast missouri", s)
+    s = re.sub(r"\bse\s+louisiana\b", "southeastern louisiana", s)
+    s = re.sub(r"\bnw\s+state\b", "northwestern state", s)
+    s = re.sub(r"\bmiss\s+valley\b", "mississippi valley", s)
+    s = re.sub(r"\bcal\s+st\b", "cal state", s)
+    s = re.sub(r"\bmt\s+st\s+marys\b", "mount st marys", s)
+    s = re.sub(r"\ba\s+and\s+t\b", "a&t", s)
+    s = re.sub(r"\ba\s+and\s+m\b", "a&m", s)
+    toks = s.split()
+    out_toks = []
+    for i, tk in enumerate(toks):
+        if tk == "st" and i > 0:
+            nxt = toks[i + 1] if i + 1 < len(toks) else ""
+            prev = toks[i - 1]
+            if nxt not in _SAINT_FOLLOWERS and prev not in ("mount", "mt", "fort", "ft"):
+                out_toks.append("state")
+            else:
+                out_toks.append(tk)
+        else:
+            out_toks.append(tk)
+    s = " ".join(out_toks)
     return HOOPS_NAME_ALIASES.get(s, s)
 
 
@@ -505,7 +564,7 @@ def _download_sdv_mbb_csv(release_tag, season, fallback_names, timeout=20):
     try:
         r_meta = requests.get(
             f"https://api.github.com/repos/sportsdataverse/sportsdataverse-data/releases/tags/{release_tag}",
-            headers=HEADERS, timeout=8,
+            headers=_github_headers(), timeout=8,
         )
         if r_meta.status_code == 200:
             yr_s = str(season)
@@ -720,14 +779,23 @@ def _pbp_bool(v):
     return str(v or "").strip().lower() in ("true", "1", "t", "yes")
 
 
+def _github_headers():
+    h = dict(HEADERS)
+    tok = os.environ.get("GITHUB_TOKEN", "").strip()
+    if tok:
+        h["Authorization"] = f"Bearer {tok}"
+    return h
+
+
 def _find_sdv_pbp_urls(season):
     urls = []
     yr_s = str(season)
+    gh_hdr = _github_headers()
     for tag in ("espn_mens_college_basketball_pbp", "ncaa_mbb_pbp"):
         try:
             r = requests.get(
                 f"https://api.github.com/repos/sportsdataverse/sportsdataverse-data/releases/tags/{tag}",
-                headers=HEADERS, timeout=8,
+                headers=gh_hdr, timeout=10,
             )
             if r.status_code == 200:
                 assets = [
@@ -743,7 +811,9 @@ def _find_sdv_pbp_urls(season):
     for u in (
         f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_pbp/play_by_play_{season}.csv.gz",
         f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_pbp/mbb_pbp_{season}.csv.gz",
+        f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_pbp/pbp_{season}.csv.gz",
         f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_pbp/play_by_play_{season}.csv",
+        f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_pbp/play_by_play_{season}.csv.gz",
     ):
         if u not in urls:
             urls.append(u)
@@ -753,8 +823,9 @@ def _find_sdv_pbp_urls(season):
 def fetch_or_load_pbp_summary(season, force_refresh=False):
     """
     Loads compact per-game PBP micro-summaries from hoops_pbp_summary.json.
-    Auto-refreshes via low-RAM streaming download at most once per UTC calendar day
-    (gracefully returns cached or empty dict if network/asset is unavailable).
+    Auto-refreshes at most once per UTC calendar day by chunk-downloading to a temp file
+    and inspecting magic bytes (b"\\x1f\\x8b") so gzip/plain CSV streams never fail with
+    double-decode BadGzipFile errors in GitHub Actions.
 
     Compact format per game_id:
       [dt, h_ab, a_ab, h_arr, a_arr]
@@ -853,15 +924,31 @@ def fetch_or_load_pbp_summary(season, force_refresh=False):
             prev_h, prev_a = h_sc, a_sc
 
     parsed_ok = False
+    tmp_dl = f"hoops_pbp_dl_{season}.tmp"
     for u in urls:
+        fname = u.split("/")[-1]
         try:
-            with requests.get(u, headers=HEADERS, stream=True, timeout=30) as resp:
+            # 1. Clean chunked download to disk (mirrors test_ncaab_pbp.py; avoids urllib3 double-gzip crashes)
+            dl_bytes = 0
+            with requests.get(u, headers=HEADERS, stream=True, timeout=90) as resp:
                 if resp.status_code != 200:
+                    print(f"[PBP Download] {fname} -> HTTP {resp.status_code}", flush=True)
                     continue
-                is_gz = u.endswith(".gz")
-                resp.raw.decode_content = True
-                stream_fh = gzip.GzipFile(fileobj=resp.raw) if is_gz else resp.raw
-                text_fh = io.TextIOWrapper(stream_fh, encoding="utf-8", errors="replace")
+                with open(tmp_dl, "wb") as out_f:
+                    for chunk in resp.iter_content(chunk_size=512 * 1024):
+                        if chunk:
+                            out_f.write(chunk)
+                            dl_bytes += len(chunk)
+            if dl_bytes < 50_000:
+                continue
+
+            # 2. Auto-detect true gzip via magic bytes (works even if CDN pre-decompressed or ignored .gz)
+            with open(tmp_dl, "rb") as chk_f:
+                magic = chk_f.read(2)
+            opener = gzip.open if magic == b"\x1f\x8b" else open
+
+            games_out = {}
+            with opener(tmp_dl, "rt", encoding="utf-8", errors="replace") as text_fh:
                 reader = csv.reader(text_fh)
                 hdr = next(reader, None)
                 if not hdr:
@@ -876,7 +963,7 @@ def fetch_or_load_pbp_summary(season, force_refresh=False):
                 i_gid = ix("gameid", "id")
                 i_dt = ix("gamedate", "date")
                 i_per = ix("periodnumber", "period", "half")
-                i_hsec = ix("starthalfsecondsremaining", "halfsecondsremaining")
+                i_hsec = ix("starthalfsecondsremaining", "halfsecondsremaining", "startperiodsecondsremaining")
                 i_gsec = ix("startgamesecondsremaining", "gamesecondsremaining")
                 i_seq = ix("sequencenumber", "gameplaynumber", "playid")
                 i_tid = ix("teamid")
@@ -893,6 +980,7 @@ def fetch_or_load_pbp_summary(season, force_refresh=False):
                 i_txt = ix("text", "description")
 
                 if i_gid < 0 or (i_hsec < 0 and i_gsec < 0):
+                    print(f"[PBP Notice] {fname} unexpected header: {hdr[:12]}", flush=True)
                     continue
 
                 cur_gid = None
@@ -937,13 +1025,17 @@ def fetch_or_load_pbp_summary(season, force_refresh=False):
                     cur_plays.append((per, hsec, seq, tid, h_sc, a_sc, is_score, is_shot, sval, tlow, txtlow))
                 if cur_gid is not None:
                     _process_plays(cur_gid, cur_meta, cur_plays)
-                if len(games_out) >= 50:
-                    parsed_ok = True
-                    print(f"[PBP Stream v335] Extracted {len(games_out)} games ({row_n:,} plays) from {u.split('/')[-1]}", flush=True)
-                    break
+            if len(games_out) >= 50:
+                parsed_ok = True
+                print(f"[PBP Sync v335.4] Extracted {len(games_out)} games ({row_n:,} plays, {dl_bytes // (1024*1024)} MB) from {fname}", flush=True)
+                break
         except Exception as e:
-            print(f"[PBP Stream Notice] {u.split('/')[-1]} skipped: {e}", flush=True)
+            print(f"[PBP Stream Notice] {fname} skipped: {e}", flush=True)
             continue
+        finally:
+            if os.path.exists(tmp_dl):
+                try: os.remove(tmp_dl)
+                except Exception: pass
 
     if parsed_ok:
         try:
@@ -959,11 +1051,11 @@ def fetch_or_load_pbp_summary(season, force_refresh=False):
 
 
 # ==============================================================================
-# MASTER LIVE NCAAB STATE BUILDER (v335.2 — CLEAN D-I FLAT RIDGE + PBP CLUTCH + PRESS/ZONE)
+# MASTER LIVE NCAAB STATE BUILDER (v335.4 — CLEAN D-I FLAT RIDGE + PBP CLUTCH + PRESS/ZONE)
 # ==============================================================================
 def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None):
     """
-    Builds the complete Men's College Basketball v335.2 state across all ~364 D-I programs:
+    Builds the complete Men's College Basketball v335.4 state across all ~364 D-I programs:
       - Layer 1: Clean D-I-only flat-decay (0.99) Ridge C3 (lam=1.8, 22 passes, M_CAP=35,
         HFA=3.0, OT-filtered regulation lg_ppp100 & lg_pace).
       - Layer 2 Inputs: PBP Clutch FT%, Clutch Margin, Clutch TOV, 2H Surge, Opponent-Adjusted
@@ -1345,7 +1437,7 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
 
     save_venue_cache()
     if ranked:
-        print(f"[NCAAB v335.2 Core] Rated {len(ranked)} D-I teams ({yr}) | #1 {ranked[0]['display_name']} ({ranked[0]['net_rtg']:+.1f}) | Lg PPP100 {lg_ppp100} | Lg Pace {lg_pace} | PBP {len(pbp_map)}g", flush=True)
+        print(f"[NCAAB v335.4 Core] Rated {len(ranked)} D-I teams ({yr}) | #1 {ranked[0]['display_name']} ({ranked[0]['net_rtg']:+.1f}) | Lg PPP100 {lg_ppp100} | Lg Pace {lg_pace} | PBP {len(pbp_map)}g", flush=True)
     return {
         "season": yr,
         "lg_ppp100": lg_ppp100,
@@ -1613,7 +1705,7 @@ def ensure_team_campus_geo(team_rec):
 
 
 # ==============================================================================
-# LAYER 2: VERIFIED BLOCK 3 CONVERGENCE GATEKEEPER (v335.2)
+# LAYER 2: VERIFIED BLOCK 3 CONVERGENCE GATEKEEPER (v335.4)
 #   - 100% locked to out-of-sample 2,419-game verification (ncaab_block3_verification.json)
 #   - Tier A (X7):  62.6% (-110) / +19.5% ROI / 74.8% BD Alt (+15.2% ROI)
 #   - Tier B (X10): 56.0% (-110) / +6.8% ROI  / 67.9% BD Alt (+4.6% ROI)
@@ -1700,17 +1792,17 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
         conv_tier = "TIER_B_X10"
         conv_label = "🛡️ X10 TIGHT CLOSER + PRESS/ZONE"
         conv_priority = round(400.0 + sp_gap, 2)
-    elif fight_hot and is_mature:
+    elif fight_hot and is_mature and sp_gap >= 1.25:
         sp_tier = "SMASH"
         conv_tier = "TIER_C_X1"
         conv_label = "🔥 X1 FADE HOT STREAK"
         conv_priority = round(300.0 + sp_gap, 2)
-    elif phys_ok:
+    elif phys_ok and sp_gap >= 1.25:
         sp_tier = "SMASH"
         conv_tier = "TIER_D_X2"
         conv_label = "🏔️ X2 REST / ALTITUDE EDGE"
         conv_priority = round(200.0 + sp_gap, 2)
-    elif agree_pz and is_mature:
+    elif agree_pz and is_mature and sp_gap >= 1.25:
         sp_tier = "SMASH"
         conv_tier = "TIER_E_X5"
         conv_label = "⚡ X5 PRESS/ZONE STYLE EDGE"
@@ -1874,7 +1966,7 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
 
 
 if __name__ == "__main__":
-    print(f"[NCAAB v335.2 Smoke Test] Building live {current_cbb_season()} D-I Men's CBB ratings + Block 3 PBP...")
+    print(f"[NCAAB v335.4 Smoke Test] Building live {current_cbb_season()} D-I Men's CBB ratings + Block 3 PBP...")
     st = build_live_ncaab_state()
     print(f"  Teams Rated: {len(st['ranked'])} | PBP Games: {st['pbp_games_loaded']} | AP Top-25: {len(st['ranked_names'])}")
     for r in st["ranked"][:5]:
