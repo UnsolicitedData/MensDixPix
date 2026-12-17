@@ -29,6 +29,12 @@
     "lon": -78.9,
     "tz": -5
   },
+  "evansville|in|usa": {
+    "elev_m": 118,
+    "lat": 37.97,
+    "lon": -87.56,
+    "tz": -6
+  },
   "high point|nc|usa": {
     "elev_m": 281,
     "lat": 35.96,
@@ -47,11 +53,23 @@
     "lon": -79.14,
     "tz": -5
   },
+  "nashville|tn|usa": {
+    "elev_m": 170,
+    "lat": 36.17,
+    "lon": -86.78,
+    "tz": -6
+  },
   "pocatello|id|usa": {
     "elev_m": 1360,
     "lat": 42.87,
     "lon": -112.45,
     "tz": -7
+  },
+  "reno|nv|usa": {
+    "elev_m": 1373,
+    "lat": 39.53,
+    "lon": -119.81,
+    "tz": -8
   },
   "riverdale|ny|usa": {
     "elev_m": 159,
