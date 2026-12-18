@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v268.6 — FOOTBALL v267.9 LOCKED 100% UNTOUCHED + MEN'S CBB LEDGER 1:1 PARITY [LIVE BROWSER ESPN AUTO-GRADER + ENGINE OVERALL STRIP + FILTER BAR + 8 VAULTS + PORKY'S + IN-PLAY CLOSING QUEUE + PRE-TIP RECEIPT DOSSIER])
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v268.7 — FOOTBALL v267.9 LOCKED 100% UNTOUCHED + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE + LEDGER DIVERGENCE EXCLUSION)
  * Synced 1:1 with math_engine.js (v330), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -4485,7 +4485,7 @@ function renderLiveBottomTicker() {
     track.innerHTML = `<span>${joined}</span>${sep}<span>${joined}</span>`;
 }
 // ==============================================================================
-// ISOLATED MEN'S COLLEGE BASKETBALL (NCAAB) UI & RESEARCH CONTROLLER (v268.6)
+// ISOLATED MEN'S COLLEGE BASKETBALL (NCAAB) UI & RESEARCH CONTROLLER (v268.7)
 //   - 100% ISOLATED FROM FOOTBALL (Zero shared state, zero changes to football math/UI)
 //   - Synced 1:1 with math_engine.js (v335 DixPixNcaabEngine) & hoops_data.json
 //   - M12: Live-Ball Steals + Rim-Protection Blocks + Dead-Ball TOs + 2H FT Closer
@@ -4673,7 +4673,18 @@ const HOOPS_CODE_ALIASES = {
     "KU": "KAN", "OKLA": "OU", "BAMA": "ALA", "SFLA": "USF", "SMISS": "USM",
     "LATECH": "LT", "BOIS": "BSU", "M-OH": "MIOH", "UL": "ULL", "UMASS": "MASS",
     "NCSU": "NCST", "SAMH": "SHSU", "SHST": "SHSU", "PVAM": "PV", "MDES": "UMES",
-    "NORS": "NORF", "WEBB": "GWEB", "CHATT": "UTC"
+    "NORS": "NORF", "WEBB": "GWEB", "CHATT": "UTC",
+    "L-IL": "LUC", "LIL": "LUC", "LOYOLA": "LUC", "L-MD": "LOY",
+    "UALR": "LR", "NCO": "UNCO", "COC": "COFC", "CHAR": "COFC"
+};
+
+const _HOOPS_PAREN_MAP = {
+    "chi": "chicago", "il": "chicago", "ill": "chicago",
+    "md": "maryland", "oh": "ohio", "fl": "florida", "fla": "florida",
+    "pa": "pennsylvania", "ca": "california", "ny": "new york",
+    "nc": "north carolina", "mn": "minnesota", "la": "louisiana",
+    "tx": "texas", "va": "virginia", "in": "indiana", "ma": "massachusetts",
+    "nj": "new jersey", "ct": "connecticut", "ga": "georgia", "sc": "south carolina"
 };
 
 const _HOOPS_SAINT_NEXT = new Set([
@@ -4694,12 +4705,25 @@ function canonHoopsName(name) {
     let s = String(name).toLowerCase()
         .replace(/é/g, "e").replace(/á/g, "a").replace(/ó/g, "o").replace(/í/g, "i").replace(/ú/g, "u")
         .replace(/’/g, "'")
+        .replace(/\(\s*([a-z.]+)\s*\)/g, (_, p) => {
+            const k = p.replace(/\./g, "").trim();
+            return " " + (_HOOPS_PAREN_MAP[k] || k) + " ";
+        })
         .replace(/'s\b/g, "s")
         .replace(/['.-]/g, " ")
         .replace(/[^a-z0-9&\s]+/g, " ")
         .replace(/\s+/g, " ")
         .trim();
-    s = s.replace(/\bsaint\b/g, "st")
+    s = s.replace(/^loyola\s+(chi|il)\b/, "loyola chicago")
+        .replace(/^loyola\s+md\b/, "loyola maryland")
+        .replace(/^arkansas\s+little\s+rock\b/, "little rock")
+        .replace(/^ualr\b/, "little rock")
+        .replace(/^college\s+of\s+charleston\b/, "charleston")
+        .replace(/^c\s+of\s+c\b/, "charleston")
+        .replace(/^n\s+colorado\b/, "northern colorado")
+        .replace(/^miami\s+oh\b/, "miami ohio")
+        .replace(/^miami\s+fl\b/, "miami florida")
+        .replace(/\bsaint\b/g, "st")
         .replace(/\bmt\b/g, "mount")
         .replace(/\bn\s+carolina\b/g, "north carolina")
         .replace(/\bs\s+carolina\b/g, "south carolina")
@@ -5119,7 +5143,38 @@ function recalculateHoopsAndRenderAll() {
     HoopsState.processedGames = [];
     HoopsState.processedProps = [];
 
-    HoopsState.rawPayload.games.forEach(game => {
+    // Deduplicate duplicate feed cards (e.g. L-IL @ FAU vs LOYC @ FAU) by canonical team pair + EST date
+    const _dedupedRawGames = (() => {
+        const scoreGame = (gm) => {
+            const ht = (gm.team_telemetry && gm.team_telemetry.home) || {};
+            const at = (gm.team_telemetry && gm.team_telemetry.away) || {};
+            const ratedBoth = (Number(ht.games_played || 0) > 0 && Number(at.games_played || 0) > 0) ? 100 : 0;
+            const notUnrated = gm.unrated_team_alert ? 0 : 40;
+            const notDiv = (gm.v250_model && gm.v250_model.sp_tier === "DIVERGENCE") ? 0 : 30;
+            const hasTime = (gm.commence_time && String(gm.commence_time).length >= 16) ? 15 : 0;
+            const hasMl = (Array.isArray(gm.props_board) && gm.props_board.some(p => p.market_type === "moneyline")) ? 10 : 0;
+            return ratedBoth + notUnrated + notDiv + hasTime + hasMl;
+        };
+        const sortedRaw = [...HoopsState.rawPayload.games].sort((a, b) => scoreGame(b) - scoreGame(a));
+        const seenPairs = new Set();
+        const kept = [];
+        sortedRaw.forEach(gm => {
+            const ac = canonHoopsCode(gm.away_team || "");
+            const hc = canonHoopsCode(gm.home_team || "");
+            const an = canonHoopsName(gm.away_full_name || "") || ac.toLowerCase();
+            const hn = canonHoopsName(gm.home_full_name || "") || hc.toLowerCase();
+            const dtEst = _hoopsEntryEstDate(gm);
+            const codeSig = (ac && hc) ? `${[ac, hc].sort().join("__")}_${dtEst}` : "";
+            const nameSig = `${[an, hn].sort().join("__")}_${dtEst}`;
+            if ((codeSig && seenPairs.has(codeSig)) || seenPairs.has(nameSig)) return;
+            if (codeSig) seenPairs.add(codeSig);
+            seenPairs.add(nameSig);
+            kept.push(gm);
+        });
+        return kept;
+    })();
+
+    _dedupedRawGames.forEach(game => {
         try {
             const awayCode = String(game.away_team || "").toUpperCase();
             const homeCode = String(game.home_team || "").toUpperCase();
@@ -5181,9 +5236,14 @@ function recalculateHoopsAndRenderAll() {
 
             const isTop25 = isHoopsRankedGame(game);
             const isPower = isHoopsPowerGame(game);
+            const unratedTeam = Boolean(
+                game.unrated_team_alert ||
+                (homeTel.games_played !== undefined && Number(homeTel.games_played) === 0) ||
+                (awayTel.games_played !== undefined && Number(awayTel.games_played) === 0)
+            );
             const spreadDivPts = Number(Math.abs(m9Base.fairHomeSpread - vegasHomeSpread).toFixed(2));
             const divCap = isTop25 ? HOOPS_DIV_CAP_TOP25 : HOOPS_DIV_CAP_UNRANKED;
-            const spreadQuarantined = Boolean(spreadDivPts > divCap);
+            const spreadQuarantined = Boolean(spreadDivPts > divCap || unratedTeam);
             const arenaImpact = computeHoopsArenaImpact(m7, m8, m11Bd);
             const slateDate = String(game.commence_time || "").slice(0, 10) || "Today";
 
@@ -5225,12 +5285,13 @@ function recalculateHoopsAndRenderAll() {
                 arenaImpact,
                 spreadDivergencePts: spreadDivPts,
                 spreadQuarantined,
+                unratedTeam,
                 daVinciScript: dvScript,
                 v250Model: game.v250_model || null,
                 block3: b3,
                 mlWinnerTeam: pickHomeMl ? homeCode : awayCode,
                 mlWinnerProbPct: Number((mlWinProb * 100.0).toFixed(1)),
-                mlIsUpset: isDogMl
+                mlIsUpset: Boolean(isDogMl && !spreadQuarantined && !unratedTeam)
             };
             HoopsState.processedGames.push(gameRecord);
 
@@ -5339,13 +5400,20 @@ function recalculateHoopsAndRenderAll() {
 
                     const tipEvPct = Number(m2Tip.evPercentage.toFixed(2));
                     const activeEvPct = Number(m2Active.evPercentage.toFixed(2));
+                    const totDivQuar = Boolean(prop.market_type === "total" && Math.abs(tipProj - vegasLine) > HOOPS_DIV_CAP_TOTAL);
+                    const mlDivQuar = Boolean(prop.market_type === "moneyline" && (spreadQuarantined || unratedTeam || prop.divergence_quarantined));
+                    const isDivQuar = Boolean(
+                        unratedTeam ||
+                        prop.divergence_quarantined ||
+                        (prop.market_type === "spread" && spreadQuarantined) ||
+                        totDivQuar ||
+                        mlDivQuar
+                    );
+
                     const isUnderdogMl = Boolean(prop.market_type === "moneyline" && (prop.is_underdog || baseOdds > 0));
                     const mlCredFloor = isUnderdogMl ? ML_DOG_SMASH_FLOOR : 0.48;
-                    const mlCredible = Boolean(prop.market_type !== "moneyline" || (activeProb >= mlCredFloor && baseOdds <= 300));
-                    const isUpsetMlPick = Boolean(prop.market_type === "moneyline" && isUnderdogMl && activeProb > 0.50);
-
-                    const totDivQuar = Boolean(prop.market_type === "total" && Math.abs(tipProj - vegasLine) > HOOPS_DIV_CAP_TOTAL);
-                    const isDivQuar = Boolean(prop.divergence_quarantined || (prop.market_type === "spread" && spreadQuarantined) || totDivQuar);
+                    const mlCredible = Boolean(prop.market_type !== "moneyline" || (!isDivQuar && activeProb >= mlCredFloor && baseOdds <= 300));
+                    const isUpsetMlPick = Boolean(prop.market_type === "moneyline" && !isDivQuar && isUnderdogMl && activeProb > 0.50);
 
                     const isCustomDv = Boolean(mode === "davinci" && dvScript.isCustom);
                     const propConvTier = prop.conv_tier || (prop.market_type === "spread" && ((isHomeSpread && (vegasHomeSpread - m9Base.fairHomeSpread) >= 0) || (!isHomeSpread && (vegasHomeSpread - m9Base.fairHomeSpread) < 0)) ? b3.convTier : (prop.market_type === "total" && b3.totTier === "SMASH" ? "TOT_SMASH" : ""));
@@ -5852,7 +5920,10 @@ function renderHoopsPickInspector() {
 
         <div class="insp-body">
             ${p.convLabel ? `<div class="guardrail-alert ${p.hotStreakVeto ? "hard" : "warn"}" style="${p.isTierA ? "border-color:var(--gold-bd); background:var(--gold-bg); color:var(--gold);" : (p.isP1Elite ? "border-color:var(--purple-bd); background:var(--purple-bg); color:var(--purple);" : (p.tierBadge === "SMASH" ? "border-color:var(--emerald-bd); background:var(--emerald-bg); color:var(--emerald);" : ""))}">${p.isTierA ? "🎯 TIER A · P1 ELITE — " : (p.isP1Elite ? "💎 P1 ELITE · TIER B — " : "")}${p.convLabel}${p.isTierA ? " · Verified 63.0% (-110) / 74.8% Alt" : (p.isP1Elite ? " · P1 Elite 61.4% (-110) / 71.4% Alt" : "")}</div>` : ""}
-            ${g.spreadQuarantined ? `<div class="guardrail-alert warn">⚠️ MARKET DIVERGENCE (${g.spreadDivergencePts} pts) — Quarantined from SMASH, 5-Pack &amp; Ceilings. Check late tip-off injury wire.</div>` : ""}
+            ${g.unratedTeam
+                ? `<div class="guardrail-alert hard">🛑 UNRATED TEAM BLIND SPOT — One team has 0 rated D-I games on file. Spread, Total &amp; Moneyline are quarantined from SMASH, 5-Pack &amp; Raw Dogs.</div>`
+                : (g.spreadQuarantined ? `<div class="guardrail-alert warn">⚠️ MARKET DIVERGENCE (${g.spreadDivergencePts} pts) — Quarantined from SMASH, 5-Pack, ML &amp; Ceilings. Check late tip-off injury wire.</div>` : "")
+            }
             ${(m12.homeFtWarning || m12.awayFtWarning) ? (() => {
                 const tm = m12.homeFtWarning ? g.homeTeam : g.awayTeam;
                 const cft = m12.homeFtWarning ? m12.homeClutchFtPct : m12.awayClutchFtPct;
@@ -6718,6 +6789,7 @@ function renderHoopsHistoricalLedger() {
                 const tipEvPct = Number(rec.tip_ev_pct !== undefined ? rec.tip_ev_pct : 0);
                 const tier = rec.tier_badge || getTierFromEv(tipEvPct);
                 const isTease = (tier === "TOO_CLOSE");
+                const isExcluded = (tier === "TOO_CLOSE" || tier === "DIVERGENCE");
                 const isTierA = Boolean(rec.is_tier_a || rec.conv_tier === "TIER_A_X7");
                 const isP1 = Boolean(rec.is_p1_elite || isTierA || rec.conv_tier === "TIER_B_X10");
                 const eliteTag = isTierA ? ` <span class="badge b-gold">🎯 TIER A</span>` : (isP1 ? ` <span class="badge b-purple">💎 P1 ELITE</span>` : "");
@@ -6771,8 +6843,8 @@ function renderHoopsHistoricalLedger() {
                     ? `<br><small style="color:${clvVal > 0 ? "var(--emerald)" : (clvVal < 0 ? "var(--red)" : "var(--text-3)")}; font-weight:700;">${clvVal > 0 ? "+" : ""}${clvVal.toFixed(1)} CLV${rec.closing_line !== null && rec.closing_line !== undefined ? ` (Close ${isSp ? fmtSigned(rec.closing_line, 1) : rec.closing_line})` : ""}</small>`
                     : "";
 
-                // Always update Season Overall rolling strip (Teases omitted — 1:1 with Football)
-                if (!isTease) {
+                // Always update Season Overall rolling strip (Teases & Blind-Spot Divergences omitted)
+                if (!isExcluded) {
                     if (isSp) {
                         if (gradedTip !== "PUSH") tallyObj(seasonOverall.spread, gradedTip);
                         if (gradedFloor && gradedFloor !== "PUSH") tallyObj(seasonOverall.safeCushion, gradedFloor);
@@ -6785,7 +6857,7 @@ function renderHoopsHistoricalLedger() {
                 }
 
                 if (!inScope) return;
-                if (clvVal !== null && !isTease) { scopedClvSum += clvVal; scopedClvN += 1; }
+                if (clvVal !== null && !isExcluded) { scopedClvSum += clvVal; scopedClvN += 1; }
 
                 const rowHTML = buildStandardRow(
                     eid, dtEst, displayMatchup, statusLabel, type, rec.flagship_slot || "",
@@ -6796,7 +6868,7 @@ function renderHoopsHistoricalLedger() {
                     safeFloorLabel, safeFloorWinPct, bdAltLabel, gradedTip, missByPts
                 );
 
-                if (!isTease) {
+                if (!isExcluded) {
                     if (gradedTip !== "PUSH") {
                         tallyObj(buckets.tip_all, gradedTip);
                         tallyObj(buckets.balls_deep_all, gradedBd);
@@ -7595,4 +7667,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v268.6) ===
+// === END OF APP_CONTROLLER.JS (v268.7) ===
