@@ -17,6 +17,12 @@
     "lon": -84.39,
     "tz": -5
   },
+  "birmingham|al|usa": {
+    "elev_m": 187,
+    "lat": 33.52,
+    "lon": -86.8,
+    "tz": -6
+  },
   "bloomington|in|usa": {
     "elev_m": 235,
     "lat": 39.17,
@@ -46,6 +52,12 @@
     "lat": 41.5,
     "lon": -81.7,
     "tz": -5
+  },
+  "college station|tx|usa": {
+    "elev_m": 103,
+    "lat": 30.63,
+    "lon": -96.33,
+    "tz": -6
   },
   "corvallis|or|usa": {
     "elev_m": 71,
@@ -101,6 +113,12 @@
     "lon": -92.71,
     "tz": -6
   },
+  "grand forks|nd|usa": {
+    "elev_m": 253,
+    "lat": 47.93,
+    "lon": -97.03,
+    "tz": -6
+  },
   "greeley|co|usa": {
     "elev_m": 1425,
     "lat": 40.42,
@@ -113,6 +131,12 @@
     "lon": -80.01,
     "tz": -5
   },
+  "houston|tx|usa": {
+    "elev_m": 12,
+    "lat": 29.76,
+    "lon": -95.36,
+    "tz": -6
+  },
   "iowa city|ia|usa": {
     "elev_m": 204,
     "lat": 41.66,
@@ -124,6 +148,12 @@
     "lat": 33.67,
     "lon": -117.82,
     "tz": -8
+  },
+  "lincoln|ne|usa": {
+    "elev_m": 367,
+    "lat": 40.8,
+    "lon": -96.67,
+    "tz": -6
   },
   "little rock|ar|usa": {
     "elev_m": 102,
@@ -159,6 +189,12 @@
     "elev_m": 244,
     "lat": 40.51,
     "lon": -88.99,
+    "tz": -6
+  },
+  "norman|ok|usa": {
+    "elev_m": 357,
+    "lat": 35.22,
+    "lon": -97.44,
     "tz": -6
   },
   "ogden|ut|usa": {
