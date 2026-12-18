@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v336.3)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v336.4)
 100% Isolated from Football (NEVER reads or writes data.json, scraper.py, or v250_core_engine.py).
-Target Feed: ./hoops_data.json  |  Consumed by: js/app_controller.js (v268.5 HoopsState) & js/math_engine.js (v336.0)
+Target Feed: ./hoops_data.json  |  Consumed by: js/app_controller.js (v268.7 HoopsState) & js/math_engine.js (v336.0)
 
 Pipeline:
   1. Pulls live & recent Men's CBB events + opening/closing odds (`timestamped_odds` & `odd.closing`)
@@ -44,7 +44,7 @@ ODDS_API_KEYS = [
 ]
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixHoopsScraper/336.3",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixHoopsScraper/336.4",
     "Accept": "application/json",
 }
 
@@ -64,7 +64,9 @@ HOOPS_SCRAPER_CODE_ALIASES = {
     "ILLS": "ILST", "MURS": "MUR", "COPS": "COPP", "MTS": "MSM", "MTST": "MSM",
     "GRAS": "GRAM", "NICS": "NICH", "JACS": "JKST", "CLES": "CLE", "ORES": "ORST",
     "BCU": "COOK", "BETH": "COOK", "IDST": "IDST", "UCD": "UCD", "LOYC": "LUC",
-    "LOY": "LUC", "HCU": "HCU", "HC": "HC", "TAMU": "TAMU", "TA&M": "TAMU",
+    "L-IL": "LUC", "LIL": "LUC", "LOY": "LUC", "LOYOLA": "LUC", "L-MD": "LOY",
+    "UALR": "LR", "NCO": "UNCO", "COC": "COFC", "CHAR": "COFC", "COFC": "COFC",
+    "HCU": "HCU", "HC": "HC", "TAMU": "TAMU", "TA&M": "TAMU",
     "MAN": "MAN", "WAG": "WAG", "MTSU": "MTSU", "UAB": "UAB", "GB": "GB",
     "UND": "UND", "NCAT": "NCAT", "HOW": "HOW", "IOWA": "IOWA", "OU": "OU",
     "DUKE": "DUKE", "NEB": "NEB", "LIB": "LIB", "CLT": "CLT", "UIC": "UIC",
@@ -119,17 +121,44 @@ def canon_hoops_code(raw):
     return HOOPS_SCRAPER_CODE_ALIASES.get(mapped, mapped)
 
 
+_PAREN_DISAMBIG_MAP = {
+    "chi": "chicago", "il": "chicago", "ill": "chicago",
+    "md": "maryland", "oh": "ohio", "fl": "florida", "fla": "florida",
+    "pa": "pennsylvania", "ca": "california", "ny": "new york",
+    "nc": "north carolina", "mn": "minnesota", "la": "louisiana",
+    "tx": "texas", "va": "virginia", "in": "indiana", "ma": "massachusetts",
+    "nj": "new jersey", "ct": "connecticut", "ga": "georgia", "sc": "south carolina",
+}
+
+
 def canon_hoops_name(name):
-    """Self-contained canonical team-name normalizer (resilient even if ncaab_core_engine is older)."""
+    """Self-contained canonical team-name normalizer with parenthetical disambiguator expansion."""
     if not name:
         return ""
     s = str(name).lower()
     s = s.replace("é", "e").replace("á", "a").replace("ó", "o").replace("í", "i").replace("ú", "u")
     s = s.replace("’", "'")
+    # Expand parenthetical tags BEFORE stripping punctuation (e.g. "Loyola (Chi)" -> "loyola chicago")
+    s = re.sub(
+        r"\(\s*([a-z.]+)\s*\)",
+        lambda m: " " + _PAREN_DISAMBIG_MAP.get(m.group(1).replace(".", "").strip(), m.group(1).replace(".", "").strip()) + " ",
+        s,
+    )
     s = re.sub(r"'s\b", "s", s)
     s = s.replace("'", " ").replace(".", " ").replace("-", " ")
     s = re.sub(r"[^a-z0-9&\s]+", " ", s)
     s = re.sub(r"\s+", " ", s).strip()
+    # School-specific Odds API / theScore aliases
+    s = re.sub(r"^loyola\s+chi\b", "loyola chicago", s)
+    s = re.sub(r"^loyola\s+il\b", "loyola chicago", s)
+    s = re.sub(r"^loyola\s+md\b", "loyola maryland", s)
+    s = re.sub(r"^arkansas\s+little\s+rock\b", "little rock", s)
+    s = re.sub(r"^ualr\b", "little rock", s)
+    s = re.sub(r"^college\s+of\s+charleston\b", "charleston", s)
+    s = re.sub(r"^c\s+of\s+c\b", "charleston", s)
+    s = re.sub(r"^n\s+colorado\b", "northern colorado", s)
+    s = re.sub(r"^miami\s+oh\b", "miami ohio", s)
+    s = re.sub(r"^miami\s+fl\b", "miami florida", s)
     s = re.sub(r"\bsaint\b", "st", s)
     s = re.sub(r"\bmt\b", "mount", s)
     s = re.sub(r"\bn\s+carolina\b", "north carolina", s)
@@ -154,6 +183,81 @@ def canon_hoops_name(name):
             out.append(tk)
     joined = " ".join(out)
     return ncaab.norm_hoops_name(joined) or joined
+
+
+def build_ncaab_state_lookup_index(ncaab_state):
+    """Builds canonical-name, mascot-stripped variant, and canonical-code secondary indexes over ncaab_state."""
+    by_canon = {}
+    by_code = {}
+    by_variant = {}
+    seen_objs = []
+    for raw_k, tm in ((ncaab_state or {}).get("by_name") or {}).items():
+        if not isinstance(tm, dict):
+            continue
+        code_c = canon_hoops_code(tm.get("code") or "")
+        if code_c and code_c not in by_code:
+            by_code[code_c] = tm
+        names = [raw_k, tm.get("name"), tm.get("full_name"), tm.get("display_name"), tm.get("short_name")]
+        vars_set = set()
+        for nm in names:
+            if not nm:
+                continue
+            cn = canon_hoops_name(nm)
+            if cn:
+                by_canon.setdefault(cn, tm)
+                vars_set |= _team_name_variants(nm)
+        for v in vars_set:
+            by_variant.setdefault(v, tm)
+        seen_objs.append((tm, vars_set, code_c))
+    return {"by_canon": by_canon, "by_code": by_code, "by_variant": by_variant, "all": seen_objs}
+
+
+def resolve_ncaab_team_state(ncaab_state, state_idx, full_name="", code_hint="", espn_full="", espn_code=""):
+    """
+    Resolves an Odds API / theScore team into its real rated ncaab_state record so
+    parenthetical aliases like 'Loyola (Chi) Ramblers' never fall back to an unrated default.
+    Returns (team_dict_or_None, canonical_eval_name, canonical_code).
+    """
+    by_name = (ncaab_state or {}).get("by_name") or {}
+    # 1. Direct ESPN displayName match (SportsDataverse uses ESPN's exact displayName!)
+    for cand_nm in (espn_full, full_name):
+        if not cand_nm:
+            continue
+        hit = by_name.get(ncaab.norm_hoops_name(cand_nm))
+        if hit:
+            return hit, (hit.get("full_name") or hit.get("name") or cand_nm), canon_hoops_code(hit.get("code") or espn_code or code_hint)
+        cn = canon_hoops_name(cand_nm)
+        hit = state_idx["by_canon"].get(cn)
+        if hit:
+            return hit, (hit.get("full_name") or hit.get("name") or cand_nm), canon_hoops_code(hit.get("code") or espn_code or code_hint)
+
+    # 2. Canonical code match (ESPN code first, then hint)
+    for cand_c in (espn_code, code_hint):
+        cc = canon_hoops_code(cand_c)
+        if cc and cc in state_idx["by_code"]:
+            hit = state_idx["by_code"][cc]
+            return hit, (hit.get("full_name") or hit.get("name") or espn_full or full_name), cc
+
+    # 3. Mascot-stripped school variant match
+    for cand_nm in (espn_full, full_name):
+        if not cand_nm:
+            continue
+        for v in _team_name_variants(cand_nm):
+            hit = state_idx["by_variant"].get(v)
+            if hit:
+                return hit, (hit.get("full_name") or hit.get("name") or cand_nm), canon_hoops_code(hit.get("code") or espn_code or code_hint)
+
+    # 4. High-threshold token-overlap fallback
+    best_tm, best_sc = None, 0.0
+    for tm, vars_set, cc in state_idx["all"]:
+        sc = _name_match_score(espn_full or full_name, espn_code or code_hint, vars_set, cc)
+        if sc >= 0.82 and sc > best_sc:
+            best_sc = sc
+            best_tm = tm
+    if best_tm:
+        return best_tm, (best_tm.get("full_name") or best_tm.get("name") or espn_full or full_name), canon_hoops_code(best_tm.get("code") or espn_code or code_hint)
+
+    return None, (espn_full or full_name), canon_hoops_code(espn_code or code_hint or make_fallback_code(full_name))
 
 
 def _team_name_variants(full_name="", short_name="", location="", mascot=""):
@@ -872,20 +976,47 @@ def fetch_live_hoops_odds(thescore_fallback, espn_fallback):
 
     if primary_games is not None:
         # Supplement with any pre-game matchups present on theScore that The Odds API omitted
+        # Deduplicate using canonical names, mascot-stripped variants, AND canonical codes so
+        # 'Loyola (Chi) Ramblers @ FAU' (Odds API) and 'Loyola Chicago @ Florida Atlantic' (theScore) never duplicate!
         seen_pairs = set()
         for g in primary_games:
-            hn = ncaab.norm_hoops_name(g.get("home_team"))
-            an = ncaab.norm_hoops_name(g.get("away_team"))
-            if hn and an:
-                seen_pairs.add((an, hn))
-                seen_pairs.add((hn, an))
+            hv = _team_name_variants(g.get("home_team", ""))
+            av = _team_name_variants(g.get("away_team", ""))
+            for a_k in av:
+                for h_k in hv:
+                    seen_pairs.add((a_k, h_k))
+                    seen_pairs.add((h_k, a_k))
+            hc = canon_hoops_code(g.get("home_code_hint", ""))
+            ac = canon_hoops_code(g.get("away_code_hint", ""))
+            if hc and ac:
+                seen_pairs.add((f"code:{ac}", f"code:{hc}"))
+                seen_pairs.add((f"code:{hc}", f"code:{ac}"))
+
         added_ts = 0
         for tg in (thescore_fallback or []):
-            hn = ncaab.norm_hoops_name(tg.get("home_team"))
-            an = ncaab.norm_hoops_name(tg.get("away_team"))
-            if hn and an and (an, hn) not in seen_pairs:
-                seen_pairs.add((an, hn))
-                seen_pairs.add((hn, an))
+            hv = _team_name_variants(tg.get("home_team", ""))
+            av = _team_name_variants(tg.get("away_team", ""))
+            hc = canon_hoops_code(tg.get("home_code_hint", ""))
+            ac = canon_hoops_code(tg.get("away_code_hint", ""))
+            dup = False
+            if hc and ac and (f"code:{ac}", f"code:{hc}") in seen_pairs:
+                dup = True
+            if not dup:
+                for a_k in av:
+                    for h_k in hv:
+                        if (a_k, h_k) in seen_pairs:
+                            dup = True
+                            break
+                    if dup:
+                        break
+            if not dup and av and hv:
+                for a_k in av:
+                    for h_k in hv:
+                        seen_pairs.add((a_k, h_k))
+                        seen_pairs.add((h_k, a_k))
+                if hc and ac:
+                    seen_pairs.add((f"code:{ac}", f"code:{hc}"))
+                    seen_pairs.add((f"code:{hc}", f"code:{ac}"))
                 primary_games.append(tg)
                 added_ts += 1
         if added_ts > 0:
@@ -1476,16 +1607,26 @@ def build_hoops_payload():
             list(gpool.map(lambda t: ncaab.geocode_city_open_meteo(t[0], t[1], t[2]), active_geo_tasks))
     print(f"[4/4] Evaluating {len(odds_games)} matchups & auto-grading finals ({time.time() - t0:.1f}s elapsed)...", flush=True)
 
+    state_idx = build_ncaab_state_lookup_index(ncaab_state)
     games_slate = []
     seen_gids = set()
+    seen_espn_eids = set()
+    seen_pair_dates = set()
     steam_matched_cnt = 0
 
     for og in odds_games:
         home_full = str(og.get("home_team") or "").strip()
         away_full = str(og.get("away_team") or "").strip()
-        commence_str = str(og.get("commence_time") or "")
+        commence_str = str(og.get("commence_time") or "").strip()
         if not home_full or not away_full:
             continue
+
+        # Pre-resolve ESPN event first so we get canonical ESPN codes, display names & exact tip-off timestamp (eliminates 'TBD' cards!)
+        pre_home_c = canon_hoops_code(og.get("home_code_hint") or make_fallback_code(home_full))
+        pre_away_c = canon_hoops_code(og.get("away_code_hint") or make_fallback_code(away_full))
+        espn_ev = lookup_espn_hoops_event(espn_lookup, pre_away_c, pre_home_c, away_full, home_full, date_iso=commence_str[:10])
+        if (not commence_str or len(commence_str) < 16) and espn_ev and espn_ev.get("commence_time"):
+            commence_str = str(espn_ev["commence_time"])
 
         # Limit active board to games within [-8 hours .. +72 hours] so daily hoops stays crisp
         comm_dt = None
@@ -1497,22 +1638,35 @@ def build_hoops_payload():
             except Exception:
                 pass
 
-        hm_state = ncaab_state["by_name"].get(ncaab.norm_hoops_name(home_full))
-        am_state = ncaab_state["by_name"].get(ncaab.norm_hoops_name(away_full))
-        home_code = canon_hoops_code(og.get("home_code_hint") or (hm_state and hm_state.get("code")) or make_fallback_code(home_full))
-        away_code = canon_hoops_code(og.get("away_code_hint") or (am_state and am_state.get("code")) or make_fallback_code(away_full))
+        espn_h_full = (espn_ev or {}).get("home_full", "")
+        espn_a_full = (espn_ev or {}).get("away_full", "")
+        espn_h_code = (espn_ev or {}).get("home_code", "")
+        espn_a_code = (espn_ev or {}).get("away_code", "")
 
-        espn_ev = lookup_espn_hoops_event(espn_lookup, away_code, home_code, away_full, home_full, date_iso=commence_str[:10])
-        if espn_ev:
-            if espn_ev.get("home_code"): home_code = espn_ev["home_code"]
-            if espn_ev.get("away_code"): away_code = espn_ev["away_code"]
+        hm_state, eval_home_name, home_code = resolve_ncaab_team_state(
+            ncaab_state, state_idx, home_full, og.get("home_code_hint", ""), espn_h_full, espn_h_code
+        )
+        am_state, eval_away_name, away_code = resolve_ncaab_team_state(
+            ncaab_state, state_idx, away_full, og.get("away_code_hint", ""), espn_a_full, espn_a_code
+        )
+        if espn_h_code:
+            home_code = canon_hoops_code(espn_h_code)
+        if espn_a_code:
+            away_code = canon_hoops_code(espn_a_code)
 
-        date_iso = commence_str[:10] or now_utc.strftime("%Y-%m-%d")
+        date_iso = commence_str[:10] or (espn_ev or {}).get("date_iso") or now_utc.strftime("%Y-%m-%d")
         date_tok = date_iso.replace("-", "")
         game_id = f"NCAAB_{away_code}_{home_code}_{date_tok}"
-        if game_id in seen_gids:
+        pair_sig = _entry_pair_sig(eval_away_name, eval_home_name, away_code, home_code, date_iso)
+        espn_eid = (espn_ev or {}).get("event_id")
+
+        if game_id in seen_gids or (espn_eid and espn_eid in seen_espn_eids) or (pair_sig and pair_sig in seen_pair_dates):
             continue
         seen_gids.add(game_id)
+        if espn_eid:
+            seen_espn_eids.add(espn_eid)
+        if pair_sig:
+            seen_pair_dates.add(pair_sig)
 
         ts_od = lookup_thescore_hoops_odds(ts_lookup, date_iso, away_code, home_code, away_full, home_full)
 
@@ -1623,13 +1777,28 @@ def build_hoops_payload():
             ncaab_state, away_code, home_code,
             mkt["home_spread"], mkt["total"],
             env_payload, circ_payload, v_info,
-            away_name=away_full, home_name=home_full,
+            away_name=eval_away_name, home_name=eval_home_name,
             tipoff_local_hour=tipoff_local_hour,
             postseason_regime=post_regime,
         )
 
-        # Build props_board matching app_controller.js HoopsState v268.5 1:1 (Block 3 + Auto Postseason + Steam)
-        sp_opp_badge = "PASS" if (ev["sp_tier"] == "SMASH" and ev["conv_tier"] in ("TIER_A_X7", "TIER_B_X10", "TIER_C_X1")) else "TOO_CLOSE"
+        # Unrated-team & Blind-Spot ML Quarantine Guard: if either team failed D-I rating match (games_played == 0),
+        # force DIVERGENCE quarantine across Spread, Total, AND Moneyline so phantom edges never trigger SMASH or RAW DOG!
+        unrated_team_alert = bool(
+            int((ev["home_tel"] or {}).get("games_played") or 0) == 0
+            or int((ev["away_tel"] or {}).get("games_played") or 0) == 0
+        )
+        if unrated_team_alert:
+            ev["divergence_quarantined"] = True
+            ev["tot_divergence_quarantined"] = True
+            ev["sp_tier"] = "DIVERGENCE"
+            ev["tot_tier"] = "DIVERGENCE"
+            ev["conv_priority"] = 0.0
+            ev["tot_priority"] = 0.0
+        ml_quarantined = bool(unrated_team_alert or ev.get("divergence_quarantined"))
+
+        # Build props_board matching app_controller.js HoopsState v268.7 1:1 (Block 3 + Auto Postseason + Steam + ML Quarantine)
+        sp_opp_badge = "DIVERGENCE" if ev.get("divergence_quarantined") else ("PASS" if (ev["sp_tier"] == "SMASH" and ev["conv_tier"] in ("TIER_A_X7", "TIER_B_X10", "TIER_C_X1")) else "TOO_CLOSE")
         open_home_sp = mkt.get("open_home_sp")
         open_tot = mkt.get("open_tot")
         props_board = [
@@ -1675,12 +1844,16 @@ def build_hoops_payload():
                 "team": home_code, "market_type": "moneyline", "is_away_player": False,
                 "base_line": 0.0, "base_odds_over": mkt["home_ml"], "base_odds_under": mkt["away_ml"],
                 "is_underdog": mkt["home_ml"] > 0,
+                "divergence_quarantined": ml_quarantined,
+                "tier_badge": "DIVERGENCE" if ml_quarantined else "",
             })
             props_board.append({
                 "player": f"{away_code} ML ({mkt['away_ml']:+d})",
                 "team": away_code, "market_type": "moneyline", "is_away_player": True,
                 "base_line": 0.0, "base_odds_over": mkt["away_ml"], "base_odds_under": mkt["home_ml"],
                 "is_underdog": mkt["away_ml"] > 0,
+                "divergence_quarantined": ml_quarantined,
+                "tier_badge": "DIVERGENCE" if ml_quarantined else "",
             })
 
         ht, at = ev["home_tel"], ev["away_tel"]
@@ -1688,7 +1861,8 @@ def build_hoops_payload():
             "game_id": game_id,
             "league": "NCAAB",
             "away_team": away_code, "home_team": home_code,
-            "away_full_name": away_full, "home_full_name": home_full,
+            "away_full_name": eval_away_name, "home_full_name": eval_home_name,
+            "unrated_team_alert": unrated_team_alert,
             "commence_time": commence_str,
             "tipoff_local_hour": tipoff_local_hour,
             "neutral_site": is_neutral,
@@ -1771,7 +1945,7 @@ def build_hoops_payload():
             "props_board": props_board,
         })
 
-    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 + AUTO POSTSEASON PRIORITY (v336.3)
+    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 + AUTO POSTSEASON PRIORITY (v336.4)
     cands = []
     porkys_by_gid = {}
     for g in games_slate:
@@ -1832,7 +2006,7 @@ def build_hoops_payload():
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v336.3_ncaab_thescore_clv_postseason",
+            "telemetry_version": "v336.4_ncaab_thescore_clv_postseason",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
             "thescore_events_synced": ts_stats.get("events_with_odds", 0),
@@ -1855,14 +2029,14 @@ def write_atomic_json(payload, filepath=HOOPS_DATA_FILE):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v336.3 — theScore + Postseason)")
+    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v336.4 — theScore + Postseason)")
     parser.add_argument("--once", action="store_true", help="Run a single scrape/grade pass and exit (default for GitHub Actions).")
     parser.add_argument("--daemon", action="store_true", help="Run continuously every 4 hours.")
     args = parser.parse_args()
 
     if args.daemon:
         print("=========================================================")
-        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v336.3)")
+        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v336.4)")
         print(f" Target Feed: ./{HOOPS_DATA_FILE} | Cadence: {POLL_INTERVAL_SECONDS}s")
         print("=========================================================")
         while True:
