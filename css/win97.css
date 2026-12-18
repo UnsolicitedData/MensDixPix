@@ -1,0 +1,962 @@
+/* ==========================================================================
+   DIXPIX — DARK WINDOWS 97 QUANT TERMINAL THEME (v1.0)
+   Drop-in presentation layer: preserves exact DixPix obsidian palette &
+   betting signal colors while applying classic Win95/97 3D beveled chrome.
+   Safe across Football & Men's CBB — zero JS / DOM-ID changes required.
+========================================================================== */
+
+:root {
+  /* Exact DixPix Color Scheme (Locked) */
+  --bg-app: #0a0b0e;
+  --bg-surface: #12141a;
+  --bg-card: #161922;
+  --bg-card-hover: #1c202c;
+  --bg-input: #0e1015;
+  --border: #232734;
+  --border-strong: #32384b;
+
+  --text-1: #f4f6fb;
+  --text-2: #9ba3b8;
+  --text-3: #646d85;
+
+  /* Win97 Dark-Mode Bevel & Chrome Tokens */
+  --w97-face: #161922;
+  --w97-face-alt: #1a1e29;
+  --w97-face-hover: #202533;
+  --w97-well: #090a0e;
+  --w97-hi: #394056;
+  --w97-hi-soft: #292f40;
+  --w97-lo: #050608;
+  --w97-lo-soft: #0c0e14;
+  --w97-title-grad: linear-gradient(90deg, #0d2346 0%, #1a4480 68%, #143260 100%);
+  --w97-title-inactive: linear-gradient(90deg, #1a1f2c 0%, #262d3f 100%);
+
+  /* Reusable 3D Bevel Shadows */
+  --bevel-out:
+    inset 1px 1px 0 var(--w97-hi),
+    inset -1px -1px 0 var(--w97-lo),
+    inset 2px 2px 0 var(--w97-hi-soft),
+    inset -2px -2px 0 var(--w97-lo-soft);
+  --bevel-btn:
+    inset 1px 1px 0 var(--w97-hi),
+    inset -1px -1px 0 var(--w97-lo),
+    1px 1px 0 #040507;
+  --bevel-in:
+    inset 1px 1px 0 var(--w97-lo),
+    inset -1px -1px 0 var(--w97-hi),
+    inset 2px 2px 0 var(--w97-lo-soft);
+  --bevel-well:
+    inset 1px 1px 0 #030406,
+    inset -1px -1px 0 var(--w97-hi-soft);
+  --bevel-etch:
+    inset 1px 1px 0 var(--w97-hi-soft),
+    1px 1px 0 var(--w97-hi-soft);
+
+  /* Crisp Square Win97 Geometry */
+  --r-sm: 0px;
+  --r-md: 0px;
+  --r-lg: 0px;
+  --r-pill: 0px;
+
+  --font-sans: "Tahoma", "Segoe UI", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "Consolas", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Global Square Geometry & Crisp Text */
+body {
+  background: var(--bg-app);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  padding-bottom: 44px;
+}
+
+button,
+input,
+select,
+.badge,
+.weather-pill,
+.chip,
+.nav-btn,
+.mode-seg,
+.mode-btn,
+.slip-trigger,
+.slip-count,
+.add-btn,
+.mini-add-btn,
+.primary-btn,
+.pick-row,
+.matchup-card,
+.market-cell,
+.inspector-card,
+.stat-box,
+.weather-edge-box,
+.w-metric,
+.chart-box,
+.bar-track,
+.bar-fill,
+.meter-track,
+.meter-fill,
+.bd-panel,
+.dv-script-box,
+.dv-score-banner,
+.guardrail-alert,
+.clean-card,
+.vault-tile,
+.vault-drawer,
+.table-box,
+.home-perspective-banner,
+.guide-tile,
+.ledger-filter-bar,
+.engine-overall-strip,
+.eos-pill,
+.faq-hero,
+.faq-item,
+.faq-thanks-card,
+.slip-leg-item,
+.rr-matrix-box,
+.dossier-tier-card,
+.lookahead-divider,
+.empty-state,
+.dp-popover,
+.brand-mark,
+.horsecocks-stage,
+.horsecocks-center,
+.red-stamp,
+.beta-tag {
+  border-radius: 0 !important;
+}
+
+/* Classic Win97 Dark Scrollbars */
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+::-webkit-scrollbar-track {
+  background: #0c0e13;
+  border-left: 1px solid var(--w97-lo);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--w97-face-alt);
+  border: 1px solid var(--w97-lo);
+  box-shadow: inset 1px 1px 0 var(--w97-hi), inset -1px -1px 0 var(--w97-lo);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--w97-face-hover);
+}
+::-webkit-scrollbar-corner {
+  background: var(--w97-face);
+}
+
+/* ==========================================================================
+   TOP APPLICATION WINDOW CHROME & MENU BAR (NO FAKE ADDRESS BAR)
+========================================================================== */
+.topbar {
+  background: var(--w97-face);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid var(--w97-lo);
+  box-shadow: inset 0 -1px 0 var(--w97-lo-soft), 0 1px 0 var(--w97-hi-soft);
+}
+
+/* Classic Win97 Active Window Title Bar Strip */
+.topbar::before {
+  content: "D  DixPix — Quantitative Sports Engine";
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+  padding: 0 14px;
+  background: var(--w97-title-grad);
+  border-bottom: 1px solid var(--w97-lo);
+  color: #f4f6fb;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.55);
+}
+
+.topbar-inner {
+  height: 44px;
+  padding: 0 14px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  font-size: 14.5px;
+  letter-spacing: 0;
+  gap: 8px;
+}
+
+.brand-mark {
+  width: 22px;
+  height: 22px;
+  background: var(--w97-title-grad);
+  color: var(--text-1);
+  border: 1px solid var(--w97-lo);
+  box-shadow: inset 1px 1px 0 #3a6bb5, inset -1px -1px 0 #071326;
+  font-size: 12px;
+}
+
+/* Classic Menu Bar Navigation */
+.nav-pills {
+  gap: 2px;
+}
+
+.nav-btn {
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  border: 1px solid transparent;
+  background: transparent;
+  transition: none;
+}
+
+.nav-btn:hover {
+  color: var(--text-1);
+  background: var(--w97-face-alt);
+  border-color: transparent;
+  box-shadow: var(--bevel-btn);
+}
+
+.nav-btn.active {
+  color: var(--text-1);
+  background: var(--w97-well);
+  border-color: transparent;
+  box-shadow: var(--bevel-in);
+}
+
+/* Engine Tier & Sport Switchers (Tip | Balls Deep | DaVinci & Football | Men's CBB) */
+.mode-seg,
+[class*="sport-seg"],
+[class*="sport-switch"] {
+  background: var(--w97-well);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-well);
+  padding: 2px;
+  gap: 2px;
+}
+
+.mode-btn,
+[class*="sport-btn"] {
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--w97-face-alt);
+  color: var(--text-2);
+  box-shadow: var(--bevel-btn);
+  transition: none;
+}
+
+.mode-btn:hover,
+[class*="sport-btn"]:hover {
+  background: var(--w97-face-hover);
+  color: var(--text-1);
+}
+
+.mode-btn:active,
+[class*="sport-btn"]:active {
+  box-shadow: var(--bevel-in);
+  transform: translate(1px, 1px);
+}
+
+.mode-btn.active,
+.mode-btn.active-tip,
+[class*="sport-btn"].active {
+  background: var(--w97-well);
+  color: var(--text-1);
+  box-shadow: var(--bevel-in);
+  outline: 1px dotted rgba(244, 246, 251, 0.25);
+  outline-offset: -3px;
+}
+
+.mode-btn.active-bd {
+  background: var(--emerald-bg);
+  color: var(--emerald);
+  box-shadow: inset 1px 1px 0 var(--w97-lo), inset -1px -1px 0 var(--emerald-bd);
+}
+
+.mode-btn.active-dv {
+  background: var(--gold-bg);
+  color: var(--gold);
+  box-shadow: inset 1px 1px 0 var(--w97-lo), inset -1px -1px 0 var(--gold-bd);
+}
+
+/* Slip Trigger & Mobile FAQ Button */
+.slip-trigger,
+.mob-faq-btn {
+  background: var(--w97-face-alt);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-btn);
+  padding: 5px 10px;
+  transition: none;
+}
+
+.slip-trigger:hover,
+.mob-faq-btn:hover {
+  background: var(--w97-face-hover);
+}
+
+.slip-trigger:active,
+.mob-faq-btn:active {
+  box-shadow: var(--bevel-in);
+  transform: translate(1px, 1px);
+}
+
+.slip-trigger.has-legs {
+  background: var(--cyan-bg);
+  border-color: var(--cyan-bd);
+  color: var(--cyan);
+  box-shadow: inset 1px 1px 0 rgba(6, 182, 212, 0.45), inset -1px -1px 0 var(--w97-lo);
+}
+
+.slip-count {
+  background: var(--w97-well);
+  box-shadow: var(--bevel-well);
+  padding: 1px 6px;
+}
+
+/* DaVinci Active Bar */
+.davinci-bar {
+  background: #17140d;
+  border-top: 1px solid var(--gold-bd);
+  box-shadow: inset 0 1px 0 rgba(245, 158, 11, 0.2);
+}
+
+/* ==========================================================================
+   WIN97 DOCKED FILTER TOOLBAR (FOOTBALL & MEN'S CBB)
+========================================================================== */
+.filter-bar {
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-out);
+  margin: 8px auto 10px auto;
+  padding: 8px 12px;
+  max-width: calc(1440px - 36px);
+}
+
+.chip-group {
+  gap: 5px;
+}
+
+.chip-divider {
+  width: 2px;
+  height: 20px;
+  background: var(--w97-lo);
+  border-right: 1px solid var(--w97-hi-soft);
+  margin: 0 4px;
+}
+
+.chip {
+  background: var(--w97-face-alt);
+  color: var(--text-2);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-btn);
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  transition: none;
+}
+
+.chip:hover {
+  background: var(--w97-face-hover);
+  color: var(--text-1);
+  border-color: var(--w97-lo);
+}
+
+.chip:active {
+  box-shadow: var(--bevel-in);
+  transform: translate(1px, 1px);
+}
+
+/* Pressed-In Active Win97 Toggle Button */
+.chip.active {
+  background: var(--w97-well);
+  color: var(--text-1);
+  border-color: var(--w97-lo);
+  box-shadow: var(--bevel-in);
+  outline: 1px dotted rgba(244, 246, 251, 0.32);
+  outline-offset: -3px;
+}
+
+.chip.active-smash {
+  background: var(--emerald-bg);
+  color: var(--emerald);
+  border-color: var(--emerald-bd);
+  box-shadow: inset 1px 1px 0 var(--w97-lo), inset -1px -1px 0 var(--emerald-bd);
+}
+
+.chip.active-weather {
+  background: var(--cyan-bg);
+  color: var(--cyan);
+  border-color: var(--cyan-bd);
+  box-shadow: inset 1px 1px 0 var(--w97-lo), inset -1px -1px 0 var(--cyan-bd);
+}
+
+.chip.active-gold {
+  background: var(--gold-bg);
+  color: var(--gold);
+  border-color: var(--gold-bd);
+  box-shadow: inset 1px 1px 0 var(--w97-lo), inset -1px -1px 0 var(--gold-bd);
+}
+
+.chip.active-red {
+  background: var(--red-bg);
+  color: var(--red);
+  border-color: var(--red-bd);
+  box-shadow: inset 1px 1px 0 var(--w97-lo), inset -1px -1px 0 var(--red-bd);
+}
+
+/* Classic Recessed Win97 Input & Dropdown */
+.search-input,
+.search-select {
+  background: var(--w97-well);
+  color: var(--text-1);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-in);
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.search-input:focus,
+.search-select:focus {
+  border-color: var(--w97-hi);
+  outline: 1px dotted var(--cyan);
+  outline-offset: -2px;
+}
+
+/* ==========================================================================
+   SPLIT MDI WORKSPACE — MASTER PICK BOARD + DETAILED INSPECTOR
+========================================================================== */
+.main-wrap {
+  padding: 4px 18px 40px 18px;
+}
+
+.split-board {
+  gap: 14px;
+}
+
+/* Left Pane Framed as a Win97 MDI Window (Works for Both Football & CBB) */
+.split-board > .feed-col {
+  background: var(--bg-surface);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-out);
+  padding: 0 10px 10px 10px;
+  gap: 8px;
+}
+
+.split-board > .feed-col::before {
+  content: "D  DixPix Master Pick Board";
+  display: flex;
+  align-items: center;
+  height: 26px;
+  margin: 2px -8px 4px -8px;
+  padding: 0 10px;
+  background: var(--w97-title-grad);
+  border-bottom: 1px solid var(--w97-lo);
+  color: var(--text-1);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.55);
+}
+
+/* Matchup Cards & Single-Market Pick Rows */
+.matchup-card,
+.pick-row {
+  background: var(--w97-face);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-out);
+  padding: 10px 11px;
+  transition: none;
+}
+
+.matchup-card:hover,
+.pick-row:hover {
+  background: var(--w97-face-alt);
+  border-color: var(--w97-lo);
+}
+
+.matchup-card.selected,
+.pick-row.selected {
+  background: var(--w97-face-hover);
+  border-color: var(--w97-lo);
+  box-shadow:
+    inset 3px 0 0 #2663b8,
+    inset 1px 1px 0 var(--w97-hi),
+    inset -1px -1px 0 var(--w97-lo);
+}
+
+.matchup-card.is-live,
+.pick-row.is-live {
+  border-color: var(--gold-bd);
+  box-shadow: inset 3px 0 0 var(--gold), var(--bevel-out);
+}
+
+.matchup-head {
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--w97-lo-soft);
+  box-shadow: 0 1px 0 var(--w97-hi-soft);
+}
+
+/* Sunken Win97 Data Wells for Spread / Total / ML */
+.market-strip {
+  gap: 6px;
+}
+
+.market-cell {
+  background: var(--w97-well);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-well);
+  padding: 8px 9px;
+  transition: none;
+}
+
+.market-cell:hover {
+  background: #10131b;
+  border-color: var(--w97-hi-soft);
+}
+
+.market-cell.selected {
+  background: #0e1a2e;
+  border-color: #2c5aa0;
+  box-shadow: inset 1px 1px 0 #05080f, inset -1px -1px 0 #3a72c4;
+}
+
+/* Classic Tiny Raised + Slip Buttons */
+.add-btn,
+.mini-add-btn {
+  background: var(--w97-face-alt);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-btn);
+  color: var(--text-1);
+  transition: none;
+}
+
+.add-btn:hover,
+.mini-add-btn:hover {
+  background: var(--w97-face-hover);
+}
+
+.add-btn:active,
+.mini-add-btn:active {
+  box-shadow: var(--bevel-in);
+  transform: translate(1px, 1px);
+}
+
+.add-btn.in-slip,
+.mini-add-btn.in-slip {
+  background: var(--cyan);
+  color: #041318;
+  border-color: var(--w97-lo);
+  box-shadow: var(--bevel-in);
+}
+
+/* Crisp Beveled Signal Badges & Weather Tags */
+.badge {
+  padding: 2px 6px;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.14), inset -1px -1px 0 rgba(0, 0, 0, 0.45);
+}
+
+.weather-pill {
+  background: var(--w97-well);
+  border: 1px solid var(--border);
+  box-shadow: var(--bevel-well);
+  padding: 2px 6px;
+  font-size: 10.5px;
+}
+
+/* ==========================================================================
+   RIGHT PANE — DETAILED INSPECTOR MDI WINDOW
+========================================================================== */
+.inspector-card {
+  top: 76px;
+  background: var(--bg-surface);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-out);
+  padding: 2px;
+}
+
+.insp-head {
+  background: var(--w97-title-grad);
+  border-bottom: 1px solid var(--w97-lo);
+  padding: 9px 12px;
+  --text-2: #d2dcf0;
+  --text-3: #a6b7d6;
+}
+
+.insp-body {
+  padding: 12px;
+  gap: 11px;
+  background: var(--bg-surface);
+  max-height: calc(100vh - 172px);
+}
+
+/* Sunken Stat Wells (Vegas Line / DixPix Proj / Model EV) */
+.stat-box {
+  background: var(--w97-well);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-well);
+  padding: 8px 10px;
+}
+
+/* Etched Win97 Group Box Frames (Fieldset Aesthetic) */
+.weather-edge-box,
+.chart-box,
+.bd-panel,
+.dv-script-box,
+.clean-card,
+.dossier-tier-card,
+.guide-tile,
+.home-perspective-banner,
+.ledger-filter-bar,
+.faq-hero,
+.faq-thanks-card {
+  background: var(--w97-face);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-etch);
+}
+
+.weather-edge-box {
+  border-color: var(--cyan-bd);
+}
+
+.bd-panel.locked,
+.dv-script-box {
+  border-color: var(--gold-bd);
+}
+
+.w-metric,
+.dv-score-banner,
+.rr-matrix-box,
+.slip-leg-item,
+.eos-pill {
+  background: var(--w97-well);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-well);
+}
+
+/* Classic Win97 Segmented Progress Bars */
+.bar-track,
+.meter-track {
+  background: var(--w97-well);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-well);
+  height: 11px;
+  padding: 1px;
+}
+
+.meter-track {
+  height: 9px;
+}
+
+.bar-fill,
+.meter-fill {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 7px,
+    rgba(9, 10, 14, 0.55) 7px,
+    rgba(9, 10, 14, 0.55) 9px
+  );
+}
+
+/* Classic Win97 Raised Command Buttons */
+.primary-btn {
+  background: var(--w97-face-alt);
+  color: var(--text-1);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-out);
+  padding: 9px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: none;
+}
+
+.primary-btn:hover {
+  background: var(--w97-face-hover);
+  opacity: 1;
+  outline: 1px dotted rgba(244, 246, 251, 0.4);
+  outline-offset: -4px;
+}
+
+.primary-btn:active {
+  box-shadow: var(--bevel-in);
+  transform: translate(1px, 1px);
+}
+
+.primary-btn.gold {
+  background: var(--gold);
+  color: #140d02;
+  box-shadow: inset 1px 1px 0 #fde68a, inset -1px -1px 0 #78350f, 1px 1px 0 #000;
+}
+
+.primary-btn.cyan {
+  background: var(--cyan);
+  color: #031217;
+  box-shadow: inset 1px 1px 0 #a5f3fc, inset -1px -1px 0 #164e63, 1px 1px 0 #000;
+}
+
+/* Classic Win97 Trackbar Slider (DaVinci) */
+.dv-range {
+  height: 6px;
+  background: var(--w97-well);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-well);
+}
+
+.dv-range::-webkit-slider-thumb {
+  width: 12px;
+  height: 20px;
+  border-radius: 0;
+  background: var(--w97-face-hover);
+  border: 1px solid var(--w97-lo);
+  box-shadow: inset 1px 1px 0 var(--gold), inset -1px -1px 0 #000;
+}
+
+/* ==========================================================================
+   TABLES (EXPLORER DETAILS VIEW), VAULTS & ACCORDIONS
+========================================================================== */
+.table-box {
+  background: var(--w97-well);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-in);
+}
+
+table.pf-table th {
+  background: var(--w97-face-alt);
+  color: var(--text-1);
+  border-right: 1px solid var(--w97-lo);
+  border-bottom: 1px solid var(--w97-lo);
+  box-shadow: inset 1px 1px 0 var(--w97-hi), inset -1px -1px 0 var(--w97-lo-soft);
+  padding: 8px 12px;
+  font-size: 10.5px;
+}
+
+table.pf-table td {
+  border-bottom: 1px solid #181c28;
+  border-right: 1px solid #131620;
+  padding: 9px 12px;
+}
+
+table.pf-table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.015);
+}
+
+table.pf-table tbody tr:hover,
+.clickable-row:hover {
+  background: #13284a !important;
+}
+
+/* Ledger Vault Cards & Overall Strip */
+.vault-tile,
+.engine-overall-strip {
+  background: var(--w97-face);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-out);
+  transition: none;
+}
+
+.vault-tile:hover,
+.engine-overall-strip:hover {
+  background: var(--w97-face-hover);
+  border-color: var(--w97-lo);
+}
+
+.vault-tile.active,
+.engine-overall-strip.active {
+  background: var(--w97-well);
+  border-color: var(--cyan-bd);
+  box-shadow: var(--bevel-in);
+}
+
+.vault-drawer {
+  background: var(--bg-surface);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-out);
+  padding: 2px;
+}
+
+.vault-drawer-head {
+  background: var(--w97-title-grad);
+  border-bottom: 1px solid var(--w97-lo);
+  padding: 8px 12px;
+  --text-2: #d2dcf0;
+}
+
+/* FAGquestions Accordion */
+.faq-item {
+  background: var(--w97-face);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-out);
+}
+
+.faq-item.open {
+  background: var(--bg-surface);
+  border-color: var(--w97-lo);
+}
+
+.faq-item.open .faq-q {
+  background: var(--w97-title-grad);
+  border-bottom: 1px solid var(--w97-lo);
+}
+
+/* ==========================================================================
+   WIN97 DIALOG WINDOWS (BET SLIP, 13-MODULE DOSSIER & POPOVERS)
+========================================================================== */
+.drawer-backdrop {
+  background: rgba(5, 6, 9, 0.72);
+  backdrop-filter: none;
+}
+
+.slip-drawer,
+.dossier-drawer {
+  background: var(--bg-surface);
+  border: 2px solid var(--w97-lo);
+  box-shadow: var(--bevel-out), -6px 0 24px rgba(0, 0, 0, 0.85);
+  padding: 2px;
+}
+
+.drawer-head {
+  background: var(--w97-title-grad);
+  border-bottom: 1px solid var(--w97-lo);
+  padding: 9px 12px;
+  --text-2: #d2dcf0;
+}
+
+.drawer-head .chip {
+  padding: 2px 7px;
+  font-size: 11px;
+}
+
+.drawer-foot {
+  background: var(--w97-face);
+  border-top: 1px solid var(--w97-lo);
+  box-shadow: inset 0 1px 0 var(--w97-hi-soft);
+}
+
+.dp-popover {
+  background: var(--bg-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-out), 5px 5px 0 rgba(0, 0, 0, 0.78);
+}
+
+.dp-pop-head {
+  background: var(--w97-title-grad);
+  color: var(--text-1);
+  margin: -11px -13px 8px -13px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--w97-lo);
+}
+
+/* ==========================================================================
+   RETRO WIN97 BOTTOM STATUS BAR (LIVE WIRE) & MOBILE TASKBAR
+========================================================================== */
+.live-wire-bar {
+  height: 30px;
+  padding: 3px 6px;
+  gap: 5px;
+  background: var(--w97-face);
+  backdrop-filter: none;
+  border-top: 1px solid var(--w97-hi);
+  box-shadow: inset 0 1px 0 var(--w97-hi-soft);
+  font-size: 11px;
+}
+
+.live-wire-tag {
+  background: var(--w97-well);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-well);
+  padding: 0 10px;
+  font-size: 10.5px;
+}
+
+.live-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 0 !important;
+  box-shadow: none;
+}
+
+.live-wire-viewport {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  background: var(--w97-well);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-well);
+}
+
+/* Classic Right-Side Sunken Status Pane */
+.live-wire-bar::after {
+  content: "data.json · LIVE";
+  flex-shrink: 0;
+  height: 100%;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  background: var(--w97-well);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-well);
+  color: var(--emerald);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+/* Mobile Win97 Taskbar */
+.mobile-tabbar {
+  background: var(--w97-face);
+  backdrop-filter: none;
+  border-top: 1px solid var(--w97-hi);
+  padding: 4px 4px env(safe-area-inset-bottom) 4px;
+  gap: 4px;
+}
+
+.mob-tab {
+  background: var(--w97-face-alt);
+  border: 1px solid var(--w97-lo);
+  box-shadow: var(--bevel-btn);
+  color: var(--text-2);
+}
+
+.mob-tab.active {
+  background: var(--w97-well);
+  color: var(--text-1);
+  box-shadow: var(--bevel-in);
+}
+
+/* ==========================================================================
+   RESPONSIVE OVERRIDES
+========================================================================== */
+@media (max-width: 768px) {
+  .topbar::before {
+    display: none;
+  }
+  .topbar-inner {
+    height: 48px;
+    padding: 0 10px;
+  }
+  .filter-bar {
+    margin: 6px 10px 8px 10px;
+    padding: 8px;
+  }
+  .split-board > .feed-col::before {
+    font-size: 11px;
+    height: 24px;
+  }
+  .live-wire-bar {
+    bottom: 58px;
+    height: 28px;
+  }
+  .live-wire-bar::after {
+    display: none;
+  }
+}
