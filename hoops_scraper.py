@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v336.4)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v336.5)
 100% Isolated from Football (NEVER reads or writes data.json, scraper.py, or v250_core_engine.py).
 Target Feed: ./hoops_data.json  |  Consumed by: js/app_controller.js (v268.7 HoopsState) & js/math_engine.js (v336.0)
 
@@ -44,7 +44,7 @@ ODDS_API_KEYS = [
 ]
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixHoopsScraper/336.4",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixHoopsScraper/336.5",
     "Accept": "application/json",
 }
 
@@ -1268,13 +1268,17 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
         tot_line = vm["vegas_tot"]
         tot_label = f"{g['away_team']}/{g['home_team']} {tot_dir} {tot_line}"
 
+        sp_k = getattr(ncaab, "NCAAB_SPREAD_LOGISTIC_K", getattr(ncaab, "NCAAB_LOGISTIC_K", 0.088))
+        tot_k = getattr(ncaab, "NCAAB_TOTAL_LOGISTIC_K", getattr(ncaab, "NCAAB_TOT_LOGISTIC_K", 0.088))
+        ml_k = getattr(ncaab, "NCAAB_ML_LOGISTIC_K", 0.175)
+
         bd_home_sp = float(vm.get("fair_home_bd", vm["fair_home_sp"]))
         bd_pick_fair = round(bd_home_sp if pick_home else -bd_home_sp, 2)
-        bd_sp_prob = ncaab.win_prob(float(sp_line) - bd_pick_fair)
+        bd_sp_prob = ncaab.win_prob(float(sp_line) - bd_pick_fair, sp_k)
         bd_sp_ev = ncaab.calc_ev_and_kelly(bd_sp_prob, -110)["ev_pct"]
 
         bd_fair_tot = float(vm.get("fair_tot_bd", vm["fair_tot"]))
-        bd_tot_prob = max(0.50, ncaab.win_prob(abs(bd_fair_tot - float(tot_line)), ncaab.NCAAB_TOTAL_LOGISTIC_K))
+        bd_tot_prob = max(0.50, ncaab.win_prob(abs(bd_fair_tot - float(tot_line)), tot_k))
         bd_tot_ev = ncaab.calc_ev_and_kelly(bd_tot_prob, -110)["ev_pct"]
 
         open_home_sp = g.get("open_home_sp")
@@ -1285,7 +1289,7 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
 
         ml_pick_home = vm["fair_home_sp"] <= 0.0
         ml_team = g["home_team"] if ml_pick_home else g["away_team"]
-        ml_win_pct = round(ncaab.win_prob(abs(vm["fair_home_sp"]), ncaab.NCAAB_ML_LOGISTIC_K) * 100.0, 1)
+        ml_win_pct = round(ncaab.win_prob(abs(vm["fair_home_sp"]), ml_k) * 100.0, 1)
         ml_is_dog = bool((ml_pick_home and vm["vegas_home_sp"] > 0) or ((not ml_pick_home) and vm["vegas_home_sp"] < 0))
         ml_odds = None
         for p in g.get("props_board") or []:
@@ -1945,7 +1949,7 @@ def build_hoops_payload():
             "props_board": props_board,
         })
 
-    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 + AUTO POSTSEASON PRIORITY (v336.4)
+    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 + AUTO POSTSEASON PRIORITY (v336.5)
     cands = []
     porkys_by_gid = {}
     for g in games_slate:
@@ -2006,7 +2010,7 @@ def build_hoops_payload():
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v336.4_ncaab_thescore_clv_postseason",
+            "telemetry_version": "v336.5_ncaab_thescore_clv_postseason",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
             "thescore_events_synced": ts_stats.get("events_with_odds", 0),
@@ -2029,14 +2033,14 @@ def write_atomic_json(payload, filepath=HOOPS_DATA_FILE):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v336.4 — theScore + Postseason)")
+    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v336.5 — theScore + Postseason)")
     parser.add_argument("--once", action="store_true", help="Run a single scrape/grade pass and exit (default for GitHub Actions).")
     parser.add_argument("--daemon", action="store_true", help="Run continuously every 4 hours.")
     args = parser.parse_args()
 
     if args.daemon:
         print("=========================================================")
-        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v336.4)")
+        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v336.5)")
         print(f" Target Feed: ./{HOOPS_DATA_FILE} | Cadence: {POLL_INTERVAL_SECONDS}s")
         print("=========================================================")
         while True:
