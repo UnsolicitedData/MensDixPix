@@ -101,6 +101,12 @@
     "lon": -78.88,
     "tz": -5
   },
+  "cape girardeau|mo|usa": {
+    "elev_m": 108,
+    "lat": 37.31,
+    "lon": -89.52,
+    "tz": -6
+  },
   "charleston|sc|usa": {
     "elev_m": 6,
     "lat": 32.78,
