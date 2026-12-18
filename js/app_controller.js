@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v268.5 — FOOTBALL v267.9 LOCKED 100% UNTOUCHED + ISOLATED MEN'S CBB [NCAAB] HARDWOOD MODULE [M12 BLOCKS+STEALS+FT | M13 OREB/DREB GLASS | SYNCED ARENA/NEUTRAL LOCATION] | DEDUPLICATED LEDGER VAULT CARDS + INTERACTIVE WHY-THIS-CALL HOVER POPOVERS + AUTO BOWL PORTAL/OPT-OUT BADGES + DESCENT ALTITUDE FIX)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v268.6 — FOOTBALL v267.9 LOCKED 100% UNTOUCHED + MEN'S CBB LEDGER 1:1 PARITY [LIVE BROWSER ESPN AUTO-GRADER + ENGINE OVERALL STRIP + FILTER BAR + 8 VAULTS + PORKY'S + IN-PLAY CLOSING QUEUE + PRE-TIP RECEIPT DOSSIER])
  * Synced 1:1 with math_engine.js (v330), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -4485,7 +4485,7 @@ function renderLiveBottomTicker() {
     track.innerHTML = `<span>${joined}</span>${sep}<span>${joined}</span>`;
 }
 // ==============================================================================
-// ISOLATED MEN'S COLLEGE BASKETBALL (NCAAB) UI & RESEARCH CONTROLLER (v268.5)
+// ISOLATED MEN'S COLLEGE BASKETBALL (NCAAB) UI & RESEARCH CONTROLLER (v268.6)
 //   - 100% ISOLATED FROM FOOTBALL (Zero shared state, zero changes to football math/UI)
 //   - Synced 1:1 with math_engine.js (v335 DixPixNcaabEngine) & hoops_data.json
 //   - M12: Live-Ball Steals + Rim-Protection Blocks + Dead-Ball TOs + 2H FT Closer
@@ -4519,7 +4519,7 @@ const HoopsState = {
     processedProps: [],
     flagshipFivePack: [],
     porkysFivePack: [],
-    ledgerDateFilter: "ALL",
+    ledgerDateFilter: "SEASON_OVERALL",
     ledgerOutcomeFilter: "ALL",
     ledgerMarketFilter: "ALL",
     ledgerSearchQuery: "",
@@ -4529,7 +4529,8 @@ const HoopsState = {
     selectedPorkysDate: "ALL",
     espnScoreCache: {
         lastFetchMs: 0,
-        gamesByKey: {}
+        gamesByKey: {},
+        eventsList: []
     },
     pollingStarted: false
 };
@@ -4662,33 +4663,177 @@ function applySportChrome(sport) {
 }
 
 // ==========================================
-// LOCATION-SYNCED ESPN MBB LIVE SCORES & VENUE FEED (UNORDERED MATCHING)
+// LOCATION-SYNCED ESPN MBB LIVE SCORES & VENUE FEED (MULTI-DAY + ALIAS/SCHOOL MATCHER)
 // ==========================================
-async function syncEspnHoopsLiveScores() {
+const HOOPS_CODE_ALIASES = {
+    "ILLS": "ILST", "MURS": "MUR", "COPS": "COPP", "MTS": "MSM", "MTST": "MSM",
+    "GRAS": "GRAM", "NICS": "NICH", "JACS": "JKST", "CLES": "CLE", "ORES": "ORST",
+    "BCU": "COOK", "BETH": "COOK", "LOYC": "LUC", "LOY": "LUC", "TA&M": "TAMU",
+    "CONN": "UCONN", "STJ": "SJU", "WISC": "WIS", "MIZ": "MIZZ", "SC": "SCAR",
+    "KU": "KAN", "OKLA": "OU", "BAMA": "ALA", "SFLA": "USF", "SMISS": "USM",
+    "LATECH": "LT", "BOIS": "BSU", "M-OH": "MIOH", "UL": "ULL", "UMASS": "MASS",
+    "NCSU": "NCST", "SAMH": "SHSU", "SHST": "SHSU", "PVAM": "PV", "MDES": "UMES",
+    "NORS": "NORF", "WEBB": "GWEB", "CHATT": "UTC"
+};
+
+const _HOOPS_SAINT_NEXT = new Set([
+    "john", "johns", "joseph", "josephs", "mary", "marys", "louis", "bonaventure",
+    "peter", "peters", "thomas", "francis", "stephen", "charles", "elizabeth",
+    "clair", "cloud", "edward", "leo", "rose", "xavier", "martin", "anselm"
+]);
+
+const _HOOPS_STOP_TOKENS = new Set(["university", "college", "of", "the", "at", "and", "&"]);
+
+function canonHoopsCode(raw) {
+    const c = String(raw || "").trim().toUpperCase();
+    return HOOPS_CODE_ALIASES[c] || c;
+}
+
+function canonHoopsName(name) {
+    if (!name) return "";
+    let s = String(name).toLowerCase()
+        .replace(/é/g, "e").replace(/á/g, "a").replace(/ó/g, "o").replace(/í/g, "i").replace(/ú/g, "u")
+        .replace(/’/g, "'")
+        .replace(/'s\b/g, "s")
+        .replace(/['.-]/g, " ")
+        .replace(/[^a-z0-9&\s]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    s = s.replace(/\bsaint\b/g, "st")
+        .replace(/\bmt\b/g, "mount")
+        .replace(/\bn\s+carolina\b/g, "north carolina")
+        .replace(/\bs\s+carolina\b/g, "south carolina")
+        .replace(/\bn\s+dakota\b/g, "north dakota")
+        .replace(/\bs\s+dakota\b/g, "south dakota")
+        .replace(/\bw\s+virginia\b/g, "west virginia")
+        .replace(/\bcal\s+st\b/g, "cal state")
+        .replace(/\ba\s+and\s+t\b/g, "a&t")
+        .replace(/\ba\s+and\s+m\b/g, "a&m");
+    const toks = s.split(" ").filter(Boolean);
+    const out = toks.map((tk, i) => {
+        if (tk === "st" && i > 0) {
+            const nxt = toks[i + 1] || "";
+            const prev = toks[i - 1] || "";
+            if (!_HOOPS_SAINT_NEXT.has(nxt) && prev !== "mount" && prev !== "mt" && prev !== "fort" && prev !== "ft") {
+                return "state";
+            }
+        }
+        return tk;
+    });
+    return out.join(" ");
+}
+
+function buildHoopsNameVariants(fullName = "", shortName = "", location = "", mascot = "") {
+    const out = new Set();
+    [fullName, shortName, location].forEach(raw => {
+        if (!raw) return;
+        const cn = canonHoopsName(raw);
+        if (!cn) return;
+        out.add(cn);
+        const toks = cn.split(" ");
+        if (toks.length >= 2) out.add(toks.slice(0, -1).join(" "));
+        if (toks.length >= 3) out.add(toks.slice(0, -2).join(" "));
+    });
+    if (fullName && mascot) {
+        const re = new RegExp(`\\s+${escapeRegexChars(String(mascot).trim())}$`, "i");
+        const stripped = canonHoopsName(String(fullName).trim().replace(re, ""));
+        if (stripped) out.add(stripped);
+    }
+    out.delete("");
+    return out;
+}
+
+function _hoopsNameTokens(str) {
+    return new Set(canonHoopsName(str).split(" ").filter(t => t && t.length >= 2 && !_HOOPS_STOP_TOKENS.has(t)));
+}
+
+function _hoopsTeamMatchScore(qName, qCode, candVars, candCode) {
+    const qc = canonHoopsCode(qCode);
+    const cc = canonHoopsCode(candCode);
+    if (qc && cc && qc === cc) return 1.0;
+    const qVars = buildHoopsNameVariants(qName);
+    for (const qv of qVars) {
+        if (candVars && candVars.has(qv)) return 0.96;
+    }
+    const qt = _hoopsNameTokens(qName);
+    if (qt.size === 0 || !candVars) return 0.0;
+    let best = 0.0;
+    candVars.forEach(cv => {
+        const ct = new Set(cv.split(" ").filter(t => t && t.length >= 2 && !_HOOPS_STOP_TOKENS.has(t)));
+        if (ct.size === 0) return;
+        let inter = 0;
+        qt.forEach(t => { if (ct.has(t)) inter++; });
+        if (inter === 0) return;
+        const sc = inter / Math.min(qt.size, ct.size);
+        if (inter >= 2 || (qt.size === 1 && inter === 1 && ct.size <= 2)) {
+            best = Math.max(best, sc * 0.90);
+        }
+    });
+    return best;
+}
+
+function _ymdShiftEst(dayDelta) {
+    const estMs = Date.now() - (5 * 60 * 60 * 1000) + (dayDelta * 86400000);
+    const d = new Date(estMs);
+    const yyyy = d.getUTCFullYear();
+    const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(d.getUTCDate()).padStart(2, "0");
+    return `${yyyy}${mm}${dd}`;
+}
+
+async function syncEspnHoopsLiveScores(force = false) {
     const now = Date.now();
-    if (now - HoopsState.espnScoreCache.lastFetchMs < 60000) return;
+    if (!force && now - HoopsState.espnScoreCache.lastFetchMs < 60000) return;
     HoopsState.espnScoreCache.lastFetchMs = now;
 
-    try {
-        const res = await fetch("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=250", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
-        (data.events || []).forEach(ev => {
+    // Fetch live scoreboard + yesterday & today (EST) concurrently so finished games grade immediately in browser
+    const urls = [
+        "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400",
+        `https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates=${_ymdShiftEst(-1)}`,
+        `https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates=${_ymdShiftEst(0)}`
+    ];
+
+    const seenEvIds = new Set();
+    const freshEventsList = [];
+    const cache = HoopsState.espnScoreCache.gamesByKey;
+
+    const results = await Promise.allSettled(
+        urls.map(u => fetch(u, { cache: "no-store" }).then(r => (r.ok ? r.json() : null)))
+    );
+
+    results.forEach(r => {
+        if (r.status !== "fulfilled" || !r.value || !Array.isArray(r.value.events)) return;
+        r.value.events.forEach(ev => {
+            const eid = String(ev.id || "");
+            if (eid && seenEvIds.has(eid)) return;
+            if (eid) seenEvIds.add(eid);
+
             const comp = (ev.competitions && ev.competitions[0]) || {};
             const competitors = comp.competitors || [];
             const homeObj = competitors.find(c => c.homeAway === "home");
             const awayObj = competitors.find(c => c.homeAway === "away");
             if (!homeObj || !awayObj) return;
 
-            const homeCode = String((homeObj.team && homeObj.team.abbreviation) || "").toUpperCase();
-            const awayCode = String((awayObj.team && awayObj.team.abbreviation) || "").toUpperCase();
+            const hTeam = homeObj.team || {};
+            const aTeam = awayObj.team || {};
+            const rawHomeCode = String(hTeam.abbreviation || "").toUpperCase();
+            const rawAwayCode = String(aTeam.abbreviation || "").toUpperCase();
+            const homeCode = canonHoopsCode(rawHomeCode);
+            const awayCode = canonHoopsCode(rawAwayCode);
             const homeScore = parseFloat(homeObj.score || "0");
             const awayScore = parseFloat(awayObj.score || "0");
             const state = (ev.status && ev.status.type && ev.status.type.state) || "pre";
             const shortDetail = (ev.status && ev.status.type && ev.status.type.shortDetail) || "";
             const venue = comp.venue || {};
             const addr = venue.address || {};
+            const dateIso = String(comp.date || ev.date || "").slice(0, 10);
+
+            const hVars = buildHoopsNameVariants(hTeam.displayName, hTeam.shortDisplayName, hTeam.location, hTeam.name);
+            const aVars = buildHoopsNameVariants(aTeam.displayName, aTeam.shortDisplayName, aTeam.location, aTeam.name);
+
             const baseObj = {
+                eventId: eid,
+                dateIso,
                 homeCode, awayCode, homeScore, awayScore, state, shortDetail,
                 scoreStr: `${awayCode} ${awayScore} - ${homeCode} ${homeScore}`,
                 neutralSite: Boolean(comp.neutralSite),
@@ -4696,28 +4841,64 @@ async function syncEspnHoopsLiveScores() {
                 venueCity: addr.city || "",
                 venueState: addr.state || "",
                 indoor: venue.indoor !== undefined ? Boolean(venue.indoor) : true,
-                swapped: false
+                swapped: false,
+                _homeVars: hVars,
+                _awayVars: aVars
             };
             const revObj = Object.assign({}, baseObj, {
                 homeCode: awayCode, awayCode: homeCode,
                 homeScore: awayScore, awayScore: homeScore,
                 scoreStr: `${homeCode} ${homeScore} - ${awayCode} ${awayScore}`,
-                swapped: true
+                swapped: true,
+                _homeVars: aVars,
+                _awayVars: hVars
             });
 
-            if (awayCode && homeCode) {
-                HoopsState.espnScoreCache.gamesByKey[`${awayCode}@${homeCode}`] = baseObj;
-                HoopsState.espnScoreCache.gamesByKey[`${homeCode}@${awayCode}`] = revObj;
+            freshEventsList.push({ baseObj, revObj });
+
+            const aCodes = Array.from(new Set([awayCode, rawAwayCode].filter(Boolean)));
+            const hCodes = Array.from(new Set([homeCode, rawHomeCode].filter(Boolean)));
+            const prefixes = ["any"];
+            if (dateIso) {
+                prefixes.unshift(dateIso);
+                const dMs = Date.parse(`${dateIso}T12:00:00Z`);
+                if (!isNaN(dMs)) {
+                    prefixes.push(new Date(dMs - 86400000).toISOString().slice(0, 10));
+                    prefixes.push(new Date(dMs + 86400000).toISOString().slice(0, 10));
+                }
             }
-            const hDisp = normNameKey((homeObj.team && (homeObj.team.displayName || homeObj.team.name)) || "");
-            const aDisp = normNameKey((awayObj.team && (awayObj.team.displayName || awayObj.team.name)) || "");
-            if (hDisp && aDisp) {
-                HoopsState.espnScoreCache.gamesByKey[`name:${aDisp}__${hDisp}`] = baseObj;
-                HoopsState.espnScoreCache.gamesByKey[`name:${hDisp}__${aDisp}`] = revObj;
-            }
+
+            prefixes.forEach(pref => {
+                aCodes.forEach(ac => {
+                    hCodes.forEach(hc => {
+                        const kd = `${pref}|${ac}@${hc}`;
+                        const kr = `${pref}|${hc}@${ac}`;
+                        if (pref === dateIso || !cache[kd]) cache[kd] = baseObj;
+                        if (!cache[kr]) cache[kr] = revObj;
+                        if (pref === "any") {
+                            cache[`${ac}@${hc}`] = baseObj;
+                            if (!cache[`${hc}@${ac}`]) cache[`${hc}@${ac}`] = revObj;
+                        }
+                    });
+                });
+                aVars.forEach(av => {
+                    hVars.forEach(hv => {
+                        const kd = `${pref}|name:${av}__${hv}`;
+                        const kr = `${pref}|name:${hv}__${av}`;
+                        if (pref === dateIso || !cache[kd]) cache[kd] = baseObj;
+                        if (!cache[kr]) cache[kr] = revObj;
+                        if (pref === "any") {
+                            cache[`name:${av}__${hv}`] = baseObj;
+                            if (!cache[`name:${hv}__${av}`]) cache[`name:${hv}__${av}`] = revObj;
+                        }
+                    });
+                });
+            });
         });
-    } catch (e) {
-        // Silent fallback
+    });
+
+    if (freshEventsList.length > 0) {
+        HoopsState.espnScoreCache.eventsList = freshEventsList;
     }
 
     if (AppState.activeSport === "ncaab") {
@@ -4727,22 +4908,67 @@ async function syncEspnHoopsLiveScores() {
     }
 }
 
-function getHoopsEspnMatch(awayCode, homeCode, awayFull = "", homeFull = "") {
+function getHoopsEspnMatch(awayCode, homeCode, awayFull = "", homeFull = "", dateIso = "") {
     const cache = HoopsState.espnScoreCache.gamesByKey;
-    const ac = String(awayCode || "").toUpperCase();
-    const hc = String(homeCode || "").toUpperCase();
-    if (ac && hc && cache[`${ac}@${hc}`]) return cache[`${ac}@${hc}`];
-    if (awayFull && homeFull) {
-        const nk = `name:${normNameKey(awayFull)}__${normNameKey(homeFull)}`;
-        if (cache[nk]) return cache[nk];
+    const rawAc = String(awayCode || "").trim().toUpperCase();
+    const rawHc = String(homeCode || "").trim().toUpperCase();
+    const ac = canonHoopsCode(rawAc);
+    const hc = canonHoopsCode(rawHc);
+    const dt = String(dateIso || "").slice(0, 10);
+    const prefixes = dt ? [dt, "any"] : ["any"];
+
+    const aVars = buildHoopsNameVariants(awayFull);
+    const hVars = buildHoopsNameVariants(homeFull);
+
+    for (const pref of prefixes) {
+        for (const av of aVars) {
+            for (const hv of hVars) {
+                const hit = cache[`${pref}|name:${av}__${hv}`];
+                if (hit) return hit;
+            }
+        }
+        for (const ak of [ac, rawAc]) {
+            for (const hk of [hc, rawHc]) {
+                if (!ak || !hk) continue;
+                const hit = cache[`${pref}|${ak}@${hk}`];
+                if (hit) return hit;
+            }
+        }
     }
-    return null;
+
+    // Token-overlap fuzzy fallback across cached ESPN MBB events
+    const list = HoopsState.espnScoreCache.eventsList || [];
+    if (list.length === 0 || (!awayFull && !homeFull)) return null;
+    const targetMs = dt ? Date.parse(`${dt}T12:00:00Z`) : NaN;
+    let best = null;
+    let bestSc = 0.0;
+    for (let i = 0; i < list.length; i++) {
+        const { baseObj, revObj } = list[i];
+        if (!isNaN(targetMs) && baseObj.dateIso) {
+            const evMs = Date.parse(`${baseObj.dateIso}T12:00:00Z`);
+            if (!isNaN(evMs) && Math.abs(evMs - targetMs) > 1.5 * 86400000) continue;
+        }
+        const sa1 = _hoopsTeamMatchScore(awayFull, awayCode, baseObj._awayVars, baseObj.awayCode);
+        const sh1 = _hoopsTeamMatchScore(homeFull, homeCode, baseObj._homeVars, baseObj.homeCode);
+        if (sa1 >= 0.72 && sh1 >= 0.72 && (sa1 + sh1 + 0.02) > bestSc) {
+            bestSc = sa1 + sh1 + 0.02;
+            best = baseObj;
+        }
+        const sa2 = _hoopsTeamMatchScore(awayFull, awayCode, revObj._awayVars, revObj.awayCode);
+        const sh2 = _hoopsTeamMatchScore(homeFull, homeCode, revObj._homeVars, revObj.homeCode);
+        if (sa2 >= 0.72 && sh2 >= 0.72 && (sa2 + sh2) > bestSc) {
+            bestSc = sa2 + sh2;
+            best = revObj;
+        }
+    }
+    return best;
 }
 
 function isHoopsGameFinal(g) {
     if (!g) return false;
     if (g.status === "FINAL") return true;
-    const m = getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName);
+    const dt = g.slateDate || String(g.commenceTime || g.commence_time || "").slice(0, 10);
+    const m = getHoopsEspnMatch(g.awayTeam || g.away_team, g.homeTeam || g.home_team, g.awayFullName || g.away_full_name, g.homeFullName || g.home_full_name, dt);
     return Boolean(m && m.state === "post");
 }
 
@@ -6054,122 +6280,878 @@ function openHoopsModuleDossier(kind, id) {
         if (footEl) footEl.innerHTML = `<button type="button" class="primary-btn cyan" onclick="window.closeModuleDossier()">Close Hardwood Dossier</button>`;
         drawer.classList.add("open");
         if (bd) bd.classList.add("open");
+        return;
     }
+
+    // Men's CBB Ledger Pre-Tip Receipt Replay (1:1 parity with Football Ledger Dossier)
+    const ledgerEntries = (HoopsState.rawPayload && HoopsState.rawPayload.historical_ledger && HoopsState.rawPayload.historical_ledger.entries) || {};
+    const entry = ledgerEntries[id];
+    if (!entry) return;
+
+    const dtIso = entry.date_label || String(entry.commence_time || "").slice(0, 10);
+    const espnM = getHoopsEspnMatch(entry.away_team, entry.home_team, entry.away_full_name, entry.home_full_name, dtIso);
+    const scoreTxt = entry.final_score || (espnM && espnM.state === "post" ? `${entry.away_team} ${espnM.awayScore} - ${entry.home_team} ${espnM.homeScore}` : (espnM && espnM.state === "in" ? `LIVE: ${espnM.scoreStr}` : (entry.status || "LOCKED")));
+    const snap = entry.pre_tip_snapshot || null;
+    const sr = entry.spread_record;
+    const tr = entry.total_record;
+    const mr = entry.ml_record;
+
+    if (titleEl) titleEl.textContent = `${entry.matchup || id} — Pre-Tip Hardwood Receipt`;
+    if (subEl) subEl.textContent = `NCAAB · ${dtIso} · ${scoreTxt}${snap && snap.locked_at_utc ? ` · LOCKED ${snap.locked_at_utc}` : ""}`;
+
+    const summaryHTML = `
+        <div class="dossier-tier-card" style="border-color:var(--emerald-bd);">
+            <div class="dossier-tier-head" style="color:var(--emerald);"><span>LOCKED CLOSING RECEIPT &amp; GRADE</span><span>${scoreTxt}</span></div>
+            ${sr ? `<div class="dossier-mod-row"><span class="dossier-mod-k">Spread: ${sr.pick_label || ""}</span><span class="dossier-mod-v">Proj ${sr.tip_proj} (${sr.tip_ev_pct > 0 ? "+" : ""}${sr.tip_ev_pct}%) · ${sr.result_tip || "PENDING"}${sr.clv_pts !== null && sr.clv_pts !== undefined ? ` · ${sr.clv_pts > 0 ? "+" : ""}${Number(sr.clv_pts).toFixed(1)} CLV` : ""}</span></div>` : ""}
+            ${sr && sr.safe_floor_label ? `<div class="dossier-mod-row"><span class="dossier-mod-k">Safe Cushion / Ceiling</span><span class="dossier-mod-v">${sr.safe_floor_label} (${sr.result_floor || "PENDING"}) · Ceil (${sr.result_ceiling || "PENDING"})</span></div>` : ""}
+            ${tr ? `<div class="dossier-mod-row"><span class="dossier-mod-k">Total: ${tr.pick_label || ""}</span><span class="dossier-mod-v">Proj ${tr.tip_proj} (${tr.tip_ev_pct > 0 ? "+" : ""}${tr.tip_ev_pct}%) · ${tr.result_tip || "PENDING"}${tr.clv_pts !== null && tr.clv_pts !== undefined ? ` · ${tr.clv_pts > 0 ? "+" : ""}${Number(tr.clv_pts).toFixed(1)} CLV` : ""}</span></div>` : ""}
+            ${mr ? `<div class="dossier-mod-row"><span class="dossier-mod-k">ML Winner: ${mr.pick_team} ML</span><span class="dossier-mod-v">${Number(mr.tip_win_pct || 50).toFixed(1)}% · ${mr.result_tip || "PENDING"}</span></div>` : ""}
+        </div>
+    `;
+
+    let snapDetailHTML = "";
+    if (snap && snap.team_telemetry && snap.team_telemetry.home && snap.team_telemetry.away) {
+        const ht = snap.team_telemetry.home;
+        const at = snap.team_telemetry.away;
+        const vm = snap.v250_model || {};
+        snapDetailHTML = `
+            <div class="dossier-tier-card">
+                <div class="dossier-tier-head"><span>PRE-TIP ARENA &amp; MARKET SNAPSHOT</span><span>${snap.odds_source || "SYNCED"}</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">Arena &amp; Site</span><span class="dossier-mod-v">${snap.venue_name || entry.venue_name || "Campus"} (${snap.neutral_site ? "Neutral" : "Campus"}) · ${Math.round((snap.venue_elev_m || 0) * 3.28084).toLocaleString()} ft</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">Open → Lock Spread</span><span class="dossier-mod-v">${snap.open_home_sp !== null && snap.open_home_sp !== undefined ? fmtSigned(snap.open_home_sp, 1) : "--"} → ${fmtSigned(snap.vegas_home_sp || 0, 1)}</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">Open → Lock Total</span><span class="dossier-mod-v">${snap.open_tot !== null && snap.open_tot !== undefined ? snap.open_tot : "--"} → ${snap.vegas_tot || "--"}</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">Net Rating (Away / Home)</span><span class="dossier-mod-v">${entry.away_team} ${fmtSigned(at.net_rtg || 0, 1)} vs ${entry.home_team} ${fmtSigned(ht.net_rtg || 0, 1)}</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">M12 Stl / Blk / FT%</span><span class="dossier-mod-v">${entry.away_team} ${at.stl_pct}/${at.blk_pct}/${at.ft_pct}% | ${entry.home_team} ${ht.stl_pct}/${ht.blk_pct}/${ht.ft_pct}%</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">M13 Glass (OReb / DReb)</span><span class="dossier-mod-v">${entry.away_team} ${at.oreb_pct}/${at.dreb_pct}% | ${entry.home_team} ${ht.oreb_pct}/${ht.dreb_pct}%</span></div>
+                ${vm.conv_label ? `<div class="dossier-mod-row"><span class="dossier-mod-k">Block 3 Convergence</span><span class="dossier-mod-v" style="color:var(--gold);">${vm.conv_label}</span></div>` : ""}
+            </div>
+        `;
+    } else if (snap) {
+        snapDetailHTML = `
+            <div class="dossier-tier-card">
+                <div class="dossier-tier-head"><span>PRE-TIP SNAPSHOT METADATA</span><span>${snap.odds_source || "LOCKED"}</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">Arena &amp; Site</span><span class="dossier-mod-v">${snap.venue_name || entry.venue_name || "Campus"} (${snap.neutral_site ? "Neutral" : "Campus"})</span></div>
+                <div class="dossier-mod-row"><span class="dossier-mod-k">Locked Home Spread / O/U</span><span class="dossier-mod-v">${entry.home_team} ${fmtSigned(snap.vegas_home_sp || 0, 1)} · O/U ${snap.vegas_tot || "--"}</span></div>
+            </div>
+        `;
+    }
+
+    bodyEl.innerHTML = summaryHTML + snapDetailHTML;
+    if (footEl) footEl.innerHTML = `<button type="button" class="primary-btn cyan" onclick="window.closeModuleDossier()">Close Receipt</button>`;
+    drawer.classList.add("open");
+    if (bd) bd.classList.add("open");
 }
 
 // ==========================================
-// HOOPS VIEW 4: ISOLATED 7-VAULT HISTORICAL LEDGER
+// HOOPS VIEW 4: ISOLATED MEN'S CBB HISTORICAL LEDGER (1:1 PARITY WITH FOOTBALL + LIVE BROWSER ESPN AUTO-GRADER)
 // ==========================================
+function _parseHoopsScoreStr(scoreStr) {
+    if (typeof scoreStr !== "string" || !scoreStr) return null;
+    const m = scoreStr.match(/\s(\d+)\s*-\s*[A-Za-z0-9()&.\-]+\s+(\d+)/);
+    if (m) return { awayScore: Number(m[1]), homeScore: Number(m[2]) };
+    return null;
+}
+
+function _hoopsEntryEstDate(ent) {
+    const rawTime = ent && (ent.commence_time || ent.commenceTime);
+    if (rawTime) {
+        const ms = Date.parse(rawTime);
+        if (!isNaN(ms)) {
+            const est = new Date(ms - (5 * 60 * 60 * 1000));
+            return est.toISOString().slice(0, 10);
+        }
+    }
+    return (ent && ent.date_label) || "Today";
+}
+
 function renderHoopsHistoricalLedger() {
     const container = document.getElementById("ledger-container");
     if (!container) return;
 
-    const ledgerObj = (HoopsState.rawPayload && HoopsState.rawPayload.historical_ledger) || {};
-    const entries = ledgerObj.entries || {};
-    const entryKeys = Object.keys(entries);
+    if (Date.now() - HoopsState.espnScoreCache.lastFetchMs >= 60000) {
+        syncEspnHoopsLiveScores();
+    }
 
-    if (entryKeys.length === 0) {
+    const ledgerObj = (HoopsState.rawPayload && HoopsState.rawPayload.historical_ledger) || {};
+    const rawEntries = ledgerObj.entries || {};
+    const entryKeys = Object.keys(rawEntries);
+    const activeGames = HoopsState.processedGames || [];
+
+    if (entryKeys.length === 0 && activeGames.length === 0) {
         container.innerHTML = `
             <div class="empty-state" style="padding:28px 18px;">
                 <div style="font-weight:800; color:#fb923c; margin-bottom:6px;">🏀 Men's CBB Living Ledger Initialized</div>
-                <div>Graded Men's College Basketball receipts from <code>hoops_data.json</code> will automatically lock at tip-off and populate all 7 Vaults here—completely isolated from your Football W14+ Ledger.</div>
+                <div>Graded Men's College Basketball receipts from <code>hoops_data.json</code> will automatically lock at tip-off and populate all Vaults here—completely isolated from your Football W14+ Ledger.</div>
             </div>
         `;
         return;
     }
 
     const showBd = (AppState.activeMode !== "tip");
-    const makeB = () => ({ hits: 0, misses: 0, blueBalls: 0, total: 0 });
-    const tallyB = (b, r) => {
-        if (!["HIT", "MISS", "BLUE_BALLS"].includes(r)) return;
-        b.total++;
-        if (r === "HIT") b.hits++;
-        else if (r === "BLUE_BALLS") b.blueBalls++;
-        else b.misses++;
-    };
-    const b = {
-        fp: makeB(), menage: makeB(), p1Elite: makeB(), tierA: makeB(), smash: makeB(), spSmash: makeB(), totSmash: makeB(),
-        tease: makeB(), floors: makeB(), ceil: makeB(), tipAll: makeB(), ml: makeB(), rawDogs: makeB(),
-        dodged: 0,
-        clvSum: 0,
-        clvN: 0
-    };
-    const rows = { flagship_5pack: [], p1_elite: [], overall_smash: [], all_tease: [], grenades_dodged: [], floors_ceilings: [], tip_vs_bd: [], ml_winners: [] };
+    const eng = (typeof DixPixNcaabEngine !== "undefined") ? DixPixNcaabEngine : null;
 
-    entryKeys.forEach(eid => {
-        const e = entries[eid];
-        if (!e || e.status !== "FINAL") return;
-        const dt = e.date_label || String(e.commence_time || "").slice(0, 10) || "Final";
-        const sc = e.final_score || "FINAL";
-        if (e.trap_avoided) {
-            b.dodged++;
-            rows.grenades_dodged.push(`<tr><td>${dt}<br><strong>${e.matchup}</strong><br><small style="color:var(--emerald);">${sc}</small></td><td>PASS TRAP</td><td style="color:var(--red);">${e.trap_pick_label || "Trap"}</td><td><span class="badge b-smash">💣 DODGED</span></td></tr>`);
+    const renderGradeBadge = (res, missBy = 0) => {
+        if (res === "HIT") return `<span class="badge b-smash">✅ HIT</span>`;
+        if (res === "BLUE_BALLS") return `<span class="badge b-blue">🔵 BB${missBy > 0 ? ` (-${missBy})` : ""}</span>`;
+        if (res === "MISS") return `<span class="badge b-pass">❌ MISS</span>`;
+        if (res === "PUSH") return `<span class="badge b-muted">➖ PUSH</span>`;
+        return `<span class="badge b-cyan">⏳ PENDING</span>`;
+    };
+
+    const makeB = () => ({ hits: 0, misses: 0, blueBalls: 0, total: 0 });
+    const tallyObj = (obj, r) => {
+        if (r !== "HIT" && r !== "MISS" && r !== "BLUE_BALLS") return;
+        obj.total += 1;
+        if (r === "HIT") obj.hits += 1;
+        else if (r === "BLUE_BALLS") obj.blueBalls += 1;
+        else obj.misses += 1;
+    };
+
+    // Determine available EST slate dates across entries + active games
+    const allDatesSet = new Set();
+    entryKeys.forEach(k => { const d = _hoopsEntryEstDate(rawEntries[k]); if (d) allDatesSet.add(d); });
+    activeGames.forEach(g => { const d = _hoopsEntryEstDate(g); if (d) allDatesSet.add(d); });
+    const sortedDates = Array.from(allDatesSet).sort((a, b) => (a < b ? 1 : (a > b ? -1 : 0)));
+    const latestDate = sortedDates[0] || new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
+
+    const selectedScope = HoopsState.ledgerDateFilter || "SEASON_OVERALL";
+    const matchesScope = (dtLabel) => {
+        if (selectedScope === "SEASON_OVERALL" || selectedScope === "ALL") return true;
+        if (selectedScope === "LATEST") return dtLabel === latestDate;
+        return dtLabel === selectedScope;
+    };
+
+    const buckets = {
+        flagship_5pack: makeB(), menage_a_trois: makeB(),
+        porkys_5pack: makeB(), porkys_core3: makeB(), porkys_flex2: makeB(),
+        p1_elite: makeB(), tier_a: makeB(),
+        overall_smash: makeB(), spread_smash: makeB(), total_smash: makeB(),
+        all_tease: makeB(),
+        champagne_room: { dodged: 0, total: 0 },
+        safe_floors: makeB(), ceilings: makeB(),
+        tip_all: makeB(), balls_deep_all: makeB(),
+        ml_winners: makeB(), ml_upsets: makeB()
+    };
+    const seasonOverall = {
+        spread: makeB(), safeCushion: makeB(),
+        total: makeB(), safeTotal: makeB(),
+        p1Elite: makeB(), ml: makeB(), mlUpsets: makeB(),
+        clvSum: 0, clvN: 0
+    };
+    let scopedClvSum = 0, scopedClvN = 0;
+
+    const fivePackByDate = {};
+    const ensureFpDate = (dt) => {
+        if (!fivePackByDate[dt]) fivePackByDate[dt] = { hits: 0, misses: 0, blueBalls: 0, total: 0, menage: makeB(), rows: [] };
+        return fivePackByDate[dt];
+    };
+    const porkysByDate = {};
+    const ensurePorkysDate = (dt) => {
+        if (!porkysByDate[dt]) porkysByDate[dt] = { hits: 0, misses: 0, blueBalls: 0, total: 0, core3: makeB(), flex2: makeB(), rows: [] };
+        return porkysByDate[dt];
+    };
+
+    const vaultRows = {
+        flagship_5pack: [], porkys_5pack: [], p1_elite: [], overall_smash: [],
+        all_tease: [], grenades_dodged: [], floors_ceilings: [], tip_vs_bd: [], ml_winners: []
+    };
+
+    const buildStandardRow = (archId, dtLabel, matchup, statusLabel, type, slot, pickLabel, tier, eliteTag, clvTag, vegasLine, baseOdds, tipColor, fmtTipProj, tipWinPct, tipEvPct, bdColor, fmtBdProj, bdWinPct, bdEvPct, safeFloorLabel, safeFloorWinPct, bdAltLabel, gradedTip, missByPts) => `
+        <tr class="clickable-row" title="Click to replay Pre-Tip Hardwood Receipt" onclick="window.openModuleDossier('hoops_ledger', '${archId}', event)">
+            <td><span style="color:#fb923c; font-size:10px; font-weight:800;">${dtLabel}</span><br><strong>${matchup}</strong><br><span style="font-size:11px;">${statusLabel}</span></td>
+            <td>${type}${slot ? `<br><span class="badge ${slot.includes("MÉNAGE") ? "b-gold" : "b-cyan"}" style="margin-top:3px;">${slot}</span>` : ""}</td>
+            <td><strong>${pickLabel}</strong> ${renderTierBadgeHTML(tier)}${eliteTag}${clvTag}</td>
+            <td>${vegasLine} (${baseOdds > 0 ? "+" : ""}${baseOdds})</td>
+            <td style="color:${tipColor};">Proj <strong>${fmtTipProj}</strong> (${tipWinPct}% · ${tipEvPct > 0 ? "+" : ""}${tipEvPct}%)</td>
+            <td>${showBd
+                ? `<span style="color:${bdColor};">Proj <strong>${fmtBdProj}</strong> (${bdWinPct}% · ${bdEvPct > 0 ? "+" : ""}${bdEvPct}%)<br><small style="color:var(--cyan);">🔑 ${safeFloorLabel} (${safeFloorWinPct}%)</small> · <small style="color:var(--gold);">🎯 ${bdAltLabel}</small></span>`
+                : renderLockSpanHTML("🔒 Balls Deep")
+            }</td>
+            <td>${renderGradeBadge(gradedTip, missByPts)}</td>
+        </tr>
+    `;
+
+    const buildFloorCeilingRow = (archId, dtLabel, matchup, statusLabel, type, pickLabel, vegasLine, safeFloorLabel, safeFloorWinPct, gradedFloor, floorMissBy, bdAltLabel, gradedCeiling, ceilingMissBy) => `
+        <tr class="clickable-row" title="Click to replay Pre-Tip Hardwood Receipt" onclick="window.openModuleDossier('hoops_ledger', '${archId}', event)">
+            <td><span style="color:#fb923c; font-size:10px; font-weight:800;">${dtLabel}</span><br><strong>${matchup}</strong><br><span style="font-size:11px;">${statusLabel}</span></td>
+            <td>${type}</td>
+            <td><strong>${pickLabel}</strong><br><small style="color:var(--text-3);">Base: ${vegasLine}</small></td>
+            <td style="color:var(--cyan); font-weight:700;">🔑 ${safeFloorLabel}<br><small style="color:var(--text-2);">Win Prob: ${safeFloorWinPct}%</small></td>
+            <td>${renderGradeBadge(gradedFloor, floorMissBy)}</td>
+            <td style="color:var(--gold); font-weight:700;">🎯 ${bdAltLabel}</td>
+            <td>${renderGradeBadge(gradedCeiling, ceilingMissBy)}</td>
+        </tr>
+    `;
+
+    const buildPorkysRow = (archId, dtLabel, matchup, statusLabel, slotLabel, isCore3, trapLabel, trapLine, trapProj, trapEvPct, fadeTeam, safeFloorLabel, safeFloorWinPct, fadeBaseLine, gradedFloor, floorMissBy, gradedStraight, straightMissBy) => `
+        <tr class="clickable-row" title="Click to replay Pre-Tip Hardwood Receipt" onclick="window.openModuleDossier('hoops_ledger', '${archId}', event)">
+            <td><span style="color:var(--red); font-size:10px; font-weight:800;">${dtLabel}</span><br><strong>${matchup}</strong><br><span style="font-size:11px;">${statusLabel}</span></td>
+            <td><span class="badge b-pass">🐷 ${slotLabel}</span><br><small style="color:var(--text-3);">${isCore3 ? "3-PICK CORE" : "2-PICK FLEX"}</small></td>
+            <td><strong style="color:var(--red);">🚫 ${trapLabel}</strong><br><small style="color:var(--text-3);">Line ${fmtSigned(trapLine, 1)} · Proj ${trapProj} (${trapEvPct}%)</small></td>
+            <td style="color:var(--cyan); font-weight:700;">${showBd ? `🛡️ ${fadeTeam} ${safeFloorLabel}<br><small style="color:var(--text-2);">Base ${fmtSigned(fadeBaseLine, 1)} · ${safeFloorWinPct}%</small>` : renderLockSpanHTML("🔒 Floor Locked")}</td>
+            <td>${showBd ? renderGradeBadge(gradedFloor, floorMissBy) : renderLockSpanHTML("🔒")}</td>
+            <td>${renderGradeBadge(gradedStraight, straightMissBy)}</td>
+        </tr>
+    `;
+
+    // Deduplicate entries by canonical pair + EST date (prioritizing FINAL > LOCKED > newer)
+    const sortedKeys = [...entryKeys].sort((a, b) => {
+        const ea = rawEntries[a] || {}, eb = rawEntries[b] || {};
+        const rank = (e) => (e.status === "FINAL" ? 3 : (e.is_locked ? 2 : 1));
+        const rDiff = rank(eb) - rank(ea);
+        if (rDiff !== 0) return rDiff;
+        const ta = Date.parse(ea.commence_time || "") || 0;
+        const tb = Date.parse(eb.commence_time || "") || 0;
+        return tb - ta;
+    });
+
+    const seenPairKeys = new Set();
+    const upcomingRows = [];
+    const nowMs = Date.now();
+
+    sortedKeys.forEach(eid => {
+        const e = rawEntries[eid];
+        if (!e) return;
+        const dtEst = _hoopsEntryEstDate(e);
+        const dtUtc = e.date_label || String(e.commence_time || "").slice(0, 10);
+        const ac = canonHoopsCode(e.away_team || "");
+        const hc = canonHoopsCode(e.home_team || "");
+        const pairSig = `${[canonHoopsName(e.away_full_name) || ac, canonHoopsName(e.home_full_name) || hc].sort().join("__")}_${dtEst}`;
+        if (seenPairKeys.has(pairSig)) return;
+        seenPairKeys.add(pairSig);
+
+        const espnM = getHoopsEspnMatch(e.away_team, e.home_team, e.away_full_name, e.home_full_name, dtUtc || dtEst);
+        const isFinal = (e.status === "FINAL") || Boolean(espnM && espnM.state === "post");
+        const isLive = Boolean(!isFinal && espnM && espnM.state === "in");
+        const commMs = e.commence_time ? Date.parse(e.commence_time) : NaN;
+        const isStartedClock = (!isNaN(commMs) && nowMs >= commMs);
+        const isLocked = Boolean(e.is_locked || isFinal || isLive || isStartedClock);
+
+        const parsedScores = (espnM && espnM.state === "post" && !isNaN(espnM.homeScore) && !isNaN(espnM.awayScore))
+            ? { awayScore: Number(espnM.awayScore), homeScore: Number(espnM.homeScore) }
+            : _parseHoopsScoreStr(e.final_score);
+
+        const displayMatchup = e.matchup || `${e.away_team} @ ${e.home_team}`;
+        const scoreStr = e.final_score || (parsedScores ? `${e.away_team} ${parsedScores.awayScore} - ${e.home_team} ${parsedScores.homeScore}` : (espnM ? espnM.scoreStr : ""));
+        const statusLabel = isFinal
+            ? `<span style="color:var(--emerald); font-weight:700;">${scoreStr || "FINAL"}</span>`
+            : (isLive
+                ? `<span style="color:var(--red); font-weight:700;">🔴 ${espnM.shortDetail || "LIVE"} (${espnM.scoreStr})</span>`
+                : (isLocked
+                    ? `<span style="color:var(--gold); font-weight:700;">🔒 LOCKED (${formatKickoffShort(e.commence_time)})</span>`
+                    : `<span style="color:var(--text-3);">${formatKickoffShort(e.commence_time)}</span>`));
+
+        const inScope = matchesScope(dtEst);
+
+        // 1. Non-Final entries -> Upcoming & In-Play Closing Lines table (visible immediately!)
+        if (!isFinal) {
+            if (!inScope) return;
+            const sortOrderKey = isLive ? 0 : (isLocked ? 1 : 2);
+            [{ type: "SPREAD", rec: e.spread_record }, { type: "TOTAL", rec: e.total_record }]
+                .filter(x => x.rec)
+                .forEach(({ type, rec }) => {
+                    const isSp = (type === "SPREAD");
+                    const vLine = Number(rec.vegas_line !== undefined ? rec.vegas_line : 0);
+                    const tipProj = Number(rec.tip_proj !== undefined ? rec.tip_proj : vLine);
+                    const tipWin = Number(rec.tip_win_pct !== undefined ? rec.tip_win_pct : 50).toFixed(1);
+                    const tipEv = Number(rec.tip_ev_pct !== undefined ? rec.tip_ev_pct : 0);
+                    const tier = rec.tier_badge || getTierFromEv(tipEv);
+                    const isTierA = Boolean(rec.is_tier_a || rec.conv_tier === "TIER_A_X7");
+                    const isP1 = Boolean(rec.is_p1_elite || isTierA || rec.conv_tier === "TIER_B_X10");
+                    const eliteTag = isTierA ? ` <span class="badge b-gold">🎯 TIER A</span>` : (isP1 ? ` <span class="badge b-purple">💎 P1 ELITE</span>` : "");
+                    const bdProj = Number(rec.bd_proj !== undefined ? rec.bd_proj : tipProj);
+                    const bdWin = Number(rec.bd_win_pct !== undefined ? rec.bd_win_pct : tipWin).toFixed(1);
+                    const bdEv = Number(rec.bd_ev_pct !== undefined ? rec.bd_ev_pct : tipEv);
+                    const sfLabel = rec.safe_floor_label || (isSp ? `Alt ${fmtSigned(vLine + 4.5, 1)} (-185)` : `Alt ${rec.direction || "O"} ${vLine} (-175)`);
+                    const sfWin = Number(rec.safe_floor_win_pct || 76.0).toFixed(1);
+                    const ceilLbl = rec.bd_alt_label || (isSp ? `Alt ${fmtSigned(Math.floor(vLine - 3.5) + 0.5, 1)} (+145)` : `Alt ${rec.direction || "O"} ${vLine} (+155)`);
+                    const rowHTML = buildStandardRow(
+                        eid, dtEst, displayMatchup, statusLabel, type, rec.flagship_slot || "",
+                        rec.pick_label || displayMatchup, tier, eliteTag, "",
+                        isSp ? fmtSigned(vLine, 1) : vLine, Number(rec.odds || -110),
+                        getTierColor(tier), isSp ? fmtSigned(tipProj, 1) : tipProj.toFixed(1), tipWin, tipEv.toFixed(1),
+                        getTierColor(getTierFromEv(bdEv)), isSp ? fmtSigned(bdProj, 1) : bdProj.toFixed(1), bdWin, bdEv.toFixed(1),
+                        sfLabel, sfWin, ceilLbl, "PENDING", 0
+                    );
+                    upcomingRows.push({ sortOrderKey, commMs: isNaN(commMs) ? 9e15 : commMs, rowHTML });
+                });
+            return;
         }
-        if (e.ml_record && (e.ml_record.result_tip === "HIT" || e.ml_record.result_tip === "MISS")) {
-            tallyB(b.ml, e.ml_record.result_tip);
-            if (e.ml_record.is_underdog || e.ml_record.is_upset_pick) tallyB(b.rawDogs, e.ml_record.result_tip);
-            rows.ml_winners.push(`<tr><td>${dt}<br><strong>${e.matchup}</strong><br><small style="color:var(--emerald);">${sc}</small></td><td>${e.ml_record.is_underdog ? "<span class='badge b-gold'>🍆💦 RAW DOG</span>" : "<span class='badge b-muted'>FAV</span>"}</td><td><strong>${e.ml_record.pick_team} ML</strong></td><td>${e.ml_record.result_tip === "HIT" ? "<span class='badge b-smash'>✅ WIN</span>" : "<span class='badge b-pass'>❌ LOSS</span>"}</td></tr>`);
+
+        // 2. FINAL entries (either stamped FINAL in JSON OR graded LIVE via ESPN MBB!)
+        const sr = e.spread_record;
+        const tr = e.total_record;
+        const mr = e.ml_record;
+
+        // Grenades Dodged Audit
+        if (inScope && sr) {
+            const isH = (sr.is_home !== undefined) ? Boolean(sr.is_home) : (sr.pick_team === e.home_team);
+            const fadeWp = Number(sr.tip_win_pct !== undefined ? sr.tip_win_pct : 50) / 100.0;
+            const oppWp = Math.max(0.01, Math.min(0.99, 1.0 - fadeWp));
+            const derivedTrapEv = Number((((oppWp * (100.0 / 110.0)) - (1.0 - oppWp)) * 100.0).toFixed(2));
+            const trapEvNum = (e.trap_tip_ev_pct !== null && e.trap_tip_ev_pct !== undefined) ? Number(e.trap_tip_ev_pct) : derivedTrapEv;
+
+            if (e.trap_avoided || trapEvNum <= PASS_EV_CUTOFF) {
+                const trapLine = -Number(sr.vegas_line || 0);
+                const trapTeam = isH ? e.away_team : e.home_team;
+                const trapLbl = e.trap_pick_label || `${trapTeam} ${fmtSigned(trapLine, 1)}`;
+                let dodged = Boolean(e.trap_avoided);
+                let evaluated = dodged;
+                if (!dodged && parsedScores) {
+                    const trapRes = gradeSpreadPick(!isH, trapLine, parsedScores.homeScore, parsedScores.awayScore).outcome;
+                    evaluated = true;
+                    dodged = (trapRes !== "HIT");
+                }
+                if (evaluated) {
+                    buckets.champagne_room.total += 1;
+                    if (dodged) {
+                        buckets.champagne_room.dodged += 1;
+                        vaultRows.grenades_dodged.push(`
+                            <tr class="clickable-row" onclick="window.openModuleDossier('hoops_ledger', '${eid}', event)">
+                                <td><span style="color:#fb923c; font-size:10px; font-weight:800;">${dtEst}</span><br><strong>${displayMatchup}</strong><br>${statusLabel}</td>
+                                <td><span class="badge b-pass">PASS TRAP</span></td>
+                                <td style="color:var(--red);"><strong>🚫 ${trapLbl}</strong></td>
+                                <td>${fmtSigned(trapLine, 1)} (-110)</td>
+                                <td style="color:var(--red);">${trapEvNum.toFixed(1)}% EV</td>
+                                <td style="color:var(--emerald);">✅ ${sr.pick_label || sr.pick_team}</td>
+                                <td><span class="badge b-smash">💣 DODGED</span></td>
+                            </tr>
+                        `);
+                    }
+                }
+            }
         }
-        [{ t: "SPREAD", r: e.spread_record }, { t: "TOTAL", r: e.total_record }].filter(x => x.r).forEach(({ t, r }) => {
-            const res = r.result_tip;
-            if (!["HIT", "MISS", "BLUE_BALLS"].includes(res)) return;
-            const tier = r.tier_badge || getTierFromEv(r.tip_ev_pct || 0);
-            const isTierA = Boolean(r.is_tier_a || r.conv_tier === "TIER_A_X7");
-            const isP1Elite = Boolean(r.is_p1_elite || isTierA || r.conv_tier === "TIER_B_X10");
-            const eliteTag = isTierA ? ` <span class="badge b-gold">🎯 TIER A</span>` : (isP1Elite ? ` <span class="badge b-purple">💎 P1 ELITE</span>` : "");
-            const clvVal = (r.clv_pts !== undefined && r.clv_pts !== null && !isNaN(Number(r.clv_pts))) ? Number(r.clv_pts) : null;
-            if (clvVal !== null && tier !== "TOO_CLOSE") { b.clvSum += clvVal; b.clvN += 1; }
-            const clvTag = (clvVal !== null)
-                ? `<br><small style="color:${clvVal > 0 ? "var(--emerald)" : (clvVal < 0 ? "var(--red)" : "var(--text-3)")}; font-weight:700;">${clvVal > 0 ? "+" : ""}${clvVal.toFixed(1)} CLV${r.closing_line !== null && r.closing_line !== undefined ? ` (Close ${t === "SPREAD" ? fmtSigned(r.closing_line, 1) : r.closing_line})` : ""}</small>`
-                : "";
-            const rowStr = `<tr><td>${dt}<br><strong>${e.matchup}</strong><br><small style="color:var(--emerald);">${sc}</small></td><td>${t}</td><td><strong>${r.pick_label}</strong> ${renderTierBadgeHTML(tier)}${eliteTag}${clvTag}</td><td>Proj ${r.tip_proj} (${r.tip_ev_pct > 0 ? "+" : ""}${r.tip_ev_pct}%)</td><td>${res === "HIT" ? "<span class='badge b-smash'>✅ HIT</span>" : (res === "BLUE_BALLS" ? "<span class='badge b-blue'>🔵 BB</span>" : "<span class='badge b-pass'>❌ MISS</span>")}</td></tr>`;
-            if (isP1Elite) {
-                tallyB(b.p1Elite, res);
-                if (isTierA) tallyB(b.tierA, res);
-                rows.p1_elite.push(rowStr);
+
+        // Porky's 5-Pack Audit (explicit porkys_record OR derived from trap_pick_label)
+        const pr = e.porkys_record || (e.trap_pick_label && sr ? {
+            porkys_slot: "DAY-SHIFT TRAP",
+            is_core_three: true,
+            trap_label: e.trap_pick_label,
+            trap_line: e.trap_vegas_line !== null && e.trap_vegas_line !== undefined ? e.trap_vegas_line : -Number(sr.vegas_line || 0),
+            trap_proj: Number((-Number(sr.tip_proj || 0)).toFixed(1)),
+            trap_ev_pct: e.trap_tip_ev_pct || -20.0,
+            fade_team: sr.pick_team,
+            fade_is_home: sr.is_home,
+            fade_line: sr.vegas_line,
+            safe_floor_hook: sr.safe_floor_line !== undefined ? sr.safe_floor_line : (Number(sr.vegas_line || 0) + 4.5),
+            safe_floor_label: sr.safe_floor_label || `Alt ${fmtSigned(Number(sr.vegas_line || 0) + 4.5, 1)} (-185)`,
+            safe_floor_win_pct: sr.safe_floor_win_pct || 78.0,
+            result_floor: "PENDING",
+            result_straight: "PENDING"
+        } : null);
+
+        if (inScope && pr && sr) {
+            const isHFade = (pr.fade_is_home !== undefined) ? Boolean(pr.fade_is_home) : ((sr.is_home !== undefined) ? Boolean(sr.is_home) : pr.fade_team === e.home_team);
+            const fLine = Number(pr.fade_line !== undefined ? pr.fade_line : sr.vegas_line);
+            const fHook = Number(pr.safe_floor_hook !== undefined ? pr.safe_floor_hook : (sr.safe_floor_line !== undefined ? sr.safe_floor_line : (fLine + 4.5)));
+            let pFloorRes = pr.result_floor || "PENDING", pFloorMiss = Number(pr.floor_miss_by || 0);
+            let pStrRes = pr.result_straight || "PENDING", pStrMiss = Number(pr.straight_miss_by || 0);
+            if (parsedScores && (pFloorRes === "PENDING" || pStrRes === "PENDING")) {
+                const fl = gradeSpreadPick(isHFade, fHook, parsedScores.homeScore, parsedScores.awayScore);
+                const st = gradeSpreadPick(isHFade, fLine, parsedScores.homeScore, parsedScores.awayScore);
+                if (pFloorRes === "PENDING") { pFloorRes = fl.outcome; pFloorMiss = fl.missBy; }
+                if (pStrRes === "PENDING") { pStrRes = st.outcome; pStrMiss = st.missBy; }
             }
-            if (tier === "SMASH") {
-                tallyB(b.smash, res);
-                tallyB(t === "SPREAD" ? b.spSmash : b.totSmash, res);
-                rows.overall_smash.push(rowStr);
-            } else if (tier === "TOO_CLOSE") {
-                tallyB(b.tease, res);
-                rows.all_tease.push(rowStr);
+            const isCore3 = (pr.is_core_three !== undefined) ? Boolean(pr.is_core_three) : String(pr.porkys_slot || "").toUpperCase().includes("DAY-SHIFT");
+            const pRow = buildPorkysRow(
+                eid, dtEst, displayMatchup, statusLabel, pr.porkys_slot || "DAY-SHIFT TRAP", isCore3,
+                pr.trap_label, pr.trap_line, pr.trap_proj !== undefined ? pr.trap_proj : "--",
+                Number(pr.trap_ev_pct || -20).toFixed(1), pr.fade_team || sr.pick_team,
+                pr.safe_floor_label || `Alt ${fmtSigned(fHook, 1)} (-185)`, Number(pr.safe_floor_win_pct || 78).toFixed(1),
+                fLine, pFloorRes, pFloorMiss, pStrRes, pStrMiss
+            );
+            const pDt = ensurePorkysDate(dtEst);
+            if (["HIT", "MISS", "BLUE_BALLS"].includes(pFloorRes)) {
+                tallyObj(buckets.porkys_5pack, pFloorRes);
+                tallyObj(isCore3 ? buckets.porkys_core3 : buckets.porkys_flex2, pFloorRes);
+                tallyObj(pDt, pFloorRes);
+                tallyObj(isCore3 ? pDt.core3 : pDt.flex2, pFloorRes);
             }
-            if (tier !== "TOO_CLOSE") {
-                tallyB(b.tipAll, res);
-                if (r.result_floor) tallyB(b.floors, r.result_floor);
-                if (r.result_ceiling) tallyB(b.ceil, r.result_ceiling);
-                rows.tip_vs_bd.push(rowStr);
-                rows.floors_ceilings.push(rowStr);
+            pDt.rows.push(pRow);
+            vaultRows.porkys_5pack.push({ dtLabel: dtEst, rowHTML: pRow });
+        }
+
+        // Straight-Up ML Winners & Raw Dogs Audit
+        if (mr) {
+            let mlRes = mr.result_tip || "PENDING";
+            if (parsedScores && (mlRes === "PENDING" || !mlRes)) {
+                if (parsedScores.homeScore === parsedScores.awayScore) mlRes = "PUSH";
+                else {
+                    const actualWin = (parsedScores.homeScore > parsedScores.awayScore) ? e.home_team : e.away_team;
+                    mlRes = (canonHoopsCode(mr.pick_team) === canonHoopsCode(actualWin)) ? "HIT" : "MISS";
+                }
             }
-            if (r.flagship_slot) {
-                tallyB(b.fp, res);
-                if (r.flagship_slot.includes("MÉNAGE")) tallyB(b.menage, res);
-                rows.flagship_5pack.push(rowStr);
+            if (mlRes === "HIT" || mlRes === "MISS") {
+                const isRawDog = Boolean(mr.is_underdog || mr.is_upset_pick || (mr.ml_odds !== null && mr.ml_odds !== undefined && Number(mr.ml_odds) > 0));
+                tallyObj(seasonOverall.ml, mlRes);
+                if (isRawDog) tallyObj(seasonOverall.mlUpsets, mlRes);
+                if (inScope) {
+                    tallyObj(buckets.ml_winners, mlRes);
+                    if (isRawDog) tallyObj(buckets.ml_upsets, mlRes);
+                    const oddsTxt = (mr.ml_odds !== null && mr.ml_odds !== undefined) ? `${Number(mr.ml_odds) > 0 ? "+" : ""}${mr.ml_odds}` : (isRawDog ? "Vegas Dog" : "Vegas Fav");
+                    const spotPill = isRawDog
+                        ? (showBd ? `<span class="badge b-gold">🍆💦 RAW DOG</span>` : renderLockSpanHTML("🔒 Raw Dog"))
+                        : `<span class="badge b-muted">FAV</span>`;
+                    vaultRows.ml_winners.push(`
+                        <tr class="clickable-row" onclick="window.openModuleDossier('hoops_ledger', '${eid}', event)">
+                            <td><span style="color:#fb923c; font-size:10px; font-weight:800;">${dtEst}</span><br><strong>${displayMatchup}</strong><br>${statusLabel}</td>
+                            <td>${spotPill}</td>
+                            <td><strong>${mr.pick_team} ML</strong></td>
+                            <td>${oddsTxt}</td>
+                            <td>Win ${Number(mr.tip_win_pct || 50).toFixed(1)}%</td>
+                            <td>${mlRes === "HIT" ? `<span class="badge b-smash">✅ WIN</span>` : `<span class="badge b-pass">❌ LOSS</span>`}</td>
+                        </tr>
+                    `);
+                }
             }
+        }
+
+        // Spread + Total Records
+        [{ type: "SPREAD", rec: sr }, { type: "TOTAL", rec: tr }]
+            .filter(x => x.rec)
+            .forEach(({ type, rec }) => {
+                const isSp = (type === "SPREAD");
+                const vLine = Number(rec.vegas_line !== undefined ? rec.vegas_line : 0);
+                const baseOdds = Number(rec.odds || -110);
+                const tipProj = Number(rec.tip_proj !== undefined ? rec.tip_proj : vLine);
+                const tipWinPct = Number(rec.tip_win_pct !== undefined ? rec.tip_win_pct : 50);
+                const tipEvPct = Number(rec.tip_ev_pct !== undefined ? rec.tip_ev_pct : 0);
+                const tier = rec.tier_badge || getTierFromEv(tipEvPct);
+                const isTease = (tier === "TOO_CLOSE");
+                const isTierA = Boolean(rec.is_tier_a || rec.conv_tier === "TIER_A_X7");
+                const isP1 = Boolean(rec.is_p1_elite || isTierA || rec.conv_tier === "TIER_B_X10");
+                const eliteTag = isTierA ? ` <span class="badge b-gold">🎯 TIER A</span>` : (isP1 ? ` <span class="badge b-purple">💎 P1 ELITE</span>` : "");
+
+                const dirChar = !isSp ? (rec.direction || (tipProj < vLine ? "U" : "O")) : "";
+                const isHomeSp = isSp && ((rec.is_home !== undefined) ? Boolean(rec.is_home) : (canonHoopsCode(rec.pick_team) === hc));
+
+                const bdProj = Number(rec.bd_proj !== undefined ? rec.bd_proj : tipProj);
+                const bdWinPct = Number(rec.bd_win_pct !== undefined ? rec.bd_win_pct : tipWinPct);
+                const bdEvPct = Number(rec.bd_ev_pct !== undefined ? rec.bd_ev_pct : tipEvPct);
+
+                const floorHook = (rec.safe_floor_line !== undefined && rec.safe_floor_line !== null)
+                    ? Number(rec.safe_floor_line)
+                    : (isSp ? (Math.floor(vLine + 4.5) + 0.5) : (dirChar === "U" ? Math.floor(vLine + 5.0) + 0.5 : Math.floor(vLine - 5.0) + 0.5));
+                const ceilHook = (rec.ceiling_line !== undefined && rec.ceiling_line !== null)
+                    ? Number(rec.ceiling_line)
+                    : (isSp ? (Math.floor(vLine - 3.5) + 0.5) : (dirChar === "U" ? Math.floor(vLine - 4.0) + 0.5 : Math.floor(vLine + 4.0) + 0.5));
+                const safeFloorLabel = rec.safe_floor_label || (isSp ? `Alt ${fmtSigned(floorHook, 1)} (-185)` : `Alt ${dirChar} ${floorHook.toFixed(1)} (-175)`);
+                const safeFloorWinPct = Number(rec.safe_floor_win_pct || 76.0).toFixed(1);
+                const bdAltLabel = rec.bd_alt_label || (isSp ? `Alt ${fmtSigned(ceilHook, 1)} (+145)` : `Alt ${dirChar} ${ceilHook.toFixed(1)} (+155)`);
+
+                let gradedTip = rec.result_tip || "PENDING";
+                let gradedBd = rec.result_bd || gradedTip;
+                let missByPts = Number(rec.miss_by_pts || 0);
+                let gradedFloor = rec.result_floor || "PENDING";
+                let floorMissBy = Number(rec.floor_miss_by || 0);
+                let gradedCeil = rec.result_ceiling || "PENDING";
+                let ceilMissBy = Number(rec.ceiling_miss_by || 0);
+
+                // Live browser-side grading against ESPN MBB final score if scraper hasn't stamped it yet!
+                if (parsedScores) {
+                    const liveTip = isSp
+                        ? gradeSpreadPick(isHomeSp, vLine, parsedScores.homeScore, parsedScores.awayScore)
+                        : gradeTotalByDirection(dirChar, vLine, parsedScores.homeScore, parsedScores.awayScore);
+                    const liveFl = isSp
+                        ? gradeSpreadPick(isHomeSp, floorHook, parsedScores.homeScore, parsedScores.awayScore)
+                        : gradeTotalByDirection(dirChar, floorHook, parsedScores.homeScore, parsedScores.awayScore);
+                    const liveCe = isSp
+                        ? gradeSpreadPick(isHomeSp, ceilHook, parsedScores.homeScore, parsedScores.awayScore)
+                        : gradeTotalByDirection(dirChar, ceilHook, parsedScores.homeScore, parsedScores.awayScore);
+                    if (gradedTip === "PENDING" || !gradedTip) { gradedTip = liveTip.outcome; missByPts = liveTip.missBy; }
+                    if (gradedBd === "PENDING" || !gradedBd) gradedBd = liveTip.outcome;
+                    if (gradedFloor === "PENDING" || !gradedFloor) { gradedFloor = liveFl.outcome; floorMissBy = liveFl.missBy; }
+                    if (gradedCeil === "PENDING" || !gradedCeil) { gradedCeil = liveCe.outcome; ceilMissBy = liveCe.missBy; }
+                }
+
+                if (!["HIT", "MISS", "BLUE_BALLS", "PUSH"].includes(gradedTip)) return;
+
+                const clvVal = (rec.clv_pts !== undefined && rec.clv_pts !== null && !isNaN(Number(rec.clv_pts))) ? Number(rec.clv_pts) : null;
+                const clvTag = (clvVal !== null)
+                    ? `<br><small style="color:${clvVal > 0 ? "var(--emerald)" : (clvVal < 0 ? "var(--red)" : "var(--text-3)")}; font-weight:700;">${clvVal > 0 ? "+" : ""}${clvVal.toFixed(1)} CLV${rec.closing_line !== null && rec.closing_line !== undefined ? ` (Close ${isSp ? fmtSigned(rec.closing_line, 1) : rec.closing_line})` : ""}</small>`
+                    : "";
+
+                // Always update Season Overall rolling strip (Teases omitted — 1:1 with Football)
+                if (!isTease) {
+                    if (isSp) {
+                        if (gradedTip !== "PUSH") tallyObj(seasonOverall.spread, gradedTip);
+                        if (gradedFloor && gradedFloor !== "PUSH") tallyObj(seasonOverall.safeCushion, gradedFloor);
+                    } else {
+                        if (gradedTip !== "PUSH") tallyObj(seasonOverall.total, gradedTip);
+                        if (gradedFloor && gradedFloor !== "PUSH") tallyObj(seasonOverall.safeTotal, gradedFloor);
+                    }
+                    if (isP1 && gradedTip !== "PUSH") tallyObj(seasonOverall.p1Elite, gradedTip);
+                    if (clvVal !== null) { seasonOverall.clvSum += clvVal; seasonOverall.clvN += 1; }
+                }
+
+                if (!inScope) return;
+                if (clvVal !== null && !isTease) { scopedClvSum += clvVal; scopedClvN += 1; }
+
+                const rowHTML = buildStandardRow(
+                    eid, dtEst, displayMatchup, statusLabel, type, rec.flagship_slot || "",
+                    rec.pick_label || displayMatchup, tier, eliteTag, clvTag,
+                    isSp ? fmtSigned(vLine, 1) : vLine, baseOdds,
+                    getTierColor(tier), isSp ? fmtSigned(tipProj, 1) : tipProj.toFixed(1), tipWinPct.toFixed(1), tipEvPct.toFixed(1),
+                    getTierColor(getTierFromEv(bdEvPct)), isSp ? fmtSigned(bdProj, 1) : bdProj.toFixed(1), bdWinPct.toFixed(1), bdEvPct.toFixed(1),
+                    safeFloorLabel, safeFloorWinPct, bdAltLabel, gradedTip, missByPts
+                );
+
+                if (!isTease) {
+                    if (gradedTip !== "PUSH") {
+                        tallyObj(buckets.tip_all, gradedTip);
+                        tallyObj(buckets.balls_deep_all, gradedBd);
+                        if (gradedFloor && gradedFloor !== "PUSH") tallyObj(buckets.safe_floors, gradedFloor);
+                        if (gradedCeil && gradedCeil !== "PUSH") tallyObj(buckets.ceilings, gradedCeil);
+                    }
+                    vaultRows.tip_vs_bd.push(rowHTML);
+                    vaultRows.floors_ceilings.push(buildFloorCeilingRow(
+                        eid, dtEst, displayMatchup, statusLabel, type, rec.pick_label || displayMatchup,
+                        isSp ? fmtSigned(vLine, 1) : vLine, safeFloorLabel, safeFloorWinPct,
+                        gradedFloor, floorMissBy, bdAltLabel, gradedCeil, ceilMissBy
+                    ));
+                }
+                if (isP1) {
+                    if (gradedTip !== "PUSH") {
+                        tallyObj(buckets.p1_elite, gradedTip);
+                        if (isTierA) tallyObj(buckets.tier_a, gradedTip);
+                    }
+                    vaultRows.p1_elite.push(rowHTML);
+                }
+                if (rec.flagship_slot) {
+                    if (gradedTip !== "PUSH") {
+                        tallyObj(buckets.flagship_5pack, gradedTip);
+                        if (rec.flagship_slot.includes("MÉNAGE")) tallyObj(buckets.menage_a_trois, gradedTip);
+                    }
+                    const dtObj = ensureFpDate(dtEst);
+                    if (gradedTip !== "PUSH") {
+                        tallyObj(dtObj, gradedTip);
+                        if (rec.flagship_slot.includes("MÉNAGE")) tallyObj(dtObj.menage, gradedTip);
+                    }
+                    dtObj.rows.push(rowHTML);
+                    vaultRows.flagship_5pack.push({ dtLabel: dtEst, rowHTML });
+                }
+                if (tier === "SMASH") {
+                    if (gradedTip !== "PUSH") {
+                        tallyObj(buckets.overall_smash, gradedTip);
+                        tallyObj(isSp ? buckets.spread_smash : buckets.total_smash, gradedTip);
+                    }
+                    vaultRows.overall_smash.push(rowHTML);
+                } else if (tier === "TOO_CLOSE") {
+                    if (gradedTip !== "PUSH") tallyObj(buckets.all_tease, gradedTip);
+                    vaultRows.all_tease.push(rowHTML);
+                }
+            });
+    });
+
+    // 3. Also include any active processedGames not yet present in rawEntries
+    activeGames.forEach(g => {
+        const dtEst = _hoopsEntryEstDate(g);
+        if (!matchesScope(dtEst)) return;
+        const pairSig = `${[canonHoopsName(g.awayFullName) || canonHoopsCode(g.awayTeam), canonHoopsName(g.homeFullName) || canonHoopsCode(g.homeTeam)].sort().join("__")}_${dtEst}`;
+        if (seenPairKeys.has(pairSig)) return;
+        seenPairKeys.add(pairSig);
+
+        const espnM = getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName, g.slateDate);
+        const isLive = Boolean(espnM && espnM.state === "in");
+        const statusLabel = isLive
+            ? `<span style="color:var(--red); font-weight:700;">🔴 ${espnM.shortDetail || "LIVE"} (${espnM.scoreStr})</span>`
+            : `<span style="color:var(--text-3);">${g.tipoffShort}</span>`;
+        const gSp = HoopsState.processedProps.filter(p => p.gameId === g.gameId && p.marketType === "spread").sort(compareModelSideFirst)[0];
+        const gTot = HoopsState.processedProps.filter(p => p.gameId === g.gameId && p.marketType === "total")[0];
+        const commMs = g.commenceTime ? Date.parse(g.commenceTime) : 9e15;
+
+        [gSp, gTot].filter(Boolean).forEach(p => {
+            const isSp = (p.marketType === "spread");
+            const tier = p.divergenceQuarantined ? "DIVERGENCE" : (p.tipBadge || getTierFromEv(p.tipEvPct));
+            const eliteTag = p.isTierA ? ` <span class="badge b-gold">🎯 TIER A</span>` : (p.isP1Elite ? ` <span class="badge b-purple">💎 P1 ELITE</span>` : "");
+            const rowHTML = buildStandardRow(
+                g.gameId, dtEst, g.matchup, statusLabel, isSp ? "SPREAD" : "TOTAL", p.flagshipSlot || "",
+                p.shortTitle, tier, eliteTag, "",
+                isSp ? fmtSigned(p.baseLine, 1) : p.baseLine, p.baseOdds,
+                getTierColor(tier), isSp ? fmtSigned(p.tipProjectedMean, 1) : Number(p.tipProjectedMean).toFixed(1), p.tipModelPct.toFixed(1), p.tipEvPct.toFixed(1),
+                getTierColor(getTierFromEv(p.bdEvPct)), isSp ? fmtSigned(p.bdProjectedMean, 1) : Number(p.bdProjectedMean).toFixed(1), p.bdModelPct.toFixed(1), p.bdEvPct.toFixed(1),
+                p.safeFloorLabel, p.safeFloorWinPct, p.bdAltLabel, "PENDING", 0
+            );
+            upcomingRows.push({ sortOrderKey: isLive ? 0 : 2, commMs: isNaN(commMs) ? 9e15 : commMs, rowHTML });
         });
     });
 
-    const fmtB = (x) => x.total ? `${x.hits}W - ${x.misses}L - <span style="color:var(--blue);">${x.blueBalls}BB</span> (${((x.hits / x.total) * 100).toFixed(1)}%)` : "0W - 0L - 0BB (0.0%)";
-    const activeV = HoopsState.activeLedgerVault || "flagship_5pack";
-    const activeRows = rows[activeV] || [];
+    upcomingRows.sort((a, b) => (a.sortOrderKey - b.sortOrderKey) || (a.commMs - b.commMs));
+
+    const fmtBucketObj = (x) => {
+        if (!x || !x.total) return "0W - 0L - 0BB (0.0%)";
+        return `${x.hits}W - ${x.misses}L - <span style="color:var(--blue);">${x.blueBalls}BB</span> (${((x.hits / x.total) * 100).toFixed(1)}%)`;
+    };
+    const fmtBucket = (k) => fmtBucketObj(buckets[k]);
+    const fmtPctShort = (x) => (x && x.total) ? `${x.hits}/${x.total} (${((x.hits / x.total) * 100).toFixed(1)}%)` : "0/0 (0.0%)";
+
+    const fpDates = Object.keys(fivePackByDate).sort((a, b) => (a < b ? 1 : -1));
+    if (HoopsState.selectedFivePackDate !== "ALL" && !fivePackByDate[HoopsState.selectedFivePackDate]) HoopsState.selectedFivePackDate = "ALL";
+    const activeFpB = HoopsState.selectedFivePackDate === "ALL" ? buckets.flagship_5pack : fivePackByDate[HoopsState.selectedFivePackDate];
+    const activeMenageB = HoopsState.selectedFivePackDate === "ALL" ? buckets.menage_a_trois : fivePackByDate[HoopsState.selectedFivePackDate].menage;
+
+    const porkyDates = Object.keys(porkysByDate).sort((a, b) => (a < b ? 1 : -1));
+    if (HoopsState.selectedPorkysDate !== "ALL" && !porkysByDate[HoopsState.selectedPorkysDate]) HoopsState.selectedPorkysDate = "ALL";
+    const activePorkysCore = HoopsState.selectedPorkysDate === "ALL" ? buckets.porkys_core3 : porkysByDate[HoopsState.selectedPorkysDate].core3;
+    const activePorkysFlex = HoopsState.selectedPorkysDate === "ALL" ? buckets.porkys_flex2 : porkysByDate[HoopsState.selectedPorkysDate].flex2;
+
+    const fpDateSelect = `
+        <select class="search-select" style="padding:2px 6px; font-size:10.5px;" onchange="window.setHoopsFivePackVaultDate(this.value, event)" onclick="event.stopPropagation()">
+            <option value="ALL" ${HoopsState.selectedFivePackDate === "ALL" ? "selected" : ""}>All (${buckets.flagship_5pack.hits}/${buckets.flagship_5pack.total})</option>
+            ${fpDates.map(d => `<option value="${d}" ${HoopsState.selectedFivePackDate === d ? "selected" : ""}>${d} (${fivePackByDate[d].hits}/${fivePackByDate[d].total})</option>`).join("")}
+        </select>
+    `;
+    const porkyDateSelect = `
+        <select class="search-select" style="padding:2px 6px; font-size:10.5px;" onchange="window.setHoopsPorkysVaultDate(this.value, event)" onclick="event.stopPropagation()">
+            <option value="ALL" ${HoopsState.selectedPorkysDate === "ALL" ? "selected" : ""}>All (${buckets.porkys_5pack.hits}/${buckets.porkys_5pack.total})</option>
+            ${porkyDates.map(d => `<option value="${d}" ${HoopsState.selectedPorkysDate === d ? "selected" : ""}>${d} (${porkysByDate[d].hits}/${porkysByDate[d].total})</option>`).join("")}
+        </select>
+    `;
+
+    const isPorkysCard = (HoopsState.ledgerFivePackView === "porkys");
+    const teasePct = buckets.all_tease.total > 0 ? ((buckets.all_tease.hits / buckets.all_tease.total) * 100) : 0;
+    const tipPct = buckets.tip_all.total > 0 ? ((buckets.tip_all.hits / buckets.tip_all.total) * 100) : 0;
+    const floorPct = buckets.safe_floors.total > 0 ? ((buckets.safe_floors.hits / buckets.safe_floors.total) * 100) : 0;
+    const execLift = Number((floorPct - tipPct).toFixed(1));
+    const nDodged = buckets.champagne_room.dodged || 0;
+
+    // Filter helper matching Football's exact filter behavior
+    const filterRowHTML = (rawStr) => {
+        if (!rawStr) return false;
+        const txt = rawStr.toLowerCase();
+        if (HoopsState.ledgerOutcomeFilter === "HIT" && !txt.includes("✅ hit") && !txt.includes("✅ win") && !txt.includes("💣 dodged")) return false;
+        if (HoopsState.ledgerOutcomeFilter === "BLUE_BALLS" && !txt.includes("🔵 bb")) return false;
+        if (HoopsState.ledgerOutcomeFilter === "MISS" && !txt.includes("❌ miss") && !txt.includes("❌ loss")) return false;
+        if (HoopsState.ledgerMarketFilter === "SPREAD" && !txt.includes("<td>spread") && !txt.includes("pass trap")) return false;
+        if (HoopsState.ledgerMarketFilter === "TOTAL" && !txt.includes("<td>total")) return false;
+        if (HoopsState.ledgerMarketFilter === "ML" && !txt.includes(" ml")) return false;
+        if (HoopsState.ledgerSearchQuery && !txt.includes(HoopsState.ledgerSearchQuery)) return false;
+        return true;
+    };
+
+    const hasActiveRowFilter = (HoopsState.ledgerOutcomeFilter !== "ALL" || HoopsState.ledgerMarketFilter !== "ALL" || Boolean(HoopsState.ledgerSearchQuery));
+
+    // Active Vault Drawer (identical structure to Football!)
+    let activeVaultHTML = "";
+    if (HoopsState.activeLedgerVault) {
+        let title = "", rowsList = [];
+        let colsHead = `<tr><th>Date &amp; Final</th><th>Market</th><th>Official Pick</th><th>Vegas</th><th>Tip Closing</th><th>Balls Deep</th><th>Result</th></tr>`;
+
+        if (HoopsState.activeLedgerVault === "flagship_5pack") {
+            title = `👑 HOOPS FLAGSHIP 5-PACK VAULT (${HoopsState.selectedFivePackDate})`;
+            rowsList = vaultRows.flagship_5pack.filter(x => HoopsState.selectedFivePackDate === "ALL" || x.dtLabel === HoopsState.selectedFivePackDate).map(x => x.rowHTML);
+        } else if (HoopsState.activeLedgerVault === "porkys_5pack") {
+            title = `🐷 HOOPS PORKY'S 5-PACK FADES VAULT (${HoopsState.selectedPorkysDate})`;
+            colsHead = `<tr><th>Date &amp; Final</th><th>Slot</th><th>🚫 Public Trap</th><th>🛡️ Safe Cushion Fade</th><th>Floor Result</th><th>Straight Fade</th></tr>`;
+            rowsList = vaultRows.porkys_5pack.filter(x => HoopsState.selectedPorkysDate === "ALL" || x.dtLabel === HoopsState.selectedPorkysDate).map(x => x.rowHTML);
+        } else if (HoopsState.activeLedgerVault === "p1_elite") {
+            title = `💎 P1 ELITE & TIER A (X7) CONVERGENCE VAULT`;
+            rowsList = vaultRows.p1_elite;
+        } else if (HoopsState.activeLedgerVault === "overall_smash") {
+            title = `🔥 OFFICIAL SMASH VAULT (≥+10.0% EV)`;
+            rowsList = vaultRows.overall_smash;
+        } else if (HoopsState.activeLedgerVault === "all_tease") {
+            title = `🔵 ALL TEASE, NO SQUEEZE (NO-BET QUARANTINE)`;
+            rowsList = vaultRows.all_tease;
+        } else if (HoopsState.activeLedgerVault === "grenades_dodged") {
+            title = `💣 GRENADES DODGED VAULT (≤-19.0% EV TRAPS AVOIDED)`;
+            rowsList = vaultRows.grenades_dodged;
+        } else if (HoopsState.activeLedgerVault === "floors_ceilings") {
+            title = `🔑 SAFE CUSHION ALTS & CEILINGS (+φ) · TEASES OMITTED`;
+            colsHead = `<tr><th>Date &amp; Final</th><th>Market</th><th>Base Pick</th><th>🔑 Safe Cushion</th><th>Floor Result</th><th>🎯 Ceiling (+φ)</th><th>Ceiling Result</th></tr>`;
+            rowsList = vaultRows.floors_ceilings;
+        } else if (HoopsState.activeLedgerVault === "tip_vs_bd") {
+            title = `⚡ TIP RAW vs. BALLS DEEP MASTER ARCHIVE (TEASES OMITTED)`;
+            rowsList = vaultRows.tip_vs_bd;
+        } else if (HoopsState.activeLedgerVault === "ml_winners") {
+            title = `🏆 STRAIGHT-UP ML WINNERS & 🍆💦 RAW DOGS VAULT`;
+            colsHead = `<tr><th>Date &amp; Final</th><th>Spot</th><th>Projected ML Winner</th><th>ML Price</th><th>Model Win %</th><th>Result</th></tr>`;
+            rowsList = vaultRows.ml_winners;
+        }
+
+        const displayRows = hasActiveRowFilter ? rowsList.filter(filterRowHTML) : rowsList;
+        const clvBadge = scopedClvN > 0
+            ? `<span class="badge ${(scopedClvSum / scopedClvN) >= 0 ? "b-smash" : "b-pass"}">AVG CLV: ${(scopedClvSum / scopedClvN) >= 0 ? "+" : ""}${(scopedClvSum / scopedClvN).toFixed(2)} pts (${scopedClvN}g)</span>`
+            : "";
+
+        activeVaultHTML = `
+            <div class="vault-drawer">
+                <div class="vault-drawer-head">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <span class="mono" style="font-size:12px; font-weight:800; color:var(--text-1);">${title} (${displayRows.length})</span>
+                        ${clvBadge}
+                    </div>
+                    <button type="button" class="chip" style="padding:3px 9px; font-size:11px;" onclick="window.toggleHoopsLedgerVault('${HoopsState.activeLedgerVault}', event)">Close ▲</button>
+                </div>
+                <div class="table-box" style="border:none; border-radius:0;">
+                    <table class="pf-table">
+                        <thead>${colsHead}</thead>
+                        <tbody>${displayRows.join("") || `<tr><td colspan="7" style="text-align:center; color:var(--text-2); padding:18px;">${hasActiveRowFilter ? "No graded receipts match the active Ledger filters." : "Completed Men's CBB games grade live via ESPN and move into this vault automatically once FINAL."}</td></tr>`}</tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    // Filter upcoming rows by Market & Team search (leave Outcome filter for completed receipts)
+    const visibleUpcomingRows = upcomingRows
+        .map(x => x.rowHTML)
+        .filter(rowStr => {
+            const txt = rowStr.toLowerCase();
+            if (HoopsState.ledgerMarketFilter === "SPREAD" && !txt.includes("<td>spread")) return false;
+            if (HoopsState.ledgerMarketFilter === "TOTAL" && !txt.includes("<td>total")) return false;
+            if (HoopsState.ledgerMarketFilter === "ML") return false;
+            if (HoopsState.ledgerSearchQuery && !txt.includes(HoopsState.ledgerSearchQuery)) return false;
+            return true;
+        });
+
+    const overallClvPill = seasonOverall.clvN > 0
+        ? `<span class="eos-pill"><span style="color:var(--text-3);">CLV</span> <strong style="color:${(seasonOverall.clvSum / seasonOverall.clvN) >= 0 ? "var(--emerald)" : "var(--red)"};">${(seasonOverall.clvSum / seasonOverall.clvN) >= 0 ? "+" : ""}${(seasonOverall.clvSum / seasonOverall.clvN).toFixed(2)}</strong></span>`
+        : "";
+
+    const overallStripHTML = `
+        <div class="engine-overall-strip ${selectedScope === "SEASON_OVERALL" ? "active" : ""}" onclick="window.toggleHoopsOverallStrip()" title="Click to toggle all Vault Cards between Latest Date (${latestDate}) and Season Overall">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="badge b-smash">🏀 MEN'S CBB ENGINE OVERALL (v336 · TEASES OMITTED)</span>
+                <span class="mono" style="font-size:11px; color:var(--text-2);">${selectedScope === "SEASON_OVERALL" ? `Viewing Full Season · Click for ${latestDate}` : `Viewing ${selectedScope === "LATEST" ? latestDate : selectedScope} · Click for Full Season`}</span>
+            </div>
+            <div class="eos-metrics">
+                <span class="eos-pill"><span style="color:var(--text-3);">Spread</span> <strong style="color:var(--text-1);">${fmtPctShort(seasonOverall.spread)}</strong></span>
+                <span class="eos-pill"><span style="color:var(--cyan);">Cushion</span> <strong style="color:var(--cyan);">${fmtPctShort(seasonOverall.safeCushion)}</strong></span>
+                <span class="eos-pill"><span style="color:var(--text-3);">Totals</span> <strong style="color:var(--emerald);">${fmtPctShort(seasonOverall.total)}</strong></span>
+                <span class="eos-pill"><span style="color:var(--purple);">P1 Elite</span> <strong style="color:var(--purple);">${fmtPctShort(seasonOverall.p1Elite)}</strong></span>
+                <span class="eos-pill"><span style="color:var(--gold);">ML</span> <strong style="color:var(--gold);">${fmtPctShort(seasonOverall.ml)}</strong></span>
+                ${overallClvPill}
+            </div>
+        </div>
+    `;
+
+    const filterBarHTML = `
+        <div class="ledger-filter-bar">
+            <div class="chip-group">
+                <select class="search-select" onchange="window.setHoopsLedgerDateFilter(this.value)">
+                    <option value="SEASON_OVERALL" ${selectedScope === "SEASON_OVERALL" ? "selected" : ""}>Season Overall (All Dates)</option>
+                    <option value="LATEST" ${selectedScope === "LATEST" ? "selected" : ""}>Latest Slate (${latestDate})</option>
+                    ${sortedDates.map(d => `<option value="${d}" ${selectedScope === d ? "selected" : ""}>${d}</option>`).join("")}
+                </select>
+                <span class="chip-divider"></span>
+                <button type="button" class="chip ${HoopsState.ledgerOutcomeFilter === "ALL" ? "active" : ""}" onclick="window.setHoopsLedgerOutcomeFilter('ALL')">All Outcomes</button>
+                <button type="button" class="chip ${HoopsState.ledgerOutcomeFilter === "HIT" ? "active-smash" : ""}" onclick="window.setHoopsLedgerOutcomeFilter('HIT')">✅ Hits</button>
+                <button type="button" class="chip ${HoopsState.ledgerOutcomeFilter === "BLUE_BALLS" ? "active-weather" : ""}" onclick="window.setHoopsLedgerOutcomeFilter('BLUE_BALLS')">🔵 Blue Balls</button>
+                <button type="button" class="chip ${HoopsState.ledgerOutcomeFilter === "MISS" ? "active-red" : ""}" onclick="window.setHoopsLedgerOutcomeFilter('MISS')">❌ Misses</button>
+            </div>
+            <div class="chip-group">
+                <button type="button" class="chip ${HoopsState.ledgerMarketFilter === "ALL" ? "active" : ""}" onclick="window.setHoopsLedgerMarketFilter('ALL')">All Markets</button>
+                <button type="button" class="chip ${HoopsState.ledgerMarketFilter === "SPREAD" ? "active" : ""}" onclick="window.setHoopsLedgerMarketFilter('SPREAD')">Spread</button>
+                <button type="button" class="chip ${HoopsState.ledgerMarketFilter === "TOTAL" ? "active" : ""}" onclick="window.setHoopsLedgerMarketFilter('TOTAL')">Total</button>
+                <button type="button" class="chip ${HoopsState.ledgerMarketFilter === "ML" ? "active" : ""}" onclick="window.setHoopsLedgerMarketFilter('ML')">ML</button>
+                <input type="text" class="search-input" placeholder="Filter team..." value="${HoopsState.ledgerSearchQuery || ""}" oninput="window.setHoopsLedgerSearchQuery(this.value)" />
+            </div>
+        </div>
+    `;
 
     container.innerHTML = `
+        ${overallStripHTML}
+        ${filterBarHTML}
         <div class="vault-grid">
-            <div class="vault-tile ${activeV === "flagship_5pack" ? "active" : ""}" onclick="window.setHoopsLedgerVault('flagship_5pack')"><div class="mono" style="font-size:10.5px; font-weight:800; color:var(--gold);">👑 HOOPS 5-PACK</div><div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px;">${fmtB(b.fp)}</div><div style="font-size:11px; color:var(--text-2);">Ménage à Trois: ${fmtB(b.menage)}</div></div>
-            <div class="vault-tile ${activeV === "p1_elite" ? "active" : ""}" onclick="window.setHoopsLedgerVault('p1_elite')"><div class="mono" style="font-size:10.5px; font-weight:800; color:var(--purple);">💎 P1 ELITE &amp; TIER A</div><div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px;">${fmtB(b.p1Elite)}</div><div style="font-size:11px; color:var(--text-2);">🎯 Tier A (X7): <strong>${fmtB(b.tierA)}</strong></div></div>
-            <div class="vault-tile ${activeV === "overall_smash" ? "active" : ""}" onclick="window.setHoopsLedgerVault('overall_smash')"><div class="mono" style="font-size:10.5px; font-weight:800; color:var(--emerald);">🔥 OFFICIAL SMASH</div><div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px;">${fmtB(b.smash)}</div><div style="font-size:11px; color:var(--text-2);">Spreads: ${fmtB(b.spSmash)}<br>Totals: ${fmtB(b.totSmash)}</div></div>
-            <div class="vault-tile ${activeV === "all_tease" ? "active" : ""}" onclick="window.setHoopsLedgerVault('all_tease')"><div class="mono" style="font-size:10.5px; font-weight:800; color:var(--blue);">🔵 ALL TEASE SKIPPED</div><div class="mono" style="font-size:15px; font-weight:800; margin:7px 0 4px;">${b.tease.total} Coin-Flips</div></div>
-            <div class="vault-tile ${activeV === "grenades_dodged" ? "active" : ""}" onclick="window.setHoopsLedgerVault('grenades_dodged')"><div class="mono" style="font-size:10.5px; font-weight:800; color:var(--red);">💣 GRENADES DODGED</div><div class="mono" style="font-size:16px; font-weight:800; margin:7px 0 4px; color:var(--emerald);">${b.dodged} Dodged</div></div>
-            <div class="vault-tile ${activeV === "floors_ceilings" ? "active" : ""}" onclick="window.setHoopsLedgerVault('floors_ceilings')"><div class="mono" style="font-size:10.5px; font-weight:800; color:var(--cyan);">🔑 SAFE CUSHION &amp; CEILINGS</div><div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px; color:${showBd ? "var(--cyan)" : "var(--gold)"};">${showBd ? fmtB(b.floors) : "🔒 Balls Deep Locked"}</div></div>
-            <div class="vault-tile ${activeV === "ml_winners" ? "active" : ""}" onclick="window.setHoopsLedgerVault('ml_winners')"><div class="mono" style="font-size:10.5px; font-weight:800; color:var(--gold);">🏆 ML WINNERS &amp; RAW DOGS</div><div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px; color:var(--emerald);">${b.ml.total ? `${b.ml.hits}W - ${b.ml.misses}L (${((b.ml.hits / b.ml.total) * 100).toFixed(1)}%)` : "0W - 0L"}</div><div style="font-size:11px; color:var(--text-2);">🍆💦 Raw Dogs: ${b.rawDogs.hits}W - ${b.rawDogs.misses}L</div></div>
-        </div>
-        <div class="vault-drawer">
-            <div class="vault-drawer-head"><span class="mono" style="font-size:12px; font-weight:800;">🏀 MEN'S CBB VAULT RECEIPTS (${activeRows.length})</span>${b.clvN > 0 ? `<span class="badge ${(b.clvSum / b.clvN) >= 0 ? "b-smash" : "b-pass"}">AVG CLV: ${(b.clvSum / b.clvN) >= 0 ? "+" : ""}${(b.clvSum / b.clvN).toFixed(2)} pts (${b.clvN}g)</span>` : ""}</div>
-            <div class="table-box" style="border:none; border-radius:0;">
-                <table class="pf-table"><tbody>${activeRows.join("") || `<tr><td style="text-align:center; padding:18px; color:var(--text-2);">No graded receipts in this vault yet.</td></tr>`}</tbody></table>
+            <div class="vault-tile ${HoopsState.activeLedgerVault === (isPorkysCard ? "porkys_5pack" : "flagship_5pack") ? "active" : ""}" onclick="window.toggleHoopsLedgerVault('${isPorkysCard ? "porkys_5pack" : "flagship_5pack"}', event)">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <span class="mono" style="font-size:10.5px; font-weight:800; color:${isPorkysCard ? "var(--red)" : "var(--gold)"};">${isPorkysCard ? "🐷 PORKY'S 5-PACK" : "👑 HOOPS 5-PACK"}</span>
+                    <button type="button" class="chip" style="padding:2px 7px; font-size:10px;" onclick="window.toggleHoopsLedgerFivePackView(event)">${isPorkysCard ? "👑 Flagship" : "🐷 Porky's"}</button>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:8px;">
+                    <span class="mono" style="font-size:13.5px; font-weight:800;">${isPorkysCard ? `Core 3: ${fmtBucketObj(activePorkysCore)}` : fmtBucketObj(activeFpB)}</span>
+                    ${isPorkysCard ? porkyDateSelect : fpDateSelect}
+                </div>
+                <div style="font-size:11px; color:var(--text-2); margin-top:4px;">
+                    ${isPorkysCard ? `Flex 2: <strong>${fmtBucketObj(activePorkysFlex)}</strong>` : `Ménage à Trois: <strong>${fmtBucketObj(activeMenageB)}</strong>`}
+                </div>
             </div>
+
+            <div class="vault-tile ${HoopsState.activeLedgerVault === "p1_elite" ? "active" : ""}" onclick="window.toggleHoopsLedgerVault('p1_elite', event)">
+                <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--purple);">💎 P1 ELITE &amp; TIER A</div>
+                <div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px 0;">${fmtBucket("p1_elite")}</div>
+                <div style="font-size:11px; color:var(--text-2);">🎯 Tier A (X7): <strong>${fmtBucket("tier_a")}</strong></div>
+            </div>
+
+            <div class="vault-tile ${HoopsState.activeLedgerVault === "overall_smash" ? "active" : ""}" onclick="window.toggleHoopsLedgerVault('overall_smash', event)">
+                <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--emerald);">🔥 OFFICIAL SMASH (&ge;+10.0% EV)</div>
+                <div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px 0;">${fmtBucket("overall_smash")}</div>
+                <div style="font-size:11px; color:var(--text-2); line-height:1.45;">
+                    Spreads: <strong>${fmtBucket("spread_smash")}</strong><br>
+                    Totals: <strong>${fmtBucket("total_smash")}</strong>
+                </div>
+            </div>
+
+            <div class="vault-tile ${HoopsState.activeLedgerVault === "all_tease" ? "active" : ""}" onclick="window.toggleHoopsLedgerVault('all_tease', event)">
+                <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--blue);">🔵 ALL TEASE, NO SQUEEZE</div>
+                <div class="mono" style="font-size:15px; font-weight:800; margin:7px 0 4px 0;">${buckets.all_tease.total} Coin-Flips Skipped</div>
+                <div style="font-size:11px; color:var(--text-2);">Skipped Raw: ${teasePct.toFixed(1)}% (${teasePct < 52.4 ? "Below 52.4% BE — Good Skip" : "Tight Buffer"})</div>
+            </div>
+
+            <div class="vault-tile ${HoopsState.activeLedgerVault === "grenades_dodged" ? "active" : ""}" onclick="window.toggleHoopsLedgerVault('grenades_dodged', event)">
+                <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--red);">💣 GRENADES DODGED (&le;-19% EV)</div>
+                <div class="mono" style="font-size:16px; font-weight:800; margin:7px 0 4px 0; color:var(--emerald);">${nDodged} Grenade${nDodged === 1 ? "" : "s"} Dodged</div>
+                <div style="font-size:11px; color:var(--text-2);">Public traps stamped PASS that failed to cover</div>
+            </div>
+
+            <div class="vault-tile ${HoopsState.activeLedgerVault === "floors_ceilings" ? "active" : ""}" onclick="window.toggleHoopsLedgerVault('floors_ceilings', event)">
+                <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--cyan);">🔑 SAFE CUSHION &amp; CEILINGS</div>
+                ${showBd
+                    ? `<div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px 0; color:var(--cyan);">${fmtBucket("safe_floors")}</div>
+                       <div style="font-size:11px; color:var(--text-2); line-height:1.45;">
+                           Ceilings (+&phi;): <strong>${fmtBucket("ceilings")}</strong>
+                       </div>`
+                    : `<div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px 0; color:var(--gold);">🔒 Balls Deep Locked</div>
+                       <div style="font-size:11px; color:var(--text-2);">Click to unlock Safe Cushion &amp; Ceiling receipts</div>`
+                }
+            </div>
+
+            <div class="vault-tile ${HoopsState.activeLedgerVault === "tip_vs_bd" ? "active" : ""}" onclick="window.toggleHoopsLedgerVault('tip_vs_bd', event)">
+                <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--emerald);">⚡ TIP RAW vs. BALLS DEEP LIFT</div>
+                ${showBd
+                    ? `<div class="mono" style="font-size:15px; font-weight:800; margin:7px 0 4px 0; color:var(--emerald);">${execLift >= 0 ? "+" : ""}${execLift}% Exec Lift</div>
+                       <div style="font-size:11px; color:var(--text-2); line-height:1.45;">
+                           Tip Raw (-110): <strong>${fmtBucket("tip_all")}</strong><br>
+                           Cushion: <strong>${floorPct.toFixed(1)}%</strong> vs ${tipPct.toFixed(1)}%
+                       </div>`
+                    : `<div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px 0;">${fmtBucket("tip_all")}</div>
+                       <div style="font-size:11px; color:var(--gold);">🔒 Click to unlock Balls Deep Execution Lift</div>`
+                }
+            </div>
+
+            <div class="vault-tile ${HoopsState.activeLedgerVault === "ml_winners" ? "active" : ""}" onclick="window.toggleHoopsLedgerVault('ml_winners', event)">
+                <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--gold);">🏆 ML WINNERS &amp; RAW DOGS</div>
+                <div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px 0; color:var(--emerald);">
+                    ${buckets.ml_winners.total ? `${buckets.ml_winners.hits}W - ${buckets.ml_winners.misses}L (${((buckets.ml_winners.hits / buckets.ml_winners.total) * 100).toFixed(1)}%)` : "0W - 0L (0.0%)"}
+                </div>
+                <div style="font-size:11px; color:var(--text-2);">
+                    ${showBd
+                        ? `🍆💦 Raw Dogs: <strong style="color:var(--gold);">${buckets.ml_upsets.hits}W - ${buckets.ml_upsets.misses}L</strong>`
+                        : `Straight-Up Record · ${renderLockSpanHTML("🔒 Raw Dogs")}`
+                    }
+                </div>
+            </div>
+        </div>
+
+        ${activeVaultHTML}
+
+        <div class="section-head" style="margin-top:8px;">
+            <span class="mono" style="font-size:12px; font-weight:800; color:var(--text-1);">🕒 ACTIVE SLATE // UPCOMING &amp; IN-PLAY CLOSING LINES (${visibleUpcomingRows.length})</span>
+            <button type="button" class="chip" style="font-size:11px;" onclick="syncEspnHoopsLiveScores(true)">🔄 Sync Live ESPN Scores</button>
+        </div>
+
+        <div class="table-box">
+            <table class="pf-table">
+                <thead>
+                    <tr>
+                        <th>Date &amp; Status</th><th>Market</th><th>Official Pick</th><th>Vegas</th><th>Tip Closing</th><th>Balls Deep</th><th>Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${visibleUpcomingRows.join("") || `<tr><td colspan="7" style="text-align:center; color:var(--text-2); padding:18px;">No upcoming or in-play Men's CBB closing lines pending for this filter.</td></tr>`}
+                </tbody>
+            </table>
         </div>
     `;
 }
@@ -6338,6 +7320,66 @@ window.setHoopsLedgerVault = function(vKey) {
     renderHoopsHistoricalLedger();
 };
 
+window.toggleHoopsLedgerVault = function(vaultKey, event) {
+    if (event) { event.preventDefault(); event.stopPropagation(); }
+    if (AppState.activeMode === "tip" && (vaultKey === "floors_ceilings" || vaultKey === "tip_vs_bd")) {
+        window.unlockBallsDeepMode(event);
+        return;
+    }
+    HoopsState.activeLedgerVault = (HoopsState.activeLedgerVault === vaultKey) ? null : vaultKey;
+    renderHoopsHistoricalLedger();
+};
+
+window.toggleHoopsLedgerFivePackView = function(event) {
+    if (event) { event.preventDefault(); event.stopPropagation(); }
+    HoopsState.ledgerFivePackView = (HoopsState.ledgerFivePackView === "flagship") ? "porkys" : "flagship";
+    if (HoopsState.activeLedgerVault === "flagship_5pack" || HoopsState.activeLedgerVault === "porkys_5pack") {
+        HoopsState.activeLedgerVault = (HoopsState.ledgerFivePackView === "porkys") ? "porkys_5pack" : "flagship_5pack";
+    }
+    renderHoopsHistoricalLedger();
+};
+
+window.setHoopsFivePackVaultDate = function(dtVal, event) {
+    if (event) event.stopPropagation();
+    HoopsState.selectedFivePackDate = dtVal || "ALL";
+    HoopsState.ledgerFivePackView = "flagship";
+    HoopsState.activeLedgerVault = "flagship_5pack";
+    renderHoopsHistoricalLedger();
+};
+
+window.setHoopsPorkysVaultDate = function(dtVal, event) {
+    if (event) event.stopPropagation();
+    HoopsState.selectedPorkysDate = dtVal || "ALL";
+    HoopsState.ledgerFivePackView = "porkys";
+    HoopsState.activeLedgerVault = "porkys_5pack";
+    renderHoopsHistoricalLedger();
+};
+
+window.setHoopsLedgerDateFilter = function(dt) {
+    HoopsState.ledgerDateFilter = dt || "SEASON_OVERALL";
+    renderHoopsHistoricalLedger();
+};
+
+window.toggleHoopsOverallStrip = function() {
+    HoopsState.ledgerDateFilter = (HoopsState.ledgerDateFilter === "SEASON_OVERALL") ? "LATEST" : "SEASON_OVERALL";
+    renderHoopsHistoricalLedger();
+};
+
+window.setHoopsLedgerOutcomeFilter = function(out) {
+    HoopsState.ledgerOutcomeFilter = out || "ALL";
+    renderHoopsHistoricalLedger();
+};
+
+window.setHoopsLedgerMarketFilter = function(mk) {
+    HoopsState.ledgerMarketFilter = mk || "ALL";
+    renderHoopsHistoricalLedger();
+};
+
+window.setHoopsLedgerSearchQuery = function(q) {
+    HoopsState.ledgerSearchQuery = String(q || "").trim().toLowerCase();
+    renderHoopsHistoricalLedger();
+};
+
 window.setActiveSport = function(sportName) {
     const target = (sportName === "ncaab") ? "ncaab" : "football";
     if (AppState.activeSport === target) return;
@@ -6484,7 +7526,7 @@ window.setActiveSport = function(sportName) {
 
     const origOpenDossier = window.openModuleDossier;
     window.openModuleDossier = function(kind, id, event) {
-        if (AppState.activeSport === "ncaab" || kind === "hoops_live") {
+        if (AppState.activeSport === "ncaab" || kind === "hoops_live" || kind === "hoops_ledger") {
             if (event) { event.preventDefault(); event.stopPropagation(); }
             openHoopsModuleDossier(kind, id);
             return;
@@ -6553,4 +7595,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v268.5) ===
+// === END OF APP_CONTROLLER.JS (v268.6) ===
