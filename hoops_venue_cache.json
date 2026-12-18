@@ -17,17 +17,41 @@
     "lon": -84.39,
     "tz": -5
   },
+  "auburn|al|usa": {
+    "elev_m": 215,
+    "lat": 32.61,
+    "lon": -85.48,
+    "tz": -6
+  },
+  "baltimore|md|usa": {
+    "elev_m": 10,
+    "lat": 39.29,
+    "lon": -76.61,
+    "tz": -5
+  },
   "birmingham|al|usa": {
     "elev_m": 187,
     "lat": 33.52,
     "lon": -86.8,
     "tz": -6
   },
+  "blacksburg|va|usa": {
+    "elev_m": 633,
+    "lat": 37.23,
+    "lon": -80.41,
+    "tz": -5
+  },
   "bloomington|in|usa": {
     "elev_m": 235,
     "lat": 39.17,
     "lon": -86.53,
     "tz": -5
+  },
+  "boulder|co|usa": {
+    "elev_m": 1624,
+    "lat": 40.01,
+    "lon": -105.27,
+    "tz": -7
   },
   "brookings|sd|usa": {
     "elev_m": 494,
@@ -47,10 +71,22 @@
     "lon": -87.65,
     "tz": -6
   },
+  "cincinnati|oh|usa": {
+    "elev_m": 191,
+    "lat": 39.13,
+    "lon": -84.51,
+    "tz": -5
+  },
   "cleveland|oh|usa": {
     "elev_m": 199,
     "lat": 41.5,
     "lon": -81.7,
+    "tz": -5
+  },
+  "college park|md|usa": {
+    "elev_m": 21,
+    "lat": 38.98,
+    "lon": -76.94,
     "tz": -5
   },
   "college station|tx|usa": {
@@ -58,6 +94,18 @@
     "lat": 30.63,
     "lon": -96.33,
     "tz": -6
+  },
+  "columbia|sc|usa": {
+    "elev_m": 89,
+    "lat": 34.0,
+    "lon": -81.03,
+    "tz": -5
+  },
+  "columbus|oh|usa": {
+    "elev_m": 235,
+    "lat": 39.96,
+    "lon": -83.0,
+    "tz": -5
   },
   "corvallis|or|usa": {
     "elev_m": 71,
@@ -89,6 +137,12 @@
     "lon": -78.9,
     "tz": -5
   },
+  "east lansing|mi|usa": {
+    "elev_m": 261,
+    "lat": 42.74,
+    "lon": -84.48,
+    "tz": -5
+  },
   "edwardsville|il|usa": {
     "elev_m": 165,
     "lat": 38.81,
@@ -99,6 +153,12 @@
     "elev_m": 118,
     "lat": 37.97,
     "lon": -87.56,
+    "tz": -6
+  },
+  "fayetteville|ar|usa": {
+    "elev_m": 427,
+    "lat": 36.06,
+    "lon": -94.16,
     "tz": -6
   },
   "fort collins|co|usa": {
@@ -149,6 +209,18 @@
     "lon": -117.82,
     "tz": -8
   },
+  "las vegas|nv|usa": {
+    "elev_m": 610,
+    "lat": 36.17,
+    "lon": -115.14,
+    "tz": -8
+  },
+  "lexington|ky|usa": {
+    "elev_m": 295,
+    "lat": 37.99,
+    "lon": -84.48,
+    "tz": -5
+  },
   "lincoln|ne|usa": {
     "elev_m": 367,
     "lat": 40.8,
@@ -167,11 +239,23 @@
     "lon": -79.14,
     "tz": -5
   },
+  "milwaukee|wi|usa": {
+    "elev_m": 188,
+    "lat": 43.04,
+    "lon": -87.91,
+    "tz": -6
+  },
   "missoula|mt|usa": {
     "elev_m": 978,
     "lat": 46.87,
     "lon": -113.99,
     "tz": -7
+  },
+  "morgantown|wv|usa": {
+    "elev_m": 271,
+    "lat": 39.63,
+    "lon": -79.96,
+    "tz": -5
   },
   "nashville|tn|usa": {
     "elev_m": 170,
@@ -179,10 +263,22 @@
     "lon": -86.78,
     "tz": -6
   },
+  "new orleans|la|usa": {
+    "elev_m": 150,
+    "lat": 29.95,
+    "lon": -90.08,
+    "tz": -6
+  },
   "new rochelle|ny|usa": {
     "elev_m": 26,
     "lat": 40.91,
     "lon": -73.78,
+    "tz": -5
+  },
+  "niagara falls|ny|usa": {
+    "elev_m": 187,
+    "lat": 43.09,
+    "lon": -79.06,
     "tz": -5
   },
   "normal|il|usa": {
@@ -203,6 +299,24 @@
     "lon": -111.97,
     "tz": -7
   },
+  "omaha|ne|usa": {
+    "elev_m": 323,
+    "lat": 41.26,
+    "lon": -95.94,
+    "tz": -6
+  },
+  "orlando|fl|usa": {
+    "elev_m": 30,
+    "lat": 28.54,
+    "lon": -81.38,
+    "tz": -5
+  },
+  "oxford|ms|usa": {
+    "elev_m": 154,
+    "lat": 34.37,
+    "lon": -89.52,
+    "tz": -6
+  },
   "pittsburgh|pa|usa": {
     "elev_m": 233,
     "lat": 40.44,
@@ -213,6 +327,18 @@
     "elev_m": 1360,
     "lat": 42.87,
     "lon": -112.45,
+    "tz": -7
+  },
+  "providence|ri|usa": {
+    "elev_m": 2,
+    "lat": 41.82,
+    "lon": -71.41,
+    "tz": -5
+  },
+  "provo|ut|usa": {
+    "elev_m": 1387,
+    "lat": 40.23,
+    "lon": -111.66,
     "tz": -7
   },
   "reno|nv|usa": {
@@ -245,6 +371,24 @@
     "lon": -121.89,
     "tz": -8
   },
+  "seattle|wa|usa": {
+    "elev_m": 56,
+    "lat": 47.61,
+    "lon": -122.33,
+    "tz": -8
+  },
+  "south orange|nj|usa": {
+    "elev_m": 45,
+    "lat": 40.75,
+    "lon": -74.26,
+    "tz": -5
+  },
+  "spokane|wa|usa": {
+    "elev_m": 571,
+    "lat": 47.66,
+    "lon": -117.43,
+    "tz": -8
+  },
   "st. george|ut|usa": {
     "elev_m": 823,
     "lat": 37.1,
@@ -257,11 +401,41 @@
     "lon": -122.17,
     "tz": -8
   },
+  "starkville|ms|usa": {
+    "elev_m": 101,
+    "lat": 33.45,
+    "lon": -88.82,
+    "tz": -6
+  },
   "staten island|ny|usa": {
     "elev_m": 21,
     "lat": 40.56,
     "lon": -74.14,
     "tz": -5
+  },
+  "stockton|ca|usa": {
+    "elev_m": 4,
+    "lat": 37.96,
+    "lon": -121.29,
+    "tz": -8
+  },
+  "stony brook|ny|usa": {
+    "elev_m": 27,
+    "lat": 40.93,
+    "lon": -73.14,
+    "tz": -5
+  },
+  "syracuse|ny|usa": {
+    "elev_m": 121,
+    "lat": 43.05,
+    "lon": -76.15,
+    "tz": -5
+  },
+  "tucson|az|usa": {
+    "elev_m": 759,
+    "lat": 32.22,
+    "lon": -110.93,
+    "tz": -7
   },
   "valparaiso|in|usa": {
     "elev_m": 242,
@@ -273,6 +447,18 @@
     "elev_m": 7,
     "lat": 38.9,
     "lon": -77.04,
+    "tz": -5
+  },
+  "wichita|ks|usa": {
+    "elev_m": 396,
+    "lat": 37.69,
+    "lon": -97.34,
+    "tz": -6
+  },
+  "winston-salem|nc|usa": {
+    "elev_m": 293,
+    "lat": 36.1,
+    "lon": -80.24,
     "tz": -5
   },
   "worcester|ma|usa": {
