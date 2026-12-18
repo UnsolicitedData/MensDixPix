@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v336.2)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v336.3)
 100% Isolated from Football (NEVER reads or writes data.json, scraper.py, or v250_core_engine.py).
 Target Feed: ./hoops_data.json  |  Consumed by: js/app_controller.js (v268.5 HoopsState) & js/math_engine.js (v336.0)
 
@@ -12,7 +12,7 @@ Pipeline:
                  Open -> Current Steam & missing-market backfill (totals/MLs/mid-majors).
        - Tier 2 (#1 $0 Backup): theScore (`THESCORE_FREE`) full D-I board with open/current odds.
        - Tier 3 (#2 $0 Backup): ESPN Free Odds (`ESPN_FREE`).
-  3. Unordered ESPN MBB Scoreboard sync across [today - 2d .. today + 3d] (groups=50&limit=400) for
+  3. Unordered ESPN MBB Scoreboard sync across [today - 4d .. today + 3d] (groups=50&limit=400) for
      exact neutral-site/venue metadata, automatic Postseason Regime detection (`REGULAR` / `CONF_TOURNEY` /
      `MARCH_MADNESS`), and score grading with automatic score-swap on flipped neutral matchups.
   4. Runs ncaab_core_engine.py (v336.0: Clean D-I Flat-Decay Ridge C3, T1 Asymmetric Tempo, PBP Clutch FT
@@ -44,7 +44,7 @@ ODDS_API_KEYS = [
 ]
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixHoopsScraper/336.2",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixHoopsScraper/336.3",
     "Accept": "application/json",
 }
 
@@ -58,6 +58,155 @@ SMASH_EV_CUTOFF = 10.0
 PASS_EV_CUTOFF = -19.0
 ML_DOG_SMASH_FLOOR = 0.587
 BLOWOUT_SMASH_CAP = 22.5
+
+# Comprehensive fallback/legacy code aliases -> canonical ESPN MBB abbreviations
+HOOPS_SCRAPER_CODE_ALIASES = {
+    "ILLS": "ILST", "MURS": "MUR", "COPS": "COPP", "MTS": "MSM", "MTST": "MSM",
+    "GRAS": "GRAM", "NICS": "NICH", "JACS": "JKST", "CLES": "CLE", "ORES": "ORST",
+    "BCU": "COOK", "BETH": "COOK", "IDST": "IDST", "UCD": "UCD", "LOYC": "LUC",
+    "LOY": "LUC", "HCU": "HCU", "HC": "HC", "TAMU": "TAMU", "TA&M": "TAMU",
+    "MAN": "MAN", "WAG": "WAG", "MTSU": "MTSU", "UAB": "UAB", "GB": "GB",
+    "UND": "UND", "NCAT": "NCAT", "HOW": "HOW", "IOWA": "IOWA", "OU": "OU",
+    "DUKE": "DUKE", "NEB": "NEB", "LIB": "LIB", "CLT": "CLT", "UIC": "UIC",
+    "FAU": "FAU", "CSU": "CSU", "NEV": "NEV", "CONN": "UCONN", "STJ": "SJU",
+    "WISC": "WIS", "MIZ": "MIZZ", "SC": "SCAR", "KU": "KAN", "OKLA": "OU",
+    "BAMA": "ALA", "SFLA": "USF", "SMISS": "USM", "LATECH": "LT", "BOIS": "BSU",
+    "M-OH": "MIOH", "UL": "ULL", "UMASS": "MASS", "NCSU": "NCST",
+    "SAMH": "SHSU", "SHST": "SHSU", "SEMO": "SEMO", "SELA": "SELA",
+    "NWST": "NWST", "MVSU": "MVSU", "PVAM": "PV", "TXSO": "TXSO",
+    "ALST": "ALST", "ALCN": "ALCN", "AAMU": "AAMU", "UAPB": "UAPB",
+    "FAMU": "FAMU", "MDES": "UMES", "DSU": "DSU", "MSU": "MSU", "MORG": "MORG",
+    "SCST": "SCST", "NORF": "NORF", "NORS": "NORF", "NCCU": "NCCU",
+    "CHSO": "CHSO", "WEBB": "GWEB", "PRES": "PRES", "UPST": "UPST",
+    "UNCA": "UNCA", "UNCG": "UNCG", "UNCW": "UNCW", "WCU": "WCU",
+    "ETSU": "ETSU", "VMI": "VMI", "CIT": "CIT", "WOF": "WOF", "FUR": "FUR",
+    "SAM": "SAM", "MER": "MER", "UTC": "UTC", "CHATT": "UTC",
+    "NIU": "NIU", "SIU": "SIU", "EIU": "EIU", "WIU": "WIU", "SIUE": "SIUE",
+    "NKU": "NKU", "EKU": "EKU", "WKU": "WKU", "EMU": "EMU", "WMU": "WMU", "CMU": "CMU",
+    "EWU": "EWU", "NAU": "NAU", "SUU": "SUU", "UVU": "UVU", "GCU": "GCU",
+    "NMSU": "NMSU", "UNM": "UNM", "SJSU": "SJSU", "SDSU": "SDSU", "FRES": "FRES",
+    "UNLV": "UNLV", "USU": "USU", "WYO": "WYO", "AFA": "AFA", "HAW": "HAW",
+    "UCSB": "UCSB", "UCSD": "UCSD", "UCI": "UCI", "UCR": "UCR", "LBSU": "LBSU",
+    "CSUN": "CSUN", "CSUF": "CSUF", "CSUB": "CSUB", "CP": "CP", "SAC": "SAC",
+    "PORT": "PORT", "PRST": "PRST", "GONZ": "GONZ", "SMC": "SMC", "SCU": "SCU",
+    "LMU": "LMU", "PEP": "PEP", "USD": "USD", "USF": "USF", "PAC": "PAC",
+    "WSU": "WSU", "ORST": "ORST", "CAL": "CAL", "STAN": "STAN", "UCLA": "UCLA",
+    "USC": "USC", "ARIZ": "ARIZ", "ASU": "ASU", "COLO": "COLO", "UTAH": "UTAH",
+    "BYU": "BYU", "TCU": "TCU", "TTU": "TTU", "BAY": "BAY", "HOU": "HOU",
+    "UCF": "UCF", "CIN": "CIN", "WVU": "WVU", "ISU": "ISU", "KSU": "KSU",
+    "OKST": "OKST", "TEX": "TEX", "ARK": "ARK", "LSU": "LSU", "MISS": "MISS",
+    "MSST": "MSST", "AUB": "AUB", "UGA": "UGA", "FLA": "FLA", "TENN": "TENN",
+    "VAN": "VAN", "UK": "UK", "UNC": "UNC", "WAKE": "WAKE", "CLEM": "CLEM",
+    "GT": "GT", "FSU": "FSU", "MIA": "MIA", "VT": "VT", "UVA": "UVA",
+    "PITT": "PITT", "SYR": "SYR", "BC": "BC", "ND": "ND", "SMU": "SMU",
+}
+
+_SCRAPER_SAINT_NEXT = {
+    "john", "johns", "joseph", "josephs", "mary", "marys", "louis", "bonaventure",
+    "peter", "peters", "thomas", "francis", "stephen", "charles", "elizabeth",
+    "clair", "cloud", "edward", "leo", "rose", "xavier", "martin", "anselm",
+}
+
+_STOP_NAME_TOKENS = {"university", "college", "of", "the", "at", "and", "&"}
+
+
+def canon_hoops_code(raw):
+    c = str(raw or "").strip().upper()
+    if not c:
+        return ""
+    c = HOOPS_SCRAPER_CODE_ALIASES.get(c, c)
+    mapped = ncaab.map_hoops_code(c)
+    return HOOPS_SCRAPER_CODE_ALIASES.get(mapped, mapped)
+
+
+def canon_hoops_name(name):
+    """Self-contained canonical team-name normalizer (resilient even if ncaab_core_engine is older)."""
+    if not name:
+        return ""
+    s = str(name).lower()
+    s = s.replace("é", "e").replace("á", "a").replace("ó", "o").replace("í", "i").replace("ú", "u")
+    s = s.replace("’", "'")
+    s = re.sub(r"'s\b", "s", s)
+    s = s.replace("'", " ").replace(".", " ").replace("-", " ")
+    s = re.sub(r"[^a-z0-9&\s]+", " ", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    s = re.sub(r"\bsaint\b", "st", s)
+    s = re.sub(r"\bmt\b", "mount", s)
+    s = re.sub(r"\bn\s+carolina\b", "north carolina", s)
+    s = re.sub(r"\bs\s+carolina\b", "south carolina", s)
+    s = re.sub(r"\bn\s+dakota\b", "north dakota", s)
+    s = re.sub(r"\bs\s+dakota\b", "south dakota", s)
+    s = re.sub(r"\bw\s+virginia\b", "west virginia", s)
+    s = re.sub(r"\bcal\s+st\b", "cal state", s)
+    s = re.sub(r"\ba\s+and\s+t\b", "a&t", s)
+    s = re.sub(r"\ba\s+and\s+m\b", "a&m", s)
+    toks = s.split()
+    out = []
+    for i, tk in enumerate(toks):
+        if tk == "st" and i > 0:
+            nxt = toks[i + 1] if i + 1 < len(toks) else ""
+            prev = toks[i - 1]
+            if nxt not in _SCRAPER_SAINT_NEXT and prev not in ("mount", "mt", "fort", "ft"):
+                out.append("state")
+            else:
+                out.append(tk)
+        else:
+            out.append(tk)
+    joined = " ".join(out)
+    return ncaab.norm_hoops_name(joined) or joined
+
+
+def _team_name_variants(full_name="", short_name="", location="", mascot=""):
+    """Generates exact & mascot-stripped canonical variants for resilient ESPN <-> Odds API matching."""
+    out = set()
+    for raw in (full_name, short_name, location):
+        if not raw:
+            continue
+        cn = canon_hoops_name(raw)
+        if cn:
+            out.add(cn)
+            toks = cn.split()
+            if len(toks) >= 2:
+                out.add(" ".join(toks[:-1]))
+            if len(toks) >= 3:
+                out.add(" ".join(toks[:-2]))
+    if full_name and mascot:
+        stripped = re.sub(r"\s+" + re.escape(str(mascot).strip()) + r"$", "", str(full_name).strip(), flags=re.I)
+        cn_s = canon_hoops_name(stripped)
+        if cn_s:
+            out.add(cn_s)
+    out.discard("")
+    return out
+
+
+def _team_tokens(name_str):
+    cn = canon_hoops_name(name_str)
+    return {t for t in cn.split() if t and t not in _STOP_NAME_TOKENS and len(t) >= 2}
+
+
+def _name_match_score(query_name, query_code, cand_variants, cand_code):
+    qc = canon_hoops_code(query_code)
+    cc = canon_hoops_code(cand_code)
+    if qc and cc and qc == cc:
+        return 1.0
+    q_vars = _team_name_variants(query_name)
+    if q_vars and cand_variants and (q_vars & cand_variants):
+        return 0.96
+    qt = _team_tokens(query_name)
+    if not qt:
+        return 0.0
+    best = 0.0
+    for cv in cand_variants:
+        ct = {t for t in cv.split() if t and t not in _STOP_NAME_TOKENS and len(t) >= 2}
+        if not ct:
+            continue
+        inter = len(qt & ct)
+        if inter == 0:
+            continue
+        score = inter / float(min(len(qt), len(ct)))
+        if inter >= 2 or (len(qt) == 1 and inter == 1 and len(ct) <= 2):
+            best = max(best, score * 0.90)
+    return best
 
 
 # ==============================================================================
@@ -459,15 +608,17 @@ def _parse_espn_odds_list(odds_list, home_code, away_code):
     return None
 
 
-def fetch_espn_hoops_events(now_utc=None, days_back=2, days_forward=3):
+def fetch_espn_hoops_events(now_utc=None, days_back=4, days_forward=3):
     """
     Pulls ESPN Men's CBB scoreboard across [today - days_back .. today + days_forward]
-    and indexes every event in BOTH (away, home) and reversed (home, away) order so
-    flipped neutral-site designations always match the right venue & swap scores cleanly.
+    and indexes every event by date (+/-1d) + dateless fallback across:
+      - Canonical & raw ESPN abbreviations (direct + reversed)
+      - Full displayName, shortDisplayName, location, and mascot-stripped school variants (direct + reversed)
+      - Structured event list for token-overlap fallback so 100% of D-I matchups resolve cleanly.
     """
     ref = now_utc or datetime.now(timezone.utc)
     ymd_list = [(ref + timedelta(days=d)).strftime("%Y%m%d") for d in range(-days_back, days_forward + 1)]
-    lookup = {}
+    lookup = {"__events__": []}
     free_odds_games = []
     seen_event_ids = set()
 
@@ -505,12 +656,21 @@ def fetch_espn_hoops_events(now_utc=None, days_back=2, days_forward=3):
 
             ht = hc.get("team") or {}
             at = ac.get("team") or {}
-            h_abbr = ncaab.map_hoops_code(ht.get("abbreviation"))
-            a_abbr = ncaab.map_hoops_code(at.get("abbreviation"))
+            h_raw_ab = str(ht.get("abbreviation") or "").strip().upper()
+            a_raw_ab = str(at.get("abbreviation") or "").strip().upper()
+            h_abbr = canon_hoops_code(h_raw_ab)
+            a_abbr = canon_hoops_code(a_raw_ab)
             h_full = str(ht.get("displayName") or ht.get("name") or h_abbr).strip()
             a_full = str(at.get("displayName") or at.get("name") or a_abbr).strip()
-            h_nk = ncaab.norm_hoops_name(h_full)
-            a_nk = ncaab.norm_hoops_name(a_full)
+            h_short = str(ht.get("shortDisplayName") or "").strip()
+            a_short = str(at.get("shortDisplayName") or "").strip()
+            h_loc = str(ht.get("location") or "").strip()
+            a_loc = str(at.get("location") or "").strip()
+            h_masc = str(ht.get("name") or "").strip()
+            a_masc = str(at.get("name") or "").strip()
+
+            h_vars = _team_name_variants(h_full, h_short, h_loc, h_masc)
+            a_vars = _team_name_variants(a_full, a_short, a_loc, a_masc)
             h_sc = int(round(float(hc.get("score") or 0)))
             a_sc = int(round(float(ac.get("score") or 0)))
 
@@ -519,15 +679,17 @@ def fetch_espn_hoops_events(now_utc=None, days_back=2, days_forward=3):
             commence_iso = str(c0.get("date") or ev.get("date") or "")
             if commence_iso and not commence_iso.endswith("Z"):
                 commence_iso = commence_iso[:16] + ":00Z" if len(commence_iso) == 16 else commence_iso
+            ev_date_iso = commence_iso[:10]
 
             notes = c0.get("notes") or []
             headline = " | ".join(str(n.get("headline") or "") for n in notes if isinstance(n, dict))
             st_num = int((ev.get("season") or {}).get("type") or 2)
-            post_regime, post_round = ncaab.classify_hoops_postseason(headline, st_num, commence_iso[:10])
+            post_regime, post_round = ncaab.classify_hoops_postseason(headline, st_num, ev_date_iso)
 
             base_rec = {
                 "event_id": eid,
                 "commence_time": commence_iso,
+                "date_iso": ev_date_iso,
                 "state": state,
                 "completed": completed,
                 "home_code": h_abbr, "away_code": a_abbr,
@@ -543,6 +705,8 @@ def fetch_espn_hoops_events(now_utc=None, days_back=2, days_forward=3):
                 "venue_country": str(addr.get("country") or "USA").strip(),
                 "indoor": bool(venue.get("indoor", True)),
                 "swapped": False,
+                "_home_vars": h_vars,
+                "_away_vars": a_vars,
             }
             rev_rec = dict(base_rec)
             rev_rec.update({
@@ -550,14 +714,43 @@ def fetch_espn_hoops_events(now_utc=None, days_back=2, days_forward=3):
                 "home_full": a_full, "away_full": h_full,
                 "home_score": a_sc, "away_score": h_sc,
                 "swapped": True,
+                "_home_vars": a_vars,
+                "_away_vars": h_vars,
             })
 
-            if a_abbr and h_abbr:
-                lookup[f"code:{a_abbr}__{h_abbr}"] = base_rec
-                lookup.setdefault(f"code:{h_abbr}__{a_abbr}", rev_rec)
-            if a_nk and h_nk:
-                lookup[f"name:{a_nk}__{h_nk}"] = base_rec
-                lookup.setdefault(f"name:{h_nk}__{a_nk}", rev_rec)
+            lookup["__events__"].append((base_rec, rev_rec))
+
+            day_prefixes = ["any"]
+            if ev_date_iso:
+                try:
+                    d0 = datetime.strptime(ev_date_iso, "%Y-%m-%d").date()
+                    day_prefixes = [
+                        ev_date_iso,
+                        (d0 - timedelta(days=1)).strftime("%Y-%m-%d"),
+                        (d0 + timedelta(days=1)).strftime("%Y-%m-%d"),
+                        "any",
+                    ]
+                except ValueError:
+                    day_prefixes = [ev_date_iso, "any"]
+
+            a_codes = {c for c in (a_abbr, a_raw_ab) if c}
+            h_codes = {c for c in (h_abbr, h_raw_ab) if c}
+
+            for pref in day_prefixes:
+                for ac_k in a_codes:
+                    for hc_k in h_codes:
+                        k_dir = f"{pref}|code:{ac_k}__{hc_k}"
+                        k_rev = f"{pref}|code:{hc_k}__{ac_k}"
+                        if pref == ev_date_iso or k_dir not in lookup:
+                            lookup[k_dir] = base_rec
+                        lookup.setdefault(k_rev, rev_rec)
+                for av in a_vars:
+                    for hv in h_vars:
+                        k_dir = f"{pref}|name:{av}__{hv}"
+                        k_rev = f"{pref}|name:{hv}__{av}"
+                        if pref == ev_date_iso or k_dir not in lookup:
+                            lookup[k_dir] = base_rec
+                        lookup.setdefault(k_rev, rev_rec)
 
             parsed_od = _parse_espn_odds_list(c0.get("odds"), h_abbr, a_abbr)
             if parsed_od and state == "pre":
@@ -571,18 +764,75 @@ def fetch_espn_hoops_events(now_utc=None, days_back=2, days_forward=3):
     return lookup, free_odds_games
 
 
-def lookup_espn_hoops_event(espn_lookup, away_code, home_code, away_full="", home_full=""):
-    """Unordered lookup: matches exact orientation first, then reversed orientation (with scores auto-swapped)."""
-    ac = ncaab.map_hoops_code(away_code)
-    hc = ncaab.map_hoops_code(home_code)
-    an = ncaab.norm_hoops_name(away_full)
-    hn = ncaab.norm_hoops_name(home_full)
+def lookup_espn_hoops_event(espn_lookup, away_code, home_code, away_full="", home_full="", date_iso=""):
+    """
+    Multi-tier unordered ESPN MBB lookup (date-aware +/-1d):
+      1. Exact canonical name & mascot-stripped school variants
+      2. Canonical & raw code pairs
+      3. Token-overlap fuzzy fallback (both teams >= 0.72 & date within +/-1d)
+    """
+    if not espn_lookup:
+        return None
+    dt_s = str(date_iso or "")[:10]
+    prefixes = [dt_s, "any"] if dt_s else ["any"]
 
-    if an and hn and f"name:{an}__{hn}" in espn_lookup:
-        return espn_lookup[f"name:{an}__{hn}"]
-    if ac and hc and f"code:{ac}__{hc}" in espn_lookup:
-        return espn_lookup[f"code:{ac}__{hc}"]
-    return None
+    ac = canon_hoops_code(away_code)
+    hc = canon_hoops_code(home_code)
+    raw_ac = str(away_code or "").strip().upper()
+    raw_hc = str(home_code or "").strip().upper()
+    a_vars = _team_name_variants(away_full)
+    h_vars = _team_name_variants(home_full)
+
+    for pref in prefixes:
+        if a_vars and h_vars:
+            for av in a_vars:
+                for hv in h_vars:
+                    hit = espn_lookup.get(f"{pref}|name:{av}__{hv}")
+                    if hit:
+                        return hit
+        for ac_k in ({ac, raw_ac} - {""}):
+            for hc_k in ({hc, raw_hc} - {""}):
+                hit = espn_lookup.get(f"{pref}|code:{ac_k}__{hc_k}")
+                if hit:
+                    return hit
+
+    ev_pairs = espn_lookup.get("__events__") or []
+    if not ev_pairs or (not away_full and not home_full):
+        return None
+
+    target_date = None
+    if dt_s:
+        try:
+            target_date = datetime.strptime(dt_s, "%Y-%m-%d").date()
+        except ValueError:
+            target_date = None
+
+    best_rec = None
+    best_score = 0.0
+    for base_rec, rev_rec in ev_pairs:
+        if target_date and base_rec.get("date_iso"):
+            try:
+                ev_d = datetime.strptime(base_rec["date_iso"], "%Y-%m-%d").date()
+                if abs((ev_d - target_date).days) > 1:
+                    continue
+            except ValueError:
+                pass
+        sa1 = _name_match_score(away_full, away_code, base_rec["_away_vars"], base_rec["away_code"])
+        sh1 = _name_match_score(home_full, home_code, base_rec["_home_vars"], base_rec["home_code"])
+        if sa1 >= 0.72 and sh1 >= 0.72:
+            sc1 = sa1 + sh1 + 0.02
+            if sc1 > best_score:
+                best_score = sc1
+                best_rec = base_rec
+        sa2 = _name_match_score(away_full, away_code, rev_rec["_away_vars"], rev_rec["away_code"])
+        sh2 = _name_match_score(home_full, home_code, rev_rec["_home_vars"], rev_rec["home_code"])
+        if sa2 >= 0.72 and sh2 >= 0.72:
+            sc2 = sa2 + sh2
+            if sc2 > best_score:
+                best_score = sc2
+                best_rec = rev_rec
+
+    return best_rec
 
 
 def fetch_live_hoops_odds(thescore_fallback, espn_fallback):
@@ -818,23 +1068,64 @@ def calc_total_clv(direction, locked_tot, closing_tot):
     return round(float(closing_tot) - float(locked_tot), 1)
 
 
+def _parse_utc_iso(iso_str):
+    if not iso_str:
+        return None
+    try:
+        return datetime.strptime(str(iso_str)[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+    except Exception:
+        return None
+
+
+def _entry_pair_sig(away_full, home_full, away_code, home_code, date_iso):
+    an = canon_hoops_name(away_full) or canon_hoops_code(away_code).lower()
+    hn = canon_hoops_name(home_full) or canon_hoops_code(home_code).lower()
+    dt = str(date_iso or "")[:10]
+    if not an or not hn:
+        return None
+    return (tuple(sorted((an, hn))), dt)
+
+
 def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts_lookup, now_utc, flagship_slots, porkys_by_gid):
-    entries = dict((existing_ledger or {}).get("entries") or {})
+    raw_entries = dict((existing_ledger or {}).get("entries") or {})
+    entries = {}
+
+    # 0. Deduplicate any legacy fallback-code duplicates (e.g. ILLS@MURS vs ILST@MUR on same date)
+    sig_to_gid = {}
+    for gid, ent in raw_entries.items():
+        if not isinstance(ent, dict):
+            continue
+        dt_s = ent.get("date_label") or str(ent.get("commence_time") or "")[:10]
+        sig = _entry_pair_sig(ent.get("away_full_name", ""), ent.get("home_full_name", ""), ent.get("away_team", ""), ent.get("home_team", ""), dt_s)
+        if sig and sig in sig_to_gid:
+            prev_gid = sig_to_gid[sig]
+            prev_ent = entries[prev_gid]
+            prev_rank = (2 if prev_ent.get("status") == "FINAL" else (1 if prev_ent.get("is_locked") else 0))
+            cur_rank = (2 if ent.get("status") == "FINAL" else (1 if ent.get("is_locked") else 0))
+            if cur_rank > prev_rank:
+                del entries[prev_gid]
+                entries[gid] = ent
+                sig_to_gid[sig] = gid
+            continue
+        entries[gid] = ent
+        if sig:
+            sig_to_gid[sig] = gid
 
     # 1. Upsert pre-tip / active games into ledger entries & freeze snapshot when tip-off hits
     for g in active_games:
         gid = g["game_id"]
-        espn_m = lookup_espn_hoops_event(espn_lookup, g["away_team"], g["home_team"], g["away_full_name"], g["home_full_name"])
-        comm_dt = None
-        try:
-            comm_dt = datetime.strptime(g["commence_time"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
-        except Exception:
-            pass
+        dt_s = str(g.get("commence_time") or "")[:10]
+        espn_m = lookup_espn_hoops_event(
+            espn_lookup, g["away_team"], g["home_team"],
+            g["away_full_name"], g["home_full_name"], date_iso=dt_s,
+        )
+        comm_dt = _parse_utc_iso(g.get("commence_time"))
         started = bool((comm_dt and now_utc >= comm_dt) or (espn_m and espn_m["state"] in ("in", "post")))
 
-        prev = entries.get(gid)
+        sig = _entry_pair_sig(g["away_full_name"], g["home_full_name"], g["away_team"], g["home_team"], dt_s)
+        prev_gid = gid if gid in entries else (sig_to_gid.get(sig) if sig else None)
+        prev = entries.get(prev_gid) if prev_gid else None
         if prev and prev.get("is_locked"):
-            # Never overwrite locked pre-tip closing numbers!
             continue
 
         vm = g["v250_model"]
@@ -846,13 +1137,21 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
         tot_line = vm["vegas_tot"]
         tot_label = f"{g['away_team']}/{g['home_team']} {tot_dir} {tot_line}"
 
+        bd_home_sp = float(vm.get("fair_home_bd", vm["fair_home_sp"]))
+        bd_pick_fair = round(bd_home_sp if pick_home else -bd_home_sp, 2)
+        bd_sp_prob = ncaab.win_prob(float(sp_line) - bd_pick_fair)
+        bd_sp_ev = ncaab.calc_ev_and_kelly(bd_sp_prob, -110)["ev_pct"]
+
+        bd_fair_tot = float(vm.get("fair_tot_bd", vm["fair_tot"]))
+        bd_tot_prob = max(0.50, ncaab.win_prob(abs(bd_fair_tot - float(tot_line)), ncaab.NCAAB_TOTAL_LOGISTIC_K))
+        bd_tot_ev = ncaab.calc_ev_and_kelly(bd_tot_prob, -110)["ev_pct"]
+
         open_home_sp = g.get("open_home_sp")
         open_tot = g.get("open_tot")
         open_pick_line = (float(open_home_sp) if pick_home else float(-open_home_sp)) if open_home_sp is not None else None
         sp_steam_for_pick = round(open_pick_line - sp_line, 1) if open_pick_line is not None else None
         tot_steam_for_pick = calc_total_clv(tot_dir, open_tot, tot_line) if open_tot is not None else None
 
-        # Determine outright ML winner call
         ml_pick_home = vm["fair_home_sp"] <= 0.0
         ml_team = g["home_team"] if ml_pick_home else g["away_team"]
         ml_win_pct = round(ncaab.win_prob(abs(vm["fair_home_sp"]), ncaab.NCAAB_ML_LOGISTIC_K) * 100.0, 1)
@@ -872,10 +1171,35 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
         sp_ceil_line = math.floor(sp_line - 3.5) + 0.5
 
         pork = porkys_by_gid.get(gid)
+        porkys_record = None
+        if pork:
+            porkys_record = {
+                "porkys_slot": pork.get("porkys_slot", "DAY-SHIFT TRAP #1"),
+                "is_core_three": bool(pork.get("is_core_three", True)),
+                "trap_label": pork["trap_label"],
+                "trap_line": pork["trap_line"],
+                "trap_proj": round(-vm["pick_fair"], 2),
+                "trap_ev_pct": pork["trap_ev_pct"],
+                "fade_label": sp_label,
+                "fade_team": sp_team,
+                "fade_is_home": pick_home,
+                "fade_line": sp_line,
+                "fade_proj": round(vm["pick_fair"], 2),
+                "fade_ev_pct": vm["sp_ev_pct"],
+                "safe_floor_hook": cushion["alt_line"],
+                "safe_floor_label": cushion["alt_label"],
+                "safe_floor_win_pct": cushion.get("alt_prob_pct", 78.0),
+                "result_floor": "PENDING",
+                "result_straight": "PENDING",
+                "floor_miss_by": 0.0,
+                "straight_miss_by": 0.0,
+                "trap_dodged": False,
+            }
+
         entry_obj = {
             "game_id": gid,
             "league": "NCAAB",
-            "date_label": g["commence_time"][:10],
+            "date_label": dt_s,
             "commence_time": g["commence_time"],
             "matchup": f"{g['away_team']} @ {g['home_team']}",
             "away_team": g["away_team"], "home_team": g["home_team"],
@@ -889,6 +1213,7 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
             "trap_pick_label": pork["trap_label"] if pork else "",
             "trap_vegas_line": pork["trap_line"] if pork else None,
             "trap_tip_ev_pct": pork["trap_ev_pct"] if pork else None,
+            "porkys_record": porkys_record,
             "spread_record": {
                 "pick_team": sp_team, "is_home": pick_home, "pick_label": sp_label,
                 "vegas_line": sp_line, "odds": -110,
@@ -897,6 +1222,9 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
                 "tip_proj": round(vm["pick_fair"], 2),
                 "tip_win_pct": round(vm["sp_win_prob"] * 100.0, 1),
                 "tip_ev_pct": vm["sp_ev_pct"],
+                "bd_proj": bd_pick_fair,
+                "bd_win_pct": round(bd_sp_prob * 100.0, 1),
+                "bd_ev_pct": bd_sp_ev,
                 "tier_badge": vm["sp_tier"],
                 "conv_tier": vm.get("conv_tier", ""),
                 "conv_label": vm.get("conv_label", ""),
@@ -904,9 +1232,12 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
                 "is_p1_elite": vm.get("conv_tier") in ("TIER_A_X7", "TIER_B_X10"),
                 "safe_floor_line": cushion["alt_line"],
                 "safe_floor_label": cushion["alt_label"],
+                "safe_floor_win_pct": cushion.get("alt_prob_pct", 78.0),
                 "ceiling_line": sp_ceil_line,
+                "bd_alt_label": f"Alt {sp_ceil_line:+.1f} (+145)",
                 "flagship_slot": sp_slot,
-                "result_tip": "PENDING", "result_floor": "PENDING", "result_ceiling": "PENDING", "miss_by_pts": 0.0,
+                "result_tip": "PENDING", "result_bd": "PENDING", "result_floor": "PENDING", "result_ceiling": "PENDING",
+                "miss_by_pts": 0.0, "floor_miss_by": 0.0, "ceiling_miss_by": 0.0,
             },
             "total_record": {
                 "direction": tot_dir, "pick_label": tot_label,
@@ -916,12 +1247,19 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
                 "tip_proj": vm["fair_tot"],
                 "tip_win_pct": round(vm["tot_win_prob"] * 100.0, 1),
                 "tip_ev_pct": vm["tot_ev_pct"],
+                "bd_proj": round(bd_fair_tot, 1),
+                "bd_win_pct": round(bd_tot_prob * 100.0, 1),
+                "bd_ev_pct": bd_tot_ev,
                 "tier_badge": vm["tot_tier"],
                 "conv_label": vm.get("tot_trigger_label", ""),
                 "safe_floor_line": tot_floor_line,
+                "safe_floor_label": f"Alt {tot_dir} {tot_floor_line:.1f} (-175)",
+                "safe_floor_win_pct": 76.0,
                 "ceiling_line": tot_ceil_line,
+                "bd_alt_label": f"Alt {tot_dir} {tot_ceil_line:.1f} (+155)",
                 "flagship_slot": tot_slot,
-                "result_tip": "PENDING", "result_floor": "PENDING", "result_ceiling": "PENDING", "miss_by_pts": 0.0,
+                "result_tip": "PENDING", "result_bd": "PENDING", "result_floor": "PENDING", "result_ceiling": "PENDING",
+                "miss_by_pts": 0.0, "floor_miss_by": 0.0, "ceiling_miss_by": 0.0,
             },
             "ml_record": {
                 "pick_team": ml_team, "ml_odds": ml_odds,
@@ -935,29 +1273,60 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
                 "odds_source": g.get("odds_source", ""),
                 "venue_name": g["venue_name"], "venue_elev_m": g["venue_elev_m"],
                 "neutral_site": g["neutral_site"], "sightline_type": g["sightline_type"],
+                "environmental_payload": g.get("environmental_payload") or {},
+                "circadian_payload": g.get("circadian_payload") or {},
+                "team_telemetry": g.get("team_telemetry") or {},
+                "v250_model": vm,
             },
         }
+        if prev_gid and prev_gid != gid and prev_gid in entries:
+            del entries[prev_gid]
         entries[gid] = entry_obj
+        if sig:
+            sig_to_gid[sig] = gid
 
-    # 2. Grade all non-FINAL entries against live ESPN MBB final scores + compute theScore CLV!
+    # 2. Enforce PRE-TIP CLOCK LOCK & auto-grade ALL non-FINAL entries against ESPN MBB + theScore CLV
+    locked_cnt = 0
+    graded_cnt = 0
     for gid, ent in entries.items():
         if ent.get("status") == "FINAL":
             continue
+
+        dt_s = ent.get("date_label") or str(ent.get("commence_time") or "")[:10]
+        comm_dt = _parse_utc_iso(ent.get("commence_time"))
+
+        # Clock-based PRE-TIP LOCK FIREWALL: even if dropped from Odds API, lock once tip-off passes!
+        if comm_dt and now_utc >= comm_dt and not ent.get("is_locked"):
+            ent["is_locked"] = True
+            ent["status"] = "LOCKED"
+            locked_cnt += 1
+
         espn_m = lookup_espn_hoops_event(
             espn_lookup, ent.get("away_team", ""), ent.get("home_team", ""),
             ent.get("away_full_name", ""), ent.get("home_full_name", ""),
+            date_iso=dt_s,
         )
-        if not espn_m or not (espn_m["state"] == "post" or espn_m["completed"]):
+        if not espn_m:
+            continue
+
+        if espn_m["state"] == "in":
+            if not ent.get("is_locked"):
+                locked_cnt += 1
+            ent["is_locked"] = True
+            ent["status"] = "LOCKED"
+            continue
+
+        if not (espn_m["state"] == "post" or espn_m["completed"]):
             continue
 
         h_sc, a_sc = int(espn_m["home_score"]), int(espn_m["away_score"])
         ent["status"] = "FINAL"
         ent["is_locked"] = True
         ent["final_score"] = f"{ent['away_team']} {a_sc} - {ent['home_team']} {h_sc}"
+        graded_cnt += 1
 
-        # Pull theScore closing receipt for true Closing Line Value (CLV) calculation
         ts_close = lookup_thescore_hoops_odds(
-            ts_lookup, ent.get("date_label", ""),
+            ts_lookup, dt_s,
             ent.get("away_team", ""), ent.get("home_team", ""),
             ent.get("away_full_name", ""), ent.get("home_full_name", ""),
         )
@@ -974,15 +1343,43 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
                     o_home = float(ts_close["open_home_sp"])
                     sr["open_line"] = round(o_home if is_h else -o_home, 1)
             res_t, miss_t = grade_spread(is_h, sr["vegas_line"], h_sc, a_sc)
-            res_f, _ = grade_spread(is_h, sr.get("safe_floor_line", sr["vegas_line"] + 4.5), h_sc, a_sc)
-            res_c, _ = grade_spread(is_h, sr.get("ceiling_line", sr["vegas_line"] - 3.5), h_sc, a_sc)
+            res_f, miss_f = grade_spread(is_h, sr.get("safe_floor_line", sr["vegas_line"] + 4.5), h_sc, a_sc)
+            res_c, miss_c = grade_spread(is_h, sr.get("ceiling_line", sr["vegas_line"] - 3.5), h_sc, a_sc)
             sr["result_tip"] = res_t
+            sr["result_bd"] = res_t
             sr["result_floor"] = res_f
             sr["result_ceiling"] = res_c
             sr["miss_by_pts"] = miss_t
-            if ent.get("trap_tip_ev_pct") is not None and float(ent["trap_tip_ev_pct"]) <= PASS_EV_CUTOFF:
+            sr["floor_miss_by"] = miss_f
+            sr["ceiling_miss_by"] = miss_c
+
+            trap_ev = ent.get("trap_tip_ev_pct")
+            if trap_ev is None:
+                fade_wp = float(sr.get("tip_win_pct", 50.0)) / 100.0
+                opp_wp = max(0.01, min(0.99, 1.0 - fade_wp))
+                trap_ev = ncaab.calc_ev_and_kelly(opp_wp, -110)["ev_pct"]
+            if float(trap_ev) <= PASS_EV_CUTOFF:
                 trap_res, _ = grade_spread(not is_h, -float(sr["vegas_line"]), h_sc, a_sc)
                 ent["trap_avoided"] = (trap_res != "HIT")
+                if not ent.get("trap_pick_label"):
+                    trap_tm = ent["away_team"] if is_h else ent["home_team"]
+                    ent["trap_pick_label"] = f"{trap_tm} {-float(sr['vegas_line']):+.1f}"
+                    ent["trap_vegas_line"] = -float(sr["vegas_line"])
+                    ent["trap_tip_ev_pct"] = round(float(trap_ev), 2)
+
+        pr = ent.get("porkys_record")
+        if isinstance(pr, dict) and sr:
+            is_h_fade = bool(pr.get("fade_is_home", sr.get("is_home", pr.get("fade_team") == ent.get("home_team"))))
+            f_hook = float(pr.get("safe_floor_hook", sr.get("safe_floor_line", sr["vegas_line"] + 4.5)))
+            f_line = float(pr.get("fade_line", sr["vegas_line"]))
+            pf_res, pf_miss = grade_spread(is_h_fade, f_hook, h_sc, a_sc)
+            ps_res, ps_miss = grade_spread(is_h_fade, f_line, h_sc, a_sc)
+            pr["result_floor"] = pf_res
+            pr["floor_miss_by"] = pf_miss
+            pr["result_straight"] = ps_res
+            pr["straight_miss_by"] = ps_miss
+            trap_r, _ = grade_spread(not is_h_fade, -f_line, h_sc, a_sc)
+            pr["trap_dodged"] = (trap_r != "HIT")
 
         tr = ent.get("total_record")
         if tr:
@@ -994,12 +1391,15 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
                 if tr.get("open_line") is None and ts_close.get("open_tot") is not None:
                     tr["open_line"] = round(float(ts_close["open_tot"]), 1)
             rt, mt = grade_total(d_c, tr["vegas_line"], h_sc, a_sc)
-            rf, _ = grade_total(d_c, tr.get("safe_floor_line", tr["vegas_line"]), h_sc, a_sc)
-            rc, _ = grade_total(d_c, tr.get("ceiling_line", tr["vegas_line"]), h_sc, a_sc)
+            rf, mf = grade_total(d_c, tr.get("safe_floor_line", tr["vegas_line"]), h_sc, a_sc)
+            rc, mc = grade_total(d_c, tr.get("ceiling_line", tr["vegas_line"]), h_sc, a_sc)
             tr["result_tip"] = rt
+            tr["result_bd"] = rt
             tr["result_floor"] = rf
             tr["result_ceiling"] = rc
             tr["miss_by_pts"] = mt
+            tr["floor_miss_by"] = mf
+            tr["ceiling_miss_by"] = mc
 
         mr = ent.get("ml_record")
         if mr:
@@ -1009,6 +1409,7 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
                 winner = ent["home_team"] if h_sc > a_sc else ent["away_team"]
                 mr["result_tip"] = "HIT" if mr.get("pick_team") == winner else "MISS"
 
+    print(f"[Hoops Ledger Sync] Total Entries: {len(entries)} | Newly Locked: {locked_cnt} | Newly Graded FINAL: {graded_cnt}", flush=True)
     return {"entries": entries}
 
 
@@ -1042,7 +1443,7 @@ def build_hoops_payload():
     print(f"[1/4] Building live {season_yr} D-I Men's CBB ratings + ESPN schedules + theScore odds...", flush=True)
     with ThreadPoolExecutor(max_workers=3) as boot_pool:
         f_state = boot_pool.submit(ncaab.build_live_ncaab_state, season_yr, None, roster_ov)
-        f_espn = boot_pool.submit(fetch_espn_hoops_events, now_utc, 2, 3)
+        f_espn = boot_pool.submit(fetch_espn_hoops_events, now_utc, 4, 3)
         f_ts = boot_pool.submit(fetch_thescore_hoops_odds, now_utc, 2, 3)
         ncaab_state = f_state.result()
         espn_lookup, espn_free_odds = f_espn.result()
@@ -1063,7 +1464,7 @@ def build_hoops_payload():
                 if ck not in seen_city_keys:
                     seen_city_keys.add(ck)
                     active_geo_tasks.append(ck)
-        ev_pre = lookup_espn_hoops_event(espn_lookup, og.get("away_code_hint", ""), og.get("home_code_hint", ""), af, hf)
+        ev_pre = lookup_espn_hoops_event(espn_lookup, og.get("away_code_hint", ""), og.get("home_code_hint", ""), af, hf, date_iso=str(og.get("commence_time") or "")[:10])
         if ev_pre and ev_pre.get("venue_city"):
             ck = (ev_pre.get("venue_city", ""), ev_pre.get("venue_state", ""), ev_pre.get("venue_country", "USA"))
             if ck not in seen_city_keys:
@@ -1098,10 +1499,10 @@ def build_hoops_payload():
 
         hm_state = ncaab_state["by_name"].get(ncaab.norm_hoops_name(home_full))
         am_state = ncaab_state["by_name"].get(ncaab.norm_hoops_name(away_full))
-        home_code = ncaab.map_hoops_code(og.get("home_code_hint") or (hm_state and hm_state.get("code")) or make_fallback_code(home_full))
-        away_code = ncaab.map_hoops_code(og.get("away_code_hint") or (am_state and am_state.get("code")) or make_fallback_code(away_full))
+        home_code = canon_hoops_code(og.get("home_code_hint") or (hm_state and hm_state.get("code")) or make_fallback_code(home_full))
+        away_code = canon_hoops_code(og.get("away_code_hint") or (am_state and am_state.get("code")) or make_fallback_code(away_full))
 
-        espn_ev = lookup_espn_hoops_event(espn_lookup, away_code, home_code, away_full, home_full)
+        espn_ev = lookup_espn_hoops_event(espn_lookup, away_code, home_code, away_full, home_full, date_iso=commence_str[:10])
         if espn_ev:
             if espn_ev.get("home_code"): home_code = espn_ev["home_code"]
             if espn_ev.get("away_code"): away_code = espn_ev["away_code"]
@@ -1370,7 +1771,7 @@ def build_hoops_payload():
             "props_board": props_board,
         })
 
-    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 + AUTO POSTSEASON PRIORITY (v336.2)
+    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 + AUTO POSTSEASON PRIORITY (v336.3)
     cands = []
     porkys_by_gid = {}
     for g in games_slate:
@@ -1390,6 +1791,15 @@ def build_hoops_payload():
                 }
         if vm["tot_tier"] == "SMASH" and tot_prio >= 180.0:
             cands.append((tot_prio, g["game_id"], "total"))
+
+    # Rank top-5 Porky's traps into 3-Pick Core (Day-Shift Trap #1-3) + 2-Pick Flex
+    ranked_porkys = sorted(porkys_by_gid.items(), key=lambda kv: float(kv[1].get("trap_ev_pct", 0.0)))
+    porkys_by_gid = {}
+    for p_idx, (pgid, pval) in enumerate(ranked_porkys[:5], 1):
+        pval = dict(pval)
+        pval["porkys_slot"] = f"DAY-SHIFT TRAP #{p_idx}" if p_idx <= 3 else f"KEEP IT IN YOUR PANTS #{p_idx}"
+        pval["is_core_three"] = (p_idx <= 3)
+        porkys_by_gid[pgid] = pval
 
     cands.sort(key=lambda x: x[0], reverse=True)
     flagship_slots = {}
@@ -1422,7 +1832,7 @@ def build_hoops_payload():
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v336.2_ncaab_thescore_clv_postseason",
+            "telemetry_version": "v336.3_ncaab_thescore_clv_postseason",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
             "thescore_events_synced": ts_stats.get("events_with_odds", 0),
@@ -1445,14 +1855,14 @@ def write_atomic_json(payload, filepath=HOOPS_DATA_FILE):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v336.2 — theScore + Postseason)")
+    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v336.3 — theScore + Postseason)")
     parser.add_argument("--once", action="store_true", help="Run a single scrape/grade pass and exit (default for GitHub Actions).")
     parser.add_argument("--daemon", action="store_true", help="Run continuously every 4 hours.")
     args = parser.parse_args()
 
     if args.daemon:
         print("=========================================================")
-        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v336.2)")
+        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v336.3)")
         print(f" Target Feed: ./{HOOPS_DATA_FILE} | Cadence: {POLL_INTERVAL_SECONDS}s")
         print("=========================================================")
         while True:
