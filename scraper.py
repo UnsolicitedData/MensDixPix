@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.8 — UNORDERED NEUTRAL VENUE LOOKUP + VERIFIED BOWL/CFP SITES + SCORE-SWAP GRADER + AUTO BOWL WIRE)
+DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.9 — UNORDERED ±48H NEUTRAL-SITE DEDUP + DATE-GATED REMATCH-SAFE ESPN GRADER + AUTO BOWL WIRE)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -2112,11 +2112,57 @@ SCRAPER_NEUTRAL_MATCHUP_OVERRIDES_2026 = {
 }
 
 
-def lookup_espn_event(espn_scores, league, away_code, home_code, away_full="", home_full=""):
+def _parse_iso_dt_utc(iso_str):
+    if not iso_str:
+        return None
+    s = str(iso_str).strip()
+    for fmt, sl in (("%Y-%m-%dT%H:%M:%SZ", 20), ("%Y-%m-%dT%H:%M:%S", 19), ("%Y-%m-%d", 10)):
+        try:
+            return datetime.strptime(s[:sl], fmt).replace(tzinfo=timezone.utc)
+        except Exception:
+            pass
+    return None
+
+
+def _pick_best_espn_candidate(cands, target_date_str="", swapped=False):
+    if not cands:
+        return None
+    if isinstance(cands, dict):
+        cands = [cands]
+    t_dt = _parse_iso_dt_utc(target_date_str)
+    chosen = None
+    if t_dt is not None:
+        best_diff = None
+        for rec in cands:
+            r_dt = _parse_iso_dt_utc(rec.get("commence_date") or "")
+            if r_dt is None:
+                diff_days = 1.0
+            else:
+                diff_days = abs((r_dt.date() - t_dt.date()).days)
+                if diff_days > 2:
+                    continue  # Strict ±48h rematch guard: never cross-match Week 6 vs Week 17/Playoffs
+            if best_diff is None or diff_days < best_diff:
+                best_diff = diff_days
+                chosen = rec
+    else:
+        chosen = cands[-1]
+    if not chosen:
+        return None
+    if not swapped:
+        return chosen
+    sw = dict(chosen)
+    sw["home_score"] = chosen.get("away_score", 0)
+    sw["away_score"] = chosen.get("home_score", 0)
+    sw["_espn_swapped"] = True
+    return sw
+
+
+def lookup_espn_event(espn_scores, league, away_code, home_code, away_full="", home_full="", commence_str=""):
     """Looks up an ESPN scoreboard event by exact (away, home) first, then falls back to
     reversed (home, away) for neutral-site bowls/international games where The Odds API
-    and ESPN disagree on home/away designation. When matched in reverse order, returns a
-    copy with home_score and away_score swapped so grading matches the caller's orientation.
+    and ESPN disagree on home/away designation. When commence_str is supplied, enforces a
+    strict ±48h (±2 day) date window so divisional/playoff rematches never cross-contaminate.
+    When matched in reverse order, returns a copy with home_score and away_score swapped.
     """
     if not espn_scores:
         return None
@@ -2127,6 +2173,13 @@ def lookup_espn_event(espn_scores, league, away_code, home_code, away_full="", h
     h_leg = LEGACY_CODE_MAP.get(h_c, h_c)
     a_fn = normalize_team_key(away_full) if away_full else ""
     h_fn = normalize_team_key(home_full) if home_full else ""
+    date_buckets = espn_scores.get("__by_key__") if isinstance(espn_scores, dict) else None
+
+    def _fetch_key(k):
+        if date_buckets and k in date_buckets:
+            return date_buckets[k]
+        val = espn_scores.get(k)
+        return [val] if isinstance(val, dict) else []
 
     # 1. Exact orientation lookup
     exact_keys = []
@@ -2137,7 +2190,7 @@ def lookup_espn_event(espn_scores, league, away_code, home_code, away_full="", h
     if a_leg and h_leg and (a_leg != a_c or h_leg != h_c):
         exact_keys.append(f"{lg}_{a_leg}_{h_leg}")
     for k in exact_keys:
-        hit = espn_scores.get(k)
+        hit = _pick_best_espn_candidate(_fetch_key(k), commence_str, swapped=False)
         if hit:
             return hit
 
@@ -2150,13 +2203,9 @@ def lookup_espn_event(espn_scores, league, away_code, home_code, away_full="", h
     if a_leg and h_leg and (a_leg != a_c or h_leg != h_c):
         rev_keys.append(f"{lg}_{h_leg}_{a_leg}")
     for k in rev_keys:
-        hit = espn_scores.get(k)
+        hit = _pick_best_espn_candidate(_fetch_key(k), commence_str, swapped=True)
         if hit:
-            swapped = dict(hit)
-            swapped["home_score"] = hit.get("away_score", 0)
-            swapped["away_score"] = hit.get("home_score", 0)
-            swapped["_espn_swapped"] = True
-            return swapped
+            return hit
     return None
 
 
@@ -2196,7 +2245,7 @@ def resolve_scraper_neutral_venue(espn_venue_info, league, away_code, home_code,
 
 
 def fetch_espn_scores():
-    score_lookup = {}
+    score_lookup = {"__by_key__": {}}
     now_utc = datetime.now(timezone.utc)
     start_str = (now_utc - timedelta(days=10)).strftime("%Y%m%d")
     end_str = (now_utc + timedelta(days=25)).strftime("%Y%m%d")
@@ -2206,8 +2255,25 @@ def fetch_espn_scores():
         ("NFL", "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"),
         ("NCAA", f"https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=200&dates={start_str}-{end_str}"),
         ("NCAA", "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=150"),
-        ("NCAA", "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=200&seasontype=3")
+        ("NCAA", "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=200&seasontype=3"),
     ]
+    # Also add single-day NCAA & NFL queries for the past 4 days in case ESPN rejects wide ranges during Bowl Season
+    for d_off in range(-4, 2):
+        ymd = (now_utc + timedelta(days=d_off)).strftime("%Y%m%d")
+        endpoints.append(("NCAA", f"https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=200&dates={ymd}"))
+        endpoints.append(("NFL", f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?limit=100&dates={ymd}"))
+
+    by_key = score_lookup["__by_key__"]
+
+    def _index_rec(k, rec):
+        score_lookup[k] = rec
+        lst = by_key.setdefault(k, [])
+        eid = rec.get("event_id")
+        for idx, existing in enumerate(lst):
+            if eid and existing.get("event_id") == eid:
+                lst[idx] = rec
+                return
+        lst.append(rec)
 
     for lg, url in endpoints:
         try:
@@ -2258,11 +2324,11 @@ def fetch_espn_scores():
                         "venue_state": (venue_addr.get("state") or "").strip(),
                         "country": (venue_addr.get("country") or "").strip()
                     }
-                    score_lookup[f"{lg}_{a_abbr}_{h_abbr}"] = rec_payload
-                    score_lookup[f"{a_abbr}_{h_abbr}"] = rec_payload
+                    _index_rec(f"{lg}_{a_abbr}_{h_abbr}", rec_payload)
+                    _index_rec(f"{a_abbr}_{h_abbr}", rec_payload)
                     if a_full_espn and h_full_espn:
-                        score_lookup[f"{lg}:name:{a_full_espn}__{h_full_espn}"] = rec_payload
-                        score_lookup[f"name:{a_full_espn}__{h_full_espn}"] = rec_payload
+                        _index_rec(f"{lg}:name:{a_full_espn}__{h_full_espn}", rec_payload)
+                        _index_rec(f"name:{a_full_espn}__{h_full_espn}", rec_payload)
         except Exception as e:
             print(f"[ESPN Scoreboard Notice] {e}")
 
@@ -3043,88 +3109,142 @@ def _is_corrupted_live_entry(entry):
     t_odds = abs(int(t_rec.get("odds", -110) or -110))
     return (s_odds >= 220 or t_odds >= 220)
 
+def _norm_fb_code(code):
+    c = str(code or "").strip().upper()
+    c = ESPN_CODE_MAP.get(c, c)
+    return LEGACY_CODE_MAP.get(c, c)
+
+
 def deduplicate_ledger_entries(entries):
-    """Purges legacy duplicate keys (e.g. IND_HOU_2026 vs NFL_IND_HOU_2026, NCAA_ORE_MIST_2026 vs NCAA_ORE_MSU_2026)
-    so every matchup has exactly ONE canonical record and summary counts never double-tally.
+    """v250.9 Unordered ±48h Canonical Deduplicator:
+      - Collapses legacy code duplicates (IND_HOU vs NFL_IND_HOU, MIST vs MOST) AND flipped
+        neutral-site twins (FRES @ USA vs USA @ FRES, NAVY @ ARMY vs ARMY @ NAVY, UNT @ UB vs UB @ UNT)
+        within a ±48-hour kickoff window while keeping true divisional/playoff rematches (>=5 days apart) intact.
+      - Prefers FINAL > IN_PLAY > PRE_GAME, clean pre-game odds, non-DIVERGENCE/SMASH records, and
+        orientation-safely swaps final_score if inheriting a score from a reversed twin.
     """
-    grouped = {}
+    by_pair = {}
     for gid, e in entries.items():
         if not isinstance(e, dict):
             continue
         lg = e.get("league") or ("NCAA" if gid.startswith("NCAA_") else "NFL")
         e["league"] = lg
-        a_clean = LEGACY_CODE_MAP.get(e.get("away_team", ""), e.get("away_team", ""))
-        h_clean = LEGACY_CODE_MAP.get(e.get("home_team", ""), e.get("home_team", ""))
-        # Distinguish teams with identical matchups in different weeks by week bucket (commence_time // 5 days)
-        wk_tag = ""
-        c_str = e.get("commence_time", "")
-        if c_str:
-            try:
-                dt = datetime.strptime(c_str, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-                wk_tag = str(int(dt.timestamp() // (5 * 86400)))
-            except Exception:
-                pass
-        canon_key = (lg, a_clean, h_clean, wk_tag)
-        grouped.setdefault(canon_key, []).append((gid, e))
+        a_clean = _norm_fb_code(e.get("away_team", ""))
+        h_clean = _norm_fb_code(e.get("home_team", ""))
+        dt = _parse_iso_dt_utc(e.get("commence_time", ""))
+        pair_key = (lg, tuple(sorted((a_clean, h_clean))))
+        by_pair.setdefault(pair_key, []).append((gid, e, a_clean, h_clean, dt))
+
+    # Cluster each unordered team-pair into ±48h kickoff windows (never merging rematches >= 5 days apart)
+    clusters = []
+    for pair_key, rows in by_pair.items():
+        rows_sorted = sorted(rows, key=lambda x: (x[4] is None, x[4] or datetime.max.replace(tzinfo=timezone.utc)))
+        pair_clusters = []
+        for item in rows_sorted:
+            _, _, _, _, dt = item
+            placed = False
+            for cl in pair_clusters:
+                ref_dt = next((x[4] for x in cl if x[4] is not None), None)
+                if dt is None or ref_dt is None:
+                    if len(pair_clusters) == 1:
+                        cl.append(item)
+                        placed = True
+                        break
+                elif abs((dt - ref_dt).total_seconds()) <= 48 * 3600:
+                    cl.append(item)
+                    placed = True
+                    break
+            if not placed:
+                pair_clusters.append([item])
+        clusters.extend(pair_clusters)
 
     cleaned = {}
-    for canon_key, items in grouped.items():
+    collapsed_cnt = 0
+    for items in clusters:
         if len(items) == 1:
-            gid, e = items[0]
+            gid, e, _, _, _ = items[0]
             cleaned[gid] = e
             continue
 
-        def rank_candidate(pair):
-            gid, e = pair
+        collapsed_cnt += len(items) - 1
+
+        def rank_candidate(tup):
+            gid, e, _, _, _ = tup
             score = 0
             if gid.startswith("NFL_") or gid.startswith("NCAA_"):
                 score += 40
             if not _is_corrupted_live_entry(e):
                 score += 30
-            if e.get("status") == "FINAL":
-                score += 20
+            st = str(e.get("status") or "").upper()
+            if st == "FINAL":
+                score += 25
+            elif st == "IN_PLAY":
+                score += 5
+            s_rec = e.get("spread_record") or {}
+            tier = str(s_rec.get("tier_badge") or "").upper()
+            if tier == "SMASH":
+                score += 18
+            elif tier and tier != "DIVERGENCE":
+                score += 12
             if e.get("home_full_name") or e.get("away_full_name"):
-                score += 15
-            if (e.get("spread_record") or {}).get("result_tip", "PENDING") != "PENDING":
                 score += 10
-            return score
+            if s_rec.get("result_tip", "PENDING") != "PENDING":
+                score += 8
+            if e.get("pre_kick_snapshot"):
+                score += 4
+            # Earlier pre-kick lock timestamp breaks ties cleanly
+            lock_ts = str((e.get("pre_kick_snapshot") or {}).get("locked_at_utc") or "9999")
+            return (score, -len(lock_ts) if lock_ts == "9999" else 0, "" if lock_ts == "9999" else lock_ts)
 
-        items.sort(key=rank_candidate, reverse=True)
-        best_gid, best_e = items[0]
+        items.sort(key=lambda t: (rank_candidate(t)[0],), reverse=True)
+        best_gid, best_e, best_a, best_h, _ = items[0]
         best_e = dict(best_e)
 
-        # Merge best metadata across duplicates: preserve FINAL score, canonical names/codes, AND clean pre-game closing odds
-        for alt_gid, alt_e in items[1:]:
+        # Merge best metadata across duplicates (orientation-aware for flipped neutral-site twins!)
+        for alt_gid, alt_e, alt_a, alt_h, _ in items[1:]:
+            same_orient = (alt_a == best_a and alt_h == best_h)
             if not best_e.get("final_score") and alt_e.get("final_score"):
-                best_e["final_score"] = alt_e["final_score"]
-                best_e["status"] = "FINAL"
-                best_e["is_locked"] = True
-            if not best_e.get("home_full_name") and alt_e.get("home_full_name"):
-                best_e["home_full_name"] = alt_e["home_full_name"]
-            if not best_e.get("away_full_name") and alt_e.get("away_full_name"):
-                best_e["away_full_name"] = alt_e["away_full_name"]
-            if not best_e.get("pre_kick_snapshot") and alt_e.get("pre_kick_snapshot"):
-                best_e["pre_kick_snapshot"] = alt_e["pre_kick_snapshot"]
-            if _is_corrupted_live_entry(best_e) and not _is_corrupted_live_entry(alt_e) and alt_e.get("spread_record"):
-                best_e["spread_record"] = dict(alt_e["spread_record"])
-                best_e["spread_record"]["result_tip"] = "PENDING"
-                best_e["spread_record"]["result_balls_deep"] = "PENDING"
-                best_e["spread_record"]["miss_by_pts"] = None
-                if alt_e.get("total_record"):
-                    best_e["total_record"] = dict(alt_e["total_record"])
-                    best_e["total_record"]["result_tip"] = "PENDING"
-                    best_e["total_record"]["result_balls_deep"] = "PENDING"
-                    best_e["total_record"]["miss_by_pts"] = None
+                if same_orient:
+                    best_e["final_score"] = alt_e["final_score"]
+                else:
+                    parsed_sc = _parse_final_score_str(alt_e.get("final_score"))
+                    if parsed_sc:
+                        alt_away_pts, alt_home_pts = parsed_sc
+                        best_e["final_score"] = f"{best_a} {alt_home_pts} - {best_h} {alt_away_pts}"
+                if best_e.get("final_score"):
+                    best_e["status"] = "FINAL"
+                    best_e["is_locked"] = True
+            if same_orient:
+                if not best_e.get("home_full_name") and alt_e.get("home_full_name"):
+                    best_e["home_full_name"] = alt_e["home_full_name"]
+                if not best_e.get("away_full_name") and alt_e.get("away_full_name"):
+                    best_e["away_full_name"] = alt_e["away_full_name"]
+                if not best_e.get("pre_kick_snapshot") and alt_e.get("pre_kick_snapshot"):
+                    best_e["pre_kick_snapshot"] = alt_e["pre_kick_snapshot"]
+                if _is_corrupted_live_entry(best_e) and not _is_corrupted_live_entry(alt_e) and alt_e.get("spread_record"):
+                    best_e["spread_record"] = dict(alt_e["spread_record"])
+                    best_e["spread_record"]["result_tip"] = "PENDING"
+                    best_e["spread_record"]["result_balls_deep"] = "PENDING"
+                    best_e["spread_record"]["miss_by_pts"] = None
+                    if alt_e.get("total_record"):
+                        best_e["total_record"] = dict(alt_e["total_record"])
+                        best_e["total_record"]["result_tip"] = "PENDING"
+                        best_e["total_record"]["result_balls_deep"] = "PENDING"
+                        best_e["total_record"]["miss_by_pts"] = None
+            else:
+                if not best_e.get("home_full_name") and alt_e.get("away_full_name"):
+                    best_e["home_full_name"] = alt_e["away_full_name"]
+                if not best_e.get("away_full_name") and alt_e.get("home_full_name"):
+                    best_e["away_full_name"] = alt_e["home_full_name"]
 
         # Normalize team codes on the surviving canonical key
-        a_norm = LEGACY_CODE_MAP.get(best_e.get("away_team", ""), best_e.get("away_team", ""))
-        h_norm = LEGACY_CODE_MAP.get(best_e.get("home_team", ""), best_e.get("home_team", ""))
+        a_norm = _norm_fb_code(best_e.get("away_team", ""))
+        h_norm = _norm_fb_code(best_e.get("home_team", ""))
         best_e["away_team"] = a_norm
         best_e["home_team"] = h_norm
         best_e["matchup"] = f"{a_norm} @ {h_norm}"
         if best_e.get("spread_record") and best_e["spread_record"].get("pick_team"):
-            pt = best_e["spread_record"]["pick_team"]
-            best_e["spread_record"]["pick_team"] = LEGACY_CODE_MAP.get(pt, pt)
+            best_e["spread_record"]["pick_team"] = _norm_fb_code(best_e["spread_record"]["pick_team"])
         wk_suffix = ""
         if "_W" in best_gid:
             wk_suffix = best_gid[best_gid.rfind("_W"):]
@@ -3133,7 +3253,40 @@ def deduplicate_ledger_entries(entries):
             canon_gid = best_gid
         best_e["game_id"] = canon_gid
         cleaned[canon_gid] = best_e
+
+    if collapsed_cnt > 0:
+        print(f"[Ledger Dedup v250.9] Collapsed {collapsed_cnt} duplicate/flipped neutral-site entry(s); {len(cleaned)} unique entries remain.")
     return cleaned
+
+
+def _find_matching_ledger_entry(entries, league, away_code, home_code, commence_str, gid):
+    """Finds an existing ledger entry by exact gid OR unordered ±48h team pair so neutral-site
+    home/away flips between Odds API scrapes never spawn duplicate rows."""
+    cur_dt = _parse_iso_dt_utc(commence_str)
+    exact = entries.get(gid)
+    if exact:
+        ex_dt = _parse_iso_dt_utc(exact.get("commence_time", ""))
+        if cur_dt is None or ex_dt is None or abs((cur_dt - ex_dt).total_seconds()) <= 48 * 3600:
+            return gid, exact
+
+    lg = str(league or "NFL").upper()
+    pair = tuple(sorted((_norm_fb_code(away_code), _norm_fb_code(home_code))))
+    for k, ent in entries.items():
+        if not isinstance(ent, dict):
+            continue
+        ent_lg = str(ent.get("league") or ("NCAA" if k.startswith("NCAA_") else "NFL")).upper()
+        if ent_lg != lg:
+            continue
+        ent_pair = tuple(sorted((_norm_fb_code(ent.get("away_team", "")), _norm_fb_code(ent.get("home_team", "")))))
+        if ent_pair != pair:
+            continue
+        ex_dt = _parse_iso_dt_utc(ent.get("commence_time", ""))
+        if cur_dt is not None and ex_dt is not None:
+            if abs((cur_dt - ex_dt).total_seconds()) <= 48 * 3600:
+                return k, ent
+        elif ex_dt is None:
+            return k, ent
+    return None, None
 
 class _NflDedicatedEngine:
     league = "NFL"
@@ -3318,7 +3471,10 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
             (best_total is not None and abs(int(best_total.get("base_odds_over", -110) or -110)) >= 220)
         )
 
-        existing = entries.get(gid)
+        matched_gid, existing = _find_matching_ledger_entry(
+            entries, g.get("league", "NFL"), g["away_team"], g["home_team"], commence_str, gid
+        )
+        store_gid = matched_gid or gid
         if not existing:
             # NEVER create a brand-new closing-line ledger entry after kickoff with in-game live odds!
             if is_past_kickoff or has_live_garbage_odds:
@@ -3339,19 +3495,34 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 "total_record": None
             }
         else:
-            if not existing.get("home_full_name") and g.get("home_full_name"):
-                existing["home_full_name"] = g.get("home_full_name", "")
-            if not existing.get("away_full_name") and g.get("away_full_name"):
-                existing["away_full_name"] = g.get("away_full_name", "")
+            same_orient_ex = (_norm_fb_code(existing.get("away_team", "")) == _norm_fb_code(g["away_team"]) and _norm_fb_code(existing.get("home_team", "")) == _norm_fb_code(g["home_team"]))
+            if same_orient_ex:
+                if not existing.get("home_full_name") and g.get("home_full_name"):
+                    existing["home_full_name"] = g.get("home_full_name", "")
+                if not existing.get("away_full_name") and g.get("away_full_name"):
+                    existing["away_full_name"] = g.get("away_full_name", "")
+            # Never touch an already-locked or FINAL entry (even if Odds API flipped home/away on a neutral bowl!)
+            if existing.get("is_locked") or existing.get("status") == "FINAL":
+                continue
             # If the game already kicked off, lock the existing pre-game snapshot WITHOUT overwriting its closing odds!
             if is_past_kickoff or has_live_garbage_odds:
                 existing["is_locked"] = True
                 if existing.get("status") == "PRE_GAME":
                     existing["status"] = "IN_PLAY"
-                if not existing.get("pre_kick_snapshot"):
+                if same_orient_ex and not existing.get("pre_kick_snapshot"):
                     existing["pre_kick_snapshot"] = _build_pre_kick_snapshot(g, now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"))
-                entries[gid] = existing
+                entries[store_gid] = existing
                 continue
+            # If still unlocked PRE_GAME and neutral-site orientation flipped, migrate cleanly under the new gid
+            if matched_gid and matched_gid != gid:
+                del entries[matched_gid]
+                store_gid = gid
+                existing["game_id"] = gid
+                existing["matchup"] = f"{g['away_team']} @ {g['home_team']}"
+                existing["home_team"] = g["home_team"]
+                existing["away_team"] = g["away_team"]
+                existing["home_full_name"] = g.get("home_full_name", "")
+                existing["away_full_name"] = g.get("away_full_name", "")
 
         if not existing.get("is_locked", False):
             existing["commence_time"] = commence_str
@@ -3435,7 +3606,7 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
             elif "porkys_record" in existing:
                 existing.pop("porkys_record", None)
 
-        entries[gid] = existing
+        entries[store_gid] = existing
 
     # ONE-TIME v231_bd_enhance_only MIGRATION (NULL-PROOF):
     # Upgrades ALL pre-v222 entries (both games still in data.json AND older archived FINAL entries)
@@ -3724,16 +3895,25 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
 
     for gid, entry in entries.items():
         e_lg = entry.get("league") or ("NCAA" if gid.startswith("NCAA_") else "NFL")
-        espn_info = lookup_espn_event(
-            espn_scores, e_lg,
-            entry.get("away_team", ""), entry.get("home_team", ""),
-            entry.get("away_full_name", ""), entry.get("home_full_name", "")
-        )
+        already_final = (entry.get("status") == "FINAL" and bool(entry.get("final_score")))
+        espn_info = None
+        if not already_final:
+            espn_info = lookup_espn_event(
+                espn_scores, e_lg,
+                entry.get("away_team", ""), entry.get("home_team", ""),
+                entry.get("away_full_name", ""), entry.get("home_full_name", ""),
+                commence_str=entry.get("commence_time", "")
+            )
 
         is_final_game = False
         h_pts = a_pts = None
 
-        if espn_info:
+        if already_final:
+            parsed_pair = _parse_final_score_str(entry.get("final_score"))
+            if parsed_pair:
+                a_pts, h_pts = parsed_pair
+                is_final_game = True
+        elif espn_info:
             if espn_info["state"] == "in" and entry["status"] == "PRE_GAME":
                 entry["is_locked"] = True
                 entry["status"] = "IN_PLAY"
@@ -3741,16 +3921,11 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 h_pts = espn_info["home_score"]
                 a_pts = espn_info["away_score"]
                 is_final_game = True
-        elif entry.get("status") == "FINAL" and entry.get("final_score"):
-            parsed_pair = _parse_final_score_str(entry.get("final_score"))
-            if parsed_pair:
-                a_pts, h_pts = parsed_pair
-                is_final_game = True
 
         if is_final_game and h_pts is not None and a_pts is not None:
             entry["is_locked"] = True
             entry["status"] = "FINAL"
-            if not entry.get("final_score") or espn_info:
+            if not entry.get("final_score"):
                 entry["final_score"] = f"{entry['away_team']} {a_pts} - {entry['home_team']} {h_pts}"
 
             s_rec = entry.get("spread_record")
@@ -4075,7 +4250,7 @@ def build_master_payload():
             try:
                 dt_u = datetime.strptime(c_str, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
                 if -timedelta(hours=4) <= (dt_u - now_utc) <= timedelta(days=8):
-                    ev = lookup_espn_event(espn_scores, lg, am["code"], hm["code"], a_full, h_full)
+                    ev = lookup_espn_event(espn_scores, lg, am["code"], hm["code"], a_full, h_full, commence_str=c_str)
                     if ev and ev.get("event_id"):
                         injury_event_tasks.append((f"{lg}_{am['code']}_{hm['code']}", ev["event_id"], lg))
             except Exception:
@@ -4123,7 +4298,7 @@ def build_master_payload():
         base_gid = f"{game_league}_{away_code}_{home_code}_{season_year}"
         game_id = base_gid
         old_led_entries = (old_payload.get("historical_ledger") or {}).get("entries") or {}
-        prev_e = old_led_entries.get(base_gid)
+        prev_e = old_led_entries.get(base_gid) or old_led_entries.get(f"{game_league}_{home_code}_{away_code}_{season_year}")
         if prev_e and prev_e.get("status") == "FINAL" and prev_e.get("commence_time") and game.get("commence_time"):
             try:
                 prev_dt = datetime.strptime(prev_e["commence_time"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
@@ -4135,7 +4310,7 @@ def build_master_payload():
                 pass
 
         commence_str = game.get("commence_time", "")
-        espn_meta_v = lookup_espn_event(espn_scores, game_league, away_code, home_code, away_full, home_full) or {}
+        espn_meta_v = lookup_espn_event(espn_scores, game_league, away_code, home_code, away_full, home_full, commence_str=commence_str) or {}
         espn_venue_info = {
             "neutral_site": bool(espn_meta_v.get("neutral_site", False)),
             "venue_name": espn_meta_v.get("venue_name", ""),
@@ -4172,13 +4347,13 @@ def build_master_payload():
             except Exception:
                 pass
 
-        espn_live_chk = espn_meta_v if espn_meta_v else lookup_espn_event(espn_scores, game_league, away_code, home_code, away_full, home_full)
+        espn_live_chk = espn_meta_v if espn_meta_v else lookup_espn_event(espn_scores, game_league, away_code, home_code, away_full, home_full, commence_str=commence_str)
         if espn_live_chk and (espn_live_chk.get("state") in ("in", "post") or espn_live_chk.get("completed")):
             is_game_started = True
 
         # LIVE IN-GAME ODDS FIREWALL: Never overwrite a started/live game with halftime odds (e.g. LAC +3.5 / JAX +7.5)!
         if is_game_started:
-            preserved_g = old_games_by_id.get(game_id)
+            preserved_g = old_games_by_id.get(game_id) or old_games_by_id.get(f"{game_league}_{home_code}_{away_code}_{season_year}")
             if preserved_g:
                 games_slate.append(preserved_g)
                 print(f"[PRE-GAME LOCK] Preserved locked pre-kickoff lines for live/final game {game_id}")
@@ -4831,7 +5006,7 @@ def build_master_payload():
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v250.8_auto_venue_flip_cfp_fix",
+            "telemetry_version": "v250.9_unordered_dedup_rematch_safe_grader",
             "odds_api_key_slot": ODDS_API_STATUS.get("key_slot"),
             "odds_api_credits_remaining": ODDS_API_STATUS.get("credits_remaining"),
             "ranked_ncaa_teams": live_ranked_ncaa
@@ -4848,7 +5023,7 @@ def write_atomic_json(payload, filepath=DATA_FILE):
 
 def run_daemon():
     print("=========================================================")
-    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v250.8 — UNORDERED NEUTRAL VENUE LOOKUP + VERIFIED BOWL/CFP SITES)")
+    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v250.9 — UNORDERED ±48H NEUTRAL-SITE DEDUP + DATE-GATED REMATCH-SAFE GRADER)")
     print(f" Target Feed: ./{DATA_FILE} | Refresh Cadence: {POLL_INTERVAL_SECONDS}s")
     print("=========================================================")
 
