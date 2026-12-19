@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v336.6)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v336.7)
 100% Isolated from Football (NEVER reads or writes data.json, scraper.py, or v250_core_engine.py).
 Target Feed: ./hoops_data.json  |  Consumed by: js/app_controller.js (v268.7 HoopsState) & js/math_engine.js (v336.0)
 
@@ -45,7 +45,7 @@ ODDS_API_KEYS = [
 ]
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixHoopsScraper/336.6",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixHoopsScraper/336.7",
     "Accept": "application/json",
 }
 
@@ -549,7 +549,40 @@ def _build_synthetic_odds_game(game_id_str, commence_iso, home_full, away_full, 
     }
 
 
-def fetch_thescore_hoops_odds(now_utc=None, days_back=2, days_forward=3):
+def _extract_thescore_final_scores(ev):
+    """Extracts (home_score, away_score, is_final) from a theScore event (box_score.score or top-level)."""
+    if not isinstance(ev, dict):
+        return None, None, False
+    st = str(ev.get("event_status") or ev.get("status") or "").strip().lower()
+    is_final = st in ("final", "completed", "post", "final_ot") or st.startswith("final")
+    if not is_final:
+        return None, None, False
+    bs = ev.get("box_score") or {}
+    sc = bs.get("score") if isinstance(bs, dict) else {}
+    h_sc = a_sc = None
+    if isinstance(sc, dict):
+        h_blk = sc.get("home")
+        a_blk = sc.get("away")
+        if isinstance(h_blk, dict):
+            h_sc = ncaab.fval(h_blk, "score", "total", "points")
+        elif h_blk is not None:
+            h_sc = ncaab.fval({"v": h_blk}, "v")
+        if isinstance(a_blk, dict):
+            a_sc = ncaab.fval(a_blk, "score", "total", "points")
+        elif a_blk is not None:
+            a_sc = ncaab.fval({"v": a_blk}, "v")
+    if h_sc is None or a_sc is None:
+        h_sc = ncaab.fval(ev, "home_score", "home_team_score")
+        a_sc = ncaab.fval(ev, "away_score", "away_team_score")
+    if h_sc is None or a_sc is None:
+        return None, None, False
+    hi, ai = int(round(h_sc)), int(round(a_sc))
+    if hi <= 0 and ai <= 0:
+        return None, None, False
+    return hi, ai, True
+
+
+def fetch_thescore_hoops_odds(now_utc=None, days_back=4, days_forward=3):
     """
     Pulls all NCAAB events from api.thescore.com across [today - days_back .. today + days_forward]
     in 12-hour UTC slices (rpp=250).
@@ -586,12 +619,13 @@ def fetch_thescore_hoops_odds(now_utc=None, days_back=2, days_forward=3):
                 time.sleep(0.35)
         return day_iso, []
 
-    ts_lookup = {}
+    ts_lookup = {"__finals__": {}}
     ts_pregame_games = []
     seen_ids = set()
     ev_total = 0
     ev_odds = 0
     ev_open_close = 0
+    ev_finals = 0
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         for day_iso, ev_list in pool.map(_pull_slice, slices):
@@ -603,12 +637,6 @@ def fetch_thescore_hoops_odds(now_utc=None, days_back=2, days_forward=3):
                     continue
                 seen_ids.add(eid)
                 ev_total += 1
-                od = parse_thescore_event_odds(ev)
-                if not od:
-                    continue
-                ev_odds += 1
-                if od.get("open_home_sp") is not None and od.get("home_spread") is not None:
-                    ev_open_close += 1
 
                 h_obj = ev.get("home_team") or {}
                 a_obj = ev.get("away_team") or {}
@@ -620,6 +648,51 @@ def fetch_thescore_hoops_odds(now_utc=None, days_back=2, days_forward=3):
                 raw_gd = str(ev.get("game_date") or "").strip()
                 commence_iso = normalize_utc_iso(raw_gd, fallback_date_iso=day_iso)
                 ev_day_iso = commence_iso[:10] if len(commence_iso) >= 10 else day_iso
+
+                h_nks = {ncaab.norm_hoops_name(h_obj.get(k)) for k in ("full_name", "name", "medium_name", "short_name") if h_obj.get(k)}
+                a_nks = {ncaab.norm_hoops_name(a_obj.get(k)) for k in ("full_name", "name", "medium_name", "short_name") if a_obj.get(k)}
+                h_nks |= _team_name_variants(h_full, str(h_obj.get("short_name") or ""), str(h_obj.get("location") or ""))
+                a_nks |= _team_name_variants(a_full, str(a_obj.get("short_name") or ""), str(a_obj.get("location") or ""))
+                h_nks.discard(""); a_nks.discard("")
+
+                d_dt = datetime.strptime(ev_day_iso, "%Y-%m-%d").date()
+                day_keys = [
+                    ev_day_iso,
+                    (d_dt - timedelta(days=1)).strftime("%Y-%m-%d"),
+                    (d_dt + timedelta(days=1)).strftime("%Y-%m-%d"),
+                ]
+
+                # Index final scores into ts_lookup["__finals__"] even if odds already cleared!
+                fh_sc, fa_sc, is_fin = _extract_thescore_final_scores(ev)
+                if is_fin:
+                    ev_finals += 1
+                    f_rec = {
+                        "event_id": f"ts_{eid}", "commence_time": commence_iso, "date_iso": ev_day_iso,
+                        "state": "post", "completed": True,
+                        "home_code": h_ab, "away_code": a_ab, "home_full": h_full, "away_full": a_full,
+                        "home_score": fh_sc, "away_score": fa_sc, "swapped": False, "source": "thescore",
+                    }
+                    f_rev = dict(f_rec)
+                    f_rev.update({
+                        "home_code": a_ab, "away_code": h_ab, "home_full": a_full, "away_full": h_full,
+                        "home_score": fa_sc, "away_score": fh_sc, "swapped": True,
+                    })
+                    f_idx = ts_lookup["__finals__"]
+                    for dk in day_keys:
+                        if a_ab and h_ab:
+                            f_idx.setdefault(f"{dk}|code:{a_ab}__{h_ab}", f_rec)
+                            f_idx.setdefault(f"{dk}|code:{h_ab}__{a_ab}", f_rev)
+                        for an in a_nks:
+                            for hn in h_nks:
+                                f_idx.setdefault(f"{dk}|name:{an}__{hn}", f_rec)
+                                f_idx.setdefault(f"{dk}|name:{hn}__{an}", f_rev)
+
+                od = parse_thescore_event_odds(ev)
+                if not od:
+                    continue
+                ev_odds += 1
+                if od.get("open_home_sp") is not None and od.get("home_spread") is not None:
+                    ev_open_close += 1
 
                 rec = dict(od)
                 rec.update({
@@ -646,18 +719,7 @@ def fetch_thescore_hoops_odds(now_utc=None, days_back=2, days_forward=3):
                     "swapped": True,
                 }
 
-                h_nks = {ncaab.norm_hoops_name(h_obj.get(k)) for k in ("full_name", "name", "medium_name", "short_name") if h_obj.get(k)}
-                a_nks = {ncaab.norm_hoops_name(a_obj.get(k)) for k in ("full_name", "name", "medium_name", "short_name") if a_obj.get(k)}
-                h_nks |= _team_name_variants(h_full, str(h_obj.get("short_name") or ""), str(h_obj.get("location") or ""))
-                a_nks |= _team_name_variants(a_full, str(a_obj.get("short_name") or ""), str(a_obj.get("location") or ""))
-                h_nks.discard(""); a_nks.discard("")
 
-                d_dt = datetime.strptime(ev_day_iso, "%Y-%m-%d").date()
-                day_keys = [
-                    ev_day_iso,
-                    (d_dt - timedelta(days=1)).strftime("%Y-%m-%d"),
-                    (d_dt + timedelta(days=1)).strftime("%Y-%m-%d"),
-                ]
                 for dk in day_keys:
                     if a_ab and h_ab:
                         ts_lookup.setdefault(f"{dk}|code:{a_ab}__{h_ab}", rec)
@@ -684,8 +746,8 @@ def fetch_thescore_hoops_odds(now_utc=None, days_back=2, days_forward=3):
                     if syn:
                         ts_pregame_games.append(syn)
 
-    stats = {"events_total": ev_total, "events_with_odds": ev_odds, "open_close_pairs": ev_open_close}
-    print(f"[theScore - NCAAB] Synced {ev_total} events ({ev_odds} w/odds, {ev_open_close} w/Open->Current history)", flush=True)
+    stats = {"events_total": ev_total, "events_with_odds": ev_odds, "open_close_pairs": ev_open_close, "events_final": ev_finals}
+    print(f"[theScore - NCAAB] Synced {ev_total} events ({ev_odds} w/odds, {ev_finals} FINAL w/scores, {ev_open_close} w/Open->Current history)", flush=True)
     return ts_lookup, ts_pregame_games, stats
 
 
@@ -716,6 +778,30 @@ def lookup_thescore_hoops_odds(ts_lookup, date_iso, away_code, home_code, away_f
             hit = ts_lookup.get(f"{pref}|code:{ac}__{hc}")
             if hit:
                 return hit
+    return None
+
+
+def lookup_thescore_hoops_final(ts_lookup, date_iso, away_code, home_code, away_full="", home_full=""):
+    """Fallback final-score lookup from theScore's already-fetched events whenever ESPN fails/blocks."""
+    f_idx = (ts_lookup or {}).get("__finals__") if isinstance(ts_lookup, dict) else None
+    if not f_idx:
+        return None
+    dt_s = normalize_utc_iso(date_iso)[:10] if date_iso else ""
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", dt_s):
+        return None
+    ac = canon_hoops_code(away_code)
+    hc = canon_hoops_code(home_code)
+    a_vars = _team_name_variants(away_full)
+    h_vars = _team_name_variants(home_full)
+    for av in a_vars:
+        for hv in h_vars:
+            hit = f_idx.get(f"{dt_s}|name:{av}__{hv}")
+            if hit:
+                return hit
+    if ac and hc:
+        hit = f_idx.get(f"{dt_s}|code:{ac}__{hc}")
+        if hit:
+            return hit
     return None
 
 
@@ -782,23 +868,41 @@ def fetch_espn_hoops_events(now_utc=None, days_back=5, days_forward=3, extra_ymd
     free_odds_games = []
     seen_event_ids = set()
 
-    def _pull_day(ymd):
-        url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates={ymd}"
-        for attempt in range(2):
-            try:
-                resp = requests.get(url, headers=HEADERS, timeout=14)
-                if resp.status_code == 200:
-                    return resp.json().get("events") or []
-                if resp.status_code in (429, 500, 502, 503, 504):
-                    time.sleep(0.5 * (attempt + 1))
-            except Exception:
-                time.sleep(0.35 * (attempt + 1))
-        return []
+    espn_errors = []
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    def _pull_day(ymd):
+        urls = [
+            f"https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates={ymd}",
+            f"https://site.web.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates={ymd}",
+        ]
+        last_err = ""
+        for u in urls:
+            for attempt in range(2):
+                try:
+                    resp = requests.get(u, headers=THESCORE_HEADERS, timeout=14)
+                    if resp.status_code == 200:
+                        evs = resp.json().get("events") or []
+                        if evs:
+                            return ymd, evs, ""
+                        last_err = "HTTP 200 (0 events)"
+                    else:
+                        last_err = f"HTTP {resp.status_code}"
+                        if resp.status_code in (429, 500, 502, 503, 504):
+                            time.sleep(0.6 * (attempt + 1))
+                        else:
+                            break
+                except Exception as ex:
+                    last_err = type(ex).__name__
+                    time.sleep(0.4 * (attempt + 1))
+        return ymd, [], last_err
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
         day_results = list(pool.map(_pull_day, ymd_list))
 
-    for events in day_results:
+    espn_final_cnt = 0
+    for ymd, events, err_s in day_results:
+        if err_s and not events:
+            espn_errors.append(f"{ymd}:{err_s}")
         for ev in events:
             eid = str(ev.get("id") or "").strip()
             if not eid or eid in seen_event_ids:
@@ -808,9 +912,11 @@ def fetch_espn_hoops_events(now_utc=None, days_back=5, days_forward=3, extra_ymd
             if not comps:
                 continue
             c0 = comps[0]
-            st_type = (c0.get("status") or {}).get("type") or {}
-            state = st_type.get("state") or "pre"
-            completed = bool(st_type.get("completed", False))
+            st_type = (c0.get("status") or {}).get("type") or (ev.get("status") or {}).get("type") or {}
+            state = str(st_type.get("state") or "pre").lower()
+            completed = bool(st_type.get("completed", False)) or (state == "post")
+            if completed or state == "post":
+                espn_final_cnt += 1
             cs = c0.get("competitors") or []
             hc = next((c for c in cs if c.get("homeAway") == "home"), None)
             ac = next((c for c in cs if c.get("homeAway") == "away"), None)
@@ -922,6 +1028,8 @@ def fetch_espn_hoops_events(now_utc=None, days_back=5, days_forward=3, extra_ymd
                 if syn:
                     free_odds_games.append(syn)
 
+    err_txt = f" | Warnings: {espn_errors[:5]}" if espn_errors else ""
+    print(f"[ESPN MBB Sync] Pulled {len(seen_event_ids)} events ({espn_final_cnt} FINAL) across {len(ymd_list)} dates{err_txt}", flush=True)
     return lookup, free_odds_games
 
 
@@ -1463,7 +1571,7 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
         entries[best_gid] = best_e
 
     if collapsed_cnt > 0:
-        print(f"[Hoops Ledger Dedup v336.6] Collapsed {collapsed_cnt} duplicate/alias/malformed-date entry(s); {len(entries)} unique entries remain.", flush=True)
+        print(f"[Hoops Ledger Dedup v336.7] Collapsed {collapsed_cnt} duplicate/alias/malformed-date entry(s); {len(entries)} unique entries remain.", flush=True)
 
     # 1. Upsert pre-tip / active games into ledger entries & freeze snapshot when tip-off hits
     for g in active_games:
@@ -1663,6 +1771,15 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
             ent.get("away_full_name", ""), ent.get("home_full_name", ""),
             date_iso=dt_s,
         )
+        if not (espn_m and (espn_m.get("state") == "post" or espn_m.get("completed"))):
+            ts_fin = lookup_thescore_hoops_final(
+                ts_lookup, dt_s,
+                ent.get("away_team", ""), ent.get("home_team", ""),
+                ent.get("away_full_name", ""), ent.get("home_full_name", ""),
+            )
+            if ts_fin:
+                espn_m = ts_fin
+
         if not espn_m:
             continue
 
@@ -1817,7 +1934,7 @@ def build_hoops_payload():
     with ThreadPoolExecutor(max_workers=3) as boot_pool:
         f_state = boot_pool.submit(ncaab.build_live_ncaab_state, season_yr, None, roster_ov)
         f_espn = boot_pool.submit(fetch_espn_hoops_events, now_utc, 5, 3, extra_espn_ymds)
-        f_ts = boot_pool.submit(fetch_thescore_hoops_odds, now_utc, 2, 3)
+        f_ts = boot_pool.submit(fetch_thescore_hoops_odds, now_utc, 4, 3)
         ncaab_state = f_state.result()
         espn_lookup, espn_free_odds = f_espn.result()
         ts_lookup, ts_free_odds, ts_stats = f_ts.result()
@@ -2187,7 +2304,7 @@ def build_hoops_payload():
             "props_board": props_board,
         })
 
-    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 + AUTO POSTSEASON PRIORITY (v336.6)
+    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 + AUTO POSTSEASON PRIORITY (v336.7)
     cands = []
     porkys_by_gid = {}
     for g in games_slate:
@@ -2248,7 +2365,7 @@ def build_hoops_payload():
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v336.6_ncaab_thescore_clv_postseason",
+            "telemetry_version": "v336.7_ncaab_thescore_clv_postseason",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
             "thescore_events_synced": ts_stats.get("events_with_odds", 0),
@@ -2271,14 +2388,14 @@ def write_atomic_json(payload, filepath=HOOPS_DATA_FILE):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v336.6 — theScore + Postseason)")
+    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v336.7 — theScore + Postseason)")
     parser.add_argument("--once", action="store_true", help="Run a single scrape/grade pass and exit (default for GitHub Actions).")
     parser.add_argument("--daemon", action="store_true", help="Run continuously every 4 hours.")
     args = parser.parse_args()
 
     if args.daemon:
         print("=========================================================")
-        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v336.6)")
+        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v336.7)")
         print(f" Target Feed: ./{HOOPS_DATA_FILE} | Cadence: {POLL_INTERVAL_SECONDS}s")
         print("=========================================================")
         while True:
