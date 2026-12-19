@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v336.5)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v336.6)
 100% Isolated from Football (NEVER reads or writes data.json, scraper.py, or v250_core_engine.py).
 Target Feed: ./hoops_data.json  |  Consumed by: js/app_controller.js (v268.7 HoopsState) & js/math_engine.js (v336.0)
 
@@ -30,6 +30,7 @@ import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 import requests
 
 import ncaab_core_engine as ncaab
@@ -44,7 +45,7 @@ ODDS_API_KEYS = [
 ]
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixHoopsScraper/336.5",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixHoopsScraper/336.6",
     "Accept": "application/json",
 }
 
@@ -110,6 +111,50 @@ _SCRAPER_SAINT_NEXT = {
 }
 
 _STOP_NAME_TOKENS = {"university", "college", "of", "the", "at", "and", "&"}
+
+
+def normalize_utc_iso(raw_ts, fallback_date_iso=""):
+    """Normalizes ISO-8601, RFC-2822 (theScore: 'Sat, 19 Dec 2026 18:00:00 -0000'), and legacy
+    truncated strings ('Sat, 19 Dec 2026 18Z') into strict UTC 'YYYY-MM-DDTHH:MM:SSZ'.
+    Prevents malformed game_id suffixes like 'Sat, 19 De' permanently."""
+    s = str(raw_ts or "").strip()
+    if s:
+        m_iso = re.match(r"^(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?$", s)
+        if m_iso:
+            d_part, hh, mm, ss, tz_part = m_iso.group(1), m_iso.group(2), m_iso.group(3), m_iso.group(4) or "00", m_iso.group(5) or "Z"
+            iso_norm = f"{d_part}T{hh}:{mm}:{ss}" + ("+00:00" if tz_part == "Z" else (tz_part[:3] + ":" + tz_part[3:] if len(tz_part) == 5 else tz_part))
+            try:
+                dt = datetime.fromisoformat(iso_norm).astimezone(timezone.utc)
+                return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+            except Exception:
+                return f"{d_part}T{hh}:{mm}:{ss}Z"
+        try:
+            dt = parsedate_to_datetime(s)
+            if dt is not None:
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                else:
+                    dt = dt.astimezone(timezone.utc)
+                return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+        except Exception:
+            pass
+        m_trunc = re.match(r"^[A-Za-z]{3},?\s+(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})(?:\s+(\d{1,2})(?::(\d{2}))?)?", s)
+        if m_trunc:
+            day_i, mon_s, yr_s = int(m_trunc.group(1)), m_trunc.group(2).title(), int(m_trunc.group(3))
+            hh_i = int(m_trunc.group(4) or 0)
+            mm_i = int(m_trunc.group(5) or 0)
+            try:
+                dt = datetime.strptime(f"{yr_s}-{mon_s}-{day_i:02d} {hh_i:02d}:{mm_i:02d}:00", "%Y-%b-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+                return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+            except Exception:
+                pass
+        if re.match(r"^\d{4}-\d{2}-\d{2}$", s):
+            return f"{s}T00:00:00Z"
+
+    fb = str(fallback_date_iso or "").strip()[:10]
+    if re.match(r"^\d{4}-\d{2}-\d{2}$", fb):
+        return f"{fb}T00:00:00Z"
+    return ""
 
 
 def canon_hoops_code(raw):
@@ -567,15 +612,14 @@ def fetch_thescore_hoops_odds(now_utc=None, days_back=2, days_forward=3):
 
                 h_obj = ev.get("home_team") or {}
                 a_obj = ev.get("away_team") or {}
-                h_ab = ncaab.map_hoops_code(h_obj.get("abbreviation"))
-                a_ab = ncaab.map_hoops_code(a_obj.get("abbreviation"))
+                h_ab = canon_hoops_code(h_obj.get("abbreviation"))
+                a_ab = canon_hoops_code(a_obj.get("abbreviation"))
                 h_full = str(h_obj.get("full_name") or h_obj.get("name") or h_ab).strip()
                 a_full = str(a_obj.get("full_name") or a_obj.get("name") or a_ab).strip()
 
                 raw_gd = str(ev.get("game_date") or "").strip()
-                commence_iso = raw_gd
-                if commence_iso and not commence_iso.endswith("Z"):
-                    commence_iso = commence_iso[:19] + "Z" if len(commence_iso) >= 19 else f"{day_iso}T00:00:00Z"
+                commence_iso = normalize_utc_iso(raw_gd, fallback_date_iso=day_iso)
+                ev_day_iso = commence_iso[:10] if len(commence_iso) >= 10 else day_iso
 
                 rec = dict(od)
                 rec.update({
@@ -604,11 +648,13 @@ def fetch_thescore_hoops_odds(now_utc=None, days_back=2, days_forward=3):
 
                 h_nks = {ncaab.norm_hoops_name(h_obj.get(k)) for k in ("full_name", "name", "medium_name", "short_name") if h_obj.get(k)}
                 a_nks = {ncaab.norm_hoops_name(a_obj.get(k)) for k in ("full_name", "name", "medium_name", "short_name") if a_obj.get(k)}
+                h_nks |= _team_name_variants(h_full, str(h_obj.get("short_name") or ""), str(h_obj.get("location") or ""))
+                a_nks |= _team_name_variants(a_full, str(a_obj.get("short_name") or ""), str(a_obj.get("location") or ""))
                 h_nks.discard(""); a_nks.discard("")
 
-                d_dt = datetime.strptime(day_iso, "%Y-%m-%d").date()
+                d_dt = datetime.strptime(ev_day_iso, "%Y-%m-%d").date()
                 day_keys = [
-                    day_iso,
+                    ev_day_iso,
                     (d_dt - timedelta(days=1)).strftime("%Y-%m-%d"),
                     (d_dt + timedelta(days=1)).strftime("%Y-%m-%d"),
                 ]
@@ -648,17 +694,24 @@ def lookup_thescore_hoops_odds(ts_lookup, date_iso, away_code, home_code, away_f
     if not ts_lookup:
         return None
     dt_s = str(date_iso or "")[:10]
-    ac = ncaab.map_hoops_code(away_code)
-    hc = ncaab.map_hoops_code(home_code)
+    valid_dt = bool(re.match(r"^\d{4}-\d{2}-\d{2}$", dt_s))
+    ac = canon_hoops_code(away_code)
+    hc = canon_hoops_code(home_code)
+    a_vars = _team_name_variants(away_full)
+    h_vars = _team_name_variants(home_full)
     an = ncaab.norm_hoops_name(away_full)
     hn = ncaab.norm_hoops_name(home_full)
+    if an: a_vars.add(an)
+    if hn: h_vars.add(hn)
 
-    prefixes = [dt_s, "any"] if dt_s else ["any"]
+    prefixes = [dt_s] if valid_dt else ["any"]
     for pref in prefixes:
-        if an and hn:
-            hit = ts_lookup.get(f"{pref}|name:{an}__{hn}")
-            if hit:
-                return hit
+        if a_vars and h_vars:
+            for av in a_vars:
+                for hv in h_vars:
+                    hit = ts_lookup.get(f"{pref}|name:{av}__{hv}")
+                    if hit:
+                        return hit
         if ac and hc:
             hit = ts_lookup.get(f"{pref}|code:{ac}__{hc}")
             if hit:
@@ -673,8 +726,8 @@ def _parse_espn_odds_list(odds_list, home_code, away_code):
     """Extracts home_spread, total, home_ml, away_ml from ESPN pickcenter/odds."""
     if not odds_list or not isinstance(odds_list, list):
         return None
-    hc = ncaab.map_hoops_code(home_code)
-    ac = ncaab.map_hoops_code(away_code)
+    hc = canon_hoops_code(home_code)
+    ac = canon_hoops_code(away_code)
     for od in odds_list:
         if not isinstance(od, dict):
             continue
@@ -712,28 +765,34 @@ def _parse_espn_odds_list(odds_list, home_code, away_code):
     return None
 
 
-def fetch_espn_hoops_events(now_utc=None, days_back=4, days_forward=3):
+def fetch_espn_hoops_events(now_utc=None, days_back=5, days_forward=3, extra_ymd_dates=None):
     """
-    Pulls ESPN Men's CBB scoreboard across [today - days_back .. today + days_forward]
-    and indexes every event by date (+/-1d) + dateless fallback across:
-      - Canonical & raw ESPN abbreviations (direct + reversed)
-      - Full displayName, shortDisplayName, location, and mascot-stripped school variants (direct + reversed)
-      - Structured event list for token-overlap fallback so 100% of D-I matchups resolve cleanly.
+    Pulls ESPN Men's CBB scoreboard one day at a time (groups=50&limit=400&dates=YYYYMMDD)
+    across [today - days_back .. today + days_forward] PLUS any extra_ymd_dates belonging to
+    ungraded LOCKED ledger entries, with 2-attempt retry per day and date-safe indexing.
     """
     ref = now_utc or datetime.now(timezone.utc)
-    ymd_list = [(ref + timedelta(days=d)).strftime("%Y%m%d") for d in range(-days_back, days_forward + 1)]
+    ymd_set = {(ref + timedelta(days=d)).strftime("%Y%m%d") for d in range(-days_back, days_forward + 1)}
+    if extra_ymd_dates:
+        for d_s in sorted(extra_ymd_dates)[:14]:
+            if re.match(r"^\d{8}$", str(d_s)):
+                ymd_set.add(str(d_s))
+    ymd_list = sorted(ymd_set)
     lookup = {"__events__": []}
     free_odds_games = []
     seen_event_ids = set()
 
     def _pull_day(ymd):
         url = f"https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates={ymd}"
-        try:
-            resp = requests.get(url, headers=HEADERS, timeout=12)
-            if resp.status_code == 200:
-                return resp.json().get("events") or []
-        except Exception:
-            pass
+        for attempt in range(2):
+            try:
+                resp = requests.get(url, headers=HEADERS, timeout=14)
+                if resp.status_code == 200:
+                    return resp.json().get("events") or []
+                if resp.status_code in (429, 500, 502, 503, 504):
+                    time.sleep(0.5 * (attempt + 1))
+            except Exception:
+                time.sleep(0.35 * (attempt + 1))
         return []
 
     with ThreadPoolExecutor(max_workers=6) as pool:
@@ -780,10 +839,8 @@ def fetch_espn_hoops_events(now_utc=None, days_back=4, days_forward=3):
 
             venue = c0.get("venue") or {}
             addr = venue.get("address") or {}
-            commence_iso = str(c0.get("date") or ev.get("date") or "")
-            if commence_iso and not commence_iso.endswith("Z"):
-                commence_iso = commence_iso[:16] + ":00Z" if len(commence_iso) == 16 else commence_iso
-            ev_date_iso = commence_iso[:10]
+            commence_iso = normalize_utc_iso(c0.get("date") or ev.get("date") or "")
+            ev_date_iso = commence_iso[:10] if len(commence_iso) >= 10 else ""
 
             notes = c0.get("notes") or []
             headline = " | ".join(str(n.get("headline") or "") for n in notes if isinstance(n, dict))
@@ -870,15 +927,23 @@ def fetch_espn_hoops_events(now_utc=None, days_back=4, days_forward=3):
 
 def lookup_espn_hoops_event(espn_lookup, away_code, home_code, away_full="", home_full="", date_iso=""):
     """
-    Multi-tier unordered ESPN MBB lookup (date-aware +/-1d):
-      1. Exact canonical name & mascot-stripped school variants
-      2. Canonical & raw code pairs
-      3. Token-overlap fuzzy fallback (both teams >= 0.72 & date within +/-1d)
+    Multi-tier unordered ESPN MBB lookup with strict ±2-day date gating (prevents conference rematches
+    from ever cross-grading older entries):
+      1. Exact canonical name & mascot-stripped school variants on date (±1d indexed)
+      2. Canonical & raw code pairs on date (±1d indexed)
+      3. Full-event scan with token-overlap fallback (both teams >= 0.72 & date within ±2d)
     """
     if not espn_lookup:
         return None
-    dt_s = str(date_iso or "")[:10]
-    prefixes = [dt_s, "any"] if dt_s else ["any"]
+    dt_norm = normalize_utc_iso(date_iso)[:10] if date_iso else ""
+    target_date = None
+    if dt_norm and re.match(r"^\d{4}-\d{2}-\d{2}$", dt_norm):
+        try:
+            target_date = datetime.strptime(dt_norm, "%Y-%m-%d").date()
+        except ValueError:
+            target_date = None
+
+    prefixes = [dt_norm] if target_date else ["any"]
 
     ac = canon_hoops_code(away_code)
     hc = canon_hoops_code(home_code)
@@ -901,15 +966,8 @@ def lookup_espn_hoops_event(espn_lookup, away_code, home_code, away_full="", hom
                     return hit
 
     ev_pairs = espn_lookup.get("__events__") or []
-    if not ev_pairs or (not away_full and not home_full):
+    if not ev_pairs:
         return None
-
-    target_date = None
-    if dt_s:
-        try:
-            target_date = datetime.strptime(dt_s, "%Y-%m-%d").date()
-        except ValueError:
-            target_date = None
 
     best_rec = None
     best_score = 0.0
@@ -917,7 +975,7 @@ def lookup_espn_hoops_event(espn_lookup, away_code, home_code, away_full="", hom
         if target_date and base_rec.get("date_iso"):
             try:
                 ev_d = datetime.strptime(base_rec["date_iso"], "%Y-%m-%d").date()
-                if abs((ev_d - target_date).days) > 1:
+                if abs((ev_d - target_date).days) > 2:
                     continue
             except ValueError:
                 pass
@@ -1200,52 +1258,217 @@ def calc_total_clv(direction, locked_tot, closing_tot):
 
 
 def _parse_utc_iso(iso_str):
-    if not iso_str:
+    norm = normalize_utc_iso(iso_str)
+    if not norm:
         return None
     try:
-        return datetime.strptime(str(iso_str)[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+        return datetime.strptime(norm[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
     except Exception:
         return None
 
 
+def _parse_hoops_score_str(score_str):
+    if not score_str or not isinstance(score_str, str):
+        return None
+    m = re.search(r"\s(\d+)\s*-\s*[A-Za-z0-9().&]+\s+(\d+)", score_str)
+    if m:
+        return int(m.group(1)), int(m.group(2))
+    return None
+
+
 def _entry_pair_sig(away_full, home_full, away_code, home_code, date_iso):
-    an = canon_hoops_name(away_full) or canon_hoops_code(away_code).lower()
-    hn = canon_hoops_name(home_full) or canon_hoops_code(home_code).lower()
-    dt = str(date_iso or "")[:10]
+    ac = canon_hoops_code(away_code)
+    hc = canon_hoops_code(home_code)
+    an = canon_hoops_name(away_full) or ac.lower()
+    hn = canon_hoops_name(home_full) or hc.lower()
+    dt = normalize_utc_iso(date_iso)[:10] if date_iso else ""
     if not an or not hn:
         return None
     return (tuple(sorted((an, hn))), dt)
+
+
+def _hoops_teams_match_unordered(a1_code, h1_code, a1_full, h1_full, a2_code, h2_code, a2_full, h2_full):
+    """Returns True if two CBB matchups represent the same two schools (direct or reversed),
+    handling alias codes (UALR/LR, NCO/UNCO, COC/COFC) AND mascot-stripped school names."""
+    c1a, c1h = canon_hoops_code(a1_code), canon_hoops_code(h1_code)
+    c2a, c2h = canon_hoops_code(a2_code), canon_hoops_code(h2_code)
+    if c1a and c1h and c2a and c2h and sorted((c1a, c1h)) == sorted((c2a, c2h)):
+        return True
+    v1a = _team_name_variants(a1_full)
+    v1h = _team_name_variants(h1_full)
+    v2a = _team_name_variants(a2_full)
+    v2h = _team_name_variants(h2_full)
+    if v1a and v1h and v2a and v2h:
+        if (v1a & v2a) and (v1h & v2h):
+            return True
+        if (v1a & v2h) and (v1h & v2a):
+            return True
+    return False
+
+
+def _hoops_within_window(dt1, dt2, max_hours=36):
+    if dt1 is not None and dt2 is not None:
+        return abs((dt1 - dt2).total_seconds()) <= max_hours * 3600
+    return True
+
+
+def _canonicalize_hoops_entry_in_place(gid, ent):
+    """Repairs malformed RFC-2822 timestamps ('Sat, 19 De') and legacy alias codes (UALR/NCO/COC)
+    on an existing ledger entry so duplicates collapse cleanly onto one canonical key."""
+    ent = dict(ent)
+    old_a = str(ent.get("away_team") or "").strip().upper()
+    old_h = str(ent.get("home_team") or "").strip().upper()
+    new_a = canon_hoops_code(old_a)
+    new_h = canon_hoops_code(old_h)
+
+    raw_comm = ent.get("commence_time") or ""
+    raw_dl = ent.get("date_label") or ""
+    norm_comm = normalize_utc_iso(raw_comm, fallback_date_iso=raw_dl if re.match(r"^\d{4}-\d{2}-\d{2}$", str(raw_dl)) else "")
+    if norm_comm:
+        ent["commence_time"] = norm_comm
+        ent["date_label"] = norm_comm[:10]
+    elif re.match(r"^\d{4}-\d{2}-\d{2}$", str(raw_dl)[:10]):
+        ent["date_label"] = str(raw_dl)[:10]
+
+    if new_a and new_h and (new_a != old_a or new_h != old_h):
+        ent["away_team"] = new_a
+        ent["home_team"] = new_h
+        ent["matchup"] = f"{new_a} @ {new_h}"
+        sr = ent.get("spread_record")
+        if isinstance(sr, dict) and sr.get("pick_team"):
+            pt_new = canon_hoops_code(sr["pick_team"])
+            if pt_new != sr["pick_team"]:
+                sr["pick_team"] = pt_new
+                if sr.get("vegas_line") is not None:
+                    sr["pick_label"] = f"{pt_new} {float(sr['vegas_line']):+.1f}"
+        mr = ent.get("ml_record")
+        if isinstance(mr, dict) and mr.get("pick_team"):
+            mr["pick_team"] = canon_hoops_code(mr["pick_team"])
+        pr = ent.get("porkys_record")
+        if isinstance(pr, dict) and pr.get("fade_team"):
+            pr["fade_team"] = canon_hoops_code(pr["fade_team"])
+
+    dt_clean = str(ent.get("date_label") or "")[:10]
+    has_clean_date = bool(re.match(r"^\d{4}-\d{2}-\d{2}$", dt_clean))
+    new_gid = f"NCAAB_{new_a}_{new_h}_{dt_clean.replace('-', '')}" if (new_a and new_h and has_clean_date) else gid
+    ent["game_id"] = new_gid
+    return new_gid, ent
+
+
+def _find_matching_hoops_entry(entries, gid, away_code, home_code, away_full, home_full, comm_dt):
+    """Finds an existing CBB ledger entry by exact gid OR unordered canonical pair within ±36h."""
+    if gid in entries:
+        ex = entries[gid]
+        ex_dt = _parse_utc_iso(ex.get("commence_time") or ex.get("date_label"))
+        if _hoops_within_window(comm_dt, ex_dt, 36):
+            return gid, ex
+    for k, ex in entries.items():
+        if not isinstance(ex, dict):
+            continue
+        if not _hoops_teams_match_unordered(
+            away_code, home_code, away_full, home_full,
+            ex.get("away_team", ""), ex.get("home_team", ""),
+            ex.get("away_full_name", ""), ex.get("home_full_name", ""),
+        ):
+            continue
+        ex_dt = _parse_utc_iso(ex.get("commence_time") or ex.get("date_label"))
+        if comm_dt is not None and ex_dt is not None:
+            if abs((comm_dt - ex_dt).total_seconds()) <= 36 * 3600:
+                return k, ex
+        elif ex_dt is None:
+            return k, ex
+    return None, None
 
 
 def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts_lookup, now_utc, flagship_slots, porkys_by_gid):
     raw_entries = dict((existing_ledger or {}).get("entries") or {})
     entries = {}
 
-    # 0. Deduplicate any legacy fallback-code duplicates (e.g. ILLS@MURS vs ILST@MUR on same date)
-    sig_to_gid = {}
-    for gid, ent in raw_entries.items():
-        if not isinstance(ent, dict):
+    # 0. Self-healing canonicalization + Unordered ±36h Deduplication
+    clusters = []
+    for raw_gid, raw_ent in raw_entries.items():
+        if not isinstance(raw_ent, dict):
             continue
-        dt_s = ent.get("date_label") or str(ent.get("commence_time") or "")[:10]
-        sig = _entry_pair_sig(ent.get("away_full_name", ""), ent.get("home_full_name", ""), ent.get("away_team", ""), ent.get("home_team", ""), dt_s)
-        if sig and sig in sig_to_gid:
-            prev_gid = sig_to_gid[sig]
-            prev_ent = entries[prev_gid]
-            prev_rank = (2 if prev_ent.get("status") == "FINAL" else (1 if prev_ent.get("is_locked") else 0))
-            cur_rank = (2 if ent.get("status") == "FINAL" else (1 if ent.get("is_locked") else 0))
-            if cur_rank > prev_rank:
-                del entries[prev_gid]
-                entries[gid] = ent
-                sig_to_gid[sig] = gid
+        had_clean_gid = bool(re.match(r"^NCAAB_[A-Z0-9&]+_[A-Z0-9&]+_\d{8}$", str(raw_gid)))
+        had_clean_iso = bool(re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", str(raw_ent.get("commence_time") or "")))
+        canon_gid, ent = _canonicalize_hoops_entry_in_place(raw_gid, raw_ent)
+        ent_dt = _parse_utc_iso(ent.get("commence_time") or ent.get("date_label"))
+        item = (canon_gid, ent, ent_dt, had_clean_gid, had_clean_iso)
+
+        placed = False
+        for cl in clusters:
+            ref_gid, ref_ent, ref_dt, _, _ = cl[0]
+            if not _hoops_teams_match_unordered(
+                ent.get("away_team", ""), ent.get("home_team", ""),
+                ent.get("away_full_name", ""), ent.get("home_full_name", ""),
+                ref_ent.get("away_team", ""), ref_ent.get("home_team", ""),
+                ref_ent.get("away_full_name", ""), ref_ent.get("home_full_name", ""),
+            ):
+                continue
+            if _hoops_within_window(ent_dt, ref_dt, 36):
+                cl.append(item)
+                placed = True
+                break
+        if not placed:
+            clusters.append([item])
+
+    collapsed_cnt = 0
+    for cl in clusters:
+        if len(cl) == 1:
+            cgid, cent, _, _, _ = cl[0]
+            entries[cgid] = cent
             continue
-        entries[gid] = ent
-        if sig:
-            sig_to_gid[sig] = gid
+        collapsed_cnt += len(cl) - 1
+
+        def _hoops_rank(it):
+            cgid, e, edt, clean_gid, clean_iso = it
+            st = str(e.get("status") or "").upper()
+            sc = 0
+            if st == "FINAL":
+                sc += 100
+            elif e.get("is_locked") or st == "LOCKED":
+                sc += 50
+            if clean_gid:
+                sc += 20
+            if clean_iso:
+                sc += 15
+            if e.get("final_score"):
+                sc += 10
+            if (e.get("spread_record") or {}).get("tier_badge") != "DIVERGENCE":
+                sc += 5
+            if e.get("pre_tip_snapshot"):
+                sc += 4
+            return sc
+
+        cl.sort(key=_hoops_rank, reverse=True)
+        best_gid, best_e, _, _, _ = cl[0]
+        best_e = dict(best_e)
+        ba, bh = best_e.get("away_team", ""), best_e.get("home_team", "")
+
+        for _, alt_e, _, _, _ in cl[1:]:
+            same_orient = (alt_e.get("away_team") == ba and alt_e.get("home_team") == bh)
+            if not best_e.get("final_score") and alt_e.get("final_score"):
+                if same_orient:
+                    best_e["final_score"] = alt_e["final_score"]
+                else:
+                    sc_pair = _parse_hoops_score_str(alt_e.get("final_score"))
+                    if sc_pair:
+                        best_e["final_score"] = f"{ba} {sc_pair[1]} - {bh} {sc_pair[0]}"
+                if best_e.get("final_score"):
+                    best_e["status"] = "FINAL"
+                    best_e["is_locked"] = True
+            if same_orient and not best_e.get("pre_tip_snapshot") and alt_e.get("pre_tip_snapshot"):
+                best_e["pre_tip_snapshot"] = alt_e["pre_tip_snapshot"]
+
+        entries[best_gid] = best_e
+
+    if collapsed_cnt > 0:
+        print(f"[Hoops Ledger Dedup v336.6] Collapsed {collapsed_cnt} duplicate/alias/malformed-date entry(s); {len(entries)} unique entries remain.", flush=True)
 
     # 1. Upsert pre-tip / active games into ledger entries & freeze snapshot when tip-off hits
     for g in active_games:
         gid = g["game_id"]
-        dt_s = str(g.get("commence_time") or "")[:10]
+        dt_s = normalize_utc_iso(g.get("commence_time"))[:10] or now_utc.strftime("%Y-%m-%d")
         espn_m = lookup_espn_hoops_event(
             espn_lookup, g["away_team"], g["home_team"],
             g["away_full_name"], g["home_full_name"], date_iso=dt_s,
@@ -1253,10 +1476,11 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
         comm_dt = _parse_utc_iso(g.get("commence_time"))
         started = bool((comm_dt and now_utc >= comm_dt) or (espn_m and espn_m["state"] in ("in", "post")))
 
-        sig = _entry_pair_sig(g["away_full_name"], g["home_full_name"], g["away_team"], g["home_team"], dt_s)
-        prev_gid = gid if gid in entries else (sig_to_gid.get(sig) if sig else None)
-        prev = entries.get(prev_gid) if prev_gid else None
-        if prev and prev.get("is_locked"):
+        prev_gid, prev = _find_matching_hoops_entry(
+            entries, gid, g["away_team"], g["home_team"],
+            g["away_full_name"], g["home_full_name"], comm_dt
+        )
+        if prev and (prev.get("is_locked") or prev.get("status") == "FINAL"):
             continue
 
         vm = g["v250_model"]
@@ -1417,8 +1641,6 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
         if prev_gid and prev_gid != gid and prev_gid in entries:
             del entries[prev_gid]
         entries[gid] = entry_obj
-        if sig:
-            sig_to_gid[sig] = gid
 
     # 2. Enforce PRE-TIP CLOCK LOCK & auto-grade ALL non-FINAL entries against ESPN MBB + theScore CLV
     locked_cnt = 0
@@ -1544,7 +1766,14 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
                 winner = ent["home_team"] if h_sc > a_sc else ent["away_team"]
                 mr["result_tip"] = "HIT" if mr.get("pick_team") == winner else "MISS"
 
-    print(f"[Hoops Ledger Sync] Total Entries: {len(entries)} | Newly Locked: {locked_cnt} | Newly Graded FINAL: {graded_cnt}", flush=True)
+    stale_locked = []
+    for _gid, _ent in entries.items():
+        if _ent.get("status") != "FINAL" and _ent.get("is_locked"):
+            _cdt = _parse_utc_iso(_ent.get("commence_time"))
+            if _cdt and (now_utc - _cdt).total_seconds() >= 4 * 3600:
+                stale_locked.append(f"{_ent.get('matchup')} ({_ent.get('date_label')})")
+    stale_msg = f" | Ungraded >4h Locked: {len(stale_locked)} {stale_locked[:5]}" if stale_locked else ""
+    print(f"[Hoops Ledger Sync] Total Entries: {len(entries)} | Newly Locked: {locked_cnt} | Newly Graded FINAL: {graded_cnt}{stale_msg}", flush=True)
     return {"entries": entries}
 
 
@@ -1574,11 +1803,20 @@ def build_hoops_payload():
         except Exception:
             roster_ov = {}
 
+    extra_espn_ymds = set()
+    for _ent in old_ledger_by_id.values():
+        if not isinstance(_ent, dict) or _ent.get("status") == "FINAL":
+            continue
+        _cdt = _parse_utc_iso(_ent.get("commence_time") or _ent.get("date_label"))
+        if _cdt:
+            extra_espn_ymds.add(_cdt.strftime("%Y%m%d"))
+            extra_espn_ymds.add((_cdt - timedelta(days=1)).strftime("%Y%m%d"))
+
     t0 = time.time()
-    print(f"[1/4] Building live {season_yr} D-I Men's CBB ratings + ESPN schedules + theScore odds...", flush=True)
+    print(f"[1/4] Building live {season_yr} D-I Men's CBB ratings + ESPN schedules ({len(extra_espn_ymds)} backfill dates) + theScore odds...", flush=True)
     with ThreadPoolExecutor(max_workers=3) as boot_pool:
         f_state = boot_pool.submit(ncaab.build_live_ncaab_state, season_yr, None, roster_ov)
-        f_espn = boot_pool.submit(fetch_espn_hoops_events, now_utc, 4, 3)
+        f_espn = boot_pool.submit(fetch_espn_hoops_events, now_utc, 5, 3, extra_espn_ymds)
         f_ts = boot_pool.submit(fetch_thescore_hoops_odds, now_utc, 2, 3)
         ncaab_state = f_state.result()
         espn_lookup, espn_free_odds = f_espn.result()
@@ -1599,7 +1837,7 @@ def build_hoops_payload():
                 if ck not in seen_city_keys:
                     seen_city_keys.add(ck)
                     active_geo_tasks.append(ck)
-        ev_pre = lookup_espn_hoops_event(espn_lookup, og.get("away_code_hint", ""), og.get("home_code_hint", ""), af, hf, date_iso=str(og.get("commence_time") or "")[:10])
+        ev_pre = lookup_espn_hoops_event(espn_lookup, og.get("away_code_hint", ""), og.get("home_code_hint", ""), af, hf, date_iso=normalize_utc_iso(og.get("commence_time") or "")[:10])
         if ev_pre and ev_pre.get("venue_city"):
             ck = (ev_pre.get("venue_city", ""), ev_pre.get("venue_state", ""), ev_pre.get("venue_country", "USA"))
             if ck not in seen_city_keys:
@@ -1615,32 +1853,28 @@ def build_hoops_payload():
     games_slate = []
     seen_gids = set()
     seen_espn_eids = set()
-    seen_pair_dates = set()
+    seen_active_items = []
     steam_matched_cnt = 0
 
     for og in odds_games:
         home_full = str(og.get("home_team") or "").strip()
         away_full = str(og.get("away_team") or "").strip()
-        commence_str = str(og.get("commence_time") or "").strip()
+        commence_str = normalize_utc_iso(og.get("commence_time") or "")
         if not home_full or not away_full:
             continue
 
-        # Pre-resolve ESPN event first so we get canonical ESPN codes, display names & exact tip-off timestamp (eliminates 'TBD' cards!)
+        # Pre-resolve ESPN event first so we get canonical ESPN codes, display names & exact tip-off timestamp (eliminates 'TBD' & 'Sat, 19 De' cards!)
         pre_home_c = canon_hoops_code(og.get("home_code_hint") or make_fallback_code(home_full))
         pre_away_c = canon_hoops_code(og.get("away_code_hint") or make_fallback_code(away_full))
         espn_ev = lookup_espn_hoops_event(espn_lookup, pre_away_c, pre_home_c, away_full, home_full, date_iso=commence_str[:10])
-        if (not commence_str or len(commence_str) < 16) and espn_ev and espn_ev.get("commence_time"):
-            commence_str = str(espn_ev["commence_time"])
+        if not commence_str and espn_ev and espn_ev.get("commence_time"):
+            commence_str = normalize_utc_iso(espn_ev["commence_time"])
 
         # Limit active board to games within [-8 hours .. +72 hours] so daily hoops stays crisp
-        comm_dt = None
-        if commence_str:
-            try:
-                comm_dt = datetime.strptime(commence_str[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
-                if comm_dt > (now_utc + timedelta(hours=72)) or comm_dt < (now_utc - timedelta(hours=8)):
-                    continue
-            except Exception:
-                pass
+        comm_dt = _parse_utc_iso(commence_str)
+        if comm_dt:
+            if comm_dt > (now_utc + timedelta(hours=72)) or comm_dt < (now_utc - timedelta(hours=8)):
+                continue
 
         espn_h_full = (espn_ev or {}).get("home_full", "")
         espn_a_full = (espn_ev or {}).get("away_full", "")
@@ -1658,19 +1892,23 @@ def build_hoops_payload():
         if espn_a_code:
             away_code = canon_hoops_code(espn_a_code)
 
-        date_iso = commence_str[:10] or (espn_ev or {}).get("date_iso") or now_utc.strftime("%Y-%m-%d")
+        date_iso = (commence_str[:10] if re.match(r"^\d{4}-\d{2}-\d{2}$", commence_str[:10]) else "") or (espn_ev or {}).get("date_iso") or now_utc.strftime("%Y-%m-%d")
         date_tok = date_iso.replace("-", "")
         game_id = f"NCAAB_{away_code}_{home_code}_{date_tok}"
-        pair_sig = _entry_pair_sig(eval_away_name, eval_home_name, away_code, home_code, date_iso)
         espn_eid = (espn_ev or {}).get("event_id")
 
-        if game_id in seen_gids or (espn_eid and espn_eid in seen_espn_eids) or (pair_sig and pair_sig in seen_pair_dates):
+        is_dup_active = (game_id in seen_gids) or bool(espn_eid and espn_eid in seen_espn_eids)
+        if not is_dup_active:
+            for sa_c, sh_c, sa_f, sh_f, s_dt in seen_active_items:
+                if _hoops_teams_match_unordered(away_code, home_code, eval_away_name, eval_home_name, sa_c, sh_c, sa_f, sh_f) and _hoops_within_window(comm_dt, s_dt, 36):
+                    is_dup_active = True
+                    break
+        if is_dup_active:
             continue
         seen_gids.add(game_id)
         if espn_eid:
             seen_espn_eids.add(espn_eid)
-        if pair_sig:
-            seen_pair_dates.add(pair_sig)
+        seen_active_items.append((away_code, home_code, eval_away_name, eval_home_name, comm_dt))
 
         ts_od = lookup_thescore_hoops_odds(ts_lookup, date_iso, away_code, home_code, away_full, home_full)
 
@@ -1949,7 +2187,7 @@ def build_hoops_payload():
             "props_board": props_board,
         })
 
-    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 + AUTO POSTSEASON PRIORITY (v336.5)
+    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 + AUTO POSTSEASON PRIORITY (v336.6)
     cands = []
     porkys_by_gid = {}
     for g in games_slate:
@@ -2010,7 +2248,7 @@ def build_hoops_payload():
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v336.5_ncaab_thescore_clv_postseason",
+            "telemetry_version": "v336.6_ncaab_thescore_clv_postseason",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
             "thescore_events_synced": ts_stats.get("events_with_odds", 0),
@@ -2033,14 +2271,14 @@ def write_atomic_json(payload, filepath=HOOPS_DATA_FILE):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v336.5 — theScore + Postseason)")
+    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v336.6 — theScore + Postseason)")
     parser.add_argument("--once", action="store_true", help="Run a single scrape/grade pass and exit (default for GitHub Actions).")
     parser.add_argument("--daemon", action="store_true", help="Run continuously every 4 hours.")
     args = parser.parse_args()
 
     if args.daemon:
         print("=========================================================")
-        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v336.5)")
+        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v336.6)")
         print(f" Target Feed: ./{HOOPS_DATA_FILE} | Cadence: {POLL_INTERVAL_SECONDS}s")
         print("=========================================================")
         while True:
