@@ -17,11 +17,29 @@
     "lon": -93.62,
     "tz": -6
   },
+  "amherst|ma|usa": {
+    "elev_m": 82,
+    "lat": 42.37,
+    "lon": -72.52,
+    "tz": -5
+  },
+  "annapolis|md|usa": {
+    "elev_m": 12,
+    "lat": 38.98,
+    "lon": -76.49,
+    "tz": -5
+  },
   "arlington|tx|usa": {
     "elev_m": 184,
     "lat": 32.74,
     "lon": -97.11,
     "tz": -6
+  },
+  "asheville|nc|usa": {
+    "elev_m": 649,
+    "lat": 35.6,
+    "lon": -82.55,
+    "tz": -5
   },
   "athens|oh|usa": {
     "elev_m": 219,
@@ -83,6 +101,12 @@
     "lon": -81.67,
     "tz": -5
   },
+  "boston|ma|usa": {
+    "elev_m": 14,
+    "lat": 42.36,
+    "lon": -71.06,
+    "tz": -5
+  },
   "boulder|co|usa": {
     "elev_m": 1624,
     "lat": 40.01,
@@ -119,6 +143,12 @@
     "lon": -89.22,
     "tz": -6
   },
+  "carrollton|ga|usa": {
+    "elev_m": 336,
+    "lat": 33.58,
+    "lon": -85.08,
+    "tz": -5
+  },
   "charleston|il|usa": {
     "elev_m": 204,
     "lat": 39.5,
@@ -154,6 +184,12 @@
     "lat": 39.13,
     "lon": -84.51,
     "tz": -5
+  },
+  "clarksville|tn|usa": {
+    "elev_m": 145,
+    "lat": 36.53,
+    "lon": -87.36,
+    "tz": -6
   },
   "cleveland|oh|usa": {
     "elev_m": 199,
@@ -197,6 +233,12 @@
     "lon": -83.0,
     "tz": -5
   },
+  "commerce|tx|usa": {
+    "elev_m": 169,
+    "lat": 33.25,
+    "lon": -95.9,
+    "tz": -6
+  },
   "conway|ar|usa": {
     "elev_m": 95,
     "lat": 35.09,
@@ -208,6 +250,12 @@
     "lat": 33.84,
     "lon": -79.05,
     "tz": -5
+  },
+  "corpus christi|tx|usa": {
+    "elev_m": 2,
+    "lat": 27.8,
+    "lon": -97.4,
+    "tz": -6
   },
   "corvallis|or|usa": {
     "elev_m": 71,
@@ -231,6 +279,18 @@
     "elev_m": 225,
     "lat": 39.76,
     "lon": -84.19,
+    "tz": -5
+  },
+  "dekalb|il|usa": {
+    "elev_m": 268,
+    "lat": 41.93,
+    "lon": -88.75,
+    "tz": -6
+  },
+  "deland|fl|usa": {
+    "elev_m": 12,
+    "lat": 29.03,
+    "lon": -81.3,
     "tz": -5
   },
   "denver|co|usa": {
@@ -257,6 +317,12 @@
     "lon": -84.48,
     "tz": -5
   },
+  "edinburg|tx|usa": {
+    "elev_m": 30,
+    "lat": 26.3,
+    "lon": -98.16,
+    "tz": -6
+  },
   "edwardsville|il|usa": {
     "elev_m": 165,
     "lat": 38.81,
@@ -281,10 +347,22 @@
     "lon": -77.31,
     "tz": -5
   },
+  "farmville|va|usa": {
+    "elev_m": 94,
+    "lat": 37.3,
+    "lon": -78.39,
+    "tz": -5
+  },
   "fayetteville|ar|usa": {
     "elev_m": 427,
     "lat": 36.06,
     "lon": -94.16,
+    "tz": -6
+  },
+  "florence|al|usa": {
+    "elev_m": 167,
+    "lat": 34.8,
+    "lon": -87.68,
     "tz": -6
   },
   "fort collins|co|usa": {
@@ -292,6 +370,12 @@
     "lat": 40.59,
     "lon": -105.08,
     "tz": -7
+  },
+  "fort lauderdale|fl|usa": {
+    "elev_m": 1,
+    "lat": 26.12,
+    "lon": -80.14,
+    "tz": -5
   },
   "fort myers|fl|usa": {
     "elev_m": 3,
@@ -311,6 +395,12 @@
     "lon": -119.77,
     "tz": -8
   },
+  "frisco|tx|usa": {
+    "elev_m": 212,
+    "lat": 33.15,
+    "lon": -96.82,
+    "tz": -6
+  },
   "grambling|la|usa": {
     "elev_m": 93,
     "lat": 32.53,
@@ -328,6 +418,12 @@
     "lat": 40.42,
     "lon": -104.71,
     "tz": -7
+  },
+  "greensboro|nc|usa": {
+    "elev_m": 266,
+    "lat": 36.07,
+    "lon": -79.79,
+    "tz": -5
   },
   "greenville|nc|usa": {
     "elev_m": 18,
@@ -419,6 +515,12 @@
     "lon": -81.66,
     "tz": -5
   },
+  "jackson|ms|usa": {
+    "elev_m": 85,
+    "lat": 32.3,
+    "lon": -90.18,
+    "tz": -6
+  },
   "jersey city|nj|usa": {
     "elev_m": 9,
     "lat": 40.73,
@@ -435,6 +537,12 @@
     "elev_m": 99,
     "lat": 35.84,
     "lon": -90.7,
+    "tz": -6
+  },
+  "kansas city|mo|usa": {
+    "elev_m": 274,
+    "lat": 39.1,
+    "lon": -94.58,
     "tz": -6
   },
   "lafayette|la|usa": {
@@ -479,6 +587,12 @@
     "lon": -111.83,
     "tz": -7
   },
+  "los angeles|ca|usa": {
+    "elev_m": 89,
+    "lat": 34.05,
+    "lon": -118.24,
+    "tz": -8
+  },
   "louisville|ky|usa": {
     "elev_m": 142,
     "lat": 38.25,
@@ -508,6 +622,12 @@
     "lat": 46.87,
     "lon": -113.99,
     "tz": -7
+  },
+  "mobile|al|usa": {
+    "elev_m": 3,
+    "lat": 30.69,
+    "lon": -88.04,
+    "tz": -6
   },
   "moraga|ca|usa": {
     "elev_m": 152,
@@ -545,6 +665,12 @@
     "lon": -86.78,
     "tz": -6
   },
+  "natchitoches|la|usa": {
+    "elev_m": 36,
+    "lat": 31.76,
+    "lon": -93.09,
+    "tz": -6
+  },
   "new orleans|la|usa": {
     "elev_m": 150,
     "lat": 29.95,
@@ -555,6 +681,12 @@
     "elev_m": 26,
     "lat": 40.91,
     "lon": -73.78,
+    "tz": -5
+  },
+  "new york|ny|usa": {
+    "elev_m": 10,
+    "lat": 40.71,
+    "lon": -74.01,
     "tz": -5
   },
   "niagara falls|ny|usa": {
@@ -599,6 +731,18 @@
     "lon": -89.52,
     "tz": -6
   },
+  "oxford|oh|usa": {
+    "elev_m": 283,
+    "lat": 39.51,
+    "lon": -84.75,
+    "tz": -5
+  },
+  "palm springs|ca|usa": {
+    "elev_m": 146,
+    "lat": 33.83,
+    "lon": -116.55,
+    "tz": -8
+  },
   "pensacola|fl|usa": {
     "elev_m": 31,
     "lat": 30.42,
@@ -616,6 +760,12 @@
     "lat": 39.95,
     "lon": -75.16,
     "tz": -5
+  },
+  "phoenix|az|usa": {
+    "elev_m": 331,
+    "lat": 33.45,
+    "lon": -112.07,
+    "tz": -7
   },
   "pittsburgh|pa|usa": {
     "elev_m": 233,
@@ -725,6 +875,12 @@
     "lon": -111.89,
     "tz": -7
   },
+  "san antonio|tx|usa": {
+    "elev_m": 198,
+    "lat": 29.42,
+    "lon": -98.49,
+    "tz": -6
+  },
   "san jose|ca|usa": {
     "elev_m": 26,
     "lat": 37.34,
@@ -833,6 +989,12 @@
     "lon": -82.46,
     "tz": -5
   },
+  "terre haute|in|usa": {
+    "elev_m": 152,
+    "lat": 39.47,
+    "lon": -87.41,
+    "tz": -5
+  },
   "troy|al|usa": {
     "elev_m": 165,
     "lat": 31.81,
@@ -863,6 +1025,12 @@
     "lon": -87.06,
     "tz": -6
   },
+  "vermillion|sd|usa": {
+    "elev_m": 374,
+    "lat": 42.78,
+    "lon": -96.93,
+    "tz": -6
+  },
   "washington|dc|usa": {
     "elev_m": 7,
     "lat": 38.9,
@@ -880,6 +1048,12 @@
     "lat": 37.69,
     "lon": -97.34,
     "tz": -6
+  },
+  "wilmington|nc|usa": {
+    "elev_m": 9,
+    "lat": 34.24,
+    "lon": -77.95,
+    "tz": -5
   },
   "winston-salem|nc|usa": {
     "elev_m": 293,
