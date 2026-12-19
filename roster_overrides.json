@@ -1,0 +1,12 @@
+{
+  "NCAA": {
+    "TTU": {
+      "qb_delta_pts": 0.0,
+      "roster_optout_pts": -0.85,
+      "hc_changed": false,
+      "lt_or_rb_pass_pro_out": true,
+      "is_third_string_qb": false,
+      "note": "QB1 Castellanos CLEARED (TRO upheld); LG Zambrano out"
+    }
+  }
+}
