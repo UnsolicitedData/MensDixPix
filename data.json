@@ -2,11 +2,11 @@
   "slate_info": {
     "league": "NFL_NCAA",
     "week": 16,
-    "last_updated": "2026-12-20T21:46:55Z",
+    "last_updated": "2026-12-20T21:47:41Z",
     "telemetry_version": "v250.13_txn_depth_kicker_p3_fib_st_epa",
     "odds_api_key_slot": "KEY_1",
-    "odds_api_credits_remaining": "258",
-    "key_1_credits_remaining": "258",
+    "odds_api_credits_remaining": "252",
+    "key_1_credits_remaining": "252",
     "key_2_credits_remaining": "2",
     "weather_crosscheck_stats": {
       "nws_reconciled": 15,
@@ -54,7 +54,7 @@
     "is_locked": true,
     "status": "LOCKED_THURSDAY_DROP",
     "locked_at_utc": "2026-12-20T02:52:59Z",
-    "last_checked_utc": "2026-12-20T21:46:55Z",
+    "last_checked_utc": "2026-12-20T21:47:41Z",
     "picks": [
       {
         "slot": "M\u00c9NAGE \u00c0 TROIS #1",
@@ -9292,7 +9292,7 @@
       "venue_mismatch_alert": false,
       "portal_optout_summary": [
         "AUB: Auto: 3 opt-out/portal (DB/RB/TE) [SBD] (-2.5 pts)",
-        "LOU: Auto: QB1 Byrum Brown out/portal + 3 opt-out/portal (EDGE/LB/WR) [SBD] (-6.3 pts)"
+        "LOU: Auto: QB1 Lincoln Kienholz out/portal + 3 opt-out/portal (EDGE/LB/WR) [SBD] (-6.3 pts)"
       ],
       "v250_model": {
         "league": "NCAA",
@@ -9331,7 +9331,7 @@
           "home_hc_changed": false,
           "away_hc_changed": false,
           "home_note": "Auto: 3 opt-out/portal (DB/RB/TE) [SBD]",
-          "away_note": "Auto: QB1 Byrum Brown out/portal + 3 opt-out/portal (EDGE/LB/WR) [SBD]"
+          "away_note": "Auto: QB1 Lincoln Kienholz out/portal + 3 opt-out/portal (EDGE/LB/WR) [SBD]"
         },
         "ncaa_breakdown": {
           "qb_havoc_home_pts": 0.0,
@@ -9484,7 +9484,7 @@
           "txn_notes": [],
           "txn_alert": false,
           "portal_optout_pts": -2.55,
-          "portal_optout_note": "Auto: QB1 Byrum Brown out/portal + 3 opt-out/portal (EDGE/LB/WR) [SBD]"
+          "portal_optout_note": "Auto: QB1 Lincoln Kienholz out/portal + 3 opt-out/portal (EDGE/LB/WR) [SBD]"
         }
       },
       "props_board": [
@@ -10825,7 +10825,7 @@
           "backup_kicker_alert": false,
           "txn_notes": [],
           "txn_alert": false,
-          "portal_optout_note": "Auto: QB1 Nico Iamaleava out/portal [SBD]"
+          "portal_optout_note": "Auto: QB1 Kevin Jennings out/portal [SBD]"
         },
         "away": {
           "net_epa_per_play": 0.0665,
@@ -16168,17 +16168,17 @@
         "sp_ev_pct": 11.07,
         "divergence_quarantined": false,
         "top25_spread_quarantined": false,
-        "fair_tot": 57.1,
+        "fair_tot": 57.0,
         "vegas_tot": 55.5,
         "tot_pick": "O 55.5",
         "tot_tier": "TOO_CLOSE",
-        "tot_win_prob": 0.5404,
-        "tot_ev_pct": 3.17,
+        "tot_win_prob": 0.5379,
+        "tot_ev_pct": 2.69,
         "tot_divergence_quarantined": false,
         "lg_tot": 52.08,
-        "smooth_wind_drag": 0.0,
+        "smooth_wind_drag": -0.09,
         "heavy_storm": false,
-        "wx_tag": "54F/6mph",
+        "wx_tag": "43F/8mph",
         "elev_1q_signal": "",
         "bowl_overrides": {
           "has_override": false,
@@ -16226,26 +16226,26 @@
       "expected_plays": 132,
       "hfa_base": 2.6180339887,
       "environmental_payload": {
-        "temperature_f": 54.0,
-        "wind_mph": 6.5,
-        "wind_gusts_mph": 6.5,
-        "eff_wind_mph": 6.5,
+        "temperature_f": 43.2,
+        "wind_mph": 6.0,
+        "wind_gusts_mph": 14.3,
+        "eff_wind_mph": 7.7,
         "shelter_mult": 1.0,
-        "pressure_hpa": 1013.25,
+        "pressure_hpa": 981.4,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
-        "weather_code": 0,
+        "weather_code": 1,
         "weather_badges": [],
         "is_dome": false,
         "heavy_storm": false,
         "elevation_m": 222,
-        "smooth_wind_drag": 0.0,
+        "smooth_wind_drag": -0.09,
         "weather_source": "open_meteo_current_fallback",
         "weather_crosscheck": {
           "primary": "OpenMeteo_Only",
-          "om_temp_f": 54.0,
-          "om_wind_mph": 6.5,
+          "om_temp_f": 43.2,
+          "om_wind_mph": 6.0,
           "note": "Outside NWS 7-day/US window \u2014 Open-Meteo 3h kickoff forecast active"
         }
       },
@@ -16276,9 +16276,9 @@
           "adj_def_ppg": 15.68,
           "pace_pg": 64.2,
           "epa_scaled_62": true,
-          "weather_total_drag": 0.0,
+          "weather_total_drag": -0.09,
           "v250_fair_home_spread": -9.65,
-          "v250_fair_total": 57.1,
+          "v250_fair_total": 57.0,
           "rating_100": 87.4,
           "power_pts": 22.975,
           "h1_to_epa": 1.527,
@@ -16409,21 +16409,21 @@
         {
           "player": "MIA@ND Total (O 55.5) (MIA @ ND)",
           "market_type": "total",
-          "model_win_prob": 0.5404,
-          "projected_mean_mu": 57.1,
-          "balls_deep_proj": 57.1,
-          "balls_deep_win_prob": 0.5404,
-          "ev_pct": 3.17,
-          "balls_deep_ev_pct": 3.17,
+          "model_win_prob": 0.5379,
+          "projected_mean_mu": 57.0,
+          "balls_deep_proj": 57.0,
+          "balls_deep_win_prob": 0.5379,
+          "ev_pct": 2.69,
+          "balls_deep_ev_pct": 2.69,
           "total_regime": "TIP_ALIGNED_SAFE",
           "key_alt_line": 51.5,
           "key_alt_dir": "O",
           "key_alt_odds": -175,
           "key_alt_label": "Alt O 51.5 (-175)",
-          "key_alt_win_pct": 63.8,
-          "key_alt_ev_pct": 0.26,
+          "key_alt_win_pct": 63.6,
+          "key_alt_ev_pct": -0.11,
           "bd_alt_label": "Alt O 58.5 (+155)",
-          "bd_alt_ev_pct": 18.48,
+          "bd_alt_ev_pct": 17.84,
           "tier_badge": "TOO_CLOSE",
           "divergence_quarantined": false,
           "flagship_slot": "",
@@ -45796,7 +45796,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 131,
@@ -47292,7 +47292,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 137,
@@ -47585,7 +47585,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 13,
           "hfa_base": 0.0,
           "expected_plays": 127,
@@ -47845,7 +47845,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 129,
@@ -48115,7 +48115,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 17,
           "hfa_base": 0.0,
           "expected_plays": 140,
@@ -48387,7 +48387,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 20,
           "hfa_base": 0.0,
           "expected_plays": 138,
@@ -48650,7 +48650,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 11,
           "hfa_base": 0.0,
           "expected_plays": 137,
@@ -48697,7 +48697,7 @@
               "home_hc_changed": false,
               "away_hc_changed": false,
               "home_note": "Auto: 3 opt-out/portal (DB/RB/TE) [SBD]",
-              "away_note": "Auto: QB1 Byrum Brown out/portal + 3 opt-out/portal (EDGE/LB/WR) [SBD]"
+              "away_note": "Auto: QB1 Lincoln Kienholz out/portal + 3 opt-out/portal (EDGE/LB/WR) [SBD]"
             },
             "ncaa_breakdown": {
               "qb_havoc_home_pts": 0.0,
@@ -48827,7 +48827,7 @@
               "injuries_summary": [
                 "QB1 (QB, PORTAL/OPT-OUT)"
               ],
-              "portal_optout_note": "Auto: QB1 Byrum Brown out/portal + 3 opt-out/portal (EDGE/LB/WR) [SBD]",
+              "portal_optout_note": "Auto: QB1 Lincoln Kienholz out/portal + 3 opt-out/portal (EDGE/LB/WR) [SBD]",
               "portal_optout_pts": -2.55,
               "kicker_delta_pts": 0.0,
               "kicker_note": "",
@@ -48921,7 +48921,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 127,
@@ -49190,7 +49190,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 17,
           "hfa_base": 0.0,
           "expected_plays": 136,
@@ -49450,7 +49450,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 132,
@@ -49719,7 +49719,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 11,
           "hfa_base": 0.0,
           "expected_plays": 128,
@@ -50219,7 +50219,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 16,
           "hfa_base": 0.0,
           "expected_plays": 127,
@@ -50954,7 +50954,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 17,
           "hfa_base": 0.0,
           "expected_plays": 132,
@@ -51220,7 +51220,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 124,
@@ -51488,7 +51488,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 18,
           "hfa_base": 0.0,
           "expected_plays": 136,
@@ -52728,7 +52728,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 11,
           "hfa_base": 0.0,
           "expected_plays": 132,
@@ -53022,7 +53022,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 17,
           "hfa_base": 0.0,
           "expected_plays": 132,
@@ -53301,7 +53301,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 19,
           "hfa_base": 0.0,
           "expected_plays": 134,
@@ -53577,7 +53577,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 16,
           "hfa_base": 0.0,
           "expected_plays": 131,
@@ -53857,7 +53857,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 16,
           "hfa_base": 0.0,
           "expected_plays": 137,
@@ -54129,7 +54129,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 20,
           "hfa_base": 0.0,
           "expected_plays": 125,
@@ -54393,7 +54393,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 129,
@@ -54669,7 +54669,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 132,
@@ -54945,7 +54945,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 131,
@@ -55219,7 +55219,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 138,
@@ -55494,7 +55494,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 15,
           "hfa_base": 0.0,
           "expected_plays": 130,
@@ -55766,7 +55766,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 16,
           "hfa_base": 0.0,
           "expected_plays": 130,
@@ -56036,7 +56036,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 17,
           "hfa_base": 0.0,
           "expected_plays": 126,
@@ -56310,7 +56310,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 132,
@@ -56581,7 +56581,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 13,
           "hfa_base": 0.0,
           "expected_plays": 137,
@@ -56847,7 +56847,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 133,
@@ -56984,7 +56984,7 @@
               "injuries_summary": [
                 "QB1 (QB, PORTAL/OPT-OUT)"
               ],
-              "portal_optout_note": "Auto: QB1 Nico Iamaleava out/portal [SBD]",
+              "portal_optout_note": "Auto: QB1 Kevin Jennings out/portal [SBD]",
               "kicker_delta_pts": 0.0,
               "kicker_note": "",
               "backup_kicker_alert": false,
@@ -57115,7 +57115,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 135,
@@ -57379,7 +57379,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 18,
           "hfa_base": 0.0,
           "expected_plays": 137,
@@ -57639,7 +57639,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 135,
@@ -57905,7 +57905,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 128,
@@ -61273,7 +61273,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 19,
           "hfa_base": 1.9416110252,
           "expected_plays": 125,
@@ -61459,7 +61459,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 19,
           "hfa_base": 1.9416110252,
           "expected_plays": 123,
@@ -65698,7 +65698,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 18,
           "hfa_base": 2.6180339887,
           "expected_plays": 131,
@@ -65964,7 +65964,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 19,
           "hfa_base": 2.6180339887,
           "expected_plays": 130,
@@ -66230,7 +66230,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 19,
           "hfa_base": 2.6180339887,
           "expected_plays": 129,
@@ -66496,7 +66496,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 19,
           "hfa_base": 2.6180339887,
           "expected_plays": 128,
@@ -66762,7 +66762,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 19,
           "hfa_base": 2.6180339887,
           "expected_plays": 132,
@@ -67028,7 +67028,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 17,
           "hfa_base": 2.6180339887,
           "expected_plays": 132,
@@ -67255,23 +67255,23 @@
           "pick_label": "MIA@ND Total (O 55.5) (MIA @ ND)",
           "vegas_closing_line": 55.5,
           "odds": -110,
-          "tip_proj": 57.1,
+          "tip_proj": 57.0,
           "tip_direction": "O",
-          "tip_win_pct": 54.04,
-          "tip_ev_pct": 3.17,
-          "balls_deep_proj": 57.1,
+          "tip_win_pct": 53.79,
+          "tip_ev_pct": 2.69,
+          "balls_deep_proj": 57.0,
           "balls_deep_direction": "O",
-          "balls_deep_win_pct": 54.04,
-          "balls_deep_ev_pct": 3.17,
+          "balls_deep_win_pct": 53.79,
+          "balls_deep_ev_pct": 2.69,
           "total_regime": "TIP_ALIGNED_SAFE",
           "safe_total_line": 51.5,
           "safe_total_dir": "O",
           "safe_total_odds": -175,
           "safe_total_label": "Alt O 51.5 (-175)",
-          "safe_total_win_pct": 63.8,
-          "safe_total_ev_pct": 0.26,
+          "safe_total_win_pct": 63.6,
+          "safe_total_ev_pct": -0.11,
           "bd_alt_label": "Alt O 58.5 (+155)",
-          "bd_alt_ev_pct": 18.48,
+          "bd_alt_ev_pct": 17.84,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "result_tip": "PENDING",
@@ -67294,7 +67294,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 19,
           "hfa_base": 2.6180339887,
           "expected_plays": 132,
@@ -67319,17 +67319,17 @@
             "sp_ev_pct": 11.07,
             "divergence_quarantined": false,
             "top25_spread_quarantined": false,
-            "fair_tot": 57.1,
+            "fair_tot": 57.0,
             "vegas_tot": 55.5,
             "tot_pick": "O 55.5",
             "tot_tier": "TOO_CLOSE",
-            "tot_win_prob": 0.5404,
-            "tot_ev_pct": 3.17,
+            "tot_win_prob": 0.5379,
+            "tot_ev_pct": 2.69,
             "tot_divergence_quarantined": false,
             "lg_tot": 52.08,
-            "smooth_wind_drag": 0.0,
+            "smooth_wind_drag": -0.09,
             "heavy_storm": false,
-            "wx_tag": "54F/6mph",
+            "wx_tag": "43F/8mph",
             "elev_1q_signal": "",
             "bowl_overrides": {
               "has_override": false,
@@ -67367,26 +67367,26 @@
             }
           },
           "environmental_payload": {
-            "temperature_f": 54.0,
-            "wind_mph": 6.5,
-            "wind_gusts_mph": 6.5,
-            "eff_wind_mph": 6.5,
+            "temperature_f": 43.2,
+            "wind_mph": 6.0,
+            "wind_gusts_mph": 14.3,
+            "eff_wind_mph": 7.7,
             "shelter_mult": 1.0,
-            "pressure_hpa": 1013.25,
+            "pressure_hpa": 981.4,
             "precipitation": 0.0,
             "rain": 0.0,
             "snowfall": 0.0,
-            "weather_code": 0,
+            "weather_code": 1,
             "weather_badges": [],
             "is_dome": false,
             "heavy_storm": false,
             "elevation_m": 222,
-            "smooth_wind_drag": 0.0,
+            "smooth_wind_drag": -0.09,
             "weather_source": "open_meteo_current_fallback",
             "weather_crosscheck": {
               "primary": "OpenMeteo_Only",
-              "om_temp_f": 54.0,
-              "om_wind_mph": 6.5,
+              "om_temp_f": 43.2,
+              "om_wind_mph": 6.0,
               "note": "Outside NWS 7-day/US window \u2014 Open-Meteo 3h kickoff forecast active"
             }
           },
@@ -67405,9 +67405,9 @@
               "adj_off_ppg": 35.08,
               "adj_def_ppg": 15.68,
               "pace_pg": 64.2,
-              "weather_total_drag": 0.0,
+              "weather_total_drag": -0.09,
               "v250_fair_home_spread": -9.65,
-              "v250_fair_total": 57.1,
+              "v250_fair_total": 57.0,
               "rating_100": 87.4,
               "power_pts": 22.975,
               "qb_100": 50.0,
@@ -67560,7 +67560,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-20T21:46:55Z",
+          "locked_at_utc": "2026-12-20T21:47:41Z",
           "kickoff_local_hour": 17,
           "hfa_base": 2.6180339887,
           "expected_plays": 133,
