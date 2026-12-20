@@ -317,6 +317,12 @@
     "lon": -79.05,
     "tz": -5
   },
+  "coral gables|fl|usa": {
+    "elev_m": 3,
+    "lat": 25.72,
+    "lon": -80.27,
+    "tz": -5
+  },
   "corpus christi|tx|usa": {
     "elev_m": 2,
     "lat": 27.8,
@@ -915,6 +921,12 @@
     "elev_m": 30,
     "lat": 28.54,
     "lon": -81.38,
+    "tz": -5
+  },
+  "orono|me|usa": {
+    "elev_m": 38,
+    "lat": 44.88,
+    "lon": -68.67,
     "tz": -5
   },
   "oxford|ms|usa": {
