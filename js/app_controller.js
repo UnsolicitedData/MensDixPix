@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v268.8 — LIVE SCORES ON FOOTBALL & CBB WITH GREEN/YELLOW/RED PROJECTION TRACKING + REVERSED BOWL SYNC + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE + LEDGER DIVERGENCE EXCLUSION)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v268.9 — THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE + LEDGER DIVERGENCE EXCLUSION)
  * Synced 1:1 with math_engine.js (v330), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -246,6 +246,14 @@ function renderGameGuardrailChipsHTML(gameRecord) {
         gameRecord.portalOptouts.forEach(noteTxt => {
             chips.push(`<span class="badge b-gold">⚠️ PORTAL / OPT-OUT: ${noteTxt}</span>`);
         });
+    }
+    if (gameRecord.lateWeatherShift) {
+        const lwsTxt = String(gameRecord.lateWeatherShiftNote || "Late Weather Shift since Thu Lock").replace(/"/g, "&quot;");
+        chips.push(`<span class="badge b-cyan" title="${lwsTxt}">🌬️ LATE WEATHER SHIFT (LIVE &amp; ACTIVE)</span>`);
+    }
+    if (gameRecord.venueMismatchAlert) {
+        const vmTxt = String((gameRecord.venueCheck && gameRecord.venueCheck.note) || "ESPN vs theScore venue mismatch").replace(/"/g, "&quot;");
+        chips.push(`<span class="badge b-pass" title="${vmTxt}">📍 VENUE CHECK (ESPN vs theScore)</span>`);
     }
     if (gameRecord.divergenceAlert) {
         chips.push(`<span class="badge b-gold">⚠️ MARKET DIVERGENCE (${Number(gameRecord.spreadDivergencePts || 0).toFixed(1)} pts)</span>`);
@@ -863,6 +871,18 @@ function buildM7WeatherTipHTML(g) {
         _popRow("Total Weather Impact", `${fmtSigned(wxDrag, 2)} pts`, wxDrag < 0 ? "var(--cyan)" : "var(--emerald)"),
         _popRow("FG Shift / Pass Mod", `${fmtSigned(m7.fgRangeShiftYards || 0, 1)} yds / ${fmtSigned(m7.passGameModifierYards || 0, 1)} yds`)
     ];
+    const wcc = env.weather_crosscheck || null;
+    if (wcc && wcc.primary === "NWS+OpenMeteo") {
+        rows.push(_popRow("NWS vs Open-Meteo", `NWS ${wcc.nws_temp_f}°/${wcc.nws_wind_mph}m · OM ${wcc.om_temp_f}°/${wcc.om_wind_mph}m`, "var(--cyan)"));
+        if (wcc.nws_short) rows.push(_popRow("NWS Forecast", `${wcc.nws_short} (${wcc.nws_pop_pct || 0}% PoP)`));
+    }
+    if (g.venueCheck && g.venueCheck.status) {
+        const vcCol = g.venueMismatchAlert ? "var(--red)" : "var(--emerald)";
+        rows.push(_popRow("Venue Cross-Check", `${g.venueCheck.status.replace("_", " ")} (ESPN × theScore)`, vcCol));
+    }
+    if (g.lateWeatherShift && g.lateWeatherShiftNote) {
+        rows.push(_popRow("⚠️ Late Shift", g.lateWeatherShiftNote, "var(--gold)"));
+    }
     return `
         <div class="dp-pop-head">
             <span>M7 WEATHER &amp; BALLISTICS</span>
@@ -1662,6 +1682,10 @@ function recalculateAndRenderAll(opts = {}) {
                 v250Model: game.v250_model || null,
                 venueName: game.venue_name || "",
                 neutralSite: Boolean(game.neutral_site),
+                venueCheck: game.venue_check || null,
+                venueMismatchAlert: Boolean(game.venue_mismatch_alert),
+                lateWeatherShift: Boolean(game.late_weather_shift),
+                lateWeatherShiftNote: String(game.late_weather_shift_note || ""),
                 homeTel,
                 awayTel,
                 daVinciScript: (() => {
@@ -2052,8 +2076,13 @@ function recalculateAndRenderAll(opts = {}) {
                         divergenceQuarantined: isDivQuarantine,
                         isUnderdogMl,
                         isUpsetMlPick,
-                        flagshipSlot: "",
-                        porkysSlot: "",
+                        flagshipSlot: prop.flagship_slot || "",
+                        porkysSlot: prop.porkys_slot || "",
+                        lockedThursdayLine: (prop.locked_thursday_line !== undefined && prop.locked_thursday_line !== null) ? Number(prop.locked_thursday_line) : null,
+                        lockedThursdayProj: (prop.locked_thursday_proj !== undefined && prop.locked_thursday_proj !== null) ? Number(prop.locked_thursday_proj) : null,
+                        lockedThursdayEvPct: (prop.locked_thursday_ev_pct !== undefined && prop.locked_thursday_ev_pct !== null) ? Number(prop.locked_thursday_ev_pct) : null,
+                        lateWeatherShift: Boolean(prop.late_weather_shift || game.late_weather_shift),
+                        lateWeatherShiftNote: String(prop.late_weather_shift_note || game.late_weather_shift_note || ""),
                         psiBd,
                         psiActive: psi11_12
                     });
@@ -2106,36 +2135,70 @@ function recalculateAndRenderAll(opts = {}) {
         }
     });
 
-    bestPlayPerGame.sort((a, b) => b.tipEvPct - a.tipEvPct);
-    const selectedFive = [];
-    const usedGameIds = new Set();
-    let spreadCount = 0, totalCount = 0;
+    // Honor frozen Thursday Weekly 6-Pack Lock from data.json when present (never silently drop locked picks!)
+    const thuLock = (AppState.rawPayload && AppState.rawPayload.weekly_6pack_lock) || null;
+    const lockedMatched = [];
+    if (thuLock && Array.isArray(thuLock.picks) && thuLock.picks.length > 0 && thuLock.is_locked) {
+        thuLock.picks.forEach(lk => {
+            const foundP = AppState.processedProps.find(p =>
+                p.gameId === lk.game_id &&
+                p.marketType === lk.market_type &&
+                (lk.market_type === "total" || p.pickTeamCode === cleanTeamCode(lk.pick_team || ""))
+            );
+            if (foundP) {
+                foundP.flagshipSlot = lk.slot || foundP.flagshipSlot;
+                foundP.lockedThursdayLine = (lk.locked_line !== undefined && lk.locked_line !== null) ? Number(lk.locked_line) : foundP.baseLine;
+                foundP.lockedThursdayProj = (lk.locked_proj !== undefined && lk.locked_proj !== null) ? Number(lk.locked_proj) : foundP.tipProjectedMean;
+                foundP.lockedThursdayEvPct = (lk.locked_ev_pct !== undefined && lk.locked_ev_pct !== null) ? Number(lk.locked_ev_pct) : foundP.tipEvPct;
+                if (lk.late_weather_shift) {
+                    foundP.lateWeatherShift = true;
+                    foundP.lateWeatherShiftNote = lk.late_weather_shift_note || foundP.lateWeatherShiftNote;
+                    if (foundP.gameRecord) {
+                        foundP.gameRecord.lateWeatherShift = true;
+                        foundP.gameRecord.lateWeatherShiftNote = foundP.lateWeatherShiftNote;
+                    }
+                }
+                lockedMatched.push(foundP);
+            }
+        });
+    }
 
-    for (const p of bestPlayPerGame) {
-        if (selectedFive.length >= 5) break;
-        if (usedGameIds.has(p.gameId)) continue;
-        if (p.marketType === "spread" && spreadCount >= 3) continue;
-        if (p.marketType === "total" && totalCount >= 3) continue;
-        selectedFive.push(p);
-        usedGameIds.add(p.gameId);
-        if (p.marketType === "spread") spreadCount++;
-        else if (p.marketType === "total") totalCount++;
-    }
-    if (selectedFive.length < 5) {
+    if (lockedMatched.length > 0) {
+        AppState.flagshipFivePack = lockedMatched;
+    } else {
+        bestPlayPerGame.sort((a, b) => ((b.tipBadge === "SMASH" ? 1 : 0) - (a.tipBadge === "SMASH" ? 1 : 0)) || (b.tipEvPct - a.tipEvPct));
+        const selectedSix = [];
+        const usedGameIds = new Set();
+        let spreadCount = 0, totalCount = 0;
+
         for (const p of bestPlayPerGame) {
-            if (selectedFive.length >= 5) break;
+            if (selectedSix.length >= 6) break;
             if (usedGameIds.has(p.gameId)) continue;
-            selectedFive.push(p);
+            if (p.gameRecord && p.gameRecord.venueMismatchAlert) continue;
+            if (p.marketType === "spread" && spreadCount >= 4) continue;
+            if (p.marketType === "total" && totalCount >= 4) continue;
+            selectedSix.push(p);
             usedGameIds.add(p.gameId);
+            if (p.marketType === "spread") spreadCount++;
+            else if (p.marketType === "total") totalCount++;
         }
+        if (selectedSix.length < 6) {
+            for (const p of bestPlayPerGame) {
+                if (selectedSix.length >= 6) break;
+                if (usedGameIds.has(p.gameId)) continue;
+                if (p.gameRecord && p.gameRecord.venueMismatchAlert) continue;
+                selectedSix.push(p);
+                usedGameIds.add(p.gameId);
+            }
+        }
+        selectedSix.sort((a, b) => b.tipEvPct - a.tipEvPct);
+        selectedSix.slice(0, 3).forEach((p, i) => { p.flagshipSlot = `MÉNAGE À TROIS #${i + 1}`; });
+        selectedSix.slice(3, 6).forEach((p, i) => { p.flagshipSlot = `6-PACK FLEX #${i + 4}`; });
+        AppState.flagshipFivePack = selectedSix;
     }
-    selectedFive.sort((a, b) => b.tipEvPct - a.tipEvPct);
-    selectedFive.slice(0, 3).forEach((p, i) => { p.flagshipSlot = `MÉNAGE À TROIS #${i + 1}`; });
-    selectedFive.slice(3, 5).forEach((p, i) => { p.flagshipSlot = `5-PACK FLEX #${i + 4}`; });
-    AppState.flagshipFivePack = selectedFive;
 
     trapPairsPool.sort((a, b) => a.trapProp.tipEvPct - b.trapProp.tipEvPct);
-    AppState.porkysFivePack = trapPairsPool.slice(0, 5).map((pair, idx) => {
+    AppState.porkysFivePack = trapPairsPool.slice(0, 6).map((pair, idx) => {
         const slotLabel = idx < 3 ? `DAY-SHIFT TRAP #${idx + 1}` : `KEEP IT IN YOUR PANTS #${idx + 1}`;
         pair.trapProp.porkysSlot = slotLabel;
         return { slotLabel, isTopThreeTrap: idx < 3, trapProp: pair.trapProp, fadeProp: pair.fadeProp };
@@ -2286,7 +2349,7 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
     const hasSelected = [spreadProp, totalProp, mlProp].some(p => p && p.propKey === AppState.selectedPropKey);
     const slotProp = [spreadProp, totalProp].find(p => p && p.flagshipSlot);
     const slotBadge = slotProp
-        ? `<span class="badge ${slotProp.flagshipSlot.includes("MÉNAGE") ? "b-gold" : "b-cyan"}">${slotProp.flagshipSlot.replace("MÉNAGE À TROIS", "MÉNAGE").replace("5-PACK ", "")}</span>`
+        ? `<span class="badge ${slotProp.flagshipSlot.includes("MÉNAGE") ? "b-gold" : "b-cyan"}">${slotProp.flagshipSlot.replace("MÉNAGE À TROIS", "MÉNAGE").replace("5-PACK ", "").replace("6-PACK ", "")}</span>`
         : "";
     const upsetBadge = (mlProp && mlProp.isUpsetMlPick)
         ? (AppState.activeMode === "tip" ? `<span class="badge b-gold">🔒 RAW DOG</span>` : `<span class="badge b-gold">🍆💦 RAW DOG</span>`)
@@ -2296,6 +2359,12 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
         : "";
     const optoutBadge = (Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0)
         ? `<span class="badge b-gold" title="${g.portalOptouts.join(" | ").replace(/"/g, "&quot;")}">⚠️ OPT-OUT/PORTAL</span>`
+        : "";
+    const lateWxBadge = g.lateWeatherShift
+        ? `<span class="badge b-cyan" title="${String(g.lateWeatherShiftNote || "Late Weather Shift since Thu Lock").replace(/"/g, "&quot;")}">🌬️ LATE WX SHIFT</span>`
+        : "";
+    const venueWarnBadge = g.venueMismatchAlert
+        ? `<span class="badge b-pass" title="${String((g.venueCheck && g.venueCheck.note) || "ESPN vs theScore venue mismatch").replace(/"/g, "&quot;")}">📍 VENUE CHECK</span>`
         : "";
 
     return `
@@ -2307,7 +2376,7 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
                     <span class="mono" style="font-size:11px; color:var(--text-2); font-weight:600;">
                         ${isLive ? renderLiveScorePillHTML(espnMatch, pickToLiveOpts([spreadProp, totalProp, mlProp].find(x => x && x.propKey === AppState.selectedPropKey) || spreadProp || totalProp || mlProp, "football")) : g.kickoffShort}
                     </span>
-                    ${slotBadge}${upsetBadge}${optoutBadge}${customBadge}
+                    ${slotBadge}${upsetBadge}${optoutBadge}${lateWxBadge}${venueWarnBadge}${customBadge}
                 </div>
                 <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                     ${renderWeatherPillHTML(g)}
@@ -2339,7 +2408,7 @@ function buildPickRowHTML(p) {
             : `<span class="badge b-gold">🍆💦 RAW DOG</span>`)
         : (isMl ? (p.isUnderdogMl ? `<span class="badge b-muted">DOG</span>` : `<span class="badge b-muted">FAV</span>`) : "");
     const slotBadge = p.flagshipSlot
-        ? `<span class="badge ${p.flagshipSlot.includes("MÉNAGE") ? "b-gold" : "b-cyan"}">${p.flagshipSlot.replace("MÉNAGE À TROIS", "MÉNAGE").replace("5-PACK ", "")}</span>`
+        ? `<span class="badge ${p.flagshipSlot.includes("MÉNAGE") ? "b-gold" : "b-cyan"}">${p.flagshipSlot.replace("MÉNAGE À TROIS", "MÉNAGE").replace("5-PACK ", "").replace("6-PACK ", "")}</span>`
         : upsetBadge;
     const optoutRowBadge = (Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0)
         ? `<span class="badge b-gold" title="${g.portalOptouts.join(" | ").replace(/"/g, "&quot;")}">⚠️ OPT-OUT/PORTAL</span>`
@@ -2737,26 +2806,48 @@ function renderFlagshipFivePack() {
 
     if (!isPorkys) {
         if (AppState.flagshipFivePack.length === 0) {
-            container.innerHTML = `<div class="empty-state">No pre-kickoff Flagship 5-Pack plays available for the current filter.</div>`;
+            container.innerHTML = `<div class="empty-state">No Flagship 6-Pack plays available for the current filter.</div>`;
             return;
         }
-        container.innerHTML = AppState.flagshipFivePack.map(p => {
+        const thuLock = (AppState.rawPayload && AppState.rawPayload.weekly_6pack_lock) || null;
+        const lockBannerHTML = thuLock ? `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:9px 12px; margin-bottom:10px; border-radius:var(--r-sm); background:${thuLock.is_locked ? "rgba(16,185,129,0.10)" : "rgba(245,158,11,0.10)"}; border:1px solid ${thuLock.is_locked ? "var(--emerald-bd)" : "var(--gold-bd)"}; font-family:var(--font-mono); font-size:11px;">
+                <span style="font-weight:800; color:${thuLock.is_locked ? "var(--emerald)" : "var(--gold)"};">
+                    ${thuLock.is_locked ? `🔒 THURSDAY WEEKLY 6-PACK LOCKED (Week ${thuLock.week || ""})` : `⏳ PREVIEW 6-PACK — LOCKS THURSDAY 9:00 AM EST`}
+                </span>
+                <span style="color:var(--text-2);">
+                    ${thuLock.is_locked ? `Frozen picks stay live &amp; active all week · Late weather shifts tagged automatically` : `NWS + Open-Meteo &amp; ESPN × theScore venue verified`}
+                </span>
+            </div>
+        ` : "";
+
+        container.innerHTML = lockBannerHTML + AppState.flagshipFivePack.map(p => {
             const inSlip = AppState.selectedParlayLegs.has(p.propKey);
             const isMenage = p.flagshipSlot.includes("MÉNAGE");
             const col = getTierColor(p.tierBadge);
             const projDisp = (p.marketType === "spread") ? fmtSigned(p.projectedMean, 1) : Number(p.projectedMean).toFixed(1);
+            const espnM = getEspnScoreMatch(p.league, p.matchup, p.gameRecord.awayFullName, p.gameRecord.homeFullName);
+            const isLiveP = Boolean(espnM && espnM.state === "in");
+            const lwsBadge = (p.lateWeatherShift || (p.gameRecord && p.gameRecord.lateWeatherShift))
+                ? `<span class="badge b-cyan" title="${String(p.lateWeatherShiftNote || (p.gameRecord && p.gameRecord.lateWeatherShiftNote) || "Late Weather Shift").replace(/"/g, "&quot;")}">🌬️ LATE WX SHIFT</span>`
+                : "";
+            const thuLineTag = (p.lockedThursdayLine !== null && Math.abs(p.lockedThursdayLine - p.baseLine) >= 0.5)
+                ? `<span class="mono" style="font-size:10.5px; color:var(--gold); font-weight:700;">(Thu Lock: ${p.marketType === "spread" ? fmtSigned(p.lockedThursdayLine, 1) : p.lockedThursdayLine})</span>`
+                : "";
 
             return `
                 <div class="clean-card" style="display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; cursor:pointer;" onclick="window.setAppView('picks'); window.selectPick('${p.propKey}', true);">
                     <div style="flex:1; min-width:240px;">
                         <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:6px;">
                             <span class="badge ${isMenage ? "b-gold" : "b-cyan"}">${p.flagshipSlot}</span>
-                            <span class="mono" style="font-size:11px; color:var(--text-3);">${p.league} • ${p.matchup} • ${p.gameRecord.kickoffShort}</span>
+                            <span class="mono" style="font-size:11px; color:var(--text-3);">${p.league} • ${p.matchup} • ${isLiveP ? renderLiveScorePillHTML(espnM, pickToLiveOpts(p, "football"), true) : p.gameRecord.kickoffShort}</span>
                             ${renderWeatherPillHTML(p.gameRecord)}
+                            ${lwsBadge}
                         </div>
                         <div style="font-size:15.5px; font-weight:800; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                             <span>${p.shortTitle}</span>
                             ${renderTierBadgeHTML(p.tierBadge)}
+                            ${thuLineTag}
                         </div>
                         <div class="mono" style="font-size:11.5px; color:var(--text-2); margin-top:5px;">
                             Proj <strong style="color:${col};">${projDisp}</strong> · Win <strong style="color:${col};">${p.activeModelPct.toFixed(1)}%</strong> (${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(1)}% EV)
@@ -2985,7 +3076,7 @@ function renderCombinatoricsDeck() {
     const presetsHTML = `
         <div class="chip-group">
             <button type="button" class="chip" onclick="window.loadFlagshipPreset(true, false, false)">👑 Ménage (3)</button>
-            <button type="button" class="chip" onclick="window.loadFlagshipPreset(false, false, false)">🔥 5-Pack</button>
+            <button type="button" class="chip" onclick="window.loadFlagshipPreset(false, false, false)">🔥 6-Pack</button>
             <button type="button" class="chip" onclick="${locked ? "window.unlockBallsDeepMode(event)" : "window.loadFlagshipPreset(false, true, false)"}">${locked ? "🔒" : "🔑"} 2-Key Alts</button>
             <button type="button" class="chip" onclick="${locked ? "window.unlockBallsDeepMode(event)" : "window.loadFlagshipPreset(false, false, true)"}">${locked ? "🔒" : "🎯"} Wong Teasers</button>
             <button type="button" class="chip" onclick="window.loadPorkysPreset(event)">🐷 Porky's Fades</button>
@@ -5986,7 +6077,7 @@ function renderHoopsPicksFeed() {
             const slotProp = [spreadProp, totalProp].find(p => p && p.flagshipSlot);
             const aRk = g.awayRank ? `#${g.awayRank} ` : "";
             const hRk = g.homeRank ? `#${g.homeRank} ` : "";
-            const slotBadge = slotProp ? `<span class="badge ${slotProp.flagshipSlot.includes("MÉNAGE") ? "b-gold" : "b-cyan"}">${slotProp.flagshipSlot.replace("MÉNAGE À TROIS", "MÉNAGE").replace("5-PACK ", "")}</span>` : "";
+            const slotBadge = slotProp ? `<span class="badge ${slotProp.flagshipSlot.includes("MÉNAGE") ? "b-gold" : "b-cyan"}">${slotProp.flagshipSlot.replace("MÉNAGE À TROIS", "MÉNAGE").replace("5-PACK ", "").replace("6-PACK ", "")}</span>` : "";
             const eliteProp = [spreadProp, totalProp].find(p => p && p.isP1Elite);
             const eliteBadge = eliteProp ? renderHoopsEliteBadgeHTML(eliteProp) : "";
             const convProp = [spreadProp, totalProp].find(p => p && p.convLabel);
@@ -7495,7 +7586,7 @@ function renderHoopsCombinatoricsDeck() {
     body.innerHTML = `
         <div class="chip-group">
             <button type="button" class="chip" onclick="window.loadFlagshipPreset(true, false, false)">👑 Ménage (3)</button>
-            <button type="button" class="chip" onclick="window.loadFlagshipPreset(false, false, false)">🔥 5-Pack</button>
+            <button type="button" class="chip" onclick="window.loadFlagshipPreset(false, false, false)">🔥 6-Pack</button>
             <button type="button" class="chip" onclick="${locked ? "window.unlockBallsDeepMode(event)" : "window.loadFlagshipPreset(false, true, false)"}">${locked ? "🔒" : "🔑"} Safe Cushions</button>
             <button type="button" class="chip" onclick="window.loadPorkysPreset(event)">🐷 Porky's Fades</button>
         </div>
