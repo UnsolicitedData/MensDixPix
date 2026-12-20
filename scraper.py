@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.9 — UNORDERED ±48H NEUTRAL-SITE DEDUP + DATE-GATED REMATCH-SAFE ESPN GRADER + AUTO BOWL WIRE)
+DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.10 — THESCORE #1 $0 FALLBACK & ML BACKFILL + 0-CREDIT DUAL-KEY BALANCE CHECK + LIVE GAME CARRY-FORWARD + TRO GUARD)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -25,6 +25,7 @@ import urllib.request
 import urllib.error
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
+from email.utils import parsedate_to_datetime
 import requests
 
 try:
@@ -47,10 +48,18 @@ for _raw_k in (ODDS_API_KEY, ODDS_API_KEY_2):
         _clean_k = _part.strip()
         if _clean_k and _clean_k != "PASTE_YOUR_API_KEY_HERE" and _clean_k not in ODDS_API_KEYS:
             ODDS_API_KEYS.append(_clean_k)
-ODDS_API_STATUS = {"key_slot": None, "credits_remaining": None, "credits_used": None}
+ODDS_API_STATUS = {
+    "key_slot": None, "credits_remaining": None, "credits_used": None,
+    "key_1_remaining": None, "key_2_remaining": None
+}
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixQuantEngine/4.0",
+    "Accept": "application/json"
+}
+
+THESCORE_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
     "Accept": "application/json"
 }
 
@@ -1625,7 +1634,12 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
             txt_full = f"{hl}. {desc}"
             txt_low = txt_full.lower()
 
-            has_opt = any(kw in txt_low for kw in OPT_OUT_KWS)
+            is_cleared_art = any(ckw in txt_low for ckw in (
+                "cleared to play", "restraining order", "tro granted", "granted tro",
+                "expected to start", "expected to play", "will play", "will start",
+                "reinstated", "eligible to play", "denied the ncaa", "injunction granted"
+            ))
+            has_opt = (not is_cleared_art) and any(kw in txt_low for kw in OPT_OUT_KWS)
             has_hc = any(kw in txt_low for kw in HC_CHANGE_KWS)
             if not (has_opt or has_hc):
                 continue
@@ -1686,6 +1700,13 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
             if not active_tc:
                 continue
 
+            is_cleared_line = any(ckw in ln_low for ckw in (
+                "cleared to play", "restraining order", "tro granted", "granted tro",
+                "expected to start", "expected to play", "will play", "will start",
+                "reinstated", "eligible to play", "denied the ncaa", "injunction granted"
+            ))
+            if is_cleared_line:
+                continue
             is_opt_line = any(kw in ln_low for kw in OPT_OUT_KWS) or bool(re.search(r"\b(portal|opt[- ]?out|draft|injured|out)\b", ln_low))
             if _matches_qb1(active_tc, ln_low) and is_opt_line:
                 _record_player(active_tc, scheduled_teams[active_tc]["qb_starter"], "QB", tag, is_qb_flag=True)
@@ -3042,43 +3063,402 @@ def fetch_espn_free_odds(league_label):
     print(f"[ESPN Free Odds Fallback - {league_label}] Pulled {len(out_games)} live matchups (0 API credits used).")
     return out_games
 
-def fetch_live_odds_for_sport(sport_key, league_label):
-    if not ODDS_API_KEYS:
-        print(f"[Notice] No ODDS_API_KEY set — engaging $0 ESPN Free Odds Fallback for {league_label}.")
-        return fetch_espn_free_odds(league_label)
-
-    for key_idx, api_key in enumerate(ODDS_API_KEYS, start=1):
-        url = (
-            f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/"
-            f"?apiKey={api_key}&regions=us&markets=spreads,totals,h2h&oddsFormat=american"
-        )
+def check_odds_api_key_balances():
+    """Zero-credit check of /v4/sports/ for KEY_1 and KEY_2 so both balances log & publish cleanly."""
+    named = [("key_1_remaining", ODDS_API_KEY), ("key_2_remaining", ODDS_API_KEY_2)]
+    for field, k in named:
+        if not k or k == "PASTE_YOUR_API_KEY_HERE":
+            continue
         try:
-            req = urllib.request.Request(url, headers=HEADERS)
-            with urllib.request.urlopen(req, timeout=12) as resp:
-                remaining = resp.headers.get("x-requests-remaining", "Unknown")
-                used = resp.headers.get("x-requests-used", "Unknown")
-                data = json.loads(resp.read().decode("utf-8"))
-                ODDS_API_STATUS["key_slot"] = f"KEY_{key_idx}"
-                ODDS_API_STATUS["credits_remaining"] = remaining
-                ODDS_API_STATUS["credits_used"] = used
-                if data:
-                    print(f"[Odds API Key #{key_idx} - {league_label}] Pulled {len(data)} matchups | Credits Remaining: {remaining} (Used: {used})")
-                    for item in data:
-                        item["_league"] = league_label
-                    return data
-                print(f"[Odds API Key #{key_idx} - {league_label}] Returned 0 matchups (Credits Remaining: {remaining}) — engaging $0 ESPN Free Odds Fallback.")
-                break
-        except urllib.error.HTTPError as he:
-            if key_idx < len(ODDS_API_KEYS):
-                print(f"[Odds API Key #{key_idx} Failover - {league_label}] HTTP {he.code} (quota/auth) — failing over to Key #{key_idx + 1}...")
+            r = requests.get(f"https://api.the-odds-api.com/v4/sports/?apiKey={k}", headers=HEADERS, timeout=8)
+            rem = r.headers.get("x-requests-remaining")
+            if rem is not None:
+                ODDS_API_STATUS[field] = rem
+        except Exception:
+            pass
+    print(
+        f"[Odds API Balances (0 credits)] KEY_1: {ODDS_API_STATUS.get('key_1_remaining')} left | "
+        f"KEY_2: {ODDS_API_STATUS.get('key_2_remaining')} left",
+        flush=True
+    )
+
+
+def _normalize_thescore_fb_utc(raw_ts, fallback_ymd=""):
+    s = str(raw_ts or "").strip()
+    if s:
+        m = re.match(r"^(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?", s)
+        if m:
+            return f"{m.group(1)}T{m.group(2)}:{m.group(3)}:{m.group(4) or '00'}Z"
+        try:
+            dt = parsedate_to_datetime(s)
+            if dt is not None:
+                dt = dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+                return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+        except Exception:
+            pass
+    if fallback_ymd and re.match(r"^\d{4}-\d{2}-\d{2}$", fallback_ymd):
+        return f"{fallback_ymd}T00:00:00Z"
+    return ""
+
+
+def _parse_thescore_fb_odds(ev, h_obj, a_obj):
+    """Parses spread, total, and American moneyline (|ML| >= 100) from a theScore NFL/NCAAF event."""
+    if not isinstance(ev, dict):
+        return None
+    odd = ev.get("odd") or {}
+    ts_list = ev.get("timestamped_odds") or []
+    home_sp = tot = home_ml = away_ml = None
+
+    def _flt(d, *ks):
+        if not isinstance(d, dict):
+            return None
+        for k in ks:
+            v = d.get(k)
+            if v not in (None, "", "None", "null"):
+                try:
+                    return float(v)
+                except Exception:
+                    pass
+        return None
+
+    def _tok_matches(tok, tobj):
+        if not tok or not isinstance(tobj, dict):
+            return False
+        tu = str(tok).strip().upper()
+        tn = normalize_team_key(tok)
+        for k in ("abbreviation", "short_name", "medium_name", "name", "full_name", "location", "market"):
+            v = tobj.get(k)
+            if not v:
                 continue
-            print(f"[Odds API Error Key #{key_idx} - {league_label}] HTTP {he.code} — all keys exhausted; engaging $0 ESPN Free Odds Fallback.")
-        except Exception as e:
-            if key_idx < len(ODDS_API_KEYS):
-                print(f"[Odds API Key #{key_idx} Failover - {league_label}] {e} — failing over to Key #{key_idx + 1}...")
+            vu = str(v).strip().upper()
+            if tu == vu or ESPN_CODE_MAP.get(tu, tu) == ESPN_CODE_MAP.get(vu, vu):
+                return True
+            if tn and tn == normalize_team_key(str(v)):
+                return True
+        return False
+
+    def _parse_sp_str(line_s):
+        if line_s is None:
+            return None
+        if isinstance(line_s, (int, float)):
+            return float(line_s)
+        s = str(line_s).split(",", 1)[0].strip().upper()
+        if not s:
+            return None
+        if s in ("PK", "PICK", "EVEN", "EV", "0", "0.0"):
+            return 0.0
+        m = re.match(r"^([A-Z0-9&.\-\s']+?)\s+([+-]?\d+(?:\.\d+)?)$", s)
+        if m:
+            tok, num_s = m.group(1).strip(), m.group(2)
+            try:
+                val = float(num_s)
+            except Exception:
+                return None
+            if _tok_matches(tok, h_obj):
+                return val
+            if _tok_matches(tok, a_obj):
+                return -val
+            hf = str((h_obj or {}).get("full_name") or "").upper()
+            af = str((a_obj or {}).get("full_name") or "").upper()
+            if tok in hf and tok not in af:
+                return val
+            if tok in af and tok not in hf:
+                return -val
+        try:
+            return float(s)
+        except Exception:
+            return None
+
+    if isinstance(ts_list, list):
+        for snap in ts_list:
+            if not isinstance(snap, dict):
                 continue
-            print(f"[Odds API Error Key #{key_idx} - {league_label}] {e} — engaging $0 ESPN Free Odds Fallback.")
-    return fetch_espn_free_odds(league_label)
+            sp_s = _flt(snap, "point_spread_home", "home_spread", "spread_home")
+            tot_s = _flt(snap, "total", "over_under")
+            hml_s = _flt(snap, "money_line_home", "home_money_line")
+            aml_s = _flt(snap, "money_line_away", "away_money_line")
+            if sp_s is not None:
+                home_sp = sp_s
+            if tot_s is not None and 20.0 <= tot_s <= 105.0:
+                tot = tot_s
+            if hml_s is not None and abs(hml_s) >= 100:
+                home_ml = int(round(hml_s))
+            if aml_s is not None and abs(aml_s) >= 100:
+                away_ml = int(round(aml_s))
+
+    if isinstance(odd, dict) and odd:
+        if home_sp is None:
+            home_sp = _flt(odd, "point_spread_home", "home_spread", "home_point_spread")
+        if home_sp is None and odd.get("line"):
+            home_sp = _parse_sp_str(odd.get("line"))
+        if home_sp is None and odd.get("closing"):
+            home_sp = _parse_sp_str(odd.get("closing"))
+        if tot is None:
+            t_raw = _flt(odd, "over_under", "total")
+            if t_raw is not None and 20.0 <= t_raw <= 105.0:
+                tot = t_raw
+            elif odd.get("closing"):
+                mo = re.search(r"o\s*/\s*u\s*([0-9]+(?:\.[0-9]+)?)", str(odd.get("closing")), re.I)
+                if mo:
+                    tv = float(mo.group(1))
+                    if 20.0 <= tv <= 105.0:
+                        tot = tv
+        if home_ml is None:
+            hml = _flt(odd, "money_line_home", "home_money_line")
+            if hml is not None and abs(hml) >= 100:
+                home_ml = int(round(hml))
+        if away_ml is None:
+            aml = _flt(odd, "money_line_away", "away_money_line")
+            if aml is not None and abs(aml) >= 100:
+                away_ml = int(round(aml))
+
+    if home_sp is None and tot is None and home_ml is None:
+        return None
+    return {"home_spread": home_sp, "total": tot, "home_ml": home_ml, "away_ml": away_ml}
+
+
+def _extract_thescore_fb_final(ev):
+    st = str(ev.get("event_status") or ev.get("status") or "").strip().lower()
+    if not (st in ("final", "completed", "post", "final_ot") or st.startswith("final")):
+        return None, None, False
+    bs = ev.get("box_score") or {}
+    sc = bs.get("score") if isinstance(bs, dict) else {}
+    h_sc = a_sc = None
+    if isinstance(sc, dict):
+        hb, ab = sc.get("home"), sc.get("away")
+        h_raw = hb.get("score", hb.get("total")) if isinstance(hb, dict) else hb
+        a_raw = ab.get("score", ab.get("total")) if isinstance(ab, dict) else ab
+        try:
+            if h_raw is not None: h_sc = int(round(float(h_raw)))
+            if a_raw is not None: a_sc = int(round(float(a_raw)))
+        except Exception:
+            pass
+    if h_sc is None or a_sc is None:
+        return None, None, False
+    return h_sc, a_sc, True
+
+
+def _resolve_registry_full_name_for_thescore(league_label, raw_full, raw_abbr):
+    """Maps theScore team names/abbreviations onto canonical Odds API / Registry full names."""
+    reg = NFL_TEAM_REGISTRY if league_label == "NFL" else NCAA_TEAM_REGISTRY
+    if raw_full in reg:
+        return raw_full
+    nk = normalize_team_key(raw_full)
+    ab = ESPN_CODE_MAP.get(str(raw_abbr or "").strip().upper(), str(raw_abbr or "").strip().upper())
+    for r_full, r_meta in reg.items():
+        if normalize_team_key(r_full) == nk:
+            return r_full
+    if ab:
+        for r_full, r_meta in reg.items():
+            if r_meta.get("code") == ab:
+                return r_full
+    return raw_full
+
+
+THESCORE_FB_CACHE = {"NFL": None, "NCAA": None}
+
+
+def fetch_thescore_football_feed(league_label, days_back=4, days_forward=10):
+    """
+    Pulls NFL or NCAAF events from api.thescore.com ($0 credits).
+    Returns dict with:
+      - pregame_games: Odds-API-compatible list for #1 $0 Free Odds Fallback
+      - ml_lookup: unordered moneyline lookup to backfill missing h2h prices
+      - finals_lookup: unordered final-score lookup for backup auto-grading
+    """
+    if THESCORE_FB_CACHE.get(league_label) is not None:
+        return THESCORE_FB_CACHE[league_label]
+
+    slug = "nfl" if league_label == "NFL" else "ncaaf"
+    now_utc = datetime.now(timezone.utc)
+    d0 = (now_utc - timedelta(days=days_back)).strftime("%Y-%m-%d")
+    d1 = (now_utc + timedelta(days=days_forward)).strftime("%Y-%m-%d")
+    url = f"https://api.thescore.com/{slug}/events?game_date.in={d0}T00:00:00Z,{d1}T23:59:59Z&rpp=250"
+
+    pregame_games = []
+    ml_lookup = {}
+    finals_lookup = {}
+    ev_total = ev_finals = 0
+
+    try:
+        r = requests.get(url, headers=THESCORE_HEADERS, timeout=14)
+        ev_list = r.json() if (r.status_code == 200 and isinstance(r.json(), list)) else []
+        for ev in ev_list:
+            if not isinstance(ev, dict):
+                continue
+            ev_total += 1
+            eid = ev.get("id")
+            h_obj = ev.get("home_team") or {}
+            a_obj = ev.get("away_team") or {}
+            h_ab = _norm_fb_code(h_obj.get("abbreviation") or "")
+            a_ab = _norm_fb_code(a_obj.get("abbreviation") or "")
+            h_raw = str(h_obj.get("full_name") or h_obj.get("name") or h_ab).strip()
+            a_raw = str(a_obj.get("full_name") or a_obj.get("name") or a_ab).strip()
+            h_full = _resolve_registry_full_name_for_thescore(league_label, h_raw, h_ab)
+            a_full = _resolve_registry_full_name_for_thescore(league_label, a_raw, a_ab)
+            commence_iso = _normalize_thescore_fb_utc(ev.get("game_date") or "")
+            ev_dt_ymd = commence_iso[:10]
+
+            fh_sc, fa_sc, is_fin = _extract_thescore_fb_final(ev)
+            if is_fin:
+                ev_finals += 1
+                f_rec = {
+                    "event_id": f"ts_{eid}", "league": league_label, "state": "post", "completed": True,
+                    "home_abbr": h_ab, "away_abbr": a_ab, "commence_date": ev_dt_ymd,
+                    "home_score": fh_sc, "away_score": fa_sc
+                }
+                f_rev = dict(f_rec)
+                f_rev.update({"home_abbr": a_ab, "away_abbr": h_ab, "home_score": fa_sc, "away_score": fh_sc, "_espn_swapped": True})
+                if a_ab and h_ab:
+                    finals_lookup.setdefault(f"{league_label}_{a_ab}_{h_ab}", []).append(f_rec)
+                    finals_lookup.setdefault(f"{league_label}_{h_ab}_{a_ab}", []).append(f_rev)
+
+            od = _parse_thescore_fb_odds(ev, h_obj, a_obj)
+            if not od:
+                continue
+
+            if od.get("home_ml") is not None and od.get("away_ml") is not None:
+                h_nk, a_nk = normalize_team_key(h_full), normalize_team_key(a_full)
+                ml_lookup[f"{a_nk}__{h_nk}"] = (od["home_ml"], od["away_ml"])
+                ml_lookup[f"{h_nk}__{a_nk}"] = (od["away_ml"], od["home_ml"])
+                if a_ab and h_ab:
+                    ml_lookup[f"code:{a_ab}__{h_ab}"] = (od["home_ml"], od["away_ml"])
+                    ml_lookup[f"code:{h_ab}__{a_ab}"] = (od["away_ml"], od["home_ml"])
+
+            ev_st = str(ev.get("event_status") or ev.get("status") or "").strip().lower()
+            if ev_st not in ("pre_game", "pre", "scheduled", ""):
+                continue
+
+            markets = []
+            if od.get("home_spread") is not None:
+                markets.append({
+                    "key": "spreads",
+                    "outcomes": [
+                        {"name": h_full, "point": round(float(od["home_spread"]), 1), "price": -110},
+                        {"name": a_full, "point": round(-float(od["home_spread"]), 1), "price": -110},
+                    ]
+                })
+            if od.get("total") is not None:
+                markets.append({
+                    "key": "totals",
+                    "outcomes": [
+                        {"name": "Over", "point": round(float(od["total"]), 1), "price": -110},
+                        {"name": "Under", "point": round(float(od["total"]), 1), "price": -110},
+                    ]
+                })
+            if od.get("home_ml") is not None and od.get("away_ml") is not None:
+                markets.append({
+                    "key": "h2h",
+                    "outcomes": [
+                        {"name": h_full, "price": int(od["home_ml"])},
+                        {"name": a_full, "price": int(od["away_ml"])},
+                    ]
+                })
+            if markets:
+                pregame_games.append({
+                    "id": f"thescore_{eid}",
+                    "_league": league_label,
+                    "_odds_source": "thescore_free_fallback",
+                    "commence_time": commence_iso,
+                    "home_team": h_full,
+                    "away_team": a_full,
+                    "bookmakers": [{"key": "thescore", "title": "theScore Live Odds", "markets": markets}]
+                })
+    except Exception as e:
+        print(f"[theScore {league_label} Notice] {e}")
+
+    print(f"[theScore - {league_label}] Synced {ev_total} events ({len(pregame_games)} pre-game w/odds, {ev_finals} FINAL w/scores, $0 credits).", flush=True)
+    res = {"pregame_games": pregame_games, "ml_lookup": ml_lookup, "finals_lookup": finals_lookup}
+    THESCORE_FB_CACHE[league_label] = res
+    return res
+
+
+def _backfill_missing_football_mls(games_list, league_label):
+    """Backfills missing h2h moneylines from theScore whenever Odds API or ESPN omits them."""
+    if not games_list:
+        return games_list
+    need_ml = any(
+        not any(m.get("key") == "h2h" for b in (g.get("bookmakers") or []) for m in (b.get("markets") or []))
+        for g in games_list
+    )
+    if not need_ml:
+        return games_list
+    ts_feed = fetch_thescore_football_feed(league_label)
+    ml_lk = ts_feed.get("ml_lookup") or {}
+    if not ml_lk:
+        return games_list
+    filled = 0
+    for g in games_list:
+        bks = g.get("bookmakers") or []
+        if not bks or any(m.get("key") == "h2h" for b in bks for m in (b.get("markets") or [])):
+            continue
+        h_full, a_full = g.get("home_team", ""), g.get("away_team", "")
+        hit = ml_lk.get(f"{normalize_team_key(a_full)}__{normalize_team_key(h_full)}")
+        if hit:
+            bks[0].setdefault("markets", []).append({
+                "key": "h2h",
+                "outcomes": [
+                    {"name": h_full, "price": int(hit[0])},
+                    {"name": a_full, "price": int(hit[1])},
+                ]
+            })
+            filled += 1
+    if filled:
+        print(f"[theScore ML Backfill - {league_label}] Filled {filled} missing Moneyline(s) ($0 credits).", flush=True)
+    return games_list
+
+
+def fetch_live_odds_for_sport(sport_key, league_label):
+    if ODDS_API_KEYS:
+        for key_idx, api_key in enumerate(ODDS_API_KEYS, start=1):
+            url = (
+                f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/"
+                f"?apiKey={api_key}&regions=us&markets=spreads,totals,h2h&oddsFormat=american"
+            )
+            try:
+                req = urllib.request.Request(url, headers=HEADERS)
+                with urllib.request.urlopen(req, timeout=12) as resp:
+                    remaining = resp.headers.get("x-requests-remaining", "Unknown")
+                    used = resp.headers.get("x-requests-used", "Unknown")
+                    data = json.loads(resp.read().decode("utf-8"))
+                    ODDS_API_STATUS["key_slot"] = f"KEY_{key_idx}"
+                    ODDS_API_STATUS["credits_remaining"] = remaining
+                    ODDS_API_STATUS["credits_used"] = used
+                    if data:
+                        print(f"[Odds API Key #{key_idx} - {league_label}] Pulled {len(data)} matchups | Credits Remaining: {remaining} (Used: {used})")
+                        for item in data:
+                            item["_league"] = league_label
+                        return _backfill_missing_football_mls(data, league_label)
+                    print(f"[Odds API Key #{key_idx} - {league_label}] Returned 0 matchups (Credits Remaining: {remaining}) — engaging #1 $0 theScore Fallback.")
+                    break
+            except urllib.error.HTTPError as he:
+                if key_idx < len(ODDS_API_KEYS):
+                    print(f"[Odds API Key #{key_idx} Failover - {league_label}] HTTP {he.code} (quota/auth) — failing over to Key #{key_idx + 1}...")
+                    continue
+                print(f"[Odds API Error Key #{key_idx} - {league_label}] HTTP {he.code} — all keys exhausted; engaging #1 $0 theScore Fallback.")
+            except Exception as e:
+                if key_idx < len(ODDS_API_KEYS):
+                    print(f"[Odds API Key #{key_idx} Failover - {league_label}] {e} — failing over to Key #{key_idx + 1}...")
+                    continue
+                print(f"[Odds API Error Key #{key_idx} - {league_label}] {e} — engaging #1 $0 theScore Fallback.")
+    else:
+        print(f"[Notice] No ODDS_API_KEY set — engaging #1 $0 theScore Fallback for {league_label}.")
+
+    # Tier 2 (#1 $0 Backup): theScore Football Odds
+    ts_feed = fetch_thescore_football_feed(league_label)
+    ts_games = ts_feed.get("pregame_games") or []
+    if ts_games:
+        if not ODDS_API_STATUS.get("key_slot"):
+            ODDS_API_STATUS["key_slot"] = "THESCORE_FREE"
+            ODDS_API_STATUS["credits_remaining"] = "0 (Free)"
+        print(f"[theScore Free Odds Failover - {league_label}] Using {len(ts_games)} live matchups ($0 credits).")
+        return ts_games
+
+    # Tier 3 (#2 $0 Backup): ESPN Free Odds + theScore ML backfill
+    if not ODDS_API_STATUS.get("key_slot"):
+        ODDS_API_STATUS["key_slot"] = "ESPN_FREE"
+        ODDS_API_STATUS["credits_remaining"] = "0 (Free)"
+    return _backfill_missing_football_mls(fetch_espn_free_odds(league_label), league_label)
 
 LEGACY_CODE_MAP = {
     "TCHO": "TCU", "KAJA": "KAN", "KAST": "KSU", "IOST": "ISU", "WEVI": "WVU",
@@ -4203,6 +4583,17 @@ def build_master_payload():
         nfl_odds = f_nodd.result()
         ncaa_odds = f_codd.result()
 
+    # Check both Odds API keys' remaining balances (0 credits) & merge theScore backup finals into espn_scores
+    check_odds_api_key_balances()
+    for _ts_lg in ("NFL", "NCAA"):
+        _ts_f = THESCORE_FB_CACHE.get(_ts_lg) or fetch_thescore_football_feed(_ts_lg)
+        _fin_map = (_ts_f or {}).get("finals_lookup") or {}
+        _by_k = espn_scores.setdefault("__by_key__", {})
+        for _fk, _flist in _fin_map.items():
+            if _fk not in _by_k:
+                _by_k[_fk] = list(_flist)
+                espn_scores.setdefault(_fk, _flist[-1])
+
     # v250.7 100% AUTOMATED BOWL OPT-OUT / TRANSFER PORTAL / COACHING-CHANGE WIRE (zero manual editing!)
     if ncaa_odds and HAS_V250_CORE and ncaa_v250_state:
         try:
@@ -4968,6 +5359,37 @@ def build_master_payload():
             "trap_dodged": None
         }
 
+    # LIVE IN-PROGRESS CARRY-FORWARD: Keep started games on games_slate (with frozen pre-kick lines)
+    # even after The Odds API drops them at kickoff, until ESPN/theScore marks them FINAL!
+    if old_games:
+        active_pairs_now = {
+            (g.get("league", "NFL"), tuple(sorted((_norm_fb_code(g.get("away_team", "")), _norm_fb_code(g.get("home_team", ""))))))
+            for g in games_slate
+        }
+        carried = 0
+        for og in old_games:
+            if not isinstance(og, dict):
+                continue
+            o_lg = og.get("league", "NFL")
+            o_a, o_h = _norm_fb_code(og.get("away_team", "")), _norm_fb_code(og.get("home_team", ""))
+            o_pair = (o_lg, tuple(sorted((o_a, o_h))))
+            if o_pair in active_pairs_now:
+                continue
+            o_dt = _parse_iso_dt_utc(og.get("commence_time", ""))
+            if not o_dt:
+                continue
+            hrs_since = (now_utc - o_dt).total_seconds() / 3600.0
+            if not (0.0 <= hrs_since <= 5.5):
+                continue
+            ev_chk = lookup_espn_event(espn_scores, o_lg, o_a, o_h, og.get("away_full_name", ""), og.get("home_full_name", ""), commence_str=og.get("commence_time", ""))
+            if ev_chk and (ev_chk.get("completed") or ev_chk.get("state") == "post"):
+                continue
+            games_slate.append(og)
+            active_pairs_now.add(o_pair)
+            carried += 1
+        if carried:
+            print(f"[LIVE CARRY-FORWARD] Kept {carried} in-progress Football game(s) on Picks Board with frozen pre-kick lines.")
+
     # ZERO-WIPEOUT SAFEGUARD: If Odds API failed / hit 0 credits for NFL or NCAA, preserve previous games
     # instead of overwriting data.json with an empty [] slate!
     live_nfl_cnt = sum(1 for g in games_slate if g.get("league") == "NFL")
@@ -5006,9 +5428,11 @@ def build_master_payload():
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v250.9_unordered_dedup_rematch_safe_grader",
+            "telemetry_version": "v250.10_thescore_fallback_dual_key_live_carry",
             "odds_api_key_slot": ODDS_API_STATUS.get("key_slot"),
             "odds_api_credits_remaining": ODDS_API_STATUS.get("credits_remaining"),
+            "key_1_credits_remaining": ODDS_API_STATUS.get("key_1_remaining"),
+            "key_2_credits_remaining": ODDS_API_STATUS.get("key_2_remaining"),
             "ranked_ncaa_teams": live_ranked_ncaa
         },
         "games": games_slate,
@@ -5023,7 +5447,7 @@ def write_atomic_json(payload, filepath=DATA_FILE):
 
 def run_daemon():
     print("=========================================================")
-    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v250.9 — UNORDERED ±48H NEUTRAL-SITE DEDUP + DATE-GATED REMATCH-SAFE GRADER)")
+    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v250.10 — THESCORE #1 $0 FALLBACK + DUAL-KEY BALANCE + LIVE CARRY-FORWARD)")
     print(f" Target Feed: ./{DATA_FILE} | Refresh Cadence: {POLL_INTERVAL_SECONDS}s")
     print("=========================================================")
 
