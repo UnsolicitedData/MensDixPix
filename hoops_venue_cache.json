@@ -1277,6 +1277,12 @@
     "lon": -77.04,
     "tz": -5
   },
+  "west lafayette|in|usa": {
+    "elev_m": 186,
+    "lat": 40.43,
+    "lon": -86.91,
+    "tz": -5
+  },
   "west long branch|nj|usa": {
     "elev_m": 9,
     "lat": 40.29,
