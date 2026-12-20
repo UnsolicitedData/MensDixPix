@@ -1714,6 +1714,7 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
                 "conv_label": vm.get("conv_label", ""),
                 "is_tier_a": vm.get("conv_tier") == "TIER_A_X7",
                 "is_p1_elite": vm.get("conv_tier") in ("TIER_A_X7", "TIER_B_X10"),
+                "is_x5": vm.get("conv_tier") == "TIER_E_X5",
                 "safe_floor_line": cushion["alt_line"],
                 "safe_floor_label": cushion["alt_label"],
                 "safe_floor_win_pct": cushion.get("alt_prob_pct", 78.0),
@@ -2157,6 +2158,8 @@ def build_hoops_payload():
             away_name=eval_away_name, home_name=eval_home_name,
             tipoff_local_hour=tipoff_local_hour,
             postseason_regime=post_regime,
+            spread_steam_home=mkt.get("spread_steam_home", 0.0),
+            total_steam=mkt.get("total_steam", 0.0),
         )
 
         # Unrated-team & Blind-Spot ML Quarantine Guard: if either team failed D-I rating match (games_played == 0),
@@ -2190,6 +2193,7 @@ def build_hoops_payload():
                 "conv_label": ev["conv_label"] if ev["pick_home"] else "",
                 "conv_priority": ev["conv_priority"] if ev["pick_home"] else 0.0,
                 "hot_streak_veto": ev["hot_streak_veto"] if ev["pick_home"] else False,
+                "reverse_steam_veto": ev.get("reverse_steam_veto", False) if ev["pick_home"] else False,
             },
             {
                 "player": f"{away_code} Spread ({-mkt['home_spread']:+.1f})",
@@ -2202,6 +2206,7 @@ def build_hoops_payload():
                 "conv_label": ev["conv_label"] if (not ev["pick_home"]) else "",
                 "conv_priority": ev["conv_priority"] if (not ev["pick_home"]) else 0.0,
                 "hot_streak_veto": ev["hot_streak_veto"] if (not ev["pick_home"]) else False,
+                "reverse_steam_veto": ev.get("reverse_steam_veto", False) if (not ev["pick_home"]) else False,
             },
             {
                 "player": f"{away_code}@{home_code} Total ({ev['tot_dir']} {mkt['total']})",
@@ -2280,6 +2285,8 @@ def build_hoops_payload():
                     "bench_min_pct": ht["bench_min_pct"],
                     "active_win_streak": ht.get("active_win_streak", 0), "signed_streak": ht.get("signed_streak", 0),
                     "star_injury_delta": ht.get("star_injury_delta", 0.0),
+                    "star_injury_total_delta": ht.get("star_injury_total_delta", 0.0),
+                    "star_injury_note": ht.get("star_injury_note", ""),
                     "hc_changed": ht.get("hc_changed", False), "star_out_lock": ht.get("star_out_lock", False),
                 },
                 "away": {
@@ -2299,6 +2306,8 @@ def build_hoops_payload():
                     "bench_min_pct": at["bench_min_pct"],
                     "active_win_streak": at.get("active_win_streak", 0), "signed_streak": at.get("signed_streak", 0),
                     "star_injury_delta": at.get("star_injury_delta", 0.0),
+                    "star_injury_total_delta": at.get("star_injury_total_delta", 0.0),
+                    "star_injury_note": at.get("star_injury_note", ""),
                     "hc_changed": at.get("hc_changed", False), "star_out_lock": at.get("star_out_lock", False),
                 },
             },
@@ -2313,6 +2322,7 @@ def build_hoops_payload():
                 "pick_fair": ev["pick_fair"], "sp_win_prob": ev["sp_win_prob"], "sp_ev_pct": ev["sp_ev_pct"],
                 "sp_tier": ev["sp_tier"], "conv_tier": ev["conv_tier"], "conv_label": ev["conv_label"],
                 "conv_priority": ev["conv_priority"], "hot_streak_veto": ev["hot_streak_veto"],
+                "reverse_steam_veto": ev.get("reverse_steam_veto", False), "steam_for_pick": ev.get("steam_for_pick", 0.0),
                 "pz_edge_home": ev["pz_edge_home"], "is_mature": ev["is_mature"], "min_gp": ev["min_gp"],
                 "tot_dir": ev["tot_dir"], "tot_win_prob": ev["tot_win_prob"],
                 "tot_ev_pct": ev["tot_ev_pct"], "tot_tier": ev["tot_tier"],
@@ -2329,7 +2339,7 @@ def build_hoops_payload():
         vm = g["v250_model"]
         sp_prio = float(vm.get("conv_priority", 0.0) or 0.0)
         tot_prio = float(vm.get("tot_priority", 0.0) or 0.0)
-        if vm["sp_tier"] == "SMASH" and sp_prio >= 100.0 and abs(vm["pick_line"]) <= BLOWOUT_SMASH_CAP:
+        if vm["sp_tier"] == "SMASH" and not vm.get("reverse_steam_veto") and sp_prio >= 100.0 and abs(vm["pick_line"]) <= BLOWOUT_SMASH_CAP:
             cands.append((sp_prio, g["game_id"], "spread"))
             opp_prob = 1.0 - vm["sp_win_prob"]
             opp_ev = ncaab.calc_ev_and_kelly(opp_prob, -110)["ev_pct"]
@@ -2356,7 +2366,7 @@ def build_hoops_payload():
     flagship_slots = {}
     used_g, sp_n, tot_n, slot_i = set(), 0, 0, 0
     has_post = any(g.get("postseason_regime", "REGULAR") != "REGULAR" for g in games_slate)
-    tot_cap = 3 if has_post else 2
+    tot_cap = 3 if has_post else 1
     for prio_v, gid, mk in cands:
         if slot_i >= 5:
             break
@@ -2383,7 +2393,7 @@ def build_hoops_payload():
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v336.8_ncaab_thescore_clv_postseason",
+            "telemetry_version": "v337.0_ncaab_tight_badges_fib_inj_x5",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
             "key_1_credits_remaining": key_balances.get("key_1_remaining"),
@@ -2408,7 +2418,7 @@ def write_atomic_json(payload, filepath=HOOPS_DATA_FILE):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v336.8 — theScore + Postseason)")
+    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v337.0 — theScore + Postseason)")
     parser.add_argument("--once", action="store_true", help="Run a single scrape/grade pass and exit (default for GitHub Actions).")
     parser.add_argument("--daemon", action="store_true", help="Run continuously every 4 hours.")
     args = parser.parse_args()

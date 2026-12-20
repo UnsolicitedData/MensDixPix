@@ -1,5 +1,5 @@
 /**
- * DIXPIX — UNIVERSAL CARD & BADGE EXPLAINER POPOVERS (v2.0 — FOOTBALL + MEN'S CBB)
+ * DIXPIX — UNIVERSAL CARD & BADGE EXPLAINER POPOVERS (v3.1 — KICKER P3 & ST TOOLTIPS + SHARED DATA STORE + TEAM_TELEMETRY FIX + v337 CBB BADGES)
  * Drop-in companion module for NFL, NCAA FBS, and Men's CBB (NCAAB).
  *  - Adds CBB-style "WHY [PICK]?" Win97 hover popups to Football market cells & pick rows.
  *  - Explains WHY every badge & weather/venue pill fired across Football + CBB with live metrics.
@@ -94,25 +94,16 @@
   // 2. LIVE DATA BRIDGE (AppState + CACHED data.json & hoops_data.json)
   // =========================================================================
   function refreshCaches() {
-    const now = Date.now();
-    if (now - FB_CACHE.fetchedAt > 45000 || !FB_CACHE.games.length) {
-      FB_CACHE.fetchedAt = now;
-      fetch("./data.json?t=" + Math.floor(now / 30000))
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
-          if (data && Array.isArray(data.games)) FB_CACHE.games = data.games;
-        })
-        .catch(() => {});
-    }
-    if (now - HOOPS_CACHE.fetchedAt > 45000 || !HOOPS_CACHE.games.length) {
-      HOOPS_CACHE.fetchedAt = now;
-      fetch("./hoops_data.json?t=" + Math.floor(now / 30000))
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
-          if (data && Array.isArray(data.games)) HOOPS_CACHE.games = data.games;
-        })
-        .catch(() => {});
-    }
+    try {
+      if (typeof AppState !== "undefined" && AppState.rawPayload && Array.isArray(AppState.rawPayload.games)) {
+        FB_CACHE.games = AppState.rawPayload.games;
+        FB_CACHE.fetchedAt = Date.now();
+      }
+      if (typeof HoopsState !== "undefined" && HoopsState.rawPayload && Array.isArray(HoopsState.rawPayload.games)) {
+        HOOPS_CACHE.games = HoopsState.rawPayload.games;
+        HOOPS_CACHE.fetchedAt = Date.now();
+      }
+    } catch (e) {}
   }
 
   function esc(s) {
@@ -208,6 +199,7 @@
   }
 
   function findHoopsContext(away, home, marketHint) {
+    refreshCaches();
     if (!HOOPS_CACHE.games.length) return null;
     const g = HOOPS_CACHE.games.find((x) => {
       const a = cleanCode(x.away_team || x.awayTeam);
@@ -311,13 +303,13 @@
   function extractQbInjuryNote(raw) {
     if (!raw) return "";
     const list = [];
-    ["away_telemetry", "home_telemetry"].forEach((k) => {
-      const tel = raw[k];
+    const tt = raw.team_telemetry || {};
+    [["away", tt.away || raw.away_telemetry], ["home", tt.home || raw.home_telemetry]].forEach(([side, tel]) => {
       if (!tel) return;
-      const team = k.startsWith("away") ? cleanCode(raw.away_team) : cleanCode(raw.home_team);
+      const team = side === "away" ? cleanCode(raw.away_team) : cleanCode(raw.home_team);
       if (Array.isArray(tel.injuries_summary)) {
         tel.injuries_summary.forEach((s) => {
-          if (/\(QB,/i.test(String(s))) list.push(`${team}: ${s}`);
+          if (/\((QB|K|PK),/i.test(String(s))) list.push(`${team}: ${s}`);
         });
       }
     });
@@ -526,6 +518,36 @@
       rows.push(row("Action", "Verify active QB & portal wire", "var(--gold)"));
     }
 
+    // --- 2a. BACKUP KICKER / KICKER P3 NET-REPLACEMENT (FOOTBALL) ---
+    else if (upper.includes("BACKUP K") || upper.includes("KICKER")) {
+      head = "WHY BACKUP KICKER / KICKER Δ?";
+      tag = "UNCAPPED P3 FIB";
+      why =
+        "Computes the uncapped net kicking-points gap over the past 3 games played (P3_repl - P3_out) multiplied by DixPix's 61.8% Fibonacci ratio (k = 0.2391), with 0.618x rust scaling on Game-1 returns and 1.15x total drag in cold/windy outdoor games.";
+      if (g) {
+        const aK = g.awayTel && g.awayTel.kicker_note;
+        const hK = g.homeTel && g.homeTel.kicker_note;
+        if (aK) rows.push(row(`${ctx.away} Kicker`, aK, "var(--red)"));
+        if (hK) rows.push(row(`${ctx.home} Kicker`, hK, "var(--red)"));
+        if ((g.awayTel && g.awayTel.st_epa_pg != null) || (g.homeTel && g.homeTel.st_epa_pg != null)) {
+          rows.push(row("Special Teams EPA/g", `${ctx.away} ${fmtSigned((g.awayTel && g.awayTel.st_epa_pg) || 0, 2)} | ${ctx.home} ${fmtSigned((g.homeTel && g.homeTel.st_epa_pg) || 0, 2)}`, "var(--cyan)"));
+        }
+      }
+      rows.push(row("Hard Cap", "None (Uncapped Net Replacement + Inverse)"));
+    }
+
+    // --- 2b. REVERSE STEAM VETO (CBB INJURY BLIND-SPOT FALLBACK) ---
+    else if (upper.includes("REVERSE STEAM")) {
+      head = "WHY REVERSE STEAM VETO?";
+      tag = "BLIND-SPOT GUARD";
+      why =
+        "Sharp market money moved >= 2.0 pts (spread) or >= 2.5 pts (total) against our side with no player injury yet priced into star_injury_delta. Automatically downgraded from SMASH to TEASE to protect against unreported scratches.";
+      if (g && g.spread_steam_home != null) {
+        rows.push(row("Open -> Current Move", `${fmtSigned(g.spread_steam_home, 1)} pts (Home)`, "var(--gold)"));
+      }
+      rows.push(row("Effect", "SMASH & 5-Pack blocked until wire clears", "var(--red)"));
+    }
+
     // --- 3. HOT-STREAK VETO (3+W CHALK — CBB) ---
     else if (upper.includes("HOT-STREAK VETO") || upper.includes("3+W CHALK")) {
       head = "WHY HOT-STREAK VETO?";
@@ -533,10 +555,13 @@
       why =
         "Anti-chalk guardrail: blocks SMASH status when backing a favorite riding a 3+ game winning streak. Public recency bias systematically inflates spreads on hot favorites in Men's CBB.";
       if (g) {
-        const aTel = g.away_telemetry || g.away_tel || {};
-        const hTel = g.home_telemetry || g.home_tel || {};
-        if (aTel.streak != null || hTel.streak != null) {
-          rows.push(row("Win Streaks", `${ctx.away} ${aTel.streak ?? "--"} | ${ctx.home} ${hTel.streak ?? "--"}`, "var(--red)"));
+        const tt = g.team_telemetry || {};
+        const aTel = tt.away || g.away_telemetry || g.away_tel || {};
+        const hTel = tt.home || g.home_telemetry || g.home_tel || {};
+        const aStk = aTel.signed_streak ?? aTel.active_win_streak ?? aTel.streak;
+        const hStk = hTel.signed_streak ?? hTel.active_win_streak ?? hTel.streak;
+        if (aStk != null || hStk != null) {
+          rows.push(row("Streaks", `${ctx.away} ${aStk ?? "--"} | ${ctx.home} ${hStk ?? "--"}`, "var(--red)"));
         }
         if (g.vegas_home_spread != null) rows.push(row("Vegas Home Spread", fmtSigned(g.vegas_home_spread, 1)));
       }
@@ -548,11 +573,12 @@
       head = "WHY TIER A · P1 ELITE?";
       tag = "ELITE CONVERGENCE";
       why =
-        "Top-tier Men's CBB Block 3 convergence (X7): fades an overvalued 3+ win-streak opponent while holding a verified Last-5-Min PBP Clutch Free Throw % closing advantage.";
+        "Top-tier Men's CBB Block 3 convergence (X7): fades a 3+ win-streak opponent with a verified Last-5-Min Clutch FT% edge (>= 0.35), >= 1.5 pt Ridge gap, >= 8 GP, and <= 12.5 spread cap.";
       rows.push(row("Verified Hit Rate", "62.6%–63.0% (-110) | 74.8% Alt", "var(--emerald)"));
       if (g) {
-        const aTel = g.away_telemetry || g.away_tel || {};
-        const hTel = g.home_telemetry || g.home_tel || {};
+        const tt = g.team_telemetry || {};
+        const aTel = tt.away || g.away_telemetry || g.away_tel || {};
+        const hTel = tt.home || g.home_telemetry || g.home_tel || {};
         const aFt = aTel.clutch_ft_pct ?? aTel.ft_pct;
         const hFt = hTel.clutch_ft_pct ?? hTel.ft_pct;
         if (aFt != null && hFt != null) {
@@ -566,7 +592,7 @@
       head = "WHY P1 ELITE · TIER B?";
       tag = "BLOCK 3 ELITE";
       why =
-        "Verified Tier B convergence (X10): multiple independent Men's CBB signals align across core efficiency, rebounding/havoc, and situational spot—qualifying for priority 5-Pack elevation.";
+        "Verified Tier B convergence (X10): tight spread (<= 6.5) with >= 1.5 pt Ridge gap, >= 10 GP maturity, Clutch Closer edge (>= 0.45), and Press/Zone style edge (>= 0.40).";
       rows.push(row("Verified Hit Rate", "56.0%–61.4% (-110) | 67.9%–71.4% Alt", "var(--cyan)"));
       rows.push(row("Filter Bucket", "💎 P1 Elite (Tier A + Tier B)"));
     }
@@ -579,8 +605,9 @@
         "Triggers when fading an opponent inflated by a 3+ game win streak while holding a meaningful M12 Clutch Free Throw % advantage in the final 5 minutes.";
       rows.push(row("Out-of-Sample", "62.6% (-110) · 74.8% Alt", "var(--emerald)"));
       if (g) {
-        const aTel = g.away_telemetry || g.away_tel || {};
-        const hTel = g.home_telemetry || g.home_tel || {};
+        const tt = g.team_telemetry || {};
+        const aTel = tt.away || g.away_telemetry || g.away_tel || {};
+        const hTel = tt.home || g.home_telemetry || g.home_tel || {};
         const aFt = aTel.clutch_ft_pct ?? aTel.ft_pct;
         const hFt = hTel.clutch_ft_pct ?? hTel.ft_pct;
         if (aFt != null && hFt != null) {
@@ -596,8 +623,9 @@
       why =
         "Defensive scheme mismatch detected by Block 3: one team's Press or Zone defense directly exploits the opponent's ball-handling, turnover rate, or perimeter shot profile.";
       if (g) {
-        const aTel = g.away_telemetry || g.away_tel || {};
-        const hTel = g.home_telemetry || g.home_tel || {};
+        const tt = g.team_telemetry || {};
+        const aTel = tt.away || g.away_telemetry || g.away_tel || {};
+        const hTel = tt.home || g.home_telemetry || g.home_tel || {};
         if (aTel.def_style || hTel.def_style) {
           rows.push(row("Defensive Styles", `${ctx.away} ${aTel.def_style || "BAL"} vs ${ctx.home} ${hTel.def_style || "BAL"}`, "var(--cyan)"));
         }
@@ -605,7 +633,7 @@
           rows.push(row("Steal / Havoc %", `${ctx.away} ${Number(aTel.stl_pct).toFixed(1)}% vs ${ctx.home} ${Number(hTel.stl_pct).toFixed(1)}%`));
         }
       }
-      rows.push(row("Signal Family", "M12 Havoc × Block 3 Scheme"));
+      rows.push(row("Trigger Gate", "Mature (>=10 GP) · >=1.25 pt Gap · >=0.35 P/Z Edge"));
     }
 
     // --- 8. OTHER BLOCK 3 X-SIGNALS ---
@@ -649,7 +677,7 @@
       if (g && g.mlWinnerTeam) {
         rows.push(row("Projected Winner", `${g.mlWinnerTeam} (${g.mlWinnerProbPct}% Win)`, "var(--gold)"));
       }
-      rows.push(row("Tier Access", rawText.includes("🔒") ? "Unlock Balls Deep for full call" : "Unlocked · Tracked in ML Vault", "var(--gold)"));
+      rows.push(row("Tier Access", (rawText.includes("🔒") || upper.includes("LOCKED")) ? "Unlock Balls Deep for full call" : "Unlocked · Tracked in ML Vault", "var(--gold)"));
     }
 
     // --- 11. SMASH / TEASE / PASS ---
@@ -893,7 +921,6 @@
     injectStyles();
     ensurePopover();
     refreshCaches();
-    setInterval(refreshCaches, 60000);
 
     document.addEventListener("mouseover", (e) => {
       const t = findTarget(e.target);

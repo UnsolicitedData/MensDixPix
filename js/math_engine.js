@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — 13-MODULE MASTER COMPENDIUM ENGINE (v335 — FOOTBALL v332 LOCKED UNTOUCHED + ISOLATED MEN'S CBB [NCAAB] BLOCK 3 PBP CONVERGENCE ENGINE | M12 STEALS+BLOCKS+FT & M13 OREB/DREB GLASS + SYNCED VENUE/NEUTRAL ELEVATION | HEAVY-STORM PRECIP/WMO PARITY + LOCKED PURE-FOOTBALL CORE: NFL POSITION-UNIT MATCHUPS + T3 SR/PACE/DAMPED-SHELTERED-WIND TOTALS + NCAA ZERO-TIER RIDGE)
+ * DIXPIX QUANTITATIVE ENGINE — 13-MODULE MASTER COMPENDIUM ENGINE (v337.1 — KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA + FOOTBALL v332 LOCKED UNTOUCHED + ISOLATED MEN'S CBB [NCAAB] BLOCK 3 PBP CONVERGENCE ENGINE | M12 STEALS+BLOCKS+FT & M13 OREB/DREB GLASS + SYNCED VENUE/NEUTRAL ELEVATION | HEAVY-STORM PRECIP/WMO PARITY + LOCKED PURE-FOOTBALL CORE: NFL POSITION-UNIT MATCHUPS + T3 SR/PACE/DAMPED-SHELTERED-WIND TOTALS + NCAA ZERO-TIER RIDGE)
  * Synced 1:1 with scraper.py & v250_core_engine.py (v250.7 — 322-game 2-Year NFL + 133-game NCAA validated core)
  *  - v332 Storm Parity: Concave precip/snow curve (-min(5.0, 1.10*effP^0.65)) + WMO storm floors (-3.2/-1.8) +
  *    wet-wind synergy + warm-rain heavyGrindEnv & heavy-storm Over gatekeeper (0% change on dry/windy games)
@@ -26,6 +26,23 @@ const GOLDEN_PLAY_SCALER = 38.5145;
 const LOGISTIC_K_TIGHT = GOLDEN_RATIO_PHI / (4.0 * Math.PI); // ~0.12875903
 const SMASH_EV_THRESHOLD = 10.0; // +10.0% EV (~57.62% Win Prob at -110)
 const QUARTER_KELLY_MAX_CAP_PCT = 4.0; // Hard single-bet bankroll ceiling
+
+// Universal DixPix 61.8% Fibonacci Net-Replacement Ratio (shared 1:1 across Football Kickers & Men's CBB)
+const FOOTBALL_INJ_K_OPT_B = 1.0 / (GOLDEN_RATIO_PHI * Math.PI);                                                    // 0.196726
+const FOOTBALL_INJ_K_MKT = Math.pow(SACRED_PHI_OVER_PI, 2);                                                         // 0.265262
+const FOOTBALL_INJ_K_FIB = FOOTBALL_INJ_K_OPT_B + (1.0 / GOLDEN_RATIO_PHI) * (FOOTBALL_INJ_K_MKT - FOOTBALL_INJ_K_OPT_B); // 0.239084
+const FOOTBALL_INJ_RUST_MULT = 1.0 / GOLDEN_RATIO_PHI;                                                              // 0.618034
+
+function calcFootballKickerNetDelta(p3Baseline, p3Active, isReturn = false, alreadyBaked = false, statusMult = 1.0, outdoorWindCold = false) {
+    if (alreadyBaked) return { spreadDelta: 0.0, totalDelta: 0.0, dp: 0.0 };
+    const dp = Number(p3Active || 0) - Number(p3Baseline || 0);
+    let mult = FOOTBALL_INJ_K_FIB * Number(statusMult || 1.0);
+    if (isReturn) mult *= FOOTBALL_INJ_RUST_MULT;
+    const spreadDelta = Number((dp * mult).toFixed(2));
+    const wxMult = (outdoorWindCold && spreadDelta < 0.0) ? 1.15 : 1.0;
+    const totalDelta = Number((spreadDelta * wxMult).toFixed(2));
+    return { spreadDelta, totalDelta, dp: Number(dp.toFixed(2)) };
+}
 
 const FIBONACCI_TIERS = {
     TIER_1: 34, // 44.74% Core Efficiency & Market Baseline Weight
@@ -606,7 +623,8 @@ function calcFullGameFairMargin(gameData, phiCirc, psiCoupled11_12 = 0, mode = "
     const awayOlPen = away.lt_or_rb_pass_pro_out ? -0.50 : 0.0;
     const homeOlPen = home.lt_or_rb_pass_pro_out ? -0.50 : 0.0;
     const olSpreadDiff = awayOlPen - homeOlPen;
-    const legacyTipHomeSpread = epaPoints + dampedToReg + injurySpreadDiff + olSpreadDiff - hfaBase - phiCirc;
+    const kickerSpreadDiff = Number(away.kicker_delta_pts || 0) - Number(home.kicker_delta_pts || 0);
+    const legacyTipHomeSpread = epaPoints + dampedToReg + injurySpreadDiff + kickerSpreadDiff + olSpreadDiff - hfaBase - phiCirc;
     const v250FairHome = (gameData && gameData.v250_model && gameData.v250_model.fair_home_sp !== undefined && gameData.v250_model.fair_home_sp !== null)
         ? Number(gameData.v250_model.fair_home_sp)
         : ((home && home.v250_fair_home_spread !== undefined && home.v250_fair_home_spread !== null)
@@ -1344,6 +1362,7 @@ const DixPixNflEngine = {
     hfaBase: PI_OVER_PHI_HFA,
     totalIntercept: 42.986,
     logisticK: LOGISTIC_K_TIGHT,
+    mlLogisticK: LOGISTIC_K_TIGHT,
     playScaler: GOLDEN_PLAY_SCALER,
     totalLogisticK: LOGISTIC_K_TIGHT,
     winProb(pointGap) {
@@ -1361,6 +1380,9 @@ const DixPixNflEngine = {
     },
     safeTotal(vegasTotal, ogTipTotal, envPayload = {}, circPayload = {}, elevMatrix = null, hasBackupQb = false) {
         return calcReportCalibratedTotal(vegasTotal, ogTipTotal, envPayload, circPayload, elevMatrix, "NFL", hasBackupQb);
+    },
+    kickerNetDelta(p3Baseline, p3Active, isReturn = false, alreadyBaked = false, statusMult = 1.0, outdoorWindCold = false) {
+        return calcFootballKickerNetDelta(p3Baseline, p3Active, isReturn, alreadyBaked, statusMult, outdoorWindCold);
     }
 };
 
@@ -1369,6 +1391,7 @@ const DixPixNcaaEngine = {
     hfaBase: 2.6180339887,
     totalIntercept: 51.450,
     logisticK: Number((LOGISTIC_K_TIGHT * (1.0 / GOLDEN_RATIO_PHI)).toFixed(6)),
+    mlLogisticK: Number((LOGISTIC_K_TIGHT * (1.0 / GOLDEN_RATIO_PHI)).toFixed(6)),
     totalLogisticK: Number((LOGISTIC_K_TIGHT * 0.786).toFixed(6)),
     playScaler: GOLDEN_PLAY_SCALER,
     winProb(pointGap) {
@@ -1389,6 +1412,9 @@ const DixPixNcaaEngine = {
     },
     safeTotal(vegasTotal, ogTipTotal, envPayload = {}, circPayload = {}, elevMatrix = null, hasBackupQb = false) {
         return calcReportCalibratedTotal(vegasTotal, ogTipTotal, envPayload, circPayload, elevMatrix, "NCAA", hasBackupQb);
+    },
+    kickerNetDelta(p3Baseline, p3Active, isReturn = false, alreadyBaked = false, statusMult = 1.0, outdoorWindCold = false) {
+        return calcFootballKickerNetDelta(p3Baseline, p3Active, isReturn, alreadyBaked, statusMult, outdoorWindCold);
     }
 };
 
@@ -1524,6 +1550,26 @@ const NCAAB_DIV_CAP_TOP25_SP = 6.5;
 const NCAAB_DIV_CAP_UNRANKED_SP = 8.5;
 const NCAAB_DIV_CAP_TOTAL = 8.0;
 const NCAAB_BLOWOUT_CAP = 22.5;
+
+// Net-Replacement Injury & Return Constants (61.8% Fibonacci blend between 1/(phi*pi) and (phi/pi)^2)
+const NCAAB_INJ_K_OPT_B = 1.0 / (GOLDEN_RATIO_PHI * Math.PI);                                                 // 0.196726
+const NCAAB_INJ_K_MKT = Math.pow(SACRED_PHI_OVER_PI, 2);                                                      // 0.265262
+const NCAAB_INJ_K_FIB = NCAAB_INJ_K_OPT_B + (1.0 / GOLDEN_RATIO_PHI) * (NCAAB_INJ_K_MKT - NCAAB_INJ_K_OPT_B); // 0.239084
+const NCAAB_INJ_RUST_MULT = 1.0 / GOLDEN_RATIO_PHI;                                                           // 0.618034
+const NCAAB_INJ_TOT_MULT = SACRED_PHI_OVER_PI;                                                                // 0.515036
+const NCAAB_REV_STEAM_SPREAD_VETO = -2.0;
+const NCAAB_REV_STEAM_TOTAL_VETO = -2.5;
+
+function calcNcaabNetReplacementDelta(p3Out, p3Next = 5.0, isReturn = false, alreadyBaked = false) {
+    if (alreadyBaked) return { spreadDelta: 0.0, totalDelta: 0.0 };
+    const dp = Math.max(0.0, Number(p3Out || 0) - Number(p3Next || 0));
+    const raw = isReturn
+        ? (dp * NCAAB_INJ_K_FIB * NCAAB_INJ_RUST_MULT)
+        : -(dp * NCAAB_INJ_K_FIB);
+    const spreadDelta = Number(Math.max(-6.5, Math.min(4.0, raw)).toFixed(2));
+    const totalDelta = Number((spreadDelta * NCAAB_INJ_TOT_MULT).toFixed(2));
+    return { spreadDelta, totalDelta };
+}
 
 const NCAAB_SIGHTLINE_EFG_PENALTY = {
     campus: 0.0,
@@ -1906,17 +1952,18 @@ function calcNcaabBlock3Convergence(gameData = {}, vegasHomeSpread = 0, fairHome
     const fightHot = (pickHome && hotAway) || ((!pickHome) && hotHome);
     const agreeHot = (pickHome && hotHome) || ((!pickHome) && hotAway);
 
-    const restD = Number(m8.restDelta || 0);
     const aB2b = Boolean(m8.awayB2B);
     const hB2b = Boolean(m8.homeB2B);
+    const aG4 = Number(m8.awayGamesIn4 || 1);
+    const hG4 = Number(m8.homeGamesIn4 || 1);
     const isZ7 = Boolean(m11.isZone7Ascent);
-    const physOk = (pickHome && (isZ7 || restD >= 2 || (aB2b && !hB2b))) ||
-                   ((!pickHome) && (restD <= -2 || (hB2b && !aB2b)));
+    const physOk = (pickHome && (isZ7 || (aB2b && !hB2b) || (aG4 >= 3 && hG4 < 3))) ||
+                   ((!pickHome) && ((hB2b && !aB2b) || (hG4 >= 3 && aG4 < 3)));
 
     const cftEdge = Number(m12.clutchFtEdgeHome || 0);
     const cfullEdge = Number(m12.clutchFullEdgeHome || 0);
-    const agreeCft = (pickHome === (cftEdge >= 0.0)) && (Math.abs(cftEdge) >= 0.25);
-    const agreeCfull = (pickHome === (cfullEdge >= 0.0)) && (Math.abs(cfullEdge) >= 0.35);
+    const agreeCft = (pickHome === (cftEdge >= 0.0)) && (Math.abs(cftEdge) >= 0.35);
+    const agreeCfull = (pickHome === (cfullEdge >= 0.0)) && (Math.abs(cfullEdge) >= 0.45);
 
     let pzEdgeHome = (vm.pz_edge_home !== undefined && vm.pz_edge_home !== null) ? Number(vm.pz_edge_home) : 0.0;
     if (vm.pz_edge_home === undefined) {
@@ -1929,8 +1976,14 @@ function calcNcaabBlock3Convergence(gameData = {}, vegasHomeSpread = 0, fairHome
         pzEdgeHome = Number(Math.max(-2.5, Math.min(2.5, ((hSt - aSt) * (possClk / 100.0)) * 0.45)).toFixed(3));
     }
     const agreePz = (pickHome === (pzEdgeHome >= 0.0)) && (Math.abs(pzEdgeHome) >= 0.35);
+    const agreePzStrict = (pickHome === (pzEdgeHome >= 0.0)) && (Math.abs(pzEdgeHome) >= 0.40);
 
-    let spTier = "TOO_CLOSE", convTier = "TEASE", convLabel = "", convPriority = 0.0, hotStreakVeto = false;
+    const hasPricedInj = (Math.abs(Number(home.star_injury_delta || 0)) >= 0.1) || (Math.abs(Number(away.star_injury_delta || 0)) >= 0.1);
+    const spSteamHome = Number(gameData.spread_steam_home || 0);
+    const steamForPick = Number((pickHome ? -spSteamHome : spSteamHome).toFixed(1));
+    const revSteamSpVeto = (!hasPricedInj) && (steamForPick <= NCAAB_REV_STEAM_SPREAD_VETO);
+
+    let spTier = "TOO_CLOSE", convTier = "TEASE", convLabel = "", convPriority = 0.0, hotStreakVeto = false, reverseSteamVeto = false;
     if (isDivQ) {
         spTier = "DIVERGENCE";
         convTier = "DIVERGENCE";
@@ -1943,12 +1996,12 @@ function calcNcaabBlock3Convergence(gameData = {}, vegasHomeSpread = 0, fairHome
         convTier = "HOT_STREAK_VETO";
         convLabel = "🛑 HOT-STREAK VETO (3+W Chalk)";
         hotStreakVeto = true;
-    } else if (fightHot && agreeCft) {
+    } else if (fightHot && agreeCft && minGp >= 8 && spGap >= 1.5 && Math.abs(Number(vegasHomeSpread)) <= 12.5) {
         spTier = "SMASH";
         convTier = "TIER_A_X7";
         convLabel = isCt ? "🎯 X7 FADE HOT + CFT (ALT +4.5)" : "🎯 X7 FADE HOT + CLUTCH FT";
         convPriority = Number(((isCt ? 350.0 : 500.0) + spGap).toFixed(2));
-    } else if (Math.abs(Number(vegasHomeSpread)) <= 6.5 && agreeCfull && agreePz) {
+    } else if (isMature && spGap >= 1.5 && Math.abs(Number(vegasHomeSpread)) <= 6.5 && agreeCfull && agreePzStrict) {
         if (isCt) {
             spTier = "TOO_CLOSE";
             convTier = "CT_SPREAD_GUARD";
@@ -1959,7 +2012,7 @@ function calcNcaabBlock3Convergence(gameData = {}, vegasHomeSpread = 0, fairHome
             convLabel = "🛡️ X10 TIGHT CLOSER + PRESS/ZONE";
             convPriority = Number((400.0 + spGap).toFixed(2));
         }
-    } else if (fightHot && isMature && spGap >= 1.25) {
+    } else if (fightHot && isMature && spGap >= 2.0) {
         if (isCt) {
             spTier = "TOO_CLOSE";
             convTier = "CT_SPREAD_GUARD";
@@ -1970,7 +2023,7 @@ function calcNcaabBlock3Convergence(gameData = {}, vegasHomeSpread = 0, fairHome
             convLabel = "🔥 X1 FADE HOT STREAK";
             convPriority = Number((300.0 + spGap).toFixed(2));
         }
-    } else if (physOk && spGap >= 1.25) {
+    } else if (physOk && spGap >= 2.0) {
         if (isMm || isCt) {
             spTier = "TOO_CLOSE";
             convTier = "POST_REST_GUARD";
@@ -1978,10 +2031,11 @@ function calcNcaabBlock3Convergence(gameData = {}, vegasHomeSpread = 0, fairHome
         } else {
             spTier = "SMASH";
             convTier = "TIER_D_X2";
-            convLabel = "🏔️ X2 REST / ALTITUDE EDGE";
+            convLabel = "🏔️ X2 B2B / ALTITUDE EDGE";
             convPriority = Number((200.0 + spGap).toFixed(2));
         }
     } else if (agreePz && isMature && spGap >= 1.25) {
+        // X5 Press/Zone Style Edge KEPT AS-IS per user spec
         if (isMm || isCt) {
             spTier = "TOO_CLOSE";
             convTier = "POST_STYLE_GUARD";
@@ -1994,32 +2048,53 @@ function calcNcaabBlock3Convergence(gameData = {}, vegasHomeSpread = 0, fairHome
         }
     }
 
+    if (spTier === "SMASH" && revSteamSpVeto) {
+        spTier = "TOO_CLOSE";
+        convTier = "REVERSE_STEAM_VETO";
+        convLabel = `⚠️ REVERSE STEAM VETO (${steamForPick > 0 ? "+" : ""}${steamForPick.toFixed(1)} pts)`;
+        convPriority = 0.0;
+        reverseSteamVeto = true;
+    }
+
     const slowPace = Math.min(Number(home.pace_poss || 68.5), Number(away.pace_poss || 68.5));
+    const avgPace = (Number(home.pace_poss || 68.5) + Number(away.pace_poss || 68.5)) / 2.0;
+    const avgFtr = (Number(home.ftr || 32.0) + Number(away.ftr || 32.0)) / 2.0;
     const totDir = Number(fairTotTip) < Number(vegasTotal) ? "U" : "O";
     const totGap = Number(Math.abs(Number(fairTotTip) - Number(vegasTotal)).toFixed(2));
     const totDivQ = totGap > NCAAB_DIV_CAP_TOTAL;
-    let totTier = "TOO_CLOSE", totTriggerLabel = "", totPriority = 0.0;
+    const totSteam = Number(gameData.total_steam || 0);
+    const totSteamForPick = Number((totDir === "U" ? -totSteam : totSteam).toFixed(1));
+    const revSteamTotVeto = (!hasPricedInj) && (totSteamForPick <= NCAAB_REV_STEAM_TOTAL_VETO);
+
+    let totTier = "TOO_CLOSE", totTriggerLabel = "", totPriority = 0.0, totReverseSteamVeto = false;
     if (totDivQ) {
         totTier = "DIVERGENCE";
         totTriggerLabel = `⚠️ TOTAL DIVERGENCE (${totGap.toFixed(1)} pts)`;
-    } else if (isMature && totDir === "U" && isDome) {
+    } else if (isMature && totDir === "U" && isDome && totGap >= 2.5) {
         totTier = "SMASH";
         totTriggerLabel = "🏟️ DOME SIGHTLINE UNDER (80% 5Yr)";
         totPriority = Number(((isCt ? 460.0 : (isMm ? 340.0 : 235.0)) + totGap).toFixed(2));
-    } else if (isMature && totDir === "U" && slowPace <= 65.5 && totGap >= 2.0) {
+    } else if (isMature && totDir === "U" && slowPace <= 65.0 && avgPace <= 68.5 && avgFtr <= 35.0 && totGap >= 3.0) {
         totTier = "SMASH";
-        totTriggerLabel = "🐢 SLOW-GRIND UNDER (<=65.5)";
+        totTriggerLabel = "🐢 SLOW-GRIND UNDER (<=65.0)";
         totPriority = Number(((isCt ? 450.0 : (isMm ? 320.0 : 185.0)) + totGap).toFixed(2));
-    } else if (isMature && totDir === "U" && isZ7) {
+    } else if (isMature && totDir === "U" && isZ7 && totGap >= 2.5) {
         totTier = "SMASH";
         totTriggerLabel = "🏔️ ZONE-7 MOUNTAIN UNDER";
         totPriority = Number((210.0 + totGap).toFixed(2));
     }
 
+    if (totTier === "SMASH" && revSteamTotVeto) {
+        totTier = "TOO_CLOSE";
+        totTriggerLabel = `⚠️ REVERSE STEAM VETO (${totSteamForPick > 0 ? "+" : ""}${totSteamForPick.toFixed(1)} tot)`;
+        totPriority = 0.0;
+        totReverseSteamVeto = true;
+    }
+
     return {
         postseasonRegime: regime,
-        spTier, convTier, convLabel, convPriority, hotStreakVeto, isDivQ, pzEdgeHome,
-        isMature, minGp, totDir, totGap, totTier, totDivQ, totTriggerLabel, totPriority
+        spTier, convTier, convLabel, convPriority, hotStreakVeto, reverseSteamVeto, steamForPick,
+        isDivQ, pzEdgeHome, isMature, minGp, totDir, totGap, totTier, totDivQ, totTriggerLabel, totPriority, totReverseSteamVeto
     };
 }
 
@@ -2083,9 +2158,11 @@ function calcNcaabFairMargin(gameData = {}, m7 = {}, m8 = {}, m11 = {}, m12 = {}
     const fastP = Math.max(hPace, aPace);
     const possAsym = Math.max(56.0, Math.min(82.0, lgPace + 1.30 * (slowP - lgPace) + 0.70 * (fastP - lgPace)));
     const rawTotAsym = (possAsym / 100.0) * (hAdjO + aAdjD + aAdjO + hAdjD - (2.0 * lgPpp100));
+    const homeInjTot = Number(home.star_injury_total_delta !== undefined ? home.star_injury_total_delta : (Number(home.star_injury_delta || 0) * NCAAB_INJ_TOT_MULT));
+    const awayInjTot = Number(away.star_injury_total_delta !== undefined ? away.star_injury_total_delta : (Number(away.star_injury_delta || 0) * NCAAB_INJ_TOT_MULT));
     const pureTipTotal = (lockedFairTot !== null && !isNaN(lockedFairTot))
         ? lockedFairTot
-        : Number(Math.max(108.0, Math.min(188.0, rawTotAsym)).toFixed(1));
+        : Number(Math.max(108.0, Math.min(188.0, rawTotAsym + homeInjTot + awayInjTot)).toFixed(1));
 
     return {
         fairHomeSpread: Number(fairHomeSpread.toFixed(2)),
@@ -2271,7 +2348,10 @@ const DixPixNcaabEngine = {
     },
     daVinciScript(baseHomeSpread, baseTotal, spreadDelta, totalDelta) {
         return calcNcaabDaVinciScript(baseHomeSpread, baseTotal, spreadDelta, totalDelta);
+    },
+    netReplacementDelta(p3Out, p3Next, isReturn, alreadyBaked) {
+        return calcNcaabNetReplacementDelta(p3Out, p3Next, isReturn, alreadyBaked);
     }
 };
 
-// === END OF MATH_ENGINE.JS (v336.0) ===
+// === END OF MATH_ENGINE.JS (v337.1) ===

@@ -61,6 +61,15 @@ NCAAB_DIV_CAP_TOP25_SP = 6.5
 NCAAB_DIV_CAP_UNRANKED_SP = 8.5
 NCAAB_DIV_CAP_TOTAL = 8.0
 NCAAB_BLOWOUT_CAP = 22.5
+
+# Net-Replacement Injury & Return Constants (61.8% Fibonacci blend between 1/(phi*pi)=0.1967 and (phi/pi)^2=0.2653)
+NCAAB_INJ_K_OPT_B = 1.0 / (PHI * math.pi)                                             # 0.196726
+NCAAB_INJ_K_MKT = (PHI / math.pi) ** 2                                                # 0.265262
+NCAAB_INJ_K_FIB = NCAAB_INJ_K_OPT_B + (1.0 / PHI) * (NCAAB_INJ_K_MKT - NCAAB_INJ_K_OPT_B)  # 0.239084
+NCAAB_INJ_RUST_MULT = 1.0 / PHI                                                       # 0.618034 (Game-1 Return)
+NCAAB_INJ_TOT_MULT = PHI / math.pi                                                    # 0.515036 (Total shift)
+NCAAB_REV_STEAM_SPREAD_VETO = -2.0
+NCAAB_REV_STEAM_TOTAL_VETO = -2.5
 QUARTER_KELLY_MAX_CAP_PCT = 4.0
 
 SIGHTLINE_EFG_PENALTY = {
@@ -665,8 +674,183 @@ def fetch_espn_mbb_directory():
     return conf_by_code, conf_by_name, code_by_name, name_by_code
 
 
-def _build_bench_minutes_map(season):
-    """Computes real bench_min_pct (non-starter min / total min * 100) via fast column-indexed csv.reader."""
+def _norm_player_key(name):
+    s = re.sub(r"[^a-z0-9\s]+", " ", str(name or "").lower()).strip()
+    return re.sub(r"\s+", " ", s)
+
+
+def _player_p3_over15(games_list, min_threshold=15.0):
+    """Rolling average points over the player's last 3 games with >15 minutes played (fallback >10 min)."""
+    if not games_list:
+        return None
+    sorted_g = sorted(games_list, key=lambda x: x[0])
+    qual = [pts for (_dt, mins, pts) in sorted_g if mins > min_threshold]
+    if len(qual) < 1:
+        qual = [pts for (_dt, mins, pts) in sorted_g if mins > 10.0]
+    if not qual:
+        return None
+    last3 = qual[-3:]
+    return round(sum(last3) / len(last3), 2)
+
+
+def calc_ncaab_net_replacement_delta(team_pbox=None, out_players=None, returning_players=None, explicit_delta=0.0):
+    """
+    Net-Replacement Injury & Return Engine (v337.0):
+      - Pulls P_{3,>15} (avg pts over last 3 games with >15 min played) for missing/returning player AND next man up.
+      - Uses exact 61.8% Fibonacci constant k_fib = 0.239084 between 1/(phi*pi) and (phi/pi)^2.
+      - Zero double-counting: if an OUT player already missed the team's last 3 games, delta = 0.00.
+      - Inverse (Game-1 Return): if a player missed the team's last 3 games and returns tonight,
+        delta = +k_fib * (1/phi) * max(0, P_ret - P_next) = +0.1478 * dP (0.618x rust scaling).
+      - Total shift scales by phi/pi (0.515036).
+    """
+    pbox = team_pbox or {}
+    team_dates = sorted(set(pbox.get("team_dates") or []))
+    last3_team_dates = set(team_dates[-3:]) if len(team_dates) >= 3 else set(team_dates)
+    last2_team_dates = set(team_dates[-2:]) if len(team_dates) >= 2 else set(team_dates)
+    players_map = pbox.get("players") or {}
+
+    out_list = list(out_players or [])
+    ret_list = list(returning_players or [])
+    out_keys = set()
+    for item in out_list:
+        nm = item.get("name", "") if isinstance(item, dict) else str(item)
+        if nm:
+            out_keys.add(_norm_player_key(nm))
+
+    def _find_player(nm_str):
+        nk = _norm_player_key(nm_str)
+        if not nk:
+            return None, None
+        if nk in players_map:
+            return nk, players_map[nk]
+        toks = set(nk.split())
+        if len(toks) >= 2:
+            for pk, pv in players_map.items():
+                ptoks = set(pk.split())
+                if toks <= ptoks or (len(toks & ptoks) >= 2):
+                    return pk, pv
+        return nk, None
+
+    def _infer_next_man_up_p3(exclude_keys):
+        bench_cands = []
+        all_cands = []
+        for pk, pv in players_map.items():
+            if pk in exclude_keys:
+                continue
+            gl = pv.get("games") or []
+            if not gl:
+                continue
+            tot_m = sum(x[1] for x in gl)
+            p3 = _player_p3_over15(gl, 15.0)
+            if p3 is None:
+                qual10 = [x[2] for x in sorted(gl, key=lambda r: r[0]) if x[1] >= 8.0]
+                p3 = round(sum(qual10[-3:]) / len(qual10[-3:]), 2) if qual10 else 4.5
+            st_ratio = float(pv.get("starter_games", 0)) / max(1, len(gl))
+            all_cands.append((tot_m, p3, pv.get("display", pk)))
+            if st_ratio < 0.50:
+                bench_cands.append((tot_m, p3, pv.get("display", pk)))
+        if bench_cands:
+            bench_cands.sort(key=lambda x: x[0], reverse=True)
+            return bench_cands[0][1], bench_cands[0][2]
+        if len(all_cands) >= 6:
+            all_cands.sort(key=lambda x: x[0], reverse=True)
+            return all_cands[5][1], all_cands[5][2]
+        return 5.0, "Bench Avg"
+
+    total_sp_delta = float(explicit_delta or 0.0)
+    notes = []
+
+    for item in out_list:
+        if isinstance(item, dict):
+            nm = str(item.get("name") or "Player")
+            pk, pdata = _find_player(nm)
+            p3_out = item.get("p3_out")
+            if p3_out is None and pdata:
+                p3_out = _player_p3_over15(pdata.get("games"))
+            if p3_out is None:
+                continue
+            p3_next = item.get("p3_next")
+            next_nm = str(item.get("next_name") or "")
+            if p3_next is None:
+                p3_next, next_nm = _infer_next_man_up_p3(out_keys | ({pk} if pk else set()))
+            if "missed_last_3" in item:
+                already_baked = bool(item["missed_last_3"])
+            elif pdata and last3_team_dates:
+                p_dates = {x[0] for x in (pdata.get("games") or []) if x[1] > 0}
+                already_baked = len(p_dates & last3_team_dates) == 0
+            else:
+                already_baked = False
+        else:
+            nm = str(item)
+            pk, pdata = _find_player(nm)
+            if not pdata:
+                continue
+            p3_out = _player_p3_over15(pdata.get("games"))
+            if p3_out is None:
+                continue
+            p3_next, next_nm = _infer_next_man_up_p3(out_keys | ({pk} if pk else set()))
+            p_dates = {x[0] for x in (pdata.get("games") or []) if x[1] > 0}
+            already_baked = bool(last3_team_dates and len(p_dates & last3_team_dates) == 0)
+
+        if already_baked:
+            notes.append(f"{nm} OUT (0.00 baked in)")
+            continue
+        dp = max(0.0, float(p3_out) - float(p3_next))
+        adj = -round(dp * NCAAB_INJ_K_FIB, 2)
+        total_sp_delta += adj
+        notes.append(f"{nm} OUT ({p3_out:.1f}->{p3_next:.1f} {next_nm or 'Next'}: {adj:+.2f})")
+
+    for item in ret_list:
+        if isinstance(item, dict):
+            nm = str(item.get("name") or "Player")
+            pk, pdata = _find_player(nm)
+            p3_ret = item.get("p3_out", item.get("p3_ret"))
+            if p3_ret is None and pdata:
+                p3_ret = _player_p3_over15(pdata.get("games"))
+            if p3_ret is None:
+                continue
+            p3_next = item.get("p3_next")
+            next_nm = str(item.get("next_name") or "")
+            if p3_next is None:
+                p3_next, next_nm = _infer_next_man_up_p3(out_keys | ({pk} if pk else set()))
+            if "already_back" in item:
+                already_back = bool(item["already_back"])
+            elif pdata and last2_team_dates:
+                p_dates = {x[0] for x in (pdata.get("games") or []) if x[1] > 0}
+                already_back = len(p_dates & last2_team_dates) > 0
+            else:
+                already_back = False
+        else:
+            nm = str(item)
+            pk, pdata = _find_player(nm)
+            if not pdata:
+                continue
+            p3_ret = _player_p3_over15(pdata.get("games"))
+            if p3_ret is None:
+                continue
+            p3_next, next_nm = _infer_next_man_up_p3(out_keys | ({pk} if pk else set()))
+            p_dates = {x[0] for x in (pdata.get("games") or []) if x[1] > 0}
+            already_back = bool(last2_team_dates and len(p_dates & last2_team_dates) > 0)
+
+        if already_back:
+            notes.append(f"{nm} RET (0.00 active)")
+            continue
+        dp = max(0.0, float(p3_ret) - float(p3_next))
+        adj = round(dp * NCAAB_INJ_K_FIB * NCAAB_INJ_RUST_MULT, 2)
+        total_sp_delta += adj
+        notes.append(f"{nm} RET 0.618x ({p3_ret:.1f}->{p3_next:.1f}: {adj:+.2f})")
+
+    clamped_sp = round(clamp(total_sp_delta, -6.5, 4.0), 2)
+    tot_delta = round(clamped_sp * NCAAB_INJ_TOT_MULT, 2)
+    return {
+        "spread_delta": clamped_sp,
+        "total_delta": tot_delta,
+        "note": "; ".join(notes),
+    }
+
+
+def _build_player_box_maps(season):
+    """Single-pass SDV player_box loader: computes bench_min_pct AND per-player P_{3,>15} logs."""
     txt = _download_sdv_mbb_csv(
         "espn_mens_college_basketball_player_boxscores", season,
         [f"player_box_{season}.csv.gz", f"mbb_player_box_{season}.csv.gz", f"player_box_{season}.csv"],
@@ -679,19 +863,23 @@ def _build_bench_minutes_map(season):
             timeout=15,
         )
     if not txt:
-        return {}
+        return {}, {}
     reader = csv.reader(io.StringIO(txt))
     hdr = next(reader, None)
     if not hdr:
-        return {}
+        return {}, {}
     col = {re.sub(r"[^a-z0-9]", "", (h or "").lower()): i for i, h in enumerate(hdr)}
     i_min = col.get("minutes", col.get("min", -1))
+    i_pts = col.get("points", col.get("pts", -1))
+    i_nm = col.get("athletedisplayname", col.get("playerdisplayname", col.get("playername", -1)))
+    i_dt = col.get("gamedate", col.get("gamedatetime", -1))
     i_ab = col.get("teamabbreviation", col.get("abbreviation", -1))
     i_tn = col.get("teamdisplayname", col.get("teamname", -1))
     i_st = col.get("starter", -1)
     if i_min < 0 or i_st < 0 or (i_ab < 0 and i_tn < 0):
-        return {}
+        return {}, {}
     agg = {}
+    pbox = {}
     for row in reader:
         if len(row) <= max(i_min, i_st):
             continue
@@ -707,6 +895,15 @@ def _build_bench_minutes_map(season):
         is_starter = row[i_st].strip().lower() in ("true", "1", "t", "yes")
         ab = map_hoops_code(row[i_ab]) if (0 <= i_ab < len(row)) else ""
         tn = norm_hoops_name(row[i_tn]) if (0 <= i_tn < len(row)) else ""
+        pts = 0.0
+        if 0 <= i_pts < len(row) and row[i_pts] not in ("", "NA"):
+            try:
+                pts = float(row[i_pts])
+            except ValueError:
+                pts = 0.0
+        dt_str = str(row[i_dt])[:10] if (0 <= i_dt < len(row)) else ""
+        p_disp = row[i_nm].strip() if (0 <= i_nm < len(row)) else ""
+        p_key = _norm_player_key(p_disp) if p_disp else ""
         for key in (ab, tn):
             if not key:
                 continue
@@ -717,7 +914,30 @@ def _build_bench_minutes_map(season):
                 b[0] += mins
                 if not is_starter:
                     b[1] += mins
-    return {k: round(clamp((v[1] / v[0]) * 100.0, 12.0, 52.0), 1) for k, v in agg.items() if v[0] >= 200.0}
+            if p_key:
+                tb = pbox.get(key)
+                if tb is None:
+                    tb = {"team_dates": set(), "players": {}}
+                    pbox[key] = tb
+                if dt_str:
+                    tb["team_dates"].add(dt_str)
+                pr = tb["players"].get(p_key)
+                if pr is None:
+                    pr = {"display": p_disp, "starter_games": 0, "games": []}
+                    tb["players"][p_key] = pr
+                if is_starter:
+                    pr["starter_games"] += 1
+                pr["games"].append((dt_str, mins, pts))
+    bench_map = {k: round(clamp((v[1] / v[0]) * 100.0, 12.0, 52.0), 1) for k, v in agg.items() if v[0] >= 200.0}
+    for tb in pbox.values():
+        tb["team_dates"] = sorted(tb["team_dates"])
+    return bench_map, pbox
+
+
+def _build_bench_minutes_map(season):
+    """Backwards-compatible wrapper returning only bench_min_pct."""
+    bench_map, _ = _build_player_box_maps(season)
+    return bench_map
 
 
 def _fetch_recent_espn_schedule_dates(now_utc=None, days_back=6):
@@ -1083,14 +1303,14 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
             [f"team_box_{yr}.csv.gz", f"mbb_team_box_{yr}.csv.gz", f"team_box_{yr}.csv"], 25,
         )
         f_pbp = pool.submit(fetch_or_load_pbp_summary, yr)
-        f_bench = pool.submit(_build_bench_minutes_map, yr)
+        f_bench = pool.submit(_build_player_box_maps, yr)
         f_rank = pool.submit(fetch_espn_mbb_rankings)
         f_dir = pool.submit(fetch_espn_mbb_directory)
         f_sched = pool.submit(_fetch_recent_espn_schedule_dates, now_utc, 6)
 
         box_txt = f_box.result()
         pbp_map = f_pbp.result() or {}
-        bench_map = f_bench.result()
+        bench_map, player_box_map = f_bench.result()
         rank_by_code, rank_by_name, ranked_names = f_rank.result()
         conf_by_code, conf_by_name, code_by_name, name_by_code = f_dir.result()
         team_play_dates, campus_loc = f_sched.result()
@@ -1414,7 +1634,16 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
                     home_meta.update({"home_lat": geo["lat"], "home_lon": geo["lon"], "home_elev_m": geo["elev_m"], "home_tz": geo["tz"]})
 
         ov = ov_cbb.get(ab) or ov_cbb.get(nk) or {}
-        star_inj_delta = round(clamp(float(ov.get("star_injury_delta", 0.0) or 0.0), -6.5, 2.0), 2)
+        team_pbox = player_box_map.get(ab) or player_box_map.get(nk)
+        inj_res = calc_ncaab_net_replacement_delta(
+            team_pbox=team_pbox,
+            out_players=ov.get("out_players"),
+            returning_players=ov.get("returning_players"),
+            explicit_delta=float(ov.get("star_injury_delta", 0.0) or 0.0),
+        )
+        star_inj_delta = inj_res["spread_delta"]
+        star_inj_tot_delta = inj_res["total_delta"]
+        star_inj_note = ov.get("note") or inj_res["note"]
 
         def_style = "PRESSURE" if (nk in pressure_defs) else ("ZONE_SHELL" if (nk in zone_defs) else "BALANCED")
 
@@ -1434,6 +1663,8 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
             "bench_min_pct": bench_pct,
             "active_win_streak": win_streak, "signed_streak": signed_streak,
             "star_injury_delta": star_inj_delta,
+            "star_injury_total_delta": star_inj_tot_delta,
+            "star_injury_note": star_inj_note,
             "hc_changed": bool(ov.get("hc_changed", False)),
             "star_out_lock": bool(ov.get("star_out_lock", False)),
             "recent_play_dates": sorted(set([g["dt"] for g in gl if g["dt"]]) | (team_play_dates.get(ab) or team_play_dates.get(nk) or set())),
@@ -1450,7 +1681,7 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
 
     save_venue_cache()
     if ranked:
-        print(f"[NCAAB v336.0 Core] Rated {len(ranked)} D-I teams ({yr}) | #1 {ranked[0]['display_name']} ({ranked[0]['net_rtg']:+.1f}) | Lg PPP100 {lg_ppp100} | Lg Pace {lg_pace} | PBP {len(pbp_map)}g", flush=True)
+        print(f"[NCAAB v337.0 Core] Rated {len(ranked)} D-I teams ({yr}) | #1 {ranked[0]['display_name']} ({ranked[0]['net_rtg']:+.1f}) | Lg PPP100 {lg_ppp100} | Lg Pace {lg_pace} | PBP {len(pbp_map)}g", flush=True)
     return {
         "season": yr,
         "lg_ppp100": lg_ppp100,
@@ -1793,7 +2024,8 @@ def classify_hoops_postseason(headline="", season_type=2, date_iso=""):
 def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_home_tip,
                                       vegas_tot, fair_tot_tip, slow_pace, lg_sec,
                                       m8, m11, m12, is_top25=False,
-                                      sightline_type="campus", postseason_regime="REGULAR"):
+                                      sightline_type="campus", postseason_regime="REGULAR",
+                                      spread_steam_home=0.0, total_steam=0.0, has_priced_injury=False):
     regime = str(postseason_regime or "REGULAR").upper()
     is_mm = (regime == "MARCH_MADNESS")
     is_ct = (regime == "CONF_TOURNEY")
@@ -1809,7 +2041,6 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
     min_gp = min(int(home_tel.get("games_played", 0) or 0), int(away_tel.get("games_played", 0) or 0))
     is_mature = (min_gp >= 10)
 
-    # Signed streaks (+3 = 3W, -3 = 3L)
     hs = int(home_tel.get("signed_streak", home_tel.get("active_win_streak", 0)) or 0)
     as_ = int(away_tel.get("signed_streak", away_tel.get("active_win_streak", 0)) or 0)
     hot_home = (hs >= 3 and as_ <= 1)
@@ -1817,21 +2048,19 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
     fight_hot = (pick_home and hot_away) or ((not pick_home) and hot_home)
     agree_hot = (pick_home and hot_home) or ((not pick_home) and hot_away)
 
-    # Physical alignment (Rest >= +2d, Rested vs B2B, or Zone 7+ Mountain Ascent)
-    rest_d = float(m8.get("rest_delta", 0) or 0)
     a_b2b = bool(m8.get("away_is_b2b", False))
     h_b2b = bool(m8.get("home_is_b2b", False))
+    a_g4 = int(m8.get("away_games_in_4", m8.get("away_games_in_4_days", 1)) or 1)
+    h_g4 = int(m8.get("home_games_in_4", m8.get("home_games_in_4_days", 1)) or 1)
     is_z7 = bool(m11.get("is_zone7_ascent", False))
-    phys_ok = (pick_home and (is_z7 or rest_d >= 2 or (a_b2b and not h_b2b))) or \
-              ((not pick_home) and (rest_d <= -2 or (h_b2b and not a_b2b)))
+    phys_ok = (pick_home and (is_z7 or (a_b2b and not h_b2b) or (a_g4 >= 3 and h_g4 < 3))) or \
+              ((not pick_home) and ((h_b2b and not a_b2b) or (h_g4 >= 3 and a_g4 < 3)))
 
-    # PBP Clutch FT & Clutch Full alignment
     cft_edge = float(m12.get("clutch_ft_edge_home", 0.0) or 0.0)
     cfull_edge = float(m12.get("clutch_full_edge_home", 0.0) or 0.0)
-    agree_cft = (pick_home == (cft_edge >= 0.0)) and (abs(cft_edge) >= 0.25)
-    agree_cfull = (pick_home == (cfull_edge >= 0.0)) and (abs(cfull_edge) >= 0.35)
+    agree_cft = (pick_home == (cft_edge >= 0.0)) and (abs(cft_edge) >= 0.35)
+    agree_cfull = (pick_home == (cfull_edge >= 0.0)) and (abs(cfull_edge) >= 0.45)
 
-    # Pressure vs. Zone-Shell Opponent-Style Residual alignment
     h_off_s = float(home_tel.get("off_sec_poss", lg_sec) or lg_sec)
     a_off_s = float(away_tel.get("off_sec_poss", lg_sec) or lg_sec)
     h_def_s = float(home_tel.get("def_sec_poss", lg_sec) or lg_sec)
@@ -1844,13 +2073,17 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
     a_st = float(away_tel.get("vs_press", 0.0) or 0.0) if home_tel.get("is_pressure_def") else (float(away_tel.get("vs_zone", 0.0) or 0.0) if home_tel.get("is_zone_def") else 0.0)
     pz_edge_home = round(clamp(((h_st - a_st) * (poss_clk / 100.0)) * 0.45, -2.5, 2.5), 3)
     agree_pz = (pick_home == (pz_edge_home >= 0.0)) and (abs(pz_edge_home) >= 0.35)
+    agree_pz_strict = (pick_home == (pz_edge_home >= 0.0)) and (abs(pz_edge_home) >= 0.40)
 
-    # Mutually Exclusive Block 3 Spread Waterfall (Auto-Regime Aware)
+    steam_for_pick = round((-float(spread_steam_home or 0.0)) if pick_home else float(spread_steam_home or 0.0), 1)
+    rev_steam_sp_veto = (not bool(has_priced_injury)) and (steam_for_pick <= NCAAB_REV_STEAM_SPREAD_VETO)
+
     conv_tier = "TEASE"
     conv_label = ""
     conv_priority = 0.0
     sp_tier = "TOO_CLOSE"
     hot_veto = False
+    rev_steam_veto = False
 
     if is_div_q:
         sp_tier = "DIVERGENCE"
@@ -1864,7 +2097,7 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
         conv_tier = "HOT_STREAK_VETO"
         conv_label = "🛑 HOT-STREAK VETO (3+W Chalk)"
         hot_veto = True
-    elif fight_hot and agree_cft:
+    elif fight_hot and agree_cft and min_gp >= 8 and sp_gap >= 1.5 and abs(vegas_home_sp) <= 12.5:
         sp_tier = "SMASH"
         conv_tier = "TIER_A_X7"
         if is_ct:
@@ -1873,7 +2106,7 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
         else:
             conv_label = "🎯 X7 FADE HOT + CLUTCH FT"
             conv_priority = round(500.0 + sp_gap, 2)
-    elif abs(vegas_home_sp) <= 6.5 and agree_cfull and agree_pz:
+    elif is_mature and sp_gap >= 1.5 and abs(vegas_home_sp) <= 6.5 and agree_cfull and agree_pz_strict:
         if is_ct:
             sp_tier = "TOO_CLOSE"
             conv_tier = "CT_SPREAD_GUARD"
@@ -1883,7 +2116,7 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
             conv_tier = "TIER_B_X10"
             conv_label = "🛡️ X10 TIGHT CLOSER + PRESS/ZONE"
             conv_priority = round(400.0 + sp_gap, 2)
-    elif fight_hot and is_mature and sp_gap >= 1.25:
+    elif fight_hot and is_mature and sp_gap >= 2.0:
         if is_ct:
             sp_tier = "TOO_CLOSE"
             conv_tier = "CT_SPREAD_GUARD"
@@ -1893,7 +2126,7 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
             conv_tier = "TIER_C_X1"
             conv_label = "🔥 X1 FADE HOT STREAK"
             conv_priority = round(300.0 + sp_gap, 2)
-    elif phys_ok and sp_gap >= 1.25:
+    elif phys_ok and sp_gap >= 2.0:
         if is_mm or is_ct:
             sp_tier = "TOO_CLOSE"
             conv_tier = "POST_REST_GUARD"
@@ -1901,9 +2134,10 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
         else:
             sp_tier = "SMASH"
             conv_tier = "TIER_D_X2"
-            conv_label = "🏔️ X2 REST / ALTITUDE EDGE"
+            conv_label = "🏔️ X2 B2B / ALTITUDE EDGE"
             conv_priority = round(200.0 + sp_gap, 2)
     elif agree_pz and is_mature and sp_gap >= 1.25:
+        # X5 Press/Zone Style Edge KEPT AS-IS per user spec
         if is_mm or is_ct:
             sp_tier = "TOO_CLOSE"
             conv_tier = "POST_STYLE_GUARD"
@@ -1914,10 +2148,21 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
             conv_label = "⚡ X5 PRESS/ZONE STYLE EDGE"
             conv_priority = round(100.0 + sp_gap, 2)
 
-    # Selective Mature Under Totals Triggers (80% Dome Under | 62.3% Postseason Slow-Grind | 57.5% Zone-7)
+    if sp_tier == "SMASH" and rev_steam_sp_veto:
+        sp_tier = "TOO_CLOSE"
+        conv_tier = "REVERSE_STEAM_VETO"
+        conv_label = f"⚠️ REVERSE STEAM VETO ({steam_for_pick:+.1f} pts)"
+        conv_priority = 0.0
+        rev_steam_veto = True
+
     tot_dir = "U" if fair_tot_tip < vegas_tot else "O"
     tot_gap = round(abs(fair_tot_tip - vegas_tot), 2)
     tot_div_q = tot_gap > NCAAB_DIV_CAP_TOTAL
+    avg_pace = (float(home_tel.get("pace_poss", 68.5) or 68.5) + float(away_tel.get("pace_poss", 68.5) or 68.5)) / 2.0
+    avg_ftr = (float(home_tel.get("ftr", 32.0) or 32.0) + float(away_tel.get("ftr", 32.0) or 32.0)) / 2.0
+    tot_steam_for_pick = round((-float(total_steam or 0.0)) if tot_dir == "U" else float(total_steam or 0.0), 1)
+    rev_steam_tot_veto = (not bool(has_priced_injury)) and (tot_steam_for_pick <= NCAAB_REV_STEAM_TOTAL_VETO)
+
     tot_tier = "TOO_CLOSE"
     tot_trigger_label = ""
     tot_priority = 0.0
@@ -1925,18 +2170,23 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
     if tot_div_q:
         tot_tier = "DIVERGENCE"
         tot_trigger_label = f"⚠️ TOTAL DIVERGENCE ({tot_gap:.1f} pts)"
-    elif is_mature and tot_dir == "U" and is_dome:
+    elif is_mature and tot_dir == "U" and is_dome and tot_gap >= 2.5:
         tot_tier = "SMASH"
         tot_trigger_label = "🏟️ DOME SIGHTLINE UNDER (80% 5Yr)"
         tot_priority = round((460.0 if is_ct else (340.0 if is_mm else 235.0)) + tot_gap, 2)
-    elif is_mature and tot_dir == "U" and slow_pace <= 65.5 and tot_gap >= 2.0:
+    elif is_mature and tot_dir == "U" and slow_pace <= 65.0 and avg_pace <= 68.5 and avg_ftr <= 35.0 and tot_gap >= 3.0:
         tot_tier = "SMASH"
-        tot_trigger_label = "🐢 SLOW-GRIND UNDER (<=65.5)"
+        tot_trigger_label = "🐢 SLOW-GRIND UNDER (<=65.0)"
         tot_priority = round((450.0 if is_ct else (320.0 if is_mm else 185.0)) + tot_gap, 2)
-    elif is_mature and tot_dir == "U" and is_z7:
+    elif is_mature and tot_dir == "U" and is_z7 and tot_gap >= 2.5:
         tot_tier = "SMASH"
         tot_trigger_label = "🏔️ ZONE-7 MOUNTAIN UNDER"
         tot_priority = round(210.0 + tot_gap, 2)
+
+    if tot_tier == "SMASH" and rev_steam_tot_veto:
+        tot_tier = "TOO_CLOSE"
+        tot_trigger_label = f"⚠️ REVERSE STEAM VETO ({tot_steam_for_pick:+.1f} tot)"
+        tot_priority = 0.0
 
     return {
         "postseason_regime": regime,
@@ -1945,6 +2195,8 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
         "conv_label": conv_label,
         "conv_priority": conv_priority,
         "hot_streak_veto": hot_veto,
+        "reverse_steam_veto": rev_steam_veto,
+        "steam_for_pick": steam_for_pick,
         "divergence_quarantined": is_div_q,
         "pz_edge_home": pz_edge_home,
         "agree_cft": agree_cft,
@@ -1960,14 +2212,16 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
         "tot_divergence_quarantined": tot_div_q,
         "tot_trigger_label": tot_trigger_label,
         "tot_priority": tot_priority,
+        "tot_reverse_steam_veto": bool(rev_steam_tot_veto and tot_trigger_label.startswith("⚠️ REVERSE STEAM")),
     }
 
 
 def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_tot,
                         env_payload, circ_payload, venue_meta,
                         away_name="", home_name="", tipoff_local_hour=19,
-                        postseason_regime="REGULAR"):
-    """Evaluates a Men's CBB matchup 1:1 with math_engine.js v336.0 DixPixNcaabEngine & Postseason Gatekeeper."""
+                        postseason_regime="REGULAR",
+                        spread_steam_home=0.0, total_steam=0.0):
+    """Evaluates a Men's CBB matchup 1:1 with math_engine.js v337.0 DixPixNcaabEngine & Tightened Block 3 Gatekeeper."""
     ac, hc = map_hoops_code(away_code), map_hoops_code(home_code)
     am = ncaab_state["by_name"].get(norm_hoops_name(away_name)) or ncaab_state["by_code"].get(ac)
     hm = ncaab_state["by_name"].get(norm_hoops_name(home_name)) or ncaab_state["by_code"].get(hc)
@@ -1983,7 +2237,8 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
         "def_style": "BALANCED", "is_pressure_def": False, "is_zone_def": False, "vs_press": 0.0, "vs_zone": 0.0,
         "oreb_pct": 27.5, "dreb_pct": 69.5, "bench_min_pct": 30.0,
         "active_win_streak": 0, "signed_streak": 0, "poll_rank": None, "power_rank": 350,
-        "star_injury_delta": 0.0, "hc_changed": False, "star_out_lock": False, "conference": "",
+        "star_injury_delta": 0.0, "star_injury_total_delta": 0.0, "star_injury_note": "",
+        "hc_changed": False, "star_out_lock": False, "conference": "",
     }
     home_tel = hm or dict(default_tel)
     away_tel = am or dict(default_tel)
@@ -1994,16 +2249,17 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
     m11_bd = calc_ncaab_elevation_and_fatigue(env_payload, circ_payload, home_tel, away_tel, "balls_deep", is_neutral)
     m12_bd = calc_ncaab_turnover_block_closer(home_tel, away_tel, "balls_deep")
 
-    # LAYER 1 SPREAD CORE (Pure M0 Clean Ridge C3 — verified 8.84 Conf MAE, 8.48 Conf Tourney MAE!)
     hfa = 0.0 if is_neutral else NCAAB_HFA_BASE
     proj_poss = round(clamp(home_tel["pace_poss"] + away_tel["pace_poss"] - lg_pace, 56.0, 82.0), 1)
     net_diff = (home_tel["adj_o"] - home_tel["adj_d"]) - (away_tel["adj_o"] - away_tel["adj_d"])
-    star_inj_diff = float(away_tel.get("star_injury_delta", 0.0)) - float(home_tel.get("star_injury_delta", 0.0))
+    home_inj = float(home_tel.get("star_injury_delta", 0.0) or 0.0)
+    away_inj = float(away_tel.get("star_injury_delta", 0.0) or 0.0)
+    star_inj_diff = away_inj - home_inj
+    has_priced_injury = (abs(home_inj) >= 0.1 or abs(away_inj) >= 0.1)
     fair_home_tip = round(-(proj_poss / 100.0) * net_diff - hfa + star_inj_diff, 2)
 
     m13_bd = calc_ncaab_sacred_geometry_glass(home_tel, away_tel, vegas_home_sp, m11_bd, is_neutral)
 
-    # Balls Deep overlay + Strict No-Overrule Guardrail
     raw_overlay = m11_bd["psi_elev_pts"] + m11_bd["bench_fatigue_home_pts"] - m12_bd["net_m12_points"] + m13_bd["rise_home_spread_adj"]
     capped_overlay = clamp(raw_overlay, -2.75, 2.75)
     cand_bd = fair_home_tip + capped_overlay
@@ -2014,12 +2270,13 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
             cand_bd = vegas_home_sp + ((1.0 if tip_edge > 0 else -1.0) * min(0.25, abs(tip_edge)))
     fair_home_bd = round(cand_bd, 2)
 
-    # LAYER 1 TOTALS CORE (T1 Asymmetric Box Tempo — slower team dictates 65% of game pace!)
     slow_pace = min(home_tel["pace_poss"], away_tel["pace_poss"])
     fast_pace = max(home_tel["pace_poss"], away_tel["pace_poss"])
     poss_asym = round(clamp(lg_pace + 1.30 * (slow_pace - lg_pace) + 0.70 * (fast_pace - lg_pace), 56.0, 82.0), 1)
     eff_sum = home_tel["adj_o"] + away_tel["adj_d"] + away_tel["adj_o"] + home_tel["adj_d"] - (2.0 * lg_ppp)
-    fair_tot_tip = round(clamp((poss_asym / 100.0) * eff_sum, 108.0, 188.0), 1)
+    star_inj_tot_sum = float(home_tel.get("star_injury_total_delta", round(home_inj * NCAAB_INJ_TOT_MULT, 2)) or 0.0) + \
+                       float(away_tel.get("star_injury_total_delta", round(away_inj * NCAAB_INJ_TOT_MULT, 2)) or 0.0)
+    fair_tot_tip = round(clamp((poss_asym / 100.0) * eff_sum + star_inj_tot_sum, 108.0, 188.0), 1)
 
     tot_dir = "U" if fair_tot_tip < vegas_tot else "O"
     bd_tot_cand = fair_tot_tip + m11_bd["elevation_total_drag_pts"]
@@ -2027,13 +2284,15 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
 
     is_top25 = bool((home_tel.get("poll_rank") and home_tel["poll_rank"] <= 25) or (away_tel.get("poll_rank") and away_tel["poll_rank"] <= 25))
 
-    # LAYER 2 BLOCK 3 CONVERGENCE GATEKEEPER (AUTO POSTSEASON + DOME SIGHTLINE AWARE)
     b3 = evaluate_ncaab_block3_convergence(
         home_tel, away_tel, vegas_home_sp, fair_home_tip,
         vegas_tot, fair_tot_tip, slow_pace, lg_sec,
         m8, m11_bd, m12_bd, is_top25=is_top25,
         sightline_type=m7["sightline_type"],
         postseason_regime=postseason_regime,
+        spread_steam_home=spread_steam_home,
+        total_steam=total_steam,
+        has_priced_injury=has_priced_injury,
     )
 
     pick_home = (vegas_home_sp - fair_home_tip) >= 0.0
@@ -2043,14 +2302,14 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
     sp_gap = round(abs(vegas_home_sp - fair_home_tip), 2)
     sp_prob = win_prob(sp_gap, NCAAB_SPREAD_LOGISTIC_K)
     if b3["conv_tier"] == "TIER_A_X7":
-        sp_prob = max(sp_prob, 0.615)
+        sp_prob = min(0.88, sp_prob + 0.035)
     elif b3["conv_tier"] == "TIER_B_X10":
-        sp_prob = max(sp_prob, 0.560)
+        sp_prob = min(0.85, sp_prob + 0.025)
     sp_ev = calc_ev_and_kelly(sp_prob, -110)["ev_pct"]
 
     tot_prob = win_prob(b3["tot_gap"], NCAAB_TOTAL_LOGISTIC_K)
     if b3["tot_tier"] == "SMASH":
-        tot_prob = max(tot_prob, 0.600 if "DOME" in b3["tot_trigger_label"] else 0.560)
+        tot_prob = min(0.86, tot_prob + (0.035 if "DOME" in b3["tot_trigger_label"] else 0.025))
     tot_ev = calc_ev_and_kelly(tot_prob, -110)["ev_pct"]
 
     cushion = calc_ncaab_safe_cushion(pick_line, fair_home_bd if pick_home else -fair_home_bd, -110)
@@ -2068,11 +2327,13 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
         "sp_tier": b3["sp_tier"], "divergence_quarantined": b3["divergence_quarantined"],
         "conv_tier": b3["conv_tier"], "conv_label": b3["conv_label"],
         "conv_priority": b3["conv_priority"], "hot_streak_veto": b3["hot_streak_veto"],
+        "reverse_steam_veto": b3["reverse_steam_veto"], "steam_for_pick": b3["steam_for_pick"],
         "pz_edge_home": b3["pz_edge_home"], "is_mature": b3["is_mature"], "min_gp": b3["min_gp"],
         "fair_tot": fair_tot_tip, "fair_tot_bd": fair_tot_bd, "vegas_tot": vegas_tot,
         "tot_dir": b3["tot_dir"], "tot_gap": b3["tot_gap"], "tot_win_prob": round(tot_prob, 4), "tot_ev_pct": tot_ev,
         "tot_tier": b3["tot_tier"], "tot_divergence_quarantined": b3["tot_divergence_quarantined"],
         "tot_trigger_label": b3["tot_trigger_label"], "tot_priority": b3["tot_priority"],
+        "tot_reverse_steam_veto": b3["tot_reverse_steam_veto"],
         "safe_cushion": cushion,
         "m7": m7, "m8": m8, "m11": m11_bd, "m12": m12_bd, "m13": m13_bd,
         "home_tel": home_tel, "away_tel": away_tel,
@@ -2080,7 +2341,7 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
 
 
 if __name__ == "__main__":
-    print(f"[NCAAB v336.0 Smoke Test] Building live {current_cbb_season()} D-I Men's CBB ratings + Block 3 PBP...")
+    print(f"[NCAAB v337.0 Smoke Test] Building live {current_cbb_season()} D-I Men's CBB ratings + Block 3 PBP...")
     st = build_live_ncaab_state()
     print(f"  Teams Rated: {len(st['ranked'])} | PBP Games: {st['pbp_games_loaded']} | AP Top-25: {len(st['ranked_names'])}")
     for r in st["ranked"][:5]:

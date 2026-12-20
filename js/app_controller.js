@@ -1,6 +1,6 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v269.0 — STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
- * Synced 1:1 with math_engine.js (v330), v250_core_engine.py (v250.2) & scraper.py (v250.2)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v270.1 — FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
  *  - Flagship 5-Pack (Ménage à Trois) & Porky's Safe Floor Fades + Weather Lab + 13 Modules (Home-Team Frame) + FAGquestions + 6 Ledger Vaults + Slide-Over Bet Slip
@@ -244,6 +244,17 @@ function renderGameGuardrailChipsHTML(gameRecord) {
         const injPts = gameRecord.m9Base.injurySpreadDiff;
         const favTeam = injPts < 0 ? gameRecord.homeTeam : gameRecord.awayTeam;
         chips.push(`<span class="badge b-pass">🚑 INJURY WIRE (${favTeam} +${Math.abs(injPts).toFixed(1)} pts)</span>`);
+    }
+    const _hkD = Number((gameRecord.homeTel && gameRecord.homeTel.kicker_delta_pts) || 0);
+    const _akD = Number((gameRecord.awayTel && gameRecord.awayTel.kicker_delta_pts) || 0);
+    const _hkBak = Boolean(gameRecord.homeTel && gameRecord.homeTel.backup_kicker_alert);
+    const _akBak = Boolean(gameRecord.awayTel && gameRecord.awayTel.backup_kicker_alert);
+    if (_hkBak || _akBak || Math.abs(_hkD) >= 0.1 || Math.abs(_akD) >= 0.1) {
+        const _kNotes = [];
+        if (_akBak || Math.abs(_akD) >= 0.1) _kNotes.push(`${gameRecord.awayTeam}: ${(gameRecord.awayTel && gameRecord.awayTel.kicker_note) || fmtSigned(_akD, 2) + " pts"}`);
+        if (_hkBak || Math.abs(_hkD) >= 0.1) _kNotes.push(`${gameRecord.homeTeam}: ${(gameRecord.homeTel && gameRecord.homeTel.kicker_note) || fmtSigned(_hkD, 2) + " pts"}`);
+        const _kCls = (_hkBak || _akBak) ? "b-pass" : "b-cyan";
+        chips.push(`<span class="badge ${_kCls}" title="${_kNotes.join(" | ").replace(/"/g, "&quot;")}">🦵 ${(_hkBak || _akBak) ? "BACKUP K" : "KICKER Δ"} (${_kNotes.join(" | ")})</span>`);
     }
     if (Array.isArray(gameRecord.portalOptouts) && gameRecord.portalOptouts.length > 0) {
         gameRecord.portalOptouts.forEach(noteTxt => {
@@ -768,6 +779,10 @@ function buildM9WhyTipHTML(p) {
         if (wxDrag !== 0) {
             rows.push(_popRow("M7 Kickoff Weather Drag", `${fmtSigned(wxDrag, 2)} pts`, wxDrag < 0 ? "var(--cyan)" : "var(--emerald)"));
         }
+        const _kTotD = Number((vm.unit_breakdown && vm.unit_breakdown.kicker_tot_delta) || (vm.ncaa_breakdown && vm.ncaa_breakdown.kicker_tot_delta) || 0);
+        if (Math.abs(_kTotD) >= 0.05) {
+            rows.push(_popRow("🦵 Kicker P3 Net Total Δ", `${fmtSigned(_kTotD, 2)} pts (k=0.2391 Fib)`, _kTotD < 0 ? "var(--red)" : "var(--emerald)"));
+        }
         if (g.league === "NCAA" && (["ARMY", "NAVY", "AFA"].includes(g.homeTeam) || ["ARMY", "NAVY", "AFA"].includes(g.awayTeam))) {
             const bothSvc = ["ARMY", "NAVY", "AFA"].includes(g.homeTeam) && ["ARMY", "NAVY", "AFA"].includes(g.awayTeam);
             rows.push(_popRow("Service-Academy Bleed", bothSvc ? "-9.5 pts (Dual Option)" : "-3.5 pts (Triple Option)", "var(--gold)"));
@@ -807,6 +822,12 @@ function buildM9WhyTipHTML(p) {
         }
         if (ub.qb_home_edge !== undefined && Math.abs(ub.qb_home_edge) >= 0.05) {
             rows.push(_popRow("Active QB Delta", `${g.homeTeam} ${fmtSigned(ub.qb_home_edge, 2)} pts`, "var(--gold)"));
+        }
+        if (ub.st_home_edge !== undefined && Math.abs(ub.st_home_edge) >= 0.05) {
+            rows.push(_popRow("Special Teams EPA", `${g.homeTeam} ${fmtSigned(ub.st_home_edge, 2)} pts`));
+        }
+        if (ub.kicker_home_edge !== undefined && Math.abs(ub.kicker_home_edge) >= 0.05) {
+            rows.push(_popRow("Kicker P3 Net Δ (Fib)", `${g.homeTeam} ${fmtSigned(ub.kicker_home_edge, 2)} sp / ${fmtSigned(ub.kicker_tot_delta || 0, 2)} tot`, "var(--red)"));
         }
         if (at.qb_starter || ht.qb_starter) {
             rows.push(_popRow("QB1 (Rank / 1–100)", `${fmtQbShort(g.awayTeam, at)} | ${fmtQbShort(g.homeTeam, ht)}`));
@@ -1034,13 +1055,28 @@ function buildMarketCellTipHTML(p) {
 // LIFECYCLE & LIVE POLLING
 // ==========================================
 document.addEventListener("DOMContentLoaded", () => {
+    document.body.setAttribute("data-sport", AppState.activeSport || "football");
     initDixPixPopovers();
     bindUIControls();
     syncModeButtonsUI();
     pollDataFeed();
     syncEspnLiveScores();
-    setInterval(pollDataFeed, 5000);
-    setInterval(syncEspnLiveScores, 60000);
+    setInterval(() => {
+        if (!document.hidden && AppState.activeSport === "football") pollDataFeed();
+    }, 60000);
+    setInterval(() => {
+        if (!document.hidden && AppState.activeSport === "football") syncEspnLiveScores();
+    }, 60000);
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) return;
+        if (AppState.activeSport === "ncaab") {
+            pollHoopsDataFeed();
+            syncEspnHoopsLiveScores();
+        } else {
+            pollDataFeed();
+            syncEspnLiveScores();
+        }
+    });
 });
 
 function syncNcaaScopeUI() {
@@ -1632,7 +1668,7 @@ function recalculateAndRenderAll(opts = {}) {
 
             let baseTelemetryTotal;
             if (typeof calcIndependentTotalTip === "function") {
-                baseTelemetryTotal = calcIndependentTotalTip(homeTel, awayTel, gameLeague, windMph, m8.delayTotalDragPts);
+                baseTelemetryTotal = calcIndependentTotalTip(homeTel, awayTel, gameLeague, windMph, m8.delayTotalDragPts, envPayload);
             } else {
                 const epaSum = Math.max(-0.20, Math.min(0.20, (homeTel.net_epa_per_play || 0) + (awayTel.net_epa_per_play || 0)));
                 baseTelemetryTotal = Number(Math.max(28.0, Math.min(78.0, totalIntercept + (epaSum * playScaler) - windPenalty)).toFixed(1));
@@ -2369,6 +2405,9 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
     const venueWarnBadge = g.venueMismatchAlert
         ? `<span class="badge b-pass" title="${String((g.venueCheck && g.venueCheck.note) || "ESPN vs theScore venue mismatch").replace(/"/g, "&quot;")}">📍 VENUE CHECK</span>`
         : "";
+    const backupKBadge = ((g.homeTel && g.homeTel.backup_kicker_alert) || (g.awayTel && g.awayTel.backup_kicker_alert))
+        ? `<span class="badge b-pass" title="${[g.awayTel && g.awayTel.kicker_note, g.homeTel && g.homeTel.kicker_note].filter(Boolean).join(" | ").replace(/"/g, "&quot;")}">🦵 BACKUP K</span>`
+        : "";
 
     return `
         <div class="matchup-card ${hasSelected ? "selected" : ""} ${isLive ? "is-live" : ""}">
@@ -2379,7 +2418,7 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
                     <span class="mono" style="font-size:11px; color:var(--text-2); font-weight:600;">
                         ${isLive ? renderLiveScorePillHTML(espnMatch, pickToLiveOpts([spreadProp, totalProp, mlProp].find(x => x && x.propKey === AppState.selectedPropKey) || spreadProp || totalProp || mlProp, "football")) : g.kickoffShort}
                     </span>
-                    ${slotBadge}${upsetBadge}${optoutBadge}${lateWxBadge}${venueWarnBadge}${customBadge}
+                    ${slotBadge}${upsetBadge}${backupKBadge}${optoutBadge}${lateWxBadge}${venueWarnBadge}${customBadge}
                 </div>
                 <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                     ${renderWeatherPillHTML(g)}
@@ -3514,6 +3553,11 @@ function build13ModuleDossierFromInputs(meta) {
                 return (homeTel.qb_starter || awayTel.qb_starter) ? `${fmtQb(meta.awayTeam, awayTel)} | ${fmtQb(meta.homeTeam, homeTel)}` : "Pending PBP Sync";
             })()}</span></div>
             <div class="dossier-mod-row"><span class="dossier-mod-k">M9 Verified QB Wire</span><span class="dossier-mod-v">${Math.abs(m9Tip.injurySpreadDiff || 0) > 0 ? `ΔQB ${fmtSigned(m9Tip.injurySpreadDiff, 2)} pts` : "No Starting QB Out"}</span></div>
+            <div class="dossier-mod-row"><span class="dossier-mod-k">M9 Kicker P3 (Fib) &amp; ST EPA</span><span class="dossier-mod-v">${(() => {
+                const kn = [awayTel.kicker_note ? `${meta.awayTeam} ${awayTel.kicker_note}` : "", homeTel.kicker_note ? `${meta.homeTeam} ${homeTel.kicker_note}` : ""].filter(Boolean).join(" | ");
+                const stTxt = (homeTel.st_epa_pg !== undefined || awayTel.st_epa_pg !== undefined) ? `ST EPA ${meta.awayTeam} ${fmtSigned(awayTel.st_epa_pg || 0, 2)} / ${meta.homeTeam} ${fmtSigned(homeTel.st_epa_pg || 0, 2)}` : "ST Baseline";
+                return kn ? `${kn} · ${stTxt}` : stTxt;
+            })()}</span></div>
             ${(() => {
                 const items = [];
                 if (awayTel.portal_optout_note || awayTel.portal_optout_pts || awayTel.hc_changed) {
@@ -4986,6 +5030,9 @@ const HoopsState = {
     smashOnly: false,
     p1EliteOnly: false,
     tierAOnly: false,
+    x5Only: false,
+    rawDogOnly: false,
+    badgeFilter: "ALL",
     arenaEdgeOnly: false,
     searchQuery: "",
     sortOrder: "tipoff",           // "tipoff" | "ev" | "prob" | "arena"
@@ -5046,6 +5093,7 @@ function captureFootballChromeOnce() {
 function applySportChrome(sport) {
     captureFootballChromeOnce();
     const isHoops = (sport === "ncaab");
+    if (document.body) document.body.setAttribute("data-sport", isHoops ? "ncaab" : "football");
     const g = (id) => document.getElementById(id);
 
     const fbBtn = g("btn-sport-football");
@@ -5520,10 +5568,10 @@ function startHoopsPollingIfNeeded() {
     pollHoopsDataFeed();
     syncEspnHoopsLiveScores();
     setInterval(() => {
-        if (AppState.activeSport === "ncaab") pollHoopsDataFeed();
-    }, 10000);
+        if (!document.hidden && AppState.activeSport === "ncaab") pollHoopsDataFeed();
+    }, 60000);
     setInterval(() => {
-        if (AppState.activeSport === "ncaab") syncEspnHoopsLiveScores();
+        if (!document.hidden && AppState.activeSport === "ncaab") syncEspnHoopsLiveScores();
     }, 60000);
 }
 
@@ -5896,22 +5944,36 @@ function recalculateHoopsAndRenderAll() {
 
                     const isUnderdogMl = Boolean(prop.market_type === "moneyline" && (prop.is_underdog || baseOdds > 0));
                     const mlCredFloor = isUnderdogMl ? ML_DOG_SMASH_FLOOR : 0.48;
-                    const mlCredible = Boolean(prop.market_type !== "moneyline" || (!isDivQuar && activeProb >= mlCredFloor && baseOdds <= 300));
-                    const isUpsetMlPick = Boolean(prop.market_type === "moneyline" && !isDivQuar && isUnderdogMl && activeProb > 0.50);
+                    const minGpVal = Number(b3.minGp || 0);
+                    const isRawDogSmash = Boolean(prop.market_type === "moneyline" && !isDivQuar && isUnderdogMl && activeProb >= ML_DOG_SMASH_FLOOR && baseOdds <= 260 && minGpVal >= 6 && !b3.reverseSteamVeto);
+                    const isRawDogLean = Boolean(prop.market_type === "moneyline" && !isDivQuar && isUnderdogMl && activeProb >= 0.525 && activeProb < ML_DOG_SMASH_FLOOR && baseOdds <= 260 && activeEvPct >= 5.0);
+                    const mlCredible = Boolean(prop.market_type !== "moneyline" || (!isDivQuar && (isUnderdogMl ? isRawDogSmash : (activeProb >= mlCredFloor && baseOdds <= 300))));
+                    const isUpsetMlPick = Boolean(isRawDogSmash || isRawDogLean);
 
                     const isCustomDv = Boolean(mode === "davinci" && dvScript.isCustom);
-                    const propConvTier = prop.conv_tier || (prop.market_type === "spread" && ((isHomeSpread && (vegasHomeSpread - m9Base.fairHomeSpread) >= 0) || (!isHomeSpread && (vegasHomeSpread - m9Base.fairHomeSpread) < 0)) ? b3.convTier : (prop.market_type === "total" && b3.totTier === "SMASH" ? "TOT_SMASH" : ""));
-                    const propConvLabel = prop.conv_label || (prop.market_type === "spread" && propConvTier ? b3.convLabel : (prop.market_type === "total" ? b3.totTriggerLabel : ""));
-                    const propConvPriority = Number(prop.conv_priority !== undefined ? prop.conv_priority : (prop.market_type === "spread" && propConvTier && b3.spTier === "SMASH" ? b3.convPriority : (prop.market_type === "total" ? b3.totPriority : 0)));
-                    const propHotVeto = Boolean(prop.hot_streak_veto || (prop.market_type === "spread" && b3.hotStreakVeto && ((isHomeSpread && (vegasHomeSpread - m9Base.fairHomeSpread) >= 0) || (!isHomeSpread && (vegasHomeSpread - m9Base.fairHomeSpread) < 0))));
+                    const onCoreSpreadSide = (prop.market_type === "spread") && ((isHomeSpread && (vegasHomeSpread - m9Base.fairHomeSpread) >= 0) || (!isHomeSpread && (vegasHomeSpread - m9Base.fairHomeSpread) < 0));
+                    const propConvTier = (prop.market_type === "spread")
+                        ? (onCoreSpreadSide ? (isDivQuar ? "DIVERGENCE" : b3.convTier) : "")
+                        : (prop.market_type === "total" ? (b3.totTier === "SMASH" ? "TOT_SMASH" : (b3.totReverseSteamVeto ? "REVERSE_STEAM_VETO" : "")) : "");
+                    const propConvLabel = (prop.market_type === "spread")
+                        ? (onCoreSpreadSide ? (isDivQuar ? `⚠️ MARKET DIVERGENCE` : b3.convLabel) : "")
+                        : (prop.market_type === "total" ? b3.totTriggerLabel : "");
+                    const propConvPriority = (prop.market_type === "spread")
+                        ? (onCoreSpreadSide && !isDivQuar && b3.spTier === "SMASH" ? Number(b3.convPriority || 0) : 0)
+                        : (prop.market_type === "total" && !isDivQuar && b3.totTier === "SMASH" ? Number(b3.totPriority || 0) : 0);
+                    const propHotVeto = Boolean(prop.market_type === "spread" && onCoreSpreadSide && b3.hotStreakVeto);
+                    const propRevSteamVeto = Boolean(
+                        (prop.market_type === "spread" && onCoreSpreadSide && b3.reverseSteamVeto) ||
+                        (prop.market_type === "total" && b3.totReverseSteamVeto)
+                    );
 
-                    // Apply verified Tier-A (61.5%) / Tier-B (56.0%) probability floor matching 2,419-game audit
                     if (!isCustomDv && prop.market_type === "spread") {
-                        if (propConvTier === "TIER_A_X7" && tipProb < 0.615) { tipProb = 0.615; if (activeProb < 0.615) activeProb = 0.615; }
-                        else if (propConvTier === "TIER_B_X10" && tipProb < 0.560) { tipProb = 0.560; if (activeProb < 0.560) activeProb = 0.560; }
+                        if (propConvTier === "TIER_A_X7") { tipProb = Math.min(0.88, tipProb + 0.035); activeProb = Math.min(0.88, activeProb + 0.035); }
+                        else if (propConvTier === "TIER_B_X10") { tipProb = Math.min(0.85, tipProb + 0.025); activeProb = Math.min(0.85, activeProb + 0.025); }
                     } else if (!isCustomDv && prop.market_type === "total" && b3.totTier === "SMASH") {
-                        const tFloor = (String(propConvLabel || "").includes("DOME")) ? 0.600 : 0.560;
-                        if (tipProb < tFloor) { tipProb = tFloor; if (activeProb < tFloor) activeProb = tFloor; }
+                        const tLift = (String(propConvLabel || "").includes("DOME")) ? 0.035 : 0.025;
+                        tipProb = Math.min(0.86, tipProb + tLift);
+                        activeProb = Math.min(0.86, activeProb + tLift);
                     }
                     const m2TipAdj = calcExpectedValueAndKelly(tipProb, baseOdds);
                     const m2ActAdj = calcExpectedValueAndKelly(activeProb, baseOdds);
@@ -5920,17 +5982,15 @@ function recalculateHoopsAndRenderAll() {
 
                     const rawTipTier = getTierFromEv(finalTipEvPct);
                     const rawActTier = getTierFromEv(finalActiveEvPct);
-                    let tipBadge = isDivQuar ? "DIVERGENCE" : ((rawTipTier === "SMASH" && !(prop.market_type === "moneyline" && (tipProb < mlCredFloor || baseOdds > 300))) ? "SMASH" : (rawTipTier === "SMASH" ? "TOO_CLOSE" : rawTipTier));
+                    let tipBadge = isDivQuar ? "DIVERGENCE" : ((rawTipTier === "SMASH" && !(prop.market_type === "moneyline" && (isUnderdogMl ? !isRawDogSmash : (tipProb < mlCredFloor || baseOdds > 300)))) ? "SMASH" : (rawTipTier === "SMASH" ? "TOO_CLOSE" : rawTipTier));
                     let activeBadge = isDivQuar ? "DIVERGENCE" : ((rawActTier === "SMASH" && !mlCredible) ? "TOO_CLOSE" : rawActTier);
 
-                    // Strictly honor verified v335 Block 3 SMASH / TEASE / PASS gates on spreads & totals (eliminates 43% SMASH spam!)
                     if (!isCustomDv && (prop.market_type === "spread" || prop.market_type === "total")) {
-                        if (prop.tier_badge) {
-                            tipBadge = prop.tier_badge;
-                            activeBadge = prop.tier_badge;
+                        if (isDivQuar) {
+                            tipBadge = "DIVERGENCE";
+                            activeBadge = "DIVERGENCE";
                         } else if (prop.market_type === "spread") {
-                            const onCoreSide = (isHomeSpread && (vegasHomeSpread - m9Base.fairHomeSpread) >= 0) || (!isHomeSpread && (vegasHomeSpread - m9Base.fairHomeSpread) < 0);
-                            tipBadge = onCoreSide ? b3.spTier : (b3.spTier === "SMASH" && ["TIER_A_X7", "TIER_B_X10", "TIER_C_X1"].includes(b3.convTier) ? "PASS" : "TOO_CLOSE");
+                            tipBadge = onCoreSpreadSide ? b3.spTier : (b3.spTier === "SMASH" && ["TIER_A_X7", "TIER_B_X10", "TIER_C_X1"].includes(b3.convTier) ? "PASS" : "TOO_CLOSE");
                             activeBadge = tipBadge;
                         } else if (prop.market_type === "total") {
                             tipBadge = b3.totTier;
@@ -5988,9 +6048,13 @@ function recalculateHoopsAndRenderAll() {
                         convPriority: propConvPriority,
                         isTierA: (propConvTier === "TIER_A_X7"),
                         isP1Elite: (propConvTier === "TIER_A_X7" || propConvTier === "TIER_B_X10"),
+                        isX5: (propConvTier === "TIER_E_X5"),
                         hotStreakVeto: propHotVeto,
+                        reverseSteamVeto: propRevSteamVeto,
                         isUnderdogMl,
                         isUpsetMlPick,
+                        isRawDogSmash,
+                        isRawDogLean,
                         safeFloorHookNum,
                         safeFloorLabel,
                         safeFloorOdds,
@@ -6032,7 +6096,7 @@ function recalculateHoopsAndRenderAll() {
         if (gSpreads.length > 0) {
             gSpreads.sort(compareModelSideFirst);
             const bestSp = gSpreads[0];
-            if (bestSp.tierBadge === "SMASH" && Number(bestSp.convPriority || 0) >= 100) {
+            if (bestSp.tierBadge === "SMASH" && !bestSp.reverseSteamVeto && Number(bestSp.convPriority || 0) >= 100) {
                 cands.push(bestSp);
             }
             const worst = gSpreads[gSpreads.length - 1];
@@ -6057,7 +6121,7 @@ function recalculateHoopsAndRenderAll() {
     const usedG = new Set();
     let spCnt = 0, totCnt = 0;
     const hasPostseasonSlate = preTipGames.some(g => g.postseasonRegime && g.postseasonRegime !== "REGULAR");
-    const maxTot5p = hasPostseasonSlate ? 3 : 2;
+    const maxTot5p = hasPostseasonSlate ? 3 : 1;
     for (const p of bestPerGame) {
         if (picked5.length >= 5) break;
         if (usedG.has(p.gameId)) continue;
@@ -6123,10 +6187,29 @@ function getVisibleHoopsProps() {
             else pool.push(gMls[0]);
         }
     });
+    const matchHoopsBadge = (p, bf) => {
+        if (!bf || bf === "ALL") return true;
+        if (bf === "P1_ELITE") return Boolean(p.isP1Elite);
+        if (bf === "TIER_A_X7") return Boolean(p.isTierA);
+        if (bf === "TIER_B_X10") return p.convTier === "TIER_B_X10";
+        if (bf === "TIER_C_X1") return p.convTier === "TIER_C_X1";
+        if (bf === "TIER_D_X2") return p.convTier === "TIER_D_X2";
+        if (bf === "TIER_E_X5") return Boolean(p.isX5 || p.convTier === "TIER_E_X5");
+        if (bf === "TOT_SMASH") return p.marketType === "total" && p.tierBadge === "SMASH";
+        if (bf === "RAW_DOG") return Boolean(p.isUpsetMlPick);
+        if (bf === "RAW_DOG_SMASH") return Boolean(p.isRawDogSmash);
+        if (bf === "REVERSE_STEAM_VETO") return Boolean(p.reverseSteamVeto || p.convTier === "REVERSE_STEAM_VETO");
+        if (bf === "HOT_STREAK_VETO") return Boolean(p.hotStreakVeto || p.convTier === "HOT_STREAK_VETO");
+        if (bf === "DIVERGENCE") return Boolean(p.divergenceQuarantined || p.tierBadge === "DIVERGENCE");
+        return true;
+    };
     return pool.filter(p => {
         if (HoopsState.marketFilter !== "ALL" && p.marketType !== HoopsState.marketFilter) return false;
         if (HoopsState.tierAOnly && !p.isTierA) return false;
         if (HoopsState.p1EliteOnly && !p.isP1Elite) return false;
+        if (HoopsState.x5Only && !(p.isX5 || p.convTier === "TIER_E_X5")) return false;
+        if (HoopsState.rawDogOnly && !p.isUpsetMlPick) return false;
+        if (HoopsState.badgeFilter && HoopsState.badgeFilter !== "ALL" && !matchHoopsBadge(p, HoopsState.badgeFilter)) return false;
         if (HoopsState.smashOnly && p.tierBadge !== "SMASH") return false;
         if (HoopsState.arenaEdgeOnly && !(p.gameRecord && p.gameRecord.arenaImpact && p.gameRecord.arenaImpact.isEdge)) return false;
         if (HoopsState.searchQuery) {
@@ -6249,9 +6332,13 @@ function renderHoopsPicksFeed() {
             const eliteBadge = eliteProp ? renderHoopsEliteBadgeHTML(eliteProp) : "";
             const convProp = [spreadProp, totalProp].find(p => p && p.convLabel);
             const convBadge = convProp
-                ? `<span class="badge ${convProp.hotStreakVeto ? "b-pass" : (convProp.convTier === "TIER_A_X7" ? "b-smash" : "b-cyan")}">${convProp.convLabel}</span>`
+                ? `<span class="badge ${(convProp.hotStreakVeto || convProp.reverseSteamVeto) ? "b-pass" : (convProp.convTier === "TIER_A_X7" ? "b-smash" : "b-cyan")}">${convProp.convLabel}</span>`
                 : "";
-            const rawDogBadge = (mlProp && mlProp.isUpsetMlPick) ? (AppState.activeMode === "tip" ? `<span class="badge b-gold">🔒 RAW DOG</span>` : `<span class="badge b-gold">🍆💦 RAW DOG</span>`) : "";
+            const rawDogBadge = (mlProp && mlProp.isUpsetMlPick)
+                ? (AppState.activeMode === "tip"
+                    ? `<span class="badge b-gold">🔒 ${mlProp.isRawDogSmash ? "RAW DOG SMASH" : "RAW DOG LEAN"}</span>`
+                    : `<span class="badge ${mlProp.isRawDogSmash ? "b-smash" : "b-gold"}">🍆💦 ${mlProp.isRawDogSmash ? "RAW DOG SMASH" : "RAW DOG LEAN"}</span>`)
+                : "";
             const customBadge = (AppState.activeMode === "davinci" && g.daVinciScript && g.daVinciScript.isCustom) ? `<span class="badge b-gold">🎨 CUSTOM</span>` : "";
             const eliteBorderStyle = eliteProp ? ` style="border-color:${eliteProp.isTierA ? "var(--gold-bd)" : "var(--purple-bd)"};"` : "";
 
@@ -6406,7 +6493,13 @@ function renderHoopsPickInspector() {
 
         <div class="insp-body">
             ${renderLiveInspectorBannerHTML(getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName, g.slateDate), pickToLiveOpts(p, "ncaab"))}
-            ${p.convLabel ? `<div class="guardrail-alert ${p.hotStreakVeto ? "hard" : "warn"}" style="${p.isTierA ? "border-color:var(--gold-bd); background:var(--gold-bg); color:var(--gold);" : (p.isP1Elite ? "border-color:var(--purple-bd); background:var(--purple-bg); color:var(--purple);" : (p.tierBadge === "SMASH" ? "border-color:var(--emerald-bd); background:var(--emerald-bg); color:var(--emerald);" : ""))}">${p.isTierA ? "🎯 TIER A · P1 ELITE — " : (p.isP1Elite ? "💎 P1 ELITE · TIER B — " : "")}${p.convLabel}${p.isTierA ? " · Verified 63.0% (-110) / 74.8% Alt" : (p.isP1Elite ? " · P1 Elite 61.4% (-110) / 71.4% Alt" : "")}</div>` : ""}
+            ${p.convLabel ? `<div class="guardrail-alert ${(p.hotStreakVeto || p.reverseSteamVeto) ? "hard" : "warn"}" style="${p.isTierA ? "border-color:var(--gold-bd); background:var(--gold-bg); color:var(--gold);" : (p.isP1Elite ? "border-color:var(--purple-bd); background:var(--purple-bg); color:var(--purple);" : (p.tierBadge === "SMASH" ? "border-color:var(--emerald-bd); background:var(--emerald-bg); color:var(--emerald);" : ""))}">${p.isTierA ? "🎯 TIER A · P1 ELITE — " : (p.isP1Elite ? "💎 P1 ELITE · TIER B — " : "")}${p.convLabel}${p.isTierA ? " · Tightened X7 (>=1.5pt, <=12.5)" : (p.isP1Elite ? " · Tightened X10 (>=1.5pt, <=6.5)" : "")}</div>` : ""}
+            ${(Math.abs(Number((g.homeTel && g.homeTel.star_injury_delta) || 0)) >= 0.1 || Math.abs(Number((g.awayTel && g.awayTel.star_injury_delta) || 0)) >= 0.1) ? (() => {
+                const notes = [];
+                if (g.awayTel && Math.abs(Number(g.awayTel.star_injury_delta || 0)) >= 0.1) notes.push(`${g.awayTeam}: ${g.awayTel.star_injury_note || fmtSigned(g.awayTel.star_injury_delta, 2) + " pts"}`);
+                if (g.homeTel && Math.abs(Number(g.homeTel.star_injury_delta || 0)) >= 0.1) notes.push(`${g.homeTeam}: ${g.homeTel.star_injury_note || fmtSigned(g.homeTel.star_injury_delta, 2) + " pts"}`);
+                return `<div class="guardrail-alert warn">🚑 NET-REPLACEMENT INJURY (k=0.2391 Fib): ${notes.join(" | ")}</div>`;
+            })() : ""}
             ${g.unratedTeam
                 ? `<div class="guardrail-alert hard">🛑 UNRATED TEAM BLIND SPOT — One team has 0 rated D-I games on file. Spread, Total &amp; Moneyline are quarantined from SMASH, 5-Pack &amp; Raw Dogs.</div>`
                 : (g.spreadQuarantined ? `<div class="guardrail-alert warn">⚠️ MARKET DIVERGENCE (${g.spreadDivergencePts} pts) — Quarantined from SMASH, 5-Pack, ML &amp; Ceilings. Check late tip-off injury wire.</div>` : "")
@@ -7836,23 +7929,56 @@ window.setHoopsMarketFilter = function(mk) {
     renderHoopsPicksFeed();
 };
 
-window.toggleHoopsP1EliteFilter = function() {
-    HoopsState.p1EliteOnly = !HoopsState.p1EliteOnly;
-    if (HoopsState.p1EliteOnly) HoopsState.tierAOnly = false;
+function _syncHoopsBadgeFilterUI() {
     const elP1 = document.getElementById("hf-p1elite");
     const elTA = document.getElementById("hf-tiera");
-    if (elP1) elP1.classList.toggle("active-gold", HoopsState.p1EliteOnly);
-    if (elTA) elTA.classList.toggle("active-smash", HoopsState.tierAOnly);
+    const elX5 = document.getElementById("hf-x5");
+    const elRD = document.getElementById("hf-rawdog");
+    const sel = document.getElementById("hoops-badge-select");
+    if (elP1) elP1.classList.toggle("active-gold", HoopsState.p1EliteOnly || HoopsState.badgeFilter === "P1_ELITE");
+    if (elTA) elTA.classList.toggle("active-smash", HoopsState.tierAOnly || HoopsState.badgeFilter === "TIER_A_X7");
+    if (elX5) elX5.classList.toggle("active-weather", HoopsState.x5Only || HoopsState.badgeFilter === "TIER_E_X5");
+    if (elRD) elRD.classList.toggle("active-gold", HoopsState.rawDogOnly || HoopsState.badgeFilter === "RAW_DOG" || HoopsState.badgeFilter === "RAW_DOG_SMASH");
+    if (sel && sel.value !== HoopsState.badgeFilter) sel.value = HoopsState.badgeFilter || "ALL";
+}
+
+window.toggleHoopsP1EliteFilter = function() {
+    HoopsState.p1EliteOnly = !HoopsState.p1EliteOnly;
+    if (HoopsState.p1EliteOnly) { HoopsState.tierAOnly = false; HoopsState.x5Only = false; HoopsState.rawDogOnly = false; HoopsState.badgeFilter = "ALL"; }
+    _syncHoopsBadgeFilterUI();
     renderHoopsPicksFeed();
 };
 
 window.toggleHoopsTierAFilter = function() {
     HoopsState.tierAOnly = !HoopsState.tierAOnly;
-    if (HoopsState.tierAOnly) HoopsState.p1EliteOnly = false;
-    const elP1 = document.getElementById("hf-p1elite");
-    const elTA = document.getElementById("hf-tiera");
-    if (elP1) elP1.classList.toggle("active-gold", HoopsState.p1EliteOnly);
-    if (elTA) elTA.classList.toggle("active-smash", HoopsState.tierAOnly);
+    if (HoopsState.tierAOnly) { HoopsState.p1EliteOnly = false; HoopsState.x5Only = false; HoopsState.rawDogOnly = false; HoopsState.badgeFilter = "ALL"; }
+    _syncHoopsBadgeFilterUI();
+    renderHoopsPicksFeed();
+};
+
+window.toggleHoopsX5Filter = function() {
+    HoopsState.x5Only = !HoopsState.x5Only;
+    if (HoopsState.x5Only) { HoopsState.p1EliteOnly = false; HoopsState.tierAOnly = false; HoopsState.rawDogOnly = false; HoopsState.badgeFilter = "ALL"; }
+    _syncHoopsBadgeFilterUI();
+    renderHoopsPicksFeed();
+};
+
+window.toggleHoopsRawDogFilter = function() {
+    HoopsState.rawDogOnly = !HoopsState.rawDogOnly;
+    if (HoopsState.rawDogOnly) { HoopsState.p1EliteOnly = false; HoopsState.tierAOnly = false; HoopsState.x5Only = false; HoopsState.badgeFilter = "ALL"; }
+    _syncHoopsBadgeFilterUI();
+    renderHoopsPicksFeed();
+};
+
+window.setHoopsBadgeFilter = function(val) {
+    HoopsState.badgeFilter = val || "ALL";
+    if (HoopsState.badgeFilter !== "ALL") {
+        HoopsState.p1EliteOnly = false;
+        HoopsState.tierAOnly = false;
+        HoopsState.x5Only = false;
+        HoopsState.rawDogOnly = false;
+    }
+    _syncHoopsBadgeFilterUI();
     renderHoopsPicksFeed();
 };
 
@@ -8160,4 +8286,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v269.0) ===
+// === END OF APP_CONTROLLER.JS (v270.1) ===

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX v250.7 — LOCKED PURE-FOOTBALL CORE ENGINE (PRODUCTION MODULE — HEAVY-STORM PRECIP/WMO OVERHAUL + AUTO BOWL OPT-OUT/PORTAL ENGINE + AUTO NEUTRAL-SITE VENUE LOOKUP)
+DIXPIX v250.12 — LOCKED PURE-FOOTBALL CORE ENGINE (+ KICKER P3 FIB NET-REPLACEMENT & SPECIAL TEAMS EPA) (PRODUCTION MODULE — HEAVY-STORM PRECIP/WMO OVERHAUL + AUTO BOWL OPT-OUT/PORTAL ENGINE + AUTO NEUTRAL-SITE VENUE LOOKUP)
 Validated across 322 NFL games (2025 W5-18 + 2026 W5-12) & 133 NCAA FBS games (2026 W12-13).
 v250.3 Upgrades:
   - Fixed Open-Meteo gust hijacking: anchored eff_wind_mph to sustained wind + damped/capped gust
@@ -61,6 +61,17 @@ DIV_CAP_NFL_SP = 6.5
 DIV_CAP_TOP25_SP = 6.0
 DIV_CAP_UNRANKED_SP = 8.5
 DIV_CAP_TOTAL = 7.5
+
+# Universal DixPix 61.8% Fibonacci Net-Replacement Ratio (shared 1:1 with Men's CBB)
+# Blend of Option B (1/(phi*pi)=0.196726) and Market-Matched ((phi/pi)^2=0.265262) at 1/phi (61.8%)
+K_INJ_OPT_B = 1.0 / (PHI * math.pi)                                       # 0.196726
+K_INJ_MKT = (PHI / math.pi) ** 2                                          # 0.265262
+K_INJ_FIB = K_INJ_OPT_B + (1.0 / PHI) * (K_INJ_MKT - K_INJ_OPT_B)         # 0.239084
+K_INJ_RUST_MULT = 1.0 / PHI                                               # 0.618034 (Game-1 Return / Doubtful)
+NFL_KICKER_STARTER_BASE_P3 = 7.8
+NFL_KICKER_REPL_BASE_P3 = 4.5
+NCAA_KICKER_STARTER_BASE_P3 = 7.2
+NCAA_KICKER_REPL_BASE_P3 = 4.2
 
 ESPN_CODE_MAP = {
     "WSH": "WAS", "JAC": "JAX", "LA": "LAR", "OAK": "LV", "SD": "LAC", "STL": "LAR",
@@ -198,6 +209,29 @@ def ev_pct(prob, odds=-110):
 
 def rating_to_100(pts, scale):
     return round(clamp(50.0 + 48.0 * math.tanh(pts / scale), 1.0, 99.9), 1)
+
+
+def calc_kicker_net_replacement_delta(p3_baseline, p3_active, is_return=False, already_baked=False,
+                                      status_mult=1.0, outdoor_wind_cold=False):
+    """
+    Uncapped Kicker Net-Replacement & Inverse Engine (v250.12):
+      - Uses exact 61.8% Fibonacci ratio k_fib = 0.239084 (same ratio as Men's CBB).
+      - Signed difference dP = p3_active - p3_baseline (negative on downgrade, positive on upgrade/return).
+      - ZERO hard cap on kicker spread/total delta so extreme downgrades or upgrades price naturally.
+      - Zero double-counting: if kicker already missed the team's last 3 games, returns 0.00.
+      - Game-1 return after missing 3+ games scales by 0.618x (1/phi) rust multiplier.
+      - Outdoor cold/windy venues amplify total kicking drag by 1.15x on downgrades.
+    """
+    if already_baked:
+        return {"spread_delta": 0.0, "total_delta": 0.0, "dp": 0.0}
+    dp = float(p3_active) - float(p3_baseline)
+    mult = K_INJ_FIB * float(status_mult)
+    if is_return:
+        mult *= K_INJ_RUST_MULT
+    sp_delta = round(dp * mult, 2)
+    wx_mult = 1.15 if (outdoor_wind_cold and sp_delta < 0.0) else 1.0
+    tot_delta = round(sp_delta * wx_mult, 2)
+    return {"spread_delta": sp_delta, "total_delta": tot_delta, "dp": round(dp, 2)}
 
 
 # Reusable neutral/bowl/CFP/international stadium directory (instant 0-API-call lookup before geocoding)
@@ -700,6 +734,7 @@ def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
             ov_nfl = roster_overrides.get("NFL", {})
 
     pos_by_id, pos_by_name, qb_agg, team_passers, latest_starter = {}, {}, {}, {}, {}
+    kicker_logs, team_kicker_weeks, latest_kicker = {}, {}, {}
     for yr, yw in ((season - 1, 0.35), (season, 1.0)):
         try:
             pr = requests.get(f"https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_week_{yr}.csv", headers=HEADERS, timeout=25)
@@ -739,6 +774,23 @@ def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
                         cur = latest_starter.get(t)
                         if db >= 10 and (not cur or wk > cur[0] or (wk == cur[0] and db > cur[1])):
                             latest_starter[t] = (wk, db, k)
+                # Track NFL Kicker kicking points per game (3*FG + 1*PAT) for P3 Net-Replacement
+                fg_att = fval(r, "fg_att", default=0.0)
+                pat_att = fval(r, "pat_att", default=0.0)
+                if pos == "K" or (fg_att + pat_att) >= 1.0:
+                    fg_m = fval(r, "fg_made", default=0.0)
+                    pat_m = fval(r, "pat_made", default=0.0)
+                    k_pts = 3.0 * fg_m + 1.0 * pat_m
+                    k_disp = (r.get("player_display_name") or pnm).strip()
+                    kt = map_code(r.get("team") or r.get("recent_team"))
+                    if k_disp and (fg_att + pat_att) >= 1.0:
+                        kk = norm_name(k_disp)
+                        kicker_logs.setdefault(kk, {"name": k_disp, "games": []})["games"].append((yr, wk, k_pts, fg_m, fg_att, pat_m, pat_att))
+                        if yr == season and kt:
+                            team_kicker_weeks.setdefault(kt, []).append((wk, kk, k_pts, fg_att + pat_att))
+                            ck = latest_kicker.get(kt)
+                            if not ck or wk > ck[0] or (wk == ck[0] and (fg_att + pat_att) > ck[1]):
+                                latest_kicker[kt] = (wk, fg_att + pat_att, kk)
         except Exception:
             pass
 
@@ -784,8 +836,74 @@ def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
             "qb_delta_pts": round(clamp(s_pts - base_pts, -4.5, 2.5), 2), "source": src,
         }
 
+    kicker_p3_map = {}
+    for kk, kd in kicker_logs.items():
+        gs = sorted(kd["games"], key=lambda x: (x[0], x[1]))
+        last3 = gs[-3:]
+        if last3:
+            kicker_p3_map[kk] = {
+                "name": kd["name"],
+                "p3": round(sum(x[2] for x in last3) / len(last3), 2),
+                "games_count": len(gs),
+                "recent_weeks": sorted({x[1] for x in gs if x[0] == season}),
+            }
+
+    team_kicker_info = {}
+    for t in set(list(team_kicker_weeks.keys()) + list(ov_nfl.keys())):
+        tw_list = team_kicker_weeks.get(t) or []
+        team_wks = sorted({x[0] for x in tw_list})
+        last3_wks = set(team_wks[-3:])
+        lk = latest_kicker.get(t)
+        base_k_key = lk[2] if lk else ""
+        base_k_rec = kicker_p3_map.get(base_k_key) or {}
+        base_k_name = base_k_rec.get("name", "Starter K")
+        base_k_p3 = float(base_k_rec.get("p3", NFL_KICKER_STARTER_BASE_P3))
+
+        # Check manual roster_overrides.json for NFL kicker override (out/replacement/returning)
+        ov_e = ov_nfl.get(t) if isinstance(ov_nfl.get(t), dict) else {}
+        ov_k_delta = 0.0
+        ov_k_tot_delta = 0.0
+        ov_k_note = ""
+        ov_backup_flag = False
+        if ov_e.get("kicker_out") or ov_e.get("kicker_returning") or ov_e.get("kicker"):
+            if ov_e.get("kicker_returning"):
+                ret_nm = str(ov_e["kicker_returning"])
+                ret_rec = kicker_p3_map.get(norm_name(ret_nm)) or {}
+                p3_ret = float(ov_e.get("kicker_p3_ret") or ret_rec.get("p3") or NFL_KICKER_STARTER_BASE_P3)
+                p3_cur = float(ov_e.get("kicker_p3_repl") or base_k_p3)
+                already_back = bool(last3_wks and (set(ret_rec.get("recent_weeks") or []) & set(team_wks[-2:])))
+                kd_res = calc_kicker_net_replacement_delta(p3_cur, p3_ret, is_return=True, already_baked=already_back)
+                ov_k_delta = kd_res["spread_delta"]
+                ov_k_tot_delta = kd_res["total_delta"]
+                ov_k_note = f"{ret_nm} RET 0.618x ({p3_cur:.1f}->{p3_ret:.1f}: {ov_k_delta:+.2f})"
+            else:
+                out_nm = str(ov_e.get("kicker_out") or base_k_name)
+                repl_nm = str(ov_e.get("kicker") or ov_e.get("kicker_repl") or "Backup K")
+                out_rec = kicker_p3_map.get(norm_name(out_nm)) or base_k_rec
+                repl_rec = kicker_p3_map.get(norm_name(repl_nm)) or {}
+                p3_out = float(ov_e.get("kicker_p3_out") or out_rec.get("p3") or base_k_p3)
+                p3_repl = float(ov_e.get("kicker_p3_repl") or repl_rec.get("p3") or NFL_KICKER_REPL_BASE_P3)
+                already_baked = bool(last3_wks and out_rec.get("recent_weeks") and len(set(out_rec["recent_weeks"]) & last3_wks) == 0)
+                kd_res = calc_kicker_net_replacement_delta(p3_out, p3_repl, is_return=False, already_baked=already_baked)
+                ov_k_delta = kd_res["spread_delta"]
+                ov_k_tot_delta = kd_res["total_delta"]
+                ov_backup_flag = (ov_k_delta < 0.0)
+                ov_k_note = f"{out_nm} OUT -> {repl_nm} ({p3_out:.1f}->{p3_repl:.1f}: {ov_k_delta:+.2f})"
+
+        team_kicker_info[t] = {
+            "starter": base_k_name,
+            "starter_key": base_k_key,
+            "p3": base_k_p3,
+            "last3_team_weeks": sorted(last3_wks),
+            "override_delta": ov_k_delta,
+            "override_tot_delta": ov_k_tot_delta,
+            "override_note": ov_k_note,
+            "override_backup": ov_backup_flag,
+        }
+
     pbp_u = {}
     havoc_raw = {}
+    st_epa_raw = {}
     url_pbp = f"https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_{season}.csv.gz"
     with requests.get(url_pbp, headers=HEADERS, stream=True, timeout=75) as resp:
         resp.raise_for_status()
@@ -796,6 +914,14 @@ def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
                 if wk <= 0 or wk > eff_max_wk:
                     continue
                 pt = (r.get("play_type") or "").strip().lower()
+                if pt in ("field_goal", "extra_point", "punt", "kickoff"):
+                    ot_st, dt_st = map_code(r.get("posteam")), map_code(r.get("defteam"))
+                    epa_st = fval(r, "epa")
+                    if ot_st and dt_st and epa_st is not None:
+                        ec = clamp(epa_st, -3.5, 3.5)
+                        st_epa_raw.setdefault((wk, ot_st), []).append(ec)
+                        st_epa_raw.setdefault((wk, dt_st), []).append(-ec)
+                    continue
                 if pt not in ("pass", "run"):
                     continue
                 ot, dt = map_code(r.get("posteam")), map_code(r.get("defteam"))
@@ -968,6 +1094,11 @@ def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
             "closer_100": rating_to_100(h2_cl, scale=1.4),
             "def_havoc_rate": round(hv_rate, 4),
             "havoc_ratio": hv_ratio,
+            "st_epa_pg": round(
+                (sum((0.92 ** max(0, eff_max_wk - g["wk"])) * sum(st_epa_raw.get((g["wk"], t), [])) for g in gl) / (ws + 4.0)),
+                3,
+            ),
+            "kicker": team_kicker_info.get(t, {"starter": "Starter K", "starter_key": "", "p3": NFL_KICKER_STARTER_BASE_P3, "last3_team_weeks": [], "override_delta": 0.0, "override_tot_delta": 0.0, "override_note": "", "override_backup": False}),
             "qb": team_qb_info.get(t, {"starter": "Unknown", "starter_100": 50.0, "starter_rank": 16, "pool_size": nfl_qb_pool_size, "qb_delta_pts": 0.0, "source": "fallback"}),
         })
         teams_out[t] = rec
@@ -975,12 +1106,14 @@ def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
     return {
         "season": season, "max_week": eff_max_wk, "lg_tot": lg_tot,
         "lg_sh": lg_sh, "teams": teams_out, "upcoming_rest": upcoming_rest,
+        "kicker_p3_map": kicker_p3_map,
     }
 
 
 def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot, wx_payload,
                            rest_diff=None, neutral=False, active_qb_diff=None,
-                           espn_home_qb_delta=0.0, espn_away_qb_delta=0.0):
+                           espn_home_qb_delta=0.0, espn_away_qb_delta=0.0,
+                           espn_home_k_info=None, espn_away_k_info=None):
     """Evaluates an NFL game using the 322-game validated v250.3 Position-Unit + 1H/2H M12 + T3 Totals core."""
     ac, hc = map_code(away_code), map_code(home_code)
     teams = nfl_state["teams"]
@@ -1034,7 +1167,55 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
     # True M12 1H + 2H Turnover Differential Edge (positive favors Home)
     m12_home_edge = round(clamp((hu.get("m12_full_to_epa", 0.0) - au.get("m12_full_to_epa", 0.0)) * 0.35, -0.85, 0.85), 2)
 
-    net_home_edge = round(clamp(style_home_edge + rest_home_pts - w_comp_away + 0.20 * lin_pass_trench + 0.50 * qb_home_edge + m12_home_edge, -6.0, 6.0), 2)
+    # Special Teams Net EPA Differential (punts, kickoffs, returns & season kicking — shrunk continuous)
+    st_home_edge = round((float(hu.get("st_epa_pg", 0.0) or 0.0) - float(au.get("st_epa_pg", 0.0) or 0.0)) * 0.25, 2)
+
+    # Uncapped Kicker P3 Net-Replacement & Inverse Delta (k_fib = 0.239084, zero hard cap!)
+    k_p3_map = nfl_state.get("kicker_p3_map") or {}
+    outdoor_wind_cold = (not is_dome) and (eff_w >= 10.0 or float(wx_payload.get("temperature_f", 58.0) or 58.0) <= 42.0)
+
+    def _resolve_nfl_kicker(tu, espn_k):
+        k_meta = tu.get("kicker") or {}
+        if abs(float(k_meta.get("override_delta", 0.0) or 0.0)) >= 0.01 or k_meta.get("override_note"):
+            sp_d = float(k_meta.get("override_delta", 0.0) or 0.0)
+            tot_d = round(sp_d * (1.15 if (outdoor_wind_cold and sp_d < 0.0) else 1.0), 2)
+            return sp_d, tot_d, str(k_meta.get("override_note") or ""), bool(k_meta.get("override_backup", sp_d < 0.0))
+        ek = espn_k if isinstance(espn_k, dict) else {}
+        out_nm = str(ek.get("kicker_out_name") or "").strip()
+        out_st = str(ek.get("kicker_out_status") or "").strip().lower()
+        if not out_nm or out_st not in ("out", "doubtful", "injured reserve", "ir", "suspended"):
+            return 0.0, 0.0, "", False
+        out_key = norm_name(out_nm)
+        out_rec = k_p3_map.get(out_key) or {}
+        last3_team_wks = set(k_meta.get("last3_team_weeks") or [])
+        out_wks = set(out_rec.get("recent_weeks") or [])
+        # Zero double-counting: if OUT kicker already missed team's last 3 games, delta = 0.00!
+        if last3_team_wks and out_rec and len(out_wks & last3_team_wks) == 0:
+            return 0.0, 0.0, f"{out_nm} OUT (0.00 baked in)", False
+        # Also verify the OUT kicker is actually the team's recent starter (or matches starter_key)
+        st_key = k_meta.get("starter_key", "")
+        if st_key and out_key != st_key and out_rec and len(out_wks & last3_team_wks) == 0:
+            return 0.0, 0.0, "", False
+        p3_out = float(out_rec.get("p3") or k_meta.get("p3") or NFL_KICKER_STARTER_BASE_P3)
+        repl_nm = str(ek.get("kicker_repl_name") or "").strip()
+        repl_rec = k_p3_map.get(norm_name(repl_nm)) if repl_nm else None
+        p3_repl = float(repl_rec["p3"]) if repl_rec else NFL_KICKER_REPL_BASE_P3
+        st_mult = K_INJ_RUST_MULT if out_st == "doubtful" else 1.0
+        kd = calc_kicker_net_replacement_delta(p3_out, p3_repl, is_return=False, already_baked=False,
+                                               status_mult=st_mult, outdoor_wind_cold=outdoor_wind_cold)
+        lbl_repl = repl_nm or "Backup K"
+        note_s = f"{out_nm} ({out_st.upper()}) -> {lbl_repl} ({p3_out:.1f}->{p3_repl:.1f}: {kd['spread_delta']:+.2f} sp / {kd['total_delta']:+.2f} tot)"
+        return kd["spread_delta"], kd["total_delta"], note_s, (kd["spread_delta"] < 0.0)
+
+    hk_sp, hk_tot, hk_note, hk_bak = _resolve_nfl_kicker(hu, espn_home_k_info)
+    ak_sp, ak_tot, ak_note, ak_bak = _resolve_nfl_kicker(au, espn_away_k_info)
+    # Positive kicker_home_edge favors HOME (e.g. away kicker out -> -(-1.5) = +1.5 for home)
+    kicker_home_edge = round(hk_sp - ak_sp, 2)
+    kicker_tot_delta = round(hk_tot + ak_tot, 2)
+
+    # Core edge capped at ±6.0; uncapped kicker_home_edge added cleanly on top so kicker swings are never clipped!
+    core_home_edge = clamp(style_home_edge + rest_home_pts - w_comp_away + 0.20 * lin_pass_trench + 0.50 * qb_home_edge + m12_home_edge + st_home_edge, -6.0, 6.0)
+    net_home_edge = round(core_home_edge + kicker_home_edge, 2)
     fair_home_sp = round(vegas_home_sp - net_home_edge, 2)
 
     pick_home = net_home_edge >= 0.0
@@ -1068,7 +1249,7 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
     )
     qb_tot_drag = 0.45 * (min(0.0, hq_d) + min(0.0, aq_d))
 
-    fair_tot = round(clamp(lg_tot + 0.35 * sc_dev + 0.35 * sr_dev + pace_adj + wx_drag + qb_tot_drag, 32.0, 65.0), 1)
+    fair_tot = round(clamp(lg_tot + 0.35 * sc_dev + 0.35 * sr_dev + pace_adj + wx_drag + qb_tot_drag, 32.0, 65.0) + kicker_tot_delta, 1)
     tot_dir = "U" if fair_tot < vegas_tot else "O"
     tot_gap = round(abs(fair_tot - vegas_tot), 2)
     tot_prob = win_prob(tot_gap, K_NFL)
@@ -1110,6 +1291,13 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
             "wind_comp_pts": round(-w_comp_away, 2),
             "qb_home_edge": round(qb_home_edge, 2),
             "m12_turnover_pts": m12_home_edge,
+            "st_home_edge": st_home_edge,
+            "kicker_home_edge": kicker_home_edge,
+            "kicker_tot_delta": kicker_tot_delta,
+            "home_kicker_delta": hk_sp, "away_kicker_delta": ak_sp,
+            "home_kicker_tot_delta": hk_tot, "away_kicker_tot_delta": ak_tot,
+            "home_kicker_note": hk_note, "away_kicker_note": ak_note,
+            "home_backup_kicker": hk_bak, "away_backup_kicker": ak_bak,
             "net_home_edge": net_home_edge,
             "calm_over_trigger": calm_over_hit,
             "wind_under_trigger": wind_under_hit,
@@ -1566,7 +1754,8 @@ def build_live_ncaa_v250_state(season=2026, cutoff_date=None, roster_overrides=N
 
 def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, vegas_tot, wx_payload,
                             is_top25=False, neutral=False, away_tz_shift=0, away_name="", home_name="",
-                            espn_home_qb_delta=0.0, espn_away_qb_delta=0.0):
+                            espn_home_qb_delta=0.0, espn_away_qb_delta=0.0,
+                            espn_home_k_info=None, espn_away_k_info=None):
     """Evaluates an NCAA FBS game with 15-pass Ridge + Individual QB-vs-Havoc Mismatch + Real M12/M13."""
     ac, hc = map_code(away_code), map_code(home_code)
     am = ncaa_state["by_name"].get(norm_name(away_name)) or ncaa_state["by_code"].get(ac)
@@ -1629,8 +1818,35 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
     if (not dog_hc_changed) and dog_hv > 1.08 and abs(vegas_home_sp) <= 10.5 and not ((not home_is_dog) and elev["zone"] >= 7):
         m13_home_pts = round((1.0 if home_is_dog else -1.0) * clamp((dog_hv - 1.0) * 3.0, 0.0, 1.25), 2)
 
+    # Uncapped NCAA Kicker P3 Net-Replacement & Inverse Delta (k_fib = 0.239084)
+    outdoor_wc_ncaa = (not is_dome) and (eff_w >= 10.0 or float(wx_payload.get("temperature_f", 58.0) or 58.0) <= 42.0)
+
+    def _resolve_ncaa_kicker(ov_side, espn_k):
+        ov_s = ov_side if isinstance(ov_side, dict) else {}
+        ek = espn_k if isinstance(espn_k, dict) else {}
+        if ov_s.get("kicker_returning"):
+            p3_ret = float(ov_s.get("kicker_p3_ret") or NCAA_KICKER_STARTER_BASE_P3)
+            p3_cur = float(ov_s.get("kicker_p3_repl") or NCAA_KICKER_REPL_BASE_P3)
+            kd = calc_kicker_net_replacement_delta(p3_cur, p3_ret, is_return=True, outdoor_wind_cold=outdoor_wc_ncaa)
+            return kd["spread_delta"], kd["total_delta"], f"{ov_s['kicker_returning']} RET 0.618x ({p3_cur:.1f}->{p3_ret:.1f}: {kd['spread_delta']:+.2f})", False
+        out_nm = str(ov_s.get("kicker_out") or ek.get("kicker_out_name") or "").strip()
+        out_st = "out" if ov_s.get("kicker_out") else str(ek.get("kicker_out_status") or "").strip().lower()
+        if not out_nm or out_st not in ("out", "doubtful", "injured reserve", "ir", "suspended"):
+            return 0.0, 0.0, "", False
+        p3_out = float(ov_s.get("kicker_p3_out") or NCAA_KICKER_STARTER_BASE_P3)
+        p3_repl = float(ov_s.get("kicker_p3_repl") or NCAA_KICKER_REPL_BASE_P3)
+        st_mult = K_INJ_RUST_MULT if out_st == "doubtful" else 1.0
+        kd = calc_kicker_net_replacement_delta(p3_out, p3_repl, is_return=False, status_mult=st_mult, outdoor_wind_cold=outdoor_wc_ncaa)
+        repl_lbl = str(ov_s.get("kicker_repl") or ek.get("kicker_repl_name") or "Backup K")
+        return kd["spread_delta"], kd["total_delta"], f"{out_nm} ({out_st.upper()}) -> {repl_lbl} ({p3_out:.1f}->{p3_repl:.1f}: {kd['spread_delta']:+.2f})", (kd["spread_delta"] < 0.0)
+
+    nhk_sp, nhk_tot, nhk_note, nhk_bak = _resolve_ncaa_kicker(h_ov, espn_home_k_info)
+    nak_sp, nak_tot, nak_note, nak_bak = _resolve_ncaa_kicker(a_ov, espn_away_k_info)
+    ncaa_k_home_diff = round(nak_sp - nhk_sp, 2)  # spread sign: home kicker out (nhk_sp < 0) -> positive (worse for home)
+    ncaa_k_tot_delta = round(nhk_tot + nak_tot, 2)
+
     fair_home_sp = round(
-        (am["power_pts"] - hm["power_pts"]) + qb_inj_diff + optout_home_diff - hfa - tz_home_pts
+        (am["power_pts"] - hm["power_pts"]) + qb_inj_diff + optout_home_diff + ncaa_k_home_diff - hfa - tz_home_pts
         + elev["psi_elev"] + w_comp_away - qb_havoc_home_pts - m12_home_pts - m13_home_pts,
         2,
     )
@@ -1673,7 +1889,7 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
     a_tot_ov = float(a_ov["total_delta_pts"]) if (a_ov.get("total_delta_pts") is not None) else (0.30 * min(0.0, a_optout_pts))
     optout_tot_drag = round(clamp(h_tot_ov + a_tot_ov, -8.0, 4.0), 2)
 
-    fair_tot = round(clamp(lg_tot + 0.72 * sc_dev + pace_adj + run_bleed + wx_drag + elev["tot_drag"] + qb_tot_drag + optout_tot_drag, 30.0, 78.0), 1)
+    fair_tot = round(clamp(lg_tot + 0.72 * sc_dev + pace_adj + run_bleed + wx_drag + elev["tot_drag"] + qb_tot_drag + optout_tot_drag, 30.0, 78.0) + ncaa_k_tot_delta, 1)
     tot_dir = "U" if fair_tot < vegas_tot else "O"
     tot_gap = round(abs(fair_tot - vegas_tot), 2)
     tot_prob = win_prob(tot_gap, K_NCAA_TOT)
@@ -1720,6 +1936,12 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
             "qb_havoc_home_pts": qb_havoc_home_pts,
             "m12_turnover_home_pts": m12_home_pts,
             "m13_havoc_home_pts": m13_home_pts,
+            "kicker_home_edge": round(-ncaa_k_home_diff, 2),
+            "kicker_tot_delta": ncaa_k_tot_delta,
+            "home_kicker_delta": nhk_sp, "away_kicker_delta": nak_sp,
+            "home_kicker_tot_delta": nhk_tot, "away_kicker_tot_delta": nak_tot,
+            "home_kicker_note": nhk_note, "away_kicker_note": nak_note,
+            "home_backup_kicker": nhk_bak, "away_backup_kicker": nak_bak,
             "optout_home_diff": optout_home_diff,
             "home_qb": f"{h_qb.get('starter', 'Unknown')} (#{h_qb.get('starter_rank') or '--'}/{h_qb.get('pool_size') or '--'} | {h_qb.get('starter_100', 50.0)})",
             "away_qb": f"{a_qb.get('starter', 'Unknown')} (#{a_qb.get('starter_rank') or '--'}/{a_qb.get('pool_size') or '--'} | {a_qb.get('starter_100', 50.0)})",

@@ -1,5 +1,5 @@
 /**
- * DIXPIX — CROSS-SPORT ROI TIME MACHINE & REPLAY SLIP (v1.0 · WIN97 TERMINAL EDITION)
+ * DIXPIX — CROSS-SPORT ROI TIME MACHINE & REPLAY SLIP (v1.1 · WIN97 TERMINAL EDITION + LOW-CPU OBSERVER)
  * Zero-dependency drop-in module:
  *  - Zero modifications to math_engine.js, app_controller.js, or scrapers
  *  - Auto-hydrates ./data.json (NFL/NCAAF) + ./hoops_data.json (NCAAB)
@@ -738,6 +738,7 @@
   }
 
   let _scrubPending = false;
+  let _scrubTimer = null;
   function scrubDomEmojis() {
     if (!CLEAN_WIN97_STRIP_SITE_EMOJIS) return;
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
@@ -774,11 +775,14 @@
 
   function scheduleScrub() {
     if (!CLEAN_WIN97_STRIP_SITE_EMOJIS || _scrubPending) return;
-    _scrubPending = true;
-    requestAnimationFrame(() => {
-      _scrubPending = false;
-      scrubDomEmojis();
-    });
+    clearTimeout(_scrubTimer);
+    _scrubTimer = setTimeout(() => {
+      _scrubPending = true;
+      requestAnimationFrame(() => {
+        _scrubPending = false;
+        scrubDomEmojis();
+      });
+    }, 120);
   }
 
   // =========================================================================
@@ -1714,9 +1718,13 @@
     let ledgerTimer = null;
     const observer = new MutationObserver((mutations) => {
       let touchedLedger = false;
+      let nonPopoverMutation = false;
       for (let i = 0; i < mutations.length; i++) {
         const t = mutations[i].target;
-        if (t && t.closest && t.closest("#ledger-container")) touchedLedger = true;
+        if (!t || !t.closest) continue;
+        if (t.closest("#dp-badge-popover, #dixpix-popover, #roi-svg-tip")) continue;
+        nonPopoverMutation = true;
+        if (t.closest("#ledger-container")) touchedLedger = true;
       }
       if (touchedLedger) {
         clearTimeout(ledgerTimer);
@@ -1725,7 +1733,7 @@
           else injectLedgerReplayButtons();
         }, 40);
       }
-      scheduleScrub();
+      if (nonPopoverMutation) scheduleScrub();
     });
     observer.observe(document.body, { childList: true, subtree: true });
   }

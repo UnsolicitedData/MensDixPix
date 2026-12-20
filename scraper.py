@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.11 — NWS+OPEN-METEO CROSS-REF WEATHER + ESPN×THESCORE VENUE VERIFY + THURSDAY WEEKLY 6-PACK LOCK + LATE WX SHIFT)
+DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.12 — KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA + NWS+OPEN-METEO CROSS-REF WEATHER + ESPN×THESCORE VENUE VERIFY + THURSDAY WEEKLY 6-PACK LOCK + LATE WX SHIFT)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -1342,6 +1342,8 @@ def fetch_espn_game_injuries(event_id, league="NFL"):
             total_impact = 0.0
             pass_pro_compromised = False
             qb_out_count = 0
+            kicker_out_name = ""
+            kicker_out_status = ""
             key_outs = []
 
             for inj in team_block.get("injuries", []):
@@ -1382,15 +1384,21 @@ def fetch_espn_game_injuries(event_id, league="NFL"):
                     else:
                         qb_weight = 3.75 if league == "NFL" else 3.50
                     total_impact = max(total_impact, qb_weight)
-                if pos in ("QB", "OT", "LT", "RT", "T", "CB", "WR", "RB", "DE", "EDGE", "LB") and len(key_outs) < 5:
+                if pos in ("K", "PK") and not kicker_out_name:
+                    kicker_out_name = pname
+                    kicker_out_status = status
+                if pos in ("QB", "K", "PK", "OT", "LT", "RT", "T", "CB", "WR", "RB", "DE", "EDGE", "LB") and len(key_outs) < 6:
                     key_outs.append(f"{pname} ({pos}, {status.upper()})")
 
-            # Strictly QB replacement shock only (capped at -3.5 pts; 0.0 when starting QB is healthy!)
+            # Strictly QB replacement shock only; kicker net-replacement delta is computed uncapped via P3 * k_fib (0.239084) in v250_core_engine.py!
             capped_delta = round(-min(4.0, total_impact), 2)
             out_by_abbr[abbr] = {
                 "qb_replacement_delta": capped_delta,
                 "lt_or_rb_pass_pro_out": pass_pro_compromised,
                 "is_third_string_qb": (qb_out_count >= 2),
+                "kicker_out_name": kicker_out_name,
+                "kicker_out_status": kicker_out_status,
+                "backup_kicker_alert": bool(kicker_out_name),
                 "injuries_summary": key_outs
             }
     except Exception:
@@ -5266,6 +5274,8 @@ def build_master_payload():
                             neutral=is_neutral_site,
                             espn_home_qb_delta=home_inj["qb_replacement_delta"],
                             espn_away_qb_delta=away_inj["qb_replacement_delta"],
+                            espn_home_k_info=home_inj,
+                            espn_away_k_info=away_inj,
                         )
                     elif game_league == "NCAA" and ncaa_v250_state:
                         v250_res = v250.evaluate_ncaa_game_v250(
@@ -5274,6 +5284,8 @@ def build_master_payload():
                             away_name=away_full, home_name=home_full,
                             espn_home_qb_delta=home_inj["qb_replacement_delta"],
                             espn_away_qb_delta=away_inj["qb_replacement_delta"],
+                            espn_home_k_info=home_inj,
+                            espn_away_k_info=away_inj,
                         )
                 except Exception as _v250_eval_err:
                     print(f"[v250 Eval Notice {game_id}] {_v250_eval_err}")
@@ -5558,7 +5570,11 @@ def build_master_payload():
                         _tobj["qb_starter"] = _u["qb"].get("starter", "Unknown")
                         _tobj["qb_int_rate"] = _u["qb"].get("int_rate")
                         _tobj["qb_sack_rate"] = _u["qb"].get("sack_rate")
-                        _tobj["telemetry_source"] = "v250.2_nfl_position_units"
+                        _tobj["st_epa_pg"] = _u.get("st_epa_pg", 0.0)
+                        _km = _u.get("kicker") or {}
+                        _tobj["kicker_starter"] = _km.get("starter", "Starter K")
+                        _tobj["kicker_p3"] = _km.get("p3", 7.8)
+                        _tobj["telemetry_source"] = "v250.12_nfl_units_kicker_st"
             elif game_league == "NCAA" and ncaa_v250_state:
                 for _tobj, _tc, _tn in ((home_tel_obj, home_code, home_full), (away_tel_obj, away_code, away_full)):
                     _u = ncaa_v250_state["by_name"].get(v250.norm_name(_tn)) or ncaa_v250_state["by_code"].get(v250.map_code(_tc))
@@ -5584,7 +5600,18 @@ def build_master_payload():
                         _tobj["qb_sack_rate"] = _qb.get("sack_rate")
                         _tobj.pop("fbs_tier", None)
                         _tobj.pop("fbs_tier_label", None)
-                        _tobj["telemetry_source"] = "v250.2_ncaa_qb_havoc_ridge"
+                        _tobj["telemetry_source"] = "v250.12_ncaa_qb_havoc_kicker"
+
+        if v250_res:
+            _kbd = v250_res.get("unit_breakdown") or v250_res.get("ncaa_breakdown") or {}
+            home_tel_obj["kicker_delta_pts"] = float(_kbd.get("home_kicker_delta", 0.0) or 0.0)
+            home_tel_obj["kicker_tot_delta_pts"] = float(_kbd.get("home_kicker_tot_delta", 0.0) or 0.0)
+            home_tel_obj["kicker_note"] = str(_kbd.get("home_kicker_note") or "")
+            home_tel_obj["backup_kicker_alert"] = bool(_kbd.get("home_backup_kicker", False))
+            away_tel_obj["kicker_delta_pts"] = float(_kbd.get("away_kicker_delta", 0.0) or 0.0)
+            away_tel_obj["kicker_tot_delta_pts"] = float(_kbd.get("away_kicker_tot_delta", 0.0) or 0.0)
+            away_tel_obj["kicker_note"] = str(_kbd.get("away_kicker_note") or "")
+            away_tel_obj["backup_kicker_alert"] = bool(_kbd.get("away_backup_kicker", False))
 
         portal_optout_summary = []
         if game_league == "NCAA" and ncaa_v250_state:
@@ -6040,7 +6067,7 @@ def build_master_payload():
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v250.11_nws_weather_venue_verify_thu_6pack_lock",
+            "telemetry_version": "v250.12_kicker_p3_fib_st_epa_nws_thu_6pack",
             "odds_api_key_slot": ODDS_API_STATUS.get("key_slot"),
             "odds_api_credits_remaining": ODDS_API_STATUS.get("credits_remaining"),
             "key_1_credits_remaining": ODDS_API_STATUS.get("key_1_remaining"),

@@ -1778,7 +1778,7 @@
     }
 
   </style>
-  <link rel="stylesheet" href="./css/win97.css?v=1" />
+  <link rel="stylesheet" href="./css/win97.css?v=2" />
   <style>
     /* Win97 Chrome Sync for Odds Refresh Schedule Strip & Panel */
     .schedule-bar {
@@ -1879,7 +1879,7 @@
         <div class="sched-left">
           <span class="sched-dot" aria-hidden="true"></span>
           <span class="sched-label">ODDS REFRESH</span>
-          <span class="sched-summary" id="sched-inline-summary">Football: 3:00 AM, 11:00 AM &amp; 7:00 PM EST + Sat/Sun/Primetime Kickoff Locks</span>
+          <span class="sched-summary" id="sched-inline-summary">Football: Mon–Fri 3:02a/11:02a/7:02p (+Thu 9:02a Lock) | Sat 11:02a–8:02p | Sun 8:02a/12:02p/3:02p/7:02p EST</span>
         </div>
         <div class="sched-right">
           <span class="sched-pill">Last Sync: <strong id="sched-last-sync">Syncing...</strong></span>
@@ -1897,24 +1897,20 @@
                 <span class="badge b-cyan" id="sched-fb-updated">data.json</span>
               </div>
               <div class="sched-row">
-                <span class="sched-time">Daily: 3:00 AM, 11:00 AM, 7:00 PM EST</span>
-                <span class="sched-desc">8-hour odds, weather &amp; grading pulse (4a/12p/8p EDT)</span>
+                <span class="sched-time">Mon–Fri: 3:02 AM, 11:02 AM, 7:02 PM EST</span>
+                <span class="sched-desc">8-hour pulse + post-inactives TNF/MNF lock (24 runs/wk)</span>
               </div>
               <div class="sched-row">
-                <span class="sched-time">Thu 9:00 AM EST</span>
+                <span class="sched-time">Thu 9:02 AM EST</span>
                 <span class="sched-desc">Weekly Flagship 6-Pack freezes for the week</span>
               </div>
               <div class="sched-row">
-                <span class="sched-time">Sat 10:30 AM &amp; 2:00 PM EST</span>
-                <span class="sched-desc">NCAA noon &amp; afternoon kickoff line locks</span>
+                <span class="sched-time">Sat: 11:02 AM, 2:02 PM, 5:02 PM, 8:02 PM EST</span>
+                <span class="sched-desc">Full NCAA Saturday kickoff locks &amp; live grading</span>
               </div>
               <div class="sched-row">
-                <span class="sched-time">Sun 11:45 AM &amp; 2:45 PM EST</span>
-                <span class="sched-desc">NFL early &amp; late locks (after 90-min inactives)</span>
-              </div>
-              <div class="sched-row">
-                <span class="sched-time">Thu / Sun / Mon 6:55 PM EST</span>
-                <span class="sched-desc">Primetime TNF, SNF &amp; MNF kickoff line locks</span>
+                <span class="sched-time">Sun: 8:02 AM, 12:02 PM, 3:02 PM, 7:02 PM EST</span>
+                <span class="sched-desc">Morning board + post-inactives 1p, 4:25p &amp; SNF locks</span>
               </div>
             </div>
 
@@ -1994,13 +1990,30 @@
       <button type="button" class="chip" id="hf-mk-spread" onclick="window.setHoopsMarketFilter('spread')">Spreads</button>
       <button type="button" class="chip" id="hf-mk-total" onclick="window.setHoopsMarketFilter('total')">Totals</button>
       <button type="button" class="chip" id="hf-mk-moneyline" onclick="window.setHoopsMarketFilter('moneyline')">Moneyline</button>
-      <button type="button" class="chip" id="hf-p1elite" onclick="window.toggleHoopsP1EliteFilter()" title="Show P1 Elite games (Tier A + Tier B: 61.4% verified -110 / 71.4% Alt)">P1 Elite</button>
-      <button type="button" class="chip" id="hf-tiera" onclick="window.toggleHoopsTierAFilter()" title="Show Tier A (X7) games ONLY (Fade Hot-3W + Clutch FT: 63.0% verified -110 / 74.8% Alt)">Tier A</button>
+      <button type="button" class="chip" id="hf-p1elite" onclick="window.toggleHoopsP1EliteFilter()" title="Show P1 Elite games (Tier A X7 + Tier B X10)">P1 Elite</button>
+      <button type="button" class="chip" id="hf-tiera" onclick="window.toggleHoopsTierAFilter()" title="Show Tier A (X7) games ONLY (Fade Hot-3W + Clutch FT)">Tier A</button>
+      <button type="button" class="chip" id="hf-x5" onclick="window.toggleHoopsX5Filter()" title="Show X5 Press/Zone Style Edge games ONLY">X5 Press/Zone</button>
+      <button type="button" class="chip" id="hf-rawdog" onclick="window.toggleHoopsRawDogFilter()" title="Show Raw Dog ML picks (Lean >=52.5% &amp; SMASH >=58.7%)">Raw Dogs</button>
       <button type="button" class="chip" id="hf-smash" onclick="window.toggleHoopsSmashFilter()">SMASH</button>
       <button type="button" class="chip" id="hf-arena" onclick="window.toggleHoopsArenaFilter()">Altitude / Site Edge</button>
     </div>
 
     <div class="chip-group">
+      <select class="search-select" id="hoops-badge-select" onchange="window.setHoopsBadgeFilter(this.value)" title="Filter Men's CBB board by any specific Block 3 badge">
+        <option value="ALL" selected>Badge: All Badges</option>
+        <option value="P1_ELITE">Badge: P1 Elite (X7 + X10)</option>
+        <option value="TIER_A_X7">Badge: Tier A (X7 Fade Hot + CFT)</option>
+        <option value="TIER_B_X10">Badge: Tier B (X10 Tight Closer + P/Z)</option>
+        <option value="TIER_C_X1">Badge: X1 Fade Hot Streak</option>
+        <option value="TIER_D_X2">Badge: X2 B2B / Altitude Edge</option>
+        <option value="TIER_E_X5">Badge: X5 Press/Zone Style Edge</option>
+        <option value="TOT_SMASH">Badge: Totals Under SMASH</option>
+        <option value="RAW_DOG">Badge: Raw Dogs (All)</option>
+        <option value="RAW_DOG_SMASH">Badge: Raw Dog SMASH (>=58.7%)</option>
+        <option value="REVERSE_STEAM_VETO">Badge: Reverse-Steam Veto</option>
+        <option value="HOT_STREAK_VETO">Badge: Hot-Streak Veto</option>
+        <option value="DIVERGENCE">Badge: Divergence Quarantine</option>
+      </select>
       <input type="text" class="search-input" id="hoops-search-input" placeholder="Filter team or arena..." oninput="window.setHoopsSearchFilter(this.value)" />
       <select class="search-select" id="hoops-sort-select" onchange="window.setHoopsSortOrder(this.value)">
         <option value="tipoff" selected>Sort: Tip-Off Time</option>
@@ -2256,23 +2269,26 @@
   <div id="dixpix-popover" class="dp-popover" role="tooltip" aria-hidden="true"></div>
 
   <!-- Live Engine, Controller, Tooltips & ROI Time Machine Scripts -->
-  <script src="./js/math_engine.js?v=3360"></script>
-  <script src="./js/app_controller.js?v=2690"></script>
-  <script src="./js/badge_tooltips.js?v=2"></script>
-  <script src="./js/TimeMachine.js?v=1" onerror="(function(){var p=['./js/roi_time_machine.js?v=1','./TimeMachine.js?v=1'];function next(i){if(i>=p.length)return;var s=document.createElement('script');s.src=p[i];s.onerror=function(){next(i+1);};document.body.appendChild(s);}next(0);})()"></script>
+  <script src="./js/math_engine.js?v=3371"></script>
+  <script src="./js/app_controller.js?v=2701"></script>
+  <script src="./js/badge_tooltips.js?v=4"></script>
+  <script src="./js/roi_time_machine.js?v=2"></script>
 
   <!-- Self-Contained Odds Refresh Schedule & Live Last-Sync Controller -->
   <script>
     (function () {
       const FOOTBALL_CRONS_UTC = [
-        { h: 0, m: 0, days: null, label: "Daily Pulse" },
-        { h: 8, m: 0, days: null, label: "Daily Pulse" },
-        { h: 16, m: 0, days: null, label: "Daily Pulse" },
-        { h: 15, m: 30, days: [6], label: "Sat NCAA Early Lock" },
-        { h: 19, m: 0, days: [6], label: "Sat NCAA Afternoon Lock" },
-        { h: 16, m: 45, days: [0], label: "Sun NFL Early Lock" },
-        { h: 19, m: 45, days: [0], label: "Sun NFL Late Lock" },
-        { h: 23, m: 55, days: [0, 1, 4], label: "Primetime Kickoff Lock" }
+        { h: 8,  m: 2, days: [1, 2, 3, 4, 5], label: "3:02 AM EST Pulse" },
+        { h: 14, m: 2, days: [4],             label: "Thu 9:02 AM 6-Pack Lock" },
+        { h: 16, m: 2, days: [1, 2, 3, 4, 5], label: "11:02 AM EST Pulse" },
+        { h: 0,  m: 2, days: [1, 2, 3, 4, 5, 6], label: "7:02 PM EST Pulse / Prime Lock" },
+        { h: 16, m: 2, days: [6],             label: "Sat 11:02 AM NCAA Lock" },
+        { h: 19, m: 2, days: [6],             label: "Sat 2:02 PM NCAA Lock" },
+        { h: 22, m: 2, days: [6],             label: "Sat 5:02 PM NCAA Lock" },
+        { h: 1,  m: 2, days: [0],             label: "Sat 8:02 PM NCAA Lock" },
+        { h: 13, m: 2, days: [0],             label: "Sun 8:02 AM NFL Board" },
+        { h: 17, m: 2, days: [0],             label: "Sun 12:02 PM NFL Early Lock" },
+        { h: 20, m: 2, days: [0],             label: "Sun 3:02 PM NFL Late Lock" }
       ];
       const HOOPS_CRONS_UTC = [
         { h: 14, m: 17, days: null, label: "Morning Slate" },

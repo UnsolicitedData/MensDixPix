@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DIXPIX — DARK WINDOWS 97 QUANT TERMINAL THEME (v1.0)
+   DIXPIX — DARK WINDOWS 97 QUANT TERMINAL THEME (v1.1)
    Drop-in presentation layer: preserves exact DixPix obsidian palette &
    betting signal colors while applying classic Win95/97 3D beveled chrome.
    Safe across Football & Men's CBB — zero JS / DOM-ID changes required.
@@ -895,7 +895,11 @@ table.pf-table tbody tr:hover,
   box-shadow: var(--bevel-well);
 }
 
-/* Classic Right-Side Sunken Status Pane */
+/* Classic Right-Side Sunken Status Pane (Dynamic Football / Men's CBB) */
+body[data-sport="ncaab"] .live-wire-bar::after {
+  content: "hoops_data.json · LIVE";
+  color: #fb923c;
+}
 .live-wire-bar::after {
   content: "data.json · LIVE";
   flex-shrink: 0;
