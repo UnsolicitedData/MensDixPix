@@ -1043,7 +1043,7 @@ def build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
             pfe, pae = (max(0.0, pf - (rm - cm) * 0.5), max(0.0, pa + (rm - cm) * 0.5)) if rm != cm else (pf, pa)
             tp = max(1, m["ng_plays"])
             logs.setdefault(me, []).append({
-                "opp": opp, "w": w, "pf": pfe, "pa": pae,
+                "wk": g["wk"], "opp": opp, "w": w, "pf": pfe, "pa": pae,
                 "o_sr": m["succ"] / tp, "d_sr": o["succ"] / max(1, o["ng_plays"]),
                 "o_pl": m["all_plays"], "d_pl": o["all_plays"],
                 "p_wrout": m["wrout_n"] / tp, "p_midte": m["midte_n"] / tp, "p_rbchk": m["rbchk_n"] / tp,
@@ -1216,6 +1216,16 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
         is_qb_ret = bool(tx.get("qb_is_return", False))
         espn_d = float(espn_qb_d or 0.0)
 
+        # Guard against non-starter QB2/QB3 scratches (e.g., emergency QB3 Carson Wentz OUT while QB1 Kirk Cousins is healthy!)
+        qb_outs_list = ek.get("qb_outs") or []
+        if espn_d <= -2.0 and qb_outs_list and base_key and base_key != "unknown":
+            d1_key = norm_name(tx.get("qb_depth1") or "")
+            starter_keys = {k for k in (base_key, d1_key) if k}
+            out_keys = {norm_name(item[0]) for item in qb_outs_list if item and item[0]}
+            if out_keys and not (out_keys & starter_keys):
+                notes_out.append(f"QB3/Bak OUT ignored ({', '.join(item[0] for item in qb_outs_list[:2])}; {base_starter} active)")
+                espn_d = 0.0
+
         # Priority 2: Active injury scratch enriched with actual incoming replacement QB (including 0-start rookies at 0.80 floor!)
         if espn_d <= -2.0:
             is_doubtful = (espn_d > -3.0)
@@ -1252,10 +1262,34 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
     aq_d, away_active_qb = _resolve_nfl_qb(au, espn_away_qb_delta, espn_away_k_info, espn_away_txn_info, away_txn_notes)
     qb_home_edge = (hq_d - aq_d) if active_qb_diff is None else float(active_qb_diff)
 
-    # Record OL / Trench transaction notes (already wired into lt_or_rb_pass_pro_out in scraper.py)
+    # Record OL / Trench transaction notes & compute Matchup-Scaled Live OL Trench Injury Penalty
     for _tx_side, _notes_side in ((espn_home_txn_info, home_txn_notes), (espn_away_txn_info, away_txn_notes)):
         if isinstance(_tx_side, dict) and _tx_side.get("ol_txn_note"):
             _notes_side.append(str(_tx_side["ol_txn_note"]))
+
+    def _calc_live_ol_trench_pen(espn_inj, txn_info, opp_u):
+        ek = espn_inj if isinstance(espn_inj, dict) else {}
+        tx = txn_info if isinstance(txn_info, dict) else {}
+        ot_eff = float(ek.get("ot_out_eff", 0.0) or 0.0)
+        iol_eff = float(ek.get("iol_out_eff", 0.0) or 0.0)
+        # Fallback if only boolean lt_or_rb_pass_pro_out or OL txn out is set
+        if ot_eff == 0.0 and (ek.get("lt_or_rb_pass_pro_out") or tx.get("ol_txn_out")):
+            ot_eff = 1.0
+        if ot_eff <= 0.0 and iol_eff <= 0.0:
+            return 0.0, ""
+        # Scale OL attrition by opposing pass rush pressure (opp d_pres > 0 = elite blitz/rush like Brian Flores!)
+        opp_rush_mult = clamp(1.0 + 3.5 * float(opp_u.get("d_pres", 0.0) or 0.0), 0.85, 1.45)
+        raw_pen = (0.75 * ot_eff + 0.45 * iol_eff) * opp_rush_mult
+        pen = round(-min(2.25, raw_pen), 2)
+        ol_names = list(ek.get("ol_out_names") or [])
+        nm_s = ", ".join(ol_names[:3]) if ol_names else f"{ot_eff:.1f} OT / {iol_eff:.1f} iOL"
+        return pen, f"OL Trench ({nm_s} vs {opp_rush_mult:.2f}x rush: {pen:+.2f})"
+
+    home_ol_pen, home_ol_note = _calc_live_ol_trench_pen(espn_home_k_info, espn_home_txn_info, au)
+    away_ol_pen, away_ol_note = _calc_live_ol_trench_pen(espn_away_k_info, espn_away_txn_info, hu)
+    # Positive favors HOME (e.g. away DET loses both OTs -> away_ol_pen = -1.9 -> ol_trench_home_edge = +1.9 for MIN)
+    ol_trench_home_edge = round(home_ol_pen - away_ol_pen, 2)
+    ol_tot_drag = round(0.45 * (home_ol_pen + away_ol_pen), 2)
 
     # True M12 1H + 2H Turnover Differential Edge (positive favors Home)
     m12_home_edge = round(clamp((hu.get("m12_full_to_epa", 0.0) - au.get("m12_full_to_epa", 0.0)) * 0.35, -0.85, 0.85), 2)
@@ -1341,7 +1375,7 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
     kicker_tot_delta = round(hk_tot + ak_tot, 2)
 
     # Core edge capped at ±6.0; uncapped kicker_home_edge added cleanly on top so kicker swings are never clipped!
-    core_home_edge = clamp(style_home_edge + rest_home_pts - w_comp_away + 0.20 * lin_pass_trench + 0.50 * qb_home_edge + m12_home_edge + st_home_edge, -6.0, 6.0)
+    core_home_edge = clamp(style_home_edge + rest_home_pts - w_comp_away + 0.20 * lin_pass_trench + 0.50 * qb_home_edge + ol_trench_home_edge + m12_home_edge + st_home_edge, -6.0, 6.0)
     net_home_edge = round(core_home_edge + kicker_home_edge, 2)
     fair_home_sp = round(vegas_home_sp - net_home_edge, 2)
 
@@ -1379,7 +1413,7 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
         wx_drag = 0.0
     qb_tot_drag = 0.75 * (min(0.0, hq_d) + min(0.0, aq_d)) + 0.30 * (max(0.0, hq_d) + max(0.0, aq_d))
 
-    fair_tot = round(clamp(lg_tot + 0.35 * sc_dev + 0.35 * sr_dev + pace_adj + wx_drag + qb_tot_drag, 32.0, 65.0) + kicker_tot_delta, 1)
+    fair_tot = round(clamp(lg_tot + 0.35 * sc_dev + 0.35 * sr_dev + pace_adj + wx_drag + qb_tot_drag + ol_tot_drag, 32.0, 65.0) + kicker_tot_delta, 1)
     tot_dir = "U" if fair_tot < vegas_tot else "O"
     tot_gap = round(abs(fair_tot - vegas_tot), 2)
     tot_prob = win_prob(tot_gap, K_NFL)
@@ -1420,6 +1454,9 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
             "rest_home_pts": round(rest_home_pts, 2),
             "wind_comp_pts": round(-w_comp_away, 2),
             "qb_home_edge": round(qb_home_edge, 2),
+            "ol_trench_home_edge": ol_trench_home_edge,
+            "ol_tot_drag": ol_tot_drag,
+            "home_ol_note": home_ol_note, "away_ol_note": away_ol_note,
             "m12_turnover_pts": m12_home_edge,
             "st_home_edge": st_home_edge,
             "kicker_home_edge": kicker_home_edge,
