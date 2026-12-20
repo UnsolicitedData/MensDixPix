@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v270.2 — UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v270.3 — LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -255,6 +255,16 @@ function renderGameGuardrailChipsHTML(gameRecord) {
         if (_hkBak || Math.abs(_hkD) >= 0.1) _kNotes.push(`${gameRecord.homeTeam}: ${(gameRecord.homeTel && gameRecord.homeTel.kicker_note) || fmtSigned(_hkD, 2) + " pts"}`);
         const _kCls = (_hkBak || _akBak) ? "b-pass" : "b-cyan";
         chips.push(`<span class="badge ${_kCls}" title="${_kNotes.join(" | ").replace(/"/g, "&quot;")}">🦵 ${(_hkBak || _akBak) ? "BACKUP K" : "KICKER Δ"} (${_kNotes.join(" | ")})</span>`);
+    }
+    const _aTxNotes = (gameRecord.awayTel && Array.isArray(gameRecord.awayTel.txn_notes)) ? gameRecord.awayTel.txn_notes : [];
+    const _hTxNotes = (gameRecord.homeTel && Array.isArray(gameRecord.homeTel.txn_notes)) ? gameRecord.homeTel.txn_notes : [];
+    const _allTxNotes = [
+        ..._aTxNotes.map(n => `${gameRecord.awayTeam}: ${n}`),
+        ..._hTxNotes.map(n => `${gameRecord.homeTeam}: ${n}`)
+    ];
+    if (_allTxNotes.length > 0 || (gameRecord.homeTel && gameRecord.homeTel.txn_alert) || (gameRecord.awayTel && gameRecord.awayTel.txn_alert)) {
+        const _txTip = _allTxNotes.join(" | ").replace(/"/g, "&quot;");
+        chips.push(`<span class="badge b-cyan" title="${_txTip}">🔄 TXN (${_allTxNotes.join(" | ") || "Roster Update"})</span>`);
     }
     if (Array.isArray(gameRecord.portalOptouts) && gameRecord.portalOptouts.length > 0) {
         gameRecord.portalOptouts.forEach(noteTxt => {
@@ -2408,6 +2418,13 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
     const backupKBadge = ((g.homeTel && g.homeTel.backup_kicker_alert) || (g.awayTel && g.awayTel.backup_kicker_alert))
         ? `<span class="badge b-pass" title="${[g.awayTel && g.awayTel.kicker_note, g.homeTel && g.homeTel.kicker_note].filter(Boolean).join(" | ").replace(/"/g, "&quot;")}">🦵 BACKUP K</span>`
         : "";
+    const txnCardNotes = [
+        ...((g.awayTel && Array.isArray(g.awayTel.txn_notes)) ? g.awayTel.txn_notes.map(n => `${g.awayTeam}: ${n}`) : []),
+        ...((g.homeTel && Array.isArray(g.homeTel.txn_notes)) ? g.homeTel.txn_notes.map(n => `${g.homeTeam}: ${n}`) : [])
+    ];
+    const txnCardBadge = (txnCardNotes.length > 0 || (g.homeTel && g.homeTel.txn_alert) || (g.awayTel && g.awayTel.txn_alert))
+        ? `<span class="badge b-cyan" title="${txnCardNotes.join(" | ").replace(/"/g, "&quot;")}">🔄 TXN</span>`
+        : "";
 
     return `
         <div class="matchup-card ${hasSelected ? "selected" : ""} ${isLive ? "is-live" : ""}">
@@ -2418,7 +2435,7 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
                     <span class="mono" style="font-size:11px; color:var(--text-2); font-weight:600;">
                         ${isLive ? renderLiveScorePillHTML(espnMatch, pickToLiveOpts([spreadProp, totalProp, mlProp].find(x => x && x.propKey === AppState.selectedPropKey) || spreadProp || totalProp || mlProp, "football")) : g.kickoffShort}
                     </span>
-                    ${slotBadge}${upsetBadge}${backupKBadge}${optoutBadge}${lateWxBadge}${venueWarnBadge}${customBadge}
+                    ${slotBadge}${upsetBadge}${backupKBadge}${txnCardBadge}${optoutBadge}${lateWxBadge}${venueWarnBadge}${customBadge}
                 </div>
                 <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                     ${renderWeatherPillHTML(g)}
@@ -3558,6 +3575,14 @@ function build13ModuleDossierFromInputs(meta) {
                 const stTxt = (homeTel.st_epa_pg !== undefined || awayTel.st_epa_pg !== undefined) ? `ST EPA ${meta.awayTeam} ${fmtSigned(awayTel.st_epa_pg || 0, 2)} / ${meta.homeTeam} ${fmtSigned(homeTel.st_epa_pg || 0, 2)}` : "ST Baseline";
                 return kn ? `${kn} · ${stTxt}` : stTxt;
             })()}</span></div>
+            ${(() => {
+                const txs = [
+                    ...((awayTel.txn_notes && Array.isArray(awayTel.txn_notes)) ? awayTel.txn_notes.map(n => `${meta.awayTeam}: ${n}`) : []),
+                    ...((homeTel.txn_notes && Array.isArray(homeTel.txn_notes)) ? homeTel.txn_notes.map(n => `${meta.homeTeam}: ${n}`) : [])
+                ];
+                if (txs.length === 0) return "";
+                return `<div class="dossier-mod-row"><span class="dossier-mod-k" style="color:var(--cyan);">🔄 Roster Txns / Depth Diff</span><span class="dossier-mod-v" style="color:var(--cyan);">${txs.join(" | ")}</span></div>`;
+            })()}
             ${(() => {
                 const items = [];
                 if (awayTel.portal_optout_note || awayTel.portal_optout_pts || awayTel.hc_changed) {
@@ -6339,6 +6364,10 @@ function renderHoopsPicksFeed() {
                     ? `<span class="badge b-gold">🔒 ${mlProp.isRawDogSmash ? "RAW DOG SMASH" : "RAW DOG LEAN"}</span>`
                     : `<span class="badge ${mlProp.isRawDogSmash ? "b-smash" : "b-gold"}">🍆💦 ${mlProp.isRawDogSmash ? "RAW DOG SMASH" : "RAW DOG LEAN"}</span>`)
                 : "";
+            const cbbTxnNotes = [g.awayTel && g.awayTel.txn_note ? `${g.awayTeam}: ${g.awayTel.txn_note}` : "", g.homeTel && g.homeTel.txn_note ? `${g.homeTeam}: ${g.homeTel.txn_note}` : ""].filter(Boolean);
+            const cbbTxnBadge = (cbbTxnNotes.length > 0 || (g.homeTel && g.homeTel.txn_alert) || (g.awayTel && g.awayTel.txn_alert))
+                ? `<span class="badge b-cyan" title="${cbbTxnNotes.join(" | ").replace(/"/g, "&quot;")}">🔄 TXN</span>`
+                : "";
             const customBadge = (AppState.activeMode === "davinci" && g.daVinciScript && g.daVinciScript.isCustom) ? `<span class="badge b-gold">🎨 CUSTOM</span>` : "";
             const eliteBorderStyle = eliteProp ? ` style="border-color:${eliteProp.isTierA ? "var(--gold-bd)" : "var(--purple-bd)"};"` : "";
 
@@ -6352,7 +6381,7 @@ function renderHoopsPicksFeed() {
                             <span class="mono" style="font-size:11px; color:var(--text-2); font-weight:600;">
                                 ${isLive ? renderLiveScorePillHTML(espnM, pickToLiveOpts([spreadProp, totalProp, mlProp].find(x => x && x.propKey === HoopsState.selectedPropKey) || spreadProp || totalProp || mlProp, "ncaab")) : g.tipoffShort}
                             </span>
-                            ${eliteBadge}${slotBadge}${convBadge}${rawDogBadge}${customBadge}
+                            ${eliteBadge}${slotBadge}${convBadge}${rawDogBadge}${cbbTxnBadge}${customBadge}
                         </div>
                         <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                             ${renderHoopsVenuePillHTML(g)}
@@ -6499,6 +6528,10 @@ function renderHoopsPickInspector() {
                 if (g.awayTel && Math.abs(Number(g.awayTel.star_injury_delta || 0)) >= 0.1) notes.push(`${g.awayTeam}: ${g.awayTel.star_injury_note || fmtSigned(g.awayTel.star_injury_delta, 2) + " pts"}`);
                 if (g.homeTel && Math.abs(Number(g.homeTel.star_injury_delta || 0)) >= 0.1) notes.push(`${g.homeTeam}: ${g.homeTel.star_injury_note || fmtSigned(g.homeTel.star_injury_delta, 2) + " pts"}`);
                 return `<div class="guardrail-alert warn">🚑 NET-REPLACEMENT INJURY (k=0.2391 Fib): ${notes.join(" | ")}</div>`;
+            })() : ""}
+            ${((g.homeTel && g.homeTel.txn_alert) || (g.awayTel && g.awayTel.txn_alert)) ? (() => {
+                const txNotes = [g.awayTel && g.awayTel.txn_note ? `${g.awayTeam}: ${g.awayTel.txn_note}` : "", g.homeTel && g.homeTel.txn_note ? `${g.homeTeam}: ${g.homeTel.txn_note}` : ""].filter(Boolean);
+                return `<div class="guardrail-alert warn" style="border-color:var(--cyan-bd); color:var(--cyan);">🔄 ROSTER TXN WIRE: ${txNotes.join(" | ")}</div>`;
             })() : ""}
             ${g.unratedTeam
                 ? `<div class="guardrail-alert hard">🛑 UNRATED TEAM BLIND SPOT — One team has 0 rated D-I games on file. Spread, Total &amp; Moneyline are quarantined from SMASH, 6-Pack &amp; Raw Dogs.</div>`
@@ -8286,4 +8319,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v270.2) ===
+// === END OF APP_CONTROLLER.JS (v270.3) ===

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v337.1 — UNIFIED 6-PACK + TIGHTENED BLOCK 3 + FIB NET-REPLACEMENT)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v337.2 — AUTO ROSTER TRANSACTIONS/INCOMING RETURNS + UNIFIED 6-PACK + TIGHTENED BLOCK 3 + FIB NET-REPLACEMENT)
 100% Isolated from Football (NEVER reads or writes data.json, scraper.py, or v250_core_engine.py).
 Target Feed: ./hoops_data.json  |  Consumed by: js/app_controller.js (v268.7 HoopsState) & js/math_engine.js (v336.0)
 
@@ -1915,6 +1915,109 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
 # ==============================================================================
 # 5. MASTER HOOPS PAYLOAD BUILDER (ATOMIC WRITE -> ./hoops_data.json)
 # ==============================================================================
+
+
+def fetch_auto_hoops_roster_transactions(now_utc=None):
+    """
+    v337.2 $0 MEN'S CBB AUTOMATED ROSTER TRANSACTION & INCOMING-RETURN WIRE:
+      Scans ESPN Men's CBB live news (14-day window) for non-injury roster changes:
+        - OUTGOING: suspended, dismissed, left team, leave of absence, ruled ineligible, transfer portal.
+        - INCOMING: reinstated, cleared to play, waiver/TRO granted, returns from suspension, mid-year debut.
+      Returns {team_key: {"out": [...], "returning": [...], "txn_note": str}} ready to merge beneath
+      manual hoops_roster_overrides.json (manual overrides always win Priority 1) so outgoing & incoming
+      players price identically through ncaab_core_engine's P3>15 Fibonacci Net-Replacement engine (k=0.2391 / 0.618x rust).
+    """
+    ref_dt = now_utc or datetime.now(timezone.utc)
+    cutoff_dt = ref_dt - timedelta(days=14)
+    out_map = {}
+
+    OUT_KWS = (
+        "suspended", "suspension", "dismissed", "left the team", "leave of absence",
+        "stepped away", "stepping away", "ruled ineligible", "academically ineligible",
+        "entered the transfer portal", "transfer portal", "out indefinitely", "done for the season",
+    )
+    IN_KWS = (
+        "reinstated", "cleared to play", "waiver granted", "granted waiver", "tro granted",
+        "restraining order", "injunction granted", "returns from suspension", "returning from suspension",
+        "eligible immediately", "made eligible", "cleared for debut", "expected to return",
+    )
+
+    try:
+        r = requests.get(
+            "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/news?limit=100",
+            headers=HEADERS, timeout=10,
+        )
+        if r.status_code != 200:
+            return out_map
+        articles = r.json().get("articles") or []
+    except Exception:
+        return out_map
+
+    for art in articles:
+        if not isinstance(art, dict):
+            continue
+        pub_s = str(art.get("published") or "")[:19]
+        if pub_s:
+            try:
+                p_dt = datetime.strptime(pub_s, "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+                if p_dt < cutoff_dt:
+                    continue
+            except Exception:
+                pass
+        hl = str(art.get("headline") or "").strip()
+        desc = str(art.get("description") or "").strip()
+        blob = f"{hl}. {desc}"
+        low = blob.lower()
+        is_in = any(k in low for k in IN_KWS)
+        is_out = (not is_in) and any(k in low for k in OUT_KWS)
+        if not (is_in or is_out):
+            continue
+
+        team_keys = set()
+        for cat in (art.get("categories") or []):
+            t_cat = cat.get("team") or {}
+            t_nm = str(t_cat.get("description") or cat.get("description") or "").strip()
+            if t_nm and len(t_nm) >= 3:
+                team_keys.add(t_nm)
+        if not team_keys:
+            continue
+
+        # Extract player names from headline/description (e.g., "G John Doe", "Forward Jane Smith", or "John Doe suspended")
+        p_names = []
+        for m in re.findall(r"\b(?:G|F|C|PG|SG|SF|PF|Guard|Forward|Center|Star)\s+([A-Z][a-zA-Z'’-]+\s+[A-Z][a-zA-Z'’-]+)", blob):
+            p_names.append(m.strip())
+        if not p_names:
+            for m in re.findall(r"\b([A-Z][a-z'’-]+\s+[A-Z][a-z'’-]+)\s+(?:suspended|dismissed|reinstated|cleared|eligible|returns|returning|leaving|ineligible)", blob):
+                if m.lower() not in ("college basketball", "transfer portal", "head coach", "ncaa tournament"):
+                    p_names.append(m.strip())
+        if not p_names:
+            continue
+
+        for tk in team_keys:
+            rec = out_map.setdefault(tk, {"out": [], "returning": [], "notes": []})
+            for pn in p_names[:2]:
+                if is_in:
+                    if pn not in rec["returning"]:
+                        rec["returning"].append(pn)
+                    rec["notes"].append(f"IN/RET: {pn} ({hl[:60]})")
+                else:
+                    if pn not in rec["out"]:
+                        rec["out"].append(pn)
+                    rec["notes"].append(f"TXN OUT: {pn} ({hl[:60]})")
+
+    cleaned = {}
+    for tk, rec in out_map.items():
+        if rec["out"] or rec["returning"]:
+            cleaned[tk] = {
+                "out": rec["out"],
+                "returning": rec["returning"],
+                "txn_note": " | ".join(rec["notes"][:2]),
+            }
+    if cleaned:
+        print(f"[Hoops Roster Txn Wire v337.2] Auto-detected {len(cleaned)} non-injury CBB roster move(s) ($0).", flush=True)
+    return cleaned
+
+
 def build_hoops_payload():
     now_utc = datetime.now(timezone.utc)
     now_iso = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -1937,6 +2040,24 @@ def build_hoops_payload():
                 roster_ov = json.load(f)
         except Exception:
             roster_ov = {}
+
+    # v337.2 Auto Roster Transaction & Incoming-Return Overlay (manual hoops_roster_overrides.json always wins Priority 1)
+    auto_hoops_txns = fetch_auto_hoops_roster_transactions(now_utc)
+    hoops_txn_notes_by_key = {}
+    if auto_hoops_txns:
+        merged_ov = dict(roster_ov) if isinstance(roster_ov, dict) else {}
+        nc_blk = dict(merged_ov.get("NCAAB") or {}) if isinstance(merged_ov.get("NCAAB"), dict) else {}
+        for _tk, _tv in auto_hoops_txns.items():
+            _cn = canon_hoops_name(_tk)
+            hoops_txn_notes_by_key[_cn] = _tv["txn_note"]
+            if _tk not in nc_blk and _cn not in {canon_hoops_name(k) for k in nc_blk}:
+                nc_blk[_tk] = {
+                    "out": _tv["out"],
+                    "returning": _tv["returning"],
+                    "note": _tv["txn_note"],
+                }
+        merged_ov["NCAAB"] = nc_blk
+        roster_ov = merged_ov
 
     extra_espn_ymds = set()
     for _ent in old_ledger_by_id.values():
@@ -2287,6 +2408,8 @@ def build_hoops_payload():
                     "star_injury_delta": ht.get("star_injury_delta", 0.0),
                     "star_injury_total_delta": ht.get("star_injury_total_delta", 0.0),
                     "star_injury_note": ht.get("star_injury_note", ""),
+                    "txn_note": hoops_txn_notes_by_key.get(canon_hoops_name(eval_home_name), ""),
+                    "txn_alert": bool(hoops_txn_notes_by_key.get(canon_hoops_name(eval_home_name))),
                     "hc_changed": ht.get("hc_changed", False), "star_out_lock": ht.get("star_out_lock", False),
                 },
                 "away": {
@@ -2308,6 +2431,8 @@ def build_hoops_payload():
                     "star_injury_delta": at.get("star_injury_delta", 0.0),
                     "star_injury_total_delta": at.get("star_injury_total_delta", 0.0),
                     "star_injury_note": at.get("star_injury_note", ""),
+                    "txn_note": hoops_txn_notes_by_key.get(canon_hoops_name(eval_away_name), ""),
+                    "txn_alert": bool(hoops_txn_notes_by_key.get(canon_hoops_name(eval_away_name))),
                     "hc_changed": at.get("hc_changed", False), "star_out_lock": at.get("star_out_lock", False),
                 },
             },
@@ -2393,7 +2518,7 @@ def build_hoops_payload():
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v337.1_ncaab_unified_6pack_tight_badges_fib_inj_x5",
+            "telemetry_version": "v337.2_ncaab_txn_unified_6pack_tight_badges_fib_inj_x5",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
             "key_1_credits_remaining": key_balances.get("key_1_remaining"),

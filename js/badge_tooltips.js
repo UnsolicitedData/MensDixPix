@@ -1,5 +1,5 @@
 /**
- * DIXPIX — UNIVERSAL CARD & BADGE EXPLAINER POPOVERS (v3.2 — UNIFIED 6-PACK + KICKER P3 & ST TOOLTIPS + SHARED DATA STORE + TEAM_TELEMETRY FIX + v337 CBB BADGES)
+ * DIXPIX — UNIVERSAL CARD & BADGE EXPLAINER POPOVERS (v3.3 — ROSTER TXN TOOLTIPS + UNIFIED 6-PACK + KICKER P3 & ST TOOLTIPS + SHARED DATA STORE + TEAM_TELEMETRY FIX + v337 CBB BADGES)
  * Drop-in companion module for NFL, NCAA FBS, and Men's CBB (NCAAB).
  *  - Adds CBB-style "WHY [PICK]?" Win97 hover popups to Football market cells & pick rows.
  *  - Explains WHY every badge & weather/venue pill fired across Football + CBB with live metrics.
@@ -534,6 +534,23 @@
         }
       }
       rows.push(row("Hard Cap", "None (Uncapped Net Replacement + Inverse)"));
+    }
+
+    // --- 2aa. ROSTER TRANSACTION / DEPTH-CHART DIFF (TXN — FOOTBALL & CBB) ---
+    else if (upper.includes("TXN")) {
+      head = "WHY ROSTER TXN?";
+      tag = "DEPTH & WIRE DIFF";
+      why =
+        "Automated non-injury roster move detected via live Depth Chart #1 diff or 7-day Transaction Wire (cuts, waivers, trades, signings, elevations, suspensions, or IR activations). Incoming & outgoing players route through the exact same continuous 1-100 QB, uncapped Fibonacci P3 Kicker (k = 0.2391), and CBB P3>15 Net-Replacement math (with 0.618x rust on Game-1 IR return upgrades and 0.00 zero-double-count after 3+ games).";
+      if (g) {
+        const aTel = g.awayTel || (g.team_telemetry && g.team_telemetry.away) || {};
+        const hTel = g.homeTel || (g.team_telemetry && g.team_telemetry.home) || {};
+        const aTx = Array.isArray(aTel.txn_notes) ? aTel.txn_notes.join(" | ") : (aTel.txn_note || "");
+        const hTx = Array.isArray(hTel.txn_notes) ? hTel.txn_notes.join(" | ") : (hTel.txn_note || "");
+        if (aTx) rows.push(row(`${ctx.away} Move`, aTx, "var(--cyan)"));
+        if (hTx) rows.push(row(`${ctx.home} Move`, hTx, "var(--cyan)"));
+      }
+      rows.push(row("Priority Waterfall", "1. Override -> 2. Injury Wire -> 3. Depth/Txn Wire"));
     }
 
     // --- 2b. REVERSE STEAM VETO (CBB INJURY BLIND-SPOT FALLBACK) ---

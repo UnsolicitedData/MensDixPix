@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.12 — KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA + NWS+OPEN-METEO CROSS-REF WEATHER + ESPN×THESCORE VENUE VERIFY + THURSDAY WEEKLY 6-PACK LOCK + LATE WX SHIFT)
+DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.13 — LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA + NWS+OPEN-METEO + VENUE VERIFY + THURSDAY 6-PACK LOCK)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -1406,6 +1406,220 @@ def fetch_espn_game_injuries(event_id, league="NFL"):
     return out_by_abbr
 
 
+
+
+def fetch_nfl_roster_transactions_and_depth(active_nfl_codes, now_utc=None):
+    """
+    v250.13 $0 NFL LIVE DEPTH CHARTS + 7-DAY TRANSACTION WIRE ENGINE:
+      1. Pulls ESPN NFL Teams directory to map canonical abbreviations -> ESPN team IDs.
+      2. Pulls ESPN live Depth Charts for every active-slate NFL team (QB1/QB2, K1/K2, LT1/RT1).
+      3. Pulls ESPN NFL official Transactions wire (last 7 days) catching cuts, releases, waivers,
+         trades, signings, suspensions, practice-squad elevations (e.g., Badgley), and IR activations
+         (e.g., Loop replacing released Patterson) even when the injury report is 100% clean.
+    Returns {team_code: {qb_depth1, qb_depth2, qb_active, qb_changed, qb_is_return, qb_txn_note,
+                         kicker_depth1, kicker_depth2, kicker_active, kicker_elevated, kicker_changed,
+                         kicker_is_return, kicker_txn_note, ol_txn_out, ol_txn_in, ol_txn_note, txn_notes}}.
+    """
+    codes_wanted = {ESPN_CODE_MAP.get(str(c or "").upper(), str(c or "").upper()) for c in (active_nfl_codes or []) if c}
+    if not codes_wanted:
+        return {}
+    ref_now = now_utc or datetime.now(timezone.utc)
+    cutoff_dt = ref_now - timedelta(days=7)
+
+    out = {
+        c: {
+            "qb_depth1": "", "qb_depth2": "", "qb_active": "", "qb_changed": False, "qb_is_return": False, "qb_txn_note": "",
+            "kicker_depth1": "", "kicker_depth2": "", "kicker_active": "", "kicker_elevated": "",
+            "kicker_changed": False, "kicker_is_return": False, "kicker_txn_note": "",
+            "ol_txn_out": False, "ol_txn_in": False, "ol_txn_note": "",
+            "txn_notes": [],
+        }
+        for c in codes_wanted
+    }
+
+    # 1. Resolve NFL team IDs & name aliases from ESPN ($0)
+    code_to_id = {}
+    name_to_code = {}
+    try:
+        rt = requests.get("https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams?limit=40", headers=HEADERS, timeout=8)
+        if rt.status_code == 200:
+            for sp in (rt.json().get("sports") or []):
+                for lg in (sp.get("leagues") or []):
+                    for tw in (lg.get("teams") or []):
+                        t = tw.get("team") or {}
+                        ab = ESPN_CODE_MAP.get(str(t.get("abbreviation") or "").upper(), str(t.get("abbreviation") or "").upper())
+                        tid = str(t.get("id") or "").strip()
+                        if ab and tid:
+                            code_to_id[ab] = tid
+                            for nk_field in ("displayName", "shortDisplayName", "name", "nickname", "location"):
+                                nv = normalize_team_key(t.get(nk_field) or "")
+                                if nv and len(nv) >= 3:
+                                    name_to_code[nv] = ab
+    except Exception as _te:
+        print(f"[NFL Depth/Txn Teams Notice] {_te}")
+
+    def _fetch_team_depth(code_tid):
+        tc, tid = code_tid
+        res = {"qb1": "", "qb2": "", "k1": "", "k2": "", "lt1": "", "rt1": ""}
+        try:
+            rd = requests.get(
+                f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/{tid}/depthcharts",
+                headers=HEADERS, timeout=8,
+            )
+            if rd.status_code != 200:
+                return tc, res
+            dj = rd.json()
+            charts = dj.get("depthchart") or dj.get("items") or []
+            for ch in charts:
+                pos_map = ch.get("positions") or {}
+                if not isinstance(pos_map, dict):
+                    continue
+                for pk, pblk in pos_map.items():
+                    p_u = str(pk or "").strip().upper()
+                    pos_abbr = str((pblk.get("position") or {}).get("abbreviation") or p_u).strip().upper()
+                    aths = pblk.get("athletes") or []
+                    names = []
+                    for a in aths:
+                        nm = str(a.get("displayName") or a.get("shortName") or (a.get("athlete") or {}).get("displayName") or "").strip()
+                        if nm:
+                            names.append(nm)
+                    if not names:
+                        continue
+                    if pos_abbr == "QB" and not res["qb1"]:
+                        res["qb1"] = names[0]
+                        if len(names) >= 2:
+                            res["qb2"] = names[1]
+                    elif pos_abbr in ("PK", "K") and not res["k1"]:
+                        res["k1"] = names[0]
+                        if len(names) >= 2:
+                            res["k2"] = names[1]
+                    elif pos_abbr == "LT" and not res["lt1"]:
+                        res["lt1"] = names[0]
+                    elif pos_abbr == "RT" and not res["rt1"]:
+                        res["rt1"] = names[0]
+        except Exception:
+            pass
+        return tc, res
+
+    def _fetch_nfl_transactions():
+        urls = [
+            "https://site.api.espn.com/apis/site/v2/sports/football/nfl/transactions?limit=150",
+            "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/transactions?limit=150",
+        ]
+        for u in urls:
+            try:
+                r = requests.get(u, headers=HEADERS, timeout=9)
+                if r.status_code == 200:
+                    j = r.json()
+                    items = j.get("transactions") or j.get("items") or []
+                    if items:
+                        return items
+            except Exception:
+                continue
+        return []
+
+    depth_tasks = [(c, code_to_id[c]) for c in sorted(codes_wanted) if c in code_to_id]
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        f_txns = pool.submit(_fetch_nfl_transactions)
+        depth_results = list(pool.map(_fetch_team_depth, depth_tasks))
+        raw_txns = f_txns.result()
+
+    # Apply live Depth Chart #1/#2
+    depth_loaded = 0
+    for tc, d in depth_results:
+        rec = out[tc]
+        if d["qb1"]:
+            depth_loaded += 1
+            rec["qb_depth1"] = d["qb1"]
+            rec["qb_depth2"] = d["qb2"]
+            rec["qb_active"] = d["qb1"]
+            rec["qb_changed"] = True
+        if d["k1"]:
+            rec["kicker_depth1"] = d["k1"]
+            rec["kicker_depth2"] = d["k2"]
+            rec["kicker_active"] = d["k1"]
+            rec["kicker_changed"] = True
+
+    # Apply 7-day official NFL transaction wire
+    txn_hits = 0
+    for tx in raw_txns:
+        if not isinstance(tx, dict):
+            continue
+        dt_s = str(tx.get("date") or tx.get("timestamp") or "")[:19]
+        if dt_s:
+            try:
+                t_dt = datetime.strptime(dt_s, "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+                if t_dt < cutoff_dt:
+                    continue
+            except Exception:
+                pass
+        desc = str(tx.get("description") or tx.get("text") or "").strip()
+        if not desc:
+            continue
+        desc_low = desc.lower()
+        t_obj = tx.get("team") or {}
+        t_ab = ESPN_CODE_MAP.get(str(t_obj.get("abbreviation") or "").upper(), str(t_obj.get("abbreviation") or "").upper())
+        if not t_ab:
+            t_nm = normalize_team_key(t_obj.get("displayName") or t_obj.get("name") or "")
+            t_ab = name_to_code.get(t_nm, "")
+        if not t_ab or t_ab not in out:
+            continue
+
+        rec = out[t_ab]
+        is_activate = any(k in desc_low for k in ("activated", "reinstated", "designated to return", "returned from"))
+        is_add = is_activate or any(k in desc_low for k in ("signed", "elevated", "claimed", "acquired", "traded for", "promoted"))
+        is_drop = any(k in desc_low for k in ("released", "waived", "cut", "placed on injured reserve", "placed on ir", "suspended", "traded ", "benched"))
+
+        # Extract position + player name patterns like "K Michael Badgley", "PK Tyler Loop", "QB Tommy DeVito", "OT Penei Sewell"
+        hits = re.findall(r"\b(QB|PK|K|OT|LT|RT|OL)\s+([A-Z][a-zA-Z'’-]+\s+[A-Z][a-zA-Z'’-]+(?:\s+(?:Jr\.?|Sr\.?|II|III|IV))?)", desc)
+        for pos_raw, pnm in hits:
+            pos_u = pos_raw.upper()
+            pnm_c = pnm.strip().rstrip(".,;")
+            if pos_u in ("K", "PK"):
+                txn_hits += 1
+                if is_add:
+                    if "elevated" in desc_low or "signed" in desc_low or "claimed" in desc_low:
+                        rec["kicker_elevated"] = pnm_c
+                    rec["kicker_active"] = pnm_c
+                    rec["kicker_changed"] = True
+                    if is_activate:
+                        rec["kicker_is_return"] = True
+                    rec["kicker_txn_note"] = "IR Activated" if is_activate else ("Elevated/Signed" if ("elevated" in desc_low or "signed" in desc_low) else "Roster Add")
+                elif is_drop:
+                    rec["kicker_changed"] = True
+                    if not rec["kicker_txn_note"]:
+                        rec["kicker_txn_note"] = f"Cut/IR {pnm_c}"
+                rec["txn_notes"].append(f"{pos_u} {pnm_c}: {desc[:90]}")
+            elif pos_u == "QB":
+                txn_hits += 1
+                if is_activate:
+                    rec["qb_active"] = pnm_c
+                    rec["qb_is_return"] = True
+                    rec["qb_changed"] = True
+                    rec["qb_txn_note"] = "IR Activated"
+                elif is_add and ("traded for" in desc_low or "acquired" in desc_low or "claimed" in desc_low):
+                    rec["qb_changed"] = True
+                    rec["qb_txn_note"] = "Trade/Add"
+                elif is_drop:
+                    rec["qb_changed"] = True
+                    if not rec["qb_txn_note"]:
+                        rec["qb_txn_note"] = f"Cut/Benched/IR {pnm_c}"
+                rec["txn_notes"].append(f"QB {pnm_c}: {desc[:90]}")
+            elif pos_u in ("OT", "LT", "RT", "OL"):
+                txn_hits += 1
+                if is_drop:
+                    rec["ol_txn_out"] = True
+                    rec["ol_txn_note"] = f"OL TXN OUT: {pos_u} {pnm_c}"
+                    rec["txn_notes"].append(f"{pos_u} {pnm_c}: {desc[:90]}")
+                elif is_activate:
+                    rec["ol_txn_in"] = True
+                    rec["ol_txn_note"] = f"OL TXN RET: {pos_u} {pnm_c}"
+                    rec["txn_notes"].append(f"{pos_u} {pnm_c}: {desc[:90]}")
+
+    print(f"[NFL Depth & Transaction Wire v250.13] Synced {depth_loaded}/{len(codes_wanted)} live depth charts + {txn_hits} key QB/K/OL transaction(s) ($0).", flush=True)
+    return out
+
+
 def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026, now_utc=None):
     """
     v250.7 100% AUTOMATED BOWL OPT-OUT, TRANSFER PORTAL & COACHING-CHANGE SCRAPER ($0, ZERO MANUAL EDITING).
@@ -1487,6 +1701,9 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
     team_intel = {
         tc: {
             "qb_out_names": set(),
+            "kicker_out_names": set(),
+            "kicker_ret_names": set(),
+            "txn_notes": [],
             "non_qb_optouts": {},
             "ol_out": False,
             "hc_changed": False,
@@ -1512,6 +1729,7 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
     )
     KEY_POS_MAP = {
         "QB": "QB", "QUARTERBACK": "QB",
+        "K": "K", "PK": "K", "KICKER": "K",
         "RB": "RB", "WR": "WR", "TE": "TE",
         "OT": "OT", "OL": "OT", "LT": "OT", "RT": "OT", "OG": "OL", "C": "OL",
         "DE": "EDGE", "EDGE": "EDGE", "DT": "DL", "DL": "DL",
@@ -1542,6 +1760,8 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
         intel["sources"].add(source_tag)
         if is_qb_flag or pos_u == "QB" or (p_clean and _matches_qb1(tc, p_clean.lower())):
             intel["qb_out_names"].add(p_clean or scheduled_teams[tc]["qb_starter"] or "QB1")
+        elif pos_u == "K":
+            intel["kicker_out_names"].add(p_clean or "K1")
         elif pos_u in ("RB", "WR", "TE", "OT", "OL", "EDGE", "DL", "LB", "CB", "DB", "S"):
             key_p = p_norm or f"{pos_u}_{len(intel['non_qb_optouts']) + 1}"
             if key_p not in intel["non_qb_optouts"]:
@@ -1744,9 +1964,11 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
     auto_ncaa = {}
     for tc, intel in team_intel.items():
         has_qb1 = bool(intel["qb_out_names"])
+        has_k_out = bool(intel["kicker_out_names"])
+        has_k_ret = bool(intel["kicker_ret_names"])
         n_non_qb = len(intel["non_qb_optouts"])
         has_hc = bool(intel["hc_changed"])
-        if not (has_qb1 or n_non_qb > 0 or has_hc):
+        if not (has_qb1 or has_k_out or has_k_ret or n_non_qb > 0 or has_hc):
             continue
 
         qb_100 = scheduled_teams[tc]["qb_100"]
@@ -1769,12 +1991,17 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
             note_parts.append("HC changed")
         src_tag = "/".join(sorted(intel["sources"])) if intel["sources"] else "Auto"
 
+        if has_k_out:
+            note_parts.append(f"K {next(iter(intel['kicker_out_names']))} out/portal")
         auto_ncaa[tc] = {
             "qb_delta_pts": qb_delta,
             "roster_optout_pts": optout_pts,
             "hc_changed": has_hc,
             "lt_or_rb_pass_pro_out": bool(intel["ol_out"]),
             "is_third_string_qb": False,
+            "kicker_out": next(iter(intel["kicker_out_names"])) if has_k_out else "",
+            "kicker_returning": next(iter(intel["kicker_ret_names"])) if has_k_ret else "",
+            "txn_notes": list(intel["txn_notes"]) + ([f"Auto K OUT: {next(iter(intel['kicker_out_names']))}"] if has_k_out else []),
             "note": f"Auto: {' + '.join(note_parts)} [{src_tag}]",
         }
 
@@ -4202,7 +4429,7 @@ def _build_pre_kick_snapshot(g, locked_at_iso):
             "qb_replacement_delta", "turnover_reg_delta", "closing_rank_pct",
             "active_win_streak", "opp_rz_dvoa", "lt_or_rb_pass_pro_out",
             "is_third_string_qb", "injuries_summary", "hc_changed", "coach_roster_verified",
-            "portal_optout_note", "portal_optout_pts", "epa_rank", "poll_rank",
+            "portal_optout_note", "portal_optout_pts", "kicker_delta_pts", "kicker_note", "backup_kicker_alert", "st_epa_pg", "txn_alert", "txn_notes", "epa_rank", "poll_rank",
             "fbs_tier", "fbs_tier_label", "is_fcs", "epa_scaled_62", "telemetry_source"
         )
         return {k: t[k] for k in keep if k in t and t[k] is not None}
@@ -5074,15 +5301,31 @@ def build_master_payload():
     }
     venue_check_stats = {"MATCHED": 0, "OVERRIDE_VERIFIED": 0, "SINGLE_SOURCE": 0, "MISMATCH": 0}
     nws_wx_stats = {"nws_reconciled": 0, "om_only": 0}
+    active_nfl_codes = set()
+    for _g_tx in nfl_odds:
+        _hm_tx = get_team_meta(_g_tx.get("home_team", ""), "NFL")
+        _am_tx = get_team_meta(_g_tx.get("away_team", ""), "NFL")
+        if _hm_tx.get("code"):
+            active_nfl_codes.add(_hm_tx["code"])
+        if _am_tx.get("code"):
+            active_nfl_codes.add(_am_tx["code"])
+
     prefetched_injuries = {}
-    if injury_event_tasks:
-        with ThreadPoolExecutor(max_workers=10) as inj_pool:
-            fut_map = {k: inj_pool.submit(fetch_espn_game_injuries, eid, lg) for k, eid, lg in injury_event_tasks}
-            for k, fut in fut_map.items():
-                try:
-                    prefetched_injuries[k] = fut.result()
-                except Exception:
-                    prefetched_injuries[k] = {}
+    nfl_txn_map = {}
+    with ThreadPoolExecutor(max_workers=11) as inj_pool:
+        f_nfl_tx = inj_pool.submit(fetch_nfl_roster_transactions_and_depth, active_nfl_codes, now_utc) if active_nfl_codes else None
+        fut_map = {k: inj_pool.submit(fetch_espn_game_injuries, eid, lg) for k, eid, lg in injury_event_tasks}
+        for k, fut in fut_map.items():
+            try:
+                prefetched_injuries[k] = fut.result()
+            except Exception:
+                prefetched_injuries[k] = {}
+        if f_nfl_tx is not None:
+            try:
+                nfl_txn_map = f_nfl_tx.result() or {}
+            except Exception as _txe:
+                print(f"[NFL Depth/Txn Notice] {_txe}")
+                nfl_txn_map = {}
 
     old_payload = load_existing_payload()
     old_games = old_payload.get("games", []) if isinstance(old_payload.get("games"), list) else []
@@ -5187,12 +5430,23 @@ def build_master_payload():
         # Pull live NFL & NCAA injury reports for upcoming week's games via ESPN event summary
         home_inj = {"qb_replacement_delta": 0.0, "lt_or_rb_pass_pro_out": False, "is_third_string_qb": False, "injuries_summary": []}
         away_inj = {"qb_replacement_delta": 0.0, "lt_or_rb_pass_pro_out": False, "is_third_string_qb": False, "injuries_summary": []}
+        home_txn = nfl_txn_map.get(home_code, {}) if game_league == "NFL" else {}
+        away_txn = nfl_txn_map.get(away_code, {}) if game_league == "NFL" else {}
         if is_upcoming_soon:
             inj_map = prefetched_injuries.get(f"{game_league}_{away_code}_{home_code}", {})
             if home_code in inj_map:
-                home_inj = inj_map[home_code]
+                home_inj = dict(inj_map[home_code])
             if away_code in inj_map:
-                away_inj = inj_map[away_code]
+                away_inj = dict(inj_map[away_code])
+        if game_league == "NFL":
+            for _inj_b, _tx_b in ((home_inj, home_txn), (away_inj, away_txn)):
+                if _tx_b:
+                    if _tx_b.get("ol_txn_out"):
+                        _inj_b["lt_or_rb_pass_pro_out"] = True
+                    if _tx_b.get("kicker_elevated") or _tx_b.get("kicker_active"):
+                        _inj_b["kicker_repl_name"] = _tx_b.get("kicker_elevated") or _tx_b.get("kicker_active")
+                    if _tx_b.get("qb_active"):
+                        _inj_b["qb_repl_name"] = _tx_b.get("qb_active")
 
         # v250.11 DUAL-SOURCE KICKOFF WEATHER: Official NWS (api.weather.gov) + Open-Meteo Cross-Reference
         if HAS_V250_CORE:
@@ -5276,6 +5530,8 @@ def build_master_payload():
                             espn_away_qb_delta=away_inj["qb_replacement_delta"],
                             espn_home_k_info=home_inj,
                             espn_away_k_info=away_inj,
+                            espn_home_txn_info=home_txn,
+                            espn_away_txn_info=away_txn,
                         )
                     elif game_league == "NCAA" and ncaa_v250_state:
                         v250_res = v250.evaluate_ncaa_game_v250(
@@ -5574,7 +5830,7 @@ def build_master_payload():
                         _km = _u.get("kicker") or {}
                         _tobj["kicker_starter"] = _km.get("starter", "Starter K")
                         _tobj["kicker_p3"] = _km.get("p3", 7.8)
-                        _tobj["telemetry_source"] = "v250.12_nfl_units_kicker_st"
+                        _tobj["telemetry_source"] = "v250.13_nfl_units_txn_kicker_st"
             elif game_league == "NCAA" and ncaa_v250_state:
                 for _tobj, _tc, _tn in ((home_tel_obj, home_code, home_full), (away_tel_obj, away_code, away_full)):
                     _u = ncaa_v250_state["by_name"].get(v250.norm_name(_tn)) or ncaa_v250_state["by_code"].get(v250.map_code(_tc))
@@ -5600,7 +5856,7 @@ def build_master_payload():
                         _tobj["qb_sack_rate"] = _qb.get("sack_rate")
                         _tobj.pop("fbs_tier", None)
                         _tobj.pop("fbs_tier_label", None)
-                        _tobj["telemetry_source"] = "v250.12_ncaa_qb_havoc_kicker"
+                        _tobj["telemetry_source"] = "v250.13_ncaa_qb_havoc_txn_kicker"
 
         if v250_res:
             _kbd = v250_res.get("unit_breakdown") or v250_res.get("ncaa_breakdown") or {}
@@ -5612,6 +5868,14 @@ def build_master_payload():
             away_tel_obj["kicker_tot_delta_pts"] = float(_kbd.get("away_kicker_tot_delta", 0.0) or 0.0)
             away_tel_obj["kicker_note"] = str(_kbd.get("away_kicker_note") or "")
             away_tel_obj["backup_kicker_alert"] = bool(_kbd.get("away_backup_kicker", False))
+            if _kbd.get("home_active_qb"):
+                home_tel_obj["qb_starter"] = _kbd["home_active_qb"]
+            if _kbd.get("away_active_qb"):
+                away_tel_obj["qb_starter"] = _kbd["away_active_qb"]
+            home_tel_obj["txn_notes"] = list(_kbd.get("home_txn_notes") or [])
+            away_tel_obj["txn_notes"] = list(_kbd.get("away_txn_notes") or [])
+            home_tel_obj["txn_alert"] = bool(_kbd.get("home_txn_alert", False))
+            away_tel_obj["txn_alert"] = bool(_kbd.get("away_txn_alert", False))
 
         portal_optout_summary = []
         if game_league == "NCAA" and ncaa_v250_state:
@@ -6067,7 +6331,7 @@ def build_master_payload():
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v250.12_kicker_p3_fib_st_epa_nws_thu_6pack",
+            "telemetry_version": "v250.13_txn_depth_kicker_p3_fib_st_epa",
             "odds_api_key_slot": ODDS_API_STATUS.get("key_slot"),
             "odds_api_credits_remaining": ODDS_API_STATUS.get("credits_remaining"),
             "key_1_credits_remaining": ODDS_API_STATUS.get("key_1_remaining"),
