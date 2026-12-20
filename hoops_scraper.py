@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v336.8)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v337.1 — UNIFIED 6-PACK + TIGHTENED BLOCK 3 + FIB NET-REPLACEMENT)
 100% Isolated from Football (NEVER reads or writes data.json, scraper.py, or v250_core_engine.py).
 Target Feed: ./hoops_data.json  |  Consumed by: js/app_controller.js (v268.7 HoopsState) & js/math_engine.js (v336.0)
 
@@ -18,7 +18,7 @@ Pipeline:
   4. Runs ncaab_core_engine.py (v336.0: Clean D-I Flat-Decay Ridge C3, T1 Asymmetric Tempo, PBP Clutch FT
      & Pressure/Zone splits, Block 3 Convergence, Dome Sightline Under & Auto Postseason Guards).
   5. Enforces PRE-TIP LOCK FIREWALL + theScore Closing Line Value (CLV) & Missed-Window Receipt Backfill,
-     locks Flagship 5-Pack & Porky's Fades, auto-grades finals into all 7 Ledger Vaults, and writes
+     locks Flagship 6-Pack & Porky's 6-Pack Fades, auto-grades finals into all 7 Ledger Vaults, and writes
      ./hoops_data.json atomically.
 """
 
@@ -2332,7 +2332,7 @@ def build_hoops_payload():
             "props_board": props_board,
         })
 
-    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 + AUTO POSTSEASON PRIORITY (v336.8)
+    # Assign Flagship 6-Pack & Porky's 6-Pack Fades by VERIFIED BLOCK 3 + AUTO POSTSEASON PRIORITY (v337.1)
     cands = []
     porkys_by_gid = {}
     for g in games_slate:
@@ -2353,10 +2353,10 @@ def build_hoops_payload():
         if vm["tot_tier"] == "SMASH" and tot_prio >= 180.0:
             cands.append((tot_prio, g["game_id"], "total"))
 
-    # Rank top-5 Porky's traps into 3-Pick Core (Day-Shift Trap #1-3) + 2-Pick Flex
+    # Rank top-6 Porky's traps into 3-Pick Core (Day-Shift Trap #1-3) + 3-Pick Flex
     ranked_porkys = sorted(porkys_by_gid.items(), key=lambda kv: float(kv[1].get("trap_ev_pct", 0.0)))
     porkys_by_gid = {}
-    for p_idx, (pgid, pval) in enumerate(ranked_porkys[:5], 1):
+    for p_idx, (pgid, pval) in enumerate(ranked_porkys[:6], 1):
         pval = dict(pval)
         pval["porkys_slot"] = f"DAY-SHIFT TRAP #{p_idx}" if p_idx <= 3 else f"KEEP IT IN YOUR PANTS #{p_idx}"
         pval["is_core_three"] = (p_idx <= 3)
@@ -2368,17 +2368,17 @@ def build_hoops_payload():
     has_post = any(g.get("postseason_regime", "REGULAR") != "REGULAR" for g in games_slate)
     tot_cap = 3 if has_post else 1
     for prio_v, gid, mk in cands:
-        if slot_i >= 5:
+        if slot_i >= 6:
             break
         if gid in used_g:
             continue
-        if mk == "spread" and sp_n >= 4:
+        if mk == "spread" and sp_n >= 5:
             continue
         if mk == "total" and tot_n >= tot_cap:
             continue
         slot_i += 1
         used_g.add(gid)
-        lbl = f"MÉNAGE À TROIS #{slot_i}" if slot_i <= 3 else f"5-PACK FLEX #{slot_i}"
+        lbl = f"MÉNAGE À TROIS #{slot_i}" if slot_i <= 3 else f"6-PACK FLEX #{slot_i}"
         flagship_slots.setdefault(gid, {})[f"{mk}_slot"] = lbl
         if mk == "spread": sp_n += 1
         else: tot_n += 1
@@ -2393,7 +2393,7 @@ def build_hoops_payload():
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v337.0_ncaab_tight_badges_fib_inj_x5",
+            "telemetry_version": "v337.1_ncaab_unified_6pack_tight_badges_fib_inj_x5",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
             "key_1_credits_remaining": key_balances.get("key_1_remaining"),

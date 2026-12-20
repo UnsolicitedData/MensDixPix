@@ -1,9 +1,9 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v270.1 — FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v270.2 — UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
- *  - Flagship 5-Pack (Ménage à Trois) & Porky's Safe Floor Fades + Weather Lab + 13 Modules (Home-Team Frame) + FAGquestions + 6 Ledger Vaults + Slide-Over Bet Slip
+ *  - Flagship 6-Pack (Ménage à Trois) & Porky's Safe Floor Fades + Weather Lab + 13 Modules (Home-Team Frame) + FAGquestions + 6 Ledger Vaults + Slide-Over Bet Slip
  */
 
 const AppState = {
@@ -57,9 +57,9 @@ const SMASH_EV_CUTOFF = 10.0;         // >= +10.0% EV threshold for SMASH
 const PASS_EV_CUTOFF = -19.0;         // <= -19.0% EV threshold for definitive PASS (exact -110 mirror of +10.0% SMASH)
 const BLUE_BALLS_MARGIN = 3.0;        // <= 3.0 pts miss from Vegas line = BLUE BALLS
 const ML_DOG_SMASH_FLOOR = 0.587;     // 58.7% minimum win prob for NFL & NCAA underdog ML SMASH badge ONLY (every >50% dog in both leagues is a 🍆💦 Raw Dog)
-const TOP25_SPREAD_DIVERGENCE_CAP = 6.0; // Quarantine Top-25 NCAA spreads >6.0 pts off Vegas from SMASH/5-Pack/Porky's/Ceilings
+const TOP25_SPREAD_DIVERGENCE_CAP = 6.0; // Quarantine Top-25 NCAA spreads >6.0 pts off Vegas from SMASH/6-Pack/Porky's/Ceilings
 const PROD_ENGINE_MIN_WEEK = 14;      // Production v250 engine starts Week 14 (W10-W13 tucked in Legacy Beta)
-const BLOWOUT_SMASH_CAP = 21.5;       // Exclude >21.5-pt blowouts from Flagship 5-Pack & Porky's
+const BLOWOUT_SMASH_CAP = 21.5;       // Exclude >21.5-pt blowouts from Flagship 6-Pack & Porky's
 
 function compareModelSideFirst(a, b) {
     const aFav = (Number(a.tipModelPct || 0) >= 50.0) ? 1 : 0;
@@ -2054,7 +2054,7 @@ function recalculateAndRenderAll(opts = {}) {
                         if (!isCustomDv || activeGapPts > TOP25_SPREAD_DIVERGENCE_CAP) {
                             activeBadge = "DIVERGENCE";
                         }
-                        propFlags.push(`Market Divergence Quarantine (${Number(gameRecord.spreadDivergencePts || Math.abs(vegasLine - baseProjectedLine)).toFixed(1)} pts) — Quarantined from SMASH, 5-Pack & Ceilings. Verify QB/injury wire before firing.`);
+                        propFlags.push(`Market Divergence Quarantine (${Number(gameRecord.spreadDivergencePts || Math.abs(vegasLine - baseProjectedLine)).toFixed(1)} pts) — Quarantined from SMASH, 6-Pack & Ceilings. Verify QB/injury wire before firing.`);
                     }
 
                     AppState.processedProps.push({
@@ -2132,7 +2132,7 @@ function recalculateAndRenderAll(opts = {}) {
         }
     });
 
-    // Lock Main Stage Flagship 5-Pack & Porky's 5-Pack to pre-kickoff current-week games
+    // Lock Main Stage Flagship 6-Pack & Porky's 5-Pack to pre-kickoff current-week games
     const nowMs = Date.now();
     const isPreKickoffGame = (g) => {
         if (!g.commenceTime) return true;
@@ -2558,7 +2558,7 @@ function renderPicksFeed() {
             html += `
                 <div class="lookahead-divider">
                     <span style="color:var(--gold); font-weight:800;">🔭 POST-MNF LOOKAHEAD SLATE (${cutoffLabel})</span>
-                    <span style="color:var(--text-2);">${lookBundles.length} Early Matchups · Excluded from this week's 5-Pack</span>
+                    <span style="color:var(--text-2);">${lookBundles.length} Early Matchups · Excluded from this week's 6-Pack</span>
                 </div>
                 ${lookBundles.map(buildUnifiedMatchupCardHTML).join("")}
             `;
@@ -2578,7 +2578,7 @@ function renderPicksFeed() {
         html += `
             <div class="lookahead-divider">
                 <span style="color:var(--gold); font-weight:800;">🔭 POST-MNF LOOKAHEAD SLATE (${cutoffLabel})</span>
-                <span style="color:var(--text-2);">${lookaheadPicks.length} Early Lines · Excluded from this week's 5-Pack</span>
+                <span style="color:var(--text-2);">${lookaheadPicks.length} Early Lines · Excluded from this week's 6-Pack</span>
             </div>
             ${lookaheadPicks.map(buildPickRowHTML).join("")}
         `;
@@ -3360,8 +3360,8 @@ const FAG_QUESTIONS_LIST = [
         a: "Football games cluster heavily on key scoring margins (3, 7, 10, 14, 17, 21)—and a push doesn't pay. In Balls Deep, every spread gets two disciplined execution routes: a <strong>2-Key-Rung Alt</strong> that buys cleanly across two full scoring rungs with a .5 hook (e.g., -8.5 &rarr; -2.5 or +5.5 &rarr; +10.5), and an <strong>Always-On Wong Teaser</strong> (6-pt at -120 or 7-pt at -135) built for 2-leg teasers without eating heavy standalone alt juice. Totals route into <strong>Regime Safe Totals</strong>—dropping 4 points into Safe Alt Overs in confirmed dome/high-pace shootouts, or buying 4 points up into Safe Alt Unders in cold/wind/backup-QB grind games."
     },
     {
-        q: "How do I use the Flagship 5-Pack, Porky's Fades, and the Bet Slip?",
-        a: "The <strong>Flagship 5-Pack</strong> locks in our top 5 pre-kickoff plays of the current week (strictly 1 pick per game, blended Spread + O/U for clean uncorrelated Round Robins), led by our top 3 plays—the <strong>Ménage à Trois</strong>. Flip to <strong>Porky's Safe Floor Fades</strong> to see the 5 ugliest public traps (&le; -19.0% EV) paired with counter-strike Safe Floor fades. Tap <strong>+</strong> on any pick or open the slide-over <strong>Slip</strong> from any page to load 1-tap presets and inspect 30% Profit Boost payouts plus 2-Leg/3-Leg Round Robin ROI."
+        q: "How do I use the Flagship 6-Pack, Porky's Fades, and the Bet Slip?",
+        a: "The <strong>Flagship 6-Pack</strong> locks in our top 6 pre-kickoff plays of the current week (strictly 1 pick per game, blended Spread + O/U for clean uncorrelated Round Robins), led by our top 3 plays—the <strong>Ménage à Trois</strong>. Flip to <strong>Porky's Safe Floor Fades</strong> to see the 6 ugliest public traps (&le; -19.0% EV) paired with counter-strike Safe Floor fades. Tap <strong>+</strong> on any pick or open the slide-over <strong>Slip</strong> from any page to load 1-tap presets and inspect 30% Profit Boost payouts plus 2-Leg/3-Leg Round Robin ROI."
     },
     {
         q: "How do Moneyline (ML) Winners, 🍆💦 Raw Dogs, and ML Parlays work?",
@@ -4068,7 +4068,7 @@ function renderHistoricalLedger() {
     const buildPorkysRow = (weekLabel, cleanMatchup, statusLabel, slotLabel, isCore3, trapLabel, trapLine, trapProj, trapEvPct, fadeTeam, safeFloorLabel, safeFloorWinPct, fadeBaseLine, gradedFloor, floorMissBy, gradedStraight, straightMissBy) => `
         <tr>
             <td><span style="color:var(--red); font-size:10px; font-weight:800;">${weekLabel}</span><br><strong>${cleanMatchup}</strong><br><span style="font-size:11px;">${statusLabel}</span></td>
-            <td><span class="badge b-pass">🐷 ${slotLabel}</span><br><small style="color:var(--text-3);">${isCore3 ? "3-PICK CORE" : "2-PICK FLEX"}</small></td>
+            <td><span class="badge b-pass">🐷 ${slotLabel}</span><br><small style="color:var(--text-3);">${isCore3 ? "3-PICK CORE" : "3-PICK FLEX"}</small></td>
             <td><strong style="color:var(--red);">🚫 ${trapLabel}</strong><br><small style="color:var(--text-3);">Line ${fmtSigned(trapLine, 1)} · Proj ${trapProj} (${trapEvPct}%)</small></td>
             <td style="color:var(--cyan); font-weight:700;">${showBallsDeep ? `🛡️ ${fadeTeam} ${safeFloorLabel}<br><small style="color:var(--text-2);">Base ${fmtSigned(fadeBaseLine, 1)} · ${safeFloorWinPct}%</small>` : renderLockSpanHTML("🔒 Floor Locked")}</td>
             <td>${showBallsDeep ? renderGradeBadge(gradedFloor, floorMissBy) : renderLockSpanHTML("🔒")}</td>
@@ -4679,10 +4679,10 @@ function renderHistoricalLedger() {
         let colsHead = `<tr><th>Week &amp; Final</th><th>Market</th><th>Official Pick</th><th>Vegas</th><th>Tip Closing</th><th>Balls Deep</th><th>Result</th></tr>`;
 
         if (AppState.activeLedgerVault === "flagship_5pack") {
-            title = `👑 FLAGSHIP 5-PACK VAULT (${AppState.selectedFivePackWeek})`;
+            title = `👑 FLAGSHIP 6-PACK VAULT (${AppState.selectedFivePackWeek})`;
             rowsHTML = vaultRows.flagship_5pack.filter(x => AppState.selectedFivePackWeek === "ALL" || x.weekLabel === AppState.selectedFivePackWeek).map(x => x.rowHTML).join("");
         } else if (AppState.activeLedgerVault === "porkys_5pack") {
-            title = `🐷 PORKY'S 5-PACK FADES VAULT (${AppState.selectedPorkysWeek})`;
+            title = `🐷 PORKY'S 6-PACK FADES VAULT (${AppState.selectedPorkysWeek})`;
             colsHead = `<tr><th>Week &amp; Final</th><th>Slot</th><th>🚫 Public Trap</th><th>🛡️ Safe Floor Fade</th><th>Floor Result</th><th>Straight Fade</th></tr>`;
             rowsHTML = vaultRows.porkys_5pack.filter(x => AppState.selectedPorkysWeek === "ALL" || x.weekLabel === AppState.selectedPorkysWeek).map(x => x.rowHTML).join("");
         } else if (AppState.activeLedgerVault === "overall_smash") {
@@ -4860,7 +4860,7 @@ function renderHistoricalLedger() {
         <div class="vault-grid">
             <div class="vault-tile ${AppState.activeLedgerVault === (isPorkysCard ? "porkys_5pack" : "flagship_5pack") ? "active" : ""}" onclick="window.toggleLedgerVault('${isPorkysCard ? "porkys_5pack" : "flagship_5pack"}', event)">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                    <span class="mono" style="font-size:10.5px; font-weight:800; color:${isPorkysCard ? "var(--red)" : "var(--gold)"};">${isPorkysCard ? "🐷 PORKY'S 5-PACK" : "👑 FLAGSHIP 5-PACK"}</span>
+                    <span class="mono" style="font-size:10.5px; font-weight:800; color:${isPorkysCard ? "var(--red)" : "var(--gold)"};">${isPorkysCard ? "🐷 PORKY'S 6-PACK" : "👑 FLAGSHIP 6-PACK"}</span>
                     <button type="button" class="chip" style="padding:2px 7px; font-size:10px;" onclick="window.toggleLedgerFivePackView(event)">${isPorkysCard ? "👑 Flagship" : "🐷 Porky's"}</button>
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:8px;">
@@ -4868,7 +4868,7 @@ function renderHistoricalLedger() {
                     ${isPorkysCard ? porkyWeekSelect : fpWeekSelect}
                 </div>
                 <div style="font-size:11px; color:var(--text-2); margin-top:4px;">
-                    ${isPorkysCard ? `Flex 2: <strong>${fmtBucketObj(activePorkysFlex)}</strong>` : `Ménage à Trois: <strong>${fmtBucketObj(activeMenageBucket)}</strong>`}
+                    ${isPorkysCard ? `Flex 3: <strong>${fmtBucketObj(activePorkysFlex)}</strong>` : `Ménage à Trois: <strong>${fmtBucketObj(activeMenageBucket)}</strong>`}
                 </div>
             </div>
 
@@ -6075,7 +6075,7 @@ function recalculateHoopsAndRenderAll() {
         }
     });
 
-    // Build isolated Hoops Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 PRIORITY (v335 — 55.7% / +17.2u)
+    // Build isolated Hoops Flagship 6-Pack & Porky's Fades by VERIFIED BLOCK 3 PRIORITY (v335 — 55.7% / +17.2u)
     const nowMs = Date.now();
     const preTipGames = HoopsState.processedGames.filter(g => {
         if (isHoopsGameFinal(g)) return false;
@@ -6117,26 +6117,26 @@ function recalculateHoopsAndRenderAll() {
     });
 
     bestPerGame.sort((a, b) => (Number(b.convPriority || 0) - Number(a.convPriority || 0)) || (b.tipEvPct - a.tipEvPct));
-    const picked5 = [];
+    const picked6 = [];
     const usedG = new Set();
     let spCnt = 0, totCnt = 0;
     const hasPostseasonSlate = preTipGames.some(g => g.postseasonRegime && g.postseasonRegime !== "REGULAR");
-    const maxTot5p = hasPostseasonSlate ? 3 : 1;
+    const maxTot6p = hasPostseasonSlate ? 3 : 1;
     for (const p of bestPerGame) {
-        if (picked5.length >= 5) break;
+        if (picked6.length >= 6) break;
         if (usedG.has(p.gameId)) continue;
-        if (p.marketType === "spread" && spCnt >= 4) continue;
-        if (p.marketType === "total" && totCnt >= maxTot5p) continue;
-        picked5.push(p);
+        if (p.marketType === "spread" && spCnt >= 5) continue;
+        if (p.marketType === "total" && totCnt >= maxTot6p) continue;
+        picked6.push(p);
         usedG.add(p.gameId);
         if (p.marketType === "spread") spCnt++; else totCnt++;
     }
-    picked5.slice(0, 3).forEach((p, i) => { p.flagshipSlot = `MÉNAGE À TROIS #${i + 1}`; });
-    picked5.slice(3, 5).forEach((p, i) => { p.flagshipSlot = `5-PACK FLEX #${i + 4}`; });
-    HoopsState.flagshipFivePack = picked5;
+    picked6.slice(0, 3).forEach((p, i) => { p.flagshipSlot = `MÉNAGE À TROIS #${i + 1}`; });
+    picked6.slice(3, 6).forEach((p, i) => { p.flagshipSlot = `6-PACK FLEX #${i + 4}`; });
+    HoopsState.flagshipFivePack = picked6;
 
     trapPairs.sort((a, b) => a.trapProp.tipEvPct - b.trapProp.tipEvPct);
-    HoopsState.porkysFivePack = trapPairs.slice(0, 5).map((pair, idx) => {
+    HoopsState.porkysFivePack = trapPairs.slice(0, 6).map((pair, idx) => {
         const slotLabel = idx < 3 ? `DAY-SHIFT TRAP #${idx + 1}` : `KEEP IT IN YOUR PANTS #${idx + 1}`;
         pair.trapProp.porkysSlot = slotLabel;
         return { slotLabel, isTopThreeTrap: idx < 3, trapProp: pair.trapProp, fadeProp: pair.fadeProp };
@@ -6501,8 +6501,8 @@ function renderHoopsPickInspector() {
                 return `<div class="guardrail-alert warn">🚑 NET-REPLACEMENT INJURY (k=0.2391 Fib): ${notes.join(" | ")}</div>`;
             })() : ""}
             ${g.unratedTeam
-                ? `<div class="guardrail-alert hard">🛑 UNRATED TEAM BLIND SPOT — One team has 0 rated D-I games on file. Spread, Total &amp; Moneyline are quarantined from SMASH, 5-Pack &amp; Raw Dogs.</div>`
-                : (g.spreadQuarantined ? `<div class="guardrail-alert warn">⚠️ MARKET DIVERGENCE (${g.spreadDivergencePts} pts) — Quarantined from SMASH, 5-Pack, ML &amp; Ceilings. Check late tip-off injury wire.</div>` : "")
+                ? `<div class="guardrail-alert hard">🛑 UNRATED TEAM BLIND SPOT — One team has 0 rated D-I games on file. Spread, Total &amp; Moneyline are quarantined from SMASH, 6-Pack &amp; Raw Dogs.</div>`
+                : (g.spreadQuarantined ? `<div class="guardrail-alert warn">⚠️ MARKET DIVERGENCE (${g.spreadDivergencePts} pts) — Quarantined from SMASH, 6-Pack, ML &amp; Ceilings. Check late tip-off injury wire.</div>` : "")
             }
             ${(m12.homeFtWarning || m12.awayFtWarning) ? (() => {
                 const tm = m12.homeFtWarning ? g.homeTeam : g.awayTeam;
@@ -6665,7 +6665,7 @@ function renderHoopsFlagshipFivePack() {
 
     if (!isPorkys) {
         if (HoopsState.flagshipFivePack.length === 0) {
-            container.innerHTML = `<div class="empty-state">No pre-tip Men's CBB Flagship 5-Pack plays loaded yet (waiting for <code>hoops_data.json</code>).</div>`;
+            container.innerHTML = `<div class="empty-state">No pre-tip Men's CBB Flagship 6-Pack plays loaded yet (waiting for <code>hoops_data.json</code>).</div>`;
             return;
         }
         container.innerHTML = HoopsState.flagshipFivePack.map(p => {
@@ -7137,7 +7137,7 @@ function renderHoopsHistoricalLedger() {
     const buildPorkysRow = (archId, dtLabel, matchup, statusLabel, slotLabel, isCore3, trapLabel, trapLine, trapProj, trapEvPct, fadeTeam, safeFloorLabel, safeFloorWinPct, fadeBaseLine, gradedFloor, floorMissBy, gradedStraight, straightMissBy) => `
         <tr class="clickable-row" title="Click to replay Pre-Tip Hardwood Receipt" onclick="window.openModuleDossier('hoops_ledger', '${archId}', event)">
             <td><span style="color:var(--red); font-size:10px; font-weight:800;">${dtLabel}</span><br><strong>${matchup}</strong><br><span style="font-size:11px;">${statusLabel}</span></td>
-            <td><span class="badge b-pass">🐷 ${slotLabel}</span><br><small style="color:var(--text-3);">${isCore3 ? "3-PICK CORE" : "2-PICK FLEX"}</small></td>
+            <td><span class="badge b-pass">🐷 ${slotLabel}</span><br><small style="color:var(--text-3);">${isCore3 ? "3-PICK CORE" : "3-PICK FLEX"}</small></td>
             <td><strong style="color:var(--red);">🚫 ${trapLabel}</strong><br><small style="color:var(--text-3);">Line ${fmtSigned(trapLine, 1)} · Proj ${trapProj} (${trapEvPct}%)</small></td>
             <td style="color:var(--cyan); font-weight:700;">${showBd ? `🛡️ ${fadeTeam} ${safeFloorLabel}<br><small style="color:var(--text-2);">Base ${fmtSigned(fadeBaseLine, 1)} · ${safeFloorWinPct}%</small>` : renderLockSpanHTML("🔒 Floor Locked")}</td>
             <td>${showBd ? renderGradeBadge(gradedFloor, floorMissBy) : renderLockSpanHTML("🔒")}</td>
@@ -7596,10 +7596,10 @@ function renderHoopsHistoricalLedger() {
         let colsHead = `<tr><th>Date &amp; Final</th><th>Market</th><th>Official Pick</th><th>Vegas</th><th>Tip Closing</th><th>Balls Deep</th><th>Result</th></tr>`;
 
         if (HoopsState.activeLedgerVault === "flagship_5pack") {
-            title = `👑 HOOPS FLAGSHIP 5-PACK VAULT (${HoopsState.selectedFivePackDate})`;
+            title = `👑 HOOPS FLAGSHIP 6-PACK VAULT (${HoopsState.selectedFivePackDate})`;
             rowsList = vaultRows.flagship_5pack.filter(x => HoopsState.selectedFivePackDate === "ALL" || x.dtLabel === HoopsState.selectedFivePackDate).map(x => x.rowHTML);
         } else if (HoopsState.activeLedgerVault === "porkys_5pack") {
-            title = `🐷 HOOPS PORKY'S 5-PACK FADES VAULT (${HoopsState.selectedPorkysDate})`;
+            title = `🐷 HOOPS PORKY'S 6-PACK FADES VAULT (${HoopsState.selectedPorkysDate})`;
             colsHead = `<tr><th>Date &amp; Final</th><th>Slot</th><th>🚫 Public Trap</th><th>🛡️ Safe Cushion Fade</th><th>Floor Result</th><th>Straight Fade</th></tr>`;
             rowsList = vaultRows.porkys_5pack.filter(x => HoopsState.selectedPorkysDate === "ALL" || x.dtLabel === HoopsState.selectedPorkysDate).map(x => x.rowHTML);
         } else if (HoopsState.activeLedgerVault === "p1_elite") {
@@ -7714,7 +7714,7 @@ function renderHoopsHistoricalLedger() {
         <div class="vault-grid">
             <div class="vault-tile ${HoopsState.activeLedgerVault === (isPorkysCard ? "porkys_5pack" : "flagship_5pack") ? "active" : ""}" onclick="window.toggleHoopsLedgerVault('${isPorkysCard ? "porkys_5pack" : "flagship_5pack"}', event)">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                    <span class="mono" style="font-size:10.5px; font-weight:800; color:${isPorkysCard ? "var(--red)" : "var(--gold)"};">${isPorkysCard ? "🐷 PORKY'S 5-PACK" : "👑 HOOPS 5-PACK"}</span>
+                    <span class="mono" style="font-size:10.5px; font-weight:800; color:${isPorkysCard ? "var(--red)" : "var(--gold)"};">${isPorkysCard ? "🐷 PORKY'S 6-PACK" : "👑 HOOPS 6-PACK"}</span>
                     <button type="button" class="chip" style="padding:2px 7px; font-size:10px;" onclick="window.toggleHoopsLedgerFivePackView(event)">${isPorkysCard ? "👑 Flagship" : "🐷 Porky's"}</button>
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:8px;">
@@ -7722,7 +7722,7 @@ function renderHoopsHistoricalLedger() {
                     ${isPorkysCard ? porkyDateSelect : fpDateSelect}
                 </div>
                 <div style="font-size:11px; color:var(--text-2); margin-top:4px;">
-                    ${isPorkysCard ? `Flex 2: <strong>${fmtBucketObj(activePorkysFlex)}</strong>` : `Ménage à Trois: <strong>${fmtBucketObj(activeMenageB)}</strong>`}
+                    ${isPorkysCard ? `Flex 3: <strong>${fmtBucketObj(activePorkysFlex)}</strong>` : `Ménage à Trois: <strong>${fmtBucketObj(activeMenageB)}</strong>`}
                 </div>
             </div>
 
@@ -8286,4 +8286,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v270.1) ===
+// === END OF APP_CONTROLLER.JS (v270.2) ===

@@ -1,5 +1,5 @@
 /**
- * DIXPIX — CROSS-SPORT ROI TIME MACHINE & REPLAY SLIP (v1.1 · WIN97 TERMINAL EDITION + LOW-CPU OBSERVER)
+ * DIXPIX — CROSS-SPORT ROI TIME MACHINE & REPLAY SLIP (v1.2 · UNIFIED 6-PACK + WIN97 TERMINAL EDITION + LOW-CPU OBSERVER)
  * Zero-dependency drop-in module:
  *  - Zero modifications to math_engine.js, app_controller.js, or scrapers
  *  - Auto-hydrates ./data.json (NFL/NCAAF) + ./hoops_data.json (NCAAB)
@@ -724,7 +724,7 @@
   // 4. SAFE WIN97 EMOJI SCRUBBER (ZERO EFFECT ON LOGIC OR TOOLTIPS)
   // =========================================================================
   const EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F1E6}-\u{1F1FF}][\u{FE0E}\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}]*/gu;
-  const MOB_ICO_MAP = { picks: "PK", fivepack: "5P", weather: "WX", ledger: "LG", roi: "ROI", slip: "SL" };
+  const MOB_ICO_MAP = { picks: "PK", fivepack: "6P", weather: "WX", ledger: "LG", roi: "ROI", slip: "SL" };
 
   function stripEmojisStr(str) {
     if (!str) return "";

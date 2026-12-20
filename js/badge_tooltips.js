@@ -1,5 +1,5 @@
 /**
- * DIXPIX — UNIVERSAL CARD & BADGE EXPLAINER POPOVERS (v3.1 — KICKER P3 & ST TOOLTIPS + SHARED DATA STORE + TEAM_TELEMETRY FIX + v337 CBB BADGES)
+ * DIXPIX — UNIVERSAL CARD & BADGE EXPLAINER POPOVERS (v3.2 — UNIFIED 6-PACK + KICKER P3 & ST TOOLTIPS + SHARED DATA STORE + TEAM_TELEMETRY FIX + v337 CBB BADGES)
  * Drop-in companion module for NFL, NCAA FBS, and Men's CBB (NCAAB).
  *  - Adds CBB-style "WHY [PICK]?" Win97 hover popups to Football market cells & pick rows.
  *  - Explains WHY every badge & weather/venue pill fired across Football + CBB with live metrics.
@@ -480,7 +480,7 @@
       tag = "QUARANTINED";
       why =
         (p && Array.isArray(p.gatekeeperFlags) && p.gatekeeperFlags[0]) ||
-        "DixPix's pure projection disagrees sharply with Vegas beyond our outlier cap. Quarantined from SMASH, Flagship 5-Pack & Ceilings as a likely blind spot—check late QB, injury, or lineup news before firing.";
+        "DixPix's pure projection disagrees sharply with Vegas beyond our outlier cap. Quarantined from SMASH, Flagship 6-Pack & Ceilings as a likely blind spot—check late QB, injury, or lineup news before firing.";
       if (ctx.cellLine) rows.push(row("Market Line", `${ctx.cellMarket} ${ctx.cellLine}`.trim()));
       if (p && p.baseLine != null && p.tipProjectedMean != null) {
         const gap = Math.abs(Number(p.baseLine) - Number(p.tipProjectedMean));
@@ -545,7 +545,7 @@
       if (g && g.spread_steam_home != null) {
         rows.push(row("Open -> Current Move", `${fmtSigned(g.spread_steam_home, 1)} pts (Home)`, "var(--gold)"));
       }
-      rows.push(row("Effect", "SMASH & 5-Pack blocked until wire clears", "var(--red)"));
+      rows.push(row("Effect", "SMASH & 6-Pack blocked until wire clears", "var(--red)"));
     }
 
     // --- 3. HOT-STREAK VETO (3+W CHALK — CBB) ---
@@ -645,7 +645,7 @@
       rows.push(row("Trigger", rawText, "var(--cyan)"));
     }
 
-    // --- 9. MÉNAGE À TROIS / FLEX 5-PACK SLOTS ---
+    // --- 9. MÉNAGE À TROIS / FLEX 6-PACK SLOTS ---
     else if (upper.includes("MÉNAGE") || upper.includes("MENAGE")) {
       head = `WHY ${rawText}?`;
       tag = "TOP 3 CORE";
@@ -654,16 +654,16 @@
       if (p) {
         rows.push(row("Tip EV · Win%", `${fmtSigned(p.tipEvPct ?? p.evPct, 1)}% EV · ${Number(p.tipModelPct ?? p.activeModelPct ?? 0).toFixed(1)}%`, "var(--gold)"));
       }
-      rows.push(row("Ledger Vault", "👑 Flagship 5-Pack (Ménage Core)"));
+      rows.push(row("Ledger Vault", "👑 Flagship 6-Pack (Ménage Core)"));
     } else if (upper.includes("FLEX")) {
       head = `WHY ${rawText}?`;
-      tag = "5-PACK FLEX";
+      tag = "6-PACK FLEX";
       why =
-        "Slots #4–#5 rounding out the Flagship 5-Pack with balanced Spread/Total exposure (max 3 spreads, max 3 totals), excluding extreme divergence outliers and blocked traps.";
+        "Slots #4–#6 rounding out the Flagship 6-Pack with balanced Spread/Total exposure, excluding extreme divergence outliers and blocked traps.";
       if (p) {
         rows.push(row("Tip EV · Win%", `${fmtSigned(p.tipEvPct ?? p.evPct, 1)}% EV · ${Number(p.tipModelPct ?? p.activeModelPct ?? 0).toFixed(1)}%`, "var(--cyan)"));
       }
-      rows.push(row("Ledger Vault", "👑 Flagship 5-Pack"));
+      rows.push(row("Ledger Vault", "👑 Flagship 6-Pack"));
     }
 
     // --- 10. RAW DOG / UPSET ALERT ---
