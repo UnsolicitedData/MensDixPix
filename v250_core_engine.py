@@ -1216,15 +1216,26 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
         is_qb_ret = bool(tx.get("qb_is_return", False))
         espn_d = float(espn_qb_d or 0.0)
 
-        # Priority 2: Active injury scratch enriched with actual incoming replacement QB's continuous rating
+        # Priority 2: Active injury scratch enriched with actual incoming replacement QB (including 0-start rookies at 0.80 floor!)
         if espn_d <= -2.0:
-            if repl_qb and repl_key and repl_key != base_key and repl_key in qb_pts_map:
+            is_doubtful = (espn_d > -3.0)
+            if not repl_qb or repl_key == base_key:
+                for cand_q in (tx.get("qb_active"), tx.get("qb_depth1"), tx.get("qb_depth2")):
+                    c_s = str(cand_q or "").strip()
+                    if c_s and norm_name(c_s) != base_key:
+                        repl_qb = c_s
+                        repl_key = norm_name(c_s)
+                        break
+            if repl_qb and repl_key and repl_key != base_key:
                 qd = calc_qb_transaction_delta(base_pts, repl_qb, qb_pts_map, qb_wks_map, last3_q_wks, is_return=is_qb_ret)
-                eff_d = qd["qb_delta_pts"]
-                tag_ret = " [IR RET 0.618x]" if (is_qb_ret and eff_d > 0.0) else ""
-                notes_out.append(f"QB IN: {base_starter} -> {repl_qb}{tag_ret} ({eff_d:+.2f} raw)")
+                eff_d = round(qd["qb_delta_pts"] * (K_INJ_RUST_MULT if is_doubtful else 1.0), 2)
+                tag_flr = " [0-START 0.80]" if not qd["known"] else ""
+                tag_ret = " [IR RET 0.618x]" if (is_qb_ret and eff_d > 0.0) else (" [DOUBTFUL 0.618x]" if is_doubtful else "")
+                notes_out.append(f"QB IN: {base_starter} -> {repl_qb}{tag_flr}{tag_ret} ({eff_d:+.2f} raw)")
                 return eff_d, repl_qb
-            return min(base_v, espn_d), (repl_qb if (repl_qb and repl_key != base_key) else base_starter)
+            # Fallback when no replacement name posted yet: use unproven 0.80 floor for elite QBs if steeper than flat -3.75
+            flr_d = round(clamp(0.80 - base_pts, -4.5, 0.0) * (K_INJ_RUST_MULT if is_doubtful else 1.0), 2)
+            return min(base_v, espn_d, flr_d), base_starter
 
         # Priority 3: Non-injury depth-chart / transaction switch (healthy benching, trade, signing, IR activation)
         if repl_qb and repl_key and base_key and repl_key != base_key and (tx.get("qb_changed") or tx.get("qb_txn_note")):
@@ -1363,7 +1374,10 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
             ),
         )
     )
-    qb_tot_drag = 0.45 * (min(0.0, hq_d) + min(0.0, aq_d)) + 0.30 * (max(0.0, hq_d) + max(0.0, aq_d))
+    has_backup_qb = (hq_d <= -2.0) or (aq_d <= -2.0)
+    if is_dome and has_backup_qb:
+        wx_drag = 0.0
+    qb_tot_drag = 0.75 * (min(0.0, hq_d) + min(0.0, aq_d)) + 0.30 * (max(0.0, hq_d) + max(0.0, aq_d))
 
     fair_tot = round(clamp(lg_tot + 0.35 * sc_dev + 0.35 * sr_dev + pace_adj + wx_drag + qb_tot_drag, 32.0, 65.0) + kicker_tot_delta, 1)
     tot_dir = "U" if fair_tot < vegas_tot else "O"
@@ -1379,7 +1393,7 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
             wx_payload.get("weather_code", 0),
         )
     )
-    calm_over_hit = (is_dome or (eff_w < 7.0 and not heavy_storm)) and (fair_tot >= vegas_tot + 2.0)
+    calm_over_hit = (not has_backup_qb) and (is_dome or (eff_w < 7.0 and not heavy_storm)) and (fair_tot >= vegas_tot + 2.0)
     wind_under_hit = (not is_dome) and (eff_w >= 9.0 or heavy_storm) and (fair_tot <= vegas_tot - 1.0)
     raw_tot_smash = (calm_over_hit or wind_under_hit or tot_ev >= SMASH_EV_CUTOFF)
     if tot_dir == "O" and heavy_storm:
@@ -1421,6 +1435,7 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
             "calm_over_trigger": calm_over_hit,
             "wind_under_trigger": wind_under_hit,
             "heavy_storm_guard": heavy_storm,
+            "backup_qb_guard": has_backup_qb,
         },
     }
 
@@ -2014,7 +2029,10 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
             ),
         )
     )
-    qb_tot_drag = 0.45 * (min(0.0, eff_home_qb) + min(0.0, eff_away_qb)) + 0.30 * (max(0.0, eff_home_qb) + max(0.0, eff_away_qb))
+    has_backup_qb = (eff_home_qb <= -2.0) or (eff_away_qb <= -2.0)
+    if is_dome and has_backup_qb:
+        wx_drag = 0.0
+    qb_tot_drag = 0.75 * (min(0.0, eff_home_qb) + min(0.0, eff_away_qb)) + 0.30 * (max(0.0, eff_home_qb) + max(0.0, eff_away_qb))
     h_tot_ov = float(h_ov["total_delta_pts"]) if (h_ov.get("total_delta_pts") is not None) else (0.30 * min(0.0, h_optout_pts))
     a_tot_ov = float(a_ov["total_delta_pts"]) if (a_ov.get("total_delta_pts") is not None) else (0.30 * min(0.0, a_optout_pts))
     optout_tot_drag = round(clamp(h_tot_ov + a_tot_ov, -8.0, 4.0), 2)
