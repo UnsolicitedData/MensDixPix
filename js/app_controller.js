@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v268.9 — THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE + LEDGER DIVERGENCE EXCLUSION)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v269.0 — STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v330), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -27,6 +27,9 @@ const AppState = {
     ledgerOutcomeFilter: "ALL",       // "ALL" | "HIT" | "BLUE_BALLS" | "MISS"
     ledgerMarketFilter: "ALL",        // "ALL" | "SPREAD" | "TOTAL" | "ML"
     ledgerSearchQuery: "",
+    ledgerDivMarketFilter: "ALL",     // "ALL" | "SPREAD" | "TOTAL"
+    ledgerDivLeagueFilter: "ALL",     // "ALL" | "NFL" | "NCAA"
+    ledgerDivTagFilter: "ALL",        // "ALL" | "WEATHER" | "SPREAD_CAP" | "TOTAL_CAP"
     activeDossier: null,              // { kind: "live" | "ledger", id: string }
     fivePackView: "main_stage",       // "main_stage" | "porkys"
     weatherLabView: "cards",          // "cards" | "table"
@@ -206,7 +209,7 @@ function getTierColor(tierBadge) {
 
 function renderTierBadgeHTML(tierBadge) {
     if (tierBadge === "SMASH") return `<span class="badge b-smash">SMASH</span>`;
-    if (tierBadge === "DIVERGENCE") return `<span class="badge b-gold">⚠️ DIVERGENCE</span>`;
+    if (tierBadge === "DIVERGENCE") return `<span class="badge b-gold">DIVERGENCE</span>`;
     if (tierBadge === "PASS") return `<span class="badge b-pass">PASS</span>`;
     return `<span class="badge b-muted">TEASE</span>`;
 }
@@ -256,7 +259,7 @@ function renderGameGuardrailChipsHTML(gameRecord) {
         chips.push(`<span class="badge b-pass" title="${vmTxt}">📍 VENUE CHECK (ESPN vs theScore)</span>`);
     }
     if (gameRecord.divergenceAlert) {
-        chips.push(`<span class="badge b-gold">⚠️ MARKET DIVERGENCE (${Number(gameRecord.spreadDivergencePts || 0).toFixed(1)} pts)</span>`);
+        chips.push(`<span class="badge b-gold">MARKET DIVERGENCE (${Number(gameRecord.spreadDivergencePts || 0).toFixed(1)} pts)</span>`);
     }
     if (chips.length === 0) return "";
     return `<div class="chip-group" style="gap:5px;">${chips.join("")}</div>`;
@@ -3390,6 +3393,28 @@ window.setLedgerSearchQuery = function(q) {
     AppState.ledgerSearchQuery = String(q || "").trim().toLowerCase();
     renderHistoricalLedger();
 };
+window.setLedgerDivFilter = function(kind, val, event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    if (kind === "market") {
+        AppState.ledgerDivMarketFilter = val || "ALL";
+        if (val && val !== "ALL" && AppState.ledgerMarketFilter !== "ALL" && AppState.ledgerMarketFilter !== val) {
+            AppState.ledgerMarketFilter = "ALL";
+        }
+    } else if (kind === "league") {
+        AppState.ledgerDivLeagueFilter = val || "ALL";
+    } else if (kind === "tag") {
+        AppState.ledgerDivTagFilter = val || "ALL";
+    } else if (kind === "reset") {
+        AppState.ledgerDivMarketFilter = "ALL";
+        AppState.ledgerDivLeagueFilter = "ALL";
+        AppState.ledgerDivTagFilter = "ALL";
+    }
+    AppState.activeLedgerVault = "divergences";
+    renderHistoricalLedger();
+};
 
 // ==========================================
 // UPGRADES #4 & #5: UNIFIED 13-MODULE GAME DOSSIER & PRE-KICK RECEIPT DRAWER
@@ -3912,6 +3937,7 @@ function renderHistoricalLedger() {
         overall_smash: makeBucket(), smash_key_exec: makeBucket(),
         spread_smash: makeBucket(), total_smash: makeBucket(),
         all_tease: makeBucket(),
+        divergences: makeBucket(), spread_div: makeBucket(), total_div: makeBucket(), div_safe_floors: makeBucket(),
         champagne_room: { dodged: 0, total: 0 },
         safe_floors: makeBucket(), ceilings: makeBucket(),
         wong_teasers: makeBucket(),
@@ -3950,7 +3976,8 @@ function renderHistoricalLedger() {
 
     const vaultRows = {
         flagship_5pack: [], porkys_5pack: [], overall_smash: [],
-        all_tease: [], grenades_dodged: [], floors_ceilings: [], tip_vs_bd: [], ml_winners: []
+        all_tease: [], grenades_dodged: [], floors_ceilings: [], tip_vs_bd: [], ml_winners: [],
+        divergences: []
     };
 
     const tallyObj = (obj, res) => {
@@ -4004,6 +4031,56 @@ function renderHistoricalLedger() {
             <td>${renderGradeBadge(gradedStraight, straightMissBy)}</td>
         </tr>
     `;
+
+    const renderPlainGradeBadge = (res, missBy = 0) => {
+        if (res === "HIT") return `<span class="badge b-smash">HIT</span>`;
+        if (res === "BLUE_BALLS") return `<span class="badge b-blue">BB${missBy > 0 ? ` (-${missBy})` : ""}</span>`;
+        if (res === "MISS") return `<span class="badge b-pass">MISS</span>`;
+        if (res === "PUSH") return `<span class="badge b-muted">PUSH</span>`;
+        return `<span class="badge b-cyan">PENDING</span>`;
+    };
+
+    const classifyDivergenceDriver = (entryObj, isSpreadFlag) => {
+        if (isSpreadFlag) return { tag: "SPREAD_CAP", label: "SPREAD CAP" };
+        const snap = (entryObj && entryObj.pre_kick_snapshot) || {};
+        const env = snap.environmental_payload || (entryObj && entryObj.environmental_payload) || {};
+        const homeSnapTel = (snap.team_telemetry && snap.team_telemetry.home) || {};
+        const isDome = Boolean(env.is_dome);
+        const wind = Number(env.wind_mph || 0);
+        const gusts = Number(env.wind_gusts_mph || 0);
+        const tempF = (env.temperature_f !== undefined && env.temperature_f !== null) ? Number(env.temperature_f) : 60;
+        const rain = Number(env.rain || 0);
+        const snow = Number(env.snowfall || 0);
+        const badges = Array.isArray(env.weather_badges) ? env.weather_badges : [];
+        const wxDrag = Math.abs(Number(homeSnapTel.weather_total_drag || 0));
+        const hasWxBadge = badges.some(b => ["SNOW", "RAIN", "WIND", "FREEZE"].includes(String(b).toUpperCase()));
+        const isWeatherDriven = Boolean(
+            (entryObj && entryObj.late_weather_shift) ||
+            (!isDome && (wind >= 12 || gusts >= 20 || tempF <= 40 || rain > 0 || snow > 0 || hasWxBadge || wxDrag >= 1.5))
+        );
+        return isWeatherDriven
+            ? { tag: "WEATHER", label: "WEATHER" }
+            : { tag: "TOTAL_CAP", label: "TOTAL CAP" };
+    };
+
+    const buildDivergenceRow = (archId, weekLabel, entryLeague, cleanMatchup, statusLabel, type, divTagLabel, pickLabel, vegasLine, baseOdds, fmtTipProj, divGapPts, tipWinPct, tipEvPct, fmtBdProj, bdWinPct, safeFloorLabel, safeFloorWinPct, gradedFloor, gradedTip, missByPts) => {
+        const cleanFloorLbl = String(safeFloorLabel || "--").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, "").replace(/\s{2,}/g, " ").trim();
+        const tagClass = divTagLabel === "WEATHER" ? "b-cyan" : "b-gold";
+        return `
+            <tr class="clickable-row" title="Click to replay Pre-Kick 13-Module Receipt" onclick="window.openModuleDossier('ledger', '${archId}', event)">
+                <td><span style="color:var(--gold); font-size:10px; font-weight:800;">${weekLabel}</span>${parseWeekNum(weekLabel) > 0 && parseWeekNum(weekLabel) < PROD_ENGINE_MIN_WEEK ? `<span class="beta-tag">BETA</span>` : ""}<br><strong>${cleanMatchup}</strong><br><span style="font-size:11px;">${statusLabel}</span></td>
+                <td><span class="mono" style="font-size:10.5px; font-weight:800; color:var(--text-2);">${entryLeague}</span><br><span class="badge ${tagClass}" style="margin-top:3px;">${divTagLabel}</span></td>
+                <td><strong>${pickLabel}</strong><br><small style="color:var(--text-3);">${type}</small></td>
+                <td>${vegasLine} (${baseOdds > 0 ? "+" : ""}${baseOdds})</td>
+                <td style="color:var(--gold);">Proj <strong>${fmtTipProj}</strong> (Gap ${divGapPts.toFixed(1)} pts)<br><small style="color:var(--text-2);">${tipWinPct}% · ${tipEvPct > 0 ? "+" : ""}${tipEvPct}%</small></td>
+                <td>${showBallsDeep
+                    ? `<span style="color:var(--cyan);">Proj <strong>${fmtBdProj}</strong> (${bdWinPct}%)<br><small style="color:var(--cyan);">${cleanFloorLbl} (${safeFloorWinPct}%) · ${gradedFloor || "--"}</small></span>`
+                    : `<span onclick="window.unlockBallsDeepMode(event)" style="cursor:pointer; color:var(--gold); font-weight:700;">Balls Deep Locked</span>`
+                }</td>
+                <td>${renderPlainGradeBadge(gradedTip, missByPts)}</td>
+            </tr>
+        `;
+    };
 
     const parseFinalScores = (entryObj, espnObj) => {
         if (espnObj && espnObj.state === "post" && !isNaN(espnObj.homeScore) && !isNaN(espnObj.awayScore)) {
@@ -4381,10 +4458,13 @@ function renderHistoricalLedger() {
                 );
 
                 const isTease = (ledgerTier === "TOO_CLOSE");
+                const isDivergence = (ledgerTier === "DIVERGENCE");
+                const isPass = (ledgerTier === "PASS");
+                const isQuarantined = (isTease || isDivergence || isPass);
 
                 if (["HIT", "MISS", "BLUE_BALLS", "PUSH"].includes(gradedTip)) {
-                    // Always keep persistent W14+ Production Engine Overall Strip synced with live ESPN grades (Teases omitted — quarantined in All Tease vault)
-                    if (isProdEra && !isTease) {
+                    // Always keep persistent W14+ Production Engine Overall Strip synced strictly with actionable SMASH grades (Teases, Divergences & PASS quarantined out)
+                    if (isProdEra && !isQuarantined) {
                         if (isSpread) {
                             if (gradedTip !== "PUSH") tallyObj(prodOverall.spread, gradedTip);
                             if (gradedFloor && gradedFloor !== "PUSH") tallyObj(prodOverall.keyAlt, gradedFloor);
@@ -4394,7 +4474,7 @@ function renderHistoricalLedger() {
                         }
                     }
                     if (!inActiveScope) return;
-                    if (!isTease) {
+                    if (!isQuarantined) {
                         if (gradedTip !== "PUSH") {
                             tally("tip_all", gradedTip);
                             tally("balls_deep_all", gradedBd);
@@ -4432,6 +4512,29 @@ function renderHistoricalLedger() {
                     } else if (ledgerTier === "TOO_CLOSE") {
                         if (gradedTip !== "PUSH") tally("all_tease", gradedTip);
                         vaultRows.all_tease.push(rowHTML);
+                    } else if (ledgerTier === "DIVERGENCE") {
+                        if (gradedTip !== "PUSH") {
+                            tally("divergences", gradedTip);
+                            tally(isSpread ? "spread_div" : "total_div", gradedTip);
+                            if (gradedFloor && gradedFloor !== "PUSH") tally("div_safe_floors", gradedFloor);
+                        }
+                        const divDriver = classifyDivergenceDriver(entry, isSpread);
+                        const divGapPts = Number(Math.abs(vegasLine - tipProj).toFixed(1));
+                        const divRowHTML = buildDivergenceRow(
+                            archId, weekLabel, entryLeague, cleanMatchup, statusLabel, type, divDriver.label,
+                            pickLabel, vegasLine, baseOdds, fmtTipProj, divGapPts, tipWinPct, tipEvPct,
+                            fmtBdProj, bdWinPct, safeFloorLabel, safeFloorWinPct, gradedFloor, gradedTip, missByPts
+                        );
+                        vaultRows.divergences.push({
+                            weekLabel,
+                            league: entryLeague,
+                            market: type,
+                            tag: divDriver.tag,
+                            outcome: gradedTip,
+                            floorOutcome: gradedFloor,
+                            searchText: `${weekLabel} ${entryLeague} ${cleanMatchup} ${pickLabel} ${type} ${divDriver.label}`.toLowerCase(),
+                            rowHTML: divRowHTML
+                        });
                     }
                 } else if (inActiveScope) {
                     upcomingRowsArr.push({ sortOrderKey: 2, commMs: isNaN(commMsArch) ? 9e15 : commMsArch, rowHTML });
@@ -4548,16 +4651,71 @@ function renderHistoricalLedger() {
             title = `💣 GRENADES DODGED VAULT (≤-19.0% EV TRAPS AVOIDED)`;
             rowsHTML = vaultRows.grenades_dodged.join("");
         } else if (AppState.activeLedgerVault === "floors_ceilings") {
-            title = `🔑 2-KEY ALTS, WONG TEASERS & CEILINGS (+φ) · TEASES OMITTED`;
-            colsHead = `<tr><th>Week &amp; Final</th><th>Market</th><th>Base Pick</th><th>🔑 2-Key / Safe Floor</th><th>Floor Result</th><th>🎯 Ceiling (+φ)</th><th>Ceiling Result</th></tr>`;
+            title = `2-KEY ALTS, WONG TEASERS & CEILINGS (+φ) · SMASH ONLY`;
+            colsHead = `<tr><th>Week &amp; Final</th><th>Market</th><th>Base Pick</th><th>2-Key / Safe Floor</th><th>Floor Result</th><th>Ceiling (+φ)</th><th>Ceiling Result</th></tr>`;
             rowsHTML = vaultRows.floors_ceilings.join("");
         } else if (AppState.activeLedgerVault === "tip_vs_bd") {
-            title = `⚡ TIP RAW vs. BALLS DEEP MASTER ARCHIVE (TEASES OMITTED)`;
+            title = `TIP RAW vs. BALLS DEEP MASTER ARCHIVE (SMASH ONLY)`;
             rowsHTML = vaultRows.tip_vs_bd.join("");
         } else if (AppState.activeLedgerVault === "ml_winners") {
             title = `🏆 STRAIGHT-UP ML WINNERS & 🍆💦 RAW DOGS VAULT`;
             colsHead = `<tr><th>Week &amp; Final</th><th>Spot</th><th>Projected ML Winner</th><th>ML Price</th><th>Model Win %</th><th>Result</th></tr>`;
             rowsHTML = vaultRows.ml_winners.join("");
+        } else if (AppState.activeLedgerVault === "divergences") {
+            title = `DIVERGENCES VAULT (STRICT QUARANTINE)`;
+            colsHead = `<tr><th>Week &amp; Final</th><th>League &amp; Driver</th><th>Market &amp; Pick</th><th>Vegas</th><th>Tip Proj &amp; Gap</th><th>Balls Deep / Safe</th><th>Result</th></tr>`;
+        }
+
+        let divSubBarHTML = "";
+        let emptyVaultMsg = "Completed games move into this vault automatically once FINAL.";
+        if (AppState.activeLedgerVault === "divergences") {
+            const divMkt = AppState.ledgerDivMarketFilter || "ALL";
+            const divLg = AppState.ledgerDivLeagueFilter || "ALL";
+            const divTag = AppState.ledgerDivTagFilter || "ALL";
+            const filteredDivs = vaultRows.divergences.filter(item => {
+                if (divMkt !== "ALL" && item.market !== divMkt) return false;
+                if (divLg !== "ALL" && item.league !== divLg) return false;
+                if (divTag !== "ALL" && item.tag !== divTag) return false;
+                if (AppState.ledgerMarketFilter === "SPREAD" && item.market !== "SPREAD") return false;
+                if (AppState.ledgerMarketFilter === "TOTAL" && item.market !== "TOTAL") return false;
+                if (AppState.ledgerMarketFilter === "ML") return false;
+                if (AppState.ledgerOutcomeFilter !== "ALL" && item.outcome !== AppState.ledgerOutcomeFilter) return false;
+                if (AppState.ledgerSearchQuery && !item.searchText.includes(AppState.ledgerSearchQuery)) return false;
+                return true;
+            });
+            const filtRaw = makeBucket();
+            const filtFloor = makeBucket();
+            filteredDivs.forEach(item => {
+                if (item.outcome && item.outcome !== "PUSH") tallyObj(filtRaw, item.outcome);
+                if (item.floorOutcome && item.floorOutcome !== "PUSH") tallyObj(filtFloor, item.floorOutcome);
+            });
+            const hasActiveDivFilter = (divMkt !== "ALL" || divLg !== "ALL" || divTag !== "ALL");
+            rowsHTML = filteredDivs.map(x => x.rowHTML).join("");
+            if (vaultRows.divergences.length > 0 && filteredDivs.length === 0) {
+                emptyVaultMsg = "No quarantined divergences match the active drawer filters.";
+            }
+            divSubBarHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 14px; border-bottom:1px solid var(--border); background:var(--bg-input);">
+                    <div class="chip-group" style="gap:5px;">
+                        <button type="button" class="chip ${divMkt === "ALL" ? "active" : ""}" style="padding:3px 9px; font-size:11px;" onclick="window.setLedgerDivFilter('market', 'ALL', event)">All Markets</button>
+                        <button type="button" class="chip ${divMkt === "SPREAD" ? "active" : ""}" style="padding:3px 9px; font-size:11px;" onclick="window.setLedgerDivFilter('market', 'SPREAD', event)">Spreads</button>
+                        <button type="button" class="chip ${divMkt === "TOTAL" ? "active" : ""}" style="padding:3px 9px; font-size:11px;" onclick="window.setLedgerDivFilter('market', 'TOTAL', event)">Totals</button>
+                        <span class="chip-divider"></span>
+                        <button type="button" class="chip ${divLg === "ALL" ? "active" : ""}" style="padding:3px 9px; font-size:11px;" onclick="window.setLedgerDivFilter('league', 'ALL', event)">All Leagues</button>
+                        <button type="button" class="chip ${divLg === "NFL" ? "active" : ""}" style="padding:3px 9px; font-size:11px;" onclick="window.setLedgerDivFilter('league', 'NFL', event)">NFL</button>
+                        <button type="button" class="chip ${divLg === "NCAA" ? "active" : ""}" style="padding:3px 9px; font-size:11px;" onclick="window.setLedgerDivFilter('league', 'NCAA', event)">NCAA</button>
+                        <span class="chip-divider"></span>
+                        <button type="button" class="chip ${divTag === "ALL" ? "active" : ""}" style="padding:3px 9px; font-size:11px;" onclick="window.setLedgerDivFilter('tag', 'ALL', event)">All Drivers</button>
+                        <button type="button" class="chip ${divTag === "WEATHER" ? "active-weather" : ""}" style="padding:3px 9px; font-size:11px;" onclick="window.setLedgerDivFilter('tag', 'WEATHER', event)">Weather</button>
+                        <button type="button" class="chip ${divTag === "SPREAD_CAP" ? "active-gold" : ""}" style="padding:3px 9px; font-size:11px;" onclick="window.setLedgerDivFilter('tag', 'SPREAD_CAP', event)">Spread Cap</button>
+                        <button type="button" class="chip ${divTag === "TOTAL_CAP" ? "active-gold" : ""}" style="padding:3px 9px; font-size:11px;" onclick="window.setLedgerDivFilter('tag', 'TOTAL_CAP', event)">Total Cap</button>
+                        ${hasActiveDivFilter ? `<button type="button" class="chip" style="padding:3px 8px; font-size:10.5px; color:var(--gold);" onclick="window.setLedgerDivFilter('reset', '', event)">Reset</button>` : ""}
+                    </div>
+                    <div class="mono" style="font-size:11px; color:var(--text-2);">
+                        Filtered (${filteredDivs.length}): <strong style="color:var(--text-1);">${fmtBucketObj(filtRaw)}</strong>${showBallsDeep ? ` · 2-Key/Safe: <strong style="color:var(--cyan);">${fmtBucketObj(filtFloor)}</strong>` : ""}
+                    </div>
+                </div>
+            `;
         }
 
         activeVaultHTML = `
@@ -4566,10 +4724,11 @@ function renderHistoricalLedger() {
                     <span class="mono" style="font-size:12px; font-weight:800; color:var(--text-1);">${title}</span>
                     <button type="button" class="chip" style="padding:3px 9px; font-size:11px;" onclick="window.toggleLedgerVault('${AppState.activeLedgerVault}', event)">Close ▲</button>
                 </div>
+                ${divSubBarHTML}
                 <div class="table-box" style="border:none; border-radius:0;">
                     <table class="pf-table">
                         <thead>${colsHead}</thead>
-                        <tbody>${rowsHTML || `<tr><td colspan="7" style="text-align:center; color:var(--text-2); padding:18px;">Completed games move into this vault automatically once FINAL.</td></tr>`}</tbody>
+                        <tbody>${rowsHTML || `<tr><td colspan="7" style="text-align:center; color:var(--text-2); padding:18px;">${emptyVaultMsg}</td></tr>`}</tbody>
                     </table>
                 </div>
             </div>
@@ -4595,7 +4754,7 @@ function renderHistoricalLedger() {
         return true;
     };
 
-    if (activeVaultHTML && (AppState.ledgerOutcomeFilter !== "ALL" || AppState.ledgerMarketFilter !== "ALL" || AppState.ledgerSearchQuery)) {
+    if (activeVaultHTML && AppState.activeLedgerVault !== "divergences" && (AppState.ledgerOutcomeFilter !== "ALL" || AppState.ledgerMarketFilter !== "ALL" || AppState.ledgerSearchQuery)) {
         const bodyMatch = activeVaultHTML.match(/<tbody>([\s\S]*?)<\/tbody>/);
         if (bodyMatch) {
             const trs = bodyMatch[1].match(/<tr[\s\S]*?<\/tr>/g) || [];
@@ -4609,9 +4768,9 @@ function renderHistoricalLedger() {
 
     const fmtPctShort = (b) => b && b.total ? `${b.hits}/${b.total} (${((b.hits / b.total) * 100).toFixed(1)}%)` : "0/0 (0.0%)";
     const prodOverallStripHTML = `
-        <div class="engine-overall-strip ${selectedScope === "PROD_OVERALL" ? "active" : ""}" onclick="window.toggleProdOverallStrip()" title="Click to toggle all 7 Vault Cards between Active Week (${activeWeekLabel}) and Production Engine Overall (W${PROD_ENGINE_MIN_WEEK}+)">
+        <div class="engine-overall-strip ${selectedScope === "PROD_OVERALL" ? "active" : ""}" onclick="window.toggleProdOverallStrip()" title="Click to toggle all 8 Vault Cards between Active Week (${activeWeekLabel}) and Production Engine Overall (W${PROD_ENGINE_MIN_WEEK}+)">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span class="badge b-smash">⚡ PRODUCTION ENGINE OVERALL (W${PROD_ENGINE_MIN_WEEK}+ · v250 · TEASES OMITTED)</span>
+                <span class="badge b-smash">PRODUCTION ENGINE OVERALL (W${PROD_ENGINE_MIN_WEEK}+ · v250 · SMASH ONLY)</span>
                 <span class="mono" style="font-size:11px; color:var(--text-2);">${selectedScope === "PROD_OVERALL" ? `Viewing Full W${PROD_ENGINE_MIN_WEEK}+ · Click for Active Week` : `Viewing ${selectedScope === "CURRENT" ? activeWeekLabel : selectedScope} · Click for W${PROD_ENGINE_MIN_WEEK}+ Overall`}</span>
             </div>
             <div class="eos-metrics">
@@ -4726,6 +4885,14 @@ function renderHistoricalLedger() {
                         ? `🍆💦 Raw Dogs: <strong style="color:var(--gold);">${buckets.ml_upsets.hits}W - ${buckets.ml_upsets.misses}L</strong>`
                         : `Straight-Up Record · ${renderLockSpanHTML("🔒 Raw Dogs")}`
                     }
+                </div>
+            </div>
+            <div class="vault-tile ${AppState.activeLedgerVault === "divergences" ? "active" : ""}" onclick="window.toggleLedgerVault('divergences', event)">
+                <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--gold);">DIVERGENCES (QUARANTINED)</div>
+                <div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px 0;">${fmtBucket("divergences")}</div>
+                <div style="font-size:11px; color:var(--text-2); line-height:1.45;">
+                    Spreads: <strong>${fmtBucket("spread_div")}</strong><br>
+                    Totals: <strong>${fmtBucket("total_div")}</strong>
                 </div>
             </div>
         </div>
@@ -7993,4 +8160,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v268.7) ===
+// === END OF APP_CONTROLLER.JS (v269.0) ===
