@@ -824,6 +824,9 @@ function buildM9WhyTipHTML(p) {
         if (ub.pass_trench_linear_pts !== undefined && Math.abs(ub.pass_trench_linear_pts) >= 0.05) {
             rows.push(_popRow("Pass Protection Trench", `${g.homeTeam} ${fmtSigned(ub.pass_trench_linear_pts, 2)} pts`));
         }
+        if (ub.ol_trench_home_edge !== undefined && Math.abs(ub.ol_trench_home_edge) >= 0.05) {
+            rows.push(_popRow("Live OL Trench Injuries", `${g.homeTeam} ${fmtSigned(ub.ol_trench_home_edge, 2)} pts`, "var(--red)"));
+        }
         if (ub.m12_turnover_pts !== undefined && Math.abs(ub.m12_turnover_pts) >= 0.05) {
             rows.push(_popRow("M12 1H/2H Turnovers", `${g.homeTeam} ${fmtSigned(ub.m12_turnover_pts, 2)} pts`));
         }

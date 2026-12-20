@@ -1342,6 +1342,10 @@ def fetch_espn_game_injuries(event_id, league="NFL"):
             total_impact = 0.0
             pass_pro_compromised = False
             qb_out_count = 0
+            qb_outs = []
+            ot_out_eff = 0.0
+            iol_out_eff = 0.0
+            ol_out_names = []
             kicker_out_name = ""
             kicker_out_status = ""
             key_outs = []
@@ -1368,9 +1372,18 @@ def fetch_espn_game_injuries(event_id, league="NFL"):
                 pos = (pos_obj.get("abbreviation") or "").upper()
 
                 # BACK-TO-OUR-ROOTS ΔQB-ONLY GUARDRAIL:
-                # Non-QB IR/Out players are ALREADY priced into season EPA; NEVER sum OL/WR/DB/LB into qb_replacement_delta!
+                # Non-QB IR/Out players NEVER pollute qb_replacement_delta; OL trench outs tracked separately for matchup-scaled trench drag!
                 if pos in ("OT", "LT", "RT", "T"):
                     pass_pro_compromised = True
+                    ol_w = 0.50 if status in ("injured reserve", "ir") else (0.618 if status == "doubtful" else 1.0)
+                    ot_out_eff += ol_w
+                    if pname and len(ol_out_names) < 5:
+                        ol_out_names.append(f"{pname} ({pos})")
+                elif pos in ("C", "OG", "G", "OL"):
+                    ol_w = 0.45 if status in ("injured reserve", "ir") else (0.618 if status == "doubtful" else 1.0)
+                    iol_out_eff += ol_w
+                    if pname and len(ol_out_names) < 5:
+                        ol_out_names.append(f"{pname} ({pos})")
                 if pos == "QB":
                     if status in ("out", "injured reserve", "ir"):
                         qb_out_count += 1
@@ -1383,6 +1396,7 @@ def fetch_espn_game_injuries(event_id, league="NFL"):
                         qb_weight = 2.40
                     else:
                         qb_weight = 3.75 if league == "NFL" else 3.50
+                    qb_outs.append((pname, status, qb_weight))
                     total_impact = max(total_impact, qb_weight)
                 if pos in ("K", "PK") and not kicker_out_name:
                     kicker_out_name = pname
@@ -1394,7 +1408,11 @@ def fetch_espn_game_injuries(event_id, league="NFL"):
             capped_delta = round(-min(4.0, total_impact), 2)
             out_by_abbr[abbr] = {
                 "qb_replacement_delta": capped_delta,
+                "qb_outs": qb_outs,
                 "lt_or_rb_pass_pro_out": pass_pro_compromised,
+                "ot_out_eff": round(ot_out_eff, 2),
+                "iol_out_eff": round(iol_out_eff, 2),
+                "ol_out_names": ol_out_names,
                 "is_third_string_qb": (qb_out_count >= 2),
                 "kicker_out_name": kicker_out_name,
                 "kicker_out_status": kicker_out_status,
@@ -5439,7 +5457,7 @@ def build_master_payload():
             if away_code in inj_map:
                 away_inj = dict(inj_map[away_code])
         if game_league == "NFL":
-            for _inj_b, _tx_b in ((home_inj, home_txn), (away_inj, away_txn)):
+            for _tc_side, _inj_b, _tx_b in ((home_code, home_inj, home_txn), (away_code, away_inj, away_txn)):
                 if _tx_b:
                     if _tx_b.get("ol_txn_out"):
                         _inj_b["lt_or_rb_pass_pro_out"] = True
@@ -5447,6 +5465,23 @@ def build_master_payload():
                         _inj_b["kicker_repl_name"] = _tx_b.get("kicker_elevated") or _tx_b.get("kicker_active")
                     if _tx_b.get("qb_active"):
                         _inj_b["qb_repl_name"] = _tx_b.get("qb_active")
+                # QB1-ONLY SCRATCH GUARD: Never penalize a team -3.75 when an emergency QB2/QB3 (e.g., Carson Wentz) is OUT while QB1 (Kirk Cousins) is healthy!
+                _q_outs = _inj_b.get("qb_outs") or []
+                if _q_outs and float(_inj_b.get("qb_replacement_delta", 0.0) or 0.0) < 0.0:
+                    _starter_cands = set()
+                    if _tx_b and _tx_b.get("qb_depth1"):
+                        _starter_cands.add(normalize_team_key(_tx_b["qb_depth1"]))
+                    if nfl_v250_state and HAS_V250_CORE:
+                        _tu_chk = (nfl_v250_state.get("teams") or {}).get(v250.map_code(_tc_side)) or {}
+                        _st_nm = ((_tu_chk.get("qb") or {}).get("starter") or "").strip()
+                        if _st_nm and _st_nm.lower() != "unknown":
+                            _starter_cands.add(normalize_team_key(_st_nm))
+                    if _starter_cands:
+                        _matched_w = [w for (pnm, _st, w) in _q_outs if normalize_team_key(pnm) in _starter_cands]
+                        if not _matched_w:
+                            _inj_b["qb_replacement_delta"] = 0.0
+                        else:
+                            _inj_b["qb_replacement_delta"] = round(-min(4.0, max(_matched_w)), 2)
 
         # v250.11 DUAL-SOURCE KICKOFF WEATHER: Official NWS (api.weather.gov) + Open-Meteo Cross-Reference
         if HAS_V250_CORE:
