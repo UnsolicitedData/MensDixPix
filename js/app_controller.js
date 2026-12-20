@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v268.7 — FOOTBALL v267.9 LOCKED 100% UNTOUCHED + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE + LEDGER DIVERGENCE EXCLUSION)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v268.8 — LIVE SCORES ON FOOTBALL & CBB WITH GREEN/YELLOW/RED PROJECTION TRACKING + REVERSED BOWL SYNC + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE + LEDGER DIVERGENCE EXCLUSION)
  * Synced 1:1 with math_engine.js (v330), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -360,6 +360,143 @@ function getEspnScoreMatch(league, matchupKey, awayFull = "", homeFull = "") {
         if (ESPN_SCORE_CACHE.gamesByMatchup[nk]) return ESPN_SCORE_CACHE.gamesByMatchup[nk];
     }
     return null;
+}
+
+function parseLiveElapsedFrac(period, displayClock, shortDetail, sport = "football") {
+    const sd = String(shortDetail || "").toLowerCase();
+    const p = Math.max(1, Number(period || 1));
+    const isHoops = (sport === "ncaab");
+    if (sd.includes("half")) return 0.50;
+    if (sd.includes("final") || sd.includes("ot")) return 1.0;
+
+    let clockRemSec = null;
+    const cm = String(displayClock || sd).match(/(\d{1,2}):(\d{2})/);
+    if (cm) {
+        clockRemSec = (parseInt(cm[1], 10) * 60) + parseInt(cm[2], 10);
+    }
+
+    if (isHoops) {
+        if (p >= 3) return 1.0;
+        const halfSec = 1200;
+        const rem = (clockRemSec !== null) ? Math.min(halfSec, clockRemSec) : (sd.includes("end") ? 0 : 600);
+        const elapsed = ((p - 1) * halfSec) + (halfSec - rem);
+        return Math.max(0.08, Math.min(1.0, elapsed / 2400));
+    }
+    if (p >= 5) return 1.0;
+    const qSec = 900;
+    const rem = (clockRemSec !== null) ? Math.min(qSec, clockRemSec) : (sd.includes("end") ? 0 : 450);
+    const elapsed = ((p - 1) * qSec) + (qSec - rem);
+    return Math.max(0.08, Math.min(1.0, elapsed / 3600));
+}
+
+function evalLiveProjectionStatus(espnMatch, opts = {}) {
+    if (!espnMatch || isNaN(espnMatch.homeScore) || isNaN(espnMatch.awayScore)) {
+        return {
+            tier: "yellow", color: "var(--gold)", bg: "rgba(245,158,11,0.14)", border: "rgba(245,158,11,0.45)",
+            dot: "🟡", statusTag: "LIVE", detailTxt: "Live in progress"
+        };
+    }
+    const hSc = Number(espnMatch.homeScore || 0);
+    const aSc = Number(espnMatch.awayScore || 0);
+    const sport = opts.sport || "football";
+    const mk = String(opts.marketType || "spread").toLowerCase();
+    const vLine = Number(opts.vegasLine || 0);
+    const projLine = (opts.projLine !== undefined && opts.projLine !== null) ? Number(opts.projLine) : vLine;
+    const elapsed = Number(espnMatch.elapsedFrac || parseLiveElapsedFrac(espnMatch.period, espnMatch.displayClock, espnMatch.shortDetail, sport));
+
+    let tier = "yellow";
+    let statusTag = "CLOSE";
+    let detailTxt = "";
+
+    if (mk === "total") {
+        const isU = Boolean(opts.isUnder);
+        const curTot = hSc + aSc;
+        if (isU && curTot > vLine) {
+            tier = "red";
+            statusTag = "OUT";
+            detailTxt = `Total ${curTot} already over U ${vLine}`;
+        } else if (!isU && curTot > vLine) {
+            tier = "green";
+            statusTag = "CASHED";
+            detailTxt = `Total ${curTot} already cleared O ${vLine}`;
+        } else {
+            const rawPace = curTot / Math.max(0.12, elapsed);
+            const paceW = Math.min(1.0, elapsed / 0.25);
+            const paceTot = (paceW * rawPace) + ((1.0 - paceW) * vLine);
+            const paceEdge = isU ? (vLine - paceTot) : (paceTot - vLine);
+            if (paceEdge > 3.0) { tier = "green"; statusTag = "ON PACE"; }
+            else if (paceEdge >= -3.0) { tier = "yellow"; statusTag = "CLOSE"; }
+            else { tier = "red"; statusTag = "OFF PACE"; }
+            detailTxt = `Pace ${paceTot.toFixed(1)} vs ${isU ? "U" : "O"} ${vLine} (Proj ${Number(projLine).toFixed(1)})`;
+        }
+    } else if (mk === "moneyline") {
+        const lead = opts.isHomePick ? (hSc - aSc) : (aSc - hSc);
+        const thresh = (sport === "ncaab") ? 4 : 3;
+        if (lead > thresh) { tier = "green"; statusTag = "IN PROJ"; }
+        else if (lead >= -thresh) { tier = "yellow"; statusTag = "CLOSE"; }
+        else { tier = "red"; statusTag = "OUT"; }
+        detailTxt = lead > 0 ? `Leading by +${lead} pts` : (lead === 0 ? "Tied game" : `Trailing by ${lead} pts`);
+    } else {
+        // SPREAD
+        const teamMargin = opts.isHomePick ? (hSc - aSc) : (aSc - hSc);
+        const coverMargin = Number((teamMargin + vLine).toFixed(1));
+        if (coverMargin > 3.0) { tier = "green"; statusTag = "IN PROJ"; }
+        else if (coverMargin >= -3.0) { tier = "yellow"; statusTag = "CLOSE"; }
+        else { tier = "red"; statusTag = "OUT"; }
+        detailTxt = coverMargin >= 0
+            ? `Covering by +${coverMargin.toFixed(1)} pts (Proj ${fmtSigned(projLine, 1)})`
+            : `Trailing line by ${coverMargin.toFixed(1)} pts (Proj ${fmtSigned(projLine, 1)})`;
+    }
+
+    const palette = {
+        green:  { color: "var(--emerald)", bg: "rgba(16,185,129,0.14)", border: "rgba(16,185,129,0.45)", dot: "🟢" },
+        yellow: { color: "var(--gold)",    bg: "rgba(245,158,11,0.14)", border: "rgba(245,158,11,0.45)", dot: "🟡" },
+        red:    { color: "var(--red)",     bg: "rgba(239,68,68,0.14)",  border: "rgba(239,68,68,0.45)",  dot: "🔴" }
+    }[tier];
+
+    return Object.assign({ tier, statusTag, detailTxt }, palette);
+}
+
+function pickToLiveOpts(p, sport = "football") {
+    if (!p) return { marketType: "spread", isHomePick: true, vegasLine: 0, projLine: 0, isUnder: false, sport };
+    const mk = String(p.marketType || "spread").toLowerCase();
+    const g = p.gameRecord || {};
+    const isHomePick = (mk === "spread")
+        ? Boolean(p.isHomeSpread)
+        : (mk === "moneyline" ? (p.pickTeamCode === g.homeTeam) : false);
+    const vLine = Number(p.baseLine || 0);
+    const projVal = Number(p.projectedMean !== undefined ? p.projectedMean : (p.tipProjectedMean !== undefined ? p.tipProjectedMean : vLine));
+    return {
+        marketType: mk,
+        isHomePick,
+        vegasLine: vLine,
+        projLine: projVal,
+        isUnder: (mk === "total") ? (projVal < vLine) : false,
+        sport
+    };
+}
+
+function renderLiveScorePillHTML(espnMatch, opts, compact = false) {
+    if (!espnMatch) return "";
+    const st = evalLiveProjectionStatus(espnMatch, opts);
+    const clk = espnMatch.shortDetail || "LIVE";
+    const tipTitle = `${st.statusTag} · ${st.detailTxt}`.replace(/"/g, "&quot;");
+    if (compact) {
+        return `<span title="${tipTitle}" style="color:${st.color}; font-weight:800;">${st.dot} ${clk} (${espnMatch.scoreStr})</span>`;
+    }
+    return `<span title="${tipTitle}" style="display:inline-flex; align-items:center; gap:5px; padding:2px 7px; border-radius:4px; background:${st.bg}; border:1px solid ${st.border}; color:${st.color}; font-weight:800; font-size:11px; line-height:1.25;">${st.dot} ${clk} &middot; ${espnMatch.scoreStr}</span>`;
+}
+
+function renderLiveInspectorBannerHTML(espnMatch, opts) {
+    if (!espnMatch || espnMatch.state !== "in") return "";
+    const st = evalLiveProjectionStatus(espnMatch, opts);
+    const clk = espnMatch.shortDetail || "LIVE";
+    return `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:9px 12px; border-radius:var(--r-sm); background:${st.bg}; border:1px solid ${st.border}; font-family:var(--font-mono); font-size:11.5px;">
+            <span style="color:${st.color}; font-weight:800;">${st.dot} LIVE (${clk}) &middot; ${espnMatch.scoreStr}</span>
+            <span style="color:${st.color}; font-weight:700; font-size:11px;">${st.statusTag} &middot; ${st.detailTxt}</span>
+        </div>
+    `;
 }
 
 function isGameCompletedFinal(game) {
@@ -2168,7 +2305,7 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
                     <span class="mono" style="font-size:11px; color:var(--text-3);">${g.league}</span>
                     <span>${g.matchup}</span>
                     <span class="mono" style="font-size:11px; color:var(--text-2); font-weight:600;">
-                        ${isLive ? `<strong style="color:var(--gold);">🔴 ${espnMatch.shortDetail || "LIVE"} · ${espnMatch.scoreStr}</strong>` : g.kickoffShort}
+                        ${isLive ? renderLiveScorePillHTML(espnMatch, pickToLiveOpts([spreadProp, totalProp, mlProp].find(x => x && x.propKey === AppState.selectedPropKey) || spreadProp || totalProp || mlProp, "football")) : g.kickoffShort}
                     </span>
                     ${slotBadge}${upsetBadge}${optoutBadge}${customBadge}
                 </div>
@@ -2214,7 +2351,7 @@ function buildPickRowHTML(p) {
                 <div class="pick-top-meta">
                     <span class="mono" style="font-weight:700; color:var(--text-2);">${p.league}</span>
                     <span>•</span>
-                    <span>${isLive ? `<strong style="color:var(--gold);">🔴 ${espnMatch.shortDetail || "LIVE"} · ${espnMatch.scoreStr}</strong>` : g.kickoffShort}</span>
+                    <span>${isLive ? renderLiveScorePillHTML(espnMatch, pickToLiveOpts(p, "football")) : g.kickoffShort}</span>
                     ${slotBadge}${optoutRowBadge}
                 </div>
                 <div class="pick-title">
@@ -2432,6 +2569,7 @@ function renderPickInspector() {
         </div>
 
         <div class="insp-body">
+            ${renderLiveInspectorBannerHTML(getEspnScoreMatch(p.league, p.matchup, g.awayFullName, g.homeFullName), pickToLiveOpts(p, "football"))}
             ${renderGameGuardrailChipsHTML(g)}
             ${renderGatekeeperPillsHTML(p.gatekeeperFlags, p.gatekeeperAction)}
 
@@ -3464,15 +3602,15 @@ const PERMANENT_LEDGER_ARCHIVE = {
     }
 };
 
-async function syncEspnLiveScores() {
+async function syncEspnLiveScores(force = false) {
     const now = Date.now();
-    if (now - ESPN_SCORE_CACHE.lastFetchMs < 60000) return;
+    if (!force && now - ESPN_SCORE_CACHE.lastFetchMs < 60000) return;
     ESPN_SCORE_CACHE.lastFetchMs = now;
 
     const endpoints = [
         { league: "NFL", url: "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard" },
-        { league: "NCAA", url: "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=100" },
-        { league: "NCAA", url: "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=100&seasontype=3" }
+        { league: "NCAA", url: "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=150" },
+        { league: "NCAA", url: "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=200&seasontype=3" }
     ];
 
     for (const ep of endpoints) {
@@ -3491,21 +3629,45 @@ async function syncEspnLiveScores() {
                 const awayCode = cleanTeamCode((awayObj.team && awayObj.team.abbreviation) || "");
                 const homeScore = parseFloat(homeObj.score || "0");
                 const awayScore = parseFloat(awayObj.score || "0");
-                const state = (ev.status && ev.status.type && ev.status.type.state) || "pre";
-                const shortDetail = (ev.status && ev.status.type && ev.status.type.shortDetail) || "";
+                const stObj = (comp.status && comp.status.type) ? comp.status : (ev.status || {});
+                const state = (stObj.type && stObj.type.state) || "pre";
+                const shortDetail = (stObj.type && stObj.type.shortDetail) || "";
+                const period = Number(stObj.period || 1);
+                const displayClock = String(stObj.displayClock || "");
+                const elapsedFrac = parseLiveElapsedFrac(period, displayClock, shortDetail, "football");
+
                 const key = `${awayCode} @ ${homeCode}`;
+                const revKey = `${homeCode} @ ${awayCode}`;
                 const scoreObj = {
                     league: ep.league, homeCode, awayCode, homeScore, awayScore,
-                    state, shortDetail, scoreStr: `${awayCode} ${awayScore} - ${homeCode} ${homeScore}`
+                    state, shortDetail, period, displayClock, elapsedFrac,
+                    scoreStr: `${awayCode} ${awayScore} - ${homeCode} ${homeScore}`,
+                    swapped: false
                 };
+                const revObj = Object.assign({}, scoreObj, {
+                    homeCode: awayCode, awayCode: homeCode,
+                    homeScore: awayScore, awayScore: homeScore,
+                    scoreStr: `${homeCode} ${homeScore} - ${awayCode} ${awayScore}`,
+                    swapped: true
+                });
+
                 ESPN_SCORE_CACHE.gamesByMatchup[`${ep.league}_${key}`] = scoreObj;
+                if (!ESPN_SCORE_CACHE.gamesByMatchup[`${ep.league}_${revKey}`]) {
+                    ESPN_SCORE_CACHE.gamesByMatchup[`${ep.league}_${revKey}`] = revObj;
+                }
                 if (!ESPN_SCORE_CACHE.gamesByMatchup[key] || ep.league === "NFL") {
                     ESPN_SCORE_CACHE.gamesByMatchup[key] = scoreObj;
+                }
+                if (!ESPN_SCORE_CACHE.gamesByMatchup[revKey]) {
+                    ESPN_SCORE_CACHE.gamesByMatchup[revKey] = revObj;
                 }
                 const hDisp = normNameKey((homeObj.team && (homeObj.team.displayName || homeObj.team.name)) || "");
                 const aDisp = normNameKey((awayObj.team && (awayObj.team.displayName || awayObj.team.name)) || "");
                 if (hDisp && aDisp) {
                     ESPN_SCORE_CACHE.gamesByMatchup[`${ep.league}:name:${aDisp}__${hDisp}`] = scoreObj;
+                    if (!ESPN_SCORE_CACHE.gamesByMatchup[`${ep.league}:name:${hDisp}__${aDisp}`]) {
+                        ESPN_SCORE_CACHE.gamesByMatchup[`${ep.league}:name:${hDisp}__${aDisp}`] = revObj;
+                    }
                 }
             });
         } catch (e) {
@@ -3515,10 +3677,12 @@ async function syncEspnLiveScores() {
 
     if (AppState.activeSport === "football") {
         renderPicksFeed();
+        renderPickInspector();
         renderHistoricalLedger();
         renderLiveBottomTicker();
     }
 }
+window.syncEspnLiveScores = syncEspnLiveScores;
 
 window.toggleLedgerVault = function(vaultKey, event) {
     if (event) {
@@ -3707,7 +3871,7 @@ function renderHistoricalLedger() {
     };
     const tally = (key, res) => tallyObj(buckets[key], res);
 
-    let upcomingRowsHTML = "";
+    const upcomingRowsArr = [];
     const renderedMatchups = new Set();
     const activeSlateMatchups = new Set(AppState.processedGames.map(g => `${g.league}_${g.matchup}_${g.weekLabel || "Week 11"}`));
     const recordedPorkysMatchups = new Set();
@@ -3805,10 +3969,56 @@ function renderHistoricalLedger() {
         const espnMatch = getEspnScoreMatch(entryLeague, cleanMatchup, entry.away_full_name || '', entry.home_full_name || '');
         const parsedScores = parseFinalScores(entry, espnMatch);
         const isFinal = entry.status === "FINAL" || Boolean(espnMatch && espnMatch.state === "post");
+        const isLiveArch = Boolean(!isFinal && espnMatch && espnMatch.state === "in");
         if (activeSlateMatchups.has(rematchKey) && !isFinal) return;
 
         const hasGraded = entry.spread_record && ["HIT", "MISS", "BLUE_BALLS", "PUSH"].includes(entry.spread_record.result_tip);
-        if (!isFinal && !hasGraded) return;
+        const commMsArch = entry.commence_time ? Date.parse(entry.commence_time) : NaN;
+        const inActiveScopeEarly = matchesSelectedScope(weekLabel);
+        if (!isFinal && !hasGraded) {
+            // Render non-final archive entries (especially LIVE / IN_PLAY games that dropped off Odds API!) in Active Week table
+            if (!inActiveScopeEarly) return;
+            renderedMatchups.add(rematchKey);
+            if (fullNameKey) renderedMatchups.add(fullNameKey);
+            const kickedArch = !isNaN(commMsArch) && commMsArch <= Date.now();
+            const isLockedArch = Boolean(entry.is_locked || isLiveArch || kickedArch || entry.status === "IN_PLAY");
+            const sortKeyArch = isLiveArch ? 0 : (isLockedArch ? 1 : 2);
+            [{ type: "SPREAD", rec: entry.spread_record }, { type: "TOTAL", rec: entry.total_record }]
+                .filter(x => x.rec)
+                .forEach(({ type, rec }) => {
+                    const isSp = (type === "SPREAD");
+                    const pLbl = cleanLabelCodes(rec.pick_label || rec.player || cleanMatchup);
+                    const vLine = Number(rec.vegas_line !== undefined ? rec.vegas_line : (rec.vegas_closing_line || 0));
+                    const bOdds = Number(rec.odds || -110);
+                    const tProj = Number(rec.tip_proj !== undefined ? rec.tip_proj : vLine);
+                    const tWin = Number(rec.tip_win_pct !== undefined ? rec.tip_win_pct : 50).toFixed(1);
+                    const tEv = Number(rec.tip_ev_pct !== undefined ? rec.tip_ev_pct : 0);
+                    const tier = (rec.tier_badge === "DIVERGENCE" || rec.divergence_quarantined) ? "DIVERGENCE" : (rec.tier_badge || getTierFromEv(tEv));
+                    const bdProj = Number(rec.bd_proj !== undefined ? rec.bd_proj : (rec.balls_deep_proj !== undefined ? rec.balls_deep_proj : tProj));
+                    const bdWin = Number(rec.bd_win_pct !== undefined ? rec.bd_win_pct : (rec.balls_deep_win_pct !== undefined ? rec.balls_deep_win_pct : tWin)).toFixed(1);
+                    const bdEv = Number(rec.bd_ev_pct !== undefined ? rec.bd_ev_pct : (rec.balls_deep_ev_pct !== undefined ? rec.balls_deep_ev_pct : tEv));
+                    const pickTeamClean = cleanTeamCode(rec.pick_team || "");
+                    const isHomeSp = isSp && ((pickTeamClean && pickTeamClean === entryHomeCode) || pLbl.startsWith(`${entryHomeCode} `));
+                    const rowStLabel = isLiveArch
+                        ? renderLiveScorePillHTML(espnMatch, { marketType: isSp ? "spread" : "total", isHomePick: isHomeSp, vegasLine: vLine, projLine: tProj, isUnder: (!isSp && tProj < vLine), sport: "football" }, true)
+                        : (isLockedArch
+                            ? `<span style="color:var(--gold); font-weight:700;">🔒 IN-PLAY (${espnMatch ? espnMatch.scoreStr : "LOCKED"})</span>`
+                            : `<span style="color:var(--text-3);">${formatKickoffShort(entry.commence_time)}</span>`);
+                    const sfLbl = rec.key_alt_label || rec.safe_total_label || rec.safe_floor_label || "--";
+                    const sfWin = Number(rec.key_alt_win_pct || rec.safe_total_win_pct || rec.safe_floor_win_pct || 75.0);
+                    const ceilLbl = rec.bd_alt_label || "--";
+                    const ceilEv = Number(rec.bd_alt_ev_pct || 0);
+                    const rHTML = buildStandardRow(
+                        archId, weekLabel, cleanMatchup, rowStLabel, type, rec.flagship_slot || "",
+                        pLbl, tier, vLine, bOdds, getTierColor(tier),
+                        isSp ? fmtSigned(tProj, 1) : tProj.toFixed(1), tWin, tEv.toFixed(1),
+                        getTierColor(getTierFromEv(bdEv)), isSp ? fmtSigned(bdProj, 1) : bdProj.toFixed(1), bdWin, bdEv.toFixed(1),
+                        sfLbl, sfWin, ceilLbl, ceilEv, "PENDING", 0
+                    );
+                    upcomingRowsArr.push({ sortOrderKey: sortKeyArch, commMs: isNaN(commMsArch) ? 9e15 : commMsArch, rowHTML: rHTML });
+                });
+            return;
+        }
 
         renderedMatchups.add(rematchKey);
         if (fullNameKey) renderedMatchups.add(fullNameKey);
@@ -4133,7 +4343,7 @@ function renderHistoricalLedger() {
                         vaultRows.all_tease.push(rowHTML);
                     }
                 } else if (inActiveScope) {
-                    upcomingRowsHTML += rowHTML;
+                    upcomingRowsArr.push({ sortOrderKey: 2, commMs: isNaN(commMsArch) ? 9e15 : commMsArch, rowHTML });
                 }
             });
     });
@@ -4148,14 +4358,12 @@ function renderHistoricalLedger() {
         renderedMatchups.add(currKey);
 
         const espnMatch = getEspnScoreMatch(g.league, g.matchup, g.awayFullName, g.homeFullName);
-        const kickedOff = g.commenceTime ? (new Date(g.commenceTime).getTime() <= Date.now()) : false;
+        const commMsG = g.commenceTime ? Date.parse(g.commenceTime) : NaN;
+        const kickedOff = !isNaN(commMsG) ? (commMsG <= Date.now()) : false;
         const isFinal = Boolean(espnMatch && espnMatch.state === "post");
-        const isLocked = isFinal || kickedOff || Boolean(espnMatch && espnMatch.state === "in");
-        const statusLabel = isFinal
-            ? `<span style="color:var(--emerald); font-weight:700;">FINAL (${espnMatch.scoreStr})</span>`
-            : (isLocked
-                ? `<span style="color:var(--gold); font-weight:700;">🔒 IN-PLAY (${espnMatch ? espnMatch.scoreStr : "LOCKED"})</span>`
-                : `<span style="color:var(--text-3);">${g.kickoffShort}</span>`);
+        const isLiveG = Boolean(!isFinal && espnMatch && espnMatch.state === "in");
+        const isLocked = isFinal || kickedOff || isLiveG;
+        const sortKeyG = isLiveG ? 0 : (isLocked ? 1 : 2);
 
         const gSpreads = AppState.processedProps.filter(p => p.gameId === g.gameId && p.marketType === "spread").sort(compareModelSideFirst);
         const gTotals = AppState.processedProps.filter(p => p.gameId === g.gameId && p.marketType === "total");
@@ -4164,6 +4372,13 @@ function renderHistoricalLedger() {
             const ledgerTier = p.gatekeeperBlocked ? "PASS" : (p.divergenceQuarantined ? "DIVERGENCE" : (p.tipBadge || getTierFromEv(p.tipEvPct)));
             const fmtTip = isSpread ? fmtSigned(p.tipProjectedMean, 1) : Number(p.tipProjectedMean).toFixed(1);
             const fmtBd = isSpread ? fmtSigned(p.bdProjectedMean, 1) : Number(p.bdProjectedMean).toFixed(1);
+            const rowStatusLabel = isFinal
+                ? `<span style="color:var(--emerald); font-weight:700;">FINAL (${espnMatch.scoreStr})</span>`
+                : (isLiveG
+                    ? renderLiveScorePillHTML(espnMatch, pickToLiveOpts(p, "football"), true)
+                    : (isLocked
+                        ? `<span style="color:var(--gold); font-weight:700;">🔒 IN-PLAY (${espnMatch ? espnMatch.scoreStr : "LOCKED"})</span>`
+                        : `<span style="color:var(--text-3);">${g.kickoffShort}</span>`));
             let gradedTip = "PENDING", missBy = 0;
             if (isFinal && espnMatch) {
                 const res = isSpread
@@ -4171,13 +4386,14 @@ function renderHistoricalLedger() {
                     : gradeTotalByDirection(p.tipProjectedMean < p.baseLine ? "U" : "O", p.baseLine, espnMatch.homeScore, espnMatch.awayScore);
                 gradedTip = res.outcome; missBy = res.missBy;
             }
-            upcomingRowsHTML += buildStandardRow(
-                g.gameId, weekLabel, g.matchup, statusLabel, isSpread ? "SPREAD" : "TOTAL", p.flagshipSlot,
+            const rHTML = buildStandardRow(
+                g.gameId, weekLabel, g.matchup, rowStatusLabel, isSpread ? "SPREAD" : "TOTAL", p.flagshipSlot,
                 p.shortTitle, ledgerTier, p.baseLine, p.baseOdds, getTierColor(ledgerTier),
                 fmtTip, p.tipModelPct.toFixed(1), p.tipEvPct.toFixed(1),
                 getTierColor(getTierFromEv(p.bdEvPct)), fmtBd, p.bdModelPct.toFixed(1), p.bdEvPct.toFixed(1),
                 p.safeFloorLabel, p.safeFloorWinPct, p.bdAltLabel, p.bdAltEvPct, gradedTip, missBy
             );
+            upcomingRowsArr.push({ sortOrderKey: sortKeyG, commMs: isNaN(commMsG) ? 9e15 : commMsG, rowHTML: rHTML });
         });
     });
 
@@ -4426,10 +4642,13 @@ function renderHistoricalLedger() {
         ${activeVaultHTML}
 
         <div class="section-head" style="margin-top:8px;">
-            <span class="mono" style="font-size:12px; font-weight:800; color:var(--text-1);">🕒 ACTIVE WEEK // UPCOMING &amp; IN-PLAY CLOSING LINES</span>
-            <button type="button" class="chip" style="font-size:11px;" onclick="window.toggleLedgerAllCompleted(event)">
-                ${AppState.ledgerShowAllCompleted ? "📋 Showing ALL FBS + NFL" : "🏆 Top-25 NCAA + NFL Only"}
-            </button>
+            <span class="mono" style="font-size:12px; font-weight:800; color:var(--text-1);">🕒 ACTIVE WEEK // UPCOMING &amp; IN-PLAY CLOSING LINES (${upcomingRowsArr.length})</span>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="chip" style="font-size:11px;" onclick="window.syncEspnLiveScores(true)">🔄 Sync Live ESPN Scores</button>
+                <button type="button" class="chip" style="font-size:11px;" onclick="window.toggleLedgerAllCompleted(event)">
+                    ${AppState.ledgerShowAllCompleted ? "📋 Showing ALL FBS + NFL" : "🏆 Top-25 NCAA + NFL Only"}
+                </button>
+            </div>
         </div>
 
         <div class="table-box">
@@ -4440,7 +4659,7 @@ function renderHistoricalLedger() {
                     </tr>
                 </thead>
                 <tbody>
-                    ${upcomingRowsHTML || `<tr><td colspan="7" style="text-align:center; color:var(--text-2); padding:18px;">No upcoming current-week closing lines pending.</td></tr>`}
+                    ${upcomingRowsArr.sort((a, b) => (a.sortOrderKey - b.sortOrderKey) || (a.commMs - b.commMs)).map(x => x.rowHTML).join("") || `<tr><td colspan="7" style="text-align:center; color:var(--text-2); padding:18px;">No upcoming current-week closing lines pending.</td></tr>`}
                 </tbody>
             </table>
         </div>
@@ -4469,7 +4688,8 @@ function renderLiveBottomTicker() {
         const tierCol = getTierColor(topSpread.tipBadge);
 
         if (espnMatch && espnMatch.state === "in") {
-            tickerItems.push(`<span style="color:var(--red); font-weight:800;">🔴 LIVE (${espnMatch.shortDetail || "IN-PLAY"}): ${espnMatch.scoreStr}</span> <span style="color:${tierCol};">[${pickTag}]</span>`);
+            const lst = evalLiveProjectionStatus(espnMatch, pickToLiveOpts(topSpread, "football"));
+            tickerItems.push(`<span style="color:${lst.color}; font-weight:800;">${lst.dot} LIVE (${espnMatch.shortDetail || "IN-PLAY"}): ${espnMatch.scoreStr}</span> <span style="color:${tierCol};">[${pickTag}]</span>`);
         } else if (espnMatch && espnMatch.state === "post") {
             tickerItems.push(`<span style="color:var(--emerald); font-weight:800;">🟢 FINAL: ${espnMatch.scoreStr}</span> <span style="color:${tierCol};">[${pickTag}]</span>`);
         } else {
@@ -4846,8 +5066,12 @@ async function syncEspnHoopsLiveScores(force = false) {
             const awayCode = canonHoopsCode(rawAwayCode);
             const homeScore = parseFloat(homeObj.score || "0");
             const awayScore = parseFloat(awayObj.score || "0");
-            const state = (ev.status && ev.status.type && ev.status.type.state) || "pre";
-            const shortDetail = (ev.status && ev.status.type && ev.status.type.shortDetail) || "";
+            const stObj = (comp.status && comp.status.type) ? comp.status : (ev.status || {});
+            const state = (stObj.type && stObj.type.state) || "pre";
+            const shortDetail = (stObj.type && stObj.type.shortDetail) || "";
+            const period = Number(stObj.period || 1);
+            const displayClock = String(stObj.displayClock || "");
+            const elapsedFrac = parseLiveElapsedFrac(period, displayClock, shortDetail, "ncaab");
             const venue = comp.venue || {};
             const addr = venue.address || {};
             const dateIso = String(comp.date || ev.date || "").slice(0, 10);
@@ -4859,6 +5083,7 @@ async function syncEspnHoopsLiveScores(force = false) {
                 eventId: eid,
                 dateIso,
                 homeCode, awayCode, homeScore, awayScore, state, shortDetail,
+                period, displayClock, elapsedFrac,
                 scoreStr: `${awayCode} ${awayScore} - ${homeCode} ${homeScore}`,
                 neutralSite: Boolean(comp.neutralSite),
                 venueName: venue.fullName || "",
@@ -4927,6 +5152,7 @@ async function syncEspnHoopsLiveScores(force = false) {
 
     if (AppState.activeSport === "ncaab") {
         renderHoopsPicksFeed();
+        renderHoopsPickInspector();
         renderHoopsHistoricalLedger();
         renderHoopsLiveBottomTicker();
     }
@@ -5779,7 +6005,7 @@ function renderHoopsPicksFeed() {
                             ${g.postseasonRegime === "MARCH_MADNESS" ? `<span class="badge b-gold">🏆 ${g.tournamentRound || "MARCH MADNESS"}</span>` : (g.postseasonRegime === "CONF_TOURNEY" ? `<span class="badge b-cyan">🏆 CONF TOURNEY</span>` : "")}
                             <span>${aRk}${g.awayTeam} @ ${hRk}${g.homeTeam}</span>
                             <span class="mono" style="font-size:11px; color:var(--text-2); font-weight:600;">
-                                ${isLive ? `<strong style="color:var(--gold);">🔴 ${espnM.shortDetail || "LIVE"} · ${espnM.scoreStr}</strong>` : g.tipoffShort}
+                                ${isLive ? renderLiveScorePillHTML(espnM, pickToLiveOpts([spreadProp, totalProp, mlProp].find(x => x && x.propKey === HoopsState.selectedPropKey) || spreadProp || totalProp || mlProp, "ncaab")) : g.tipoffShort}
                             </span>
                             ${eliteBadge}${slotBadge}${convBadge}${rawDogBadge}${customBadge}
                         </div>
@@ -5811,14 +6037,16 @@ function renderHoopsPicksFeed() {
         const inSlip = HoopsState.selectedParlayLegs.has(p.propKey);
         const col = getTierColor(p.tierBadge);
         const isMl = (p.marketType === "moneyline");
+        const espnMRow = getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName, g.slateDate);
+        const isLiveRow = Boolean(espnMRow && espnMRow.state === "in");
         const projDisp = isMl ? `${p.activeModelPct.toFixed(0)}% Win` : (p.marketType === "spread" ? fmtSigned(p.projectedMean, 1) : Number(p.projectedMean).toFixed(1));
         return `
-            <div class="pick-row ${isSel ? "selected" : ""}" onclick="window.selectPick('${p.propKey}', true)">
+            <div class="pick-row ${isSel ? "selected" : ""} ${isLiveRow ? "is-live" : ""}" onclick="window.selectPick('${p.propKey}', true)">
                 <div class="pick-id-col">
                     <div class="pick-top-meta">
                         <span class="badge b-cbb">NCAAB</span>
                         <span>•</span>
-                        <span>${g.tipoffShort}</span>
+                        <span>${isLiveRow ? renderLiveScorePillHTML(espnMRow, pickToLiveOpts(p, "ncaab")) : g.tipoffShort}</span>
                         <span>•</span>
                         <span>${g.venueLabel}</span>
                     </div>
@@ -5919,6 +6147,7 @@ function renderHoopsPickInspector() {
         </div>
 
         <div class="insp-body">
+            ${renderLiveInspectorBannerHTML(getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName, g.slateDate), pickToLiveOpts(p, "ncaab"))}
             ${p.convLabel ? `<div class="guardrail-alert ${p.hotStreakVeto ? "hard" : "warn"}" style="${p.isTierA ? "border-color:var(--gold-bd); background:var(--gold-bg); color:var(--gold);" : (p.isP1Elite ? "border-color:var(--purple-bd); background:var(--purple-bg); color:var(--purple);" : (p.tierBadge === "SMASH" ? "border-color:var(--emerald-bd); background:var(--emerald-bg); color:var(--emerald);" : ""))}">${p.isTierA ? "🎯 TIER A · P1 ELITE — " : (p.isP1Elite ? "💎 P1 ELITE · TIER B — " : "")}${p.convLabel}${p.isTierA ? " · Verified 63.0% (-110) / 74.8% Alt" : (p.isP1Elite ? " · P1 Elite 61.4% (-110) / 71.4% Alt" : "")}</div>` : ""}
             ${g.unratedTeam
                 ? `<div class="guardrail-alert hard">🛑 UNRATED TEAM BLIND SPOT — One team has 0 rated D-I games on file. Spread, Total &amp; Moneyline are quarantined from SMASH, 5-Pack &amp; Raw Dogs.</div>`
@@ -6636,8 +6865,13 @@ function renderHoopsHistoricalLedger() {
                     const sfLabel = rec.safe_floor_label || (isSp ? `Alt ${fmtSigned(vLine + 4.5, 1)} (-185)` : `Alt ${rec.direction || "O"} ${vLine} (-175)`);
                     const sfWin = Number(rec.safe_floor_win_pct || 76.0).toFixed(1);
                     const ceilLbl = rec.bd_alt_label || (isSp ? `Alt ${fmtSigned(Math.floor(vLine - 3.5) + 0.5, 1)} (+145)` : `Alt ${rec.direction || "O"} ${vLine} (+155)`);
+                    const isHomeSpRow = isSp && ((rec.is_home !== undefined) ? Boolean(rec.is_home) : (canonHoopsCode(rec.pick_team || "") === canonHoopsCode(e.home_team || "")));
+                    const isUnderRow = !isSp && (String(rec.direction || (tipProj < vLine ? "U" : "O")).toUpperCase() === "U");
+                    const rowStatusLabel = isLive
+                        ? renderLiveScorePillHTML(espnM, { marketType: isSp ? "spread" : "total", isHomePick: isHomeSpRow, vegasLine: vLine, projLine: tipProj, isUnder: isUnderRow, sport: "ncaab" }, true)
+                        : statusLabel;
                     const rowHTML = buildStandardRow(
-                        eid, dtEst, displayMatchup, statusLabel, type, rec.flagship_slot || "",
+                        eid, dtEst, displayMatchup, rowStatusLabel, type, rec.flagship_slot || "",
                         rec.pick_label || displayMatchup, tier, eliteTag, "",
                         isSp ? fmtSigned(vLine, 1) : vLine, Number(rec.odds || -110),
                         getTierColor(tier), isSp ? fmtSigned(tipProj, 1) : tipProj.toFixed(1), tipWin, tipEv.toFixed(1),
@@ -6936,8 +7170,9 @@ function renderHoopsHistoricalLedger() {
             const isSp = (p.marketType === "spread");
             const tier = p.divergenceQuarantined ? "DIVERGENCE" : (p.tipBadge || getTierFromEv(p.tipEvPct));
             const eliteTag = p.isTierA ? ` <span class="badge b-gold">🎯 TIER A</span>` : (p.isP1Elite ? ` <span class="badge b-purple">💎 P1 ELITE</span>` : "");
+            const rowStatusLabel = isLive ? renderLiveScorePillHTML(espnM, pickToLiveOpts(p, "ncaab"), true) : statusLabel;
             const rowHTML = buildStandardRow(
-                g.gameId, dtEst, g.matchup, statusLabel, isSp ? "SPREAD" : "TOTAL", p.flagshipSlot || "",
+                g.gameId, dtEst, g.matchup, rowStatusLabel, isSp ? "SPREAD" : "TOTAL", p.flagshipSlot || "",
                 p.shortTitle, tier, eliteTag, "",
                 isSp ? fmtSigned(p.baseLine, 1) : p.baseLine, p.baseOdds,
                 getTierColor(tier), isSp ? fmtSigned(p.tipProjectedMean, 1) : Number(p.tipProjectedMean).toFixed(1), p.tipModelPct.toFixed(1), p.tipEvPct.toFixed(1),
@@ -7307,7 +7542,7 @@ function renderHoopsLiveBottomTicker() {
         const topSp = HoopsState.processedProps.filter(p => p.gameId === g.gameId && p.marketType === "spread").sort(compareModelSideFirst)[0];
         if (!topSp) return;
         const tag = `${topSp.shortTitle} (${topSp.tipEvPct > 0 ? "+" : ""}${topSp.tipEvPct.toFixed(1)}% EV)`;
-        if (em && em.state === "in") items.push(`<span style="color:var(--red); font-weight:800;">🔴 LIVE (${em.shortDetail}): ${em.scoreStr}</span> <span>[${tag}]</span>`);
+        if (em && em.state === "in") { const lst = evalLiveProjectionStatus(em, pickToLiveOpts(topSp, "ncaab")); items.push(`<span style="color:${lst.color}; font-weight:800;">${lst.dot} LIVE (${em.shortDetail}): ${em.scoreStr}</span> <span>[${tag}]</span>`); }
         else if (em && em.state === "post") items.push(`<span style="color:var(--emerald); font-weight:800;">🟢 FINAL: ${em.scoreStr}</span> <span>[${tag}]</span>`);
         else items.push(`<span style="color:#fb923c; font-weight:700;">🏀 ${g.tipoffShort}: ${g.matchup} (${g.m7.venueLocation || g.m7.venueName})</span> <span style="color:${getTierColor(topSp.tipBadge)};">[${tag}]</span>`);
     });
