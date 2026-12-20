@@ -1778,6 +1778,45 @@
     }
 
   </style>
+  <link rel="stylesheet" href="./css/win97.css?v=1" />
+  <style>
+    /* Win97 Chrome Sync for Odds Refresh Schedule Strip & Panel */
+    .schedule-bar {
+      background: #141720;
+      border-top: 1px solid #2b3142;
+      border-bottom: 1px solid #050608;
+    }
+    .sched-pill {
+      border-radius: 0;
+      background: #0b0d12;
+      border-top: 1px solid #050608;
+      border-left: 1px solid #050608;
+      border-right: 1px solid #2d3448;
+      border-bottom: 1px solid #2d3448;
+    }
+    .sched-panel {
+      background: #12151d;
+      border-top: 1px solid #2b3142;
+    }
+    .sched-card {
+      border-radius: 0;
+      background: #161a24;
+      border-top: 2px solid #2e3549;
+      border-left: 2px solid #2e3549;
+      border-right: 2px solid #06070a;
+      border-bottom: 2px solid #06070a;
+    }
+    .sched-card.active-sport-card {
+      border-top-color: #3a5b8c;
+      border-left-color: #3a5b8c;
+    }
+    .sched-card-head {
+      background: linear-gradient(90deg, #1b365d, #13233d);
+      margin: -12px -14px 10px -14px;
+      padding: 6px 10px;
+      border-bottom: 1px solid #06070a;
+    }
+  </style>
 </head>
 <body>
 
@@ -2218,6 +2257,7 @@
   <!-- Live Engine & Controller Scripts -->
   <script src="./js/math_engine.js?v=3360"></script>
   <script src="./js/app_controller.js?v=2690"></script>
+  <script src="./js/badge_tooltips.js?v=1"></script>
 
   <!-- Self-Contained Odds Refresh Schedule & Live Last-Sync Controller -->
   <script>
