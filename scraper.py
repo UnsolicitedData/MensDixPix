@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.10 — THESCORE #1 $0 FALLBACK & ML BACKFILL + 0-CREDIT DUAL-KEY BALANCE CHECK + LIVE GAME CARRY-FORWARD + TRO GUARD)
+DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.11 — NWS+OPEN-METEO CROSS-REF WEATHER + ESPN×THESCORE VENUE VERIFY + THURSDAY WEEKLY 6-PACK LOCK + LATE WX SHIFT)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -62,6 +62,13 @@ THESCORE_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
     "Accept": "application/json"
 }
+
+NWS_HEADERS = {
+    "User-Agent": "DixPixQuantEngine/250.11 (https://unsoliciteddata.github.io/MensDixPix/, ops@dixpix.app)",
+    "Accept": "application/geo+json"
+}
+NWS_POINTS_CACHE = {}
+NWS_HOURLY_CACHE = {}
 
 GOLDEN_RATIO_PHI = 1.6180339887
 GOLDEN_PLAY_SCALER = 38.5145
@@ -2057,6 +2064,318 @@ def fetch_live_stadium_weather(home_meta):
 
     return weather_payload
 
+def _parse_nws_wind_mph(wind_str):
+    """Parses NWS windSpeed/windGust strings like '12 mph', '10 to 15 mph', or QuantitativeValue dicts."""
+    if wind_str is None:
+        return None
+    if isinstance(wind_str, dict):
+        val = wind_str.get("value")
+        if val is None:
+            return None
+        try:
+            v = float(val)
+            unit = str(wind_str.get("unitCode") or "").lower()
+            if "km_h" in unit or "km/h" in unit:
+                return v * 0.621371
+            if "m_s" in unit or "m/s" in unit:
+                return v * 2.23694
+            if "kt" in unit or "knot" in unit:
+                return v * 1.15078
+            return v
+        except Exception:
+            return None
+    nums = [float(x) for x in re.findall(r"\d+(?:\.\d+)?", str(wind_str))]
+    if not nums:
+        return None
+    if len(nums) >= 2:
+        return round((nums[0] + nums[1]) / 2.0, 1)
+    return round(nums[0], 1)
+
+
+def _is_us_nws_covered(lat, lon):
+    """True for CONUS, Alaska, Hawaii, and Puerto Rico/USVI (NWS api.weather.gov coverage)."""
+    try:
+        la, lo = float(lat), float(lon)
+        return (17.5 <= la <= 72.0) and (-170.0 <= lo <= -64.5)
+    except Exception:
+        return False
+
+
+def _nws_short_to_wmo_and_precip(short_fc, pop_pct):
+    """Maps NWS shortForecast + PoP% into (wmo_code, est_precip_mm, est_snow_cm)."""
+    sf = str(short_fc or "").lower()
+    pop = float(pop_pct or 0.0)
+    if pop < 30.0 and not any(k in sf for k in ("thunderstorm", "blizzard", "heavy rain", "heavy snow")):
+        return 0, 0.0, 0.0
+    if "blizzard" in sf or "heavy snow" in sf:
+        return 75, 2.5, 2.5
+    if "snow" in sf or "flurr" in sf or "wintry" in sf:
+        return (73 if pop >= 60 else 71), (1.2 if pop >= 60 else 0.4), (1.2 if pop >= 60 else 0.4)
+    if "thunder" in sf or "t-storm" in sf:
+        return 95, (5.5 if pop >= 60 else 3.0), 0.0
+    if "freezing rain" in sf or "sleet" in sf or "ice" in sf:
+        return 66, 2.0, 0.0
+    if "heavy rain" in sf:
+        return 65, 5.5, 0.0
+    if "rain" in sf or "shower" in sf or "drizzle" in sf:
+        if "light" in sf or "drizzle" in sf or "slight" in sf or pop < 50:
+            return 51, 0.5, 0.0
+        return (63 if pop >= 65 else 61), (2.2 if pop >= 65 else 1.1), 0.0
+    return 0, 0.0, 0.0
+
+
+def fetch_nws_kickoff_hourly_weather(lat, lon, commence_time_iso, now_utc=None):
+    """
+    Fetches official US National Weather Service (api.weather.gov) hourly forecast
+    across the 3-hour kickoff window (kickoff, +1h, +2h weighted 40% / 35% / 25%).
+    Returns None cleanly for non-US venues, >7-day lookaheads, or NWS transient errors.
+    """
+    if not commence_time_iso or not _is_us_nws_covered(lat, lon):
+        return None
+    dt_kick = _parse_iso_dt_utc(commence_time_iso)
+    if not dt_kick:
+        return None
+    ref_now = now_utc or datetime.now(timezone.utc)
+    hrs_ahead = (dt_kick - ref_now).total_seconds() / 3600.0
+    if hrs_ahead < -2.5 or hrs_ahead > 162.0:
+        return None
+
+    lat_4 = round(float(lat), 4)
+    lon_4 = round(float(lon), 4)
+    pt_key = f"{lat_4:.4f},{lon_4:.4f}"
+
+    hourly_url = NWS_POINTS_CACHE.get(pt_key)
+    if hourly_url is None:
+        try:
+            rp = requests.get(f"https://api.weather.gov/points/{pt_key}", headers=NWS_HEADERS, timeout=7)
+            if rp.status_code == 200:
+                hourly_url = ((rp.json().get("properties") or {}).get("forecastHourly") or "").strip()
+            else:
+                hourly_url = ""
+        except Exception:
+            hourly_url = ""
+        NWS_POINTS_CACHE[pt_key] = hourly_url
+
+    if not hourly_url:
+        return None
+
+    periods = NWS_HOURLY_CACHE.get(hourly_url)
+    if periods is None:
+        try:
+            rh = requests.get(hourly_url, headers=NWS_HEADERS, timeout=8)
+            if rh.status_code == 200:
+                periods = (rh.json().get("properties") or {}).get("periods") or []
+            else:
+                periods = []
+        except Exception:
+            periods = []
+        NWS_HOURLY_CACHE[hourly_url] = periods
+
+    if not periods:
+        return None
+
+    # Parse ISO startTime on NWS periods and match kickoff hour (closest within 75 min)
+    parsed_p = []
+    for p in periods:
+        st_s = str(p.get("startTime") or "").strip()
+        if not st_s:
+            continue
+        try:
+            p_dt = datetime.fromisoformat(st_s.replace("Z", "+00:00")).astimezone(timezone.utc)
+            parsed_p.append((p_dt, p))
+        except Exception:
+            continue
+    if not parsed_p:
+        return None
+
+    best_idx = min(range(len(parsed_p)), key=lambda i: abs((parsed_p[i][0] - dt_kick).total_seconds()))
+    if abs((parsed_p[best_idx][0] - dt_kick).total_seconds()) > 4500:
+        return None
+
+    win_pairs = [(i, wt) for i, wt in ((best_idx, 0.40), (best_idx + 1, 0.35), (best_idx + 2, 0.25)) if 0 <= i < len(parsed_p)]
+    w_sum = sum(wt for _, wt in win_pairs) or 1.0
+
+    t_acc = w_acc = g_acc = pop_acc = 0.0
+    g_w = 0.0
+    shorts = []
+    best_wmo = 0
+    best_p_mm = 0.0
+    best_s_cm = 0.0
+
+    for i, wt in win_pairs:
+        p = parsed_p[i][1]
+        raw_t = p.get("temperature")
+        t_unit = str(p.get("temperatureUnit") or "F").upper()
+        if isinstance(raw_t, dict):
+            tv = float(raw_t.get("value", 54.0))
+            if "degc" in str(raw_t.get("unitCode") or "").lower():
+                tv = (tv * 9.0 / 5.0) + 32.0
+        else:
+            tv = float(raw_t if raw_t is not None else 54.0)
+            if t_unit == "C":
+                tv = (tv * 9.0 / 5.0) + 32.0
+        t_acc += wt * tv
+
+        wv = _parse_nws_wind_mph(p.get("windSpeed"))
+        w_acc += wt * (wv if wv is not None else 6.0)
+
+        gv = _parse_nws_wind_mph(p.get("windGust"))
+        if gv is not None:
+            g_acc += wt * gv
+            g_w += wt
+
+        pop_obj = p.get("probabilityOfPrecipitation") or {}
+        pop_v = float(pop_obj.get("value") or 0.0) if isinstance(pop_obj, dict) else 0.0
+        pop_acc += wt * pop_v
+
+        sf = str(p.get("shortForecast") or "").strip()
+        if sf:
+            shorts.append(sf)
+        wmo_i, p_i, s_i = _nws_short_to_wmo_and_precip(sf, pop_v)
+        if wmo_i in SNOW_WMO_CODES or (wmo_i > best_wmo and best_wmo not in SNOW_WMO_CODES):
+            best_wmo = wmo_i
+        best_p_mm = max(best_p_mm, p_i)
+        best_s_cm = max(best_s_cm, s_i)
+
+    return {
+        "temperature_f": round(t_acc / w_sum, 1),
+        "wind_mph": round(w_acc / w_sum, 1),
+        "wind_gusts_mph": round(g_acc / g_w, 1) if g_w > 0 else None,
+        "pop_pct": int(round(pop_acc / w_sum)),
+        "short_forecast": shorts[0] if shorts else "",
+        "wmo_code": best_wmo,
+        "est_precip_mm": round(best_p_mm, 2),
+        "est_snow_cm": round(best_s_cm, 2),
+        "hrs_ahead": round(hrs_ahead, 1),
+        "nws_grid_url": hourly_url
+    }
+
+
+def reconcile_nws_and_open_meteo_weather(om_weather, nws_weather):
+    """
+    Cross-references official US National Weather Service (NWS) hourly forecast against Open-Meteo
+    for maximum kickoff accuracy WITHOUT changing a single model weight or drag formula:
+      - Inside 72h (NWS local WFO human-refined NDFD sweet spot): 80% NWS / 20% Open-Meteo when
+        models agree, or 70% NWS / 30% Open-Meteo if they diverge sharply (kills single-model spikes).
+      - 72h-162h: 65% NWS / 35% Open-Meteo.
+      - Keeps Open-Meteo's barometric surface_pressure (hPa) & continuous mm/hr precip/snowfall.
+      - Cross-checks storm/precip signals: catches localized NWS thunderstorms/snow missed by Open-Meteo,
+        and clears phantom <0.6 mm/hr Open-Meteo drizzle when NWS reports dry (PoP <= 15%).
+    """
+    out = dict(om_weather or {})
+    if out.get("is_dome"):
+        out["weather_crosscheck"] = {"primary": "DOME", "note": "Indoor climate-controlled venue"}
+        return out
+
+    om_t = float(out.get("temperature_f", 54.0))
+    om_w = float(out.get("wind_mph", 6.5))
+    om_g = float(out.get("wind_gusts_mph", om_w))
+    om_pr = float(out.get("precipitation", 0.0) or 0.0)
+    om_rn = float(out.get("rain", 0.0) or 0.0)
+    om_sn = float(out.get("snowfall", 0.0) or 0.0)
+    om_wc = int(out.get("weather_code", 0) or 0)
+    sh_mult = float(out.get("shelter_mult", 1.0) or 1.0)
+
+    if not nws_weather:
+        out["weather_crosscheck"] = {
+            "primary": "OpenMeteo_Only",
+            "om_temp_f": round(om_t, 1),
+            "om_wind_mph": round(om_w, 1),
+            "note": "Outside NWS 7-day/US window — Open-Meteo 3h kickoff forecast active"
+        }
+        return out
+
+    nws_t = float(nws_weather["temperature_f"])
+    nws_w = float(nws_weather["wind_mph"])
+    nws_g = nws_weather.get("wind_gusts_mph")
+    nws_pop = int(nws_weather.get("pop_pct", 0))
+    nws_sf = str(nws_weather.get("short_forecast") or "")
+    hrs_ahead = float(nws_weather.get("hrs_ahead", 48.0))
+
+    temp_diff = round(abs(nws_t - om_t), 1)
+    wind_diff = round(abs(nws_w - om_w), 1)
+
+    # Accuracy weighting: NWS WFO human-refined NDFD is strongest inside 72h; smooth blend damps outliers
+    if hrs_ahead <= 72.0:
+        w_nws = 0.70 if (wind_diff > 6.0 or temp_diff > 8.0) else 0.80
+    else:
+        w_nws = 0.65
+
+    final_t = round((w_nws * nws_t) + ((1.0 - w_nws) * om_t), 1)
+    final_w = round((w_nws * nws_w) + ((1.0 - w_nws) * om_w), 1)
+    if nws_g is not None:
+        final_g = round(max(final_w, (w_nws * float(nws_g)) + ((1.0 - w_nws) * om_g)), 1)
+    else:
+        # Anchor Open-Meteo gust excess onto reconciled sustained wind so global gust spikes can't hijack NWS
+        om_excess = max(0.0, om_g - om_w)
+        final_g = round(max(final_w, final_w + om_excess * 0.75), 1)
+
+    final_pr, final_rn, final_sn, final_wc = om_pr, om_rn, om_sn, om_wc
+    nws_wmo = int(nws_weather.get("wmo_code", 0) or 0)
+    nws_p_est = float(nws_weather.get("est_precip_mm", 0.0) or 0.0)
+    nws_s_est = float(nws_weather.get("est_snow_cm", 0.0) or 0.0)
+
+    if nws_wmo > 0 and nws_pop >= 55:
+        if nws_s_est > final_sn:
+            final_sn = round(nws_s_est, 2)
+        if nws_p_est > final_pr:
+            final_pr = round(nws_p_est, 2)
+            if final_sn == 0.0:
+                final_rn = round(max(final_rn, nws_p_est), 2)
+        if nws_wmo in SNOW_WMO_CODES or (nws_wmo > final_wc and final_wc not in SNOW_WMO_CODES):
+            final_wc = nws_wmo
+    elif nws_pop <= 15 and nws_wmo == 0 and om_pr < 0.6 and om_sn == 0.0:
+        # NWS confirms dry sky — clear phantom Open-Meteo micro-drizzle
+        final_pr = 0.0
+        final_rn = 0.0
+        if final_wc in RAIN_WMO_CODES and final_wc < 63:
+            final_wc = 0
+
+    out["temperature_f"] = final_t
+    out["wind_mph"] = final_w
+    out["wind_gusts_mph"] = final_g
+    out["precipitation"] = round(final_pr, 2)
+    out["rain"] = round(final_rn, 2)
+    out["snowfall"] = round(final_sn, 2)
+    out["weather_code"] = final_wc
+
+    # Recompute exact v250 effective wind, badges & smooth_wind_drag using untouched v250 functions
+    if HAS_V250_CORE and hasattr(v250, "compute_effective_wind"):
+        out["eff_wind_mph"] = v250.compute_effective_wind(final_w, final_g, shelter_mult=sh_mult)
+    else:
+        gust_add = min(5.0, 0.20 * max(0.0, final_g - final_w))
+        out["eff_wind_mph"] = round((final_w + gust_add) * sh_mult, 1)
+
+    if HAS_V250_CORE and hasattr(v250, "smooth_wind_drag"):
+        try:
+            out["smooth_wind_drag"] = v250.smooth_wind_drag(False, final_w, final_g, final_pr, shelter_mult=sh_mult, w_code=final_wc, snow=final_sn)
+        except TypeError:
+            out["smooth_wind_drag"] = v250.smooth_wind_drag(False, final_w, final_g, final_pr, shelter_mult=sh_mult)
+
+    if HAS_V250_CORE and hasattr(v250, "derive_weather_badges"):
+        try:
+            out["weather_badges"] = v250.derive_weather_badges(final_t, final_w, final_g, final_rn, final_sn, final_pr, final_wc, is_dome=False, shelter_mult=sh_mult)
+        except TypeError:
+            out["weather_badges"] = derive_weather_badges(final_t, final_w, final_g, final_rn, final_sn, final_pr, final_wc, is_dome=False)
+    else:
+        out["weather_badges"] = derive_weather_badges(final_t, final_w, final_g, final_rn, final_sn, final_pr, final_wc, is_dome=False)
+
+    out["weather_source"] = f"NWS+OpenMeteo ({int(round(w_nws * 100))}/{int(round((1.0 - w_nws) * 100))})"
+    out["weather_crosscheck"] = {
+        "primary": "NWS+OpenMeteo",
+        "nws_weight_pct": int(round(w_nws * 100)),
+        "nws_temp_f": nws_t,
+        "om_temp_f": round(om_t, 1),
+        "nws_wind_mph": nws_w,
+        "om_wind_mph": round(om_w, 1),
+        "nws_pop_pct": nws_pop,
+        "nws_short": nws_sf,
+        "temp_diff_f": temp_diff,
+        "wind_diff_mph": wind_diff
+    }
+    return out
+
+
 def _norm_venue_key(name):
     if not name:
         return ""
@@ -3278,6 +3597,7 @@ def fetch_thescore_football_feed(league_label, days_back=4, days_forward=10):
     pregame_games = []
     ml_lookup = {}
     finals_lookup = {}
+    venue_lookup = {}
     ev_total = ev_finals = 0
 
     try:
@@ -3298,6 +3618,19 @@ def fetch_thescore_football_feed(league_label, days_back=4, days_forward=10):
             a_full = _resolve_registry_full_name_for_thescore(league_label, a_raw, a_ab)
             commence_iso = _normalize_thescore_fb_utc(ev.get("game_date") or "")
             ev_dt_ymd = commence_iso[:10]
+
+            # Index venue/stadium metadata for ESPN vs. theScore Dual-Source Venue Cross-Check ($0)
+            ts_stadium = str(ev.get("stadium") or "").strip()
+            ts_loc = str(ev.get("location") or "").strip()
+            if ts_stadium or ts_loc:
+                v_rec = {"stadium": ts_stadium, "location": ts_loc, "commence_date": ev_dt_ymd}
+                h_nk_v, a_nk_v = normalize_team_key(h_full), normalize_team_key(a_full)
+                if a_ab and h_ab:
+                    venue_lookup[f"code:{a_ab}__{h_ab}"] = v_rec
+                    venue_lookup.setdefault(f"code:{h_ab}__{a_ab}", v_rec)
+                if a_nk_v and h_nk_v:
+                    venue_lookup[f"name:{a_nk_v}__{h_nk_v}"] = v_rec
+                    venue_lookup.setdefault(f"name:{h_nk_v}__{a_nk_v}", v_rec)
 
             fh_sc, fa_sc, is_fin = _extract_thescore_fb_final(ev)
             if is_fin:
@@ -3368,9 +3701,88 @@ def fetch_thescore_football_feed(league_label, days_back=4, days_forward=10):
         print(f"[theScore {league_label} Notice] {e}")
 
     print(f"[theScore - {league_label}] Synced {ev_total} events ({len(pregame_games)} pre-game w/odds, {ev_finals} FINAL w/scores, $0 credits).", flush=True)
-    res = {"pregame_games": pregame_games, "ml_lookup": ml_lookup, "finals_lookup": finals_lookup}
+    res = {"pregame_games": pregame_games, "ml_lookup": ml_lookup, "finals_lookup": finals_lookup, "venue_lookup": venue_lookup}
     THESCORE_FB_CACHE[league_label] = res
     return res
+
+
+def cross_check_football_venue(league, away_code, home_code, away_full, home_full, espn_venue_info, neutral_ov, resolved_venue_name, ts_venue_lookup):
+    """
+    ESPN vs. theScore Dual-Source Venue Cross-Check:
+      - Verifies that ESPN's venue/city (or verified override) matches theScore's stadium/location.
+      - Flags venue_mismatch_alert=True ONLY when both sources report explicit, conflicting cities/stadiums
+        and no explicit neutral-site override already resolved the game.
+    """
+    ts_v = None
+    if isinstance(ts_venue_lookup, dict):
+        ac, hc = _norm_fb_code(away_code), _norm_fb_code(home_code)
+        an, hn = normalize_team_key(away_full), normalize_team_key(home_full)
+        ts_v = (
+            ts_venue_lookup.get(f"name:{an}__{hn}")
+            or ts_venue_lookup.get(f"code:{ac}__{hc}")
+            or ts_venue_lookup.get(f"name:{hn}__{an}")
+            or ts_venue_lookup.get(f"code:{hc}__{ac}")
+        )
+
+    espn_name = str((espn_venue_info or {}).get("venue_name") or resolved_venue_name or "").strip()
+    espn_city = str((espn_venue_info or {}).get("city") or "").strip()
+    espn_state = str((espn_venue_info or {}).get("state") or "").strip()
+    espn_disp = f"{espn_name}{f' ({espn_city}, {espn_state})' if espn_city else ''}".strip()
+
+    ts_stad = str((ts_v or {}).get("stadium") or "").strip()
+    ts_loc = str((ts_v or {}).get("location") or "").strip()
+    ts_disp = f"{ts_stad}{f' ({ts_loc})' if ts_loc else ''}".strip()
+
+    if neutral_ov and neutral_ov.get("neutral") and neutral_ov.get("venue"):
+        return {
+            "status": "OVERRIDE_VERIFIED",
+            "verified": True,
+            "mismatch_alert": False,
+            "espn_venue": espn_disp or neutral_ov.get("venue", ""),
+            "thescore_venue": ts_disp,
+            "note": f"Verified neutral override: {neutral_ov.get('venue')}"
+        }
+
+    if not ts_v or (not ts_stad and not ts_loc) or (not espn_name and not espn_city):
+        return {
+            "status": "SINGLE_SOURCE",
+            "verified": True,
+            "mismatch_alert": False,
+            "espn_venue": espn_disp,
+            "thescore_venue": ts_disp,
+            "note": "Single-source venue metadata"
+        }
+
+    _STOP = {"stadium", "field", "bowl", "park", "arena", "center", "memorial", "complex", "the", "at", "of", "and", "university", "college", "bank", "credit", "union"}
+
+    def _toks(s):
+        return {t for t in _norm_venue_key(s).split() if len(t) >= 3 and t not in _STOP}
+
+    e_city_n = _norm_venue_key(espn_city)
+    ts_loc_n = _norm_venue_key(ts_loc)
+    city_match = bool(e_city_n and ts_loc_n and (e_city_n in ts_loc_n or ts_loc_n.split(",")[0].strip() in e_city_n))
+    e_toks = _toks(f"{espn_name} {espn_city}")
+    t_toks = _toks(f"{ts_stad} {ts_loc}")
+    tok_overlap = bool(e_toks and t_toks and (e_toks & t_toks))
+
+    if city_match or tok_overlap:
+        return {
+            "status": "MATCHED",
+            "verified": True,
+            "mismatch_alert": False,
+            "espn_venue": espn_disp,
+            "thescore_venue": ts_disp,
+            "note": f"ESPN & theScore agree ({espn_name or espn_city})"
+        }
+
+    return {
+        "status": "MISMATCH",
+        "verified": False,
+        "mismatch_alert": True,
+        "espn_venue": espn_disp,
+        "thescore_venue": ts_disp,
+        "note": f"Venue mismatch: ESPN='{espn_disp}' vs theScore='{ts_disp}'"
+    }
 
 
 def _backfill_missing_football_mls(games_list, league_label):
@@ -4648,6 +5060,12 @@ def build_master_payload():
                 pass
 
     prefetch_all_stadium_weather(home_metas_for_weather)
+    ts_venues_by_lg = {
+        "NFL": (THESCORE_FB_CACHE.get("NFL") or {}).get("venue_lookup") or {},
+        "NCAA": (THESCORE_FB_CACHE.get("NCAA") or {}).get("venue_lookup") or {},
+    }
+    venue_check_stats = {"MATCHED": 0, "OVERRIDE_VERIFIED": 0, "SINGLE_SOURCE": 0, "MISMATCH": 0}
+    nws_wx_stats = {"nws_reconciled": 0, "om_only": 0}
     prefetched_injuries = {}
     if injury_event_tasks:
         with ThreadPoolExecutor(max_workers=10) as inj_pool:
@@ -4720,6 +5138,12 @@ def build_master_payload():
         venue_is_dome = neutral_ov["is_dome"] if neutral_ov else bool(home_meta.get("is_dome", False))
         venue_tz = neutral_ov.get("tz", home_meta["tz"]) if neutral_ov else home_meta["tz"]
 
+        venue_check = cross_check_football_venue(
+            game_league, away_code, home_code, away_full, home_full,
+            espn_venue_info, neutral_ov, venue_name, ts_venues_by_lg.get(game_league)
+        )
+        venue_check_stats[venue_check["status"]] = venue_check_stats.get(venue_check["status"], 0) + 1
+
         travel_miles = calc_haversine_miles(away_meta["lat"], away_meta["lon"], venue_lat, venue_lon)
         tz_shift = 0 if is_neutral_site else (venue_tz - away_meta["tz"])
 
@@ -4762,11 +5186,18 @@ def build_master_payload():
             if away_code in inj_map:
                 away_inj = inj_map[away_code]
 
-        # v250.1 REAL KICKOFF-HOUR WEATHER (&hourly= matched to exact UTC commence_time; zero 6.5 mph fallback!)
+        # v250.11 DUAL-SOURCE KICKOFF WEATHER: Official NWS (api.weather.gov) + Open-Meteo Cross-Reference
         if HAS_V250_CORE:
             env_weather = v250.fetch_kickoff_hourly_weather(venue_lat, venue_lon, commence_str, elev_m=venue_elev_m, is_dome=venue_is_dome, home_code=("" if is_neutral_site else home_code))
         else:
             env_weather = fetch_live_stadium_weather(home_meta)
+        if not env_weather.get("is_dome"):
+            nws_kick_wx = fetch_nws_kickoff_hourly_weather(venue_lat, venue_lon, commence_str, now_utc=now_utc)
+            env_weather = reconcile_nws_and_open_meteo_weather(env_weather, nws_kick_wx)
+            if nws_kick_wx:
+                nws_wx_stats["nws_reconciled"] += 1
+            else:
+                nws_wx_stats["om_only"] += 1
         wind_mph = 0.0 if env_weather.get("is_dome") else float(env_weather.get("eff_wind_mph", env_weather.get("wind_mph", 0.0)))
 
         abs_tz = abs(tz_shift)
@@ -5200,6 +5631,8 @@ def build_master_payload():
             "venue_name": venue_name,
             "venue_lat": round(float(venue_lat), 4),
             "venue_lon": round(float(venue_lon), 4),
+            "venue_check": venue_check,
+            "venue_mismatch_alert": bool(venue_check.get("mismatch_alert", False)),
             "portal_optout_summary": portal_optout_summary,
             "v250_model": v250_res,
             "game_id": game_id,
@@ -5280,9 +5713,75 @@ def build_master_payload():
         except Exception:
             current_week_eligible.append(g)
 
-    # Blended Top-5 Flagship Selection (Strict 1-pick-per-game, max 3 per market, Current Week + Ranked NCAA/NFL ONLY)
+    # Print NWS Weather Cross-Reference & ESPN x theScore Venue Cross-Check telemetry
+    print(
+        f"[NWS + Open-Meteo Weather v250.11] Reconciled {nws_wx_stats['nws_reconciled']} outdoor game(s) with NWS | "
+        f"Open-Meteo only: {nws_wx_stats['om_only']} | "
+        f"[Venue Cross-Check] Matched: {venue_check_stats['MATCHED']} | Override: {venue_check_stats['OVERRIDE_VERIFIED']} | "
+        f"Single-Src: {venue_check_stats['SINGLE_SOURCE']} | Mismatches: {venue_check_stats['MISMATCH']}",
+        flush=True
+    )
+
+    week1_start_utc_early = datetime(season_year, 9, 2, tzinfo=timezone.utc)
+    dynamic_week_cur = max(1, min(22, ((now_utc - week1_start_utc_early).days // 7) + 1))
+    cur_week_key = f"{season_year}_W{dynamic_week_cur}"
+    now_est_dt = now_utc - timedelta(hours=5)
+    # Lock opens Thursday 9:00 AM EST each week (Mon=0, Tue=1, Wed=2, Thu=3, Fri=4, Sat=5, Sun=6)
+    is_past_thu_lock_window = (
+        (now_est_dt.weekday() == 3 and now_est_dt.hour >= 9)
+        or (now_est_dt.weekday() in (4, 5, 6, 0))
+        or (now_est_dt.weekday() == 1 and now_est_dt.hour < 5)
+    )
+
+    def _compact_wx_snap(env_w):
+        ew = env_w or {}
+        return {
+            "is_dome": bool(ew.get("is_dome", False)),
+            "temperature_f": round(float(ew.get("temperature_f", 54.0)), 1),
+            "wind_mph": round(float(ew.get("wind_mph", 0.0)), 1),
+            "wind_gusts_mph": round(float(ew.get("wind_gusts_mph", ew.get("wind_mph", 0.0))), 1),
+            "eff_wind_mph": round(float(ew.get("eff_wind_mph", ew.get("wind_mph", 0.0))), 1),
+            "smooth_wind_drag": round(float(ew.get("smooth_wind_drag", 0.0) or 0.0), 2),
+            "precipitation": round(float(ew.get("precipitation", 0.0) or 0.0), 2),
+            "snowfall": round(float(ew.get("snowfall", 0.0) or 0.0), 2),
+            "weather_badges": list(ew.get("weather_badges") or []),
+            "weather_source": str(ew.get("weather_source") or "")
+        }
+
+    def _detect_late_weather_shift(locked_wx, live_wx):
+        if not isinstance(locked_wx, dict) or not isinstance(live_wx, dict):
+            return False, ""
+        if locked_wx.get("is_dome") or live_wx.get("is_dome"):
+            return False, ""
+        lk_drag = float(locked_wx.get("smooth_wind_drag", 0.0) or 0.0)
+        lv_drag = float(live_wx.get("smooth_wind_drag", 0.0) or 0.0)
+        lk_w = float(locked_wx.get("eff_wind_mph", locked_wx.get("wind_mph", 0.0)) or 0.0)
+        lv_w = float(live_wx.get("eff_wind_mph", live_wx.get("wind_mph", 0.0)) or 0.0)
+        lk_t = float(locked_wx.get("temperature_f", 54.0) or 54.0)
+        lv_t = float(live_wx.get("temperature_f", 54.0) or 54.0)
+        lk_b = set(locked_wx.get("weather_badges") or [])
+        lv_b = set(live_wx.get("weather_badges") or [])
+        new_storms = sorted((lv_b - lk_b) & {"SNOW", "RAIN"})
+
+        parts = []
+        if abs(lv_w - lk_w) >= 5.0:
+            parts.append(f"Wind {lk_w:.0f}→{lv_w:.0f}mph")
+        if abs(lv_drag - lk_drag) >= 1.25:
+            parts.append(f"Drag {lk_drag:+.1f}→{lv_drag:+.1f}pts")
+        if abs(lv_t - lk_t) >= 12.0:
+            parts.append(f"Temp {lk_t:.0f}→{lv_t:.0f}°F")
+        if new_storms:
+            parts.append("+" + "/".join(new_storms))
+        if not parts:
+            return False, ""
+        return True, f"Late Weather Shift since Thu Lock: {', '.join(parts)}"
+
+    # Blended Top-6 Flagship 6-Pack Selection (Strict 1-pick-per-game, max 4 per market, Venue-Verified ONLY)
     best_per_game = []
+    games_by_gid_live = {g["game_id"]: g for g in games_slate}
     for g in current_week_eligible:
+        if g.get("venue_mismatch_alert"):
+            continue
         cands = []
         is_quarantined_sp = bool(g.get("divergence_alert") or g.get("top25_spread_quarantined"))
         g_spreads = [] if is_quarantined_sp else [p for p in g["props_board"] if p["market_type"] == "spread" and not p.get("divergence_quarantined") and p.get("tier_badge") != "DIVERGENCE" and abs(p["base_line"]) <= 21.5 and abs(int(p.get("base_odds_over", -110))) < 220]
@@ -5292,33 +5791,29 @@ def build_master_payload():
         if g_totals:
             cands.append(max(g_totals, key=lambda x: x["ev_pct"]))
         if cands:
-            best_per_game.append((g["game_id"], max(cands, key=lambda x: x["ev_pct"])))
+            best_c = max(cands, key=lambda x: (1 if x.get("tier_badge") == "SMASH" else 0, float(x.get("ev_pct", -100.0))))
+            best_per_game.append((g["game_id"], g, best_c))
 
-    best_per_game.sort(key=lambda x: x[1]["ev_pct"], reverse=True)
-    selected_five = []
+    best_per_game.sort(key=lambda x: (1 if x[2].get("tier_badge") == "SMASH" else 0, float(x[2].get("ev_pct", -100.0))), reverse=True)
+    selected_six = []
     sp_cnt = tot_cnt = 0
-    for gid, p in best_per_game:
-        if len(selected_five) >= 5:
+    for gid, g_obj, p in best_per_game:
+        if len(selected_six) >= 6:
             break
-        if p["market_type"] == "spread" and sp_cnt >= 3:
+        if p["market_type"] == "spread" and sp_cnt >= 4:
             continue
-        if p["market_type"] == "total" and tot_cnt >= 3:
+        if p["market_type"] == "total" and tot_cnt >= 4:
             continue
-        selected_five.append(p)
+        selected_six.append((gid, g_obj, p))
         if p["market_type"] == "spread":
             sp_cnt += 1
         else:
             tot_cnt += 1
 
-    for idx, p in enumerate(selected_five[:3], start=1):
-        p["flagship_slot"] = f"MÉNAGE À TROIS #{idx}"
-    for idx, p in enumerate(selected_five[3:5], start=4):
-        p["flagship_slot"] = f"5-PACK FLEX #{idx}"
-
-    # Build Porky's 5-Pack (3 Core Day-Shift Traps + 2 Keep-It-In-Your-Pants Flex — Current Week + Ranked NCAA/NFL ONLY)
+    # Build Porky's 6-Pack (3 Core Day-Shift Traps + 3 Keep-It-In-Your-Pants Flex — Venue-Verified ONLY)
     porkys_candidates = []
     for g in current_week_eligible:
-        if g.get("divergence_alert") or g.get("top25_spread_quarantined"):
+        if g.get("divergence_alert") or g.get("top25_spread_quarantined") or g.get("venue_mismatch_alert"):
             continue
         g_spreads = [p for p in g["props_board"] if p["market_type"] == "spread" and not p.get("divergence_quarantined") and p.get("tier_badge") != "DIVERGENCE" and abs(p["base_line"]) <= 21.5 and abs(int(p.get("base_odds_over", -110))) < 220]
         if len(g_spreads) >= 2:
@@ -5329,8 +5824,125 @@ def build_master_payload():
                 porkys_candidates.append((worst_side["ev_pct"], g, worst_side, best_side))
 
     porkys_candidates.sort(key=lambda x: x[0])
+
+    # THURSDAY WEEKLY 6-PACK LOCK: Freeze SMASH 6-Pack + PASS Traps on Thursday (>=9:00 AM EST),
+    # keep all locked picks live & active all week, and attach Late Weather Shift tags when forecasts move!
+    prev_lock = old_payload.get("weekly_6pack_lock") if isinstance(old_payload.get("weekly_6pack_lock"), dict) else None
+    keep_existing_lock = bool(
+        prev_lock
+        and prev_lock.get("week_key") == cur_week_key
+        and prev_lock.get("is_locked")
+        and isinstance(prev_lock.get("picks"), list)
+        and len(prev_lock.get("picks")) > 0
+    )
+
+    if keep_existing_lock:
+        weekly_6pack_lock = json.loads(json.dumps(prev_lock))
+        weekly_6pack_lock["last_checked_utc"] = now_iso
+        shift_cnt = 0
+        # Re-stamp locked slots onto live games & evaluate Late Weather Shift + CLV without dropping picks!
+        for lk_item in weekly_6pack_lock.get("picks", []):
+            lgid = lk_item.get("game_id")
+            live_g = games_by_gid_live.get(lgid)
+            if not live_g:
+                continue
+            shifted, shift_note = _detect_late_weather_shift(lk_item.get("locked_weather"), _compact_wx_snap(live_g.get("environmental_payload")))
+            lk_item["late_weather_shift"] = shifted
+            lk_item["late_weather_shift_note"] = shift_note
+            if shifted:
+                shift_cnt += 1
+                live_g["late_weather_shift"] = True
+                live_g["late_weather_shift_note"] = shift_note
+            # Match locked market prop on live game & re-attach frozen Thursday slot
+            mk_t = lk_item.get("market_type")
+            lk_tm = lk_item.get("pick_team")
+            matched_p = None
+            for lp in (live_g.get("props_board") or []):
+                if lp.get("market_type") != mk_t:
+                    continue
+                if mk_t == "total":
+                    matched_p = lp
+                    break
+                if mk_t == "spread" and lk_tm and str(lp.get("player", "")).startswith(f"{lk_tm} "):
+                    matched_p = lp
+                    break
+            if matched_p:
+                matched_p["flagship_slot"] = lk_item.get("slot", "")
+                matched_p["locked_thursday_line"] = lk_item.get("locked_line")
+                matched_p["locked_thursday_proj"] = lk_item.get("locked_proj")
+                matched_p["locked_thursday_ev_pct"] = lk_item.get("locked_ev_pct")
+                matched_p["late_weather_shift"] = shifted
+                matched_p["late_weather_shift_note"] = shift_note
+                lk_item["live_line"] = matched_p.get("base_line")
+                lk_item["live_proj"] = matched_p.get("projected_mean_mu")
+                lk_item["live_ev_pct"] = matched_p.get("ev_pct")
+                lk_item["live_tier_badge"] = matched_p.get("tier_badge")
+        print(f"[Thursday 6-Pack Lock] Preserved {len(weekly_6pack_lock.get('picks', []))} frozen picks for {cur_week_key} (Late Weather Shifts: {shift_cnt}).", flush=True)
+    else:
+        locked_picks_list = []
+        for idx, (gid, g_obj, p) in enumerate(selected_six, start=1):
+            slot_lbl = f"MÉNAGE À TROIS #{idx}" if idx <= 3 else f"6-PACK FLEX #{idx}"
+            p["flagship_slot"] = slot_lbl
+            p_team = g_obj["home_team"] if (p["market_type"] == "spread" and str(p.get("player", "")).startswith(f"{g_obj['home_team']} ")) else (g_obj["away_team"] if p["market_type"] == "spread" else f"{g_obj['away_team']}/{g_obj['home_team']}")
+            locked_picks_list.append({
+                "slot": slot_lbl,
+                "game_id": gid,
+                "league": g_obj["league"],
+                "matchup": f"{g_obj['away_team']} @ {g_obj['home_team']}",
+                "commence_time": g_obj.get("commence_time", ""),
+                "market_type": p["market_type"],
+                "pick_team": p_team,
+                "pick_label": p["player"],
+                "locked_line": float(p.get("base_line", 0.0)),
+                "locked_odds": int(p.get("base_odds_over", -110)),
+                "locked_proj": float(p.get("projected_mean_mu", 0.0)),
+                "locked_win_pct": round(float(p.get("model_win_prob", 0.5)) * 100.0, 2),
+                "locked_ev_pct": float(p.get("ev_pct", 0.0)),
+                "locked_tier_badge": p.get("tier_badge", "SMASH"),
+                "locked_weather": _compact_wx_snap(g_obj.get("environmental_payload")),
+                "late_weather_shift": False,
+                "late_weather_shift_note": "",
+                "live_line": float(p.get("base_line", 0.0)),
+                "live_proj": float(p.get("projected_mean_mu", 0.0)),
+                "live_ev_pct": float(p.get("ev_pct", 0.0)),
+                "live_tier_badge": p.get("tier_badge", "SMASH"),
+            })
+
+        locked_traps_list = []
+        for idx, (_, g_obj, trap_p, fade_p) in enumerate(porkys_candidates[:6], start=1):
+            slot_lbl = f"DAY-SHIFT TRAP #{idx}" if idx <= 3 else f"KEEP IT IN YOUR PANTS #{idx}"
+            locked_traps_list.append({
+                "slot": slot_lbl,
+                "is_core_three": (idx <= 3),
+                "game_id": g_obj["game_id"],
+                "league": g_obj["league"],
+                "matchup": f"{g_obj['away_team']} @ {g_obj['home_team']}",
+                "commence_time": g_obj.get("commence_time", ""),
+                "trap_label": trap_p["player"],
+                "trap_line": float(trap_p["base_line"]),
+                "trap_proj": float(trap_p["projected_mean_mu"]),
+                "trap_ev_pct": float(trap_p["ev_pct"]),
+                "fade_label": fade_p["player"],
+                "fade_line": float(fade_p["base_line"]),
+                "fade_ev_pct": float(fade_p["ev_pct"]),
+                "locked_weather": _compact_wx_snap(g_obj.get("environmental_payload")),
+            })
+
+        do_lock_now = bool(is_past_thu_lock_window and len(locked_picks_list) > 0)
+        weekly_6pack_lock = {
+            "week_key": cur_week_key,
+            "week": dynamic_week_cur,
+            "is_locked": do_lock_now,
+            "status": "LOCKED_THURSDAY_DROP" if do_lock_now else "PREVIEW_LOCKS_THU_9AM_EST",
+            "locked_at_utc": now_iso if do_lock_now else None,
+            "last_checked_utc": now_iso,
+            "picks": locked_picks_list,
+            "pass_traps": locked_traps_list
+        }
+        print(f"[Thursday 6-Pack Lock] {weekly_6pack_lock['status']} for {cur_week_key}: {len(locked_picks_list)} Flagship picks + {len(locked_traps_list)} PASS traps.", flush=True)
+
     porkys_by_gid = {}
-    for idx, (_, g, trap_p, fade_p) in enumerate(porkys_candidates[:5], start=1):
+    for idx, (_, g, trap_p, fade_p) in enumerate(porkys_candidates[:6], start=1):
         slot_lbl = f"DAY-SHIFT TRAP #{idx}" if idx <= 3 else f"KEEP IT IN YOUR PANTS #{idx}"
         trap_p["porkys_slot"] = slot_lbl
         fade_line = float(fade_p["base_line"])
@@ -5428,13 +6040,18 @@ def build_master_payload():
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v250.10_thescore_fallback_dual_key_live_carry",
+            "telemetry_version": "v250.11_nws_weather_venue_verify_thu_6pack_lock",
             "odds_api_key_slot": ODDS_API_STATUS.get("key_slot"),
             "odds_api_credits_remaining": ODDS_API_STATUS.get("credits_remaining"),
             "key_1_credits_remaining": ODDS_API_STATUS.get("key_1_remaining"),
             "key_2_credits_remaining": ODDS_API_STATUS.get("key_2_remaining"),
+            "weather_crosscheck_stats": nws_wx_stats,
+            "venue_crosscheck_stats": venue_check_stats,
+            "weekly_6pack_status": weekly_6pack_lock.get("status"),
+            "weekly_6pack_locked_at": weekly_6pack_lock.get("locked_at_utc"),
             "ranked_ncaa_teams": live_ranked_ncaa
         },
+        "weekly_6pack_lock": weekly_6pack_lock,
         "games": games_slate,
         "historical_ledger": updated_ledger
     }
@@ -5447,7 +6064,7 @@ def write_atomic_json(payload, filepath=DATA_FILE):
 
 def run_daemon():
     print("=========================================================")
-    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v250.10 — THESCORE #1 $0 FALLBACK + DUAL-KEY BALANCE + LIVE CARRY-FORWARD)")
+    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v250.11 — NWS+OPEN-METEO WEATHER + VENUE CROSS-CHECK + THURSDAY 6-PACK LOCK)")
     print(f" Target Feed: ./{DATA_FILE} | Refresh Cadence: {POLL_INTERVAL_SECONDS}s")
     print("=========================================================")
 
