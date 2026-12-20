@@ -527,6 +527,12 @@
     "lon": -72.9,
     "tz": -5
   },
+  "hamilton|ny|usa": {
+    "elev_m": 342,
+    "lat": 42.83,
+    "lon": -75.54,
+    "tz": -5
+  },
   "hampton|va|usa": {
     "elev_m": 1,
     "lat": 37.03,
@@ -1072,6 +1078,12 @@
     "lat": 47.66,
     "lon": -117.43,
     "tz": -8
+  },
+  "springfield|mo|usa": {
+    "elev_m": 396,
+    "lat": 37.22,
+    "lon": -93.3,
+    "tz": -6
   },
   "st. george|ut|usa": {
     "elev_m": 823,
