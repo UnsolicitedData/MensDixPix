@@ -23,6 +23,12 @@
     "lon": -72.52,
     "tz": -5
   },
+  "ann arbor|mi|usa": {
+    "elev_m": 269,
+    "lat": 42.28,
+    "lon": -83.74,
+    "tz": -5
+  },
   "annapolis|md|usa": {
     "elev_m": 12,
     "lat": 38.98,
@@ -113,6 +119,12 @@
     "lon": -81.67,
     "tz": -5
   },
+  "boise|id|usa": {
+    "elev_m": 823,
+    "lat": 43.61,
+    "lon": -116.2,
+    "tz": -7
+  },
   "boone|nc|usa": {
     "elev_m": 981,
     "lat": 36.22,
@@ -184,6 +196,12 @@
     "lat": 33.58,
     "lon": -85.08,
     "tz": -5
+  },
+  "cedar falls|ia|usa": {
+    "elev_m": 268,
+    "lat": 42.53,
+    "lon": -92.45,
+    "tz": -6
   },
   "charleston|il|usa": {
     "elev_m": 204,
@@ -442,6 +460,12 @@
     "lat": 36.06,
     "lon": -94.16,
     "tz": -6
+  },
+  "flagstaff|az|usa": {
+    "elev_m": 2104,
+    "lat": 35.2,
+    "lon": -111.65,
+    "tz": -7
   },
   "florence|al|usa": {
     "elev_m": 167,
@@ -725,11 +749,23 @@
     "lon": -71.32,
     "tz": -5
   },
+  "lubbock|tx|usa": {
+    "elev_m": 976,
+    "lat": 33.58,
+    "lon": -101.86,
+    "tz": -6
+  },
   "lynchburg|va|usa": {
     "elev_m": 192,
     "lat": 37.41,
     "lon": -79.14,
     "tz": -5
+  },
+  "malibu|ca|usa": {
+    "elev_m": 32,
+    "lat": 34.03,
+    "lon": -118.78,
+    "tz": -8
   },
   "manhattan|ks|usa": {
     "elev_m": 311,
@@ -1035,6 +1071,12 @@
     "elev_m": 26,
     "lat": 37.34,
     "lon": -121.89,
+    "tz": -8
+  },
+  "san juan capistrano|ca|usa": {
+    "elev_m": 37,
+    "lat": 33.5,
+    "lon": -117.66,
     "tz": -8
   },
   "san marcos|tx|usa": {
