@@ -203,6 +203,12 @@
     "lon": -92.45,
     "tz": -6
   },
+  "chapel hill|nc|usa": {
+    "elev_m": 148,
+    "lat": 35.91,
+    "lon": -79.06,
+    "tz": -5
+  },
   "charleston|il|usa": {
     "elev_m": 204,
     "lat": 39.5,
@@ -646,6 +652,12 @@
     "lat": 33.67,
     "lon": -117.82,
     "tz": -8
+  },
+  "jacksonville|al|usa": {
+    "elev_m": 216,
+    "lat": 33.81,
+    "lon": -85.76,
+    "tz": -6
   },
   "jacksonville|fl|usa": {
     "elev_m": 5,
