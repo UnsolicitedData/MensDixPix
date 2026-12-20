@@ -1816,6 +1816,7 @@
       padding: 6px 10px;
       border-bottom: 1px solid #06070a;
     }
+    #mob-roi-btn .ico { display: none; }
   </style>
 </head>
 <body>
@@ -2254,10 +2255,11 @@
   <!-- Global Interactive "Why This Call?" Hover & Tap Popover -->
   <div id="dixpix-popover" class="dp-popover" role="tooltip" aria-hidden="true"></div>
 
-  <!-- Live Engine & Controller Scripts -->
+  <!-- Live Engine, Controller, Tooltips & ROI Time Machine Scripts -->
   <script src="./js/math_engine.js?v=3360"></script>
   <script src="./js/app_controller.js?v=2690"></script>
-  <script src="./js/badge_tooltips.js?v=1"></script>
+  <script src="./js/badge_tooltips.js?v=2"></script>
+  <script src="./js/TimeMachine.js?v=1" onerror="(function(){var p=['./js/roi_time_machine.js?v=1','./TimeMachine.js?v=1'];function next(i){if(i>=p.length)return;var s=document.createElement('script');s.src=p[i];s.onerror=function(){next(i+1);};document.body.appendChild(s);}next(0);})()"></script>
 
   <!-- Self-Contained Odds Refresh Schedule & Live Last-Sync Controller -->
   <script>
