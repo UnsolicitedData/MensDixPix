@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v336.7)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v336.8)
 100% Isolated from Football (NEVER reads or writes data.json, scraper.py, or v250_core_engine.py).
 Target Feed: ./hoops_data.json  |  Consumed by: js/app_controller.js (v268.7 HoopsState) & js/math_engine.js (v336.0)
 
@@ -45,7 +45,7 @@ ODDS_API_KEYS = [
 ]
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixHoopsScraper/336.7",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixHoopsScraper/336.8",
     "Accept": "application/json",
 }
 
@@ -1105,6 +1105,23 @@ def lookup_espn_hoops_event(espn_lookup, away_code, home_code, away_full="", hom
     return best_rec
 
 
+def check_hoops_odds_api_balances():
+    """Zero-credit check of /v4/sports/ for KEY_1 and KEY_2 so both balances publish in slate_info."""
+    out = {"key_1_remaining": None, "key_2_remaining": None}
+    for slot_lbl, api_key in ODDS_API_KEYS:
+        if not api_key or api_key == "PASTE_YOUR_API_KEY_HERE":
+            continue
+        try:
+            r = requests.get(f"https://api.the-odds-api.com/v4/sports/?apiKey={api_key}", headers=HEADERS, timeout=8)
+            rem = r.headers.get("x-requests-remaining")
+            if rem is not None:
+                out["key_1_remaining" if slot_lbl == "KEY_1" else "key_2_remaining"] = rem
+        except Exception:
+            pass
+    print(f"[Odds API Balances (0 credits)] KEY_1: {out['key_1_remaining']} left | KEY_2: {out['key_2_remaining']} left", flush=True)
+    return out
+
+
 def fetch_live_hoops_odds(thescore_fallback, espn_fallback):
     """
     3-Tier Live Odds Failover:
@@ -1571,7 +1588,7 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
         entries[best_gid] = best_e
 
     if collapsed_cnt > 0:
-        print(f"[Hoops Ledger Dedup v336.7] Collapsed {collapsed_cnt} duplicate/alias/malformed-date entry(s); {len(entries)} unique entries remain.", flush=True)
+        print(f"[Hoops Ledger Dedup v336.8] Collapsed {collapsed_cnt} duplicate/alias/malformed-date entry(s); {len(entries)} unique entries remain.", flush=True)
 
     # 1. Upsert pre-tip / active games into ledger entries & freeze snapshot when tip-off hits
     for g in active_games:
@@ -1940,6 +1957,7 @@ def build_hoops_payload():
         ts_lookup, ts_free_odds, ts_stats = f_ts.result()
     print(f"[2/4] Core + ESPN + theScore synced in {time.time() - t0:.1f}s | Fetching basketball_ncaab odds...", flush=True)
     odds_games, key_slot, credits_rem = fetch_live_hoops_odds(ts_free_odds, espn_free_odds)
+    key_balances = check_hoops_odds_api_balances()
 
     # Pre-geocode ONLY active-slate cities concurrently (10-40 cities in ~2s instead of 364 sequentially!)
     active_geo_tasks = []
@@ -2304,7 +2322,7 @@ def build_hoops_payload():
             "props_board": props_board,
         })
 
-    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 + AUTO POSTSEASON PRIORITY (v336.7)
+    # Assign Flagship 5-Pack & Porky's Fades by VERIFIED BLOCK 3 + AUTO POSTSEASON PRIORITY (v336.8)
     cands = []
     porkys_by_gid = {}
     for g in games_slate:
@@ -2365,9 +2383,11 @@ def build_hoops_payload():
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v336.7_ncaab_thescore_clv_postseason",
+            "telemetry_version": "v336.8_ncaab_thescore_clv_postseason",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
+            "key_1_credits_remaining": key_balances.get("key_1_remaining"),
+            "key_2_credits_remaining": key_balances.get("key_2_remaining"),
             "thescore_events_synced": ts_stats.get("events_with_odds", 0),
             "thescore_open_close_matched": steam_matched_cnt,
             "teams_rated": len(ncaab_state["ranked"]),
@@ -2388,14 +2408,14 @@ def write_atomic_json(payload, filepath=HOOPS_DATA_FILE):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v336.7 — theScore + Postseason)")
+    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v336.8 — theScore + Postseason)")
     parser.add_argument("--once", action="store_true", help="Run a single scrape/grade pass and exit (default for GitHub Actions).")
     parser.add_argument("--daemon", action="store_true", help="Run continuously every 4 hours.")
     args = parser.parse_args()
 
     if args.daemon:
         print("=========================================================")
-        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v336.7)")
+        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v336.8)")
         print(f" Target Feed: ./{HOOPS_DATA_FILE} | Cadence: {POLL_INTERVAL_SECONDS}s")
         print("=========================================================")
         while True:
