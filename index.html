@@ -1633,8 +1633,151 @@
       .sport-btn { padding: 5px 7px; font-size: 11px; }
       .sport-btn .sport-txt { display: none; }
     }
+    /* =======================================================
+       LIVE ODDS REFRESH & SCRAPER SCHEDULE STRIP
+    ======================================================= */
+    .schedule-bar {
+      border-top: 1px solid var(--border);
+      background: rgba(18, 20, 26, 0.92);
+    }
+    .schedule-bar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 6px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-2);
+    }
+    .sched-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .sched-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 7px var(--emerald);
+      flex-shrink: 0;
+    }
+    .sched-label {
+      font-weight: 800;
+      color: var(--text-1);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .sched-summary {
+      color: var(--text-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sched-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .sched-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    .sched-pill strong { color: var(--cyan); font-weight: 700; }
+    .sched-panel {
+      display: none;
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+    .sched-panel.open { display: block; }
+    .sched-panel-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 18px 16px 18px;
+    }
+    .sched-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 12px;
+    }
+    .sched-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 12px 14px;
+    }
+    .sched-card.active-sport-card {
+      border-color: var(--cyan-bd);
+    }
+    .sched-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-1);
+    }
+    .sched-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .sched-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .sched-time { color: var(--text-1); font-weight: 700; white-space: nowrap; }
+    .sched-desc { color: var(--text-2); text-align: right; }
+    .sched-foot-note {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-3);
+    }
+    .sport-short { display: none; }
+    @media (max-width: 768px) {
+      .schedule-bar-inner { padding: 6px 12px; gap: 6px; }
+      .sched-summary { display: none; }
+      .sched-panel-inner { padding: 12px; }
+      .sport-short { display: inline; }
+      .mob-tab { font-size: 11px; letter-spacing: 0.01em; gap: 0; }
+      .mob-tab.active {
+        color: var(--text-1);
+        box-shadow: inset 0 2px 0 var(--cyan);
+      }
+    }
+
   </style>
-  <link rel="stylesheet" href="./css/win97.css?v=1" />
 </head>
 <body>
 
@@ -1647,14 +1790,14 @@
           <span>DixPix</span>
         </div>
         <div class="sport-seg" role="group" aria-label="Active Sport">
-          <button type="button" class="sport-btn active-fb" id="btn-sport-football" onclick="window.setActiveSport('football')" title="NFL &amp; NCAA Football">🏈 <span class="sport-txt">Football</span></button>
-          <button type="button" class="sport-btn" id="btn-sport-ncaab" onclick="window.setActiveSport('ncaab')" title="Men's College Basketball (NCAAB)">🏀 <span class="sport-txt">Men's CBB</span></button>
+          <button type="button" class="sport-btn active-fb" id="btn-sport-football" onclick="window.setActiveSport('football')" title="NFL &amp; NCAA Football"><span class="sport-txt">Football</span><span class="sport-short">FB</span></button>
+          <button type="button" class="sport-btn" id="btn-sport-ncaab" onclick="window.setActiveSport('ncaab')" title="Men's College Basketball (NCAAB)"><span class="sport-txt">Men's CBB</span><span class="sport-short">CBB</span></button>
         </div>
       </div>
 
       <nav class="nav-pills" id="desktop-nav">
         <button type="button" class="nav-btn active" data-view="picks" onclick="window.setAppView('picks')">Picks</button>
-        <button type="button" class="nav-btn" data-view="fivepack" onclick="window.setAppView('fivepack')">5-Pack &amp; Porky's</button>
+        <button type="button" class="nav-btn" id="nav-fivepack-btn" data-view="fivepack" onclick="window.setAppView('fivepack')">6-Pack &amp; Porky's</button>
         <button type="button" class="nav-btn" id="nav-weather-btn" data-view="weather" onclick="window.setAppView('weather')">Weather Lab</button>
         <button type="button" class="nav-btn" data-view="ledger" onclick="window.setAppView('ledger')">Ledger</button>
         <button type="button" class="nav-btn" data-view="modules" onclick="window.setAppView('modules')">13 Modules</button>
@@ -1681,11 +1824,92 @@
     <div class="davinci-bar" id="davinci-bar">
       <div class="davinci-bar-inner">
         <span class="mono" id="davinci-bar-msg" style="font-size:11px; font-weight:800; color:var(--gold);">
-          🎨 DAVINCI GAME-SCRIPT SIMULATOR ACTIVE — Select any matchup to bend Margin (&plusmn;30 pts) &amp; Total (&plusmn;20 pts) in the Research Inspector
+          DAVINCI GAME-SCRIPT SIMULATOR ACTIVE — Select any matchup to bend Margin (&plusmn;30 pts) &amp; Total (&plusmn;20 pts) in the Research Inspector
         </span>
         <div style="display:flex; align-items:center; gap:8px;">
           <span class="badge b-gold" id="davinci-custom-count">0 Custom Scripts</span>
           <button type="button" class="chip" style="padding:3px 9px; font-size:11px;" onclick="window.resetAllDaVinciScripts()">Reset All</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Odds Refresh & Automated Scraper Schedule Strip -->
+    <div class="schedule-bar" id="scraper-schedule-bar">
+      <div class="schedule-bar-inner">
+        <div class="sched-left">
+          <span class="sched-dot" aria-hidden="true"></span>
+          <span class="sched-label">ODDS REFRESH</span>
+          <span class="sched-summary" id="sched-inline-summary">Football: 3:00 AM, 11:00 AM &amp; 7:00 PM EST + Sat/Sun/Primetime Kickoff Locks</span>
+        </div>
+        <div class="sched-right">
+          <span class="sched-pill">Last Sync: <strong id="sched-last-sync">Syncing...</strong></span>
+          <span class="sched-pill">Next Run: <strong id="sched-next-run">Calculating...</strong></span>
+          <button type="button" class="chip" id="sched-toggle-btn" style="padding:2px 9px; font-size:10.5px;" onclick="window.toggleScraperSchedule()">Full Schedule</button>
+        </div>
+      </div>
+
+      <div class="sched-panel" id="scraper-schedule-panel">
+        <div class="sched-panel-inner">
+          <div class="sched-grid">
+            <div class="sched-card active-sport-card" id="sched-card-football">
+              <div class="sched-card-head">
+                <span>FOOTBALL SCRAPER (NFL &amp; NCAA)</span>
+                <span class="badge b-cyan" id="sched-fb-updated">data.json</span>
+              </div>
+              <div class="sched-row">
+                <span class="sched-time">Daily: 3:00 AM, 11:00 AM, 7:00 PM EST</span>
+                <span class="sched-desc">8-hour odds, weather &amp; grading pulse (4a/12p/8p EDT)</span>
+              </div>
+              <div class="sched-row">
+                <span class="sched-time">Thu 9:00 AM EST</span>
+                <span class="sched-desc">Weekly Flagship 6-Pack freezes for the week</span>
+              </div>
+              <div class="sched-row">
+                <span class="sched-time">Sat 10:30 AM &amp; 2:00 PM EST</span>
+                <span class="sched-desc">NCAA noon &amp; afternoon kickoff line locks</span>
+              </div>
+              <div class="sched-row">
+                <span class="sched-time">Sun 11:45 AM &amp; 2:45 PM EST</span>
+                <span class="sched-desc">NFL early &amp; late locks (after 90-min inactives)</span>
+              </div>
+              <div class="sched-row">
+                <span class="sched-time">Thu / Sun / Mon 6:55 PM EST</span>
+                <span class="sched-desc">Primetime TNF, SNF &amp; MNF kickoff line locks</span>
+              </div>
+            </div>
+
+            <div class="sched-card" id="sched-card-ncaab">
+              <div class="sched-card-head">
+                <span>MEN'S CBB SCRAPER (NCAAB · NOV–APR)</span>
+                <span class="badge b-cbb" id="sched-cbb-updated">hoops_data.json</span>
+              </div>
+              <div class="sched-row">
+                <span class="sched-time">Daily 9:17 AM EST</span>
+                <span class="sched-desc">Morning slate odds + overnight final grading</span>
+              </div>
+              <div class="sched-row">
+                <span class="sched-time">Daily 11:43 AM EST</span>
+                <span class="sched-desc">Early &amp; MTE midday tip-off line lock</span>
+              </div>
+              <div class="sched-row">
+                <span class="sched-time">Daily 5:41 PM EST</span>
+                <span class="sched-desc">Primetime East &amp; Central evening lock</span>
+              </div>
+              <div class="sched-row">
+                <span class="sched-time">Daily 8:47 PM EST</span>
+                <span class="sched-desc">West Coast late lock + early East final grading</span>
+              </div>
+              <div class="sched-row">
+                <span class="sched-time">Every 60 Seconds (In-Browser)</span>
+                <span class="sched-desc">Live ESPN scores &amp; in-game pace tracker</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sched-foot-note">
+            <span>All scheduled times run via GitHub Actions (allow ~2–5 minutes after each timestamp for odds sync and GitHub Pages publish).</span>
+            <span>Pre-kickoff / pre-tip lines freeze automatically once a game starts so halftime odds never overwrite closing receipts.</span>
+          </div>
         </div>
       </div>
     </div>
@@ -1697,14 +1921,14 @@
       <button type="button" class="chip active" id="f-lg-ALL" onclick="window.setLeagueFilter('ALL')">All</button>
       <button type="button" class="chip" id="f-lg-NFL" onclick="window.setLeagueFilter('NFL')">NFL</button>
       <button type="button" class="chip" id="f-lg-NCAA" onclick="window.setLeagueFilter('NCAA')">NCAA</button>
-      <button type="button" class="chip" id="f-ncaa-scope" onclick="window.toggleNcaaTop25Filter()" title="Toggle between All FBS / Bowls / Army-Navy and Top-25 Ranked NCAA Only">📋 All FBS &amp; Bowls</button>
+      <button type="button" class="chip" id="f-ncaa-scope" onclick="window.toggleNcaaTop25Filter()" title="Toggle between All FBS / Bowls / Army-Navy and Top-25 Ranked NCAA Only">All FBS &amp; Bowls</button>
       <span class="chip-divider"></span>
       <button type="button" class="chip active" id="f-mk-ALL" onclick="window.setMarketFilter('ALL')">All Markets</button>
       <button type="button" class="chip" id="f-mk-spread" onclick="window.setMarketFilter('spread')">Spreads</button>
       <button type="button" class="chip" id="f-mk-total" onclick="window.setMarketFilter('total')">Totals</button>
       <button type="button" class="chip" id="f-mk-moneyline" onclick="window.setMarketFilter('moneyline')">Moneyline</button>
-      <button type="button" class="chip" id="f-smash" onclick="window.toggleSmashFilter()">🔥 SMASH</button>
-      <button type="button" class="chip" id="f-weather" onclick="window.toggleWeatherFilter()">🌬️ Weather Edge</button>
+      <button type="button" class="chip" id="f-smash" onclick="window.toggleSmashFilter()">SMASH</button>
+      <button type="button" class="chip" id="f-weather" onclick="window.toggleWeatherFilter()">Weather Edge</button>
     </div>
 
     <div class="chip-group">
@@ -1723,17 +1947,17 @@
   <div class="filter-bar" id="hoops-filter-bar" style="display:none;">
     <div class="chip-group">
       <button type="button" class="chip active" id="hf-sc-ALL" onclick="window.setHoopsScopeFilter('ALL')">All D-I</button>
-      <button type="button" class="chip" id="hf-sc-TOP25" onclick="window.setHoopsScopeFilter('TOP25')">🏆 AP Top-25</button>
-      <button type="button" class="chip" id="hf-sc-POWER5" onclick="window.setHoopsScopeFilter('POWER5')">⭐ Power Conf</button>
+      <button type="button" class="chip" id="hf-sc-TOP25" onclick="window.setHoopsScopeFilter('TOP25')">AP Top-25</button>
+      <button type="button" class="chip" id="hf-sc-POWER5" onclick="window.setHoopsScopeFilter('POWER5')">Power Conf</button>
       <span class="chip-divider"></span>
       <button type="button" class="chip active" id="hf-mk-ALL" onclick="window.setHoopsMarketFilter('ALL')">All Markets</button>
       <button type="button" class="chip" id="hf-mk-spread" onclick="window.setHoopsMarketFilter('spread')">Spreads</button>
       <button type="button" class="chip" id="hf-mk-total" onclick="window.setHoopsMarketFilter('total')">Totals</button>
       <button type="button" class="chip" id="hf-mk-moneyline" onclick="window.setHoopsMarketFilter('moneyline')">Moneyline</button>
-      <button type="button" class="chip" id="hf-p1elite" onclick="window.toggleHoopsP1EliteFilter()" title="Show P1 Elite games (Tier A + Tier B: 61.4% verified -110 / 71.4% Alt)">💎 P1 Elite</button>
-      <button type="button" class="chip" id="hf-tiera" onclick="window.toggleHoopsTierAFilter()" title="Show Tier A (X7) games ONLY (Fade Hot-3W + Clutch FT: 63.0% verified -110 / 74.8% Alt)">🎯 Tier A</button>
-      <button type="button" class="chip" id="hf-smash" onclick="window.toggleHoopsSmashFilter()">🔥 SMASH</button>
-      <button type="button" class="chip" id="hf-arena" onclick="window.toggleHoopsArenaFilter()">🏟️ Altitude / Site Edge</button>
+      <button type="button" class="chip" id="hf-p1elite" onclick="window.toggleHoopsP1EliteFilter()" title="Show P1 Elite games (Tier A + Tier B: 61.4% verified -110 / 71.4% Alt)">P1 Elite</button>
+      <button type="button" class="chip" id="hf-tiera" onclick="window.toggleHoopsTierAFilter()" title="Show Tier A (X7) games ONLY (Fade Hot-3W + Clutch FT: 63.0% verified -110 / 74.8% Alt)">Tier A</button>
+      <button type="button" class="chip" id="hf-smash" onclick="window.toggleHoopsSmashFilter()">SMASH</button>
+      <button type="button" class="chip" id="hf-arena" onclick="window.toggleHoopsArenaFilter()">Altitude / Site Edge</button>
     </div>
 
     <div class="chip-group">
@@ -1769,12 +1993,12 @@
     <section class="view-section" id="view-fivepack">
       <div class="section-head">
         <div class="chip-group">
-          <button type="button" class="chip active" id="fp-tab-main" onclick="window.setFivePackView('main_stage')">👑 Flagship 5-Pack</button>
-          <button type="button" class="chip" id="fp-tab-porkys" onclick="window.setFivePackView('porkys')">🐷 Porky's Safe Floor Fades</button>
+          <button type="button" class="chip active" id="fp-tab-main" onclick="window.setFivePackView('main_stage')">Flagship 6-Pack</button>
+          <button type="button" class="chip" id="fp-tab-porkys" onclick="window.setFivePackView('porkys')">Porky's Safe Floor Fades</button>
         </div>
         <div class="chip-group">
           <button type="button" class="chip" onclick="window.loadFlagshipPreset(true, false, false)">+ Load Ménage (3)</button>
-          <button type="button" class="chip" onclick="window.loadFlagshipPreset(false, false, false)">+ Load Full 5-Pack</button>
+          <button type="button" class="chip" id="fp-load-all-btn" onclick="window.loadFlagshipPreset(false, false, false)">+ Load Full 6-Pack</button>
           <button type="button" class="chip" onclick="window.loadPorkysPreset(event)">+ Load Porky's Fades</button>
         </div>
       </div>
@@ -1797,12 +2021,12 @@
       <div id="biolab-container" class="table-box" style="display:none;"></div>
     </section>
 
-    <!-- VIEW 4: LIVING HISTORICAL LEDGER & 6 SCOREBOARD VAULTS -->
+    <!-- VIEW 4: LIVING HISTORICAL LEDGER & 8 SCOREBOARD VAULTS -->
     <section class="view-section" id="view-ledger">
       <div class="section-head">
         <div>
           <h2 class="section-title">Living Historical Archive &amp; Auto-Graded Ledger</h2>
-          <p class="section-sub" id="ledger-section-sub">Lines lock automatically at kickoff and grade live against ESPN final scores (SMASH &ge; +10.0% EV).</p>
+          <p class="section-sub" id="ledger-section-sub">Lines lock automatically at kickoff and grade live against ESPN final scores (SMASH &ge; +10.0% EV; Divergences tracked in their own quarantined vault).</p>
         </div>
         <span class="badge b-cyan">AUTO-GRADED VIA ESPN</span>
       </div>
@@ -1820,7 +2044,7 @@
           <button type="button" class="chip active" id="mod-tab-comp" onclick="window.setModulesSubView('compendium')">Compendium Matrix</button>
           <button type="button" class="chip" id="mod-tab-tel" onclick="window.setModulesSubView('telemetry')">Spread Telemetry</button>
           <button type="button" class="chip" id="mod-tab-guide" onclick="window.toggleModuleGuide()">How to Read ▼</button>
-          <button type="button" class="chip" id="mod-tab-horse" onclick="window.toggleHorseCocks()">🐎 HorseCoCKs</button>
+          <button type="button" class="chip" id="mod-tab-horse" onclick="window.toggleHorseCocks()">HorseCoCKs</button>
         </div>
       </div>
 
@@ -1933,6 +2157,7 @@
     <footer class="app-footer">
       <span>We'd like to thank our Frequent Anonymous Gamblers to help make this platform possible!</span>
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="chip" style="padding:3px 10px; font-size:11px;" onclick="window.toggleScraperSchedule(true)">Odds Schedule</button>
         <button type="button" class="chip" style="padding:3px 10px; font-size:11px;" onclick="window.setAppView('faq')">FAGquestions</button>
         <span class="mono" style="font-size:10.5px;">For informational &amp; entertainment purposes only · Not a sportsbook · 21+</span>
       </div>
@@ -1948,7 +2173,7 @@
         <div style="font-weight:800; font-size:15px;">DixPix Slip &amp; Round Robin</div>
         <div class="mono" style="font-size:11px; color:var(--text-2);" id="slip-mode-sub">STANDARD PARLAY</div>
       </div>
-      <button type="button" class="chip" onclick="window.toggleSlipDrawer(false)">✕</button>
+      <button type="button" class="chip" onclick="window.toggleSlipDrawer(false)">Close</button>
     </div>
     <div class="drawer-body" id="slip-drawer-body"></div>
     <div class="drawer-foot" id="slip-drawer-foot"></div>
@@ -1961,7 +2186,7 @@
         <div style="font-weight:800; font-size:15px;" id="dossier-drawer-title">13-Module Game Dossier</div>
         <div class="mono" style="font-size:11px; color:var(--text-2);" id="dossier-drawer-sub">HOME-TEAM ATS COVER (P_AGG) FRAME</div>
       </div>
-      <button type="button" class="chip" onclick="window.closeModuleDossier()">✕</button>
+      <button type="button" class="chip" onclick="window.closeModuleDossier()">Close</button>
     </div>
     <div class="drawer-body" id="dossier-drawer-body"></div>
     <div class="drawer-foot" id="dossier-drawer-foot"></div>
@@ -1980,11 +2205,11 @@
 
   <!-- NATIVE MOBILE BOTTOM NAVIGATION BAR -->
   <nav class="mobile-tabbar" aria-label="Mobile Navigation">
-    <button type="button" class="mob-tab active" data-view="picks" onclick="window.setAppView('picks')"><span class="ico">⚡</span>Picks</button>
-    <button type="button" class="mob-tab" data-view="fivepack" onclick="window.setAppView('fivepack')"><span class="ico">👑</span>5-Pack</button>
-    <button type="button" class="mob-tab" data-view="weather" onclick="window.setAppView('weather')"><span class="ico" id="mob-weather-ico">🌬️</span><span id="mob-weather-lbl">Weather</span></button>
-    <button type="button" class="mob-tab" data-view="ledger" onclick="window.setAppView('ledger')"><span class="ico">📊</span>Ledger</button>
-    <button type="button" class="mob-tab" onclick="window.toggleSlipDrawer(true)"><span class="ico">🧾</span>Slip (<span id="mob-slip-n">0</span>)</button>
+    <button type="button" class="mob-tab active" data-view="picks" onclick="window.setAppView('picks')">Picks</button>
+    <button type="button" class="mob-tab" data-view="fivepack" id="mob-fivepack-btn" onclick="window.setAppView('fivepack')">6-Pack</button>
+    <button type="button" class="mob-tab" data-view="weather" onclick="window.setAppView('weather')"><span id="mob-weather-lbl">Weather</span></button>
+    <button type="button" class="mob-tab" data-view="ledger" onclick="window.setAppView('ledger')">Ledger</button>
+    <button type="button" class="mob-tab" onclick="window.toggleSlipDrawer(true)">Slip (<span id="mob-slip-n">0</span>)</button>
   </nav>
 
   <!-- Global Interactive "Why This Call?" Hover & Tap Popover -->
@@ -1992,8 +2217,171 @@
 
   <!-- Live Engine & Controller Scripts -->
   <script src="./js/math_engine.js?v=3360"></script>
-  <script src="./js/app_controller.js?v=2689"></script>
-  <script src="./js/badge_tooltips.js?v=2"></script>
-  <script src="./js/roi_time_machine.js?v=1"></script>
+  <script src="./js/app_controller.js?v=2690"></script>
+
+  <!-- Self-Contained Odds Refresh Schedule & Live Last-Sync Controller -->
+  <script>
+    (function () {
+      const FOOTBALL_CRONS_UTC = [
+        { h: 0, m: 0, days: null, label: "Daily Pulse" },
+        { h: 8, m: 0, days: null, label: "Daily Pulse" },
+        { h: 16, m: 0, days: null, label: "Daily Pulse" },
+        { h: 15, m: 30, days: [6], label: "Sat NCAA Early Lock" },
+        { h: 19, m: 0, days: [6], label: "Sat NCAA Afternoon Lock" },
+        { h: 16, m: 45, days: [0], label: "Sun NFL Early Lock" },
+        { h: 19, m: 45, days: [0], label: "Sun NFL Late Lock" },
+        { h: 23, m: 55, days: [0, 1, 4], label: "Primetime Kickoff Lock" }
+      ];
+      const HOOPS_CRONS_UTC = [
+        { h: 14, m: 17, days: null, label: "Morning Slate" },
+        { h: 16, m: 43, days: null, label: "Midday Lock" },
+        { h: 22, m: 41, days: null, label: "East/Central Prime Lock" },
+        { h: 1, m: 47, days: null, label: "West Coast Late Lock" }
+      ];
+      const syncCache = { football: null, ncaab: null };
+
+      function getActiveSportSafe() {
+        return (typeof AppState !== "undefined" && AppState.activeSport === "ncaab") ? "ncaab" : "football";
+      }
+
+      function computeNextRunUtc(sport) {
+        const rules = (sport === "ncaab") ? HOOPS_CRONS_UTC : FOOTBALL_CRONS_UTC;
+        const now = new Date();
+        let bestMs = Infinity;
+        let bestLabel = "";
+        for (let dayOff = 0; dayOff <= 7; dayOff++) {
+          const base = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + dayOff, 0, 0, 0));
+          const dow = base.getUTCDay();
+          for (let i = 0; i < rules.length; i++) {
+            const r = rules[i];
+            if (r.days && !r.days.includes(dow)) continue;
+            const candMs = Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate(), r.h, r.m, 0);
+            if (candMs > now.getTime() + 15000 && candMs < bestMs) {
+              bestMs = candMs;
+              bestLabel = r.label;
+            }
+          }
+        }
+        return { ms: bestMs, label: bestLabel };
+      }
+
+      function fmtTimeLocal(isoOrMs) {
+        if (!isoOrMs) return "--";
+        const dt = (typeof isoOrMs === "number") ? new Date(isoOrMs) : new Date(isoOrMs);
+        if (isNaN(dt.getTime())) return "--";
+        return dt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      }
+
+      function fmtLastSyncShort(isoStr) {
+        if (!isoStr) return "Waiting...";
+        const dt = new Date(isoStr);
+        if (isNaN(dt.getTime())) return String(isoStr);
+        const diffMin = Math.max(0, Math.round((Date.now() - dt.getTime()) / 60000));
+        const ago = diffMin < 60 ? (diffMin + "m ago") : (Math.floor(diffMin / 60) + "h " + (diffMin % 60) + "m ago");
+        return fmtTimeLocal(dt.getTime()) + " (" + ago + ")";
+      }
+
+      function fmtCountdown(targetMs) {
+        if (!isFinite(targetMs)) return "--";
+        const diffMin = Math.max(1, Math.round((targetMs - Date.now()) / 60000));
+        const h = Math.floor(diffMin / 60);
+        const m = diffMin % 60;
+        const dur = h > 0 ? (h + "h " + m + "m") : (m + "m");
+        return fmtTimeLocal(targetMs) + " (in " + dur + ")";
+      }
+
+      function syncPackLabels(sport) {
+        const isCbb = (sport === "ncaab");
+        const navBtn = document.getElementById("nav-fivepack-btn");
+        const mobBtn = document.getElementById("mob-fivepack-btn");
+        const mainTab = document.getElementById("fp-tab-main");
+        const loadBtn = document.getElementById("fp-load-all-btn");
+        if (navBtn) navBtn.textContent = isCbb ? "5-Pack & Porky's" : "6-Pack & Porky's";
+        if (mobBtn) mobBtn.textContent = isCbb ? "5-Pack" : "6-Pack";
+        if (mainTab) mainTab.textContent = isCbb ? "Flagship 5-Pack" : "Flagship 6-Pack";
+        if (loadBtn) loadBtn.textContent = isCbb ? "+ Load Full 5-Pack" : "+ Load Full 6-Pack";
+      }
+
+      function renderScheduleBar() {
+        const sport = getActiveSportSafe();
+        const isCbb = (sport === "ncaab");
+        syncPackLabels(sport);
+
+        const sumEl = document.getElementById("sched-inline-summary");
+        if (sumEl) {
+          sumEl.textContent = isCbb
+            ? "Men's CBB (4x Daily): 9:17 AM, 11:43 AM, 5:41 PM & 8:47 PM EST"
+            : "Football: 3:00 AM, 11:00 AM & 7:00 PM EST + Sat/Sun/Primetime Kickoff Locks";
+        }
+
+        const fbCard = document.getElementById("sched-card-football");
+        const cbbCard = document.getElementById("sched-card-ncaab");
+        if (fbCard) fbCard.classList.toggle("active-sport-card", !isCbb);
+        if (cbbCard) cbbCard.classList.toggle("active-sport-card", isCbb);
+
+        const fbTs = (typeof AppState !== "undefined" && AppState.rawPayload && AppState.rawPayload.slate_info && AppState.rawPayload.slate_info.last_updated) || syncCache.football;
+        const cbbTs = (typeof HoopsState !== "undefined" && HoopsState.rawPayload && HoopsState.rawPayload.slate_info && HoopsState.rawPayload.slate_info.last_updated) || syncCache.ncaab;
+
+        const fbBadge = document.getElementById("sched-fb-updated");
+        const cbbBadge = document.getElementById("sched-cbb-updated");
+        if (fbBadge) fbBadge.textContent = fbTs ? ("Synced " + fmtTimeLocal(fbTs)) : "data.json";
+        if (cbbBadge) cbbBadge.textContent = cbbTs ? ("Synced " + fmtTimeLocal(cbbTs)) : "hoops_data.json";
+
+        const lastEl = document.getElementById("sched-last-sync");
+        if (lastEl) lastEl.textContent = fmtLastSyncShort(isCbb ? cbbTs : fbTs);
+
+        const nextEl = document.getElementById("sched-next-run");
+        if (nextEl) {
+          const nxt = computeNextRunUtc(sport);
+          nextEl.textContent = fmtCountdown(nxt.ms);
+          nextEl.title = nxt.label;
+        }
+      }
+
+      async function pullFeedTimestamps() {
+        try {
+          const t = Date.now();
+          const [fb, cbb] = await Promise.all([
+            fetch("./data.json?t=" + t, { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null),
+            fetch("./hoops_data.json?t=" + t, { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)
+          ]);
+          if (fb && fb.slate_info && fb.slate_info.last_updated) syncCache.football = fb.slate_info.last_updated;
+          if (cbb && cbb.slate_info && cbb.slate_info.last_updated) syncCache.ncaab = cbb.slate_info.last_updated;
+        } catch (e) {}
+        renderScheduleBar();
+      }
+
+      window.toggleScraperSchedule = function (forceOpen) {
+        const panel = document.getElementById("scraper-schedule-panel");
+        const btn = document.getElementById("sched-toggle-btn");
+        if (!panel) return;
+        const nextOpen = (forceOpen === true) ? true : !panel.classList.contains("open");
+        panel.classList.toggle("open", nextOpen);
+        if (btn) {
+          btn.classList.toggle("active", nextOpen);
+          btn.textContent = nextOpen ? "Hide Schedule" : "Full Schedule";
+        }
+        if (forceOpen === true) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        renderScheduleBar();
+      };
+
+      // Wrap setActiveSport so switching Football <-> Men's CBB updates schedule strip & pack labels instantly
+      const origSetActiveSport = window.setActiveSport;
+      if (typeof origSetActiveSport === "function") {
+        window.setActiveSport = function (sport) {
+          origSetActiveSport(sport);
+          renderScheduleBar();
+        };
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        pullFeedTimestamps();
+        setInterval(renderScheduleBar, 30000);
+        setInterval(pullFeedTimestamps, 120000);
+      });
+    })();
+  </script>
 </body>
 </html>
