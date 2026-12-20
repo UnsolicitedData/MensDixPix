@@ -209,6 +209,12 @@
     "lon": -85.31,
     "tz": -5
   },
+  "chestnut hill|ma|usa": {
+    "elev_m": 60,
+    "lat": 42.33,
+    "lon": -71.17,
+    "tz": -5
+  },
   "chicago|il|usa": {
     "elev_m": 179,
     "lat": 41.85,
