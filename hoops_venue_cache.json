@@ -71,6 +71,12 @@
     "lon": -85.48,
     "tz": -6
   },
+  "austin|tx|usa": {
+    "elev_m": 149,
+    "lat": 30.27,
+    "lon": -97.74,
+    "tz": -6
+  },
   "bakersfield|ca|usa": {
     "elev_m": 123,
     "lat": 35.37,
@@ -527,6 +533,12 @@
     "lon": -117.93,
     "tz": -8
   },
+  "gainesville|fl|usa": {
+    "elev_m": 54,
+    "lat": 29.65,
+    "lon": -82.32,
+    "tz": -5
+  },
   "grambling|la|usa": {
     "elev_m": 93,
     "lat": 32.53,
@@ -604,6 +616,12 @@
     "lat": 31.33,
     "lon": -89.29,
     "tz": -6
+  },
+  "hempstead|ny|usa": {
+    "elev_m": 17,
+    "lat": 40.71,
+    "lon": -73.62,
+    "tz": -5
   },
   "high point|nc|usa": {
     "elev_m": 281,
@@ -724,6 +742,12 @@
     "lat": 36.17,
     "lon": -115.14,
     "tz": -8
+  },
+  "lewisburg|pa|usa": {
+    "elev_m": 144,
+    "lat": 40.96,
+    "lon": -76.88,
+    "tz": -5
   },
   "lexington|ky|usa": {
     "elev_m": 295,
@@ -995,6 +1019,12 @@
     "lon": -122.68,
     "tz": -8
   },
+  "prairie view|tx|usa": {
+    "elev_m": 82,
+    "lat": 30.09,
+    "lon": -95.99,
+    "tz": -6
+  },
   "princess anne|md|usa": {
     "elev_m": 5,
     "lat": 38.2,
@@ -1125,6 +1155,12 @@
     "elev_m": 84,
     "lat": 41.92,
     "lon": -71.55,
+    "tz": -5
+  },
+  "south bend|in|usa": {
+    "elev_m": 211,
+    "lat": 41.68,
+    "lon": -86.25,
     "tz": -5
   },
   "south easton|ma|usa": {
