@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v270.4 — PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v271.0 — NFL v252.0 BLUE-MOON/SNIPESHOT/FAV-ANCHOR + k_ML=0.140 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -714,7 +714,10 @@ function initDixPixPopovers() {
     if (window._dpPopoversBound) return;
     window._dpPopoversBound = true;
 
+    const isTouchOnly = () => Boolean(window.matchMedia && window.matchMedia("(hover: none)").matches);
+
     document.addEventListener("mouseover", (e) => {
+        if (isTouchOnly()) return;
         if (!e.target || typeof e.target.closest !== "function") return;
         const tipTarget = e.target.closest("[data-tip-key]");
         if (tipTarget) {
@@ -725,7 +728,7 @@ function initDixPixPopovers() {
     });
 
     document.addEventListener("mouseout", (e) => {
-        if (!_activeTipEl) return;
+        if (isTouchOnly() || !_activeTipEl) return;
         const rel = e.relatedTarget;
         if (rel && typeof rel.closest === "function" && rel.closest("[data-tip-key]") === _activeTipEl) {
             return;
@@ -737,11 +740,12 @@ function initDixPixPopovers() {
         if (!e.target || typeof e.target.closest !== "function") return;
         const tipTarget = e.target.closest("[data-tip-key]");
         if (tipTarget && tipTarget.getAttribute("data-tip-tap") === "1") {
+            e.stopPropagation();
             if (_activeTipEl === tipTarget) hideDixPixPopover();
             else showDixPixPopover(tipTarget);
             return;
         }
-        if (!tipTarget) hideDixPixPopover();
+        hideDixPixPopover();
     });
 
     window.addEventListener("scroll", hideDixPixPopover, true);
@@ -827,16 +831,36 @@ function buildM9WhyTipHTML(p) {
         if (ub.ol_trench_home_edge !== undefined && Math.abs(ub.ol_trench_home_edge) >= 0.05) {
             rows.push(_popRow("Live OL Trench Injuries", `${g.homeTeam} ${fmtSigned(ub.ol_trench_home_edge, 2)} pts`, "var(--red)"));
         }
-        if (ub.m12_turnover_pts !== undefined && Math.abs(ub.m12_turnover_pts) >= 0.05) {
+        if (ub.nfl_regime) {
+            const b0g = vm.b0_gap !== undefined ? `B0 ${Number(vm.b0_gap).toFixed(1)}` : "";
+            const c4g = vm.c4_gap !== undefined ? `C4 ${Number(vm.c4_gap).toFixed(1)}` : "";
+            const dualTxt = (b0g && c4g) ? ` (${b0g} / ${c4g}${vm.dual_core_agree ? " ✓" : ""})` : "";
+            rows.push(_popRow("NFL v252 Regime", `${ub.nfl_regime}${dualTxt}`, "var(--cyan)"));
+        }
+        if (ub.wr_cb_clean_edge !== undefined && Math.abs(ub.wr_cb_clean_edge) >= 0.05) {
+            rows.push(_popRow("WR / CB Clean Injuries", `${g.homeTeam} ${fmtSigned(ub.wr_cb_clean_edge, 2)} pts`, "var(--gold)"));
+        }
+        if (ub.ret_vs_cov_pts !== undefined && Math.abs(ub.ret_vs_cov_pts) >= 0.05) {
+            rows.push(_popRow("KR/PR Return vs Cov", `${g.homeTeam} ${fmtSigned(ub.ret_vs_cov_pts, 2)} pts`, "var(--cyan)"));
+        }
+        if (ub.dome_cold_edge_pts !== undefined && Math.abs(ub.dome_cold_edge_pts) >= 0.05) {
+            rows.push(_popRow("Dome-Team Cold/Wind", `${g.homeTeam} ${fmtSigned(ub.dome_cold_edge_pts, 2)} pts`, "var(--emerald)"));
+        }
+        if (ub.flip_1sc_havoc_pts !== undefined && Math.abs(ub.flip_1sc_havoc_pts) >= 0.05) {
+            rows.push(_popRow("Flipped 4Q-TO/Havoc Fade", `${g.homeTeam} ${fmtSigned(ub.flip_1sc_havoc_pts, 2)} pts`));
+        } else if (ub.m12_turnover_pts !== undefined && Math.abs(ub.m12_turnover_pts) >= 0.05) {
             rows.push(_popRow("M12 1H/2H Turnovers", `${g.homeTeam} ${fmtSigned(ub.m12_turnover_pts, 2)} pts`));
+        }
+        if (ub.td_conv_fade_pts !== undefined && Math.abs(ub.td_conv_fade_pts) >= 0.05) {
+            rows.push(_popRow("3rd-Down Luck Fade", `${g.homeTeam} ${fmtSigned(ub.td_conv_fade_pts, 2)} pts`));
         }
         if (ub.rest_home_pts !== undefined && Math.abs(ub.rest_home_pts) >= 0.05) {
             rows.push(_popRow("Rest Differential", `${g.homeTeam} ${fmtSigned(ub.rest_home_pts, 2)} pts`));
         }
         if (ub.qb_home_edge !== undefined && Math.abs(ub.qb_home_edge) >= 0.05) {
-            rows.push(_popRow("Active QB Delta", `${g.homeTeam} ${fmtSigned(ub.qb_home_edge, 2)} pts`, "var(--gold)"));
+            rows.push(_popRow("3-Path QB Delta", `${g.homeTeam} ${fmtSigned(ub.qb_home_edge, 2)} pts`, "var(--gold)"));
         }
-        if (ub.st_home_edge !== undefined && Math.abs(ub.st_home_edge) >= 0.05) {
+        if (ub.ret_vs_cov_pts === undefined && ub.st_home_edge !== undefined && Math.abs(ub.st_home_edge) >= 0.05) {
             rows.push(_popRow("Special Teams EPA", `${g.homeTeam} ${fmtSigned(ub.st_home_edge, 2)} pts`));
         }
         if (ub.kicker_home_edge !== undefined && Math.abs(ub.kicker_home_edge) >= 0.05) {
@@ -1368,7 +1392,20 @@ window.setSortOrder = function(val) {
     renderPicksFeed();
 };
 
+function syncBodyScrollLock() {
+    const slip = document.getElementById("slip-drawer");
+    const doss = document.getElementById("dossier-drawer");
+    const wrap = document.getElementById("inspector-wrap");
+    const anyOpen = Boolean(
+        (slip && slip.classList.contains("open")) ||
+        (doss && doss.classList.contains("open")) ||
+        (wrap && wrap.classList.contains("mobile-open"))
+    );
+    if (document.body) document.body.classList.toggle("dp-scroll-lock", anyOpen);
+}
+
 window.selectPick = function(propKey, openMobileSheet = false) {
+    hideDixPixPopover();
     AppState.selectedPropKey = propKey;
     renderPicksFeed();
     renderPickInspector();
@@ -1378,25 +1415,32 @@ window.selectPick = function(propKey, openMobileSheet = false) {
         if (wrap) wrap.classList.add("mobile-open");
         if (bd) bd.classList.add("open");
     }
+    syncBodyScrollLock();
 };
 
 window.closeMobileInspector = function() {
     const wrap = document.getElementById("inspector-wrap");
     const slip = document.getElementById("slip-drawer");
+    const doss = document.getElementById("dossier-drawer");
     const bd = document.getElementById("drawer-backdrop");
     if (wrap) wrap.classList.remove("mobile-open");
-    if (bd && (!slip || !slip.classList.contains("open"))) {
+    if (bd && (!slip || !slip.classList.contains("open")) && (!doss || !doss.classList.contains("open"))) {
         bd.classList.remove("open");
     }
+    syncBodyScrollLock();
 };
 
 window.toggleSlipDrawer = function(open) {
+    hideDixPixPopover();
     const drawer = document.getElementById("slip-drawer");
     const bd = document.getElementById("drawer-backdrop");
     const wrap = document.getElementById("inspector-wrap");
+    const doss = document.getElementById("dossier-drawer");
     if (wrap && open) wrap.classList.remove("mobile-open");
+    if (doss && open) doss.classList.remove("open");
     if (drawer) drawer.classList.toggle("open", Boolean(open));
     if (bd) bd.classList.toggle("open", Boolean(open));
+    syncBodyScrollLock();
 };
 
 window.closeModuleDossier = function() {
@@ -1409,6 +1453,7 @@ window.closeModuleDossier = function() {
     if (bd && (!slip || !slip.classList.contains("open")) && (!wrap || !wrap.classList.contains("mobile-open"))) {
         bd.classList.remove("open");
     }
+    syncBodyScrollLock();
 };
 
 window.closeAllOverlays = function() {
@@ -1795,7 +1840,7 @@ function recalculateAndRenderAll(opts = {}) {
                     const rawSc = (mode === "davinci" && AppState.daVinciScripts[game.game_id]) || null;
                     const effHomeSp = (rawSc && (rawSc.spreadDelta || 0) !== 0) ? (m9Bd.fairHomeSpread + rawSc.spreadDelta) : m9.fairHomeSpread;
                     const lgE = (typeof getLeagueEngine === "function") ? getLeagueEngine(gameLeague) : null;
-                    const pFn = (gap) => (lgE && gameLeague === "NCAA") ? lgE.winProb(gap) : calcPointGapWinProb(gap);
+                    const pFn = (gap) => (lgE && typeof lgE.mlWinProb === "function") ? lgE.mlWinProb(gap) : ((lgE && gameLeague === "NCAA") ? lgE.winProb(gap) : calcPointGapWinProb(gap));
                     const pickHome = (effHomeSp <= 0);
                     const winProb = pFn(Math.abs(effHomeSp));
                     const isDog = Boolean((pickHome && vegasHomeSpread > 0) || (!pickHome && vegasHomeSpread < 0));
@@ -1982,7 +2027,7 @@ function recalculateAndRenderAll(opts = {}) {
                                 : baseProjectedLine);
 
                         const lgMlEng = (typeof getLeagueEngine === "function") ? getLeagueEngine(gameLeague) : null;
-                        const mlProbFn = (gap) => (lgMlEng && gameLeague === "NCAA") ? lgMlEng.winProb(gap) : calcPointGapWinProb(gap);
+                        const mlProbFn = (gap) => (lgMlEng && typeof lgMlEng.mlWinProb === "function") ? lgMlEng.mlWinProb(gap) : ((lgMlEng && gameLeague === "NCAA") ? lgMlEng.winProb(gap) : calcPointGapWinProb(gap));
                         tipModelProb = mlProbFn(0.0 - baseProjectedLine);
                         bdModelProb = mlProbFn(0.0 - bdProjectedLine);
                         activeModelProb = (mode === "balls_deep") ? bdModelProb : ((mode === "davinci") ? mlProbFn(0.0 - finalCalculatedLine) : tipModelProb);
@@ -2093,7 +2138,7 @@ function recalculateAndRenderAll(opts = {}) {
                     let activeBadge = gatekeeper.blocked ? "PASS" : ((rawActiveTier === "SMASH" && !mlCredible) ? "TOO_CLOSE" : rawActiveTier);
                     // Honor v250.2 validated SMASH stamps (e.g. NFL >=1.65 pt spread edge or calm-over/wind-under totals) when not custom DaVinci
                     const isCustomDv = Boolean(mode === "davinci" && gameRecord.daVinciScript && gameRecord.daVinciScript.isCustom);
-                    if (!gatekeeper.blocked && !isDivQuarantine && (prop.market_type === "spread" || prop.market_type === "total")) {
+                    if (!gatekeeper.blocked && !isDivQuarantine && (prop.market_type === "spread" || prop.market_type === "total" || (gameLeague === "NFL" && prop.market_type === "moneyline" && game.v250_model))) {
                         if (prop.tier_badge === "SMASH") {
                             tipBadge = "SMASH";
                             if (!isCustomDv) activeBadge = "SMASH";
@@ -2170,6 +2215,10 @@ function recalculateAndRenderAll(opts = {}) {
                         divergenceQuarantined: isDivQuarantine,
                         isUnderdogMl,
                         isUpsetMlPick,
+                        isDiamond: Boolean(prop.is_diamond),
+                        isFavAnchor: Boolean(prop.is_fav_anchor),
+                        convTier: prop.conv_tier || "",
+                        convLabel: prop.conv_label || "",
                         flagshipSlot: prop.flagship_slot || "",
                         porkysSlot: prop.porkys_slot || "",
                         lockedThursdayLine: (prop.locked_thursday_line !== undefined && prop.locked_thursday_line !== null) ? Number(prop.locked_thursday_line) : null,
@@ -2470,17 +2519,25 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
     const txnCardBadge = (txnCardNotes.length > 0 || (g.homeTel && g.homeTel.txn_alert) || (g.awayTel && g.awayTel.txn_alert))
         ? `<span class="badge b-cyan" title="${txnCardNotes.join(" | ").replace(/"/g, "&quot;")}">🔄 TXN</span>`
         : "";
+    const diamondProp = [spreadProp, totalProp, mlProp].find(p => p && p.isDiamond);
+    const snipeProp = !diamondProp ? [spreadProp, totalProp, mlProp].find(p => p && p.convLabel && p.tierBadge === "SMASH") : null;
+    const favAnchorBadge = (mlProp && mlProp.isFavAnchor) ? `<span class="badge b-cyan">⚓ FAV ANCHOR</span>` : "";
+    const v252Badge = diamondProp
+        ? `<span class="badge b-diamond">${diamondProp.convLabel || "💎 BLUE MOON"}</span>`
+        : (snipeProp ? `<span class="badge b-smash">${snipeProp.convLabel}</span>` : "");
+    const primaryCardProp = [spreadProp, totalProp, mlProp].find(p => p && p.isDiamond) || [spreadProp, totalProp, mlProp].find(p => p && p.tierBadge === "SMASH") || spreadProp || totalProp || mlProp;
+    const headClickAttr = primaryCardProp ? ` onclick="if(!event.target.closest('.weather-pill, .badge, button')) window.selectPick('${primaryCardProp.propKey}', true)" style="cursor:pointer;"` : "";
 
     return `
-        <div class="matchup-card ${hasSelected ? "selected" : ""} ${isLive ? "is-live" : ""}">
-            <div class="matchup-head">
+        <div class="matchup-card ${hasSelected ? "selected" : ""} ${isLive ? "is-live" : ""}${diamondProp ? " is-diamond" : ""}">
+            <div class="matchup-head"${headClickAttr}>
                 <div class="matchup-title-row">
                     <span class="mono" style="font-size:11px; color:var(--text-3);">${g.league}</span>
                     <span>${g.matchup}</span>
                     <span class="mono" style="font-size:11px; color:var(--text-2); font-weight:600;">
                         ${isLive ? renderLiveScorePillHTML(espnMatch, pickToLiveOpts([spreadProp, totalProp, mlProp].find(x => x && x.propKey === AppState.selectedPropKey) || spreadProp || totalProp || mlProp, "football")) : g.kickoffShort}
                     </span>
-                    ${slotBadge}${upsetBadge}${backupKBadge}${txnCardBadge}${optoutBadge}${lateWxBadge}${venueWarnBadge}${customBadge}
+                    ${v252Badge}${slotBadge}${upsetBadge}${favAnchorBadge}${backupKBadge}${txnCardBadge}${optoutBadge}${lateWxBadge}${venueWarnBadge}${customBadge}
                 </div>
                 <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                     ${renderWeatherPillHTML(g)}
@@ -3732,6 +3789,7 @@ window.openModuleDossier = function(kind, id, event) {
 
     drawer.classList.add("open");
     if (bd) bd.classList.add("open");
+    syncBodyScrollLock();
 };
 
 // ==========================================
@@ -3905,11 +3963,22 @@ async function syncEspnLiveScores(force = false) {
         }
     }
 
-    if (AppState.activeSport === "football") {
-        renderPicksFeed();
-        renderPickInspector();
-        renderHistoricalLedger();
-        renderLiveBottomTicker();
+    const scoreSig = Object.keys(ESPN_SCORE_CACHE.gamesByMatchup)
+        .filter(k => k.startsWith("NFL_") || k.startsWith("NCAA_"))
+        .sort()
+        .map(k => {
+            const v = ESPN_SCORE_CACHE.gamesByMatchup[k];
+            return v ? `${k}:${v.state}:${v.scoreStr}:${v.shortDetail}` : "";
+        })
+        .join("|");
+    if (scoreSig !== ESPN_SCORE_CACHE.lastSig || force) {
+        ESPN_SCORE_CACHE.lastSig = scoreSig;
+        if (AppState.activeSport === "football") {
+            renderPicksFeed();
+            renderPickInspector();
+            renderHistoricalLedger();
+            renderLiveBottomTicker();
+        }
     }
 }
 window.syncEspnLiveScores = syncEspnLiveScores;
@@ -5119,9 +5188,12 @@ function renderLiveBottomTicker() {
 
     const sep = `<span style="color:var(--border-strong); margin:0 16px;">//</span>`;
     const joined = tickerItems.join(sep);
+    const nextHtml = `<span>${joined}</span>${sep}<span>${joined}</span>`;
+    if (track.dataset.lastHtml === nextHtml) return;
+    track.dataset.lastHtml = nextHtml;
     const durSec = Math.max(20, Math.min(180, tickerItems.length * 10));
     track.style.animationDuration = `${durSec}s`;
-    track.innerHTML = `<span>${joined}</span>${sep}<span>${joined}</span>`;
+    track.innerHTML = nextHtml;
 }
 // ==============================================================================
 // ISOLATED MEN'S COLLEGE BASKETBALL (NCAAB) UI & RESEARCH CONTROLLER (v268.7)
@@ -5570,11 +5642,17 @@ async function syncEspnHoopsLiveScores(force = false) {
         HoopsState.espnScoreCache.eventsList = freshEventsList;
     }
 
-    if (AppState.activeSport === "ncaab") {
-        renderHoopsPicksFeed();
-        renderHoopsPickInspector();
-        renderHoopsHistoricalLedger();
-        renderHoopsLiveBottomTicker();
+    const hoopsSig = (HoopsState.espnScoreCache.eventsList || [])
+        .map(x => x && x.baseObj ? `${x.baseObj.eventId}:${x.baseObj.state}:${x.baseObj.scoreStr}:${x.baseObj.shortDetail}` : "")
+        .join("|");
+    if (hoopsSig !== HoopsState.espnScoreCache.lastSig || force) {
+        HoopsState.espnScoreCache.lastSig = hoopsSig;
+        if (AppState.activeSport === "ncaab") {
+            renderHoopsPicksFeed();
+            renderHoopsPickInspector();
+            renderHoopsHistoricalLedger();
+            renderHoopsLiveBottomTicker();
+        }
     }
 }
 
@@ -6460,9 +6538,11 @@ function renderHoopsPicksFeed() {
             const customBadge = (AppState.activeMode === "davinci" && g.daVinciScript && g.daVinciScript.isCustom) ? `<span class="badge b-gold">🎨 CUSTOM</span>` : "";
             const eliteBorderStyle = eliteProp ? ` style="border-color:${eliteProp.isTierA ? "var(--gold-bd)" : "var(--purple-bd)"};"` : "";
 
+            const primaryHoopsProp = [spreadProp, totalProp, mlProp].find(p => p && p.isP1Elite) || [spreadProp, totalProp, mlProp].find(p => p && p.tierBadge === "SMASH") || spreadProp || totalProp || mlProp;
+            const hoopsHeadClick = primaryHoopsProp ? ` onclick="if(!event.target.closest('.weather-pill, .badge, button')) window.selectPick('${primaryHoopsProp.propKey}', true)" style="cursor:pointer;"` : "";
             return `
                 <div class="matchup-card ${hasSel ? "selected" : ""} ${isLive ? "is-live" : ""}"${eliteBorderStyle}>
-                    <div class="matchup-head">
+                    <div class="matchup-head"${hoopsHeadClick}>
                         <div class="matchup-title-row">
                             <span class="badge b-cbb">NCAAB</span>
                             ${g.postseasonRegime === "MARCH_MADNESS" ? `<span class="badge b-gold">🏆 ${g.tournamentRound || "MARCH MADNESS"}</span>` : (g.postseasonRegime === "CONF_TOURNEY" ? `<span class="badge b-cyan">🏆 CONF TOURNEY</span>` : "")}
@@ -8020,14 +8100,21 @@ function renderHoopsLiveBottomTicker() {
         else items.push(`<span style="color:#fb923c; font-weight:700;">🏀 ${g.tipoffShort}: ${g.matchup} (${g.m7.venueLocation || g.m7.venueName})</span> <span style="color:${getTierColor(topSp.tipBadge)};">[${tag}]</span>`);
     });
     if (items.length === 0) {
-        track.innerHTML = `<span style="color:#fb923c; font-weight:700;">🏀 DIXPIX MEN'S CBB ENGINE LIVE — M12 STEALS/BLOCKS/FT · M13 OREB/DREB GLASS · SYNCED ARENA LOCATIONS · WAITING FOR HOOPS_DATA.JSON</span>`;
-        track.style.animationDuration = "40s";
+        const waitHtml = `<span style="color:#fb923c; font-weight:700;">🏀 DIXPIX MEN'S CBB ENGINE LIVE — M12 STEALS/BLOCKS/FT · M13 OREB/DREB GLASS · SYNCED ARENA LOCATIONS · WAITING FOR HOOPS_DATA.JSON</span>`;
+        if (track.dataset.lastHtml !== waitHtml) {
+            track.dataset.lastHtml = waitHtml;
+            track.innerHTML = waitHtml;
+            track.style.animationDuration = "40s";
+        }
         return;
     }
     const sep = `<span style="color:var(--border-strong); margin:0 16px;">//</span>`;
     const joined = items.join(sep);
+    const nextHtml = `<span>${joined}</span>${sep}<span>${joined}</span>`;
+    if (track.dataset.lastHtml === nextHtml) return;
+    track.dataset.lastHtml = nextHtml;
     track.style.animationDuration = `${Math.max(24, Math.min(180, items.length * 9))}s`;
-    track.innerHTML = `<span>${joined}</span>${sep}<span>${joined}</span>`;
+    track.innerHTML = nextHtml;
 }
 
 // ==========================================
@@ -8259,6 +8346,7 @@ window.setActiveSport = function(sportName) {
                 if (wrap) wrap.classList.add("mobile-open");
                 if (bd) bd.classList.add("open");
             }
+            syncBodyScrollLock();
             return;
         }
         origSelectPick(propKey, openMobileSheet);
@@ -8426,4 +8514,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v270.4) ===
+// === END OF APP_CONTROLLER.JS (v271.0) ===

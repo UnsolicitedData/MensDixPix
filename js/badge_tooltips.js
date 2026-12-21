@@ -1,5 +1,5 @@
 /**
- * DIXPIX — UNIVERSAL CARD & BADGE EXPLAINER POPOVERS (v3.3 — ROSTER TXN TOOLTIPS + UNIFIED 6-PACK + KICKER P3 & ST TOOLTIPS + SHARED DATA STORE + TEAM_TELEMETRY FIX + v337 CBB BADGES)
+ * DIXPIX — UNIVERSAL CARD & BADGE EXPLAINER POPOVERS (v3.4 — NFL v252.0 BLUE-MOON/SNIPESHOT/FAV-ANCHOR + MOBILE TAP-SAFE CLAMP + ROSTER TXN TOOLTIPS + UNIFIED 6-PACK + KICKER P3 & ST TOOLTIPS + SHARED DATA STORE + TEAM_TELEMETRY FIX + v337 CBB BADGES)
  * Drop-in companion module for NFL, NCAA FBS, and Men's CBB (NCAAB).
  *  - Adds CBB-style "WHY [PICK]?" Win97 hover popups to Football market cells & pick rows.
  *  - Explains WHY every badge & weather/venue pill fired across Football + CBB with live metrics.
@@ -585,6 +585,27 @@
       rows.push(row("Effect", "SMASH blocked on chalk side", "var(--red)"));
     }
 
+    // --- 3b. NFL v252.0 BLUE MOON (DIAMOND IN THE ROUGH), SNIPESHOT & FAV ANCHOR ---
+    else if (upper.includes("BLUE MOON") || upper.includes("BLUE-MOON") || upper.includes("GALE") || upper.includes("DOUBLE-UNDER")) {
+      head = `WHY ${rawText}?`;
+      tag = "DIAMOND TIER";
+      why =
+        "NFL v252.0 Diamond in the Rough ('Once in a Blue Moon'): highest-conviction multi-factor convergence verified across 25 NFL seasons (6,721 games). Fires only on Underdog/Dome-Cold/Playoff Core >=3.0 spreads (66.0% 25-yr / 76.0% modern), Heavy OL+K <=-0.65 or Gale Wind >=18 / Double-Under totals (59.6%–70.2%), or p>=55% / Playoff Dual-Core Raw Dog MLs (+32% to +50% ROI).";
+      rows.push(row("25-Yr Verified Tier", "66–76% Spreads · 60–70% Totals · +32–50% ML ROI", "var(--emerald)"));
+    } else if (upper.includes("SNIPESHOT")) {
+      head = `WHY ${rawText}?`;
+      tag = "WEEKLY SNIPESHOT";
+      why =
+        "NFL v252.0 Weekly Snipeshot: disciplined weekly conviction tier verified across 25 NFL seasons. Requires Core >=3.0 or Dual-Core (B0 & C4 same side >=2.5) on spreads (59.9% 25-yr / 65.5% modern), Pure 3-Pillar Totals (Wind>=15, OL+K<=-0.35, Calm Mkt-Rev>=2.5), or k_ML=0.140 Dog ML EV>=10% (+19.9% ROI, 5/5 eras).";
+      rows.push(row("25-Yr Verified Tier", "59.9% Spreads · 56.5% Totals · +19.9% ML ROI", "var(--cyan)"));
+    } else if (upper.includes("FAV ANCHOR")) {
+      head = "WHY FAV PARLAY ANCHOR?";
+      tag = "k_ML = 0.140";
+      why =
+        "NFL v252.0 calibrated favorite anchor (-181 to -350 with >= 0% EV at k_ML = 0.140). Hit 73.0% outright across 411 games and 5-for-5 profitable five-year eras (+12.0u), vs -103.5u for blind favorites.";
+      rows.push(row("25-Yr Verified Hit%", "73.0% (5/5 Profitable Eras)", "var(--cyan)"));
+    }
+
     // --- 4. TIER A · P1 ELITE (CBB) ---
     else if (upper.includes("TIER A")) {
       head = "WHY TIER A · P1 ELITE?";
@@ -939,7 +960,10 @@
     ensurePopover();
     refreshCaches();
 
+    const isTouchOnly = () => Boolean(window.matchMedia && window.matchMedia("(hover: none)").matches);
+
     document.addEventListener("mouseover", (e) => {
+      if (isTouchOnly()) return;
       const t = findTarget(e.target);
       if (t) {
         if (t.el !== activeEl) showTarget(t);
@@ -949,7 +973,7 @@
     });
 
     document.addEventListener("mouseout", (e) => {
-      if (!activeEl) return;
+      if (isTouchOnly() || !activeEl) return;
       const to = findTarget(e.relatedTarget);
       if (!to) hide();
     });

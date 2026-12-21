@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v251.0 — ISOLATED 4-REGIME NFL SACRED-PHI + BLOCK-3 TOTALS | NCAAF v250.14 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
+DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v252.0 — 25-YR LCD DUAL-CORE NFL SNIPESHOT/DIAMOND + k_ML=0.140 + PURE 3-PILLAR TOTALS | NCAAF v250.14 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -4584,10 +4584,14 @@ class _NflDedicatedEngine:
     hfa_base = PI_OVER_PHI_HFA
     total_intercept = MODEL_TOTAL_INTERCEPT
     logistic_k = LOGISTIC_K_TIGHT
+    ml_logistic_k = 0.140
     total_logistic_k = LOGISTIC_K_TIGHT
 
     def win_prob(self, gap):
         return max(0.01, min(0.99, 1.0 / (1.0 + math.exp(-self.logistic_k * gap))))
+
+    def ml_win_prob(self, gap):
+        return max(0.005, min(0.995, 1.0 / (1.0 + math.exp(-self.ml_logistic_k * gap))))
 
     def total_win_prob(self, gap):
         return max(0.01, min(0.99, 1.0 / (1.0 + math.exp(-self.total_logistic_k * gap))))
@@ -5454,10 +5458,10 @@ def build_master_payload():
         if HAS_NFL_CORE:
             try:
                 st = nfl_core.build_live_nfl_state(season_year, roster_overrides=roster_overrides_data)
-                print(f"[v251.0 NFL Isolated Core] Ready: {len(st['teams'])} teams (through W{st['max_week']}) | Live Avg Total: {st['lg_tot']:.2f}")
+                print(f"[v252.0 NFL Isolated Core] Ready: {len(st['teams'])} teams (through W{st['max_week']}) | Live Avg Total: {st['lg_tot']:.2f}")
                 return st
             except Exception as e:
-                print(f"[v251.0 NFL Core Fallback Notice] {e} — falling back to v250 NFL.")
+                print(f"[v252.0 NFL Core Fallback Notice] {e} — falling back to v250 NFL.")
         if not HAS_V250_CORE:
             return None
         try:
@@ -5812,7 +5816,7 @@ def build_master_payload():
             if HAS_V250_CORE and vegas_home_sp is not None and vegas_tot_ref is not None:
                 try:
                     if game_league == "NFL" and nfl_v250_state:
-                        _nfl_eval_fn = nfl_core.evaluate_nfl_game if (HAS_NFL_CORE and nfl_v250_state.get("engine_version", "").startswith("v251")) else v250.evaluate_nfl_game_v250
+                        _nfl_eval_fn = nfl_core.evaluate_nfl_game if (HAS_NFL_CORE and nfl_v250_state.get("engine_version", "").startswith(("v251", "v252"))) else v250.evaluate_nfl_game_v250
                         v250_res = _nfl_eval_fn(
                             nfl_v250_state, away_code, home_code, vegas_home_sp, vegas_tot_ref, env_weather,
                             neutral=is_neutral_site,
@@ -5912,6 +5916,9 @@ def build_master_payload():
                         "tier2_label": key_alt["tier2_label"],
                         "tier2_approved": key_alt["tier2_approved"],
                         "tier_badge": badge,
+                        "is_diamond": bool(v250_res and (tip_edge_pts >= 0.0) and v250_res.get("sp_is_diamond")),
+                        "conv_tier": (v250_res.get("sp_conv_tier", "") if (v250_res and tip_edge_pts >= 0.0) else ""),
+                        "conv_label": (v250_res.get("sp_conv_label", "") if (v250_res and tip_edge_pts >= 0.0) else ""),
                         "divergence_quarantined": sp_div_quarantined,
                         "flagship_slot": "",
                         "projected_variance_sigma2": 0,
@@ -5977,6 +5984,9 @@ def build_master_payload():
                         "bd_alt_label": f"Alt {reg_tot['safe_dir']} {((math.floor(t_point - 3.0) + 0.5) if reg_tot['safe_dir'] == 'U' else (math.floor(t_point + 3.0) + 0.5)):.1f} (+155)",
                         "bd_alt_ev_pct": calc_ev_pct(lg_tot_eng.total_win_prob((((math.floor(t_point - 3.0) + 0.5) - proj_total_bd) if reg_tot['safe_dir'] == 'U' else (proj_total_bd - (math.floor(t_point + 3.0) + 0.5)))), 155),
                         "tier_badge": badge,
+                        "is_diamond": bool(v250_res and v250_res.get("tot_is_diamond")),
+                        "conv_tier": (v250_res.get("tot_conv_tier", "") if v250_res else ""),
+                        "conv_label": (v250_res.get("tot_conv_label", "") if v250_res else ""),
                         "divergence_quarantined": tot_div_quarantined,
                         "flagship_slot": "",
                         "projected_variance_sigma2": 0,
@@ -6002,16 +6012,39 @@ def build_master_payload():
                     ]:
                         model_tip_sp = round(-fair_home_tip if is_away_ml else fair_home_tip, 2)
                         model_bd_sp = round(-fair_home_bd if is_away_ml else fair_home_bd, 2)
-                        ml_prob_tip = lg_ml_eng.win_prob(0.0 - model_tip_sp)
-                        ml_prob_bd = lg_ml_eng.win_prob(0.0 - model_bd_sp)
-                        ml_ev_tip = calc_ev_pct(ml_prob_tip, ml_px)
-                        ml_ev_bd = calc_ev_pct(ml_prob_bd, ml_px)
                         is_dog = bool(ml_px > 0)
-                        # v250.4 RAW DOGS: Unified NFL & NCAA rules — 58.7% gates underdog ML SMASH badge ONLY; EVERY >50% Vegas dog is a 🍆💦 Raw Dog!
-                        ml_cred_floor = ML_DOG_SMASH_FLOOR if is_dog else 0.48
-                        ml_credible = bool(ml_prob_tip >= ml_cred_floor and ml_px <= 300)
-                        is_upset = bool(is_dog and ml_prob_tip > 0.50)
-                        ml_badge = "SMASH" if (ml_ev_tip >= SMASH_EV_THRESHOLD and ml_credible) else ("PASS" if ml_ev_tip <= -19.0 else "TOO_CLOSE")
+                        ml_is_diamond = False
+                        ml_is_fav_anchor = False
+                        ml_conv_tier = ""
+                        ml_conv_label = ""
+                        if game_league == "NFL" and HAS_NFL_CORE and v250_res and hasattr(nfl_core, "evaluate_nfl_ml_side") and v250_res.get("fair_home_c4") is not None:
+                            _ml_v252 = nfl_core.evaluate_nfl_ml_side(
+                                v250_res["fair_home_c4"], v250_res.get("fair_home_b0", fair_home_tip),
+                                is_away_ml, ml_px,
+                                regime=v250_res.get("nfl_regime", "R2_CORE"),
+                                is_rest_risk=bool(v250_res.get("w17_18_rest_guard", False)),
+                                is_div_quar=bool(v250_res.get("divergence_quarantined", False)),
+                            )
+                            ml_prob_tip = _ml_v252["prob"]
+                            ml_prob_bd = lg_ml_eng.ml_win_prob(0.0 - model_bd_sp) if hasattr(lg_ml_eng, "ml_win_prob") else lg_ml_eng.win_prob(0.0 - model_bd_sp)
+                            ml_ev_tip = _ml_v252["ev_pct"]
+                            ml_ev_bd = calc_ev_pct(ml_prob_bd, ml_px)
+                            ml_badge = _ml_v252["tier"]
+                            ml_is_diamond = _ml_v252["is_diamond"]
+                            ml_is_fav_anchor = _ml_v252["is_fav_anchor"]
+                            ml_conv_tier = _ml_v252["conv_tier"]
+                            ml_conv_label = _ml_v252["conv_label"]
+                            is_upset = _ml_v252["is_raw_dog"]
+                            ml_credible = bool(ml_badge == "SMASH")
+                        else:
+                            ml_prob_tip = lg_ml_eng.win_prob(0.0 - model_tip_sp)
+                            ml_prob_bd = lg_ml_eng.win_prob(0.0 - model_bd_sp)
+                            ml_ev_tip = calc_ev_pct(ml_prob_tip, ml_px)
+                            ml_ev_bd = calc_ev_pct(ml_prob_bd, ml_px)
+                            ml_cred_floor = ML_DOG_SMASH_FLOOR if is_dog else 0.48
+                            ml_credible = bool(ml_prob_tip >= ml_cred_floor and ml_px <= 300)
+                            is_upset = bool(is_dog and ml_prob_tip > 0.50)
+                            ml_badge = "SMASH" if (ml_ev_tip >= SMASH_EV_THRESHOLD and ml_credible) else ("PASS" if ml_ev_tip <= -19.0 else "TOO_CLOSE")
                         ml_pfx = "@" if is_away_ml else "vs"
                         props_board.append({
                             "player": f"{ml_code} ML ({'+' if ml_px > 0 else ''}{ml_px}) ({ml_code} {ml_pfx} {ml_opp})",
@@ -6021,6 +6054,10 @@ def build_master_payload():
                             "is_underdog": is_dog,
                             "ml_credible": ml_credible,
                             "is_upset_pick": is_upset,
+                            "is_diamond": ml_is_diamond,
+                            "is_fav_anchor": ml_is_fav_anchor,
+                            "conv_tier": ml_conv_tier,
+                            "conv_label": ml_conv_label,
                             "model_win_prob": round(ml_prob_tip, 4),
                             "projected_mean_mu": model_tip_sp,
                             "balls_deep_proj": model_bd_sp,
@@ -6122,7 +6159,7 @@ def build_master_payload():
                         _km = _u.get("kicker") or {}
                         _tobj["kicker_starter"] = _km.get("starter", "Starter K")
                         _tobj["kicker_p3"] = _km.get("p3", 7.8)
-                        _tobj["telemetry_source"] = "v251.0_nfl_4regime_sacredphi_b3" if (HAS_NFL_CORE and nfl_v250_state.get("engine_version", "").startswith("v251")) else "v250.14_nfl_units_txn_kicker_st"
+                        _tobj["telemetry_source"] = "v252.0_nfl_lcd_sniper_diamond" if (HAS_NFL_CORE and nfl_v250_state.get("engine_version", "").startswith("v252")) else ("v251.0_nfl_4regime_sacredphi_b3" if (HAS_NFL_CORE and nfl_v250_state.get("engine_version", "").startswith("v251")) else "v250.14_nfl_units_txn_kicker_st")
             elif game_league == "NCAA" and ncaa_v250_state:
                 for _tobj, _tc, _tn in ((home_tel_obj, home_code, home_full), (away_tel_obj, away_code, away_full)):
                     _u = ncaa_v250_state["by_name"].get(v250.norm_name(_tn)) or ncaa_v250_state["by_code"].get(v250.map_code(_tc))
@@ -6628,7 +6665,7 @@ def build_master_payload():
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v251.0_nfl_4regime_sacredphi_ncaa_v250_14",
+            "telemetry_version": "v252.0_nfl_lcd_sniper_diamond_ncaa_v250_14",
             "odds_api_key_slot": ODDS_API_STATUS.get("key_slot"),
             "odds_api_credits_remaining": ODDS_API_STATUS.get("credits_remaining"),
             "key_1_credits_remaining": ODDS_API_STATUS.get("key_1_remaining"),
@@ -6652,7 +6689,7 @@ def write_atomic_json(payload, filepath=DATA_FILE):
 
 def run_daemon():
     print("=========================================================")
-    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v250.14 — TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + NWS+OPEN-METEO WEATHER)")
+    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v252.0 — 25-YR LCD NFL SNIPESHOT/DIAMOND + k_ML=0.140 | NCAAF v250.14 UNTOUCHED)")
     print(f" Target Feed: ./{DATA_FILE} | Refresh Cadence: {POLL_INTERVAL_SECONDS}s")
     print("=========================================================")
 
