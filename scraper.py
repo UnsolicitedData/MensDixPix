@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.13 — LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA + NWS+OPEN-METEO + VENUE VERIFY + THURSDAY 6-PACK LOCK)
+DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.14 — PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -1640,16 +1640,21 @@ def fetch_nfl_roster_transactions_and_depth(active_nfl_codes, now_utc=None):
 
 def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026, now_utc=None):
     """
-    v250.7 100% AUTOMATED BOWL OPT-OUT, TRANSFER PORTAL & COACHING-CHANGE SCRAPER ($0, ZERO MANUAL EDITING).
-    Automatically pulls live roster movement for every scheduled NCAA team from 3 independent free sources:
-      1. ESPN League-Wide CFB Injuries JSON (site.api.espn.com/.../college-football/injuries)
-         — captures medical outs PLUS December 'opt out' / 'transfer portal' / 'NFL draft' comments.
-      2. ESPN Live CFB News JSON (site.api.espn.com/.../college-football/news?limit=100)
-         — detects QB1 portal exits, multi-starter opt-out waves, and Head Coach firings/departures (hc_changed).
-      3. Live Public Bowl Opt-Out & Transfer Portal Trackers (PFN, SportsBettingDime, Covers, Fox Sports)
-         — cross-checks scheduled Bowl/FBS teams & known QB1 starter names from ncaa_v250_state.
-    Deduplicates players across all sources so no player is ever double-counted, and returns a clean
-    {"NCAA": {team_code: {...}}} dict ready to merge with any optional manual roster_overrides.json.
+    v250.14 100% AUTOMATED BOWL OPT-OUT, TRANSFER PORTAL & COACHING-CHANGE SCRAPER ($0, ZERO MANUAL EDITING).
+    Upgrades over v250.7:
+      1. 3-Letter School Alias Fix: Preserves SMU, LSU, BYU, TCU, USC, UCF, UAB, USF, FAU, FIU, Cal, etc.
+         on headings & table cells so short-name programs never get skipped or bleed into opponents.
+      2. Strict HTML Structural Scoping: Keeps table rows (<tr>) on a single pipe-delimited line, marks
+         HTML headings (<h1>-<h4>, <strong>, <b>) as section headers, and blocks body-sentence team mentions
+         ("injured against UCLA", "at UCLA") from hijacking active_tc.
+      3. Player-Ownership Cross-Verification: Cross-checks every scraped player against SportsDataverse's
+         player_owner_map + scheduled QB1 map; automatically re-attributes mismatched players to their true
+         school (or drops non-slate mismatches) so a player can NEVER poison the wrong team.
+      4. 4-Tier Status Weighting:
+         - CLEARED (0.00x ignore): plans to play, expected to play/start, cleared, eligible, reinstated
+         - WATCH   (0.00x math + yellow card alert): undecided, questionable, uncertain, GTD, day-to-day
+         - DOUBTFUL (0.618x Fibonacci weight): doubtful, unlikely to play, leaning toward sitting
+         - OUT     (1.00x full weight): confirmed out, opted out, transfer portal, NFL draft, surgery, suspended
     """
     if not ncaa_odds:
         return {}
@@ -1657,12 +1662,21 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
 
     scheduled_teams = {}
     alias_to_code = {}
+    heading_alias_to_code = {}
+    qb1_owner_map = {}
+
     ambiguous = {
         "florida", "georgia", "texas", "michigan", "mississippi", "north", "south",
         "east", "west", "louisiana", "new", "san", "central", "miami", "ohio",
         "arizona", "utah", "oklahoma", "oregon", "washington", "kansas", "iowa",
         "indiana", "colorado", "north carolina", "south carolina", "virginia"
     }
+    short_school_aliases = {
+        "smu", "lsu", "byu", "tcu", "usc", "ucf", "uab", "usf", "fau", "fiu",
+        "cal", "unc", "pitt", "ucla", "unlv", "utep", "utsa", "army", "navy",
+        "duke", "rice", "troy", "uconn", "umass", "utah", "iowa", "ohio", "ole miss"
+    }
+
     for g in ncaa_odds:
         for fk in ("home_team", "away_team"):
             full_nm = (g.get(fk) or "").strip()
@@ -1696,32 +1710,62 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
             ):
                 school_nm = " ".join(toks[:-2])
 
-            aliases = {norm_nm, school_nm}
-            if school_nm in ambiguous:
-                aliases.discard(school_nm)
+            aliases = {norm_nm}
+            heading_aliases = {norm_nm, school_nm}
+            if school_nm not in ambiguous:
+                if len(school_nm) >= 4 or school_nm in short_school_aliases:
+                    aliases.add(school_nm)
+            if t_code.lower() in short_school_aliases:
+                aliases.add(t_code.lower())
+                heading_aliases.add(t_code.lower())
             if full_nm.lower() == "miami hurricanes":
                 aliases.add("miami (fl)")
+                heading_aliases.add("miami (fl)")
             if full_nm.lower() == "ole miss rebels":
                 aliases.add("ole miss")
+                heading_aliases.add("ole miss")
+            if full_nm.lower() == "california golden bears":
+                aliases.add("cal")
+                heading_aliases.add("cal")
+
+            clean_qb = qb_starter if qb_starter.lower() != "unknown" else ""
+            if clean_qb:
+                qb_norm = re.sub(r"[^a-z0-9 ]", "", clean_qb.lower()).strip()
+                if qb_norm:
+                    qb1_owner_map.setdefault(qb_norm, set()).add(t_code)
 
             scheduled_teams[t_code] = {
                 "code": t_code, "full": full_nm, "norm": norm_nm, "school": school_nm,
-                "qb_starter": qb_starter if qb_starter.lower() != "unknown" else "",
-                "qb_100": qb_100, "aliases": sorted([a for a in aliases if len(a) >= 4], key=len, reverse=True),
+                "qb_starter": clean_qb, "qb_100": qb_100,
+                "aliases": sorted([a for a in aliases if len(a) >= 3], key=len, reverse=True),
+                "heading_aliases": sorted([a for a in heading_aliases if len(a) >= 3], key=len, reverse=True),
             }
             for al in scheduled_teams[t_code]["aliases"]:
                 alias_to_code[al] = t_code
+            for hal in scheduled_teams[t_code]["heading_aliases"]:
+                heading_alias_to_code[hal] = t_code
             alias_to_code[f"code:{t_code}"] = t_code
 
     if not scheduled_teams:
         return {}
 
+    raw_owner_map = (ncaa_v250_state or {}).get("player_owner_map") or {}
+    player_owner_map = {}
+    for p_k, codes in raw_owner_map.items():
+        clean_pk = re.sub(r"[^a-z0-9 ]", "", str(p_k or "").lower()).strip()
+        if clean_pk:
+            player_owner_map[clean_pk] = {ESPN_CODE_MAP.get(str(c).upper(), str(c).upper()) for c in (codes or []) if c}
+    for q_k, q_codes in qb1_owner_map.items():
+        player_owner_map.setdefault(q_k, set()).update(q_codes)
+
     team_intel = {
         tc: {
-            "qb_out_names": set(),
+            "qb_out_names": {},
+            "qb_watch_names": set(),
             "kicker_out_names": set(),
             "kicker_ret_names": set(),
             "txn_notes": [],
+            "watch_notes": [],
             "non_qb_optouts": {},
             "ol_out": False,
             "hc_changed": False,
@@ -1731,13 +1775,30 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
         for tc in scheduled_teams
     }
 
+    CLEARED_KWS = (
+        "cleared to play", "restraining order", "tro granted", "granted tro",
+        "expected to start", "expected to play", "expected back", "will play", "will start",
+        "plans to play", "planning to play", "intends to play", "set to play", "available to play",
+        "returning for bowl", "active for bowl", "reinstated", "eligible to play",
+        "denied the ncaa", "injunction granted",
+    )
+    WATCH_KWS = (
+        "undecided", "questionable", "uncertain", "game-time decision", "game time decision",
+        "day-to-day", "day to day", "50/50", "50-50", "monitoring", "status unclear",
+        "yet to decide", "has not decided", "hasn't decided", "tbd", "to be determined",
+    )
+    DOUBTFUL_KWS = (
+        "doubtful", "unlikely to play", "not expected to play", "leaning toward sitting",
+        "leaning toward opting out", "long shot to play",
+    )
     OPT_OUT_KWS = (
         "opt out", "opted out", "opting out", "opt-out", "opts out",
         "transfer portal", "entered the portal", "enter the portal", "entering the portal",
         "into the portal", "in the portal", "hits the portal", "hit the portal",
         "declare for the nfl", "declared for the nfl", "declaring for the nfl",
         "nfl draft", "skip bowl", "skipping bowl", "skip the bowl", "sit out the bowl",
-        "sitting out", "will not play in the bowl", "won't play in the bowl",
+        "sit out", "sitting out", "will not play", "won't play", "ruled out", "will miss",
+        "season-ending", "season ending", "surgery", "torn acl", "suspended", "dismissed",
     )
     HC_CHANGE_KWS = (
         "fired head coach", "fires head coach", "part ways with head coach", "parted ways with",
@@ -1755,6 +1816,20 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
         "CB": "CB", "DB": "DB", "S": "S", "FS": "S", "SS": "S",
     }
 
+    def _classify_bowl_status(text_low):
+        """4-tier classifier: CLEARED (0.0 ignore) -> WATCH (0.0 alert) -> DOUBTFUL (0.618) -> OUT (1.0)."""
+        if any(ckw in text_low for ckw in CLEARED_KWS):
+            return "CLEARED", 0.0
+        if any(wkw in text_low for wkw in WATCH_KWS) or bool(re.search(r"\bgtd\b", text_low)):
+            return "WATCH", 0.0
+        if any(dkw in text_low for dkw in DOUBTFUL_KWS):
+            return "DOUBTFUL", 0.618
+        if any(okw in text_low for okw in OPT_OUT_KWS) or bool(re.search(r"\b(portal|opt[- ]?out|draft|out)\b", text_low)):
+            return "OUT", 1.0
+        if re.search(r"\b(injured|injury|ankle|knee|shoulder|hamstring|concussion)\b", text_low):
+            return "WATCH", 0.0
+        return "NONE", 0.0
+
     def _matches_qb1(tc, text_low):
         qb_s = scheduled_teams[tc]["qb_starter"]
         if not qb_s or len(qb_s) < 4:
@@ -1768,24 +1843,86 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
                 return True
         return False
 
-    def _record_player(tc, pname, pos, source_tag, is_qb_flag=False):
+    def _verify_player_team(tc, pname):
+        """Verifies player belongs to tc via SportsDataverse FBS roster map; re-attributes or drops mismatches."""
+        p_norm = re.sub(r"[^a-z0-9 ]", "", str(pname or "").lower()).strip()
+        if not p_norm or p_norm in ("qb1", "k1"):
+            return tc
+        owners = player_owner_map.get(p_norm)
+        if not owners:
+            return tc
+        if tc in owners:
+            return tc
+        sched_owners = sorted(o for o in owners if o in scheduled_teams)
+        if len(sched_owners) == 1:
+            return sched_owners[0]
+        return None
+
+    def _record_player(tc, pname, pos, source_tag, is_qb_flag=False, status_tier="OUT", status_weight=1.0):
+        if status_tier in ("CLEARED", "NONE"):
+            return
+        p_clean = re.sub(r"\s+", " ", str(pname or "").strip())
+        verified_tc = _verify_player_team(tc, p_clean)
+        if not verified_tc:
+            return
+        tc = verified_tc
         intel = team_intel.get(tc)
         if not intel:
             return
-        p_clean = re.sub(r"\s+", " ", str(pname or "").strip())
+
         p_norm = re.sub(r"[^a-z0-9 ]", "", p_clean.lower()).strip()
         pos_u = KEY_POS_MAP.get(str(pos or "").upper(), str(pos or "").upper())
+        is_qb1_actual = is_qb_flag or (pos_u == "QB" and (_matches_qb1(tc, p_clean.lower()) or not scheduled_teams[tc]["qb_starter"])) or (p_clean and _matches_qb1(tc, p_clean.lower()))
+
+        if status_tier == "WATCH":
+            intel["sources"].add(source_tag)
+            if is_qb1_actual:
+                qb_lbl = p_clean or scheduled_teams[tc]["qb_starter"] or "QB1"
+                intel["qb_watch_names"].add(qb_lbl)
+                wn = f"QB1 {qb_lbl} undecided/questionable [{source_tag}]"
+                if wn not in intel["watch_notes"]:
+                    intel["watch_notes"].append(wn)
+            return
+
         intel["sources"].add(source_tag)
-        if is_qb_flag or pos_u == "QB" or (p_clean and _matches_qb1(tc, p_clean.lower())):
-            intel["qb_out_names"].add(p_clean or scheduled_teams[tc]["qb_starter"] or "QB1")
+        w = float(status_weight or 1.0)
+        if is_qb1_actual:
+            qb_lbl = p_clean or scheduled_teams[tc]["qb_starter"] or "QB1"
+            key_q = p_norm or "qb1"
+            prev = intel["qb_out_names"].get(key_q)
+            if not prev or w > prev[1]:
+                intel["qb_out_names"][key_q] = (qb_lbl, w)
         elif pos_u == "K":
             intel["kicker_out_names"].add(p_clean or "K1")
         elif pos_u in ("RB", "WR", "TE", "OT", "OL", "EDGE", "DL", "LB", "CB", "DB", "S"):
             key_p = p_norm or f"{pos_u}_{len(intel['non_qb_optouts']) + 1}"
-            if key_p not in intel["non_qb_optouts"]:
-                intel["non_qb_optouts"][key_p] = (p_clean or pos_u, pos_u)
-            if pos_u in ("OT", "OL"):
+            prev = intel["non_qb_optouts"].get(key_p)
+            if not prev or w > prev[2]:
+                intel["non_qb_optouts"][key_p] = (p_clean or pos_u, pos_u, w)
+            if pos_u in ("OT", "OL") and w >= 0.60:
                 intel["ol_out"] = True
+
+    def _match_heading_team(segment_low):
+        """Matches a team name ONLY when the segment looks like a standalone team header or table cell,
+        never when a team is merely mentioned inside a body sentence (e.g. 'injured against UCLA')."""
+        seg = re.sub(r"\s+", " ", segment_low).strip(" :|-–—•*")
+        if not seg or len(seg) > 72:
+            return None
+        if re.search(r"\b(against|vs\.?|versus|at|from|over|to|beat|lost to|defeated)\s+", seg):
+            return None
+        if seg in heading_alias_to_code:
+            return heading_alias_to_code[seg]
+        hits = []
+        for tc_k, t_meta in scheduled_teams.items():
+            for hal in t_meta["heading_aliases"]:
+                if re.search(rf"(?:^|\b){re.escape(hal)}(?:\b|$)", seg):
+                    hits.append((len(hal), tc_k))
+                    break
+        if len(hits) == 1:
+            return hits[0][1]
+        if len(hits) > 1:
+            return None
+        return None
 
     def _fetch_espn_league_injuries():
         try:
@@ -1859,16 +1996,24 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
                     str(inj.get("shortComment") or ""), str(inj.get("longComment") or ""),
                     str(det.get("type") or ""), str(det.get("detail") or ""),
                 ]).lower()
-                is_opt = any(kw in blob for kw in OPT_OUT_KWS)
-                if not is_opt and st_low not in ("out", "doubtful", "suspended"):
+                s_tier, s_wt = _classify_bowl_status(f"{st_low} {blob}")
+                if st_low in ("out", "suspended"):
+                    s_tier, s_wt = "OUT", 1.0
+                elif st_low == "doubtful" and s_tier != "OUT":
+                    s_tier, s_wt = "DOUBTFUL", 0.618
+                elif st_low == "questionable" and s_tier not in ("OUT", "DOUBTFUL"):
+                    s_tier, s_wt = "WATCH", 0.0
+                if s_tier in ("CLEARED", "NONE"):
                     continue
                 ath = inj.get("athlete") or {}
                 pname = str(ath.get("displayName") or ath.get("shortName") or "").strip()
                 pos = str((ath.get("position") or {}).get("abbreviation") or "").upper()
-                if is_opt:
-                    _record_player(tc, pname, pos, "ESPN-Inj")
-                elif pos == "QB" and _matches_qb1(tc, pname.lower()):
-                    _record_player(tc, pname, "QB", "ESPN-Inj", is_qb_flag=True)
+                is_opt = any(kw in blob for kw in OPT_OUT_KWS)
+                if is_opt or s_tier in ("OUT", "DOUBTFUL"):
+                    if is_opt or (pos == "QB" and _matches_qb1(tc, pname.lower())):
+                        _record_player(tc, pname, pos, "ESPN-Inj", is_qb_flag=(pos == "QB" and _matches_qb1(tc, pname.lower())), status_tier=s_tier, status_weight=s_wt)
+                elif s_tier == "WATCH" and pos == "QB" and _matches_qb1(tc, pname.lower()):
+                    _record_player(tc, pname, "QB", "ESPN-Inj", is_qb_flag=True, status_tier="WATCH", status_weight=0.0)
 
     # Source 2: ESPN Live CFB News JSON (last 21 days)
     if isinstance(espn_news_json, dict):
@@ -1887,12 +2032,8 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
             txt_full = f"{hl}. {desc}"
             txt_low = txt_full.lower()
 
-            is_cleared_art = any(ckw in txt_low for ckw in (
-                "cleared to play", "restraining order", "tro granted", "granted tro",
-                "expected to start", "expected to play", "will play", "will start",
-                "reinstated", "eligible to play", "denied the ncaa", "injunction granted"
-            ))
-            has_opt = (not is_cleared_art) and any(kw in txt_low for kw in OPT_OUT_KWS)
+            s_tier, s_wt = _classify_bowl_status(txt_low)
+            has_opt = s_tier in ("OUT", "DOUBTFUL", "WATCH")
             has_hc = any(kw in txt_low for kw in HC_CHANGE_KWS)
             if not (has_opt or has_hc):
                 continue
@@ -1917,100 +2058,129 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
                     team_intel[tc]["sources"].add("ESPN-News")
                 if has_opt:
                     if _matches_qb1(tc, txt_low) or re.search(r"\b(starting\s+qb|starting\s+quarterback|qb1)\b", txt_low):
-                        _record_player(tc, scheduled_teams[tc]["qb_starter"] or "QB1", "QB", "ESPN-News", is_qb_flag=True)
-                    else:
+                        _record_player(tc, scheduled_teams[tc]["qb_starter"] or "QB1", "QB", "ESPN-News", is_qb_flag=True, status_tier=s_tier, status_weight=s_wt)
+                    elif s_tier in ("OUT", "DOUBTFUL"):
                         pos_hits = re.findall(r"\b(QB|RB|WR|TE|OT|OL|DE|EDGE|DT|DL|LB|CB|DB|S)\s+([A-Z][a-z'’-]+\s+[A-Z][a-z'’-]+)", txt_full)
                         for p_pos, p_nm in pos_hits:
-                            _record_player(tc, p_nm, p_pos, "ESPN-News", is_qb_flag=(p_pos == "QB"))
+                            _record_player(tc, p_nm, p_pos, "ESPN-News", is_qb_flag=(p_pos == "QB"), status_tier=s_tier, status_weight=s_wt)
 
-    # Source 3: Public Bowl Opt-Out & Transfer Portal Trackers
+    # Source 3: Public Bowl Opt-Out & Transfer Portal Trackers (Strict Structural + Column Scoping)
     for tag, raw_html in tracker_pages:
         if not raw_html:
             continue
         cleaned = re.sub(r"(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", raw_html)
-        cleaned = re.sub(r"(?i)</(tr|li|p|div|h1|h2|h3|h4|td|th|br)[^>]*>", "\n", cleaned)
+        cleaned = re.sub(r"(?i)</(td|th)[^>]*>", " | ", cleaned)
+        cleaned = re.sub(r"(?i)<(h[1-6]|caption)[^>]*>", "\n__HDR__ ", cleaned)
+        cleaned = re.sub(r"(?i)</(h[1-6]|caption)[^>]*>", "\n", cleaned)
+        cleaned = re.sub(r"(?i)<(strong|b)[^>]*>\s*([^<]{2,55}?)\s*</\1>", r"\n__LBL__ \2\n", cleaned)
+        cleaned = re.sub(r"(?i)</(tr|li|p|div|br)[^>]*>", "\n", cleaned)
         cleaned = re.sub(r"<[^>]+>", " ", cleaned)
         cleaned = html.unescape(cleaned)
-        lines = [re.sub(r"\s+", " ", ln).strip() for ln in cleaned.splitlines() if len(ln.strip()) >= 6]
+        lines = [re.sub(r"\s+", " ", ln).strip() for ln in cleaned.splitlines() if len(ln.strip()) >= 3]
 
         active_tc = None
         active_ttl = 0
         for ln in lines:
-            ln_low = ln.lower()
-            line_tc = None
-            for tc_k, t_meta in scheduled_teams.items():
-                if any(re.search(rf"\b{re.escape(al)}\b", ln_low) for al in t_meta["aliases"]):
-                    line_tc = tc_k
-                    break
-            if line_tc:
-                active_tc = line_tc
-                active_ttl = 12
-            elif active_ttl > 0:
-                active_ttl -= 1
-            else:
-                active_tc = None
-
-            if not active_tc:
+            is_hdr = ln.startswith("__HDR__") or ln.startswith("__LBL__")
+            body_ln = re.sub(r"^__(?:HDR|LBL)__\s*", "", ln).strip()
+            if not body_ln or len(body_ln) < 3:
                 continue
 
-            is_cleared_line = any(ckw in ln_low for ckw in (
-                "cleared to play", "restraining order", "tro granted", "granted tro",
-                "expected to start", "expected to play", "will play", "will start",
-                "reinstated", "eligible to play", "denied the ncaa", "injunction granted"
-            ))
-            if is_cleared_line:
-                continue
-            is_opt_line = any(kw in ln_low for kw in OPT_OUT_KWS) or bool(re.search(r"\b(portal|opt[- ]?out|draft|injured|out)\b", ln_low))
-            if _matches_qb1(active_tc, ln_low) and is_opt_line:
-                _record_player(active_tc, scheduled_teams[active_tc]["qb_starter"], "QB", tag, is_qb_flag=True)
+            row_tc = None
+            if "|" in body_ln:
+                cells = [c.strip() for c in body_ln.split("|") if c.strip()]
+                if cells:
+                    row_tc = _match_heading_team(cells[0].lower())
+                    if not row_tc and len(cells) >= 2:
+                        row_tc = _match_heading_team(cells[1].lower())
+                    if row_tc:
+                        active_tc = row_tc
+                        active_ttl = 8
+
+            if is_hdr:
+                hdr_tc = _match_heading_team(body_ln.lower())
+                if hdr_tc:
+                    active_tc = hdr_tc
+                    active_ttl = 18
+                    continue
+                if ln.startswith("__HDR__") and re.search(r"\b(bowl|playoff|semifinal|quarterfinal|championship)\b", body_ln.lower()):
+                    active_tc = None
+                    active_ttl = 0
+                    continue
+            elif not row_tc:
+                if len(body_ln) <= 40 and "|" not in body_ln:
+                    solo_tc = _match_heading_team(body_ln.lower())
+                    if solo_tc:
+                        active_tc = solo_tc
+                        active_ttl = 14
+                        continue
+                if active_ttl > 0:
+                    active_ttl -= 1
+                else:
+                    active_tc = None
+
+            line_tc = row_tc or active_tc
+            if not line_tc:
                 continue
 
-            m_list_a = re.findall(r"\b([A-Z][a-z'’-]+\s+[A-Z][a-z'’-]+)\s*(?:,|\()\s*(QB|RB|WR|TE|OT|OL|LT|RT|DE|EDGE|DT|DL|LB|CB|DB|S)\b", ln)
-            m_list_b = re.findall(r"\b(QB|RB|WR|TE|OT|OL|LT|RT|DE|EDGE|DT|DL|LB|CB|DB|S)\s+([A-Z][a-z'’-]+\s+[A-Z][a-z'’-]+)\b", ln)
-            if (m_list_a or m_list_b) and (is_opt_line or line_tc is not None):
-                for p_nm, p_pos in m_list_a:
-                    if p_nm.lower() not in ("bowl game", "transfer portal", "nfl draft", "college football"):
-                        is_qb1 = (p_pos == "QB") and (_matches_qb1(active_tc, p_nm.lower()) or not scheduled_teams[active_tc]["qb_starter"])
-                        if p_pos != "QB" or is_qb1:
-                            _record_player(active_tc, p_nm, p_pos, tag, is_qb_flag=is_qb1)
-                for p_pos, p_nm in m_list_b:
-                    if p_nm.lower() not in ("bowl game", "transfer portal", "nfl draft", "college football"):
-                        is_qb1 = (p_pos == "QB") and (_matches_qb1(active_tc, p_nm.lower()) or not scheduled_teams[active_tc]["qb_starter"])
-                        if p_pos != "QB" or is_qb1:
-                            _record_player(active_tc, p_nm, p_pos, tag, is_qb_flag=is_qb1)
+            ln_low = body_ln.lower()
+            s_tier, s_wt = _classify_bowl_status(ln_low)
+            if s_tier in ("CLEARED", "NONE"):
+                continue
+
+            if _matches_qb1(line_tc, ln_low):
+                _record_player(line_tc, scheduled_teams[line_tc]["qb_starter"], "QB", tag, is_qb_flag=True, status_tier=s_tier, status_weight=s_wt)
+                continue
+
+            m_list_a = re.findall(r"\b([A-Z][a-z'’-]+\s+[A-Z][a-z'’-]+)\s*(?:,|\(|\|)\s*(QB|RB|WR|TE|OT|OL|LT|RT|DE|EDGE|DT|DL|LB|CB|DB|S|K|PK)\b", body_ln)
+            m_list_b = re.findall(r"\b(QB|RB|WR|TE|OT|OL|LT|RT|DE|EDGE|DT|DL|LB|CB|DB|S|K|PK)\s+(?:\|\s*)?([A-Z][a-z'’-]+\s+[A-Z][a-z'’-]+)\b", body_ln)
+            for p_nm, p_pos in m_list_a:
+                if p_nm.lower() not in ("bowl game", "transfer portal", "nfl draft", "college football"):
+                    _record_player(line_tc, p_nm, p_pos, tag, is_qb_flag=(p_pos == "QB"), status_tier=s_tier, status_weight=s_wt)
+            for p_pos, p_nm in m_list_b:
+                if p_nm.lower() not in ("bowl game", "transfer portal", "nfl draft", "college football"):
+                    _record_player(line_tc, p_nm, p_pos, tag, is_qb_flag=(p_pos == "QB"), status_tier=s_tier, status_weight=s_wt)
 
     auto_ncaa = {}
     for tc, intel in team_intel.items():
         has_qb1 = bool(intel["qb_out_names"])
+        has_qb_watch = bool(intel["qb_watch_names"]) or bool(intel["watch_notes"])
         has_k_out = bool(intel["kicker_out_names"])
         has_k_ret = bool(intel["kicker_ret_names"])
         n_non_qb = len(intel["non_qb_optouts"])
         has_hc = bool(intel["hc_changed"])
-        if not (has_qb1 or has_k_out or has_k_ret or n_non_qb > 0 or has_hc):
+        if not (has_qb1 or has_qb_watch or has_k_out or has_k_ret or n_non_qb > 0 or has_hc):
             continue
 
         qb_100 = scheduled_teams[tc]["qb_100"]
         qb_delta = 0.0
+        qb_max_w = 0.0
+        qb_lbl = ""
         if has_qb1:
-            qb_delta = round(-max(3.25, min(4.75, 2.50 + (qb_100 / 100.0) * 2.50)), 2)
+            qb_lbl, qb_max_w = max(intel["qb_out_names"].values(), key=lambda x: x[1])
+            base_qb_shock = max(3.25, min(4.75, 2.50 + (qb_100 / 100.0) * 2.50))
+            qb_delta = round(-base_qb_shock * qb_max_w, 2)
 
-        optout_pts = round(-min(4.5, n_non_qb * 0.85), 2) if n_non_qb > 0 else 0.0
+        non_qb_eff = sum(w for _, _, w in intel["non_qb_optouts"].values())
+        optout_pts = round(-min(4.5, non_qb_eff * 0.85), 2) if non_qb_eff > 0 else 0.0
         if has_hc and optout_pts == 0.0 and qb_delta == 0.0:
             optout_pts = -1.0
 
         note_parts = []
         if has_qb1:
-            qb_lbl = next(iter(intel["qb_out_names"]))
-            note_parts.append(f"QB1 {qb_lbl} out/portal")
+            st_lbl = "doubtful 0.618x" if qb_max_w < 0.99 else "out/portal"
+            note_parts.append(f"QB1 {qb_lbl} {st_lbl}")
         if n_non_qb > 0:
-            pos_list = sorted({pos for _, pos in intel["non_qb_optouts"].values()})
+            pos_list = sorted({pos for _, pos, _ in intel["non_qb_optouts"].values()})
             note_parts.append(f"{n_non_qb} opt-out/portal ({'/'.join(pos_list[:4])})")
         if has_hc:
             note_parts.append("HC changed")
-        src_tag = "/".join(sorted(intel["sources"])) if intel["sources"] else "Auto"
-
         if has_k_out:
             note_parts.append(f"K {next(iter(intel['kicker_out_names']))} out/portal")
+        if (not has_qb1) and intel["watch_notes"]:
+            note_parts.append(f"WATCH: {intel['watch_notes'][0]}")
+        src_tag = "/".join(sorted(intel["sources"])) if intel["sources"] else "Auto"
+
         auto_ncaa[tc] = {
             "qb_delta_pts": qb_delta,
             "roster_optout_pts": optout_pts,
@@ -2020,13 +2190,14 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
             "kicker_out": next(iter(intel["kicker_out_names"])) if has_k_out else "",
             "kicker_returning": next(iter(intel["kicker_ret_names"])) if has_k_ret else "",
             "txn_notes": list(intel["txn_notes"]) + ([f"Auto K OUT: {next(iter(intel['kicker_out_names']))}"] if has_k_out else []),
+            "watch_notes": list(intel["watch_notes"]),
             "note": f"Auto: {' + '.join(note_parts)} [{src_tag}]",
         }
 
     if auto_ncaa:
-        print(f"[Auto Bowl Wire v250.7] Auto-detected live opt-outs/portal/HC shocks for {len(auto_ncaa)} NCAA team(s): {', '.join(sorted(auto_ncaa.keys()))}")
+        print(f"[Auto Bowl Wire v250.14] Auto-detected live opt-outs/portal/watch/HC intel for {len(auto_ncaa)} NCAA team(s): {', '.join(sorted(auto_ncaa.keys()))}")
     else:
-        print(f"[Auto Bowl Wire v250.7] Scanned {len(scheduled_teams)} scheduled NCAA teams across ESPN + public trackers — 0 active opt-out/portal alerts.")
+        print(f"[Auto Bowl Wire v250.14] Scanned {len(scheduled_teams)} scheduled NCAA teams across ESPN + public trackers — 0 active alerts.")
     return {"NCAA": auto_ncaa} if auto_ncaa else {}
 
 def get_team_meta(full_name, league="NFL", nflverse_map=None, cfb_epa_map=None, standings_map=None, poll_map=None):
@@ -2209,11 +2380,20 @@ def derive_weather_badges(temp_f, wind_mph, wind_gusts_mph=0.0, rain=0.0, snowfa
         badges.append("FREEZE")
     return badges
 
+def _std_station_pressure_hpa(elev_m=0.0):
+    if HAS_V250_CORE and hasattr(v250, "std_station_pressure_hpa"):
+        return v250.std_station_pressure_hpa(elev_m)
+    h = max(0.0, float(elev_m or 0.0))
+    return round(1013.25 * ((1.0 - (2.25577e-5 * h)) ** 5.25588), 2)
+
 def _format_open_meteo_current(cur, elev_m=0, is_dome=False):
     temp_f = float(cur.get("temperature_2m", 54.0) if cur.get("temperature_2m") is not None else 54.0)
     wind_mph = float(cur.get("wind_speed_10m", 6.5) if cur.get("wind_speed_10m") is not None else 6.5)
     gusts_mph = float(cur.get("wind_gusts_10m", wind_mph) if cur.get("wind_gusts_10m") is not None else wind_mph)
-    press_hpa = float(cur.get("surface_pressure", 1013.25) if cur.get("surface_pressure") is not None else 1013.25)
+    std_p = _std_station_pressure_hpa(elev_m)
+    press_hpa = float(cur.get("surface_pressure", std_p) if cur.get("surface_pressure") is not None else std_p)
+    if float(elev_m or 0.0) >= 250.0 and (abs(press_hpa - 1013.25) < 0.15 or press_hpa > (std_p + 60.0)):
+        press_hpa = std_p
     precip = float(cur.get("precipitation", 0.0) or 0.0)
     rain = float(cur.get("rain", 0.0) or 0.0)
     snow = float(cur.get("snowfall", 0.0) or 0.0)
@@ -2281,7 +2461,7 @@ def fetch_live_stadium_weather(home_meta):
         "temperature_f": 72.0 if is_dome else 54.0,
         "wind_mph": 0.0 if is_dome else 6.5,
         "wind_gusts_mph": 0.0 if is_dome else 6.5,
-        "pressure_hpa": 1013.25,
+        "pressure_hpa": _std_station_pressure_hpa(elev_m),
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
@@ -2960,12 +3140,11 @@ def _find_registry_meta_by_code(code, league="NFL"):
             return meta
     return None
 
-def calc_ten_zone_elevation(env_weather, away_elev_m):
+def calc_ten_zone_elevation(env_weather, away_elev_m, home_elev_m=None, is_neutral=False):
     h_venue_m = _f(env_weather.get("elevation_m"), 0.0)
     h_away_m = _f(away_elev_m, 150.0)
-    delta_ft = (h_venue_m - h_away_m) * 3.28084
+    h_home_m = _f(home_elev_m, h_venue_m if not is_neutral else 150.0) if home_elev_m is not None else (150.0 if is_neutral else h_venue_m)
     venue_ft = h_venue_m * 3.28084
-    abs_ft = abs(delta_ft)
     zones = [
         (100,   0.1, -0.03, -0.01),
         (200,   0.2, -0.06, -0.02),
@@ -2978,24 +3157,70 @@ def calc_ten_zone_elevation(env_weather, away_elev_m):
         (5500,  5.5, -1.78, -0.60),
         (99999, 8.9, -2.88, -0.97),
     ]
-    z_idx, z_wz, asc_pt, desc_pt = 1, 0.1, -0.03, -0.01
-    for idx, (mft, wz, ap, dp) in enumerate(zones, start=1):
-        if abs_ft <= mft:
-            z_idx, z_wz, asc_pt, desc_pt = idx, wz, ap, dp
-            break
-    is_ascent = (delta_ft >= 0)
-    raw_base_pt = asc_pt if is_ascent else desc_pt
-    high_alt_mult = (GOLDEN_RATIO_PHI if venue_ft >= 6000 else 1.382) if (is_ascent and z_idx >= 7) else 1.0
-    psi_elev = round(raw_base_pt * high_alt_mult, 3)
-    hypoxic = bool(is_ascent and (z_idx >= 7 or (venue_ft >= 6000 and delta_ft >= 1000)))
+
+    def _zone_for(abs_ft):
+        for idx, (mft, wz, ap, dp) in enumerate(zones, start=1):
+            if abs_ft <= mft:
+                return idx, wz, ap, dp
+        return 10, 8.9, -2.88, -0.97
+
+    away_dft = (h_venue_m - h_away_m) * 3.28084
+    home_dft = (h_venue_m - h_home_m) * 3.28084 if is_neutral else 0.0
+
+    if not is_neutral:
+        delta_ft = away_dft
+        z_idx, z_wz, asc_pt, desc_pt = _zone_for(abs(delta_ft))
+        is_ascent = (delta_ft >= 0)
+        raw_base_pt = asc_pt if is_ascent else desc_pt
+        high_alt_mult = (GOLDEN_RATIO_PHI if venue_ft >= 6000 else 1.382) if (is_ascent and z_idx >= 7) else 1.0
+        psi_elev = round(raw_base_pt * high_alt_mult, 3)
+        hypoxic = bool(is_ascent and (z_idx >= 7 or (venue_ft >= 6000 and delta_ft >= 1000)))
+        elev_tot_drag = 0.0
+        if is_ascent and z_idx >= 7:
+            elev_tot_drag = round(max(-3.8, -(0.70 * z_wz) - (0.85 if venue_ft >= 6500 else 0.0)), 2)
+        elif is_ascent and venue_ft >= 5000 and delta_ft >= 500:
+            elev_tot_drag = round(-0.55 * z_wz, 2)
+        return {
+            "zone": z_idx, "spread_zone": z_idx, "wz": z_wz, "psi_elev": psi_elev,
+            "hypoxic": hypoxic, "hypoxic_home": False, "both_climbing": False,
+            "elev_tot_drag": elev_tot_drag
+        }
+
+    # Neutral-site symmetric M11 physics: net climb differential for spreads, max climb for 4Q total stamina drag
+    away_climb = max(0.0, away_dft)
+    home_climb = max(0.0, home_dft)
+    max_climb = max(away_climb, home_climb)
+    both_climbing = bool(away_climb >= 1300.0 and home_climb >= 1300.0)
+
+    if max_climb > 0.0:
+        sp_dft = away_climb - home_climb
+        sp_z, sp_wz, sp_asc, _ = _zone_for(abs(sp_dft))
+        sp_mult = (GOLDEN_RATIO_PHI if venue_ft >= 6000 else 1.382) if (sp_z >= 7) else 1.0
+        psi_elev = round((sp_asc * sp_mult) if sp_dft >= 0.0 else -(sp_asc * sp_mult), 3)
+        climb_z, climb_wz, _, _ = _zone_for(max_climb)
+    else:
+        sp_dft = away_dft - home_dft
+        sp_z, sp_wz, _, sp_desc = _zone_for(abs(sp_dft))
+        psi_elev = round(sp_desc if sp_dft <= 0.0 else -sp_desc, 3)
+        climb_z, climb_wz = sp_z, sp_wz
+
+    hypoxic_away = bool(sp_dft >= 1300.0 and (sp_z >= 7 or (venue_ft >= 6000 and sp_dft >= 1000)))
+    hypoxic_home = bool(sp_dft <= -1300.0 and (sp_z >= 7 or (venue_ft >= 6000 and abs(sp_dft) >= 1000)))
     elev_tot_drag = 0.0
-    if is_ascent and z_idx >= 7:
-        elev_tot_drag = round(max(-3.8, -(0.70 * z_wz) - (0.85 if venue_ft >= 6500 else 0.0)), 2)
-    elif is_ascent and venue_ft >= 5000 and delta_ft >= 500:
-        elev_tot_drag = round(-0.55 * z_wz, 2)
+    if max_climb > 0.0 and climb_z >= 7:
+        elev_tot_drag = round(max(-3.8, -(0.70 * climb_wz) - (0.85 if venue_ft >= 6500 else 0.0)), 2)
+    elif max_climb >= 500.0 and venue_ft >= 5000:
+        elev_tot_drag = round(-0.55 * climb_wz, 2)
+
     return {
-        "zone": z_idx, "wz": z_wz, "psi_elev": psi_elev,
-        "hypoxic": hypoxic, "elev_tot_drag": elev_tot_drag
+        "zone": climb_z if max_climb > 0.0 else sp_z,
+        "spread_zone": sp_z,
+        "wz": climb_wz if max_climb > 0.0 else sp_wz,
+        "psi_elev": psi_elev,
+        "hypoxic": hypoxic_away,
+        "hypoxic_home": hypoxic_home,
+        "both_climbing": both_climbing,
+        "elev_tot_drag": elev_tot_drag
     }
 
 def calc_coupled_balls_deep_psi(home_meta, away_meta, env_weather):
@@ -3007,7 +3232,11 @@ def calc_coupled_balls_deep_psi(home_meta, away_meta, env_weather):
 
     temp_f = _f(env_weather.get("temperature_f"), 72.0)
     temp_k = ((temp_f - 32.0) * 5.0 / 9.0) + 273.15
-    p_pa = _f(env_weather.get("pressure_hpa"), 1013.25) * 100.0
+    std_p = _std_station_pressure_hpa(h)
+    p_hpa_use = _f(env_weather.get("pressure_hpa"), std_p)
+    if h >= 250.0 and (abs(p_hpa_use - 1013.25) < 0.15 or p_hpa_use > (std_p + 60.0)):
+        p_hpa_use = std_p
+    p_pa = p_hpa_use * 100.0
     pv_pa = 1000.0
     pd_pa = max(0.0, p_pa - pv_pa)
     rho_air = 1.204 if env_weather.get("is_dome") else ((pd_pa / (287.058 * temp_k)) + (pv_pa / (461.495 * temp_k)))
@@ -3058,7 +3287,7 @@ def calc_report_calibrated_bd_spread(og_tip_home_spread, vegas_home_spread, home
     passive_damp = 0.35 if (dog_havoc < 0.85 and norm_div > 0 and dog_streak < 3) else 1.0
     spot_scalar = 1.25 if int(kickoff_local_hour or 13) >= 19 else 1.0
     delta_ctx = max(-1.618, min(1.618, norm_div * dog_havoc * passive_damp * spot_scalar))
-    if (not home_is_dog) and elev_info["hypoxic"] and delta_ctx > 0:
+    if (((not home_is_dog) and elev_info.get("hypoxic")) or (home_is_dog and elev_info.get("hypoxic_home"))) and delta_ctx > 0:
         delta_ctx = 0.0
 
     fn = 34.0 if abs(vegas_home_spread) <= 7.5 else 21.0
@@ -3307,7 +3536,12 @@ def calc_regime_safe_total_obj(vegas_total, og_tip_total, env_weather, tz_shift,
     elev_tot_drag = _f(elev_info.get("elev_tot_drag"), 0.0)
 
     temp_k = ((temp_f - 32.0) * 5.0 / 9.0) + 273.15
-    p_pa = _f(env_weather.get("pressure_hpa"), 1013.25) * 100.0
+    _h_reg = _f(env_weather.get("elevation_m"), 0.0)
+    _sp_reg = _std_station_pressure_hpa(_h_reg)
+    _ph_reg = _f(env_weather.get("pressure_hpa"), _sp_reg)
+    if _h_reg >= 250.0 and (abs(_ph_reg - 1013.25) < 0.15 or _ph_reg > (_sp_reg + 60.0)):
+        _ph_reg = _sp_reg
+    p_pa = _ph_reg * 100.0
     rho = 1.204 if is_dome else ((max(0.0, p_pa - 1000.0) / (287.058 * temp_k)) + (1000.0 / (461.495 * temp_k)))
 
     tip_tot = _f(og_tip_total if og_tip_total is not None else v_tot, v_tot)
@@ -4698,7 +4932,7 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 a_qb = get_verified_qb_delta(a_tel)
                 inj_diff = a_qb - h_qb
                 psi_val = calc_coupled_balls_deep_psi(h_m, a_m, env)
-                elev_i = calc_ten_zone_elevation(env, circ.get("away_elev_m", 150))
+                elev_i = calc_ten_zone_elevation(env, circ.get("away_elev_m", 150), home_elev_m=circ.get("home_elev_m"), is_neutral=bool(src_g.get("neutral_site") or circ.get("neutral_site")))
                 fair_h_tip = round((GOLDEN_PLAY_SCALER * (a_m["epa"] - h_m["epa"])) + (a_m["to_reg"] - h_m["to_reg"]) - hfa - phi_c, 2)
 
                 s_rec = entry.get("spread_record")
@@ -5495,6 +5729,7 @@ def build_master_payload():
                 nws_wx_stats["nws_reconciled"] += 1
             else:
                 nws_wx_stats["om_only"] += 1
+        env_weather["neutral_site"] = is_neutral_site
         wind_mph = 0.0 if env_weather.get("is_dome") else float(env_weather.get("eff_wind_mph", env_weather.get("wind_mph", 0.0)))
 
         abs_tz = abs(tz_shift)
@@ -5511,7 +5746,7 @@ def build_master_payload():
         injury_diff = away_inj["qb_replacement_delta"] - home_inj["qb_replacement_delta"]
         ol_diff = (-0.50 if away_inj.get("lt_or_rb_pass_pro_out") else 0.0) - (-0.50 if home_inj.get("lt_or_rb_pass_pro_out") else 0.0)
         psi_11_12 = calc_coupled_balls_deep_psi(home_meta, away_meta, env_weather)
-        elev_info = {"zone": 1, "wz": 0.1, "psi_elev": 0.0, "hypoxic": False, "elev_tot_drag": 0.0} if is_neutral_site else calc_ten_zone_elevation(env_weather, away_meta.get("elev_m", 150))
+        elev_info = calc_ten_zone_elevation(env_weather, away_meta.get("elev_m", 150), home_elev_m=home_meta.get("elev_m", 150), is_neutral=is_neutral_site)
 
         fair_home_tip = round((GOLDEN_PLAY_SCALER * epa_diff) + delta_to + injury_diff + ol_diff - hfa_base - phi_circ, 2)
 
@@ -5577,6 +5812,8 @@ def build_master_payload():
                             espn_away_qb_delta=away_inj["qb_replacement_delta"],
                             espn_home_k_info=home_inj,
                             espn_away_k_info=away_inj,
+                            home_elev_m=home_meta.get("elev_m", 150),
+                            away_elev_m=away_meta.get("elev_m", 150),
                         )
                 except Exception as _v250_eval_err:
                     print(f"[v250 Eval Notice {game_id}] {_v250_eval_err}")
@@ -5865,7 +6102,7 @@ def build_master_payload():
                         _km = _u.get("kicker") or {}
                         _tobj["kicker_starter"] = _km.get("starter", "Starter K")
                         _tobj["kicker_p3"] = _km.get("p3", 7.8)
-                        _tobj["telemetry_source"] = "v250.13_nfl_units_txn_kicker_st"
+                        _tobj["telemetry_source"] = "v250.14_nfl_units_txn_kicker_st"
             elif game_league == "NCAA" and ncaa_v250_state:
                 for _tobj, _tc, _tn in ((home_tel_obj, home_code, home_full), (away_tel_obj, away_code, away_full)):
                     _u = ncaa_v250_state["by_name"].get(v250.norm_name(_tn)) or ncaa_v250_state["by_code"].get(v250.map_code(_tc))
@@ -5891,7 +6128,7 @@ def build_master_payload():
                         _tobj["qb_sack_rate"] = _qb.get("sack_rate")
                         _tobj.pop("fbs_tier", None)
                         _tobj.pop("fbs_tier_label", None)
-                        _tobj["telemetry_source"] = "v250.13_ncaa_qb_havoc_txn_kicker"
+                        _tobj["telemetry_source"] = "v250.14_ncaa_qb_havoc_txn_kicker"
 
         if v250_res:
             _kbd = v250_res.get("unit_breakdown") or v250_res.get("ncaa_breakdown") or {}
@@ -5937,6 +6174,9 @@ def build_master_payload():
                         _tobj["lt_or_rb_pass_pro_out"] = True
                     if _ov.get("is_third_string_qb"):
                         _tobj["is_third_string_qb"] = True
+                    _w_notes = list(_ov.get("watch_notes") or [])
+                    if _w_notes:
+                        _tobj["portal_watch_notes"] = _w_notes
                     if _note:
                         _tobj["portal_optout_note"] = _note
                     _tot_imp = round(_qb_d + _ro_d, 1)
@@ -5976,6 +6216,8 @@ def build_master_payload():
                 "away_travel_miles": travel_miles,
                 "away_tz_shift": tz_shift,
                 "away_elev_m": away_meta.get("elev_m", 150),
+                "home_elev_m": home_meta.get("elev_m", 150),
+                "neutral_site": is_neutral_site,
                 "rest_differential_days": rest_diff_val,
                 "short_week_flag": short_week_val
             },
@@ -6366,7 +6608,7 @@ def build_master_payload():
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v250.13_txn_depth_kicker_p3_fib_st_epa",
+            "telemetry_version": "v250.14_bowl_wire_baro_m11_txn_kicker_st",
             "odds_api_key_slot": ODDS_API_STATUS.get("key_slot"),
             "odds_api_credits_remaining": ODDS_API_STATUS.get("credits_remaining"),
             "key_1_credits_remaining": ODDS_API_STATUS.get("key_1_remaining"),
@@ -6390,7 +6632,7 @@ def write_atomic_json(payload, filepath=DATA_FILE):
 
 def run_daemon():
     print("=========================================================")
-    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v250.11 — NWS+OPEN-METEO WEATHER + VENUE CROSS-CHECK + THURSDAY 6-PACK LOCK)")
+    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v250.14 — TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + NWS+OPEN-METEO WEATHER)")
     print(f" Target Feed: ./{DATA_FILE} | Refresh Cadence: {POLL_INTERVAL_SECONDS}s")
     print("=========================================================")
 

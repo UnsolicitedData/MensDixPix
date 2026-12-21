@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX v250.13 — LOCKED PURE-FOOTBALL CORE ENGINE (+ ROSTER TRANSACTIONS, DEPTH-CHART DIFFS, KICKER P3 FIB NET-REPLACEMENT & SPECIAL TEAMS EPA) (PRODUCTION MODULE — HEAVY-STORM PRECIP/WMO OVERHAUL + AUTO BOWL OPT-OUT/PORTAL ENGINE + AUTO NEUTRAL-SITE VENUE LOOKUP)
+DIXPIX v250.14 — LOCKED PURE-FOOTBALL CORE ENGINE (+ ROSTER TRANSACTIONS, DEPTH-CHART DIFFS, KICKER P3 FIB NET-REPLACEMENT, SPECIAL TEAMS EPA, BAROMETRIC STATION PRESSURE, SYMMETRIC NEUTRAL M11 & PLAYER-OWNERSHIP BOWL WIRE) (PRODUCTION MODULE — HEAVY-STORM PRECIP/WMO OVERHAUL + AUTO BOWL OPT-OUT/PORTAL ENGINE + AUTO NEUTRAL-SITE VENUE LOOKUP)
 Validated across 322 NFL games (2025 W5-18 + 2026 W5-12) & 133 NCAA FBS games (2026 W12-13).
 v250.3 Upgrades:
   - Fixed Open-Meteo gust hijacking: anchored eff_wind_mph to sustained wind + damped/capped gust
@@ -24,7 +24,8 @@ Exports:
   - compute_effective_wind(wind_mph, gusts_mph=0.0, shelter_mult=1.0)
   - is_heavy_storm_env(precip=0.0, snow=0.0, w_code=0)
   - smooth_wind_drag(is_dome, wind_mph, gusts_mph=0.0, precip=0.0, shelter_mult=1.0, w_code=0, snow=0.0)
-  - calc_m11_elevation(home_c, away_c, neutral=False)
+  - std_station_pressure_hpa(elev_m=0.0)
+  - calc_m11_elevation(home_c, away_c, neutral=False, venue_elev_m=None, home_elev_m=None, away_elev_m=None)
   - build_live_nfl_v250_state(season=2026, max_week=None, roster_overrides=None)
   - parse_ncaa_roster_overrides(roster_overrides=None, ref_date=None)
   - build_live_ncaa_v250_state(season=2026, cutoff_date=None, roster_overrides=None)
@@ -589,12 +590,19 @@ def smooth_wind_drag(is_dome, wind_mph, gusts_mph=0.0, precip=0.0, shelter_mult=
     return round(max(-7.5, w_drag + p_drag + synergy), 2)
 
 
+def std_station_pressure_hpa(elev_m=0.0):
+    """Standard ICAO barometric station pressure (hPa) adjusted for venue elevation (m)."""
+    h = max(0.0, float(elev_m or 0.0))
+    return round(1013.25 * ((1.0 - (2.25577e-5 * h)) ** 5.25588), 2)
+
+
 def fetch_kickoff_hourly_weather(lat, lon, commence_time_iso, elev_m=0, is_dome=False, home_code=""):
-    """Pulls 3-hour UTC game-window weather from Open-Meteo /v1/forecast with 30-min TTL & bowl shelter."""
+    """Pulls 3-hour UTC game-window weather from Open-Meteo /v1/forecast (16-day horizon, 30-min TTL, station pressure & bowl shelter)."""
+    std_p = std_station_pressure_hpa(elev_m)
     if is_dome:
         return {
             "temperature_f": 72.0, "wind_mph": 0.0, "wind_gusts_mph": 0.0, "eff_wind_mph": 0.0,
-            "shelter_mult": 0.0, "pressure_hpa": 1013.25, "precipitation": 0.0, "rain": 0.0, "snowfall": 0.0,
+            "shelter_mult": 0.0, "pressure_hpa": std_p, "precipitation": 0.0, "rain": 0.0, "snowfall": 0.0,
             "weather_code": 0, "weather_badges": [], "is_dome": True, "heavy_storm": False, "elevation_m": elev_m,
             "smooth_wind_drag": 0.85, "weather_source": "dome_fixed",
         }
@@ -621,7 +629,7 @@ def fetch_kickoff_hourly_weather(lat, lon, commence_time_iso, elev_m=0, is_dome=
             f"https://api.open-meteo.com/v1/forecast?latitude={lat_r}&longitude={lon_r}"
             f"&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,surface_pressure,precipitation,rain,snowfall,weather_code"
             f"&current=temperature_2m,wind_speed_10m,wind_gusts_10m,surface_pressure,precipitation,rain,snowfall,weather_code"
-            f"&forecast_days=12&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=GMT"
+            f"&forecast_days=16&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=GMT"
         )
         try:
             resp = requests.get(url, headers=HEADERS, timeout=10)
@@ -654,7 +662,7 @@ def fetch_kickoff_hourly_weather(lat, lon, commence_time_iso, elev_m=0, is_dome=
         t_f = _wavg("temperature_2m", 54.0)
         w_m = _wavg("wind_speed_10m", 6.5)
         g_m = _wavg("wind_gusts_10m", w_m)
-        p_h = _wavg("surface_pressure", 1013.25)
+        p_h = _wavg("surface_pressure", std_p)
         pr = _wavg("precipitation", 0.0)
         rn = _wavg("rain", 0.0)
         sn = _wavg("snowfall", 0.0)
@@ -674,12 +682,16 @@ def fetch_kickoff_hourly_weather(lat, lon, commence_time_iso, elev_m=0, is_dome=
         t_f = float(cur.get("temperature_2m") if cur.get("temperature_2m") is not None else 54.0)
         w_m = float(cur.get("wind_speed_10m") if cur.get("wind_speed_10m") is not None else 6.5)
         g_m = float(cur.get("wind_gusts_10m") if cur.get("wind_gusts_10m") is not None else w_m)
-        p_h = float(cur.get("surface_pressure") if cur.get("surface_pressure") is not None else 1013.25)
+        p_h = float(cur.get("surface_pressure") if cur.get("surface_pressure") is not None else std_p)
         pr = float(cur.get("precipitation") or 0.0)
         rn = float(cur.get("rain") or 0.0)
         sn = float(cur.get("snowfall") or 0.0)
         wc = int(cur.get("weather_code") or 0)
         src_tag = "open_meteo_current_fallback"
+
+    # Guard against sea-level MSL pressure leaks at high-altitude outdoor venues (>=250m)
+    if float(elev_m or 0.0) >= 250.0 and (abs(p_h - 1013.25) < 0.15 or p_h > (std_p + 60.0)):
+        p_h = std_p
 
     eff_w = compute_effective_wind(w_m, g_m, shelter_mult=shelter_mult)
     return {
@@ -702,25 +714,96 @@ def fetch_kickoff_hourly_weather(lat, lon, commence_time_iso, elev_m=0, is_dome=
     }
 
 
-def calc_m11_elevation(home_c, away_c, neutral=False):
-    if neutral:
-        return {"zone": 1, "delta_ft": 0, "psi_elev": 0.0, "tot_drag": 0.0, "q1_signal": ""}
-    h_m, a_m = HIGH_ALT_VENUES_M.get(map_code(home_c), 180), HIGH_ALT_VENUES_M.get(map_code(away_c), 180)
-    dft, vft = (h_m - a_m) * 3.28084, h_m * 3.28084
+def calc_m11_elevation(home_c, away_c, neutral=False, venue_elev_m=None, home_elev_m=None, away_elev_m=None):
+    """
+    10-Zone Elevation Physics (v250.14):
+      - Campus games (neutral=False): identical away climb/descent into home stadium.
+      - Neutral-site games (neutral=True): NEVER zeroes out altitude!
+        * Spread (psi_elev): symmetric Net Climb Differential (away_climb - home_climb), so a mountain
+          team vs. sea-level team in a neutral bowl keeps full altitude spread edge regardless of home/away
+          designation, while two sea-level teams at altitude only price their true campus difference.
+        * Total / 4Q Stamina Drag (tot_drag): driven by max(away_climb, home_climb) so both teams feel
+          thin-air 4Q oxygen drag at elevated neutral bowls (e.g., Sun Bowl 3,901 ft, New Mexico Bowl 5,098 ft).
+    """
+    h_home_m = float(home_elev_m) if home_elev_m is not None else float(HIGH_ALT_VENUES_M.get(map_code(home_c), 180))
+    h_away_m = float(away_elev_m) if away_elev_m is not None else float(HIGH_ALT_VENUES_M.get(map_code(away_c), 180))
+    if venue_elev_m is not None:
+        h_venue_m = float(venue_elev_m)
+    else:
+        h_venue_m = float(HIGH_ALT_VENUES_M.get(map_code(home_c), 180)) if not neutral else 180.0
+
+    vft = h_venue_m * 3.28084
     zones = [
         (100, 0.0, 0.0), (200, 0.0, 0.0), (300, 0.0, 0.0), (500, 0.0, 0.0), (1000, 0.0, 0.0),
         (1500, -0.35, -0.10), (2200, -0.65, -0.20), (3400, -1.10, -0.35),
         (5500, -1.75, -0.55), (99999, -2.60, -0.80),
     ]
-    zi, ap, dp = 1, 0.0, 0.0
-    for idx, (mf, a, d) in enumerate(zones, 1):
-        if abs(dft) <= mf:
-            zi, ap, dp = idx, a, d
-            break
-    asc = dft >= 0
-    td = -1.80 if (asc and vft >= 6000) else (-0.90 if (asc and zi >= 7 and vft >= 4500) else 0.0)
-    q1 = f"Z{zi} {'ASCENT' if asc else 'DESCENT'} ({int(dft):+d}ft): {'2H Road Hypoxia Fade' if asc else '1Q Road Oxygen Burst'}" if zi >= 6 else ""
-    return {"zone": zi, "delta_ft": round(dft), "psi_elev": round(ap if asc else dp, 2), "tot_drag": round(td, 2), "q1_signal": q1}
+
+    def _lookup_zone(abs_ft):
+        for idx, (mf, a, d) in enumerate(zones, 1):
+            if abs_ft <= mf:
+                return idx, a, d
+        return 10, -2.60, -0.80
+
+    away_dft = (h_venue_m - h_away_m) * 3.28084
+    home_dft = (h_venue_m - h_home_m) * 3.28084 if neutral else 0.0
+
+    if not neutral:
+        dft = away_dft
+        zi, ap, dp = _lookup_zone(abs(dft))
+        asc = dft >= 0
+        psi_elev = ap if asc else dp
+        td = -1.80 if (asc and vft >= 6000) else (-0.90 if (asc and zi >= 7 and vft >= 4500) else 0.0)
+        q1 = f"Z{zi} {'ASCENT' if asc else 'DESCENT'} ({int(round(dft)):+d}ft): {'2H Road Hypoxia Fade' if asc else '1Q Road Oxygen Burst'}" if zi >= 6 else ""
+        return {
+            "zone": zi, "spread_zone": zi, "delta_ft": round(dft),
+            "away_delta_ft": round(away_dft), "home_delta_ft": 0,
+            "both_climbing": False, "psi_elev": round(psi_elev, 2),
+            "tot_drag": round(td, 2), "q1_signal": q1,
+        }
+
+    # Neutral-site symmetric physics
+    away_climb = max(0.0, away_dft)
+    home_climb = max(0.0, home_dft)
+    max_climb = max(away_climb, home_climb)
+    both_climbing = bool(away_climb >= 1300.0 and home_climb >= 1300.0)
+
+    if max_climb > 0.0:
+        spread_dft = away_climb - home_climb
+        sp_zi, sp_ap, _ = _lookup_zone(abs(spread_dft))
+        # Negative psi_elev favors HOME (away climbs more); positive favors AWAY (home climbs more)
+        psi_elev = sp_ap if spread_dft >= 0.0 else -sp_ap
+    else:
+        spread_dft = away_dft - home_dft
+        sp_zi, _, sp_dp = _lookup_zone(abs(spread_dft))
+        psi_elev = sp_dp if spread_dft <= 0.0 else -sp_dp
+
+    climb_zi, _, _ = _lookup_zone(max_climb) if max_climb > 0.0 else (sp_zi, 0.0, 0.0)
+    td = 0.0
+    if max_climb >= 1000.0 and vft >= 6000.0:
+        td = -2.20 if both_climbing else -1.80
+    elif climb_zi >= 7 and vft >= 3500.0:
+        td = -1.25 if both_climbing else -0.90
+
+    if both_climbing and climb_zi >= 7:
+        q1 = f"Z{climb_zi} DUAL ASCENT (Away {int(round(away_dft)):+d}ft / Home {int(round(home_dft)):+d}ft): 4Q Thin-Air Stamina Drag"
+    elif sp_zi >= 6:
+        asc_net = spread_dft >= 0.0
+        q1 = f"Z{sp_zi} NEUTRAL {'ASCENT' if asc_net else 'HOME ASCENT'} (Net {int(round(spread_dft)):+d}ft): 2H Hypoxia Edge"
+    else:
+        q1 = ""
+
+    return {
+        "zone": climb_zi if max_climb > 0.0 else sp_zi,
+        "spread_zone": sp_zi,
+        "delta_ft": round(spread_dft),
+        "away_delta_ft": round(away_dft),
+        "home_delta_ft": round(home_dft),
+        "both_climbing": both_climbing,
+        "psi_elev": round(psi_elev, 2),
+        "tot_drag": round(td, 2),
+        "q1_signal": q1,
+    }
 
 
 # ==============================================================================
@@ -1492,10 +1575,11 @@ def _build_ncaa_qb_ratings(season=2026, fbs_names=None, fbs_codes=None):
         timeout=35,
     )
     if not txt:
-        return {}, {}
+        return {}, {}, {}
 
     qb_agg = {}
     team_latest_qb = {}  # team_key -> (date_or_gid, att, qb_key)
+    player_owner_map = {}  # norm_player_name -> set(team_codes) across ALL positions for zero-bleed bowl verification
 
     for rr in csv.DictReader(io.StringIO(txt)):
         nr = {re.sub(r"[^a-z0-9]", "", (k or "").lower()): v for k, v in rr.items() if k}
@@ -1506,6 +1590,12 @@ def _build_ncaa_qb_ratings(season=2026, fbs_names=None, fbs_codes=None):
         t_ab = map_code(nr.get("teamabbreviation") or nr.get("abbreviation") or "")
         if not pname or (not t_disp and not t_ab):
             continue
+
+        tnk_all = norm_name(t_disp)
+        if t_ab and (not fbs_names or not fbs_codes or (tnk_all in fbs_names) or (t_ab in fbs_codes)):
+            pn_own = norm_name(pname)
+            if pn_own and len(pn_own) >= 4:
+                player_owner_map.setdefault(pn_own, set()).add(t_ab)
 
         # Parse passing completions/attempts (handles both separate columns and "C/ATT" or "C-ATT")
         att = fval(nr, "passingattempts", "passattempts", "attempts", default=0.0) or 0.0
@@ -1622,7 +1712,7 @@ def _build_ncaa_qb_ratings(season=2026, fbs_names=None, fbs_codes=None):
 
     if pool_n > 0:
         print(f"[v250.3 NCAA QB Engine] Ranked {pool_n} qualifying FBS QBs (#1 {scored[0][2]['starter']} [{scored[0][2]['starter_100']}] -> #{pool_n} {scored[-1][2]['starter']} [{scored[-1][2]['starter_100']}])")
-    return team_qb_by_name, team_qb_by_code
+    return team_qb_by_name, team_qb_by_code, {k: sorted(v) for k, v in player_owner_map.items()}
 
 
 # ==============================================================================
@@ -1673,7 +1763,8 @@ def parse_ncaa_roster_overrides(roster_overrides=None, ref_date=None):
         k_ret = str(entry.get("kicker_returning") or "").strip()
         k_repl = str(entry.get("kicker_repl") or "").strip()
         txn_notes = list(entry.get("txn_notes") or [])
-        if qb_d == 0.0 and opt_d == 0.0 and (tot_d is None or tot_d == 0.0) and not (hc_ch or ol_out or qb3 or note or k_out or k_ret or txn_notes):
+        watch_notes = list(entry.get("watch_notes") or [])
+        if qb_d == 0.0 and opt_d == 0.0 and (tot_d is None or tot_d == 0.0) and not (hc_ch or ol_out or qb3 or note or k_out or k_ret or txn_notes or watch_notes):
             continue
 
         clean_ov = {
@@ -1691,6 +1782,7 @@ def parse_ncaa_roster_overrides(roster_overrides=None, ref_date=None):
             "kicker_p3_repl": entry.get("kicker_p3_repl"),
             "kicker_p3_ret": entry.get("kicker_p3_ret"),
             "txn_notes": txn_notes,
+            "watch_notes": watch_notes,
             "note": note,
         }
         code_k = map_code(raw_k)
@@ -1783,7 +1875,7 @@ def build_live_ncaa_v250_state(season=2026, cutoff_date=None, roster_overrides=N
         )
         for res in pool.map(_fwk, ncaa_queries):
             scores.update(res)
-        qb_by_name, qb_by_code = f_qb.result()
+        qb_by_name, qb_by_code, player_owner_map = f_qb.result()
         box_txt = f_box.result()
 
     box_by_gid = {}
@@ -1931,13 +2023,15 @@ def build_live_ncaa_v250_state(season=2026, cutoff_date=None, roster_overrides=N
         "season": season, "lg_tot": lg_tot,
         "by_code": teams_by_code, "by_name": teams_by_name, "ranked": uniq,
         "bowl_overrides": bowl_overrides,
+        "player_owner_map": player_owner_map,
     }
 
 
 def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, vegas_tot, wx_payload,
                             is_top25=False, neutral=False, away_tz_shift=0, away_name="", home_name="",
                             espn_home_qb_delta=0.0, espn_away_qb_delta=0.0,
-                            espn_home_k_info=None, espn_away_k_info=None):
+                            espn_home_k_info=None, espn_away_k_info=None,
+                            home_elev_m=None, away_elev_m=None):
     """Evaluates an NCAA FBS game with 15-pass Ridge + Individual QB-vs-Havoc Mismatch + Real M12/M13."""
     ac, hc = map_code(away_code), map_code(home_code)
     am = ncaa_state["by_name"].get(norm_name(away_name)) or ncaa_state["by_code"].get(ac)
@@ -1946,7 +2040,12 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
         return None
 
     hfa = 0.0 if neutral else NCAA_HFA_BASE
-    elev = calc_m11_elevation(hc, ac, neutral=neutral)
+    elev = calc_m11_elevation(
+        hc, ac, neutral=neutral,
+        venue_elev_m=wx_payload.get("elevation_m"),
+        home_elev_m=home_elev_m,
+        away_elev_m=away_elev_m,
+    )
     is_dome = bool(wx_payload.get("is_dome", False))
     sh_raw = wx_payload.get("shelter_mult")
     sh_mult = float(sh_raw) if sh_raw is not None else 1.0
@@ -1997,7 +2096,8 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
     dog_hv = h_hv if home_is_dog else a_hv
     dog_hc_changed = bool(h_ov.get("hc_changed")) if home_is_dog else bool(a_ov.get("hc_changed"))
     m13_home_pts = 0.0
-    if (not dog_hc_changed) and dog_hv > 1.08 and abs(vegas_home_sp) <= 10.5 and not ((not home_is_dog) and elev["zone"] >= 7):
+    dog_unilateral_hypoxia = ((not home_is_dog) and elev["psi_elev"] <= -0.65) or (home_is_dog and elev["psi_elev"] >= 0.65)
+    if (not dog_hc_changed) and dog_hv > 1.08 and abs(vegas_home_sp) <= 10.5 and not dog_unilateral_hypoxia:
         m13_home_pts = round((1.0 if home_is_dog else -1.0) * clamp((dog_hv - 1.0) * 3.0, 0.0, 1.25), 2)
 
     # Uncapped NCAA Kicker P3 Net-Replacement & Inverse Delta (k_fib = 0.239084)

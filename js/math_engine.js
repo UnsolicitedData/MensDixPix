@@ -1,6 +1,6 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — 13-MODULE MASTER COMPENDIUM ENGINE (v337.1 — KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA + FOOTBALL v332 LOCKED UNTOUCHED + ISOLATED MEN'S CBB [NCAAB] BLOCK 3 PBP CONVERGENCE ENGINE | M12 STEALS+BLOCKS+FT & M13 OREB/DREB GLASS + SYNCED VENUE/NEUTRAL ELEVATION | HEAVY-STORM PRECIP/WMO PARITY + LOCKED PURE-FOOTBALL CORE: NFL POSITION-UNIT MATCHUPS + T3 SR/PACE/DAMPED-SHELTERED-WIND TOTALS + NCAA ZERO-TIER RIDGE)
- * Synced 1:1 with scraper.py & v250_core_engine.py (v250.7 — 322-game 2-Year NFL + 133-game NCAA validated core)
+ * DIXPIX QUANTITATIVE ENGINE — 13-MODULE MASTER COMPENDIUM ENGINE (v337.2 — BAROMETRIC STATION PRESSURE GUARD + SYMMETRIC NEUTRAL-SITE M11 ELEVATION + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA + ISOLATED MEN'S CBB [NCAAB] BLOCK 3 PBP CONVERGENCE ENGINE | M12 STEALS+BLOCKS+FT & M13 OREB/DREB GLASS + SYNCED VENUE/NEUTRAL ELEVATION | HEAVY-STORM PRECIP/WMO PARITY + LOCKED PURE-FOOTBALL CORE: NFL POSITION-UNIT MATCHUPS + T3 SR/PACE/DAMPED-SHELTERED-WIND TOTALS + NCAA ZERO-TIER RIDGE)
+ * Synced 1:1 with scraper.py & v250_core_engine.py (v250.14 — 322-game 2-Year NFL + 133-game NCAA validated core)
  *  - v332 Storm Parity: Concave precip/snow curve (-min(5.0, 1.10*effP^0.65)) + WMO storm floors (-3.2/-1.8) +
  *    wet-wind synergy + warm-rain heavyGrindEnv & heavy-storm Over gatekeeper (0% change on dry/windy games)
  *  - v331 Weather Parity: Sustained-anchored effective wind (min(5.0, 0.20 * gust excess)) + canopy/bowl
@@ -312,6 +312,11 @@ function calcPropAltMER(baseTrueProb, altTrueProb, baseOdds, altOdds) {
 // ==========================================
 // MODULE 7: BAROMETRIC AIR DENSITY & BALLISTIC DRAG (v331 SHELTERED EFFECTIVE WIND)
 // ==========================================
+function stdStationPressureHpa(elevM = 0) {
+    const h = Math.max(0, Number(elevM || 0));
+    return Number((1013.25 * Math.pow(1.0 - (2.25577e-5 * h), 5.25588)).toFixed(2));
+}
+
 function calcBarometricBallistics(envPayload) {
     const env = envPayload || {};
     if (env.is_dome) {
@@ -330,7 +335,16 @@ function calcBarometricBallistics(envPayload) {
         ? env.temp_kelvin
         : (env.temperature_f !== undefined ? ((env.temperature_f - 32) * 5 / 9) + 273.15 : 288.15);
 
-    const pTotalPa = (env.pressure_hpa || 1013.25) * 100;
+    const elevM = Math.max(0, Number(env.elevation_m || 0));
+    const stdP = stdStationPressureHpa(elevM);
+    let pHpa = (env.pressure_hpa !== undefined && env.pressure_hpa !== null && !isNaN(Number(env.pressure_hpa)))
+        ? Number(env.pressure_hpa)
+        : stdP;
+    // Guard against sea-level MSL pressure leaks (1013.25 hPa) at elevated outdoor stadiums (>=250m)
+    if (elevM >= 250 && (Math.abs(pHpa - 1013.25) < 0.15 || pHpa > (stdP + 60.0))) {
+        pHpa = stdP;
+    }
+    const pTotalPa = pHpa * 100;
     const pvPa = (env.vapor_pressure || 10.0) * 100;
     const pdPa = Math.max(0, pTotalPa - pvPa);
     const rho = (pdPa / (Rd * T)) + (pvPa / (Rv * T));
@@ -391,16 +405,25 @@ function calcCircadianStrain(circPayload, kickoffLocalHour) {
     };
 }
 
-// MODULE 11.2: 10-ZONE 0.1*Fz FIBONACCI ELEVATION MATRIX (PSI_ELEV) + M11 > M13 OVERRIDE
-function calcTenZoneElevationMatrix(envPayload, circPayload = {}, mode = "tip", intensitySlider = 0.0) {
-    const hVenueM = envPayload.elevation_m || 0;
-    const hAwayM = (circPayload && circPayload.away_elev_m !== undefined) ? circPayload.away_elev_m : 150;
+// MODULE 11.2: 10-ZONE 0.1*Fz FIBONACCI ELEVATION MATRIX (PSI_ELEV) + SYMMETRIC NEUTRAL-SITE PHYSICS + M11 > M13 OVERRIDE
+function calcTenZoneElevationMatrix(envPayload, circPayload = {}, mode = "tip", intensitySlider = 0.0, isNeutralSite = null) {
+    const env = envPayload || {};
+    const circ = circPayload || {};
+    const hVenueM = Number(env.elevation_m || 0);
+    const hAwayM = (circ.away_elev_m !== undefined && circ.away_elev_m !== null) ? Number(circ.away_elev_m) : 150;
+    const isNeutral = (isNeutralSite !== null && isNeutralSite !== undefined)
+        ? Boolean(isNeutralSite)
+        : Boolean(circ.neutral_site || env.neutral_site);
+    const hHomeM = (circ.home_elev_m !== undefined && circ.home_elev_m !== null)
+        ? Number(circ.home_elev_m)
+        : (isNeutral ? 150 : hVenueM);
+
+    const venueElevFeet = hVenueM * 3.28084;
     const awayElevFeet = hAwayM * 3.28084;
-    const deltaHFeet = (hVenueM - hAwayM) * 3.28084;
-    const absFeet = Math.abs(deltaHFeet);
-    const restDelta = (circPayload && circPayload.rest_differential_days !== undefined)
-        ? Number(circPayload.rest_differential_days)
-        : 0;
+    const homeElevFeet = hHomeM * 3.28084;
+    const awayDeltaFeet = (hVenueM - hAwayM) * 3.28084;
+    const homeDeltaFeet = isNeutral ? ((hVenueM - hHomeM) * 3.28084) : 0.0;
+    const restDelta = (circ.rest_differential_days !== undefined) ? Number(circ.rest_differential_days) : 0;
 
     const zones = [
         { maxFt: 100,   wz: 0.1, ascPt: -0.03, descPt: -0.01 },
@@ -415,26 +438,12 @@ function calcTenZoneElevationMatrix(envPayload, circPayload = {}, mode = "tip", 
         { maxFt: 99999, wz: 8.9, ascPt: -2.88, descPt: -0.97 }
     ];
 
-    let activeZone = zones[0];
-    let zoneIndex = 1;
-    for (let i = 0; i < zones.length; i++) {
-        if (absFeet <= zones[i].maxFt) {
-            activeZone = zones[i];
-            zoneIndex = i + 1;
-            break;
+    function lookupZone(absFt) {
+        for (let i = 0; i < zones.length; i++) {
+            if (absFt <= zones[i].maxFt) return { zone: zones[i], index: i + 1 };
         }
+        return { zone: zones[zones.length - 1], index: zones.length };
     }
-
-    const venueElevFeet = hVenueM * 3.28084;
-    const isAscent = deltaHFeet >= 0;
-    const qCurve = isAscent ? [0.382, 0.618, 1.618, 1.618] : [1.618, 1.000, 0.618, 0.382];
-    const rawBasePt = isAscent ? activeZone.ascPt : activeZone.descPt;
-
-    // Report-Calibrated High-Altitude Ascent Amplification (Zone 7+ or 6000+ ft mountain venues like Laramie/Air Force)
-    const highAltMult = (isAscent && zoneIndex >= 7)
-        ? (venueElevFeet >= 6000 ? GOLDEN_RATIO_PHI : 1.382)
-        : 1.0;
-    const baseNetPt = rawBasePt * highAltMult;
 
     // Mode Firewall: 0.0 in "tip", 1.0 in "balls_deep", continuous slider scaling in "davinci"
     const modeScale = (mode === "tip")
@@ -443,28 +452,108 @@ function calcTenZoneElevationMatrix(envPayload, circPayload = {}, mode = "tip", 
             ? 1.0
             : Math.max(0.15, 1.0 + (intensitySlider * (FIBONACCI_TIERS.TIER_3 / FIBONACCI_TIERS.SUM_F))));
 
+    if (!isNeutral) {
+        const deltaHFeet = awayDeltaFeet;
+        const zObj = lookupZone(Math.abs(deltaHFeet));
+        const activeZone = zObj.zone;
+        const zoneIndex = zObj.index;
+        const isAscent = deltaHFeet >= 0;
+        const qCurve = isAscent ? [0.382, 0.618, 1.618, 1.618] : [1.618, 1.000, 0.618, 0.382];
+        const rawBasePt = isAscent ? activeZone.ascPt : activeZone.descPt;
+
+        // Report-Calibrated High-Altitude Ascent Amplification (Zone 7+ or 6000+ ft mountain venues like Laramie/Air Force)
+        const highAltMult = (isAscent && zoneIndex >= 7)
+            ? (venueElevFeet >= 6000 ? GOLDEN_RATIO_PHI : 1.382)
+            : 1.0;
+        const baseNetPt = rawBasePt * highAltMult;
+        const psiElevPts = Number((baseNetPt * modeScale).toFixed(3));
+        const rawPsiElevPts = Number(baseNetPt.toFixed(3));
+
+        const hypoxicOverrideM13 = Boolean(isAscent && restDelta <= 0 && (zoneIndex >= 7 || (venueElevFeet >= 6000 && deltaHFeet >= 1000)));
+        let elevationTotalDragPts = 0.0;
+        if (isAscent && zoneIndex >= 7) {
+            elevationTotalDragPts = Number(Math.max(-3.8, -(0.70 * activeZone.wz) - (venueElevFeet >= 6500 ? 0.85 : 0.0)).toFixed(2));
+        } else if (isAscent && venueElevFeet >= 5000 && deltaHFeet >= 500) {
+            elevationTotalDragPts = Number((-0.55 * activeZone.wz).toFixed(2));
+        }
+
+        return {
+            zoneNumber: zoneIndex,
+            spreadZoneNumber: zoneIndex,
+            wzWeight: activeZone.wz,
+            deltaFeet: Math.round(deltaHFeet),
+            awayDeltaFeet: Math.round(awayDeltaFeet),
+            homeDeltaFeet: 0,
+            venueElevFeet: Math.round(venueElevFeet),
+            awayElevFeet: Math.round(awayElevFeet),
+            homeElevFeet: Math.round(venueElevFeet),
+            bothClimbing: false,
+            direction: isAscent ? "ASCENT" : "DESCENT",
+            qCurve,
+            psiElevPts,
+            rawPsiElevPts,
+            hypoxicOverrideM13,
+            hypoxicHomeOverrideM13: false,
+            elevationTotalDragPts
+        };
+    }
+
+    // Neutral-site symmetric M11 physics (1:1 with v250_core_engine.py v250.14):
+    //   - Spread impact uses net climb differential (awayClimb - homeClimb) — NEVER zeroes out mountain vs sea-level bowls!
+    //   - Total & 4Q stamina drag use max(awayClimb, homeClimb) so dual-climb neutral bowls (e.g. Sun Bowl 3,901 ft) keep 4Q hypoxia drag!
+    const awayClimb = Math.max(0.0, awayDeltaFeet);
+    const homeClimb = Math.max(0.0, homeDeltaFeet);
+    const maxClimb = Math.max(awayClimb, homeClimb);
+    const bothClimbing = Boolean(awayClimb >= 1300.0 && homeClimb >= 1300.0);
+
+    let spreadDeltaFeet, spObj, climbObj, baseNetPt;
+    if (maxClimb > 0.0) {
+        spreadDeltaFeet = awayClimb - homeClimb;
+        spObj = lookupZone(Math.abs(spreadDeltaFeet));
+        const spMult = (spObj.index >= 7) ? (venueElevFeet >= 6000 ? GOLDEN_RATIO_PHI : 1.382) : 1.0;
+        const magPt = spObj.zone.ascPt * spMult;
+        baseNetPt = (spreadDeltaFeet >= 0.0) ? magPt : -magPt;
+        climbObj = lookupZone(maxClimb);
+    } else {
+        spreadDeltaFeet = awayDeltaFeet - homeDeltaFeet;
+        spObj = lookupZone(Math.abs(spreadDeltaFeet));
+        baseNetPt = (spreadDeltaFeet <= 0.0) ? spObj.zone.descPt : -spObj.zone.descPt;
+        climbObj = spObj;
+    }
+
+    const activeObj = (maxClimb > 0.0) ? climbObj : spObj;
+    const isAscent = maxClimb > 0.0;
+    const qCurve = isAscent ? [0.382, 0.618, 1.618, 1.618] : [1.618, 1.000, 0.618, 0.382];
     const psiElevPts = Number((baseNetPt * modeScale).toFixed(3));
     const rawPsiElevPts = Number(baseNetPt.toFixed(3));
 
-    const hypoxicOverrideM13 = Boolean(isAscent && restDelta <= 0 && (zoneIndex >= 7 || (venueElevFeet >= 6000 && deltaHFeet >= 1000)));
+    const hypoxicOverrideM13 = Boolean(spreadDeltaFeet >= 1300.0 && restDelta <= 0 && (spObj.index >= 7 || (venueElevFeet >= 6000 && spreadDeltaFeet >= 1000)));
+    const hypoxicHomeOverrideM13 = Boolean(spreadDeltaFeet <= -1300.0 && restDelta >= 0 && (spObj.index >= 7 || (venueElevFeet >= 6000 && Math.abs(spreadDeltaFeet) >= 1000)));
+
     let elevationTotalDragPts = 0.0;
-    if (isAscent && zoneIndex >= 7) {
-        elevationTotalDragPts = Number(Math.max(-3.8, -(0.70 * activeZone.wz) - (venueElevFeet >= 6500 ? 0.85 : 0.0)).toFixed(2));
-    } else if (isAscent && venueElevFeet >= 5000 && deltaHFeet >= 500) {
-        elevationTotalDragPts = Number((-0.55 * activeZone.wz).toFixed(2));
+    if (maxClimb > 0.0 && climbObj.index >= 7) {
+        elevationTotalDragPts = Number(Math.max(-3.8, -(0.70 * climbObj.zone.wz) - (venueElevFeet >= 6500 ? 0.85 : 0.0)).toFixed(2));
+    } else if (maxClimb >= 500.0 && venueElevFeet >= 5000) {
+        elevationTotalDragPts = Number((-0.55 * climbObj.zone.wz).toFixed(2));
     }
 
     return {
-        zoneNumber: zoneIndex,
-        wzWeight: activeZone.wz,
-        deltaFeet: Math.round(deltaHFeet),
+        zoneNumber: activeObj.index,
+        spreadZoneNumber: spObj.index,
+        wzWeight: activeObj.zone.wz,
+        deltaFeet: Math.round(spreadDeltaFeet),
+        awayDeltaFeet: Math.round(awayDeltaFeet),
+        homeDeltaFeet: Math.round(homeDeltaFeet),
         venueElevFeet: Math.round(venueElevFeet),
         awayElevFeet: Math.round(awayElevFeet),
-        direction: isAscent ? "ASCENT" : "DESCENT",
+        homeElevFeet: Math.round(homeElevFeet),
+        bothClimbing,
+        direction: bothClimbing ? "DUAL ASCENT" : (isAscent ? "ASCENT" : "DESCENT"),
         qCurve,
         psiElevPts,
         rawPsiElevPts,
         hypoxicOverrideM13,
+        hypoxicHomeOverrideM13,
         elevationTotalDragPts
     };
 }
@@ -536,7 +625,13 @@ function calcSacredGeometryRise(gameData, vegasHomeSpread = 0, rawHomeSpread = 0
 
     // 5. Hierarchy Rule #1 (Physiology Beats Emotion — M11 > M13)
     let m11OverrideApplied = false;
-    if (!homeIsUnderdog && elevMatrix && elevMatrix.hypoxicOverrideM13 && deltaContext > 0) {
+    const dogUnilateralHypoxia = Boolean(
+        elevMatrix && (
+            (!homeIsUnderdog && elevMatrix.hypoxicOverrideM13) ||
+            (homeIsUnderdog && elevMatrix.hypoxicHomeOverrideM13)
+        )
+    );
+    if (dogUnilateralHypoxia && deltaContext > 0) {
         deltaContext = 0.0;
         m11OverrideApplied = true;
     }
@@ -2354,4 +2449,4 @@ const DixPixNcaabEngine = {
     }
 };
 
-// === END OF MATH_ENGINE.JS (v337.1) ===
+// === END OF MATH_ENGINE.JS (v337.2) ===
