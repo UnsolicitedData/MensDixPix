@@ -2,17 +2,17 @@
   "slate_info": {
     "league": "NCAAB",
     "season": 2027,
-    "last_updated": "2026-12-21T21:56:57Z",
+    "last_updated": "2026-12-21T22:03:28Z",
     "telemetry_version": "v337.2_ncaab_txn_unified_6pack_tight_badges_fib_inj_x5",
     "odds_api_key_slot": "KEY_1+THESCORE",
-    "odds_api_credits_remaining": "166",
-    "key_1_credits_remaining": "166",
+    "odds_api_credits_remaining": "163",
+    "key_1_credits_remaining": "163",
     "key_2_credits_remaining": "2",
     "thescore_events_synced": 244,
-    "thescore_open_close_matched": 88,
+    "thescore_open_close_matched": 87,
     "teams_rated": 371,
     "pbp_games_loaded": 2550,
-    "games_active": 94,
+    "games_active": 93,
     "ranked_teams": [
       "Illinois Fighting Illini",
       "Texas Longhorns",
@@ -543,259 +543,6 @@
           "base_odds_over": -416,
           "base_odds_under": 327,
           "is_underdog": false,
-          "divergence_quarantined": false,
-          "tier_badge": ""
-        }
-      ]
-    },
-    {
-      "game_id": "NCAAB_UNCA_UAB_20261221",
-      "league": "NCAAB",
-      "away_team": "UNCA",
-      "home_team": "UAB",
-      "away_full_name": "unc asheville bulldogs",
-      "home_full_name": "alabama birmingham blazers",
-      "unrated_team_alert": false,
-      "commence_time": "2026-12-21T20:00:00Z",
-      "tipoff_local_hour": 14,
-      "neutral_site": false,
-      "postseason_regime": "REGULAR",
-      "tournament_round": "",
-      "odds_source": "draftkings",
-      "open_home_sp": -13.5,
-      "open_tot": 150.5,
-      "spread_steam_home": 3.0,
-      "total_steam": -1.0,
-      "venue_name": "Bartow Arena",
-      "venue_city": "Birmingham",
-      "venue_state": "AL",
-      "venue_lat": 33.52,
-      "venue_lon": -86.8,
-      "venue_elev_m": 187,
-      "sightline_type": "campus",
-      "is_top25": false,
-      "home_conf": "AMERICAN",
-      "away_conf": "BIG SOUTH",
-      "environmental_payload": {
-        "elevation_m": 187,
-        "venue_name": "Bartow Arena",
-        "venue_city": "Birmingham",
-        "venue_state": "AL",
-        "sightline_type": "campus",
-        "neutral_site": false
-      },
-      "circadian_payload": {
-        "away_travel_miles": 281.3,
-        "home_travel_miles": 0.0,
-        "away_tz_shift": -1,
-        "home_tz_shift": 0,
-        "away_elev_m": 649,
-        "home_elev_m": 187,
-        "away_is_b2b": false,
-        "home_is_b2b": false,
-        "away_games_in_4_days": 2,
-        "home_games_in_4_days": 2,
-        "rest_differential_days": 1
-      },
-      "team_telemetry": {
-        "home": {
-          "games_played": 12,
-          "adj_o": 109.33,
-          "adj_d": 115.44,
-          "net_rtg": -6.11,
-          "rating_100": 34.3,
-          "power_rank": 236,
-          "poll_rank": null,
-          "conference": "AMERICAN",
-          "pace_poss": 67.7,
-          "off_sec_poss": 16.73,
-          "def_sec_poss": 17.12,
-          "stl_pct": 10.5,
-          "blk_pct": 8.4,
-          "net_tov_pct": 1.83,
-          "ft_pct": 76.5,
-          "ftr": 39.7,
-          "clutch_ft_pct": 77.4,
-          "clutch_fta": 25,
-          "clutch_margin": 0.75,
-          "clutch_tov": -0.08,
-          "h2_surge": -1.97,
-          "def_style": "ZONE_SHELL",
-          "is_pressure_def": false,
-          "is_zone_def": true,
-          "vs_press": 0.92,
-          "vs_zone": -1.75,
-          "oreb_pct": 31.1,
-          "dreb_pct": 66.7,
-          "bench_min_pct": 33.3,
-          "active_win_streak": 0,
-          "signed_streak": -3,
-          "star_injury_delta": 0.0,
-          "star_injury_total_delta": 0.0,
-          "star_injury_note": "",
-          "txn_note": "",
-          "txn_alert": false,
-          "hc_changed": false,
-          "star_out_lock": false
-        },
-        "away": {
-          "games_played": 12,
-          "adj_o": 102.21,
-          "adj_d": 115.43,
-          "net_rtg": -13.22,
-          "rating_100": 20.0,
-          "power_rank": 314,
-          "poll_rank": null,
-          "conference": "BIG SOUTH",
-          "pace_poss": 67.7,
-          "off_sec_poss": 17.38,
-          "def_sec_poss": 16.28,
-          "stl_pct": 8.7,
-          "blk_pct": 8.4,
-          "net_tov_pct": -6.43,
-          "ft_pct": 66.7,
-          "ftr": 33.8,
-          "clutch_ft_pct": 64.8,
-          "clutch_fta": 26,
-          "clutch_margin": -1.55,
-          "clutch_tov": -0.09,
-          "h2_surge": 2.32,
-          "def_style": "BALANCED",
-          "is_pressure_def": false,
-          "is_zone_def": false,
-          "vs_press": -2.94,
-          "vs_zone": -0.66,
-          "oreb_pct": 29.9,
-          "dreb_pct": 64.6,
-          "bench_min_pct": 39.0,
-          "active_win_streak": 0,
-          "signed_streak": -3,
-          "star_injury_delta": 0.0,
-          "star_injury_total_delta": 0.0,
-          "star_injury_note": "",
-          "txn_note": "",
-          "txn_alert": false,
-          "hc_changed": false,
-          "star_out_lock": false
-        }
-      },
-      "v250_model": {
-        "postseason_regime": "REGULAR",
-        "fair_home_sp": -7.76,
-        "fair_home_bd": -9.04,
-        "vegas_home_sp": -10.5,
-        "fair_tot": 151.8,
-        "fair_tot_bd": 151.8,
-        "vegas_tot": 149.5,
-        "lg_ppp100": 107.92,
-        "lg_pace": 68.43,
-        "lg_sec": 16.83,
-        "proj_poss": 67.0,
-        "poss_asym": 67.0,
-        "slow_pace": 67.7,
-        "pick_home": false,
-        "pick_team": "UNCA",
-        "pick_line": 10.5,
-        "pick_fair": 7.76,
-        "sp_win_prob": 0.56,
-        "sp_ev_pct": 6.91,
-        "sp_tier": "TOO_CLOSE",
-        "conv_tier": "TEASE",
-        "conv_label": "",
-        "conv_priority": 0.0,
-        "hot_streak_veto": false,
-        "reverse_steam_veto": false,
-        "steam_for_pick": 3.0,
-        "pz_edge_home": 0.21,
-        "is_mature": true,
-        "min_gp": 12,
-        "tot_dir": "O",
-        "tot_win_prob": 0.547,
-        "tot_ev_pct": 4.43,
-        "tot_tier": "TOO_CLOSE",
-        "tot_trigger_label": "",
-        "tot_priority": 0.0,
-        "safe_cushion": {
-          "alt_line": 14.5,
-          "alt_odds": -185,
-          "alt_prob_pct": 61.8,
-          "alt_ev_pct": -4.82,
-          "alt_label": "Alt +14.5 (-185)"
-        }
-      },
-      "props_board": [
-        {
-          "player": "UAB Spread (-10.5)",
-          "team": "UAB",
-          "market_type": "spread",
-          "is_home_spread": true,
-          "is_away_player": false,
-          "base_line": -10.5,
-          "open_line": -13.5,
-          "base_odds_over": -111,
-          "base_odds_under": -109,
-          "tier_badge": "TOO_CLOSE",
-          "divergence_quarantined": false,
-          "conv_tier": "",
-          "conv_label": "",
-          "conv_priority": 0.0,
-          "hot_streak_veto": false,
-          "reverse_steam_veto": false
-        },
-        {
-          "player": "UNCA Spread (+10.5)",
-          "team": "UNCA",
-          "market_type": "spread",
-          "is_home_spread": false,
-          "is_away_player": true,
-          "base_line": 10.5,
-          "open_line": 13.5,
-          "base_odds_over": -109,
-          "base_odds_under": -111,
-          "tier_badge": "TOO_CLOSE",
-          "divergence_quarantined": false,
-          "conv_tier": "TEASE",
-          "conv_label": "",
-          "conv_priority": 0.0,
-          "hot_streak_veto": false,
-          "reverse_steam_veto": false
-        },
-        {
-          "player": "UNCA@UAB Total (O 149.5)",
-          "team": "UAB",
-          "market_type": "total",
-          "is_away_player": false,
-          "base_line": 149.5,
-          "open_line": 150.5,
-          "base_odds_over": -108,
-          "base_odds_under": -112,
-          "tier_badge": "TOO_CLOSE",
-          "divergence_quarantined": false,
-          "conv_tier": "",
-          "conv_label": "",
-          "conv_priority": 0.0
-        },
-        {
-          "player": "UAB ML (-680)",
-          "team": "UAB",
-          "market_type": "moneyline",
-          "is_away_player": false,
-          "base_line": 0.0,
-          "base_odds_over": -680,
-          "base_odds_under": 508,
-          "is_underdog": false,
-          "divergence_quarantined": false,
-          "tier_badge": ""
-        },
-        {
-          "player": "UNCA ML (+508)",
-          "team": "UNCA",
-          "market_type": "moneyline",
-          "is_away_player": true,
-          "base_line": 0.0,
-          "base_odds_over": 508,
-          "base_odds_under": -680,
-          "is_underdog": true,
           "divergence_quarantined": false,
           "tier_badge": ""
         }
@@ -1781,7 +1528,7 @@
       "odds_source": "draftkings",
       "open_home_sp": -4.5,
       "open_tot": 166.5,
-      "spread_steam_home": 1.0,
+      "spread_steam_home": 0.0,
       "total_steam": 1.0,
       "venue_name": "Pavilion (CA)",
       "venue_city": "San Juan Capistrano",
@@ -1899,8 +1646,8 @@
       "v250_model": {
         "postseason_regime": "REGULAR",
         "fair_home_sp": -2.8,
-        "fair_home_bd": -3.25,
-        "vegas_home_sp": -3.5,
+        "fair_home_bd": -3.96,
+        "vegas_home_sp": -4.5,
         "fair_tot": 165.3,
         "fair_tot_bd": 165.3,
         "vegas_tot": 167.5,
@@ -1912,17 +1659,17 @@
         "slow_pace": 71.1,
         "pick_home": false,
         "pick_team": "SCU",
-        "pick_line": 3.5,
+        "pick_line": 4.5,
         "pick_fair": 2.8,
-        "sp_win_prob": 0.5154,
-        "sp_ev_pct": -1.61,
+        "sp_win_prob": 0.5373,
+        "sp_ev_pct": 2.58,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "TEASE",
         "conv_label": "",
         "conv_priority": 0.0,
         "hot_streak_veto": false,
         "reverse_steam_veto": false,
-        "steam_for_pick": 1.0,
+        "steam_for_pick": 0.0,
         "pz_edge_home": 0.489,
         "is_mature": true,
         "min_gp": 11,
@@ -1933,24 +1680,24 @@
         "tot_trigger_label": "",
         "tot_priority": 0.0,
         "safe_cushion": {
-          "alt_line": 7.5,
+          "alt_line": 8.5,
           "alt_odds": -185,
-          "alt_prob_pct": 64.2,
-          "alt_ev_pct": -1.03,
-          "alt_label": "Alt +7.5 (-185)"
+          "alt_prob_pct": 64.9,
+          "alt_ev_pct": -0.08,
+          "alt_label": "Alt +8.5 (-185)"
         }
       },
       "props_board": [
         {
-          "player": "BSU Spread (-3.5)",
+          "player": "BSU Spread (-4.5)",
           "team": "BSU",
           "market_type": "spread",
           "is_home_spread": true,
           "is_away_player": false,
-          "base_line": -3.5,
+          "base_line": -4.5,
           "open_line": -4.5,
-          "base_odds_over": -115,
-          "base_odds_under": -105,
+          "base_odds_over": -108,
+          "base_odds_under": -120,
           "tier_badge": "TOO_CLOSE",
           "divergence_quarantined": false,
           "conv_tier": "",
@@ -1960,15 +1707,15 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "SCU Spread (+3.5)",
+          "player": "SCU Spread (+4.5)",
           "team": "SCU",
           "market_type": "spread",
           "is_home_spread": false,
           "is_away_player": true,
-          "base_line": 3.5,
+          "base_line": 4.5,
           "open_line": 4.5,
-          "base_odds_over": -105,
-          "base_odds_under": -115,
+          "base_odds_over": -120,
+          "base_odds_under": -108,
           "tier_badge": "TOO_CLOSE",
           "divergence_quarantined": false,
           "conv_tier": "TEASE",
@@ -1984,8 +1731,8 @@
           "is_away_player": false,
           "base_line": 167.5,
           "open_line": 166.5,
-          "base_odds_over": -112,
-          "base_odds_under": -107,
+          "base_odds_over": -117,
+          "base_odds_under": -110,
           "tier_badge": "TOO_CLOSE",
           "divergence_quarantined": false,
           "conv_tier": "",
@@ -1993,25 +1740,25 @@
           "conv_priority": 0.0
         },
         {
-          "player": "BSU ML (-187)",
+          "player": "BSU ML (-195)",
           "team": "BSU",
           "market_type": "moneyline",
           "is_away_player": false,
           "base_line": 0.0,
-          "base_odds_over": -187,
-          "base_odds_under": 154,
+          "base_odds_over": -195,
+          "base_odds_under": 149,
           "is_underdog": false,
           "divergence_quarantined": false,
           "tier_badge": ""
         },
         {
-          "player": "SCU ML (+154)",
+          "player": "SCU ML (+149)",
           "team": "SCU",
           "market_type": "moneyline",
           "is_away_player": true,
           "base_line": 0.0,
-          "base_odds_over": 154,
-          "base_odds_under": -187,
+          "base_odds_over": 149,
+          "base_odds_under": -195,
           "is_underdog": true,
           "divergence_quarantined": false,
           "tier_badge": ""
@@ -5296,7 +5043,7 @@
       "neutral_site": true,
       "postseason_regime": "REGULAR",
       "tournament_round": "",
-      "odds_source": "fanduel",
+      "odds_source": "draftkings",
       "open_home_sp": -3.5,
       "open_tot": 142.5,
       "spread_steam_home": 0.0,
@@ -5467,8 +5214,8 @@
           "is_away_player": false,
           "base_line": -3.5,
           "open_line": -3.5,
-          "base_odds_over": -110,
-          "base_odds_under": -110,
+          "base_odds_over": -112,
+          "base_odds_under": -108,
           "tier_badge": "TOO_CLOSE",
           "divergence_quarantined": false,
           "conv_tier": "",
@@ -5485,8 +5232,8 @@
           "is_away_player": true,
           "base_line": 3.5,
           "open_line": 3.5,
-          "base_odds_over": -110,
-          "base_odds_under": -110,
+          "base_odds_over": -108,
+          "base_odds_under": -112,
           "tier_badge": "TOO_CLOSE",
           "divergence_quarantined": false,
           "conv_tier": "TEASE",
@@ -5502,8 +5249,8 @@
           "is_away_player": false,
           "base_line": 142.5,
           "open_line": 142.5,
-          "base_odds_over": -115,
-          "base_odds_under": -105,
+          "base_odds_over": -106,
+          "base_odds_under": -114,
           "tier_badge": "TOO_CLOSE",
           "divergence_quarantined": false,
           "conv_tier": "",
@@ -5511,25 +5258,25 @@
           "conv_priority": 0.0
         },
         {
-          "player": "HOW ML (-160)",
+          "player": "HOW ML (-174)",
           "team": "HOW",
           "market_type": "moneyline",
           "is_away_player": false,
           "base_line": 0.0,
-          "base_odds_over": -160,
-          "base_odds_under": 134,
+          "base_odds_over": -174,
+          "base_odds_under": 143,
           "is_underdog": false,
           "divergence_quarantined": false,
           "tier_badge": ""
         },
         {
-          "player": "OMA ML (+134)",
+          "player": "OMA ML (+143)",
           "team": "OMA",
           "market_type": "moneyline",
           "is_away_player": true,
           "base_line": 0.0,
-          "base_odds_over": 134,
-          "base_odds_under": -160,
+          "base_odds_over": 143,
+          "base_odds_under": -174,
           "is_underdog": true,
           "divergence_quarantined": false,
           "tier_badge": ""
@@ -9549,11 +9296,11 @@
       "neutral_site": false,
       "postseason_regime": "REGULAR",
       "tournament_round": "",
-      "odds_source": "fanduel",
+      "odds_source": "draftkings",
       "open_home_sp": 1.5,
       "open_tot": 146.5,
-      "spread_steam_home": 0.0,
-      "total_steam": -2.0,
+      "spread_steam_home": -3.0,
+      "total_steam": -4.0,
       "venue_name": "Hilliard Center",
       "venue_city": "Corpus Christi",
       "venue_state": "TX",
@@ -9670,58 +9417,76 @@
       "v250_model": {
         "postseason_regime": "REGULAR",
         "fair_home_sp": -1.26,
-        "fair_home_bd": -1.48,
-        "vegas_home_sp": 1.5,
+        "fair_home_bd": -1.27,
+        "vegas_home_sp": -1.5,
         "fair_tot": 146.4,
         "fair_tot_bd": 146.4,
-        "vegas_tot": 144.5,
+        "vegas_tot": 142.5,
         "lg_ppp100": 107.92,
         "lg_pace": 68.43,
         "lg_sec": 16.83,
         "proj_poss": 68.3,
         "poss_asym": 68.1,
         "slow_pace": 68.0,
-        "pick_home": true,
-        "pick_team": "AMCC",
+        "pick_home": false,
+        "pick_team": "SFA",
         "pick_line": 1.5,
-        "pick_fair": -1.26,
-        "sp_win_prob": 0.5604,
-        "sp_ev_pct": 6.99,
+        "pick_fair": 1.26,
+        "sp_win_prob": 0.5053,
+        "sp_ev_pct": -3.54,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "TEASE",
         "conv_label": "",
         "conv_priority": 0.0,
         "hot_streak_veto": false,
         "reverse_steam_veto": false,
-        "steam_for_pick": -0.0,
+        "steam_for_pick": -3.0,
         "pz_edge_home": 0.0,
         "is_mature": true,
         "min_gp": 10,
         "tot_dir": "O",
-        "tot_win_prob": 0.5389,
-        "tot_ev_pct": 2.88,
+        "tot_win_prob": 0.5793,
+        "tot_ev_pct": 10.59,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
         "safe_cushion": {
           "alt_line": 5.5,
           "alt_odds": -185,
-          "alt_prob_pct": 69.4,
-          "alt_ev_pct": 6.9,
+          "alt_prob_pct": 63.7,
+          "alt_ev_pct": -1.87,
           "alt_label": "Alt +5.5 (-185)"
         }
       },
       "props_board": [
         {
-          "player": "AMCC Spread (+1.5)",
+          "player": "AMCC Spread (-1.5)",
           "team": "AMCC",
           "market_type": "spread",
           "is_home_spread": true,
           "is_away_player": false,
-          "base_line": 1.5,
+          "base_line": -1.5,
           "open_line": 1.5,
-          "base_odds_over": -118,
-          "base_odds_under": -104,
+          "base_odds_over": 108,
+          "base_odds_under": -131,
+          "tier_badge": "TOO_CLOSE",
+          "divergence_quarantined": false,
+          "conv_tier": "",
+          "conv_label": "",
+          "conv_priority": 0.0,
+          "hot_streak_veto": false,
+          "reverse_steam_veto": false
+        },
+        {
+          "player": "SFA Spread (+1.5)",
+          "team": "SFA",
+          "market_type": "spread",
+          "is_home_spread": false,
+          "is_away_player": true,
+          "base_line": 1.5,
+          "open_line": -1.5,
+          "base_odds_over": -131,
+          "base_odds_under": 108,
           "tier_badge": "TOO_CLOSE",
           "divergence_quarantined": false,
           "conv_tier": "TEASE",
@@ -9731,32 +9496,14 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "SFA Spread (-1.5)",
-          "team": "SFA",
-          "market_type": "spread",
-          "is_home_spread": false,
-          "is_away_player": true,
-          "base_line": -1.5,
-          "open_line": -1.5,
-          "base_odds_over": -104,
-          "base_odds_under": -118,
-          "tier_badge": "TOO_CLOSE",
-          "divergence_quarantined": false,
-          "conv_tier": "",
-          "conv_label": "",
-          "conv_priority": 0.0,
-          "hot_streak_veto": false,
-          "reverse_steam_veto": false
-        },
-        {
-          "player": "SFA@AMCC Total (O 144.5)",
+          "player": "SFA@AMCC Total (O 142.5)",
           "team": "AMCC",
           "market_type": "total",
           "is_away_player": false,
-          "base_line": 144.5,
+          "base_line": 142.5,
           "open_line": 146.5,
-          "base_odds_over": -106,
-          "base_odds_under": -114,
+          "base_odds_over": -113,
+          "base_odds_under": -107,
           "tier_badge": "TOO_CLOSE",
           "divergence_quarantined": false,
           "conv_tier": "",
@@ -9764,25 +9511,25 @@
           "conv_priority": 0.0
         },
         {
-          "player": "AMCC ML (-106)",
+          "player": "AMCC ML (-110)",
           "team": "AMCC",
           "market_type": "moneyline",
           "is_away_player": false,
           "base_line": 0.0,
-          "base_odds_over": -106,
-          "base_odds_under": -113,
+          "base_odds_over": -110,
+          "base_odds_under": -110,
           "is_underdog": false,
           "divergence_quarantined": false,
           "tier_badge": ""
         },
         {
-          "player": "SFA ML (-113)",
+          "player": "SFA ML (-110)",
           "team": "SFA",
           "market_type": "moneyline",
           "is_away_player": true,
           "base_line": 0.0,
-          "base_odds_over": -113,
-          "base_odds_under": -106,
+          "base_odds_over": -110,
+          "base_odds_under": -110,
           "is_underdog": false,
           "divergence_quarantined": false,
           "tier_badge": ""
@@ -62545,8 +62292,8 @@
         "venue_name": "Memorial Gymnasium (TN)",
         "neutral_site": false,
         "postseason_regime": "REGULAR",
-        "status": "PENDING",
-        "is_locked": false,
+        "status": "LOCKED",
+        "is_locked": true,
         "final_score": "",
         "trap_avoided": false,
         "trap_pick_label": "",
@@ -62629,7 +62376,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -32.5,
           "vegas_tot": 153.5,
           "open_home_sp": -34.5,
@@ -62812,30 +62559,30 @@
         "spread_record": {
           "pick_team": "SCU",
           "is_home": false,
-          "pick_label": "SCU +3.5",
-          "vegas_line": 3.5,
+          "pick_label": "SCU +4.5",
+          "vegas_line": 4.5,
           "odds": -110,
           "open_line": 4.5,
-          "steam_pts": 1.0,
+          "steam_pts": 0.0,
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": 2.8,
-          "tip_win_pct": 51.5,
-          "tip_ev_pct": -1.61,
-          "bd_proj": 3.25,
-          "bd_win_pct": 50.5,
-          "bd_ev_pct": -3.5,
+          "tip_win_pct": 53.7,
+          "tip_ev_pct": 2.58,
+          "bd_proj": 3.96,
+          "bd_win_pct": 51.2,
+          "bd_ev_pct": -2.28,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "TEASE",
           "conv_label": "",
           "is_tier_a": false,
           "is_p1_elite": false,
           "is_x5": false,
-          "safe_floor_line": 7.5,
-          "safe_floor_label": "Alt +7.5 (-185)",
-          "safe_floor_win_pct": 64.2,
-          "ceiling_line": 0.5,
-          "bd_alt_label": "Alt +0.5 (+145)",
+          "safe_floor_line": 8.5,
+          "safe_floor_label": "Alt +8.5 (-185)",
+          "safe_floor_win_pct": 64.9,
+          "ceiling_line": 1.5,
+          "bd_alt_label": "Alt +1.5 (+145)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -62878,15 +62625,15 @@
         },
         "ml_record": {
           "pick_team": "BSU",
-          "ml_odds": -187,
+          "ml_odds": -195,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 59.7,
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
-          "vegas_home_sp": -3.5,
+          "locked_at_utc": "2026-12-21T22:03:28Z",
+          "vegas_home_sp": -4.5,
           "vegas_tot": 167.5,
           "open_home_sp": -4.5,
           "open_tot": 166.5,
@@ -63001,8 +62748,8 @@
           "v250_model": {
             "postseason_regime": "REGULAR",
             "fair_home_sp": -2.8,
-            "fair_home_bd": -3.25,
-            "vegas_home_sp": -3.5,
+            "fair_home_bd": -3.96,
+            "vegas_home_sp": -4.5,
             "fair_tot": 165.3,
             "fair_tot_bd": 165.3,
             "vegas_tot": 167.5,
@@ -63014,17 +62761,17 @@
             "slow_pace": 71.1,
             "pick_home": false,
             "pick_team": "SCU",
-            "pick_line": 3.5,
+            "pick_line": 4.5,
             "pick_fair": 2.8,
-            "sp_win_prob": 0.5154,
-            "sp_ev_pct": -1.61,
+            "sp_win_prob": 0.5373,
+            "sp_ev_pct": 2.58,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "TEASE",
             "conv_label": "",
             "conv_priority": 0.0,
             "hot_streak_veto": false,
             "reverse_steam_veto": false,
-            "steam_for_pick": 1.0,
+            "steam_for_pick": 0.0,
             "pz_edge_home": 0.489,
             "is_mature": true,
             "min_gp": 11,
@@ -63035,11 +62782,11 @@
             "tot_trigger_label": "",
             "tot_priority": 0.0,
             "safe_cushion": {
-              "alt_line": 7.5,
+              "alt_line": 8.5,
               "alt_odds": -185,
-              "alt_prob_pct": 64.2,
-              "alt_ev_pct": -1.03,
-              "alt_label": "Alt +7.5 (-185)"
+              "alt_prob_pct": 64.9,
+              "alt_ev_pct": -0.08,
+              "alt_label": "Alt +8.5 (-185)"
             }
           }
         }
@@ -63141,7 +62888,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -22.5,
           "vegas_tot": 137.5,
           "open_home_sp": -25.0,
@@ -63397,7 +63144,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -27.5,
           "vegas_tot": 137.5,
           "open_home_sp": -28.0,
@@ -63653,7 +63400,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -27.5,
           "vegas_tot": 148.5,
           "open_home_sp": -25.0,
@@ -63909,7 +63656,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -9.5,
           "vegas_tot": 154.5,
           "open_home_sp": -10.0,
@@ -64165,7 +63912,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": 1.5,
           "vegas_tot": 154.5,
           "open_home_sp": 2.5,
@@ -64421,7 +64168,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -4.5,
           "vegas_tot": 138.5,
           "open_home_sp": -6.5,
@@ -64677,7 +64424,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -1.5,
           "vegas_tot": 156.5,
           "open_home_sp": 1.5,
@@ -64933,7 +64680,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": 3.5,
           "vegas_tot": 140.5,
           "open_home_sp": 1.5,
@@ -65189,7 +64936,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -14.5,
           "vegas_tot": 147.5,
           "open_home_sp": -14.0,
@@ -65445,7 +65192,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -25.5,
           "vegas_tot": 149.5,
           "open_home_sp": -26.0,
@@ -65701,7 +65448,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -15.5,
           "vegas_tot": 144.5,
           "open_home_sp": -15.5,
@@ -65957,7 +65704,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -4.5,
           "vegas_tot": 144.5,
           "open_home_sp": -7.0,
@@ -66213,7 +65960,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -18.5,
           "vegas_tot": 152.5,
           "open_home_sp": -18.5,
@@ -66469,7 +66216,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": 1.5,
           "vegas_tot": 165.5,
           "open_home_sp": 2.5,
@@ -66725,7 +66472,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -26.5,
           "vegas_tot": 151.5,
           "open_home_sp": -27.5,
@@ -66981,7 +66728,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -25.5,
           "vegas_tot": 152.5,
           "open_home_sp": -28.0,
@@ -67237,7 +66984,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -7.5,
           "vegas_tot": 140.5,
           "open_home_sp": -7.5,
@@ -67514,7 +67261,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -22.5,
           "vegas_tot": 137.5,
           "open_home_sp": -23.5,
@@ -67770,7 +67517,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -9.5,
           "vegas_tot": 153.5,
           "open_home_sp": -8.5,
@@ -70095,7 +69842,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -4.5,
           "vegas_tot": 149.5,
           "open_home_sp": -5.5,
@@ -70351,7 +70098,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -6.5,
           "vegas_tot": 130.5,
           "open_home_sp": -7.5,
@@ -70607,7 +70354,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -48.5,
           "vegas_tot": 147.5,
           "open_home_sp": -49.5,
@@ -70863,7 +70610,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -29.5,
           "vegas_tot": 147.5,
           "open_home_sp": -31.5,
@@ -71119,7 +70866,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -13.5,
           "vegas_tot": 146.5,
           "open_home_sp": -13.5,
@@ -71375,7 +71122,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -3.5,
           "vegas_tot": 144.5,
           "open_home_sp": -4.5,
@@ -71631,7 +71378,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": 6.5,
           "vegas_tot": 163.5,
           "open_home_sp": 7.5,
@@ -71887,7 +71634,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -34.5,
           "vegas_tot": 137.5,
           "open_home_sp": -34.5,
@@ -72143,7 +71890,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -1.5,
           "vegas_tot": 147.5,
           "open_home_sp": 1.5,
@@ -72399,7 +72146,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": 11.5,
           "vegas_tot": 149.5,
           "open_home_sp": 9.5,
@@ -72655,7 +72402,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -1.5,
           "vegas_tot": 154.5,
           "open_home_sp": -2.5,
@@ -72911,7 +72658,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -3.5,
           "vegas_tot": 133.5,
           "open_home_sp": -2.5,
@@ -73167,7 +72914,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -5.5,
           "vegas_tot": 160.5,
           "open_home_sp": -5.0,
@@ -73423,7 +73170,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -38.5,
           "vegas_tot": 149.5,
           "open_home_sp": -39.5,
@@ -73604,21 +73351,21 @@
         "trap_tip_ev_pct": null,
         "porkys_record": null,
         "spread_record": {
-          "pick_team": "AMCC",
-          "is_home": true,
-          "pick_label": "AMCC +1.5",
+          "pick_team": "SFA",
+          "is_home": false,
+          "pick_label": "SFA +1.5",
           "vegas_line": 1.5,
           "odds": -110,
-          "open_line": 1.5,
-          "steam_pts": 0.0,
+          "open_line": -1.5,
+          "steam_pts": -3.0,
           "closing_line": null,
           "clv_pts": null,
-          "tip_proj": -1.26,
-          "tip_win_pct": 56.0,
-          "tip_ev_pct": 6.99,
-          "bd_proj": -1.48,
-          "bd_win_pct": 56.5,
-          "bd_ev_pct": 7.9,
+          "tip_proj": 1.26,
+          "tip_win_pct": 50.5,
+          "tip_ev_pct": -3.54,
+          "bd_proj": 1.27,
+          "bd_win_pct": 50.5,
+          "bd_ev_pct": -3.58,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "TEASE",
           "conv_label": "",
@@ -73627,7 +73374,7 @@
           "is_x5": false,
           "safe_floor_line": 5.5,
           "safe_floor_label": "Alt +5.5 (-185)",
-          "safe_floor_win_pct": 69.4,
+          "safe_floor_win_pct": 63.7,
           "ceiling_line": -1.5,
           "bd_alt_label": "Alt -1.5 (+145)",
           "flagship_slot": "",
@@ -73641,26 +73388,26 @@
         },
         "total_record": {
           "direction": "O",
-          "pick_label": "SFA/AMCC O 144.5",
-          "vegas_line": 144.5,
+          "pick_label": "SFA/AMCC O 142.5",
+          "vegas_line": 142.5,
           "odds": -110,
           "open_line": 146.5,
-          "steam_pts": -2.0,
+          "steam_pts": -4.0,
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": 146.4,
-          "tip_win_pct": 53.9,
-          "tip_ev_pct": 2.88,
+          "tip_win_pct": 57.9,
+          "tip_ev_pct": 10.59,
           "bd_proj": 146.4,
-          "bd_win_pct": 53.9,
-          "bd_ev_pct": 2.88,
+          "bd_win_pct": 57.9,
+          "bd_ev_pct": 10.59,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
-          "safe_floor_line": 139.5,
-          "safe_floor_label": "Alt O 139.5 (-175)",
+          "safe_floor_line": 137.5,
+          "safe_floor_label": "Alt O 137.5 (-175)",
           "safe_floor_win_pct": 76.0,
-          "ceiling_line": 148.5,
-          "bd_alt_label": "Alt O 148.5 (+155)",
+          "ceiling_line": 146.5,
+          "bd_alt_label": "Alt O 146.5 (+155)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -73672,19 +73419,19 @@
         },
         "ml_record": {
           "pick_team": "AMCC",
-          "ml_odds": -106,
-          "is_underdog": true,
-          "is_upset_pick": true,
+          "ml_odds": -110,
+          "is_underdog": false,
+          "is_upset_pick": false,
           "tip_win_pct": 54.4,
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
-          "vegas_home_sp": 1.5,
-          "vegas_tot": 144.5,
+          "locked_at_utc": "2026-12-21T22:03:28Z",
+          "vegas_home_sp": -1.5,
+          "vegas_tot": 142.5,
           "open_home_sp": 1.5,
           "open_tot": 146.5,
-          "odds_source": "fanduel",
+          "odds_source": "draftkings",
           "venue_name": "Hilliard Center",
           "venue_elev_m": 2,
           "neutral_site": false,
@@ -73795,44 +73542,44 @@
           "v250_model": {
             "postseason_regime": "REGULAR",
             "fair_home_sp": -1.26,
-            "fair_home_bd": -1.48,
-            "vegas_home_sp": 1.5,
+            "fair_home_bd": -1.27,
+            "vegas_home_sp": -1.5,
             "fair_tot": 146.4,
             "fair_tot_bd": 146.4,
-            "vegas_tot": 144.5,
+            "vegas_tot": 142.5,
             "lg_ppp100": 107.92,
             "lg_pace": 68.43,
             "lg_sec": 16.83,
             "proj_poss": 68.3,
             "poss_asym": 68.1,
             "slow_pace": 68.0,
-            "pick_home": true,
-            "pick_team": "AMCC",
+            "pick_home": false,
+            "pick_team": "SFA",
             "pick_line": 1.5,
-            "pick_fair": -1.26,
-            "sp_win_prob": 0.5604,
-            "sp_ev_pct": 6.99,
+            "pick_fair": 1.26,
+            "sp_win_prob": 0.5053,
+            "sp_ev_pct": -3.54,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "TEASE",
             "conv_label": "",
             "conv_priority": 0.0,
             "hot_streak_veto": false,
             "reverse_steam_veto": false,
-            "steam_for_pick": -0.0,
+            "steam_for_pick": -3.0,
             "pz_edge_home": 0.0,
             "is_mature": true,
             "min_gp": 10,
             "tot_dir": "O",
-            "tot_win_prob": 0.5389,
-            "tot_ev_pct": 2.88,
+            "tot_win_prob": 0.5793,
+            "tot_ev_pct": 10.59,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
             "safe_cushion": {
               "alt_line": 5.5,
               "alt_odds": -185,
-              "alt_prob_pct": 69.4,
-              "alt_ev_pct": 6.9,
+              "alt_prob_pct": 63.7,
+              "alt_ev_pct": -1.87,
               "alt_label": "Alt +5.5 (-185)"
             }
           }
@@ -73928,19 +73675,19 @@
         },
         "ml_record": {
           "pick_team": "HOW",
-          "ml_odds": -160,
+          "ml_odds": -174,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 61.8,
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -3.5,
           "vegas_tot": 142.5,
           "open_home_sp": -3.5,
           "open_tot": 142.5,
-          "odds_source": "fanduel",
+          "odds_source": "draftkings",
           "venue_name": "Don Haskins Center",
           "venue_elev_m": 1133,
           "neutral_site": true,
@@ -74191,7 +73938,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -3.5,
           "vegas_tot": 141.5,
           "open_home_sp": -3.5,
@@ -74447,7 +74194,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -6.5,
           "vegas_tot": 158.5,
           "open_home_sp": -6.5,
@@ -74703,7 +74450,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": 9.5,
           "vegas_tot": 150.5,
           "open_home_sp": 9.5,
@@ -74959,7 +74706,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -29.5,
           "vegas_tot": 155.5,
           "open_home_sp": -29.5,
@@ -75215,7 +74962,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -9.5,
           "vegas_tot": 143.5,
           "open_home_sp": -9.5,
@@ -75471,7 +75218,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -12.5,
           "vegas_tot": 134.5,
           "open_home_sp": -12.5,
@@ -75727,7 +75474,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -9.5,
           "vegas_tot": 137.5,
           "open_home_sp": -9.5,
@@ -75983,7 +75730,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -19.5,
           "vegas_tot": 148.5,
           "open_home_sp": -19.5,
@@ -76239,7 +75986,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": 5.5,
           "vegas_tot": 138.5,
           "open_home_sp": 5.5,
@@ -76495,7 +76242,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -8.5,
           "vegas_tot": 144.5,
           "open_home_sp": -8.5,
@@ -76751,7 +76498,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -29.5,
           "vegas_tot": 149.5,
           "open_home_sp": -29.5,
@@ -77007,7 +76754,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -30.5,
           "vegas_tot": 154.5,
           "open_home_sp": -30.5,
@@ -77263,7 +77010,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -1.5,
           "vegas_tot": 146.5,
           "open_home_sp": -1.5,
@@ -77519,7 +77266,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -6.5,
           "vegas_tot": 142.5,
           "open_home_sp": -6.5,
@@ -77775,7 +77522,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -15.5,
           "vegas_tot": 153.5,
           "open_home_sp": -15.5,
@@ -78052,7 +77799,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -15.5,
           "vegas_tot": 142.5,
           "open_home_sp": -15.5,
@@ -78308,7 +78055,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -30.5,
           "vegas_tot": 154.5,
           "open_home_sp": -30.5,
@@ -78564,7 +78311,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -28.5,
           "vegas_tot": 138.5,
           "open_home_sp": -28.5,
@@ -78820,7 +78567,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": 7.5,
           "vegas_tot": 140.5,
           "open_home_sp": 7.5,
@@ -79076,7 +78823,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -26.5,
           "vegas_tot": 148.5,
           "open_home_sp": -26.5,
@@ -79332,7 +79079,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -1.5,
           "vegas_tot": 149.5,
           "open_home_sp": -1.5,
@@ -79588,7 +79335,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -1.5,
           "vegas_tot": 142.5,
           "open_home_sp": -1.5,
@@ -79844,7 +79591,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -28.5,
           "vegas_tot": 154.5,
           "open_home_sp": -28.5,
@@ -80100,7 +79847,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": 2.0,
           "vegas_tot": 173.0,
           "open_home_sp": 2.0,
@@ -80356,7 +80103,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -4.0,
           "vegas_tot": 148.5,
           "open_home_sp": -4.0,
@@ -80612,7 +80359,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -29.5,
           "vegas_tot": 133.0,
           "open_home_sp": -29.5,
@@ -80868,7 +80615,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -4.0,
           "vegas_tot": 144.5,
           "open_home_sp": -4.0,
@@ -81145,7 +80892,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -2.0,
           "vegas_tot": 146.0,
           "open_home_sp": -2.0,
@@ -81401,7 +81148,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": 6.0,
           "vegas_tot": 144.0,
           "open_home_sp": 6.0,
@@ -81657,7 +81404,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -5.0,
           "vegas_tot": 158.0,
           "open_home_sp": -5.0,
@@ -81913,7 +81660,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -1.5,
           "vegas_tot": 148.5,
           "open_home_sp": -1.5,
@@ -82190,7 +81937,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -1.0,
           "vegas_tot": 144.5,
           "open_home_sp": -1.0,
@@ -82446,7 +82193,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -12.0,
           "vegas_tot": 178.5,
           "open_home_sp": -12.0,
@@ -82702,7 +82449,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -7.5,
           "vegas_tot": 152.5,
           "open_home_sp": -7.5,
@@ -82958,7 +82705,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -17.0,
           "vegas_tot": 159.5,
           "open_home_sp": -17.0,
@@ -83214,7 +82961,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -34.0,
           "vegas_tot": 137.0,
           "open_home_sp": -34.0,
@@ -83470,7 +83217,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -26.0,
           "vegas_tot": 141.5,
           "open_home_sp": -26.0,
@@ -83726,7 +83473,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -11.5,
           "vegas_tot": 143.5,
           "open_home_sp": -11.5,
@@ -83982,7 +83729,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -4.5,
           "vegas_tot": 158.5,
           "open_home_sp": -4.5,
@@ -84238,7 +83985,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -2.5,
           "vegas_tot": 145.5,
           "open_home_sp": -2.5,
@@ -84494,7 +84241,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -27.5,
           "vegas_tot": 160.5,
           "open_home_sp": -27.5,
@@ -84750,7 +84497,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -10.0,
           "vegas_tot": 148.0,
           "open_home_sp": -10.0,
@@ -85006,7 +84753,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -20.0,
           "vegas_tot": 143.5,
           "open_home_sp": -20.0,
@@ -85262,7 +85009,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -16.5,
           "vegas_tot": 147.5,
           "open_home_sp": -16.5,
@@ -85518,7 +85265,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -7.5,
           "vegas_tot": 167.0,
           "open_home_sp": -7.5,
@@ -85774,7 +85521,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -11.0,
           "vegas_tot": 163.5,
           "open_home_sp": -11.0,
@@ -86030,7 +85777,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -5.5,
           "vegas_tot": 152.5,
           "open_home_sp": -5.5,
@@ -86286,7 +86033,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": 2.5,
           "vegas_tot": 142.5,
           "open_home_sp": 2.5,
@@ -86542,7 +86289,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -14.0,
           "vegas_tot": 142.5,
           "open_home_sp": -14.0,
@@ -86798,7 +86545,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -22.0,
           "vegas_tot": 148.5,
           "open_home_sp": -22.0,
@@ -87054,7 +86801,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-21T21:56:57Z",
+          "locked_at_utc": "2026-12-21T22:03:28Z",
           "vegas_home_sp": -8.5,
           "vegas_tot": 137.5,
           "open_home_sp": -8.5,
