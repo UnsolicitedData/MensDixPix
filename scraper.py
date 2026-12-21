@@ -4843,12 +4843,15 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 "bd_alt_label": best_spread.get("bd_alt_label", ""),
                 "bd_alt_ev_pct": best_spread.get("bd_alt_ev_pct", 0.0),
                 "tier_badge": best_spread.get("tier_badge", "PASS"),
+                "is_diamond": bool(best_spread.get("is_diamond", False)),
+                "conv_tier": best_spread.get("conv_tier", ""),
+                "conv_label": best_spread.get("conv_label", ""),
                 "flagship_slot": best_spread.get("flagship_slot", ""),
                 "result_tip": "PENDING",
                 "result_balls_deep": "PENDING",
                 "result_key_alt": "PENDING"
             }
-            existing["engine_version"] = "v250_pure_football_core"
+            existing["engine_version"] = "v252.0_nfl_lcd_sniper_diamond" if g.get("league") == "NFL" else "v250_pure_football_core"
             if best_total:
                 existing["total_record"] = {
                     "pick_label": best_total["player"],
@@ -4872,6 +4875,9 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                     "bd_alt_label": best_total.get("bd_alt_label", ""),
                     "bd_alt_ev_pct": best_total.get("bd_alt_ev_pct", 0.0),
                     "tier_badge": best_total.get("tier_badge", "PASS"),
+                    "is_diamond": bool(best_total.get("is_diamond", False)),
+                    "conv_tier": best_total.get("conv_tier", ""),
+                    "conv_label": best_total.get("conv_label", ""),
                     "flagship_slot": best_total.get("flagship_slot", ""),
                     "result_tip": "PENDING",
                     "result_balls_deep": "PENDING",
@@ -4890,6 +4896,10 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                     "balls_deep_win_pct": round(float(best_ml.get("balls_deep_win_prob", best_ml.get("model_win_prob", 0.5))) * 100.0, 2),
                     "balls_deep_ev_pct": float(best_ml.get("balls_deep_ev_pct", best_ml.get("ev_pct", 0.0))),
                     "tier_badge": best_ml.get("tier_badge", "TOO_CLOSE"),
+                    "is_diamond": bool(best_ml.get("is_diamond", False)),
+                    "is_fav_anchor": bool(best_ml.get("is_fav_anchor", False)),
+                    "conv_tier": best_ml.get("conv_tier", ""),
+                    "conv_label": best_ml.get("conv_label", ""),
                     "result_tip": "PENDING",
                     "result_balls_deep": "PENDING"
                 }
@@ -4906,8 +4916,231 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
     # ONE-TIME v231_bd_enhance_only MIGRATION (NULL-PROOF):
     # Upgrades ALL pre-v222 entries (both games still in data.json AND older archived FINAL entries)
     # to clean ΔQB-only spreads, Key-Number Alt Buys, and Regime Safe Totals, then re-grades against actual scores!
+    # ONE-TIME ZERO-LEAKAGE W14+ NFL v252.0 LEDGER RE-SYNC (re-evaluates W14+ NFL entries strictly walk-forward via max_week=wk-1; NCAAF untouched!)
+    if HAS_NFL_CORE and hasattr(nfl_core, "evaluate_nfl_game") and hasattr(nfl_core, "evaluate_nfl_ml_side"):
+        _v252_wk_states = {}
+        _v252_migrated = 0
+        _season_yr_led = now_utc.year if now_utc.month >= 8 else (now_utc.year - 1)
+        _wk1_ref_led = datetime(_season_yr_led, 9, 2, tzinfo=timezone.utc)
+        for _gid, _ent in entries.items():
+            if not isinstance(_ent, dict) or _gid == "nfl_mnf_lac_bal_2026_w10":
+                continue
+            if str(_ent.get("league") or ("NCAA" if _gid.startswith("NCAA_") else "NFL")).upper() != "NFL":
+                continue
+            if _ent.get("engine_version") == "v252.0_nfl_lcd_sniper_diamond":
+                continue
+            _c_dt = _parse_iso_dt_utc(_ent.get("commence_time", ""))
+            if not _c_dt:
+                continue
+            _e_wk = max(1, min(22, ((_c_dt - _wk1_ref_led).days // 7) + 1))
+            if _e_wk < 14:
+                continue
+            try:
+                _prev_wk = max(1, _e_wk - 1)
+                if _prev_wk not in _v252_wk_states:
+                    _v252_wk_states[_prev_wk] = nfl_core.build_live_nfl_state(_season_yr_led, max_week=_prev_wk)
+                _wk_st = _v252_wk_states[_prev_wk]
+                _ac = _norm_fb_code(_ent.get("away_team", ""))
+                _hc = _norm_fb_code(_ent.get("home_team", ""))
+                _snap = _ent.get("pre_kick_snapshot") or {}
+                _sr = _ent.get("spread_record") or {}
+                _tr = _ent.get("total_record") or {}
+                _mr = _ent.get("ml_record") or {}
+
+                _v_home_sp = _snap.get("vegas_home_spread")
+                if _v_home_sp is None and _sr.get("vegas_closing_line") is not None:
+                    _s_ln = _f(_sr.get("vegas_closing_line"), 0.0)
+                    _v_home_sp = _s_ln if _norm_fb_code(_sr.get("pick_team", "")) == _hc else -_s_ln
+                _v_tot = _snap.get("vegas_total_line")
+                if _v_tot is None and _tr.get("vegas_closing_line") is not None:
+                    _v_tot = _f(_tr.get("vegas_closing_line"), 44.5)
+                if _v_home_sp is None or _v_tot is None:
+                    continue
+
+                _env_w = dict(_snap.get("environmental_payload") or {})
+                if not _env_w:
+                    _h_reg = _find_registry_meta_by_code(_hc, "NFL") or {}
+                    _env_w = {"is_dome": bool(_h_reg.get("is_dome", False)), "temperature_f": 72.0 if _h_reg.get("is_dome") else 52.0, "wind_mph": 0.0 if _h_reg.get("is_dome") else 7.0}
+                _h_tel_s = (_snap.get("team_telemetry") or {}).get("home") or {}
+                _a_tel_s = (_snap.get("team_telemetry") or {}).get("away") or {}
+                _h_qb_d = get_verified_qb_delta(_h_tel_s)
+                _a_qb_d = get_verified_qb_delta(_a_tel_s)
+                _circ_s = _snap.get("circadian_payload") or {}
+                _is_neu = bool(_circ_s.get("neutral_site") or _env_w.get("neutral_site"))
+
+                # Ensure upcoming_rest week matches _e_wk for exact regime routing (R3_STRETCH vs R4_PLAYOFFS)
+                _wk_st.setdefault("upcoming_rest", {})[(_ac, _hc)] = {
+                    "rest_diff": _i(_circ_s.get("rest_differential_days"), 0),
+                    "week": _e_wk,
+                    "game_type": "POST" if _e_wk >= 19 else "REG",
+                    "short_week_flag": _i(_circ_s.get("short_week_flag"), 0),
+                }
+                _res = nfl_core.evaluate_nfl_game(
+                    _wk_st, _ac, _hc, float(_v_home_sp), float(_v_tot), _env_w,
+                    neutral=_is_neu, espn_home_qb_delta=_h_qb_d, espn_away_qb_delta=_a_qb_d
+                )
+                if not _res:
+                    continue
+
+                if isinstance(_snap, dict) and _snap:
+                    _snap["v250_model"] = _res
+                    _ent["pre_kick_snapshot"] = _snap
+
+                _fh_sp = float(_res["fair_home_sp"])
+                _f_tot = float(_res["fair_tot"])
+                _pick_home = (float(_v_home_sp) - _fh_sp) >= 0.0
+                _p_tm = _hc if _pick_home else _ac
+                _o_tm = _ac if _pick_home else _hc
+                _p_ln = round(float(_v_home_sp) if _pick_home else -float(_v_home_sp), 1)
+                _p_fair = round(_fh_sp if _pick_home else -_fh_sp, 2)
+                _sp_odds = _i(_sr.get("odds"), -110)
+                if abs(_sp_odds) >= 220 or _sp_odds == 0:
+                    _sp_odds = -110
+                _sp_prob = NFL_ENGINE.win_prob(_p_ln - _p_fair)
+                _sp_ev = calc_ev_pct(_sp_prob, _sp_odds)
+                _ka = NFL_ENGINE.key_alt(_p_ln, _p_fair, _sp_odds)
+                _c_sp = math.floor(_p_ln - 3.0) + 0.5
+                _sp_pfx = "vs" if _pick_home else "@"
+                if isinstance(_ent.get("spread_record"), dict):
+                    _ent["spread_record"].update({
+                        "pick_label": f"{_p_tm} Spread ({'+' if _p_ln > 0 else ''}{_p_ln}) ({_p_tm} {_sp_pfx} {_o_tm})",
+                        "pick_team": _p_tm,
+                        "vegas_closing_line": _p_ln,
+                        "odds": _sp_odds,
+                        "tip_proj": _p_fair,
+                        "tip_win_pct": round(_sp_prob * 100.0, 2),
+                        "tip_ev_pct": _sp_ev,
+                        "balls_deep_proj": _p_fair,
+                        "balls_deep_win_pct": round(_sp_prob * 100.0, 2),
+                        "balls_deep_ev_pct": _sp_ev,
+                        "key_alt_line": _ka["alt_line"],
+                        "key_alt_odds": _ka["alt_odds"],
+                        "key_alt_label": _ka["alt_str"],
+                        "key_alt_mer": _ka["mer"],
+                        "key_alt_win_pct": _ka["alt_win_pct"],
+                        "key_alt_ev_pct": _ka["alt_ev_pct"],
+                        "bd_alt_label": f"Alt {'+' if _c_sp > 0 else ''}{_c_sp:.1f} (+145)",
+                        "bd_alt_ev_pct": calc_ev_pct(NFL_ENGINE.win_prob(_c_sp - _p_fair), 145),
+                        "tier_badge": _res["sp_tier"],
+                        "is_diamond": bool(_res.get("sp_is_diamond")),
+                        "conv_tier": _res.get("sp_conv_tier", ""),
+                        "conv_label": _res.get("sp_conv_label", ""),
+                        "divergence_quarantined": bool(_res.get("divergence_quarantined")),
+                        "result_tip": "PENDING",
+                        "result_balls_deep": "PENDING",
+                        "result_key_alt": "PENDING",
+                        "miss_by_pts": None,
+                    })
+
+                if isinstance(_ent.get("total_record"), dict):
+                    _t_dir = "U" if _f_tot < float(_v_tot) else "O"
+                    _t_odds = _i(_tr.get("odds"), -110)
+                    if abs(_t_odds) >= 220 or _t_odds == 0:
+                        _t_odds = -110
+                    _t_prob = float(_res["tot_win_prob"])
+                    _t_ev = calc_ev_pct(_t_prob, _t_odds)
+                    _tz_s = _i(_circ_s.get("away_tz_shift"), 0)
+                    _el_i = calc_ten_zone_elevation(_env_w, _f(_circ_s.get("away_elev_m"), 150.0), home_elev_m=_f(_circ_s.get("home_elev_m"), 150.0), is_neutral=_is_neu)
+                    _rt = NFL_ENGINE.safe_total(float(_v_tot), _f_tot, _env_w, _tz_s, _el_i, bool(_h_qb_d <= -2.0 or _a_qb_d <= -2.0))
+                    _c_tot = (math.floor(float(_v_tot) - 3.0) + 0.5) if _t_dir == "U" else (math.floor(float(_v_tot) + 3.0) + 0.5)
+                    _c_t_edge = (_c_tot - _rt["balls_deep_total"]) if _t_dir == "U" else (_rt["balls_deep_total"] - _c_tot)
+                    _ent["total_record"].update({
+                        "pick_label": f"{_ac}@{_hc} Total ({_t_dir} {float(_v_tot)}) ({_ac} @ {_hc})",
+                        "vegas_closing_line": float(_v_tot),
+                        "odds": _t_odds,
+                        "tip_proj": _f_tot,
+                        "tip_direction": _t_dir,
+                        "tip_win_pct": round(_t_prob * 100.0, 2),
+                        "tip_ev_pct": _t_ev,
+                        "balls_deep_proj": _rt["balls_deep_total"],
+                        "balls_deep_direction": _t_dir,
+                        "balls_deep_win_pct": round(max(0.50, NFL_ENGINE.total_win_prob(abs(_rt["balls_deep_total"] - float(_v_tot)))) * 100.0, 2),
+                        "balls_deep_ev_pct": calc_ev_pct(max(0.50, NFL_ENGINE.total_win_prob(abs(_rt["balls_deep_total"] - float(_v_tot)))), _t_odds),
+                        "total_regime": _rt["regime"],
+                        "safe_total_line": _rt["safe_line"],
+                        "safe_total_dir": _t_dir,
+                        "safe_total_odds": _rt["safe_odds"],
+                        "safe_total_label": _rt["safe_label"],
+                        "safe_total_win_pct": _rt["safe_win_pct"],
+                        "safe_total_ev_pct": _rt["safe_ev_pct"],
+                        "bd_alt_label": f"Alt {_t_dir} {_c_tot:.1f} (+155)",
+                        "bd_alt_ev_pct": calc_ev_pct(NFL_ENGINE.total_win_prob(_c_t_edge), 155),
+                        "tier_badge": _res["tot_tier"],
+                        "is_diamond": bool(_res.get("tot_is_diamond")),
+                        "conv_tier": _res.get("tot_conv_tier", ""),
+                        "conv_label": _res.get("tot_conv_label", ""),
+                        "divergence_quarantined": bool(_res.get("tot_divergence_quarantined")),
+                        "result_tip": "PENDING",
+                        "result_balls_deep": "PENDING",
+                        "result_safe_total": "PENDING",
+                        "miss_by_pts": None,
+                    })
+
+                _h_ml = _snap.get("home_ml_odds")
+                _a_ml = _snap.get("away_ml_odds")
+                _ml_pick_home = (float(_res["fair_home_c4"]) <= 0.0)
+                _ml_tm = _hc if _ml_pick_home else _ac
+                _ml_opp = _ac if _ml_pick_home else _hc
+                _ml_px = _h_ml if _ml_pick_home else _a_ml
+                if _ml_px is None and _mr.get("ml_odds") is not None and _norm_fb_code(_mr.get("pick_team", "")) == _ml_tm:
+                    _ml_px = _mr.get("ml_odds")
+                if _ml_px is not None:
+                    _ml_eval = nfl_core.evaluate_nfl_ml_side(
+                        _res["fair_home_c4"], _res["fair_home_b0"], not _ml_pick_home, int(_ml_px),
+                        regime=_res.get("nfl_regime", "R3_STRETCH"),
+                        is_rest_risk=bool(_res.get("w17_18_rest_guard", False)),
+                        is_div_quar=bool(_res.get("divergence_quarantined", False)),
+                    )
+                    _ml_pfx = "vs" if _ml_pick_home else "@"
+                    _ent["ml_record"] = {
+                        "pick_label": f"{_ml_tm} ML ({'+' if int(_ml_px) > 0 else ''}{int(_ml_px)}) ({_ml_tm} {_ml_pfx} {_ml_opp})",
+                        "pick_team": _ml_tm,
+                        "ml_odds": int(_ml_px),
+                        "is_underdog": bool(int(_ml_px) > 0),
+                        "is_upset_pick": bool(_ml_eval["is_raw_dog"]),
+                        "is_diamond": bool(_ml_eval["is_diamond"]),
+                        "is_fav_anchor": bool(_ml_eval["is_fav_anchor"]),
+                        "conv_tier": _ml_eval["conv_tier"],
+                        "conv_label": _ml_eval["conv_label"],
+                        "tip_win_pct": round(_ml_eval["prob"] * 100.0, 2),
+                        "tip_ev_pct": _ml_eval["ev_pct"],
+                        "balls_deep_win_pct": round(_ml_eval["prob"] * 100.0, 2),
+                        "balls_deep_ev_pct": _ml_eval["ev_pct"],
+                        "tier_badge": _ml_eval["tier"],
+                        "result_tip": "PENDING",
+                        "result_balls_deep": "PENDING",
+                    }
+                else:
+                    _p_ml = float(_res["ml_home_prob"]) if _ml_pick_home else float(_res["ml_away_prob"])
+                    _is_dog_no_px = bool((float(_v_home_sp) > 0.0) if _ml_pick_home else (float(_v_home_sp) < 0.0))
+                    _ent["ml_record"] = {
+                        "pick_label": f"{_ml_tm} ML (Proj)",
+                        "pick_team": _ml_tm,
+                        "ml_odds": None,
+                        "is_underdog": _is_dog_no_px,
+                        "is_upset_pick": bool(_is_dog_no_px and _p_ml > 0.50),
+                        "is_diamond": bool(_is_dog_no_px and _p_ml >= 0.55),
+                        "is_fav_anchor": False,
+                        "conv_tier": "DIAMOND_RAW_DOG" if (_is_dog_no_px and _p_ml >= 0.55) else "",
+                        "conv_label": "BLUE-MOON RAW DOG" if (_is_dog_no_px and _p_ml >= 0.55) else "",
+                        "tip_win_pct": round(_p_ml * 100.0, 2),
+                        "tip_ev_pct": 0.0,
+                        "balls_deep_win_pct": round(_p_ml * 100.0, 2),
+                        "balls_deep_ev_pct": 0.0,
+                        "tier_badge": "TOO_CLOSE",
+                        "result_tip": "PENDING",
+                        "result_balls_deep": "PENDING",
+                    }
+
+                _ent["engine_version"] = "v252.0_nfl_lcd_sniper_diamond"
+                _v252_migrated += 1
+            except Exception as _v252_me:
+                print(f"[v252.0 Ledger Re-Sync Skip {_gid}] {_v252_me}")
+        if _v252_migrated > 0:
+            print(f"[v252.0 NFL Ledger Re-Sync] Re-evaluated & re-graded {_v252_migrated} W14+ NFL entry(s) strictly walk-forward (NCAAF untouched!).")
+
     for gid, entry in entries.items():
-        if entry.get("engine_version") in ("v237_2key_rung_perpetuity", "v241_quant_core_revamp", "v250_pure_football_core") or entry.get("status") == "FINAL" or gid == "nfl_mnf_lac_bal_2026_w10":
+        if entry.get("engine_version") in ("v237_2key_rung_perpetuity", "v241_quant_core_revamp", "v250_pure_football_core", "v252.0_nfl_lcd_sniper_diamond") or entry.get("status") == "FINAL" or gid == "nfl_mnf_lac_bal_2026_w10":
             continue
         try:
             src_g = game_lookup_by_gid.get(gid)

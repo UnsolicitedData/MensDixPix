@@ -1,5 +1,5 @@
 /**
- * DIXPIX — UNIVERSAL CARD & BADGE EXPLAINER POPOVERS (v3.4 — NFL v252.0 BLUE-MOON/SNIPESHOT/FAV-ANCHOR + MOBILE TAP-SAFE CLAMP + ROSTER TXN TOOLTIPS + UNIFIED 6-PACK + KICKER P3 & ST TOOLTIPS + SHARED DATA STORE + TEAM_TELEMETRY FIX + v337 CBB BADGES)
+ * DIXPIX — UNIVERSAL CARD & BADGE EXPLAINER POPOVERS (v3.5 — ZERO-EMOJI WIN97 SKIN LOCK + NFL v252.0 BLUE-MOON/SNIPESHOT/FAV-ANCHOR + MOBILE TAP-SAFE CLAMP + ROSTER TXN TOOLTIPS + UNIFIED 6-PACK + KICKER P3 & ST TOOLTIPS + SHARED DATA STORE + TEAM_TELEMETRY FIX + v337 CBB BADGES)
  * Drop-in companion module for NFL, NCAA FBS, and Men's CBB (NCAAB).
  *  - Adds CBB-style "WHY [PICK]?" Win97 hover popups to Football market cells & pick rows.
  *  - Explains WHY every badge & weather/venue pill fired across Football + CBB with live metrics.
@@ -423,7 +423,7 @@
     if (qbNote) {
       rows.push(row("QB Injury Wire", qbNote, "var(--gold)"));
     } else if (g && g.mlWinnerTeam) {
-      const dogTag = g.mlIsUpset ? " · 🍆💦 RAW DOG" : g.mlIsDog ? " · ML DOG" : "";
+      const dogTag = g.mlIsUpset ? " · RAW DOG" : g.mlIsDog ? " · ML DOG" : "";
       rows.push(row("Outright Winner", `${g.mlWinnerTeam} (${g.mlWinnerProbPct}%)${dogTag}`, g.mlIsUpset ? "var(--gold)" : ""));
     }
 
@@ -632,7 +632,7 @@
       why =
         "Verified Tier B convergence (X10): tight spread (<= 6.5) with >= 1.5 pt Ridge gap, >= 10 GP maturity, Clutch Closer edge (>= 0.45), and Press/Zone style edge (>= 0.40).";
       rows.push(row("Verified Hit Rate", "56.0%–61.4% (-110) | 67.9%–71.4% Alt", "var(--cyan)"));
-      rows.push(row("Filter Bucket", "💎 P1 Elite (Tier A + Tier B)"));
+      rows.push(row("Filter Bucket", "P1 Elite (Tier A + Tier B)"));
     }
 
     // --- 6. X7 FADE HOT + CLUTCH FT (CBB) ---
@@ -692,7 +692,7 @@
       if (p) {
         rows.push(row("Tip EV · Win%", `${fmtSigned(p.tipEvPct ?? p.evPct, 1)}% EV · ${Number(p.tipModelPct ?? p.activeModelPct ?? 0).toFixed(1)}%`, "var(--gold)"));
       }
-      rows.push(row("Ledger Vault", "👑 Flagship 6-Pack (Ménage Core)"));
+      rows.push(row("Ledger Vault", "Flagship 6-Pack (Ménage Core)"));
     } else if (upper.includes("FLEX")) {
       head = `WHY ${rawText}?`;
       tag = "6-PACK FLEX";
@@ -701,7 +701,7 @@
       if (p) {
         rows.push(row("Tip EV · Win%", `${fmtSigned(p.tipEvPct ?? p.evPct, 1)}% EV · ${Number(p.tipModelPct ?? p.activeModelPct ?? 0).toFixed(1)}%`, "var(--cyan)"));
       }
-      rows.push(row("Ledger Vault", "👑 Flagship 6-Pack"));
+      rows.push(row("Ledger Vault", "Flagship 6-Pack"));
     }
 
     // --- 10. RAW DOG / UPSET ALERT ---
@@ -715,7 +715,7 @@
       if (g && g.mlWinnerTeam) {
         rows.push(row("Projected Winner", `${g.mlWinnerTeam} (${g.mlWinnerProbPct}% Win)`, "var(--gold)"));
       }
-      rows.push(row("Tier Access", (rawText.includes("🔒") || upper.includes("LOCKED")) ? "Unlock Balls Deep for full call" : "Unlocked · Tracked in ML Vault", "var(--gold)"));
+      rows.push(row("Tier Access", upper.includes("LOCKED") ? "Unlock Balls Deep for full call" : "Unlocked · Tracked in ML Vault", "var(--gold)"));
     }
 
     // --- 11. SMASH / TEASE / PASS ---
@@ -757,7 +757,7 @@
       } else if (ctx.cellFoot) {
         rows.push(row("Model Projection", ctx.cellFoot, "var(--red)"));
       }
-      rows.push(row("Ledger Vault", "💣 Grenades Dodged / 🐷 Porky's"));
+      rows.push(row("Ledger Vault", "Grenades Dodged / Porky's"));
     }
 
     // --- 12. DAVINCI CUSTOM SCRIPT ---
