@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v250.14 — PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
+DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v251.0 — ISOLATED 4-REGIME NFL SACRED-PHI + BLOCK-3 TOTALS | NCAAF v250.14 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -35,6 +35,14 @@ except Exception as _v250_err:
     v250 = None
     HAS_V250_CORE = False
     print(f"[v250 Notice] v250_core_engine unavailable ({_v250_err}); using legacy v241 core.")
+
+try:
+    import nfl_core_engine as nfl_core
+    HAS_NFL_CORE = True
+except Exception as _nfl_core_err:
+    nfl_core = None
+    HAS_NFL_CORE = False
+    print(f"[v251 NFL Core Notice] nfl_core_engine unavailable ({_nfl_core_err}); falling back to v250 NFL.")
 
 DATA_FILE = "data.json"
 POLL_INTERVAL_SECONDS = 14400  # 4 hours
@@ -1349,6 +1357,7 @@ def fetch_espn_game_injuries(event_id, league="NFL"):
             kicker_out_name = ""
             kicker_out_status = ""
             key_outs = []
+            all_player_outs = []
 
             for inj in team_block.get("injuries", []):
                 status = (inj.get("status") or "").strip().lower()
@@ -1401,6 +1410,8 @@ def fetch_espn_game_injuries(event_id, league="NFL"):
                 if pos in ("K", "PK") and not kicker_out_name:
                     kicker_out_name = pname
                     kicker_out_status = status
+                if pname and pos:
+                    all_player_outs.append({"name": pname, "pos": pos, "status": status})
                 if pos in ("QB", "K", "PK", "OT", "LT", "RT", "T", "CB", "WR", "RB", "DE", "EDGE", "LB") and len(key_outs) < 6:
                     key_outs.append(f"{pname} ({pos}, {status.upper()})")
 
@@ -1417,7 +1428,8 @@ def fetch_espn_game_injuries(event_id, league="NFL"):
                 "kicker_out_name": kicker_out_name,
                 "kicker_out_status": kicker_out_status,
                 "backup_kicker_alert": bool(kicker_out_name),
-                "injuries_summary": key_outs
+                "injuries_summary": key_outs,
+                "all_player_outs": all_player_outs
             }
     except Exception:
         pass
@@ -5439,6 +5451,13 @@ def build_master_payload():
             print(f"[Roster Overrides Notice] {_ove}")
 
     def _safe_build_nfl_v250():
+        if HAS_NFL_CORE:
+            try:
+                st = nfl_core.build_live_nfl_state(season_year, roster_overrides=roster_overrides_data)
+                print(f"[v251.0 NFL Isolated Core] Ready: {len(st['teams'])} teams (through W{st['max_week']}) | Live Avg Total: {st['lg_tot']:.2f}")
+                return st
+            except Exception as e:
+                print(f"[v251.0 NFL Core Fallback Notice] {e} — falling back to v250 NFL.")
         if not HAS_V250_CORE:
             return None
         try:
@@ -5793,7 +5812,8 @@ def build_master_payload():
             if HAS_V250_CORE and vegas_home_sp is not None and vegas_tot_ref is not None:
                 try:
                     if game_league == "NFL" and nfl_v250_state:
-                        v250_res = v250.evaluate_nfl_game_v250(
+                        _nfl_eval_fn = nfl_core.evaluate_nfl_game if (HAS_NFL_CORE and nfl_v250_state.get("engine_version", "").startswith("v251")) else v250.evaluate_nfl_game_v250
+                        v250_res = _nfl_eval_fn(
                             nfl_v250_state, away_code, home_code, vegas_home_sp, vegas_tot_ref, env_weather,
                             neutral=is_neutral_site,
                             espn_home_qb_delta=home_inj["qb_replacement_delta"],
@@ -6102,7 +6122,7 @@ def build_master_payload():
                         _km = _u.get("kicker") or {}
                         _tobj["kicker_starter"] = _km.get("starter", "Starter K")
                         _tobj["kicker_p3"] = _km.get("p3", 7.8)
-                        _tobj["telemetry_source"] = "v250.14_nfl_units_txn_kicker_st"
+                        _tobj["telemetry_source"] = "v251.0_nfl_4regime_sacredphi_b3" if (HAS_NFL_CORE and nfl_v250_state.get("engine_version", "").startswith("v251")) else "v250.14_nfl_units_txn_kicker_st"
             elif game_league == "NCAA" and ncaa_v250_state:
                 for _tobj, _tc, _tn in ((home_tel_obj, home_code, home_full), (away_tel_obj, away_code, away_full)):
                     _u = ncaa_v250_state["by_name"].get(v250.norm_name(_tn)) or ncaa_v250_state["by_code"].get(v250.map_code(_tc))
@@ -6608,7 +6628,7 @@ def build_master_payload():
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v250.14_bowl_wire_baro_m11_txn_kicker_st",
+            "telemetry_version": "v251.0_nfl_4regime_sacredphi_ncaa_v250_14",
             "odds_api_key_slot": ODDS_API_STATUS.get("key_slot"),
             "odds_api_credits_remaining": ODDS_API_STATUS.get("credits_remaining"),
             "key_1_credits_remaining": ODDS_API_STATUS.get("key_1_remaining"),
