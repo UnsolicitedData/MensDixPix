@@ -1625,7 +1625,25 @@
     }
     .sport-btn:hover { color: var(--text-1); }
     .sport-btn.active-fb { background: var(--bg-card-hover); color: var(--text-1); }
+    .sport-btn.active-ncaaf { background: var(--emerald-bg); color: var(--emerald); }
+    .sport-btn.active-allfb { background: var(--cyan-bg); color: var(--cyan); }
     .sport-btn.active-cbb { background: rgba(249, 115, 22, 0.16); color: #fb923c; }
+    .eos-split-rows {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 2px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .eos-split-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
     .badge.b-cbb { background: rgba(249, 115, 22, 0.14); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.42); }
     @media (max-width: 768px) {
       .brand-cluster { gap: 6px; }
@@ -1830,7 +1848,8 @@
           <span>DixPix</span>
         </div>
         <div class="sport-seg" role="group" aria-label="Active Sport">
-          <button type="button" class="sport-btn active-fb" id="btn-sport-football" onclick="window.setActiveSport('football')" title="NFL &amp; NCAA Football"><span class="sport-txt">Football</span><span class="sport-short">FB</span></button>
+          <button type="button" class="sport-btn active-fb" id="btn-sport-nfl" onclick="window.setActiveSport('nfl')" title="NFL Football"><span class="sport-txt">NFL</span><span class="sport-short">NFL</span></button>
+          <button type="button" class="sport-btn" id="btn-sport-ncaaf" onclick="window.setActiveSport('ncaaf')" title="NCAA College Football (FBS &amp; Bowls)"><span class="sport-txt">NCAAF</span><span class="sport-short">CFB</span></button>
           <button type="button" class="sport-btn" id="btn-sport-ncaab" onclick="window.setActiveSport('ncaab')" title="Men's College Basketball (NCAAB)"><span class="sport-txt">Men's CBB</span><span class="sport-short">CBB</span></button>
         </div>
       </div>
@@ -1954,10 +1973,10 @@
   <!-- FILTER STRIP (Active on Picks View) -->
   <div class="filter-bar" id="picks-filter-bar">
     <div class="chip-group">
-      <button type="button" class="chip active" id="f-lg-ALL" onclick="window.setLeagueFilter('ALL')">All</button>
-      <button type="button" class="chip" id="f-lg-NFL" onclick="window.setLeagueFilter('NFL')">NFL</button>
-      <button type="button" class="chip" id="f-lg-NCAA" onclick="window.setLeagueFilter('NCAA')">NCAA</button>
-      <button type="button" class="chip" id="f-ncaa-scope" onclick="window.toggleNcaaTop25Filter()" title="Toggle between All FBS / Bowls / Army-Navy and Top-25 Ranked NCAA Only">All FBS &amp; Bowls</button>
+      <button type="button" class="chip active" id="f-lg-NFL" onclick="window.setLeagueFilter('NFL')">NFL</button>
+      <button type="button" class="chip" id="f-lg-NCAA" onclick="window.setLeagueFilter('NCAA')">NCAAF</button>
+      <button type="button" class="chip" id="f-lg-ALL" onclick="window.setLeagueFilter('ALL')">All FB</button>
+      <button type="button" class="chip" id="f-ncaa-scope" style="display:none;" onclick="window.toggleNcaaTop25Filter()" title="Toggle between All FBS / Bowls / Army-Navy and Top-25 Ranked NCAAF Only">All FBS &amp; Bowls</button>
       <span class="chip-divider"></span>
       <button type="button" class="chip active" id="f-mk-ALL" onclick="window.setMarketFilter('ALL')">All Markets</button>
       <button type="button" class="chip" id="f-mk-spread" onclick="window.setMarketFilter('spread')">Spreads</button>
@@ -2270,9 +2289,9 @@
 
   <!-- Live Engine, Controller, Tooltips & ROI Time Machine Scripts -->
   <script src="./js/math_engine.js?v=3371"></script>
-  <script src="./js/app_controller.js?v=2701"></script>
+  <script src="./js/app_controller.js?v=2704"></script>
   <script src="./js/badge_tooltips.js?v=4"></script>
-  <script src="./js/roi_time_machine.js?v=2"></script>
+  <script src="./js/roi_time_machine.js?v=3"></script>
 
   <!-- Self-Contained Odds Refresh Schedule & Live Last-Sync Controller -->
   <script>
@@ -2354,10 +2373,10 @@
         const mobBtn = document.getElementById("mob-fivepack-btn");
         const mainTab = document.getElementById("fp-tab-main");
         const loadBtn = document.getElementById("fp-load-all-btn");
-        if (navBtn) navBtn.textContent = isCbb ? "5-Pack & Porky's" : "6-Pack & Porky's";
-        if (mobBtn) mobBtn.textContent = isCbb ? "5-Pack" : "6-Pack";
-        if (mainTab) mainTab.textContent = isCbb ? "Flagship 5-Pack" : "Flagship 6-Pack";
-        if (loadBtn) loadBtn.textContent = isCbb ? "+ Load Full 5-Pack" : "+ Load Full 6-Pack";
+        if (navBtn) navBtn.textContent = "6-Pack & Porky's";
+        if (mobBtn) mobBtn.textContent = "6-Pack";
+        if (mainTab) mainTab.textContent = isCbb ? "Hoops 6-Pack" : "Flagship 6-Pack";
+        if (loadBtn) loadBtn.textContent = "+ Load Full 6-Pack";
       }
 
       function renderScheduleBar() {
@@ -2369,7 +2388,7 @@
         if (sumEl) {
           sumEl.textContent = isCbb
             ? "Men's CBB (4x Daily): 9:17 AM, 11:43 AM, 5:41 PM & 8:47 PM EST"
-            : "Football: 3:00 AM, 11:00 AM & 7:00 PM EST + Sat/Sun/Primetime Kickoff Locks";
+            : "Football: Mon–Fri 3:02a/11:02a/7:02p (+Thu 9:02a Lock) | Sat 11:02a–8:02p | Sun 8:02a/12:02p/3:02p/7:02p EST";
         }
 
         const fbCard = document.getElementById("sched-card-football");

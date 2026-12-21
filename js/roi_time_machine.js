@@ -1,5 +1,5 @@
 /**
- * DIXPIX — CROSS-SPORT ROI TIME MACHINE & REPLAY SLIP (v1.2 · UNIFIED 6-PACK + WIN97 TERMINAL EDITION + LOW-CPU OBSERVER)
+ * DIXPIX — CROSS-SPORT ROI TIME MACHINE & REPLAY SLIP (v1.3 · NFL/NCAAF/CBB TOP-BAR SYNC + UNIFIED 6-PACK + WIN97 TERMINAL EDITION + LOW-CPU OBSERVER)
  * Zero-dependency drop-in module:
  *  - Zero modifications to math_engine.js, app_controller.js, or scrapers
  *  - Auto-hydrates ./data.json (NFL/NCAAF) + ./hoops_data.json (NCAAB)
@@ -1113,11 +1113,11 @@
       };
     }
 
-    // Wrap setActiveSport so switching Football <-> Men's CBB while on ROI stays on ROI cleanly
+    // Wrap setActiveSport so clicking NFL / NCAAF / Men's CBB in the top bar while on ROI syncs the ROI Sport filter cleanly
     if (typeof window.setActiveSport === "function" && !window._roiWrappedSetSport) {
       window._roiWrappedSetSport = true;
       const origSport = window.setActiveSport;
-      window.setActiveSport = function () {
+      window.setActiveSport = function (sportName) {
         const wasOnRoi = (typeof AppState !== "undefined" && AppState.activeView === "roi");
         origSport.apply(this, arguments);
         if (wasOnRoi) {
@@ -1125,6 +1125,12 @@
           const pBar = document.getElementById("picks-filter-bar");
           if (hBar) hBar.style.display = "none";
           if (pBar) pBar.style.display = "none";
+          const raw = String(sportName || "").toLowerCase();
+          if (raw === "nfl") RoiState.sportFilter = "NFL";
+          else if (raw === "ncaaf" || raw === "ncaa") RoiState.sportFilter = "NCAAF";
+          else if (raw === "ncaab") RoiState.sportFilter = "NCAAB";
+          else if (raw === "all_fb" || raw === "all") RoiState.sportFilter = "ALL";
+          renderRoiView();
         }
         scheduleScrub();
       };

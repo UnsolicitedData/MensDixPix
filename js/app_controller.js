@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v270.3 — LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v270.4 — PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -14,8 +14,8 @@ const AppState = {
     activeMode: "tip",                // "tip" | "balls_deep" | "davinci"
     intensitySlider: 0.0,             // Legacy compatibility (0.0 default)
     daVinciScripts: {},               // { [gameId]: { spreadDelta: 0.0, totalDelta: 0.0 } }
-    filters: { nfl: true, ncaa: true },
-    leagueFilter: "ALL",              // "ALL" | "NFL" | "NCAA"
+    filters: { nfl: true, ncaa: false },
+    leagueFilter: "NFL",              // "NFL" | "NCAA" | "ALL" (Default: NFL)
     ncaaTop25Only: false,             // Default false = All FBS, Army-Navy & Bowls visible on Main Picks & Ledger; 1-click toggle to Top-25 Only
     marketFilter: "ALL",              // "ALL" | "spread" | "total" | "moneyline"
     smashOnly: false,
@@ -1095,14 +1095,54 @@ document.addEventListener("DOMContentLoaded", () => {
 function syncNcaaScopeUI() {
     const btn = document.getElementById("f-ncaa-scope");
     if (!btn) return;
+    btn.style.display = (AppState.leagueFilter === "NFL") ? "none" : "";
     btn.classList.toggle("active-gold", AppState.ncaaTop25Only);
     btn.textContent = AppState.ncaaTop25Only ? "🏆 Top-25 Only" : "📋 All FBS & Bowls";
+}
+
+function syncSportSwitcherUI() {
+    const isHoops = (AppState.activeSport === "ncaab");
+    const lg = AppState.leagueFilter || "NFL";
+    if (document.body) {
+        document.body.setAttribute("data-sport", isHoops ? "ncaab" : "football");
+        document.body.setAttribute("data-league", isHoops ? "NCAAB" : lg);
+    }
+
+    const nflBtn = document.getElementById("btn-sport-nfl");
+    const ncaafBtn = document.getElementById("btn-sport-ncaaf");
+    const fbLegacyBtn = document.getElementById("btn-sport-football");
+    const cbbBtn = document.getElementById("btn-sport-ncaab");
+
+    if (nflBtn) {
+        nflBtn.className = `sport-btn ${!isHoops ? (lg === "NFL" ? "active-fb" : (lg === "ALL" ? "active-allfb" : "")) : ""}`.trim();
+    }
+    if (ncaafBtn) {
+        ncaafBtn.className = `sport-btn ${!isHoops ? (lg === "NCAA" ? "active-ncaaf" : (lg === "ALL" ? "active-allfb" : "")) : ""}`.trim();
+    }
+    if (fbLegacyBtn) {
+        fbLegacyBtn.className = `sport-btn ${!isHoops ? "active-fb" : ""}`.trim();
+    }
+    if (cbbBtn) {
+        cbbBtn.className = `sport-btn ${isHoops ? "active-cbb" : ""}`.trim();
+    }
+
+    ["NFL", "NCAA", "ALL"].forEach(k => {
+        const el = document.getElementById(`f-lg-${k}`);
+        if (!el) return;
+        el.classList.remove("active", "active-smash", "active-weather");
+        if (k === lg) {
+            if (k === "NCAA") el.classList.add("active-smash");
+            else if (k === "ALL") el.classList.add("active-weather");
+            else el.classList.add("active");
+        }
+    });
+    syncNcaaScopeUI();
 }
 
 function bindUIControls() {
     const sortSel = document.getElementById("sort-select");
     if (sortSel) sortSel.value = AppState.sortOrder;
-    syncNcaaScopeUI();
+    syncSportSwitcherUI();
 }
 
 function updateDaVinciCustomCountBadge() {
@@ -1275,14 +1315,16 @@ window.resetAllDaVinciScripts = function() {
     recalculateAndRenderAll({ isSliderDrag: false });
 };
 
-window.setLeagueFilter = function(lg) {
-    AppState.leagueFilter = lg;
-    AppState.filters.nfl = (lg === "ALL" || lg === "NFL");
-    AppState.filters.ncaa = (lg === "ALL" || lg === "NCAA");
-    ["ALL", "NFL", "NCAA"].forEach(k => {
-        const el = document.getElementById(`f-lg-${k}`);
-        if (el) el.classList.toggle("active", k === lg);
-    });
+window.setLeagueFilter = function(lg, event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    const targetLg = (lg === "NCAA" || lg === "NCAAF") ? "NCAA" : (lg === "ALL" ? "ALL" : "NFL");
+    AppState.leagueFilter = targetLg;
+    AppState.filters.nfl = (targetLg === "ALL" || targetLg === "NFL");
+    AppState.filters.ncaa = (targetLg === "ALL" || targetLg === "NCAA");
+    syncSportSwitcherUI();
     recalculateAndRenderAll({ isSliderDrag: false });
 };
 
@@ -4016,11 +4058,16 @@ function renderHistoricalLedger() {
         tip_all: makeBucket(), balls_deep_all: makeBucket(),
         ml_winners: makeBucket(), ml_upsets: makeBucket()
     };
-    // Persistent Production Engine Overall (W13+) rolling summary — always visible above the 7 Vault Cards
-    const prodOverall = {
+    // Persistent Production Engine Overall (W14+) rolling summary — scoped to active league & split by NFL vs NCAAF on All FB
+    const makeProdOverallSet = () => ({
         spread: makeBucket(), keyAlt: makeBucket(),
         total: makeBucket(), safeTotal: makeBucket(),
         ml: makeBucket(), mlUpsets: makeBucket()
+    });
+    const prodOverall = makeProdOverallSet();
+    const prodOverallByLeague = {
+        NFL: makeProdOverallSet(),
+        NCAA: makeProdOverallSet()
     };
     const activeWeekNum = Number((AppState.rawPayload && AppState.rawPayload.slate_info && AppState.rawPayload.slate_info.week) || 13);
     const activeWeekLabel = `Week ${activeWeekNum}`;
@@ -4406,8 +4453,13 @@ function renderHistoricalLedger() {
                     (mlRec.ml_odds !== null && mlRec.ml_odds !== undefined && Number(mlRec.ml_odds) > 0)
                 );
                 if (isProdEra) {
+                    const lgBucket = prodOverallByLeague[entryLeague === "NCAA" ? "NCAA" : "NFL"];
                     tallyObj(prodOverall.ml, mlOutcome);
-                    if (isRawDog) tallyObj(prodOverall.mlUpsets, mlOutcome);
+                    tallyObj(lgBucket.ml, mlOutcome);
+                    if (isRawDog) {
+                        tallyObj(prodOverall.mlUpsets, mlOutcome);
+                        tallyObj(lgBucket.mlUpsets, mlOutcome);
+                    }
                 }
                 if (!inActiveScope) {
                     // Already tallied into persistent W14+ overall strip; skip current-scope vault row
@@ -4537,12 +4589,25 @@ function renderHistoricalLedger() {
                 if (["HIT", "MISS", "BLUE_BALLS", "PUSH"].includes(gradedTip)) {
                     // Always keep persistent W14+ Production Engine Overall Strip synced strictly with actionable SMASH grades (Teases, Divergences & PASS quarantined out)
                     if (isProdEra && !isQuarantined) {
+                        const lgBucket = prodOverallByLeague[entryLeague === "NCAA" ? "NCAA" : "NFL"];
                         if (isSpread) {
-                            if (gradedTip !== "PUSH") tallyObj(prodOverall.spread, gradedTip);
-                            if (gradedFloor && gradedFloor !== "PUSH") tallyObj(prodOverall.keyAlt, gradedFloor);
+                            if (gradedTip !== "PUSH") {
+                                tallyObj(prodOverall.spread, gradedTip);
+                                tallyObj(lgBucket.spread, gradedTip);
+                            }
+                            if (gradedFloor && gradedFloor !== "PUSH") {
+                                tallyObj(prodOverall.keyAlt, gradedFloor);
+                                tallyObj(lgBucket.keyAlt, gradedFloor);
+                            }
                         } else {
-                            if (gradedTip !== "PUSH") tallyObj(prodOverall.total, gradedTip);
-                            if (gradedFloor && gradedFloor !== "PUSH") tallyObj(prodOverall.safeTotal, gradedFloor);
+                            if (gradedTip !== "PUSH") {
+                                tallyObj(prodOverall.total, gradedTip);
+                                tallyObj(lgBucket.total, gradedTip);
+                            }
+                            if (gradedFloor && gradedFloor !== "PUSH") {
+                                tallyObj(prodOverall.safeTotal, gradedFloor);
+                                tallyObj(lgBucket.safeTotal, gradedFloor);
+                            }
                         }
                     }
                     if (!inActiveScope) return;
@@ -4839,25 +4904,47 @@ function renderHistoricalLedger() {
     }
 
     const fmtPctShort = (b) => b && b.total ? `${b.hits}/${b.total} (${((b.hits / b.total) * 100).toFixed(1)}%)` : "0/0 (0.0%)";
+    const renderProdMetricsRow = (setObj) => `
+        <div class="eos-metrics">
+            <span class="eos-pill"><span style="color:var(--text-3);">Spread</span> <strong style="color:var(--text-1);">${fmtPctShort(setObj.spread)}</strong></span>
+            <span class="eos-pill"><span style="color:var(--cyan);">2-Key Alt</span> <strong style="color:var(--cyan);">${fmtPctShort(setObj.keyAlt)}</strong></span>
+            <span class="eos-pill"><span style="color:var(--text-3);">Totals</span> <strong style="color:var(--emerald);">${fmtPctShort(setObj.total)}</strong></span>
+            <span class="eos-pill"><span style="color:var(--cyan);">Safe O/U</span> <strong style="color:var(--cyan);">${fmtPctShort(setObj.safeTotal)}</strong></span>
+            <span class="eos-pill"><span style="color:var(--gold);">ML</span> <strong style="color:var(--gold);">${fmtPctShort(setObj.ml)}</strong></span>
+        </div>
+    `;
+    const activeBookTag = AppState.leagueFilter === "NCAA"
+        ? "NCAAF"
+        : (AppState.leagueFilter === "NFL" ? "NFL" : "ALL FOOTBALL");
     const prodOverallStripHTML = `
         <div class="engine-overall-strip ${selectedScope === "PROD_OVERALL" ? "active" : ""}" onclick="window.toggleProdOverallStrip()" title="Click to toggle all 8 Vault Cards between Active Week (${activeWeekLabel}) and Production Engine Overall (W${PROD_ENGINE_MIN_WEEK}+)">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span class="badge b-smash">PRODUCTION ENGINE OVERALL (W${PROD_ENGINE_MIN_WEEK}+ · v250 · SMASH ONLY)</span>
+                <span class="badge ${AppState.leagueFilter === "NCAA" ? "b-smash" : (AppState.leagueFilter === "ALL" ? "b-cyan" : "b-smash")}">PRODUCTION ENGINE OVERALL · ${activeBookTag} (W${PROD_ENGINE_MIN_WEEK}+ · v250 · SMASH ONLY)</span>
                 <span class="mono" style="font-size:11px; color:var(--text-2);">${selectedScope === "PROD_OVERALL" ? `Viewing Full W${PROD_ENGINE_MIN_WEEK}+ · Click for Active Week` : `Viewing ${selectedScope === "CURRENT" ? activeWeekLabel : selectedScope} · Click for W${PROD_ENGINE_MIN_WEEK}+ Overall`}</span>
             </div>
-            <div class="eos-metrics">
-                <span class="eos-pill"><span style="color:var(--text-3);">Spread</span> <strong style="color:var(--text-1);">${fmtPctShort(prodOverall.spread)}</strong></span>
-                <span class="eos-pill"><span style="color:var(--cyan);">2-Key Alt</span> <strong style="color:var(--cyan);">${fmtPctShort(prodOverall.keyAlt)}</strong></span>
-                <span class="eos-pill"><span style="color:var(--text-3);">Totals</span> <strong style="color:var(--emerald);">${fmtPctShort(prodOverall.total)}</strong></span>
-                <span class="eos-pill"><span style="color:var(--cyan);">Safe O/U</span> <strong style="color:var(--cyan);">${fmtPctShort(prodOverall.safeTotal)}</strong></span>
-                <span class="eos-pill"><span style="color:var(--gold);">ML</span> <strong style="color:var(--gold);">${fmtPctShort(prodOverall.ml)}</strong></span>
-            </div>
+            ${AppState.leagueFilter === "ALL" ? `
+                <div class="eos-split-rows">
+                    <div class="eos-split-row">
+                        <span class="badge b-smash" style="cursor:pointer;" title="Switch Ledger to NCAAF only" onclick="window.setLeagueFilter('NCAA', event)">NCAAF SOLO</span>
+                        ${renderProdMetricsRow(prodOverallByLeague.NCAA)}
+                    </div>
+                    <div class="eos-split-row">
+                        <span class="badge b-muted" style="cursor:pointer;" title="Switch Ledger to NFL only" onclick="window.setLeagueFilter('NFL', event)">NFL SOLO</span>
+                        ${renderProdMetricsRow(prodOverallByLeague.NFL)}
+                    </div>
+                </div>
+            ` : renderProdMetricsRow(prodOverall)}
         </div>
     `;
 
     const ledgerFilterBarHTML = `
         <div class="ledger-filter-bar">
             <div class="chip-group">
+                <button type="button" class="chip ${AppState.leagueFilter === "NFL" ? "active" : ""}" onclick="window.setLeagueFilter('NFL', event)">NFL</button>
+                <button type="button" class="chip ${AppState.leagueFilter === "NCAA" ? "active-smash" : ""}" onclick="window.setLeagueFilter('NCAA', event)">NCAAF</button>
+                <button type="button" class="chip ${AppState.leagueFilter === "ALL" ? "active-weather" : ""}" onclick="window.setLeagueFilter('ALL', event)">All FB</button>
+                ${AppState.leagueFilter !== "NFL" ? `<button type="button" class="chip ${AppState.ncaaTop25Only ? "active-gold" : ""}" onclick="window.toggleNcaaTop25Filter()" title="Toggle between All FBS / Bowls and Top-25 Ranked NCAAF Only">${AppState.ncaaTop25Only ? "Top-25 Only" : "All FBS &amp; Bowls"}</button>` : ""}
+                <span class="chip-divider"></span>
                 <select class="search-select" onchange="window.setLedgerWeekFilter(this.value)">
                     <option value="CURRENT" ${selectedScope === "CURRENT" ? "selected" : ""}>${activeWeekLabel} (Active Week)</option>
                     <option value="PROD_OVERALL" ${selectedScope === "PROD_OVERALL" ? "selected" : ""}>Production Engine Overall (W${PROD_ENGINE_MIN_WEEK}+)</option>
@@ -4975,9 +5062,11 @@ function renderHistoricalLedger() {
             <span class="mono" style="font-size:12px; font-weight:800; color:var(--text-1);">🕒 ACTIVE WEEK // UPCOMING &amp; IN-PLAY CLOSING LINES (${upcomingRowsArr.length})</span>
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <button type="button" class="chip" style="font-size:11px;" onclick="window.syncEspnLiveScores(true)">🔄 Sync Live ESPN Scores</button>
-                <button type="button" class="chip" style="font-size:11px;" onclick="window.toggleLedgerAllCompleted(event)">
-                    ${AppState.ledgerShowAllCompleted ? "📋 Showing ALL FBS + NFL" : "🏆 Top-25 NCAA + NFL Only"}
-                </button>
+                ${AppState.leagueFilter !== "NFL" ? `<button type="button" class="chip" style="font-size:11px;" onclick="window.toggleLedgerAllCompleted(event)">
+                    ${AppState.leagueFilter === "NCAA"
+                        ? (AppState.ledgerShowAllCompleted ? "📋 Showing ALL FBS &amp; Bowls" : "🏆 Top-25 NCAAF Only")
+                        : (AppState.ledgerShowAllCompleted ? "📋 Showing ALL FBS + NFL" : "🏆 Top-25 NCAAF + NFL Only")}
+                </button>` : ""}
             </div>
         </div>
 
@@ -5003,9 +5092,9 @@ function renderLiveBottomTicker() {
     const track = document.getElementById("dixpix-live-wire-track");
     if (!track) return;
 
-    const tickerItems = [
-        `<span style="color:var(--emerald); font-weight:800;">🟢 FINAL: LAC 23 - BAL 20</span> <span style="color:var(--text-1);">[BAL +6.5 ✅ HIT (+27.6% EV) · O 44.5 🔵 BB (-1.5)]</span>`
-    ];
+    const tickerItems = AppState.filters.nfl
+        ? [`<span style="color:var(--emerald); font-weight:800;">🟢 FINAL: LAC 23 - BAL 20</span> <span style="color:var(--text-1);">[BAL +6.5 ✅ HIT (+27.6% EV) · O 44.5 🔵 BB (-1.5)]</span>`]
+        : [];
 
     AppState.processedGames.filter(g => g.isCurrentWeek).forEach(g => {
         const espnMatch = getEspnScoreMatch(g.league, g.matchup, g.awayFullName, g.homeFullName);
@@ -5124,10 +5213,7 @@ function applySportChrome(sport) {
     if (document.body) document.body.setAttribute("data-sport", isHoops ? "ncaab" : "football");
     const g = (id) => document.getElementById(id);
 
-    const fbBtn = g("btn-sport-football");
-    const cbbBtn = g("btn-sport-ncaab");
-    if (fbBtn) fbBtn.className = `sport-btn ${!isHoops ? "active-fb" : ""}`;
-    if (cbbBtn) cbbBtn.className = `sport-btn ${isHoops ? "active-cbb" : ""}`;
+    syncSportSwitcherUI();
 
     const fbBar = g("picks-filter-bar");
     const cbbBar = g("hoops-filter-bar");
@@ -8108,20 +8194,38 @@ window.setHoopsLedgerSearchQuery = function(q) {
 };
 
 window.setActiveSport = function(sportName) {
-    const target = (sportName === "ncaab") ? "ncaab" : "football";
-    if (AppState.activeSport === target) return;
-    AppState.activeSport = target;
-    window.closeAllOverlays();
-    applySportChrome(target);
-
-    if (target === "ncaab") {
+    const raw = String(sportName || "").toLowerCase();
+    if (raw === "ncaab") {
+        if (AppState.activeSport === "ncaab") return;
+        AppState.activeSport = "ncaab";
+        window.closeAllOverlays();
+        applySportChrome("ncaab");
         startHoopsPollingIfNeeded();
         if (HoopsState.rawPayload) recalculateHoopsAndRenderAll();
         else renderAllHoopsViews();
-    } else {
-        // Restore Football 100% identically from its untouched state
-        recalculateAndRenderAll({ isSliderDrag: false });
+        return;
     }
+
+    const prevSport = AppState.activeSport;
+    const prevLeague = AppState.leagueFilter;
+    let nextLeague = AppState.leagueFilter || "NFL";
+    if (raw === "nfl") nextLeague = "NFL";
+    else if (raw === "ncaaf" || raw === "ncaa") nextLeague = "NCAA";
+    else if (raw === "all_fb" || raw === "all") nextLeague = "ALL";
+
+    AppState.activeSport = "football";
+    AppState.leagueFilter = nextLeague;
+    AppState.filters.nfl = (nextLeague === "ALL" || nextLeague === "NFL");
+    AppState.filters.ncaa = (nextLeague === "ALL" || nextLeague === "NCAA");
+
+    if (prevSport === "football" && prevLeague === nextLeague) {
+        syncSportSwitcherUI();
+        return;
+    }
+
+    window.closeAllOverlays();
+    applySportChrome("football");
+    recalculateAndRenderAll({ isSliderDrag: false });
 };
 
 // Non-invasive sport router wrappers around shared window.* handlers (100% transparent pass-through in Football mode!)
@@ -8322,4 +8426,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v270.3) ===
+// === END OF APP_CONTROLLER.JS (v270.4) ===
