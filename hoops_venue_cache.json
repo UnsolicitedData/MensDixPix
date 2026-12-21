@@ -101,6 +101,12 @@
     "lon": -122.27,
     "tz": -8
   },
+  "biloxi|ms|usa": {
+    "elev_m": 6,
+    "lat": 30.4,
+    "lon": -88.89,
+    "tz": -6
+  },
   "birmingham|al|usa": {
     "elev_m": 187,
     "lat": 33.52,
@@ -148,6 +154,12 @@
     "lat": 40.01,
     "lon": -105.27,
     "tz": -7
+  },
+  "bowling green|ky|usa": {
+    "elev_m": 161,
+    "lat": 36.99,
+    "lon": -86.44,
+    "tz": -6
   },
   "bowling green|oh|usa": {
     "elev_m": 212,
@@ -203,6 +215,12 @@
     "lon": -85.08,
     "tz": -5
   },
+  "cedar city|ut|usa": {
+    "elev_m": 1782,
+    "lat": 37.68,
+    "lon": -113.06,
+    "tz": -7
+  },
   "cedar falls|ia|usa": {
     "elev_m": 268,
     "lat": 42.53,
@@ -239,6 +257,12 @@
     "lon": -85.31,
     "tz": -5
   },
+  "cheney|wa|usa": {
+    "elev_m": 717,
+    "lat": 47.49,
+    "lon": -117.58,
+    "tz": -8
+  },
   "chestnut hill|ma|usa": {
     "elev_m": 60,
     "lat": 42.33,
@@ -262,6 +286,12 @@
     "lat": 36.53,
     "lon": -87.36,
     "tz": -6
+  },
+  "clemson|sc|usa": {
+    "elev_m": 221,
+    "lat": 34.68,
+    "lon": -82.84,
+    "tz": -5
   },
   "cleveland|oh|usa": {
     "elev_m": 199,
@@ -323,6 +353,12 @@
     "lon": -79.05,
     "tz": -5
   },
+  "cookeville|tn|usa": {
+    "elev_m": 334,
+    "lat": 36.16,
+    "lon": -85.5,
+    "tz": -6
+  },
   "coral gables|fl|usa": {
     "elev_m": 3,
     "lat": 25.72,
@@ -340,6 +376,12 @@
     "lat": 44.56,
     "lon": -123.26,
     "tz": -8
+  },
+  "dallas|tx|usa": {
+    "elev_m": 128,
+    "lat": 32.78,
+    "lon": -96.81,
+    "tz": -6
   },
   "davidson|nc|usa": {
     "elev_m": 256,
@@ -509,6 +551,12 @@
     "lon": -81.84,
     "tz": -5
   },
+  "fort wayne|in|usa": {
+    "elev_m": 247,
+    "lat": 41.13,
+    "lon": -85.13,
+    "tz": -5
+  },
   "fort worth|tx|usa": {
     "elev_m": 199,
     "lat": 32.73,
@@ -623,6 +671,12 @@
     "lon": -73.62,
     "tz": -5
   },
+  "hershey|pa|usa": {
+    "elev_m": 129,
+    "lat": 40.29,
+    "lon": -76.65,
+    "tz": -5
+  },
   "high point|nc|usa": {
     "elev_m": 281,
     "lat": 35.96,
@@ -713,11 +767,23 @@
     "lon": -90.7,
     "tz": -6
   },
+  "kalamazoo|mi|usa": {
+    "elev_m": 239,
+    "lat": 42.29,
+    "lon": -85.59,
+    "tz": -5
+  },
   "kansas city|mo|usa": {
     "elev_m": 274,
     "lat": 39.1,
     "lon": -94.58,
     "tz": -6
+  },
+  "kingston|ri|usa": {
+    "elev_m": 75,
+    "lat": 41.48,
+    "lon": -71.52,
+    "tz": -5
   },
   "knoxville|tn|usa": {
     "elev_m": 276,
@@ -742,6 +808,12 @@
     "lat": 36.17,
     "lon": -115.14,
     "tz": -8
+  },
+  "lawrence|ks|usa": {
+    "elev_m": 263,
+    "lat": 38.97,
+    "lon": -95.24,
+    "tz": -6
   },
   "lewisburg|pa|usa": {
     "elev_m": 144,
@@ -773,6 +845,12 @@
     "lon": -111.83,
     "tz": -7
   },
+  "long beach|ca|usa": {
+    "elev_m": 9,
+    "lat": 33.77,
+    "lon": -118.19,
+    "tz": -8
+  },
   "los angeles|ca|usa": {
     "elev_m": 89,
     "lat": 34.05,
@@ -803,6 +881,12 @@
     "lon": -79.14,
     "tz": -5
   },
+  "madison|wi|usa": {
+    "elev_m": 267,
+    "lat": 43.07,
+    "lon": -89.4,
+    "tz": -6
+  },
   "malibu|ca|usa": {
     "elev_m": 32,
     "lat": 34.03,
@@ -813,6 +897,18 @@
     "elev_m": 311,
     "lat": 39.18,
     "lon": -96.57,
+    "tz": -6
+  },
+  "martin|tn|usa": {
+    "elev_m": 124,
+    "lat": 36.34,
+    "lon": -88.85,
+    "tz": -6
+  },
+  "memphis|tn|usa": {
+    "elev_m": 78,
+    "lat": 35.15,
+    "lon": -90.05,
     "tz": -6
   },
   "miami|fl|usa": {
@@ -929,6 +1025,12 @@
     "lon": -97.44,
     "tz": -6
   },
+  "northridge|ca|usa": {
+    "elev_m": 246,
+    "lat": 34.23,
+    "lon": -118.54,
+    "tz": -8
+  },
   "ogden|ut|usa": {
     "elev_m": 1311,
     "lat": 41.22,
@@ -1031,6 +1133,12 @@
     "lon": -75.69,
     "tz": -5
   },
+  "princeton|nj|usa": {
+    "elev_m": 62,
+    "lat": 40.35,
+    "lon": -74.66,
+    "tz": -5
+  },
   "providence|ri|usa": {
     "elev_m": 2,
     "lat": 41.82,
@@ -1109,6 +1217,12 @@
     "lon": -90.48,
     "tz": -6
   },
+  "saint paul|mn|usa": {
+    "elev_m": 242,
+    "lat": 44.94,
+    "lon": -93.09,
+    "tz": -6
+  },
   "salt lake city|ut|usa": {
     "elev_m": 1299,
     "lat": 40.76,
@@ -1120,6 +1234,12 @@
     "lat": 29.42,
     "lon": -98.49,
     "tz": -6
+  },
+  "san diego|ca|usa": {
+    "elev_m": 20,
+    "lat": 32.72,
+    "lon": -117.16,
+    "tz": -8
   },
   "san jose|ca|usa": {
     "elev_m": 26,
@@ -1253,6 +1373,12 @@
     "lon": -73.14,
     "tz": -5
   },
+  "sunrise|fl|usa": {
+    "elev_m": 1,
+    "lat": 26.13,
+    "lon": -80.11,
+    "tz": -5
+  },
   "syracuse|ny|usa": {
     "elev_m": 121,
     "lat": 43.05,
@@ -1319,6 +1445,12 @@
     "lon": -96.93,
     "tz": -6
   },
+  "villanova|pa|usa": {
+    "elev_m": 121,
+    "lat": 40.04,
+    "lon": -75.35,
+    "tz": -5
+  },
   "washington|dc|usa": {
     "elev_m": 7,
     "lat": 38.9,
@@ -1342,6 +1474,12 @@
     "lat": 37.69,
     "lon": -97.34,
     "tz": -6
+  },
+  "williamsburg|va|usa": {
+    "elev_m": 25,
+    "lat": 37.27,
+    "lon": -76.71,
+    "tz": -5
   },
   "wilmington|nc|usa": {
     "elev_m": 9,
