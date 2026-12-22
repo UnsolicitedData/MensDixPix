@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v272.10 — FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v272.11 — FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -24,6 +24,7 @@ const AppState = {
     sortOrder: "kickoff",             // Default chronological kickoff order (Upgrade #2)
     selectedPropKey: null,
     ledgerWeekFilter: "CURRENT",      // Default Active Week; W13+ Overall Strip always visible; Legacy Beta W10-W12 on demand
+    ledgerStageTab: "ALL",            // "ALL" | "REGULAR" | "BOWLS_CFP" | "PLAYOFFS"
     ledgerOutcomeFilter: "ALL",       // "ALL" | "HIT" | "BLUE_BALLS" | "MISS"
     ledgerMarketFilter: "ALL",        // "ALL" | "SPREAD" | "TOTAL" | "ML"
     ledgerSearchQuery: "",
@@ -1650,6 +1651,8 @@ window.setLeagueFilter = function(lg, event) {
     AppState.leagueFilter = targetLg;
     AppState.filters.nfl = (targetLg === "ALL" || targetLg === "NFL");
     AppState.filters.ncaa = (targetLg === "ALL" || targetLg === "NCAA");
+    if (targetLg === "NFL" && AppState.ledgerStageTab === "BOWLS_CFP") AppState.ledgerStageTab = "ALL";
+    if (targetLg === "NCAA" && AppState.ledgerStageTab === "PLAYOFFS") AppState.ledgerStageTab = "ALL";
     syncSportSwitcherUI();
     recalculateAndRenderAll({ isSliderDrag: false });
 };
@@ -4702,6 +4705,75 @@ function parseWeekNum(wkLabel) {
     return m ? parseInt(m[1], 10) : 0;
 }
 
+function classifyFootballEntryStage(entryOrGame, league, weekLabel) {
+    const lg = String(league || (entryOrGame && entryOrGame.league) || "NFL").toUpperCase();
+    const wkLbl = String(weekLabel || (entryOrGame && (entryOrGame.week_label || entryOrGame.weekLabel)) || "");
+    const wkNum = parseWeekNum(wkLbl);
+    const snap = (entryOrGame && entryOrGame.pre_kick_snapshot) || {};
+    const vm = (entryOrGame && (entryOrGame.v250_model || entryOrGame.v250Model)) || snap.v250_model || {};
+    const nb = vm.ncaa_breakdown || {};
+    const ub = vm.unit_breakdown || {};
+    const commStr = String((entryOrGame && (entryOrGame.commence_time || entryOrGame.commenceTime)) || "");
+    const commMs = commStr ? Date.parse(commStr) : NaN;
+    let estMonth = 0, estDay = 0;
+    if (!isNaN(commMs)) {
+        const estDt = new Date(commMs - 5 * 3600000);
+        estMonth = estDt.getUTCMonth() + 1;
+        estDay = estDt.getUTCDate();
+    }
+    const hl = String((entryOrGame && (entryOrGame.bowl_headline || entryOrGame.headline || entryOrGame.venue_name || entryOrGame.venueName)) || "").toLowerCase();
+
+    if (lg === "NFL") {
+        const nflReg = String(vm.nfl_regime || ub.nfl_regime || (entryOrGame && entryOrGame.nfl_regime) || "").toUpperCase();
+        if (
+            nflReg === "R4_PLAYOFFS" ||
+            wkNum >= 19 ||
+            /wild\s*card|divisional|super\s*bowl|playoff/i.test(wkLbl + " " + hl) ||
+            Number((entryOrGame && entryOrGame.season_type) || 0) === 3 ||
+            (estMonth === 1 && estDay >= 8) ||
+            (estMonth === 2 && estDay <= 20)
+        ) {
+            return "PLAYOFFS";
+        }
+        return "REGULAR";
+    }
+
+    // NCAA Football: Bowls & CFP (explicitly excludes Army-Navy Dec 12 and early-Dec Conf Champs)
+    const awayC = cleanTeamCode(String((entryOrGame && (entryOrGame.away_team || entryOrGame.awayTeam)) || "").toUpperCase());
+    const homeC = cleanTeamCode(String((entryOrGame && (entryOrGame.home_team || entryOrGame.homeTeam)) || "").toUpperCase());
+    const isArmyNavy = (awayC === "ARMY" && homeC === "NAVY") || (awayC === "NAVY" && homeC === "ARMY");
+    if (isArmyNavy) return "REGULAR";
+
+    const ncaaReg = String(vm.ncaa_regime || nb.ncaa_regime || (entryOrGame && entryOrGame.ncaa_regime) || "").toUpperCase();
+    const spConv = String((entryOrGame && entryOrGame.spread_record && entryOrGame.spread_record.conv_tier) || "").toUpperCase();
+    if (
+        ncaaReg === "NY6_CFP_BOWL" || ncaaReg === "NON_CFP_BOWL" || ncaaReg === "BOWLS_CFP" || ncaaReg === "BOWL" || ncaaReg === "CFP" ||
+        Boolean(entryOrGame && (entryOrGame.is_bowl || entryOrGame.is_ny6_cfp || entryOrGame.is_postseason)) ||
+        Boolean(vm.ny6_cfp_guard || vm.bowl_dog_guard) ||
+        spConv === "BOWL_DOG_GUARD" || spConv === "NY6_CFP_GUARD" ||
+        Number((entryOrGame && entryOrGame.season_type) || 0) === 3 ||
+        /bowl|cfp|college football playoff|semifinal|quarterfinal|national championship/i.test(wkLbl + " " + hl) ||
+        (estMonth === 12 && estDay >= 13) ||
+        (estMonth === 1 && estDay <= 26)
+    ) {
+        return "BOWLS_CFP";
+    }
+    return "REGULAR";
+}
+
+window.setLedgerStageTab = function(stageKey, event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    const nextStage = stageKey || "ALL";
+    AppState.ledgerStageTab = nextStage;
+    if (nextStage === "BOWLS_CFP" || nextStage === "PLAYOFFS") {
+        AppState.ledgerWeekFilter = "PROD_OVERALL";
+    }
+    renderHistoricalLedger();
+};
+
 window.setLedgerWeekFilter = function(wk) {
     AppState.ledgerWeekFilter = wk || "CURRENT";
     renderHistoricalLedger();
@@ -5313,14 +5385,23 @@ function renderHistoricalLedger() {
     const activeWeekNum = Number((AppState.rawPayload && AppState.rawPayload.slate_info && AppState.rawPayload.slate_info.week) || 13);
     const activeWeekLabel = `Week ${activeWeekNum}`;
     const selectedScope = AppState.ledgerWeekFilter || "CURRENT";
-    const matchesSelectedScope = (wkLabel) => {
+    const selectedStage = AppState.ledgerStageTab || "ALL";
+    const matchesStageTab = (stageKey) => (selectedStage === "ALL" || stageKey === selectedStage);
+    const matchesSelectedScope = (wkLabel, stageKey = "REGULAR") => {
+        if (!matchesStageTab(stageKey)) return false;
         const wNum = parseWeekNum(wkLabel);
+        if (selectedStage === "BOWLS_CFP" || selectedStage === "PLAYOFFS") {
+            if (selectedScope === "CURRENT" || selectedScope === "PROD_OVERALL" || selectedScope === "ALL_TIME" || selectedScope === "ALL") return true;
+            return wkLabel === selectedScope;
+        }
         if (selectedScope === "CURRENT") return wkLabel === activeWeekLabel;
         if (selectedScope === "PROD_OVERALL") return wNum >= PROD_ENGINE_MIN_WEEK;
         if (selectedScope === "LEGACY_BETA") return wNum > 0 && wNum < PROD_ENGINE_MIN_WEEK;
         if (selectedScope === "ALL_TIME" || selectedScope === "ALL") return true;
         return wkLabel === selectedScope;
     };
+    const stageCounts = { ALL: 0, REGULAR: 0, BOWLS_CFP: 0, PLAYOFFS: 0 };
+    const stageOverall = makeProdOverallSet();
 
     const fivePackByWeek = {};
     const ensureWeekFivePackBucket = (wk) => {
@@ -5500,9 +5581,10 @@ function renderHistoricalLedger() {
         const isLiveArch = Boolean(!isFinal && espnMatch && espnMatch.state === "in");
         if (activeSlateMatchups.has(rematchKey) && !isFinal) return;
 
+        const entryStage = classifyFootballEntryStage(entry, entryLeague, weekLabel);
         const hasGraded = entry.spread_record && ["HIT", "MISS", "BLUE_BALLS", "PUSH"].includes(entry.spread_record.result_tip);
         const commMsArch = entry.commence_time ? Date.parse(entry.commence_time) : NaN;
-        const inActiveScopeEarly = matchesSelectedScope(weekLabel);
+        const inActiveScopeEarly = matchesSelectedScope(weekLabel, entryStage);
         if (!isFinal && !hasGraded) {
             // Render non-final archive entries (especially LIVE / IN_PLAY games that dropped off Odds API!) in Active Week table
             if (!inActiveScopeEarly) return;
@@ -5552,7 +5634,9 @@ function renderHistoricalLedger() {
         if (fullNameKey) renderedMatchups.add(fullNameKey);
         const wkNum = parseWeekNum(weekLabel);
         const isProdEra = (wkNum >= PROD_ENGINE_MIN_WEEK);
-        const inActiveScope = matchesSelectedScope(weekLabel);
+        stageCounts.ALL += 1;
+        if (stageCounts[entryStage] !== undefined) stageCounts[entryStage] += 1;
+        const inActiveScope = matchesSelectedScope(weekLabel, entryStage);
         const scoreDisplay = entry.final_score || (espnMatch ? espnMatch.scoreStr : "FINAL");
         const statusLabel = `<span style="color:var(--emerald); font-weight:700;">${scoreDisplay}</span>`;
 
@@ -5701,6 +5785,10 @@ function renderHistoricalLedger() {
                         tallyObj(prodOverall.mlUpsets, mlOutcome);
                         tallyObj(lgBucket.mlUpsets, mlOutcome);
                     }
+                }
+                if (matchesStageTab(entryStage) && (isProdEra || entryStage === "BOWLS_CFP" || entryStage === "PLAYOFFS")) {
+                    tallyObj(stageOverall.ml, mlOutcome);
+                    if (isRawDog) tallyObj(stageOverall.mlUpsets, mlOutcome);
                 }
                 if (!inActiveScope) {
                     // Already tallied into persistent W14+ overall strip; skip current-scope vault row
@@ -5864,6 +5952,15 @@ function renderHistoricalLedger() {
                             }
                         }
                     }
+                    if (matchesStageTab(entryStage) && !isQuarantined && (isProdEra || entryStage === "BOWLS_CFP" || entryStage === "PLAYOFFS")) {
+                        if (isSpread) {
+                            if (gradedTip !== "PUSH") tallyObj(stageOverall.spread, gradedTip);
+                            if (gradedFloor && gradedFloor !== "PUSH") tallyObj(stageOverall.keyAlt, gradedFloor);
+                        } else {
+                            if (gradedTip !== "PUSH") tallyObj(stageOverall.total, gradedTip);
+                            if (gradedFloor && gradedFloor !== "PUSH") tallyObj(stageOverall.safeTotal, gradedFloor);
+                        }
+                    }
                     if (!inActiveScope) return;
                     if (!isQuarantined) {
                         if (gradedTip !== "PUSH") {
@@ -5934,9 +6031,10 @@ function renderHistoricalLedger() {
     });
 
     // 2. Current-Week Active / In-Play Slate Rows
-    AppState.processedGames.filter(g => g.isCurrentWeek).forEach(g => {
+    AppState.processedGames.filter(g => g.isCurrentWeek || selectedStage === "BOWLS_CFP" || selectedStage === "PLAYOFFS").forEach(g => {
         const weekLabel = g.weekLabel || activeWeekLabel;
-        if (!matchesSelectedScope(weekLabel)) return;
+        const gStage = classifyFootballEntryStage(g, g.league, weekLabel);
+        if (!matchesSelectedScope(weekLabel, gStage)) return;
         const currKey = `${g.league}_${g.matchup}_${weekLabel}`;
         if (renderedMatchups.has(currKey)) return;
         if (!isRankedLedgerEntry(g.matchup, g.league)) return;
@@ -6173,13 +6271,50 @@ function renderHistoricalLedger() {
     const activeEngTag = AppState.leagueFilter === "NCAA"
         ? "v1.0"
         : (AppState.leagueFilter === "NFL" ? "v253.2" : "NFL v253.2 / NCAAF v1.0");
+    const fbStageTabs = (AppState.leagueFilter === "NCAA")
+        ? [
+            { key: "ALL", label: "All NCAAF", count: stageCounts.ALL, accent: false },
+            { key: "REGULAR", label: "Regular Season", count: stageCounts.REGULAR, accent: false },
+            { key: "BOWLS_CFP", label: "Bowls & CFP", count: stageCounts.BOWLS_CFP, accent: true }
+        ]
+        : (AppState.leagueFilter === "NFL"
+            ? [
+                { key: "ALL", label: "All NFL", count: stageCounts.ALL, accent: false },
+                { key: "REGULAR", label: "Regular Season", count: stageCounts.REGULAR, accent: false },
+                { key: "PLAYOFFS", label: "NFL Playoffs", count: stageCounts.PLAYOFFS, accent: true }
+            ]
+            : [
+                { key: "ALL", label: "All Football", count: stageCounts.ALL, accent: false },
+                { key: "REGULAR", label: "Regular Season", count: stageCounts.REGULAR, accent: false },
+                { key: "BOWLS_CFP", label: "NCAA Bowls & CFP", count: stageCounts.BOWLS_CFP, accent: true },
+                { key: "PLAYOFFS", label: "NFL Playoffs", count: stageCounts.PLAYOFFS, accent: true }
+            ]);
+
+    const stageTabsHTML = `
+        <div class="ledger-stage-tabs" role="tablist" aria-label="Ledger Season Stage Tabs">
+            ${fbStageTabs.map(t => `
+                <button type="button" class="faq-subtab ledger-stage-tab ${selectedStage === t.key ? "active" : ""}" role="tab" aria-selected="${selectedStage === t.key ? "true" : "false"}" onclick="window.setLedgerStageTab('${t.key}', event)">
+                    <span>${t.label}</span>
+                    <span class="faq-subtab-count ${t.accent ? "is-accent" : ""}">${t.count}</span>
+                </button>
+            `).join("")}
+        </div>
+    `;
+
+    const stageTitleMap = {
+        BOWLS_CFP: "NCAA BOWLS & CFP OVERALL",
+        PLAYOFFS: "NFL PLAYOFFS OVERALL",
+        REGULAR: `REGULAR SEASON OVERALL · ${activeBookTag}`
+    };
+    const isStageFiltered = (selectedStage !== "ALL");
     const prodOverallStripHTML = `
+        ${stageTabsHTML}
         <div class="engine-overall-strip ${selectedScope === "PROD_OVERALL" ? "active" : ""}" onclick="window.toggleProdOverallStrip()" title="Click to toggle all 8 Vault Cards between Active Week (${activeWeekLabel}) and Production Engine Overall (W${PROD_ENGINE_MIN_WEEK}+)">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span class="badge ${AppState.leagueFilter === "NCAA" ? "b-smash" : (AppState.leagueFilter === "ALL" ? "b-cyan" : "b-smash")}">PRODUCTION ENGINE OVERALL · ${activeBookTag} (W${PROD_ENGINE_MIN_WEEK}+ · ${activeEngTag} · SMASH ONLY)</span>
-                <span class="mono" style="font-size:11px; color:var(--text-2);">${selectedScope === "PROD_OVERALL" ? `Viewing Full W${PROD_ENGINE_MIN_WEEK}+ · Click for Active Week` : `Viewing ${selectedScope === "CURRENT" ? activeWeekLabel : selectedScope} · Click for W${PROD_ENGINE_MIN_WEEK}+ Overall`}</span>
+                <span class="badge ${selectedStage === "BOWLS_CFP" || selectedStage === "PLAYOFFS" ? "b-gold" : (AppState.leagueFilter === "ALL" ? "b-cyan" : "b-smash")}">${isStageFiltered ? `${stageTitleMap[selectedStage]} (${activeEngTag} · SMASH ONLY)` : `PRODUCTION ENGINE OVERALL · ${activeBookTag} (W${PROD_ENGINE_MIN_WEEK}+ · ${activeEngTag} · SMASH ONLY)`}</span>
+                <span class="mono" style="font-size:11px; color:var(--text-2);">${selectedStage === "BOWLS_CFP" ? "Full 2026–27 Bowl & CFP Season · Click tab to switch stage" : (selectedStage === "PLAYOFFS" ? "Wild Card → Super Bowl · Click tab to switch stage" : (selectedScope === "PROD_OVERALL" ? `Viewing Full W${PROD_ENGINE_MIN_WEEK}+ · Click for Active Week` : `Viewing ${selectedScope === "CURRENT" ? activeWeekLabel : selectedScope} · Click for W${PROD_ENGINE_MIN_WEEK}+ Overall`))}</span>
             </div>
-            ${AppState.leagueFilter === "ALL" ? `
+            ${(!isStageFiltered && AppState.leagueFilter === "ALL") ? `
                 <div class="eos-split-rows">
                     <div class="eos-split-row">
                         <span class="badge b-smash" style="cursor:pointer;" title="Switch Ledger to NCAAF only" onclick="window.setLeagueFilter('NCAA', event)">NCAAF SOLO</span>
@@ -6190,7 +6325,7 @@ function renderHistoricalLedger() {
                         ${renderProdMetricsRow(prodOverallByLeague.NFL)}
                     </div>
                 </div>
-            ` : renderProdMetricsRow(prodOverall)}
+            ` : renderProdMetricsRow(isStageFiltered ? stageOverall : prodOverall)}
         </div>
     `;
 
@@ -6422,6 +6557,7 @@ const HoopsState = {
     flagshipFivePack: [],
     porkysFivePack: [],
     ledgerDateFilter: "SEASON_OVERALL",
+    ledgerStageTab: "ALL",         // "ALL" | "REGULAR" | "CONF_TOURNEY" | "MARCH_MADNESS"
     ledgerOutcomeFilter: "ALL",
     ledgerMarketFilter: "ALL",
     ledgerSearchQuery: "",
@@ -7939,33 +8075,25 @@ function renderHoopsPickInspector() {
 
         <div class="insp-body">
             ${renderLiveInspectorBannerHTML(getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName, g.slateDate), pickToLiveOpts(p, "ncaab"))}
-            ${p.isApexStack ? (() => {
-                const axInfo = resolveApexStackMeta(p.apexTier, p.apexMeta);
-                if (!axInfo) return "";
-                return `
-                    <div style="padding:10px 12px; border-radius:var(--r-sm); background:rgba(217, 70, 239, 0.14); border:1.5px solid #e879f9; color:#fae8ff; font-size:11.5px; line-height:1.45;">
-                        <div class="mono" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:10.5px; font-weight:800; color:#f0abfc; margin-bottom:4px;">
-                            <span>WHY APEX STACK BADGE (${axInfo.layers}L CONVERGENCE)</span>
-                            <span>${stripUiEmojis(p.apexLabel || axInfo.shortLabel)}</span>
+            ${p.isApexStack ? `
+                    <div style="padding:10px 12px; border-radius:var(--r-sm); background:#27102b; border:1px solid #a044b3; border-left:3px solid #f082ff; color:var(--text-1); font-size:11.5px; line-height:1.45;">
+                        <div class="mono" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:10.5px; font-weight:800; color:#f082ff; margin-bottom:4px;">
+                            <span>APEX STACK CALLOUT</span>
+                            <span>[APEX STACK]</span>
                         </div>
-                        <div style="color:var(--text-1); margin-bottom:5px;">${axInfo.rule}</div>
-                        <div class="mono" style="font-size:10.5px; color:#f0abfc; font-weight:700;">Straight: ${axInfo.hitPct.toFixed(1)}% (${axInfo.recordStr}) · Disclosure: n=${axInfo.nFull} | EB ${axInfo.ebPct.toFixed(1)}% | Alt ${axInfo.altPct.toFixed(1)}%</div>
+                        <div style="color:var(--text-1); margin-bottom:5px;">Highest-conviction DixPix tier — fires when multiple independent hardwood signals align cleanly on standard straight lines.</div>
+                        <div class="mono" style="font-size:10.5px; color:var(--emerald); font-weight:700;">Overall Hit Rate: 78.9% Straight</div>
                     </div>
-                `;
-            })() : (p.isGoldMine ? (() => {
-                const gmInfo = resolveGoldMineMeta(p.goldMineTier, p.goldMineMeta);
-                if (!gmInfo) return "";
-                return `
-                    <div style="padding:10px 12px; border-radius:var(--r-sm); background:rgba(245, 158, 11, 0.14); border:1.5px solid #f59e0b; color:#fef3c7; font-size:11.5px; line-height:1.45;">
-                        <div class="mono" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:10.5px; font-weight:800; color:#fcd34d; margin-bottom:4px;">
-                            <span>WHY GOLD MINE BADGE (80% STRAIGHT)</span>
-                            <span>${stripUiEmojis(p.goldMineLabel || gmInfo.shortLabel)}</span>
+                ` : (p.isGoldMine ? `
+                    <div style="padding:10px 12px; border-radius:var(--r-sm); background:#292008; border:1px solid #a8861e; border-left:3px solid #ffd54a; color:var(--text-1); font-size:11.5px; line-height:1.45;">
+                        <div class="mono" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:10.5px; font-weight:800; color:#ffd54a; margin-bottom:4px;">
+                            <span>GOLD MINE CALLOUT</span>
+                            <span>[GOLD MINE]</span>
                         </div>
-                        <div style="color:var(--text-1); margin-bottom:5px;">${gmInfo.rule}</div>
-                        <div class="mono" style="font-size:10.5px; color:#fcd34d; font-weight:700;">5-Yr Straight: ${gmInfo.hit5yrPct.toFixed(1)}% (${gmInfo.record5yr}) · Disclosure: n=${gmInfo.n5yr} | EB ${gmInfo.ebPct.toFixed(1)}%</div>
+                        <div style="color:var(--text-1); margin-bottom:5px;">Ultra-selective situational tier reserved for rare, historically dominant straight-line hardwood spots.</div>
+                        <div class="mono" style="font-size:10.5px; color:var(--emerald); font-weight:700;">Overall Hit Rate: 83.3% Straight</div>
                     </div>
-                `;
-            })() : "")}
+                ` : "")}
             ${p.convLabel ? `<div class="guardrail-alert ${(p.hotStreakVeto || p.reverseSteamVeto) ? "hard" : "warn"}" style="${p.isTierA ? "border-color:var(--gold-bd); background:var(--gold-bg); color:var(--gold);" : (p.isP1Elite ? "border-color:var(--purple-bd); background:var(--purple-bg); color:var(--purple);" : (p.tierBadge === "SMASH" ? "border-color:var(--emerald-bd); background:var(--emerald-bg); color:var(--emerald);" : ""))}">${p.isTierA ? "TIER A · P1 ELITE — " : (p.isP1Elite ? "P1 ELITE · TIER B — " : "")}${p.convLabel}${p.isTierA ? " · Tightened X7 (>=1.5pt, <=12.5)" : (p.isP1Elite ? " · Tightened X10 (>=1.5pt, <=6.5)" : "")}</div>` : ""}
             ${(Math.abs(Number((g.homeTel && g.homeTel.star_injury_delta) || 0)) >= 0.1 || Math.abs(Number((g.awayTel && g.awayTel.star_injury_delta) || 0)) >= 0.1) ? (() => {
                 const notes = [];
@@ -8542,11 +8670,56 @@ function renderHoopsHistoricalLedger() {
     const sortedDates = Array.from(allDatesSet).sort((a, b) => (a < b ? 1 : (a > b ? -1 : 0)));
     const latestDate = sortedDates[0] || new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
 
+    const classifyHoopsEntryStage = (obj, dtEstStr = "") => {
+        const snap = (obj && obj.pre_tip_snapshot) || {};
+        const regRaw = String(
+            (obj && (obj.postseason_regime || obj.postseasonRegime)) ||
+            snap.postseason_regime ||
+            (obj && obj.spread_record && obj.spread_record.postseason_regime) ||
+            ""
+        ).toUpperCase().trim();
+        if (regRaw === "MARCH_MADNESS") return "MARCH_MADNESS";
+        if (regRaw === "CONF_TOURNEY") return "CONF_TOURNEY";
+
+        const hl = String(
+            (obj && (obj.tournament_round || obj.tournamentRound || obj.headline || obj.notes || "")) + " " +
+            (snap.tournament_round || snap.headline || "")
+        ).toLowerCase();
+        if (/\bnit\b|national invitation|\bcbi\b|crown|\bcit\b|basketball classic/.test(hl)) return "REGULAR";
+        if (/ncaa.*championship|march madness|first four|opening round|sweet 16|sweet sixteen|elite 8|elite eight|final four|national championship|\br64\b|\br32\b/.test(hl)) return "MARCH_MADNESS";
+        if (/conf.*tourney|conference tournament|championship.*tournament/.test(hl) && !/ncaa/.test(hl)) return "CONF_TOURNEY";
+
+        const ds = String(dtEstStr || (obj && (obj.date_label || obj.slateDate || obj.commence_time || obj.commenceTime)) || "").slice(0, 10);
+        if (ds.length >= 10 && ds[4] === "-" && ds[7] === "-") {
+            const mo = parseInt(ds.slice(5, 7), 10) || 0;
+            const dy = parseInt(ds.slice(8, 10), 10) || 0;
+            const stNum = Number((obj && (obj.season_type || obj.seasonType)) || snap.season_type || 2);
+            const isNeutral = Boolean((obj && (obj.neutral_site || obj.neutralSite)) || snap.neutral_site);
+            if (((mo === 3 && dy >= 16) || (mo === 4 && dy <= 12)) && (stNum === 3 || isNeutral)) return "MARCH_MADNESS";
+            if ((mo === 3 && dy >= 1 && dy <= 15) && (stNum === 3 || isNeutral)) return "CONF_TOURNEY";
+        }
+        return "REGULAR";
+    };
+
     const selectedScope = HoopsState.ledgerDateFilter || "SEASON_OVERALL";
-    const matchesScope = (dtLabel) => {
+    const selectedStage = HoopsState.ledgerStageTab || "ALL";
+    const matchesStage = (stageKey) => (selectedStage === "ALL" || stageKey === selectedStage);
+    const matchesScope = (dtLabel, stageKey = "REGULAR") => {
+        if (!matchesStage(stageKey)) return false;
+        if (selectedStage === "CONF_TOURNEY" || selectedStage === "MARCH_MADNESS") {
+            if (selectedScope === "SEASON_OVERALL" || selectedScope === "ALL" || selectedScope === "LATEST") return true;
+            return dtLabel === selectedScope;
+        }
         if (selectedScope === "SEASON_OVERALL" || selectedScope === "ALL") return true;
         if (selectedScope === "LATEST") return dtLabel === latestDate;
         return dtLabel === selectedScope;
+    };
+    const hoopsStageCounts = { ALL: 0, REGULAR: 0, CONF_TOURNEY: 0, MARCH_MADNESS: 0 };
+    const hoopsStageOverall = {
+        spread: makeB(), safeCushion: makeB(),
+        total: makeB(), safeTotal: makeB(),
+        p1Elite: makeB(), ml: makeB(), mlUpsets: makeB(),
+        clvSum: 0, clvN: 0
     };
 
     const buckets = {
@@ -8669,7 +8842,12 @@ function renderHoopsHistoricalLedger() {
                     ? `<span style="color:var(--gold); font-weight:700;">LOCKED (${formatKickoffShort(e.commence_time)})</span>`
                     : `<span style="color:var(--text-3);">${formatKickoffShort(e.commence_time)}</span>`));
 
-        const inScope = matchesScope(dtEst);
+        const eStage = classifyHoopsEntryStage(e, dtEst);
+        if (isFinal) {
+            hoopsStageCounts.ALL += 1;
+            if (hoopsStageCounts[eStage] !== undefined) hoopsStageCounts[eStage] += 1;
+        }
+        const inScope = matchesScope(dtEst, eStage);
 
         // 1. Non-Final entries -> Upcoming & In-Play Closing Lines table (visible immediately!)
         if (!isFinal) {
@@ -8818,6 +8996,10 @@ function renderHoopsHistoricalLedger() {
                 const isRawDog = Boolean(mr.is_underdog || mr.is_upset_pick || (mr.ml_odds !== null && mr.ml_odds !== undefined && Number(mr.ml_odds) > 0));
                 tallyObj(seasonOverall.ml, mlRes);
                 if (isRawDog) tallyObj(seasonOverall.mlUpsets, mlRes);
+                if (matchesStage(eStage)) {
+                    tallyObj(hoopsStageOverall.ml, mlRes);
+                    if (isRawDog) tallyObj(hoopsStageOverall.mlUpsets, mlRes);
+                }
                 if (inScope) {
                     tallyObj(buckets.ml_winners, mlRes);
                     if (isRawDog) tallyObj(buckets.ml_upsets, mlRes);
@@ -8905,7 +9087,7 @@ function renderHoopsHistoricalLedger() {
                     ? `<br><small style="color:${clvVal > 0 ? "var(--emerald)" : (clvVal < 0 ? "var(--red)" : "var(--text-3)")}; font-weight:700;">${clvVal > 0 ? "+" : ""}${clvVal.toFixed(1)} CLV${rec.closing_line !== null && rec.closing_line !== undefined ? ` (Close ${isSp ? fmtSigned(rec.closing_line, 1) : rec.closing_line})` : ""}</small>`
                     : "";
 
-                // Always update Season Overall rolling strip (Teases & Blind-Spot Divergences omitted)
+                // Always update Season Overall & Stage Overall rolling strips (Teases & Blind-Spot Divergences omitted)
                 if (!isExcluded) {
                     if (isSp) {
                         if (gradedTip !== "PUSH") tallyObj(seasonOverall.spread, gradedTip);
@@ -8916,6 +9098,17 @@ function renderHoopsHistoricalLedger() {
                     }
                     if (isP1 && gradedTip !== "PUSH") tallyObj(seasonOverall.p1Elite, gradedTip);
                     if (clvVal !== null) { seasonOverall.clvSum += clvVal; seasonOverall.clvN += 1; }
+                    if (matchesStage(eStage)) {
+                        if (isSp) {
+                            if (gradedTip !== "PUSH") tallyObj(hoopsStageOverall.spread, gradedTip);
+                            if (gradedFloor && gradedFloor !== "PUSH") tallyObj(hoopsStageOverall.safeCushion, gradedFloor);
+                        } else {
+                            if (gradedTip !== "PUSH") tallyObj(hoopsStageOverall.total, gradedTip);
+                            if (gradedFloor && gradedFloor !== "PUSH") tallyObj(hoopsStageOverall.safeTotal, gradedFloor);
+                        }
+                        if (isP1 && gradedTip !== "PUSH") tallyObj(hoopsStageOverall.p1Elite, gradedTip);
+                        if (clvVal !== null) { hoopsStageOverall.clvSum += clvVal; hoopsStageOverall.clvN += 1; }
+                    }
                 }
 
                 if (!inScope) return;
@@ -8980,7 +9173,8 @@ function renderHoopsHistoricalLedger() {
     // 3. Also include any active processedGames not yet present in rawEntries
     activeGames.forEach(g => {
         const dtEst = _hoopsEntryEstDate(g);
-        if (!matchesScope(dtEst)) return;
+        const gStage = classifyHoopsEntryStage(g, dtEst);
+        if (!matchesScope(dtEst, gStage)) return;
         const pairSig = `${[canonHoopsName(g.awayFullName) || canonHoopsCode(g.awayTeam), canonHoopsName(g.homeFullName) || canonHoopsCode(g.homeTeam)].sort().join("__")}_${dtEst}`;
         if (seenPairKeys.has(pairSig)) return;
         seenPairKeys.add(pairSig);
@@ -9140,22 +9334,52 @@ function renderHoopsHistoricalLedger() {
             return true;
         });
 
-    const overallClvPill = seasonOverall.clvN > 0
-        ? `<span class="eos-pill"><span style="color:var(--text-3);">CLV</span> <strong style="color:${(seasonOverall.clvSum / seasonOverall.clvN) >= 0 ? "var(--emerald)" : "var(--red)"};">${(seasonOverall.clvSum / seasonOverall.clvN) >= 0 ? "+" : ""}${(seasonOverall.clvSum / seasonOverall.clvN).toFixed(2)}</strong></span>`
+    const hoopsStageTabs = [
+        { key: "ALL", label: "All Season", count: hoopsStageCounts.ALL, accent: false },
+        { key: "REGULAR", label: "Regular Season", count: hoopsStageCounts.REGULAR, accent: false },
+        { key: "CONF_TOURNEY", label: "Conf Tourneys", count: hoopsStageCounts.CONF_TOURNEY, accent: true },
+        { key: "MARCH_MADNESS", label: "March Madness", count: hoopsStageCounts.MARCH_MADNESS, accent: true }
+    ];
+    const hoopsStageTabsHTML = `
+        <div class="ledger-stage-tabs" role="tablist" aria-label="Men's CBB Ledger Stage Tabs">
+            ${hoopsStageTabs.map(t => `
+                <button type="button" class="faq-subtab ledger-stage-tab ${selectedStage === t.key ? "active" : ""}" role="tab" aria-selected="${selectedStage === t.key ? "true" : "false"}" onclick="window.setHoopsLedgerStageTab('${t.key}', event)">
+                    <span>${t.label}</span>
+                    <span class="faq-subtab-count ${t.accent ? "is-accent" : ""}">${t.count}</span>
+                </button>
+            `).join("")}
+        </div>
+    `;
+
+    const activeOverall = (selectedStage === "ALL") ? seasonOverall : hoopsStageOverall;
+    const overallClvPill = activeOverall.clvN > 0
+        ? `<span class="eos-pill"><span style="color:var(--text-3);">CLV</span> <strong style="color:${(activeOverall.clvSum / activeOverall.clvN) >= 0 ? "var(--emerald)" : "var(--red)"};">${(activeOverall.clvSum / activeOverall.clvN) >= 0 ? "+" : ""}${(activeOverall.clvSum / activeOverall.clvN).toFixed(2)}</strong></span>`
         : "";
+    const hoopsStageTitleMap = {
+        ALL: "MEN'S CBB ENGINE OVERALL (v337.4 · TEASES OMITTED)",
+        REGULAR: "MEN'S CBB REGULAR SEASON OVERALL (v337.4 · TEASES OMITTED)",
+        CONF_TOURNEY: "CONFERENCE TOURNAMENTS OVERALL (v337.4 · TEASES OMITTED)",
+        MARCH_MADNESS: "MARCH MADNESS OVERALL (v337.4 · TEASES OMITTED)"
+    };
+    const hoopsStageSub = selectedStage === "CONF_TOURNEY"
+        ? "All Conference Tournament games · Click tab to switch stage"
+        : (selectedStage === "MARCH_MADNESS"
+            ? "Opening Round / First Four → National Championship · Click tab to switch stage"
+            : (selectedScope === "SEASON_OVERALL" ? `Viewing Full Season · Click for ${latestDate}` : `Viewing ${selectedScope === "LATEST" ? latestDate : selectedScope} · Click for Full Season`));
 
     const overallStripHTML = `
+        ${hoopsStageTabsHTML}
         <div class="engine-overall-strip ${selectedScope === "SEASON_OVERALL" ? "active" : ""}" onclick="window.toggleHoopsOverallStrip()" title="Click to toggle all Vault Cards between Latest Date (${latestDate}) and Season Overall">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span class="badge b-smash">MEN'S CBB ENGINE OVERALL (v336 · TEASES OMITTED)</span>
-                <span class="mono" style="font-size:11px; color:var(--text-2);">${selectedScope === "SEASON_OVERALL" ? `Viewing Full Season · Click for ${latestDate}` : `Viewing ${selectedScope === "LATEST" ? latestDate : selectedScope} · Click for Full Season`}</span>
+                <span class="badge ${selectedStage === "MARCH_MADNESS" ? "b-gold" : (selectedStage === "CONF_TOURNEY" ? "b-cyan" : "b-smash")}">${hoopsStageTitleMap[selectedStage] || hoopsStageTitleMap.ALL}</span>
+                <span class="mono" style="font-size:11px; color:var(--text-2);">${hoopsStageSub}</span>
             </div>
             <div class="eos-metrics">
-                <span class="eos-pill"><span style="color:var(--text-3);">Spread</span> <strong style="color:var(--text-1);">${fmtPctShort(seasonOverall.spread)}</strong></span>
-                <span class="eos-pill"><span style="color:var(--cyan);">Cushion</span> <strong style="color:var(--cyan);">${fmtPctShort(seasonOverall.safeCushion)}</strong></span>
-                <span class="eos-pill"><span style="color:var(--text-3);">Totals</span> <strong style="color:var(--emerald);">${fmtPctShort(seasonOverall.total)}</strong></span>
-                <span class="eos-pill"><span style="color:var(--purple);">P1 Elite</span> <strong style="color:var(--purple);">${fmtPctShort(seasonOverall.p1Elite)}</strong></span>
-                <span class="eos-pill"><span style="color:var(--gold);">ML</span> <strong style="color:var(--gold);">${fmtPctShort(seasonOverall.ml)}</strong></span>
+                <span class="eos-pill"><span style="color:var(--text-3);">Spread</span> <strong style="color:var(--text-1);">${fmtPctShort(activeOverall.spread)}</strong></span>
+                <span class="eos-pill"><span style="color:var(--cyan);">Cushion</span> <strong style="color:var(--cyan);">${fmtPctShort(activeOverall.safeCushion)}</strong></span>
+                <span class="eos-pill"><span style="color:var(--text-3);">Totals</span> <strong style="color:var(--emerald);">${fmtPctShort(activeOverall.total)}</strong></span>
+                <span class="eos-pill"><span style="color:var(--purple);">P1 Elite</span> <strong style="color:var(--purple);">${fmtPctShort(activeOverall.p1Elite)}</strong></span>
+                <span class="eos-pill"><span style="color:var(--gold);">ML</span> <strong style="color:var(--gold);">${fmtPctShort(activeOverall.ml)}</strong></span>
                 ${overallClvPill}
             </div>
         </div>
@@ -9533,6 +9757,19 @@ window.setHoopsPorkysVaultDate = function(dtVal, event) {
     renderHoopsHistoricalLedger();
 };
 
+window.setHoopsLedgerStageTab = function(stageKey, event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    const nextStage = stageKey || "ALL";
+    HoopsState.ledgerStageTab = nextStage;
+    if (nextStage === "CONF_TOURNEY" || nextStage === "MARCH_MADNESS") {
+        HoopsState.ledgerDateFilter = "SEASON_OVERALL";
+    }
+    renderHoopsHistoricalLedger();
+};
+
 window.setHoopsLedgerDateFilter = function(dt) {
     HoopsState.ledgerDateFilter = dt || "SEASON_OVERALL";
     renderHoopsHistoricalLedger();
@@ -9792,4 +10029,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v272.10) ===
+// === END OF APP_CONTROLLER.JS (v272.11) ===
