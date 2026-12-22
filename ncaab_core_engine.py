@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — 13-MODULE HARDWOOD & BLOCK 3 CONVERGENCE CORE (v336.0)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — 13-MODULE HARDWOOD & BLOCK 3 CONVERGENCE CORE (v337.3 — GOLD MINE MARCH DOME UNDER & R1-R2 P1 ELITE)
 100% Isolated from Football (v250_core_engine.py / scraper.py / data.json untouched).
 Synced 1:1 with js/math_engine.js (v335 DixPixNcaabEngine) & js/app_controller.js (v268.1 HoopsState).
 Validated out-of-sample across 2,419 D-I games (Early 2027 · Conf 2026 · March 2026): Block 3 5-Pack 55.7% (+17.2u), P1 Elite 59.4% (+29.9u).
@@ -61,6 +61,29 @@ NCAAB_DIV_CAP_TOP25_SP = 6.5
 NCAAB_DIV_CAP_UNRANKED_SP = 8.5
 NCAAB_DIV_CAP_TOTAL = 8.0
 NCAAB_BLOWOUT_CAP = 22.5
+
+GOLD_MINE_META_NCAAB = {
+    "GOLD_MINE_MARCH_DOME_UNDER": {
+        "hit_5yr_pct": 80.0,
+        "record_5yr": "8-2-0BB (2022-26 March Madness)",
+        "eb_pct": 54.89,
+        "n_5yr": 10,
+        "roi_full_pct": 52.73,
+        "sample_note": "5-Yr March Madness NFL Domes (n=10): 8-2-0BB (80.0% straight, +52.7% ROI; 9-1 Safe Alt), EB 54.9%",
+        "rule": "MARCH_MADNESS + NFL Dome sightline + Mature (>=10 GP) + T1 Fair Total <= Vegas - 2.5 (zero alt lines)",
+    },
+    "GOLD_MINE_MARCH_R1_R2_P1": {
+        "hit_5yr_pct": 80.0,
+        "record_5yr": "16-3-1BB (2023-26 March R1-R2; 7-0 in 2025)",
+        "eb_pct": 56.98,
+        "n_5yr": 20,
+        "roi_full_pct": 52.73,
+        "sample_note": "March Madness Opening Round / R64 / R32 (n=20): 16-3-1BB (80.0% straight), EB 57.0% -- off in Conf Tourneys",
+        "rule": "MARCH_MADNESS Early Round (Opening Round / R64 / R32) + P1 Elite (TIER_A_X7 or TIER_B_X10, zero alt lines)",
+    },
+}
+
+MARCH_EARLY_ROUNDS = {"opening round", "first four", "r64", "1st round", "first round", "r32", "2nd round", "second round"}
 
 # Net-Replacement Injury & Return Constants (61.8% Fibonacci blend between 1/(phi*pi)=0.1967 and (phi/pi)^2=0.2653)
 NCAAB_INJ_K_OPT_B = 1.0 / (PHI * math.pi)                                             # 0.196726
@@ -2025,7 +2048,8 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
                                       vegas_tot, fair_tot_tip, slow_pace, lg_sec,
                                       m8, m11, m12, is_top25=False,
                                       sightline_type="campus", postseason_regime="REGULAR",
-                                      spread_steam_home=0.0, total_steam=0.0, has_priced_injury=False):
+                                      spread_steam_home=0.0, total_steam=0.0, has_priced_injury=False,
+                                      tournament_round=""):
     regime = str(postseason_regime or "REGULAR").upper()
     is_mm = (regime == "MARCH_MADNESS")
     is_ct = (regime == "CONF_TOURNEY")
@@ -2155,6 +2179,12 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
         conv_priority = 0.0
         rev_steam_veto = True
 
+    is_early_mm_round = str(tournament_round or "").strip().lower() in MARCH_EARLY_ROUNDS
+    sp_is_gold_mine = bool(is_mm and is_early_mm_round and sp_tier == "SMASH" and conv_tier in ("TIER_A_X7", "TIER_B_X10"))
+    sp_gold_mine_tier = "GOLD_MINE_MARCH_R1_R2_P1" if sp_is_gold_mine else ""
+    sp_gold_mine_label = "[GOLD MINE] MARCH R1-R2 P1 ELITE (80.0% | n=20 | EB 57.0%)" if sp_is_gold_mine else ""
+    sp_gold_mine_meta = dict(GOLD_MINE_META_NCAAB["GOLD_MINE_MARCH_R1_R2_P1"]) if sp_is_gold_mine else None
+
     tot_dir = "U" if fair_tot_tip < vegas_tot else "O"
     tot_gap = round(abs(fair_tot_tip - vegas_tot), 2)
     tot_div_q = tot_gap > NCAAB_DIV_CAP_TOTAL
@@ -2188,8 +2218,25 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
         tot_trigger_label = f"⚠️ REVERSE STEAM VETO ({tot_steam_for_pick:+.1f} tot)"
         tot_priority = 0.0
 
+    tot_is_gold_mine = bool(is_mm and is_dome and tot_tier == "SMASH" and tot_dir == "U" and tot_gap >= 2.5)
+    tot_gold_mine_tier = "GOLD_MINE_MARCH_DOME_UNDER" if tot_is_gold_mine else ""
+    tot_gold_mine_label = "[GOLD MINE] MARCH DOME UNDER (80.0% | n=10 | EB 54.9%)" if tot_is_gold_mine else ""
+    tot_gold_mine_meta = dict(GOLD_MINE_META_NCAAB["GOLD_MINE_MARCH_DOME_UNDER"]) if tot_is_gold_mine else None
+    if tot_is_gold_mine:
+        tot_trigger_label = tot_gold_mine_label
+        tot_priority = round(540.0 + tot_gap, 2)
+
     return {
         "postseason_regime": regime,
+        "tournament_round": str(tournament_round or ""),
+        "sp_is_gold_mine": sp_is_gold_mine,
+        "sp_gold_mine_tier": sp_gold_mine_tier,
+        "sp_gold_mine_label": sp_gold_mine_label,
+        "sp_gold_mine_meta": sp_gold_mine_meta,
+        "tot_is_gold_mine": tot_is_gold_mine,
+        "tot_gold_mine_tier": tot_gold_mine_tier,
+        "tot_gold_mine_label": tot_gold_mine_label,
+        "tot_gold_mine_meta": tot_gold_mine_meta,
         "sp_tier": sp_tier,
         "conv_tier": conv_tier,
         "conv_label": conv_label,
@@ -2220,7 +2267,8 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
                         env_payload, circ_payload, venue_meta,
                         away_name="", home_name="", tipoff_local_hour=19,
                         postseason_regime="REGULAR",
-                        spread_steam_home=0.0, total_steam=0.0):
+                        spread_steam_home=0.0, total_steam=0.0,
+                        tournament_round=""):
     """Evaluates a Men's CBB matchup 1:1 with math_engine.js v337.0 DixPixNcaabEngine & Tightened Block 3 Gatekeeper."""
     ac, hc = map_hoops_code(away_code), map_hoops_code(home_code)
     am = ncaab_state["by_name"].get(norm_hoops_name(away_name)) or ncaab_state["by_code"].get(ac)
@@ -2293,6 +2341,7 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
         spread_steam_home=spread_steam_home,
         total_steam=total_steam,
         has_priced_injury=has_priced_injury,
+        tournament_round=tournament_round,
     )
 
     pick_home = (vegas_home_sp - fair_home_tip) >= 0.0
@@ -2324,7 +2373,10 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
         "vegas_home_sp": vegas_home_sp,
         "pick_home": pick_home, "pick_team": pick_team, "pick_line": pick_line, "pick_fair": pick_fair,
         "sp_gap": sp_gap, "sp_win_prob": round(sp_prob, 4), "sp_ev_pct": sp_ev,
+        "tournament_round": b3["tournament_round"],
         "sp_tier": b3["sp_tier"], "divergence_quarantined": b3["divergence_quarantined"],
+        "sp_is_gold_mine": b3["sp_is_gold_mine"], "sp_gold_mine_tier": b3["sp_gold_mine_tier"],
+        "sp_gold_mine_label": b3["sp_gold_mine_label"], "sp_gold_mine_meta": b3["sp_gold_mine_meta"],
         "conv_tier": b3["conv_tier"], "conv_label": b3["conv_label"],
         "conv_priority": b3["conv_priority"], "hot_streak_veto": b3["hot_streak_veto"],
         "reverse_steam_veto": b3["reverse_steam_veto"], "steam_for_pick": b3["steam_for_pick"],
@@ -2332,6 +2384,8 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
         "fair_tot": fair_tot_tip, "fair_tot_bd": fair_tot_bd, "vegas_tot": vegas_tot,
         "tot_dir": b3["tot_dir"], "tot_gap": b3["tot_gap"], "tot_win_prob": round(tot_prob, 4), "tot_ev_pct": tot_ev,
         "tot_tier": b3["tot_tier"], "tot_divergence_quarantined": b3["tot_divergence_quarantined"],
+        "tot_is_gold_mine": b3["tot_is_gold_mine"], "tot_gold_mine_tier": b3["tot_gold_mine_tier"],
+        "tot_gold_mine_label": b3["tot_gold_mine_label"], "tot_gold_mine_meta": b3["tot_gold_mine_meta"],
         "tot_trigger_label": b3["tot_trigger_label"], "tot_priority": b3["tot_priority"],
         "tot_reverse_steam_veto": b3["tot_reverse_steam_veto"],
         "safe_cushion": cushion,

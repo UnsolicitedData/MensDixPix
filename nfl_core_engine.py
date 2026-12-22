@@ -58,7 +58,7 @@ HEADERS = {
 # ==============================================================================
 # 1. UNIVERSAL SACRED GEOMETRY & LOCKED v253.0 NFL CONSTANTS
 # ==============================================================================
-ENGINE_VERSION_NFL = "v253.2_nfl_allpos3p_fib5_sniper_diamond"
+ENGINE_VERSION_NFL = "v253.3_nfl_allpos3p_fib5_goldmine_diamond"
 
 PHI = 1.618033988749895
 PI = 3.141592653589793
@@ -94,7 +94,31 @@ EB_PRIOR_MEAN_110 = 110.0 / 210.0                                               
 EB_PRIOR_N = 100.0
 
 # Locked OOS Empirical Bayes Tier Profiles (Beta-Binomial posterior mean & conservative stake cap)
+GOLD_MINE_META_NFL = {
+    "GOLD_MINE_ROAD_DOG": {
+        "hit_5yr_pct": 86.2,
+        "record_5yr": "25-4 (2023-26 HO) | 63-31 (15-26 Snap Era)",
+        "eb_pct": 59.47,
+        "n_5yr": 29,
+        "n_full": 94,
+        "roi_full_pct": 27.95,
+        "sample_note": "2023-26 HO: 25-4 (86.2%); 12-Yr Snap Era: 63-31 (67.0%, EB 59.5%, P(>BE)=97.7%, 9/12 prof yrs)",
+        "rule": "Road Underdog + |v253 C4 Edge| >= 1.25 (zero alt lines; outside W17-18 Rest & Divergence)",
+    },
+    "GOLD_MINE_PLAYOFF_RAW_DOG": {
+        "hit_5yr_pct": 88.9,
+        "record_5yr": "8-1 (2023-26 Dual) | 8-2 (2022-26 All R4)",
+        "eb_pct": 55.80,
+        "n_5yr": 9,
+        "n_full": 43,
+        "roi_full_pct": 33.50,
+        "sample_note": "Small n (~2/yr); 2023-26 Dual HO: 8-1 (88.9%); 2022-26 All R4: 8-2 (80.0%); 25-Yr: 55.8% SU (+33.5% ROI, 5/5 eras)",
+        "rule": "R4_PLAYOFFS (Wks 19-22) + Vegas Underdog ML + B0 & C4 Dual-Core Win% > 50.0% (k_ML=0.140)",
+    },
+}
+
 EB_TIER_PROFILES = {
+    "GOLD_MINE_ROAD_DOG":    {"w": 63,   "l": 31,   "eb_mean": 0.5947, "cap_mult": 1.14},
     "DIAMOND_BLUE_MOON_DOG": {"w": 59,   "l": 32,   "eb_mean": 0.5831, "cap_mult": 1.11},
     "DIAMOND_SHORT_CLIFF":   {"w": 116,  "l": 71,   "eb_mean": 0.5867, "cap_mult": 1.12},
     "DIAMOND_BLUE_MOON":     {"w": 116,  "l": 71,   "eb_mean": 0.5867, "cap_mult": 1.12},
@@ -547,6 +571,10 @@ def evaluate_nfl_ml_side(fair_home_c4, fair_home_b0, is_away, ml_odds, regime="R
     is_playoffs = (regime == "R4_PLAYOFFS")
 
     ml_is_diamond = False
+    ml_is_gold_mine = False
+    ml_gold_mine_tier = ""
+    ml_gold_mine_label = ""
+    ml_gold_mine_meta = None
     ml_tier = "TOO_CLOSE"
     ml_conv_tier = "TEASE"
     ml_conv_label = ""
@@ -565,8 +593,12 @@ def evaluate_nfl_ml_side(fair_home_c4, fair_home_b0, is_away, ml_odds, regime="R
         if is_playoffs and p_c4 > 0.50 and p_b0 > 0.50:
             ml_tier = "SMASH"
             ml_is_diamond = True
-            ml_conv_tier = "DIAMOND_R4_RAW_DOG"
-            ml_conv_label = "[DIAMOND] PLAYOFF RAW DOG"
+            ml_is_gold_mine = True
+            ml_gold_mine_tier = "GOLD_MINE_PLAYOFF_RAW_DOG"
+            ml_gold_mine_label = "[GOLD MINE] PLAYOFF RAW DOG (88.9% HO | n=9)"
+            ml_gold_mine_meta = dict(GOLD_MINE_META_NFL["GOLD_MINE_PLAYOFF_RAW_DOG"])
+            ml_conv_tier = "GOLD_MINE_PLAYOFF_RAW_DOG"
+            ml_conv_label = ml_gold_mine_label
         elif ((p_c4 > 0.50 and odds <= 220) or (sp_e >= 1.25 and p_c4 >= 0.45 and odds <= 180)):
             ml_tier = "SMASH"
             ml_is_diamond = True
@@ -592,6 +624,10 @@ def evaluate_nfl_ml_side(fair_home_c4, fair_home_b0, is_away, ml_odds, regime="R
         "ev_pct": ev,
         "tier": ml_tier,
         "is_diamond": ml_is_diamond,
+        "is_gold_mine": ml_is_gold_mine,
+        "gold_mine_tier": ml_gold_mine_tier,
+        "gold_mine_label": ml_gold_mine_label,
+        "gold_mine_meta": ml_gold_mine_meta,
         "is_raw_dog": is_raw_dog,
         "is_fav_anchor": ml_fav_anchor,
         "is_rr_anchor": ml_fav_anchor,
@@ -1849,6 +1885,7 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
     c4_pick_home = c4_net >= 0.0
     c4_sgn = 1.0 if c4_pick_home else -1.0
     c4_is_dog = (c4_pick_home and vegas_home_sp > 0.0) or ((not c4_pick_home) and vegas_home_sp < 0.0)
+    c4_is_road_dog = bool((not c4_pick_home) and vegas_home_sp < 0.0)
     is_short_spread = abs(vegas_home_sp) <= 6.5
     c4_has_roster_cliff = bool(
         (c4_sgn * wr1_scaled_edge >= 0.70)
@@ -1866,6 +1903,8 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
     ))
 
     sp_is_diamond = False
+    sp_is_gold_mine = False
+    sp_gold_mine_tier, sp_gold_mine_label, sp_gold_mine_meta = "", "", None
     sp_conv_tier, sp_conv_label = "TEASE", ""
     use_b0_as_primary = False
     sp_eb_key = "FULL_BOARD"
@@ -1879,6 +1918,16 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
     elif is_w17_18_rest_risk:
         sp_tier = "TOO_CLOSE"
         sp_conv_tier, sp_conv_label = "W17_18_REST_GUARD", "W17-18 Clinched/Rest Guard"
+    elif c4_gap >= 1.25 and c4_is_road_dog:
+        sp_tier = "SMASH"
+        sp_is_diamond = True
+        sp_is_gold_mine = True
+        sp_gold_mine_tier = "GOLD_MINE_ROAD_DOG"
+        sp_gold_mine_label = "[GOLD MINE] ROAD DOG (86.2% HO | EB 59.5%)"
+        sp_gold_mine_meta = dict(GOLD_MINE_META_NFL["GOLD_MINE_ROAD_DOG"])
+        sp_conv_tier = "GOLD_MINE_ROAD_DOG"
+        sp_conv_label = sp_gold_mine_label
+        sp_eb_key = "GOLD_MINE_ROAD_DOG"
     elif c4_gap >= 1.50 and c4_is_dog:
         sp_tier = "SMASH"
         sp_is_diamond = True
@@ -2059,6 +2108,8 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
         "sp_pick": f"{pick_team} {pick_line:+.1f}", "pick_fair": pick_fair, "sp_gap": sp_gap,
         "b0_gap": b0_gap, "c4_gap": c4_gap, "dual_core_agree": dual_agree,
         "sp_tier": sp_tier, "sp_is_diamond": sp_is_diamond,
+        "sp_is_gold_mine": sp_is_gold_mine, "sp_gold_mine_tier": sp_gold_mine_tier,
+        "sp_gold_mine_label": sp_gold_mine_label, "sp_gold_mine_meta": sp_gold_mine_meta,
         "sp_conv_tier": sp_conv_tier, "sp_conv_label": sp_conv_label,
         "sp_win_prob": round(sp_prob, 4), "sp_ev_pct": sp_ev,
         "sp_eb_mean": sp_eb_prof["eb_mean"], "sp_eb_cap_mult": sp_eb_prof["cap_mult"],
@@ -2132,6 +2183,8 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
             "home_txn_alert": bool(home_txn_notes), "away_txn_alert": bool(away_txn_notes),
             "net_home_edge": net_home_edge,
             "sp_is_diamond": sp_is_diamond, "tot_is_diamond": tot_is_diamond,
+            "sp_is_gold_mine": sp_is_gold_mine, "sp_gold_mine_tier": sp_gold_mine_tier,
+            "sp_gold_mine_label": sp_gold_mine_label, "sp_gold_mine_meta": sp_gold_mine_meta,
             "sp_conv_tier": sp_conv_tier, "sp_conv_label": sp_conv_label,
             "tot_conv_tier": tot_conv_tier, "tot_conv_label": tot_conv_label,
             "heavy_storm_guard": heavy_storm,
@@ -2327,8 +2380,17 @@ def _run_offline_self_test():
     k_g6 = calc_kicker_net_replacement_delta(9.0, 4.5, k_prior=5)
     assert k_g1["spread_delta"] < k_g2["spread_delta"] < 0.0 and k_g6["spread_delta"] == 0.0
 
+    # Test 13: NFL Gold Mine Identifiers (Road Dog >= 1.25 + R4 Playoff Dual-Core Raw Dog ML + Zero Emojis)
+    assert r_2lb["sp_is_gold_mine"] is True and r_2lb["sp_gold_mine_tier"] == "GOLD_MINE_ROAD_DOG"
+    assert r_2lb["sp_gold_mine_meta"]["eb_pct"] == 59.47 and r_2lb["sp_gold_mine_meta"]["n_5yr"] == 29
+    ml_r4_gm = evaluate_nfl_ml_side(fair_home_c4=1.2, fair_home_b0=1.0, is_away=True, ml_odds=+145, regime="R4_PLAYOFFS")
+    assert ml_r4_gm["is_gold_mine"] is True and ml_r4_gm["gold_mine_tier"] == "GOLD_MINE_PLAYOFF_RAW_DOG"
+    assert ml_r4_gm["gold_mine_meta"]["n_5yr"] == 9 and ml_r4_gm["gold_mine_meta"]["hit_5yr_pct"] == 88.9
+    for gm_lbl in (r_2lb["sp_gold_mine_label"], ml_r4_gm["gold_mine_label"]):
+        assert not any(ord(ch) > 0x2600 for ch in str(gm_lbl)), f"Emoji in Gold Mine label: {gm_lbl}"
+
     print(
-        f"[SELF-TEST PASS 12/12] nfl_core_engine_v253_2.py ({ENGINE_VERSION_NFL}) -- "
+        f"[SELF-TEST PASS 13/13] nfl_core_engine.py ({ENGINE_VERSION_NFL}) -- "
         f"ALL-POS 3-Path (QB/WR/RB/OT/LB/K) + 5-Game Fib Fade [1.0/0.618/0.382/0.236/0.146/0.0], "
         f"DOUBTFUL=0.95, OLB->EDGE/LB, Cliffs, Platt+EB Layer-2 & k_ML=0.140 VERIFIED!"
     )

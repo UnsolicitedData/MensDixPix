@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX v250.14 — LOCKED PURE-FOOTBALL CORE ENGINE (+ ROSTER TRANSACTIONS, DEPTH-CHART DIFFS, KICKER P3 FIB NET-REPLACEMENT, SPECIAL TEAMS EPA, BAROMETRIC STATION PRESSURE, SYMMETRIC NEUTRAL M11 & PLAYER-OWNERSHIP BOWL WIRE) (PRODUCTION MODULE — HEAVY-STORM PRECIP/WMO OVERHAUL + AUTO BOWL OPT-OUT/PORTAL ENGINE + AUTO NEUTRAL-SITE VENUE LOOKUP)
+DIXPIX v250.15 — LOCKED PURE-FOOTBALL CORE ENGINE (+ GOLD_MINE_CONF_CHAMP TAG) (+ ROSTER TRANSACTIONS, DEPTH-CHART DIFFS, KICKER P3 FIB NET-REPLACEMENT, SPECIAL TEAMS EPA, BAROMETRIC STATION PRESSURE, SYMMETRIC NEUTRAL M11 & PLAYER-OWNERSHIP BOWL WIRE) (PRODUCTION MODULE — HEAVY-STORM PRECIP/WMO OVERHAUL + AUTO BOWL OPT-OUT/PORTAL ENGINE + AUTO NEUTRAL-SITE VENUE LOOKUP)
 Validated across 322 NFL games (2025 W5-18 + 2026 W5-12) & 133 NCAA FBS games (2026 W12-13).
 v250.3 Upgrades:
   - Fixed Open-Meteo gust hijacking: anchored eff_wind_mph to sustained wind + damped/capped gust
@@ -2031,7 +2031,7 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
                             is_top25=False, neutral=False, away_tz_shift=0, away_name="", home_name="",
                             espn_home_qb_delta=0.0, espn_away_qb_delta=0.0,
                             espn_home_k_info=None, espn_away_k_info=None,
-                            home_elev_m=None, away_elev_m=None):
+                            home_elev_m=None, away_elev_m=None, is_conf_champ=False):
     """Evaluates an NCAA FBS game with 15-pass Ridge + Individual QB-vs-Havoc Mismatch + Real M12/M13."""
     ac, hc = map_code(away_code), map_code(home_code)
     am = ncaa_state["by_name"].get(norm_name(away_name)) or ncaa_state["by_code"].get(ac)
@@ -2144,6 +2144,20 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
     is_div = sp_gap > div_cap
     ncaa_sp_smash = (not is_div) and (abs(pick_line) <= BLOWOUT_SMASH_CAP) and (sp_gap >= 3.5)
     sp_tier = "DIVERGENCE" if is_div else ("SMASH" if ncaa_sp_smash else "TOO_CLOSE")
+    sp_is_gold_mine = bool(is_conf_champ and sp_tier == "SMASH")
+    sp_gold_mine_tier = "GOLD_MINE_CONF_CHAMP" if sp_is_gold_mine else ""
+    sp_gold_mine_label = (
+        f"[GOLD MINE] CONF CHAMP SMASH ({'Fav 4-0' if pick_line < 0 else '8-2 CC'} | 80.0% | n=10 | EB 54.9%)"
+        if sp_is_gold_mine else ""
+    )
+    sp_gold_mine_meta = (
+        {
+            "hit_5yr_pct": 80.0, "record_5yr": "8-2-1BB (All CC SMASH) | 4-0 (Favs)",
+            "eb_pct": 54.89, "n_5yr": 10, "roi_full_pct": 52.73,
+            "sample_note": "Ultra-rare (n=10, ~2/yr); 80.0% straight (+52.7% ROI), EB-shrunk 54.9%",
+            "rule": "CONF_CHAMP regime + frozen v250.14 SMASH (|gap| >= 3.50, zero alt lines)",
+        } if sp_is_gold_mine else None
+    )
 
     lg_tot = ncaa_state["lg_tot"]
     bt = lg_tot / 2.0
@@ -2196,7 +2210,10 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
         "league": "NCAA", "away": ac, "home": hc, "neutral": neutral,
         "fair_home_sp": fair_home_sp, "vegas_home_sp": vegas_home_sp,
         "sp_pick": f"{pick_team} {pick_line:+.1f}", "pick_fair": pick_fair, "sp_gap": sp_gap,
-        "sp_tier": sp_tier, "sp_win_prob": round(sp_prob, 4), "sp_ev_pct": sp_ev,
+        "sp_tier": sp_tier, "sp_is_gold_mine": sp_is_gold_mine,
+        "sp_gold_mine_tier": sp_gold_mine_tier, "sp_gold_mine_label": sp_gold_mine_label,
+        "sp_gold_mine_meta": sp_gold_mine_meta,
+        "sp_win_prob": round(sp_prob, 4), "sp_ev_pct": sp_ev,
         "divergence_quarantined": is_div, "top25_spread_quarantined": bool(is_top25 and is_div),
         "fair_tot": fair_tot, "vegas_tot": vegas_tot,
         "tot_pick": f"{tot_dir} {vegas_tot}", "tot_tier": tot_tier,
@@ -2231,6 +2248,10 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
             "away_txn_notes": list(a_ov.get("txn_notes") or []) + ([f"K: {nak_note}"] if nak_note else []),
             "home_txn_alert": bool(h_ov.get("txn_notes") or nhk_note),
             "away_txn_alert": bool(a_ov.get("txn_notes") or nak_note),
+            "sp_is_gold_mine": sp_is_gold_mine,
+            "sp_gold_mine_tier": sp_gold_mine_tier,
+            "sp_gold_mine_label": sp_gold_mine_label,
+            "sp_gold_mine_meta": sp_gold_mine_meta,
             "optout_home_diff": optout_home_diff,
             "home_qb": f"{h_qb.get('starter', 'Unknown')} (#{h_qb.get('starter_rank') or '--'}/{h_qb.get('pool_size') or '--'} | {h_qb.get('starter_100', 50.0)})",
             "away_qb": f"{a_qb.get('starter', 'Unknown')} (#{a_qb.get('starter_rank') or '--'}/{a_qb.get('pool_size') or '--'} | {a_qb.get('starter_100', 50.0)})",

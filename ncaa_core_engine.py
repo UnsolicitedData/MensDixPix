@@ -80,7 +80,7 @@ HEADERS = {
 # ==============================================================================
 # 1. UNIVERSAL SACRED GEOMETRY & LOCKED NCAA v1.0 CONSTANTS
 # ==============================================================================
-ENGINE_VERSION_NCAA = "v1.1.2_ncaa_c4c8_lcd_60_71_storm_lbl_fix"
+ENGINE_VERSION_NCAA = "v1.1.3_ncaa_c4c8_goldmine_confchamp"
 
 PHI = 1.618033988749895
 PI = 3.141592653589793
@@ -115,7 +115,20 @@ EB_PRIOR_N = 100.0
 FIB5_FADE_WEIGHTS = (1.000000, 0.618034, 0.381966, 0.236068, 0.145898, 0.000000)
 
 # Locked 23-Yr / Post-NIL Zero-Leakage LCD Badge Empirical Bayes Profiles (17,795 Clean Spreads)
+GOLD_MINE_META_NCAA = {
+    "GOLD_MINE_CONF_CHAMP": {
+        "hit_5yr_pct": 80.0,
+        "record_5yr": "8-2-1BB (All CC SMASH) | 4-0 (CC SMASH Favs)",
+        "eb_pct": 54.89,
+        "n_5yr": 10,
+        "roi_full_pct": 52.73,
+        "sample_note": "Ultra-rare (n=10, ~2/yr); 80.0% straight (+52.7% ROI, +5.27u), EB-shrunk 54.9% -- do not over-size",
+        "rule": "CONF_CHAMP regime (neutral-site converged L1 Ridge) + |Fair Spread - Vegas| >= 3.50 (zero alt lines)",
+    },
+}
+
 NCAA_EB_PROFILES = {
+    "GOLD_MINE_CONF_CHAMP":     {"eb_mean": 0.5489, "raw_pct": 80.00, "post_pct": 80.00, "alt6_pct": 90.0, "cap_mult": 1.05},
     "DIAMOND_HOT_DOG":          {"eb_mean": 0.6448, "raw_pct": 69.35, "post_pct": 70.97, "alt6_pct": 79.2, "cap_mult": 1.15},
     "DIAMOND_EARLY_BIG_DOG":    {"eb_mean": 0.6352, "raw_pct": 69.23, "post_pct": 66.67, "alt6_pct": 77.1, "cap_mult": 1.12},
     "DIAMOND_UNRK_ROAD_DOG":    {"eb_mean": 0.6110, "raw_pct": 63.48, "post_pct": 60.33, "alt6_pct": 75.2, "cap_mult": 1.08},
@@ -1151,6 +1164,8 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
     )
 
     sp_is_diamond = False
+    sp_is_gold_mine = False
+    sp_gold_mine_tier, sp_gold_mine_label, sp_gold_mine_meta = "", "", None
     use_c4_as_primary = False
     sp_conv_tier, sp_conv_label = "TEASE", ""
     sp_eb_key = "FULL_BOARD"
@@ -1167,6 +1182,16 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
     elif bowl_dog_guard:
         sp_tier = "TOO_CLOSE"
         sp_conv_tier, sp_conv_label = "BOWL_DOG_GUARD", "[GUARD] Non-CFP Bowl Portal/HC Veto"
+    # --- TIER 0: [GOLD MINE] CONFERENCE CHAMPIONSHIP CONVERGED SMASH (8-2 / 80.0% STRAIGHT | n=10 | EB 54.9%) ---
+    elif regime == "CONF_CHAMP" and c4_gap >= 3.50:
+        sp_tier, sp_is_diamond, sp_is_gold_mine, use_c4_as_primary = "SMASH", True, True, True
+        sp_gold_mine_tier = "GOLD_MINE_CONF_CHAMP"
+        _cc_sub = "Fav 4-0" if (not c4_is_dog) else "8-2 CC"
+        sp_gold_mine_label = f"[GOLD MINE] CONF CHAMP SMASH ({_cc_sub} | 80.0% | n=10 | EB 54.9%)"
+        sp_gold_mine_meta = dict(GOLD_MINE_META_NCAA["GOLD_MINE_CONF_CHAMP"])
+        sp_conv_tier = "GOLD_MINE_CONF_CHAMP"
+        sp_conv_label = sp_gold_mine_label
+        sp_eb_key = "GOLD_MINE_CONF_CHAMP"
     # --- TIER 1: [DIAMOND] 63.5%–71.6% STRAIGHT (-110) / 75%–81% ALT+6 (PRE-NIL & POST-NIL INVARIANT) ---
     elif c4_is_dog and c4_gap >= 4.0 and c4_streak_diff >= 2:
         sp_tier, sp_is_diamond, use_c4_as_primary = "SMASH", True, True
@@ -1330,6 +1355,8 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
         "sp_pick": f"{pick_team} {pick_line:+.1f}", "pick_fair": pick_fair, "sp_gap": sp_gap,
         "c4_gap": c4_gap, "c8_gap": c8_gap, "dual_core_agree": dual_agree,
         "sp_tier": sp_tier, "sp_is_diamond": sp_is_diamond,
+        "sp_is_gold_mine": sp_is_gold_mine, "sp_gold_mine_tier": sp_gold_mine_tier,
+        "sp_gold_mine_label": sp_gold_mine_label, "sp_gold_mine_meta": sp_gold_mine_meta,
         "sp_conv_tier": sp_conv_tier, "sp_conv_label": sp_conv_label,
         "sp_win_prob": round(sp_prob, 4), "sp_ev_pct": sp_ev,
         "sp_eb_mean": sp_eb_prof["eb_mean"], "sp_eb_cap_mult": sp_eb_prof["cap_mult"],
@@ -1390,6 +1417,8 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
             "home_txn_alert": bool(h_ov.get("txn_notes") or hk_note),
             "away_txn_alert": bool(a_ov.get("txn_notes") or ak_note),
             "sp_is_diamond": sp_is_diamond, "tot_is_diamond": tot_is_diamond,
+            "sp_is_gold_mine": sp_is_gold_mine, "sp_gold_mine_tier": sp_gold_mine_tier,
+            "sp_gold_mine_label": sp_gold_mine_label, "sp_gold_mine_meta": sp_gold_mine_meta,
             "sp_conv_tier": sp_conv_tier, "sp_conv_label": sp_conv_label,
             "tot_conv_tier": tot_conv_tier, "tot_conv_label": tot_conv_label,
             "home_qb": f"{h_qb.get('starter', 'Unknown')} (#{h_qb.get('starter_rank') or '--'}/{h_qb.get('pool_size') or '--'} | {h_qb.get('starter_100', 50.0)})",
@@ -1496,7 +1525,13 @@ def _run_offline_self_test():
     r_div = evaluate_ncaa_game(st, "KSU", "UGA", vegas_home_sp=+2.5, vegas_tot=52.5, wx_payload=calm_wx, week=9)
     assert r_div["sp_tier"] == "DIVERGENCE" and r_div["divergence_quarantined"] is True
 
-    print(f"[SELF-TEST PASS 13/13] ncaa_core_engine.py ({ENGINE_VERSION_NCAA}) -- C4 Pure Physics, C8 Residual, All-Pos 3-Path + Fib5 Fade, Tightened DIAMOND/SNIPESHOT/ANCHOR Badges, Divergence/NY6/Bowl Guards & Totals Block-3 VERIFIED!")
+    # Test 14: NCAA Gold Mine Identifier (CONF_CHAMP SMASH >= 3.50 + n=10 & EB 54.9% disclosure + zero emojis)
+    r_cc_gm = evaluate_ncaa_game(st, "ALA", "UGA", vegas_home_sp=-1.5, vegas_tot=51.5, wx_payload=calm_wx, week=15, is_conf_champ=True, neutral=True)
+    assert r_cc_gm["sp_tier"] == "SMASH" and r_cc_gm["sp_is_gold_mine"] is True and r_cc_gm["sp_gold_mine_tier"] == "GOLD_MINE_CONF_CHAMP", r_cc_gm
+    assert r_cc_gm["sp_gold_mine_meta"]["n_5yr"] == 10 and r_cc_gm["sp_gold_mine_meta"]["eb_pct"] == 54.89
+    assert not any(ord(ch) > 0x2600 for ch in str(r_cc_gm["sp_gold_mine_label"]))
+
+    print(f"[SELF-TEST PASS 14/14] ncaa_core_engine.py ({ENGINE_VERSION_NCAA}) -- C4 Pure Physics, C8 Residual, All-Pos 3-Path + Fib5 Fade, GOLD MINE Conf Champ + DIAMOND/SNIPESHOT/ANCHOR Badges, Divergence/NY6/Bowl Guards & Totals Block-3 VERIFIED!")
 
 
 if __name__ == "__main__":
