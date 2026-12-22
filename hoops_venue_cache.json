@@ -1019,6 +1019,12 @@
     "lon": -74.01,
     "tz": -5
   },
+  "newark|nj|usa": {
+    "elev_m": 9,
+    "lat": 40.74,
+    "lon": -74.17,
+    "tz": -5
+  },
   "niagara falls|ny|usa": {
     "elev_m": 187,
     "lat": 43.09,
