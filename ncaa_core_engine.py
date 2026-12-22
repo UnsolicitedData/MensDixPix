@@ -80,7 +80,7 @@ HEADERS = {
 # ==============================================================================
 # 1. UNIVERSAL SACRED GEOMETRY & LOCKED NCAA v1.0 CONSTANTS
 # ==============================================================================
-ENGINE_VERSION_NCAA = "v1.1.3_ncaa_c4c8_goldmine_confchamp"
+ENGINE_VERSION_NCAA = "v1.1.4_ncaa_c4c8_apex_stack_goldmine"
 
 PHI = 1.618033988749895
 PI = 3.141592653589793
@@ -127,7 +127,34 @@ GOLD_MINE_META_NCAA = {
     },
 }
 
+APEX_STACK_META_NCAA = {
+    "APEX_NCAA_CONF_CHAMP": {
+        "layers": 4,
+        "hit_25yr_pct": 80.0,
+        "record_25yr": "8-2-1BB (All CC SMASH | Favs 4-0 | 90.0% +6 Alt)",
+        "eb_pct": 54.89,
+        "n_full": 10,
+        "roi_full_pct": 52.73,
+        "alt_pct": 90.0,
+        "sample_note": "4-Layer Neutral Converged Conf Champ (n=10): 80.0% Straight (+52.7% ROI) / 90.0% +6 Alt; EB 54.9%",
+        "rule": "CONF_CHAMP Neutral Regime + Converged L1 C4 Ridge + |C4 - Vegas| >= 3.50 + Non-Divergent / <=21.5 Cap",
+    },
+    "APEX_NCAA_TRENCH_HOT_DOG": {
+        "layers": 6,
+        "hit_25yr_pct": 70.97,
+        "record_25yr": "Post-NIL 71.0% | Full 70.4% Short Hot Dog | 79.2%+ +6 Alt",
+        "eb_pct": 64.48,
+        "n_full": 62,
+        "roi_full_pct": 35.48,
+        "alt_pct": 79.2,
+        "sample_note": "6-Layer Dual-Core Short Trench Hot Dog (Pre- & Post-NIL invariant): 70.4%-71.0% Straight / 79.2% +6 Alt; EB 64.5%",
+        "rule": "Underdog <=+7.0 + Dual-Core Agree (C4 >=4.0 & C8 >=1.5) + Def Stuff >+0.02 + Off Line Yds >+0.25 + Streak Diff >=+2 + Non-NY6",
+    },
+}
+
 NCAA_EB_PROFILES = {
+    "APEX_NCAA_CONF_CHAMP":     {"eb_mean": 0.5489, "raw_pct": 80.00, "post_pct": 80.00, "alt6_pct": 90.0, "cap_mult": 1.05},
+    "APEX_NCAA_TRENCH_HOT_DOG": {"eb_mean": 0.6448, "raw_pct": 70.40, "post_pct": 70.97, "alt6_pct": 79.2, "cap_mult": 1.15},
     "GOLD_MINE_CONF_CHAMP":     {"eb_mean": 0.5489, "raw_pct": 80.00, "post_pct": 80.00, "alt6_pct": 90.0, "cap_mult": 1.05},
     "DIAMOND_HOT_DOG":          {"eb_mean": 0.6448, "raw_pct": 69.35, "post_pct": 70.97, "alt6_pct": 79.2, "cap_mult": 1.15},
     "DIAMOND_EARLY_BIG_DOG":    {"eb_mean": 0.6352, "raw_pct": 69.23, "post_pct": 66.67, "alt6_pct": 77.1, "cap_mult": 1.12},
@@ -1166,6 +1193,8 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
     sp_is_diamond = False
     sp_is_gold_mine = False
     sp_gold_mine_tier, sp_gold_mine_label, sp_gold_mine_meta = "", "", None
+    sp_is_apex_stack = False
+    sp_apex_tier, sp_apex_label, sp_apex_meta, sp_apex_layers = "", "", None, 0
     use_c4_as_primary = False
     sp_conv_tier, sp_conv_label = "TEASE", ""
     sp_eb_key = "FULL_BOARD"
@@ -1182,23 +1211,34 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
     elif bowl_dog_guard:
         sp_tier = "TOO_CLOSE"
         sp_conv_tier, sp_conv_label = "BOWL_DOG_GUARD", "[GUARD] Non-CFP Bowl Portal/HC Veto"
-    # --- TIER 0: [GOLD MINE] CONFERENCE CHAMPIONSHIP CONVERGED SMASH (8-2 / 80.0% STRAIGHT | n=10 | EB 54.9%) ---
+    # --- TIER 0: [APEX STACK] + [GOLD MINE] CONFERENCE CHAMPIONSHIP CONVERGED SMASH (8-2 / 80.0% STRAIGHT | n=10 | EB 54.9%) ---
     elif regime == "CONF_CHAMP" and c4_gap >= 3.50:
         sp_tier, sp_is_diamond, sp_is_gold_mine, use_c4_as_primary = "SMASH", True, True, True
         sp_gold_mine_tier = "GOLD_MINE_CONF_CHAMP"
         _cc_sub = "Fav 4-0" if (not c4_is_dog) else "8-2 CC"
         sp_gold_mine_label = f"[GOLD MINE] CONF CHAMP SMASH ({_cc_sub} | 80.0% | n=10 | EB 54.9%)"
         sp_gold_mine_meta = dict(GOLD_MINE_META_NCAA["GOLD_MINE_CONF_CHAMP"])
+        sp_is_apex_stack = True
+        sp_apex_tier = "APEX_NCAA_CONF_CHAMP"
+        sp_apex_layers = 4
+        sp_apex_label = f"[APEX STACK 4L] CONF CHAMP ({_cc_sub} | 80.0% | EB 54.9%)"
+        sp_apex_meta = dict(APEX_STACK_META_NCAA["APEX_NCAA_CONF_CHAMP"])
         sp_conv_tier = "GOLD_MINE_CONF_CHAMP"
         sp_conv_label = sp_gold_mine_label
         sp_eb_key = "GOLD_MINE_CONF_CHAMP"
-    # --- TIER 1: [DIAMOND] 63.5%–71.6% STRAIGHT (-110) / 75%–81% ALT+6 (PRE-NIL & POST-NIL INVARIANT) ---
+    # --- TIER 1: [APEX STACK 6L] & [DIAMOND] 63.5%-71.6% STRAIGHT (-110) / 75%-81% ALT+6 (PRE-NIL & POST-NIL INVARIANT) ---
     elif c4_is_dog and c4_gap >= 4.0 and c4_streak_diff >= 2:
         sp_tier, sp_is_diamond, use_c4_as_primary = "SMASH", True, True
         sp_conv_tier = "DIAMOND_HOT_DOG"
         _sub_pct = "70.4%" if c4_pick_line <= 7.0 else "69.4%"
         sp_conv_label = f"[DIAMOND] HOT DOG (L1 {c4_gap:.1f} + Streak {c4_streak_diff:+d} | {_sub_pct})"
         sp_eb_key = "DIAMOND_HOT_DOG"
+        if c4_pick_line <= 7.0 and dual_agree and c8_gap >= 1.50 and trench_pos:
+            sp_is_apex_stack = True
+            sp_apex_tier = "APEX_NCAA_TRENCH_HOT_DOG"
+            sp_apex_layers = 6
+            sp_apex_label = f"[APEX STACK 6L] TRENCH HOT DOG (L1 {c4_gap:.1f}/C8 {c8_gap:.1f} | 71.0% | EB 64.5%)"
+            sp_apex_meta = dict(APEX_STACK_META_NCAA["APEX_NCAA_TRENCH_HOT_DOG"])
     elif regime == "W1_4_EARLY" and c8_is_dog and c8_pick_line >= 10.5 and c8_gap >= 1.50 and c4_signed_on_c8 >= 2.50:
         sp_tier, sp_is_diamond = "SMASH", True
         sp_conv_tier = "DIAMOND_EARLY_BIG_DOG"
@@ -1357,6 +1397,8 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
         "sp_tier": sp_tier, "sp_is_diamond": sp_is_diamond,
         "sp_is_gold_mine": sp_is_gold_mine, "sp_gold_mine_tier": sp_gold_mine_tier,
         "sp_gold_mine_label": sp_gold_mine_label, "sp_gold_mine_meta": sp_gold_mine_meta,
+        "sp_is_apex_stack": sp_is_apex_stack, "sp_apex_tier": sp_apex_tier,
+        "sp_apex_label": sp_apex_label, "sp_apex_meta": sp_apex_meta, "sp_apex_layers": sp_apex_layers,
         "sp_conv_tier": sp_conv_tier, "sp_conv_label": sp_conv_label,
         "sp_win_prob": round(sp_prob, 4), "sp_ev_pct": sp_ev,
         "sp_eb_mean": sp_eb_prof["eb_mean"], "sp_eb_cap_mult": sp_eb_prof["cap_mult"],
@@ -1419,6 +1461,8 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
             "sp_is_diamond": sp_is_diamond, "tot_is_diamond": tot_is_diamond,
             "sp_is_gold_mine": sp_is_gold_mine, "sp_gold_mine_tier": sp_gold_mine_tier,
             "sp_gold_mine_label": sp_gold_mine_label, "sp_gold_mine_meta": sp_gold_mine_meta,
+            "sp_is_apex_stack": sp_is_apex_stack, "sp_apex_tier": sp_apex_tier,
+            "sp_apex_label": sp_apex_label, "sp_apex_layers": sp_apex_layers,
             "sp_conv_tier": sp_conv_tier, "sp_conv_label": sp_conv_label,
             "tot_conv_tier": tot_conv_tier, "tot_conv_label": tot_conv_label,
             "home_qb": f"{h_qb.get('starter', 'Unknown')} (#{h_qb.get('starter_rank') or '--'}/{h_qb.get('pool_size') or '--'} | {h_qb.get('starter_100', 50.0)})",
@@ -1525,13 +1569,21 @@ def _run_offline_self_test():
     r_div = evaluate_ncaa_game(st, "KSU", "UGA", vegas_home_sp=+2.5, vegas_tot=52.5, wx_payload=calm_wx, week=9)
     assert r_div["sp_tier"] == "DIVERGENCE" and r_div["divergence_quarantined"] is True
 
-    # Test 14: NCAA Gold Mine Identifier (CONF_CHAMP SMASH >= 3.50 + n=10 & EB 54.9% disclosure + zero emojis)
-    r_cc_gm = evaluate_ncaa_game(st, "ALA", "UGA", vegas_home_sp=-1.5, vegas_tot=51.5, wx_payload=calm_wx, week=15, is_conf_champ=True, neutral=True)
+    # Test 14: NCAA Gold Mine Identifier (CONF_CHAMP SMASH >= 3.50 + <3.50 stays TOO_CLOSE + n=10 & EB 54.9% disclosure + zero emojis)
+    r_cc_small = evaluate_ncaa_game(st, "ALA", "UGA", vegas_home_sp=-1.5, vegas_tot=51.5, wx_payload=calm_wx, week=15, is_conf_champ=True, neutral=True)
+    assert r_cc_small["sp_is_gold_mine"] is False and r_cc_small["sp_tier"] == "TOO_CLOSE", r_cc_small
+    r_cc_gm = evaluate_ncaa_game(st, "ALA", "UGA", vegas_home_sp=+0.5, vegas_tot=51.5, wx_payload=calm_wx, week=15, is_conf_champ=True, neutral=True)
     assert r_cc_gm["sp_tier"] == "SMASH" and r_cc_gm["sp_is_gold_mine"] is True and r_cc_gm["sp_gold_mine_tier"] == "GOLD_MINE_CONF_CHAMP", r_cc_gm
     assert r_cc_gm["sp_gold_mine_meta"]["n_5yr"] == 10 and r_cc_gm["sp_gold_mine_meta"]["eb_pct"] == 54.89
     assert not any(ord(ch) > 0x2600 for ch in str(r_cc_gm["sp_gold_mine_label"]))
 
-    print(f"[SELF-TEST PASS 14/14] ncaa_core_engine.py ({ENGINE_VERSION_NCAA}) -- C4 Pure Physics, C8 Residual, All-Pos 3-Path + Fib5 Fade, GOLD MINE Conf Champ + DIAMOND/SNIPESHOT/ANCHOR Badges, Divergence/NY6/Bowl Guards & Totals Block-3 VERIFIED!")
+    # Test 15: NCAA [APEX STACK] 4L Conf Champ (80.0%) & 6L Dual-Core Short Trench Hot Dog (71.0% / 79.2% Alt+6) + Zero Emojis
+    assert r_cc_gm["sp_is_apex_stack"] is True and r_cc_gm["sp_apex_tier"] == "APEX_NCAA_CONF_CHAMP" and r_cc_gm["sp_apex_layers"] == 4
+    assert r_dog["sp_is_apex_stack"] is True and r_dog["sp_apex_tier"] == "APEX_NCAA_TRENCH_HOT_DOG" and r_dog["sp_apex_layers"] == 6, r_dog
+    for n_lbl in (r_cc_gm["sp_apex_label"], r_dog["sp_apex_label"]):
+        assert not any(ord(ch) > 0x2600 for ch in str(n_lbl)), f"Emoji in NCAA Apex label: {n_lbl}"
+
+    print(f"[SELF-TEST PASS 15/15] ncaa_core_engine.py ({ENGINE_VERSION_NCAA}) -- APEX STACK (4L Conf Champ + 6L Trench Hot Dog) + GOLD MINE + C4/C8 + All-Pos 3-Path + Fib5 Fade + Totals Block-3 VERIFIED!")
 
 
 if __name__ == "__main__":

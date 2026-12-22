@@ -58,7 +58,7 @@ HEADERS = {
 # ==============================================================================
 # 1. UNIVERSAL SACRED GEOMETRY & LOCKED v253.0 NFL CONSTANTS
 # ==============================================================================
-ENGINE_VERSION_NFL = "v253.3_nfl_allpos3p_fib5_goldmine_diamond"
+ENGINE_VERSION_NFL = "v253.4_nfl_allpos3p_fib5_apex_stack_goldmine"
 
 PHI = 1.618033988749895
 PI = 3.141592653589793
@@ -117,7 +117,101 @@ GOLD_MINE_META_NFL = {
     },
 }
 
+APEX_STACK_META_NFL = {
+    "APEX_NFL_10L_ROAD_DOG": {
+        "layers": 10,
+        "hit_25yr_pct": 93.8,
+        "record_25yr": "15-1 (2002-26 | 5/5 Eras | 12/13 Yrs | 93.8% ML SU)",
+        "eb_pct": 58.09,
+        "n_full": 16,
+        "roi_full_pct": 79.0,
+        "p_value": 0.0005,
+        "alt_pct": 93.8,
+        "sample_note": "10-Layer Max Apex (n=16, 5/5 eras, p=0.0005): 15-1 ATS & 15-1 SU ML as +1..+4 Road Dog; EB 58.1%",
+        "rule": "Divisional + Road + Dog + Short <=6.5 + Wk>=10 + Net EPA >+2.0 + Rush >+1.0 + TE >+0.5 + Pass-Pro >+0.3 + Underrated Margin >+2.0",
+    },
+    "APEX_NFL_8L_DIV_ROAD_DOG": {
+        "layers": 8,
+        "hit_25yr_pct": 79.5,
+        "record_25yr": "31-8 (2002-26 | 5/5 Eras | 15/18 Yrs | 84.6% +6 Alt)",
+        "eb_pct": 59.99,
+        "n_full": 39,
+        "roi_full_pct": 51.7,
+        "p_value": 0.0004,
+        "alt_pct": 84.6,
+        "sample_note": "8-Layer Div Road Dog (n=39, 5/5 eras, p=0.0004): 31-8 (79.5% ATS / 84.6% +6 Alt); EB 60.0%",
+        "rule": "Divisional + Road + Dog + Short <=6.5 + Low Tot <=43.5 + Wk>=10 + Net EPA >+2.0 + Fade Opp 3g Havoc >=+3.0",
+    },
+    "APEX_NFL_7L_ROAD_TRENCH": {
+        "layers": 7,
+        "hit_25yr_pct": 78.7,
+        "record_25yr": "37-10 (2002-26 | 5/5 Eras | 18/21 Yrs | 83.0% +6 Alt)",
+        "eb_pct": 60.80,
+        "n_full": 47,
+        "roi_full_pct": 50.3,
+        "p_value": 0.0002,
+        "alt_pct": 83.0,
+        "sample_note": "7-Layer Div Road Trench/TO Fade (n=47, 5/5 eras, p=0.0002): 37-10 (78.7% ATS / 72.3% SU ML); EB 60.8%",
+        "rule": "Divisional + Road + Wk>=10 + Net EPA >+2.0 + Rush >+1.0 + Fade Opp 3g TO >=2.0 + Fade Opp 3g Havoc >=+3.0",
+    },
+    "APEX_NFL_6L_GRIND_UNDER": {
+        "layers": 6,
+        "hit_25yr_pct": 79.4,
+        "record_25yr": "27-7 (2002-26 | 5/5 Eras | 12/15 Yrs | 82.4% Safe+4)",
+        "eb_pct": 59.24,
+        "n_full": 34,
+        "roi_full_pct": 51.6,
+        "p_value": 0.0011,
+        "alt_pct": 82.4,
+        "sample_note": "6-Layer Outdoor Late Sack/TO Grind Under (n=34, 5/5 eras, p=0.0011): 27-7 (79.4% / 82.4% Safe+4); EB 59.2%",
+        "rule": "Outdoor + Wk>=11 + Short <=6.5 + Comb Def Sacks >=5.2 + Comb 3g TO >=3.5 + Comb Pass EPA <=0.0",
+    },
+    "APEX_NFL_8L_DIV_HIGH_UNDER": {
+        "layers": 8,
+        "hit_25yr_pct": 77.1,
+        "record_25yr": "27-8 (2002-26 | 5/5 Eras | 13/16 Yrs | 82.9% Safe+4)",
+        "eb_pct": 58.80,
+        "n_full": 35,
+        "roi_full_pct": 47.3,
+        "p_value": 0.0023,
+        "alt_pct": 82.9,
+        "sample_note": "8-Layer Div High-Line Over-Fade Under (n=35, 5/5 eras, p=0.0023): 27-8 (77.1% / 82.9% Safe+4); EB 58.8%",
+        "rule": "Divisional + Wk>=11 + Line >=46.5 + Comb Scoring >=46 + Fade Szn Over >=+1.5 + Comb Havoc >=26 + Comb 3g TO >=3.5 + Comb Rush EPA <=-1.0",
+    },
+    "APEX_NFL_8L_DOME_REBOUND_OVER": {
+        "layers": 8,
+        "hit_25yr_pct": 100.0,
+        "record_25yr": "12-0 (2002-26 | 5/5 Eras | 7/7 Yrs | 100.0% Safe-4)",
+        "eb_pct": 57.48,
+        "n_full": 12,
+        "roi_full_pct": 90.9,
+        "p_value": 0.0004,
+        "alt_pct": 100.0,
+        "sample_note": "8-Layer Dome Low-Var Rebound Over (n=12, 5/5 eras, p=0.0004): 12-0 (100.0% Straight & Safe-4); EB 57.5%",
+        "rule": "Dome + Non-Div + Wk<=12 + Line <=45.5 + Short <=6.5 + Comb Scoring <=42 + Fade Szn Under <=-1.5 + Comb 3g TO <=2.0",
+    },
+    "APEX_NFL_5L_CLEAN_AIR_OVER": {
+        "layers": 5,
+        "hit_25yr_pct": 78.8,
+        "record_25yr": "26-7 (2002-26 | 4/5+1T Eras | 13/17 Yrs | 90.9% Safe-4)",
+        "eb_pct": 58.93,
+        "n_full": 33,
+        "roi_full_pct": 50.4,
+        "p_value": 0.0016,
+        "alt_pct": 90.9,
+        "sample_note": "5-Layer Clean Air-Raid Over (n=33, p=0.0016): 26-7 (78.8% Straight / 90.9% Safe-4); EB 58.9%",
+        "rule": "Line <=45.5 + Short <=6.5 + Comb Pass EPA >=+2.0 + Comb Def Sacks <=4.2 + Comb 3g TO <=2.0 (Dry/No Heavy Storm)",
+    },
+}
+
 EB_TIER_PROFILES = {
+    "APEX_NFL_10L_ROAD_DOG":         {"w": 15,   "l": 1,    "eb_mean": 0.5809, "cap_mult": 1.15},
+    "APEX_NFL_8L_DIV_ROAD_DOG":      {"w": 31,   "l": 8,    "eb_mean": 0.5999, "cap_mult": 1.15},
+    "APEX_NFL_7L_ROAD_TRENCH":       {"w": 37,   "l": 10,   "eb_mean": 0.6080, "cap_mult": 1.15},
+    "APEX_NFL_6L_GRIND_UNDER":       {"w": 27,   "l": 7,    "eb_mean": 0.5924, "cap_mult": 1.14},
+    "APEX_NFL_8L_DIV_HIGH_UNDER":    {"w": 27,   "l": 8,    "eb_mean": 0.5880, "cap_mult": 1.14},
+    "APEX_NFL_8L_DOME_REBOUND_OVER": {"w": 12,   "l": 0,    "eb_mean": 0.5748, "cap_mult": 1.14},
+    "APEX_NFL_5L_CLEAN_AIR_OVER":    {"w": 26,   "l": 7,    "eb_mean": 0.5893, "cap_mult": 1.14},
     "GOLD_MINE_ROAD_DOG":    {"w": 63,   "l": 31,   "eb_mean": 0.5947, "cap_mult": 1.14},
     "DIAMOND_BLUE_MOON_DOG": {"w": 59,   "l": 32,   "eb_mean": 0.5831, "cap_mult": 1.11},
     "DIAMOND_SHORT_CLIFF":   {"w": 116,  "l": 71,   "eb_mean": 0.5867, "cap_mult": 1.12},
@@ -725,6 +819,8 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
     team_surp_hist = defaultdict(list)
     team_comp_weeks = defaultdict(list)
     team_pa_raw = defaultdict(list)
+    team_margin_raw = defaultdict(list)
+    team_actual_tot_raw = defaultdict(list)
 
     for r in csv.DictReader(io.StringIO(games_txt)):
         gt = (r.get("game_type") or "REG").upper()
@@ -759,6 +855,11 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
         team_comp_weeks[ac].append(wk)
         team_pa_raw[hc].append((wk, float(as_)))
         team_pa_raw[ac].append((wk, float(hs)))
+        team_margin_raw[hc].append((wk, float(hs) - float(as_)))
+        team_margin_raw[ac].append((wk, float(as_) - float(hs)))
+        _tot_gm = float(hs) + float(as_)
+        team_actual_tot_raw[hc].append((wk, _tot_gm))
+        team_actual_tot_raw[ac].append((wk, _tot_gm))
         if gt == "REG":
             if hs > as_:
                 team_wins[hc] += 1
@@ -1115,6 +1216,7 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
         }
 
     pbp_u, havoc_raw, st_epa_raw = {}, {}, {}
+    apex_wk_raw = defaultdict(lambda: {"pass_epa": 0.0, "rush_epa": 0.0, "sacks_taken": 0.0, "def_sacks": 0.0, "to_forced": 0.0, "havoc_pts": 0.0})
     hid_raw = defaultdict(lambda: {"pen_pre": 0.0, "punt_net_sum": 0.0, "punt_cnt": 0, "pass_yds": 0.0, "wks": set()})
 
     url_pbp = f"https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_{season}.csv.gz"
@@ -1181,6 +1283,20 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
                 is_pbu = 1 if (r.get("pass_defense_1_player_id") or "").strip() else 0
                 if is_int or is_ff or is_sk or is_tfl or is_pbu:
                     hv["events"] += 1.0
+                _qh_apex = int(fval(r, "qb_hit", default=0) or 0)
+                _ax_o = apex_wk_raw[(wk, ot)]
+                _ax_d = apex_wk_raw[(wk, dt)]
+                if pt == "pass":
+                    _ax_o["pass_epa"] += float(epa)
+                    if is_sk:
+                        _ax_o["sacks_taken"] += 1.0
+                else:
+                    _ax_o["rush_epa"] += float(epa)
+                if is_sk:
+                    _ax_d["def_sacks"] += 1.0
+                if is_int or is_ff:
+                    _ax_d["to_forced"] += float(is_int + is_ff)
+                _ax_d["havoc_pts"] += (1.5 * is_sk + 1.0 * is_tfl + 0.5 * _qh_apex + 2.5 * is_int + 1.5 * is_ff + 0.75 * is_pbu)
 
                 qtr = int(fval(r, "qtr", default=0) or 0)
                 wp_v = fval(r, "wp", default=0.5)
@@ -1354,6 +1470,18 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
                 "last3_team_weeks": team_last3_weeks.get(t, []),
                 "last5_team_weeks": team_last5_weeks.get(t, []),
                 "surp_last3": [x[1] for x in sorted(team_surp_hist.get(t, []), key=lambda z: z[0])[-3:]],
+                "pre_gp": gp,
+                "pre_pass_epa_pg": round(sum(apex_wk_raw[(g["wk"], t)]["pass_epa"] for g in gl) / gp, 3),
+                "pre_rush_epa_pg": round(sum(apex_wk_raw[(g["wk"], t)]["rush_epa"] for g in gl) / gp, 3),
+                "pre_net_epa_pg": round(sum(apex_wk_raw[(g["wk"], t)]["pass_epa"] + apex_wk_raw[(g["wk"], t)]["rush_epa"] for g in gl) / gp, 3),
+                "pre_sacks_taken_pg": round(sum(apex_wk_raw[(g["wk"], t)]["sacks_taken"] for g in gl) / gp, 3),
+                "pre_def_sacks_pg": round(sum(apex_wk_raw[(g["wk"], t)]["def_sacks"] for g in gl) / gp, 3),
+                "pre_havoc_pts_pg": round(sum(apex_wk_raw[(g["wk"], t)]["havoc_pts"] for g in gl) / gp, 3),
+                "pre3_havoc_pts_pg": round(sum(apex_wk_raw[(wk_x, t)]["havoc_pts"] for wk_x in team_last3_weeks.get(t, [])) / max(1, len(team_last3_weeks.get(t, []))), 3),
+                "pre3_to_forced_pg": round(sum(apex_wk_raw[(wk_x, t)]["to_forced"] for wk_x in team_last3_weeks.get(t, [])) / max(1, len(team_last3_weeks.get(t, []))), 3),
+                "pre_margin_pg": round(sum(x[1] for x in team_margin_raw.get(t, [])) / max(1, len(team_margin_raw.get(t, []))), 3),
+                "pre_actual_tot_pg": round(sum(x[1] for x in team_actual_tot_raw.get(t, [])) / max(1, len(team_actual_tot_raw.get(t, []))), 3),
+                "pre_tot_err_pg": round(sum(x[1] for x in team_surp_hist.get(t, [])) / max(1, len(team_surp_hist.get(t, []))), 3),
                 "st_epa_pg": round(
                     (sum((0.92 ** max(0, eff_max_wk - g["wk"])) * sum(st_epa_raw.get((g["wk"], t), [])) for g in gl) / (ws + 4.0)),
                     3,
@@ -1905,9 +2033,40 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
     sp_is_diamond = False
     sp_is_gold_mine = False
     sp_gold_mine_tier, sp_gold_mine_label, sp_gold_mine_meta = "", "", None
+    sp_is_apex_stack = False
+    sp_apex_tier, sp_apex_label, sp_apex_meta, sp_apex_layers = "", "", None, 0
     sp_conv_tier, sp_conv_label = "TEASE", ""
     use_b0_as_primary = False
     sp_eb_key = "FULL_BOARD"
+
+    # Pre-Game Zero-Leakage 25-Year Apex Stack Telemetry (strictly entering team stats, gp >= 3)
+    h_pre_gp = int(hu.get("pre_gp", 0) or 0)
+    a_pre_gp = int(au.get("pre_gp", 0) or 0)
+    apex_gp_ok = (h_pre_gp >= 3 and a_pre_gp >= 3)
+    a_net_epa_diff = float(au.get("pre_net_epa_pg", 0.0) or 0.0) - float(hu.get("pre_net_epa_pg", 0.0) or 0.0)
+    a_rush_epa_diff = float(au.get("pre_rush_epa_pg", 0.0) or 0.0) - float(hu.get("pre_rush_epa_pg", 0.0) or 0.0)
+    a_te_epa_diff = float(au.get("te_rec_epa_pg", 0.0) or 0.0) - float(hu.get("te_rec_epa_pg", 0.0) or 0.0)
+    a_pass_pro_diff = float(hu.get("pre_sacks_taken_pg", 0.0) or 0.0) - float(au.get("pre_sacks_taken_pg", 0.0) or 0.0)
+    h_hav3_spike = float(hu.get("pre3_havoc_pts_pg", 0.0) or 0.0) - float(au.get("pre3_havoc_pts_pg", 0.0) or 0.0)
+    h_to3_spike = float(hu.get("pre3_to_forced_pg", 0.0) or 0.0)
+    a_margin_diff = float(au.get("pre_margin_pg", 0.0) or 0.0) - float(hu.get("pre_margin_pg", 0.0) or 0.0)
+    away_line = -float(vegas_home_sp)
+    a_margin_underrated = (a_margin_diff > (-away_line + 2.0))
+    # Strict No-Overrule Guardrail: Road Apex only fires when C4 already leans Away (or flat <= 0.25)
+    c4_allows_road_apex = (not c4_pick_home) or (c4_gap <= 0.25)
+    apex_10l_road_dog = bool(
+        apex_gp_ok and div_game and (away_line > 0.0) and is_short_spread and (game_wk >= 10)
+        and (a_net_epa_diff > 2.0) and (a_rush_epa_diff > 1.0) and (a_te_epa_diff > 0.5)
+        and (a_pass_pro_diff > 0.3) and a_margin_underrated and c4_allows_road_apex
+    )
+    apex_8l_road_dog = bool(
+        apex_gp_ok and div_game and (away_line > 0.0) and is_short_spread and (vegas_tot <= 43.5)
+        and (game_wk >= 10) and (a_net_epa_diff > 2.0) and (h_hav3_spike >= 3.0) and c4_allows_road_apex
+    )
+    apex_7l_road_trench = bool(
+        apex_gp_ok and div_game and (game_wk >= 10) and (a_net_epa_diff > 2.0)
+        and (a_rush_epa_diff > 1.0) and (h_to3_spike >= 2.0) and (h_hav3_spike >= 3.0) and c4_allows_road_apex
+    )
 
     if b0_gap > DIV_CAP_NFL_SP or c4_gap > DIV_CAP_NFL_SP:
         sp_tier = "DIVERGENCE"
@@ -1918,6 +2077,54 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
     elif is_w17_18_rest_risk:
         sp_tier = "TOO_CLOSE"
         sp_conv_tier, sp_conv_label = "W17_18_REST_GUARD", "W17-18 Clinched/Rest Guard"
+    elif apex_10l_road_dog:
+        sp_tier = "SMASH"
+        sp_is_diamond = True
+        sp_is_apex_stack = True
+        sp_apex_tier = "APEX_NFL_10L_ROAD_DOG"
+        sp_apex_layers = 10
+        sp_apex_label = "[APEX STACK 10L] DIV ROAD DOG (15-1 | 93.8% | EB 58.1%)"
+        sp_apex_meta = dict(APEX_STACK_META_NFL["APEX_NFL_10L_ROAD_DOG"])
+        if c4_gap >= 1.25 and c4_is_road_dog:
+            sp_is_gold_mine = True
+            sp_gold_mine_tier = "GOLD_MINE_ROAD_DOG"
+            sp_gold_mine_label = "[GOLD MINE] ROAD DOG (86.2% HO | EB 59.5%)"
+            sp_gold_mine_meta = dict(GOLD_MINE_META_NFL["GOLD_MINE_ROAD_DOG"])
+        sp_conv_tier = "APEX_NFL_10L_ROAD_DOG"
+        sp_conv_label = sp_apex_label
+        sp_eb_key = "APEX_NFL_10L_ROAD_DOG"
+    elif apex_8l_road_dog:
+        sp_tier = "SMASH"
+        sp_is_diamond = True
+        sp_is_apex_stack = True
+        sp_apex_tier = "APEX_NFL_8L_DIV_ROAD_DOG"
+        sp_apex_layers = 8
+        sp_apex_label = "[APEX STACK 8L] DIV ROAD DOG (31-8 | 79.5% | EB 60.0%)"
+        sp_apex_meta = dict(APEX_STACK_META_NFL["APEX_NFL_8L_DIV_ROAD_DOG"])
+        if c4_gap >= 1.25 and c4_is_road_dog:
+            sp_is_gold_mine = True
+            sp_gold_mine_tier = "GOLD_MINE_ROAD_DOG"
+            sp_gold_mine_label = "[GOLD MINE] ROAD DOG (86.2% HO | EB 59.5%)"
+            sp_gold_mine_meta = dict(GOLD_MINE_META_NFL["GOLD_MINE_ROAD_DOG"])
+        sp_conv_tier = "APEX_NFL_8L_DIV_ROAD_DOG"
+        sp_conv_label = sp_apex_label
+        sp_eb_key = "APEX_NFL_8L_DIV_ROAD_DOG"
+    elif apex_7l_road_trench:
+        sp_tier = "SMASH"
+        sp_is_diamond = True
+        sp_is_apex_stack = True
+        sp_apex_tier = "APEX_NFL_7L_ROAD_TRENCH"
+        sp_apex_layers = 7
+        sp_apex_label = "[APEX STACK 7L] ROAD TRENCH FADE (37-10 | 78.7% | EB 60.8%)"
+        sp_apex_meta = dict(APEX_STACK_META_NFL["APEX_NFL_7L_ROAD_TRENCH"])
+        if c4_gap >= 1.25 and c4_is_road_dog:
+            sp_is_gold_mine = True
+            sp_gold_mine_tier = "GOLD_MINE_ROAD_DOG"
+            sp_gold_mine_label = "[GOLD MINE] ROAD DOG (86.2% HO | EB 59.5%)"
+            sp_gold_mine_meta = dict(GOLD_MINE_META_NFL["GOLD_MINE_ROAD_DOG"])
+        sp_conv_tier = "APEX_NFL_7L_ROAD_TRENCH"
+        sp_conv_label = sp_apex_label
+        sp_eb_key = "APEX_NFL_7L_ROAD_TRENCH"
     elif c4_gap >= 1.25 and c4_is_road_dog:
         sp_tier = "SMASH"
         sp_is_diamond = True
@@ -2031,6 +2238,35 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
 
     under_triggers, over_triggers = [], []
     tot_is_diamond = False
+    tot_is_apex_stack = False
+    tot_apex_tier, tot_apex_label, tot_apex_meta, tot_apex_layers = "", "", None, 0
+
+    comb_pre_def_sacks = float(hu.get("pre_def_sacks_pg", 0.0) or 0.0) + float(au.get("pre_def_sacks_pg", 0.0) or 0.0)
+    comb_pre3_to = float(hu.get("pre3_to_forced_pg", 0.0) or 0.0) + float(au.get("pre3_to_forced_pg", 0.0) or 0.0)
+    comb_pre_pass_epa = float(hu.get("pre_pass_epa_pg", 0.0) or 0.0) + float(au.get("pre_pass_epa_pg", 0.0) or 0.0)
+    comb_pre_rush_epa = float(hu.get("pre_rush_epa_pg", 0.0) or 0.0) + float(au.get("pre_rush_epa_pg", 0.0) or 0.0)
+    comb_pre_havoc = float(hu.get("pre_havoc_pts_pg", 0.0) or 0.0) + float(au.get("pre_havoc_pts_pg", 0.0) or 0.0)
+    comb_pre_tot = (float(hu.get("pre_actual_tot_pg", lg_tot) or lg_tot) + float(au.get("pre_actual_tot_pg", lg_tot) or lg_tot)) / 2.0
+    comb_pre_tot_err = (float(hu.get("pre_tot_err_pg", 0.0) or 0.0) + float(au.get("pre_tot_err_pg", 0.0) or 0.0)) / 2.0
+
+    apex_6l_grind_u = bool(
+        apex_gp_ok and (not is_dome) and (game_wk >= 11) and is_short_spread
+        and (comb_pre_def_sacks >= 5.2) and (comb_pre3_to >= 3.5) and (comb_pre_pass_epa <= 0.0)
+    )
+    apex_8l_div_high_u = bool(
+        apex_gp_ok and div_game and (game_wk >= 11) and (vegas_tot >= 46.5)
+        and (comb_pre_tot >= 46.0) and (comb_pre_tot_err >= 1.5)
+        and (comb_pre_havoc >= 26.0) and (comb_pre3_to >= 3.5) and (comb_pre_rush_epa <= -1.0)
+    )
+    apex_8l_dome_rebound_o = bool(
+        apex_gp_ok and is_dome and (not div_game) and (game_wk <= 12)
+        and (vegas_tot <= 45.5) and is_short_spread
+        and (comb_pre_tot <= 42.0) and (comb_pre_tot_err <= -1.5) and (comb_pre3_to <= 2.0)
+    )
+    apex_5l_clean_air_o = bool(
+        apex_gp_ok and (not heavy_storm) and (vegas_tot <= 45.5) and is_short_spread
+        and (comb_pre_pass_epa >= 2.0) and (comb_pre_def_sacks <= 4.2) and (comb_pre3_to <= 2.0)
+    )
 
     if regime == "R4_PLAYOFFS":
         fair_tot = t3_phi
@@ -2046,6 +2282,14 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
                 over_triggers.append(("X17_PLAYOFFS_T3", f"Playoffs T3+Phi OVER (+{r4_gap:.1f})", r4_gap >= 2.5))
     else:
         fair_tot = tm2_v253
+        if apex_6l_grind_u:
+            under_triggers.append(("APEX_NFL_6L_GRIND_UNDER", "[APEX STACK 6L] GRIND UNDER (27-7 | 79.4% | EB 59.2%)", True))
+        if apex_8l_div_high_u:
+            under_triggers.append(("APEX_NFL_8L_DIV_HIGH_UNDER", "[APEX STACK 8L] DIV HIGH-LINE UNDER (27-8 | 77.1% | EB 58.8%)", True))
+        if apex_8l_dome_rebound_o and (not heavy_storm):
+            over_triggers.append(("APEX_NFL_8L_DOME_REBOUND_OVER", "[APEX STACK 8L] DOME REBOUND OVER (12-0 | 100.0% | EB 57.5%)", True))
+        if apex_5l_clean_air_o and (not heavy_storm):
+            over_triggers.append(("APEX_NFL_5L_CLEAN_AIR_OVER", "[APEX STACK 5L] CLEAN AIR OVER (26-7 | 78.8% | EB 58.9%)", True))
         if (not is_dome) and (eff_w >= 12.0) and (ol_k_clean_tot <= -0.35):
             under_triggers.append(("D_DOUBLE_UNDER", f"[DIAMOND] Wind+OL/K Double-Under ({eff_w:.0f}mph/{ol_k_clean_tot:+.2f})", True))
         if (not is_dome) and (eff_w >= 15.0 or heavy_storm):
@@ -2091,7 +2335,14 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
     tot_gap = round(abs(fair_tot - vegas_tot), 2)
     tot_prob_raw = win_prob(tot_gap, K_NFL, platt_lambda=1.0)
     tot_prob_cal = win_prob(tot_gap, K_NFL, platt_lambda=LAMBDA_OOS_TOTAL)
-    tot_eb_prof = EB_TIER_PROFILES["TOTALS_DIAMOND" if tot_is_diamond else ("TOTALS_SMASH" if raw_tot_smash else "FULL_BOARD")]
+    if raw_tot_smash and tot_conv_tier in APEX_STACK_META_NFL:
+        tot_is_apex_stack = True
+        tot_apex_tier = tot_conv_tier
+        tot_apex_meta = dict(APEX_STACK_META_NFL[tot_conv_tier])
+        tot_apex_layers = int(tot_apex_meta["layers"])
+        tot_apex_label = tot_conv_label.split(" + ")[0]
+    tot_eb_key = tot_apex_tier if tot_is_apex_stack else ("TOTALS_DIAMOND" if tot_is_diamond else ("TOTALS_SMASH" if raw_tot_smash else "FULL_BOARD"))
+    tot_eb_prof = EB_TIER_PROFILES.get(tot_eb_key, EB_TIER_PROFILES["FULL_BOARD"])
     tot_prob = max(tot_prob_cal, tot_eb_prof["eb_mean"]) if raw_tot_smash else tot_prob_cal
     tot_ev = ev_pct(tot_prob, -110)
     tot_tier = "DIVERGENCE" if tot_gap > DIV_CAP_TOTAL else ("SMASH" if raw_tot_smash else "TOO_CLOSE")
@@ -2110,6 +2361,8 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
         "sp_tier": sp_tier, "sp_is_diamond": sp_is_diamond,
         "sp_is_gold_mine": sp_is_gold_mine, "sp_gold_mine_tier": sp_gold_mine_tier,
         "sp_gold_mine_label": sp_gold_mine_label, "sp_gold_mine_meta": sp_gold_mine_meta,
+        "sp_is_apex_stack": sp_is_apex_stack, "sp_apex_tier": sp_apex_tier,
+        "sp_apex_label": sp_apex_label, "sp_apex_meta": sp_apex_meta, "sp_apex_layers": sp_apex_layers,
         "sp_conv_tier": sp_conv_tier, "sp_conv_label": sp_conv_label,
         "sp_win_prob": round(sp_prob, 4), "sp_ev_pct": sp_ev,
         "sp_eb_mean": sp_eb_prof["eb_mean"], "sp_eb_cap_mult": sp_eb_prof["cap_mult"],
@@ -2119,6 +2372,8 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
         "fair_tot": fair_tot, "vegas_tot": vegas_tot,
         "tot_pick": f"{tot_dir} {vegas_tot}", "tot_tier": tot_tier,
         "tot_is_diamond": tot_is_diamond,
+        "tot_is_apex_stack": tot_is_apex_stack, "tot_apex_tier": tot_apex_tier,
+        "tot_apex_label": tot_apex_label, "tot_apex_meta": tot_apex_meta, "tot_apex_layers": tot_apex_layers,
         "tot_conv_tier": tot_conv_tier, "tot_conv_label": tot_conv_label,
         "tot_win_prob": round(tot_prob, 4), "tot_ev_pct": tot_ev,
         "tot_eb_mean": tot_eb_prof["eb_mean"], "tot_eb_cap_mult": tot_eb_prof["cap_mult"],
@@ -2185,6 +2440,17 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
             "sp_is_diamond": sp_is_diamond, "tot_is_diamond": tot_is_diamond,
             "sp_is_gold_mine": sp_is_gold_mine, "sp_gold_mine_tier": sp_gold_mine_tier,
             "sp_gold_mine_label": sp_gold_mine_label, "sp_gold_mine_meta": sp_gold_mine_meta,
+            "sp_is_apex_stack": sp_is_apex_stack, "sp_apex_tier": sp_apex_tier,
+            "sp_apex_label": sp_apex_label, "sp_apex_layers": sp_apex_layers,
+            "tot_is_apex_stack": tot_is_apex_stack, "tot_apex_tier": tot_apex_tier,
+            "tot_apex_label": tot_apex_label, "tot_apex_layers": tot_apex_layers,
+            "apex_telemetry": {
+                "a_net_epa_diff": round(a_net_epa_diff, 2), "a_rush_epa_diff": round(a_rush_epa_diff, 2),
+                "a_te_epa_diff": round(a_te_epa_diff, 2), "a_pass_pro_diff": round(a_pass_pro_diff, 2),
+                "h_hav3_spike": round(h_hav3_spike, 2), "h_to3_spike": round(h_to3_spike, 2),
+                "comb_def_sacks": round(comb_pre_def_sacks, 2), "comb_to3": round(comb_pre3_to, 2),
+                "comb_pass_epa": round(comb_pre_pass_epa, 2), "comb_tot_err": round(comb_pre_tot_err, 2),
+            },
             "sp_conv_tier": sp_conv_tier, "sp_conv_label": sp_conv_label,
             "tot_conv_tier": tot_conv_tier, "tot_conv_label": tot_conv_label,
             "heavy_storm_guard": heavy_storm,
@@ -2194,8 +2460,15 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
 
 
 def _run_offline_self_test():
-    def _mk_u(rm, wins=8, st_epa=0.0, te_epa=0.25, pa_s=22.5, punt_n=41.5, d_pr_z=0.0, wr1=None):
+    def _mk_u(rm, wins=8, st_epa=0.0, te_epa=0.25, pa_s=22.5, punt_n=41.5, d_pr_z=0.0, wr1=None,
+              pre_gp=10, pass_epa=0.0, rush_epa=0.0, sacks_taken=2.2, def_sacks=2.2,
+              havoc_pts=11.0, hav3_pts=11.0, to3=1.2, margin=0.0, act_tot=45.0, tot_err=0.0):
         return {
+            "pre_gp": pre_gp, "pre_pass_epa_pg": pass_epa, "pre_rush_epa_pg": rush_epa,
+            "pre_net_epa_pg": pass_epa + rush_epa, "pre_sacks_taken_pg": sacks_taken,
+            "pre_def_sacks_pg": def_sacks, "pre_havoc_pts_pg": havoc_pts,
+            "pre3_havoc_pts_pg": hav3_pts, "pre3_to_forced_pg": to3,
+            "pre_margin_pg": margin, "pre_actual_tot_pg": act_tot, "pre_tot_err_pg": tot_err,
             "ridge_margin": rm, "power_pts": rm, "rating_100": 60.0,
             "adj_off_ppg": 23.0, "adj_def_ppg": 22.0, "pa_pg_shrunk": pa_s,
             "pass_yds_pg": 235.0, "punt_net_avg": punt_n, "te_rec_epa_pg": te_epa,
@@ -2389,10 +2662,45 @@ def _run_offline_self_test():
     for gm_lbl in (r_2lb["sp_gold_mine_label"], ml_r4_gm["gold_mine_label"]):
         assert not any(ord(ch) > 0x2600 for ch in str(gm_lbl)), f"Emoji in Gold Mine label: {gm_lbl}"
 
+    # Test 14: NFL Spread [APEX STACK] 10-Layer Max Apex Div Road Dog (15-1 / 93.8%) & 8-Layer Div Road Dog (31-8 / 79.5%)
+    st_ax = dict(st)
+    st_ax["teams"] = dict(st["teams"])
+    st_ax["teams"]["CIN"] = _mk_u(4.0, 9, st_epa=0.6, te_epa=1.4, pass_epa=4.5, rush_epa=2.0, sacks_taken=1.4, def_sacks=2.6, hav3_pts=10.0, to3=1.1, margin=4.5, act_tot=42.0, tot_err=-1.0)
+    st_ax["teams"]["PIT"] = _mk_u(0.5, 8, st_epa=-0.3, te_epa=0.1, pass_epa=0.5, rush_epa=0.0, sacks_taken=2.5, def_sacks=2.9, hav3_pts=14.5, to3=2.4, margin=-1.5, act_tot=42.0, tot_err=-1.0)
+    st_ax["teams_fast"] = dict(st["teams_fast"], CIN=st_ax["teams"]["CIN"], PIT=st_ax["teams"]["PIT"])
+    st_ax["upcoming_rest"] = dict(st["upcoming_rest"])
+    st_ax["upcoming_rest"][("CIN", "PIT")] = {"rest_diff": 0, "week": 14, "game_type": "REG", "div_game": 1, "surface": "grass", "short_week_flag": 0}
+    r_ax10 = evaluate_nfl_game(st_ax, "CIN", "PIT", -3.0, 42.5, {"is_dome": False, "temperature_f": 44.0, "wind_mph": 6.0, "eff_wind_mph": 6.0})
+    assert r_ax10["sp_tier"] == "SMASH" and r_ax10["sp_is_apex_stack"] is True and r_ax10["sp_apex_tier"] == "APEX_NFL_10L_ROAD_DOG", r_ax10
+    assert r_ax10["sp_apex_layers"] == 10 and r_ax10["sp_apex_meta"]["hit_25yr_pct"] == 93.8
+    # Drop pass-pro edge -> cleanly cascades to 8-Layer Div Road Dog (31-8 / 79.5%)!
+    st_ax["teams"]["PIT"] = dict(st_ax["teams"]["PIT"], pre_sacks_taken_pg=1.4)
+    r_ax8 = evaluate_nfl_game(st_ax, "CIN", "PIT", -3.0, 42.5, {"is_dome": False, "temperature_f": 44.0, "wind_mph": 6.0, "eff_wind_mph": 6.0})
+    assert r_ax8["sp_tier"] == "SMASH" and r_ax8["sp_is_apex_stack"] is True and r_ax8["sp_apex_tier"] == "APEX_NFL_8L_DIV_ROAD_DOG", r_ax8
+    assert r_ax8["sp_apex_layers"] == 8 and r_ax8["sp_apex_meta"]["hit_25yr_pct"] == 79.5
+
+    # Test 15: NFL Totals [APEX STACK] 6-Layer Grind Under (27-7 / 79.4%) & 8-Layer Dome Rebound Over (12-0 / 100.0%) + Zero Emojis
+    st_ax["teams"]["BAL"] = _mk_u(2.0, 9, pass_epa=-1.0, rush_epa=0.5, def_sacks=3.0, to3=2.0, act_tot=41.0, tot_err=-2.0)
+    st_ax["teams"]["CLE"] = _mk_u(-1.0, 6, pass_epa=-0.5, rush_epa=-0.5, def_sacks=2.8, to3=1.8, act_tot=41.0, tot_err=-2.0)
+    st_ax["teams_fast"]["BAL"] = st_ax["teams"]["BAL"]; st_ax["teams_fast"]["CLE"] = st_ax["teams"]["CLE"]
+    st_ax["upcoming_rest"][("BAL", "CLE")] = {"rest_diff": 0, "week": 14, "game_type": "REG", "div_game": 1, "surface": "grass", "short_week_flag": 0}
+    r_ax_u6 = evaluate_nfl_game(st_ax, "BAL", "CLE", +3.5, 44.5, {"is_dome": False, "temperature_f": 40.0, "wind_mph": 6.0, "eff_wind_mph": 6.0})
+    assert r_ax_u6["tot_tier"] == "SMASH" and r_ax_u6["tot_is_apex_stack"] is True and r_ax_u6["tot_apex_tier"] == "APEX_NFL_6L_GRIND_UNDER", r_ax_u6
+    assert r_ax_u6["tot_pick"].startswith("U ") and r_ax_u6["tot_apex_layers"] == 6
+
+    st_ax["teams"]["NO"] = _mk_u(1.0, 7, pass_epa=0.5, def_sacks=1.8, to3=0.8, act_tot=40.0, tot_err=-2.5)
+    st_ax["teams"]["MIA"] = _mk_u(1.0, 7, pass_epa=0.5, def_sacks=1.8, to3=0.9, act_tot=40.0, tot_err=-2.5)
+    st_ax["teams_fast"]["NO"] = st_ax["teams"]["NO"]; st_ax["teams_fast"]["MIA"] = st_ax["teams"]["MIA"]
+    st_ax["upcoming_rest"][("MIA", "NO")] = {"rest_diff": 0, "week": 10, "game_type": "REG", "div_game": 0, "surface": "fieldturf", "short_week_flag": 0}
+    r_ax_o8 = evaluate_nfl_game(st_ax, "MIA", "NO", -2.5, 44.5, {"is_dome": True, "temperature_f": 72.0, "wind_mph": 0.0, "eff_wind_mph": 0.0})
+    assert r_ax_o8["tot_tier"] == "SMASH" and r_ax_o8["tot_is_apex_stack"] is True and r_ax_o8["tot_apex_tier"] == "APEX_NFL_8L_DOME_REBOUND_OVER", r_ax_o8
+    assert r_ax_o8["tot_pick"].startswith("O ") and r_ax_o8["tot_apex_layers"] == 8
+    for ax_lbl in (r_ax10["sp_apex_label"], r_ax8["sp_apex_label"], r_ax_u6["tot_apex_label"], r_ax_o8["tot_apex_label"]):
+        assert not any(ord(ch) > 0x2600 for ch in str(ax_lbl)), f"Emoji in Apex label: {ax_lbl}"
+
     print(
-        f"[SELF-TEST PASS 13/13] nfl_core_engine.py ({ENGINE_VERSION_NFL}) -- "
-        f"ALL-POS 3-Path (QB/WR/RB/OT/LB/K) + 5-Game Fib Fade [1.0/0.618/0.382/0.236/0.146/0.0], "
-        f"DOUBTFUL=0.95, OLB->EDGE/LB, Cliffs, Platt+EB Layer-2 & k_ML=0.140 VERIFIED!"
+        f"[SELF-TEST PASS 15/15] nfl_core_engine.py ({ENGINE_VERSION_NFL}) -- "
+        f"APEX STACK (10L/8L/7L Spread + 6L/8L/5L Totals) + GOLD MINE + ALL-POS 3-Path + Fib5 Fade + Platt/EB + k_ML=0.140 VERIFIED!"
     )
 
 

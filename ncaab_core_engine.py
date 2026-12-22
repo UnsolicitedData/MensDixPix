@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — 13-MODULE HARDWOOD & BLOCK 3 CONVERGENCE CORE (v337.3 — GOLD MINE MARCH DOME UNDER & R1-R2 P1 ELITE)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — 13-MODULE HARDWOOD & BLOCK 3 CONVERGENCE CORE (v337.4 — APEX STACK + GOLD MINE MARCH DOME UNDER & R1-R2 P1 ELITE)
 100% Isolated from Football (v250_core_engine.py / scraper.py / data.json untouched).
 Synced 1:1 with js/math_engine.js (v335 DixPixNcaabEngine) & js/app_controller.js (v268.1 HoopsState).
 Validated out-of-sample across 2,419 D-I games (Early 2027 · Conf 2026 · March 2026): Block 3 5-Pack 55.7% (+17.2u), P1 Elite 59.4% (+29.9u).
@@ -61,6 +61,33 @@ NCAAB_DIV_CAP_TOP25_SP = 6.5
 NCAAB_DIV_CAP_UNRANKED_SP = 8.5
 NCAAB_DIV_CAP_TOTAL = 8.0
 NCAAB_BLOWOUT_CAP = 22.5
+
+ENGINE_VERSION_NCAAB = "v337.4_ncaab_block3_apex_stack_goldmine"
+
+APEX_STACK_META_NCAAB = {
+    "APEX_CBB_MARCH_R1_R2_P1": {
+        "layers": 8,
+        "hit_25yr_pct": 80.0,
+        "record_25yr": "16-3-1BB (2023-26 March R1-R2 | 7-0 in 2025 | 86.7% Alt)",
+        "eb_pct": 56.98,
+        "n_full": 20,
+        "roi_full_pct": 52.73,
+        "alt_pct": 86.7,
+        "sample_note": "8-Layer Early-Round March P1 Elite (n=20): 16-3-1BB (80.0% Straight / 86.7% Alt); EB 57.0% -- off in Conf Tourneys",
+        "rule": "MARCH_MADNESS + Early Round (FF/R64/R32) + Mature (>=8-10 GP) + Line Cap + C3 Ridge >=1.5 + Fade 3+W / PZ + PBP Clutch + No Rev Steam",
+    },
+    "APEX_CBB_MARCH_DOME_UNDER": {
+        "layers": 6,
+        "hit_25yr_pct": 80.0,
+        "record_25yr": "8-2-0BB (2022-26 March NFL Domes | 90.0% Safe Alt)",
+        "eb_pct": 54.89,
+        "n_full": 10,
+        "roi_full_pct": 52.73,
+        "alt_pct": 90.0,
+        "sample_note": "6-Layer March Madness NFL Dome Sightline Under (n=10): 8-2-0BB (80.0% Straight / 90.0% Safe Alt); EB 54.9%",
+        "rule": "MARCH_MADNESS + NFL Dome Sightline (-2.8% eFG) + Mature (>=10 GP) + T1 65%-Slow Tempo + Under >=2.5 + No Rev Steam",
+    },
+}
 
 GOLD_MINE_META_NCAAB = {
     "GOLD_MINE_MARCH_DOME_UNDER": {
@@ -2184,6 +2211,11 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
     sp_gold_mine_tier = "GOLD_MINE_MARCH_R1_R2_P1" if sp_is_gold_mine else ""
     sp_gold_mine_label = "[GOLD MINE] MARCH R1-R2 P1 ELITE (80.0% | n=20 | EB 57.0%)" if sp_is_gold_mine else ""
     sp_gold_mine_meta = dict(GOLD_MINE_META_NCAAB["GOLD_MINE_MARCH_R1_R2_P1"]) if sp_is_gold_mine else None
+    sp_is_apex_stack = bool(sp_is_gold_mine)
+    sp_apex_tier = "APEX_CBB_MARCH_R1_R2_P1" if sp_is_apex_stack else ""
+    sp_apex_layers = 8 if sp_is_apex_stack else 0
+    sp_apex_label = "[APEX STACK 8L] MARCH R1-R2 P1 ELITE (16-3-1BB | 80.0% | EB 57.0%)" if sp_is_apex_stack else ""
+    sp_apex_meta = dict(APEX_STACK_META_NCAAB["APEX_CBB_MARCH_R1_R2_P1"]) if sp_is_apex_stack else None
 
     tot_dir = "U" if fair_tot_tip < vegas_tot else "O"
     tot_gap = round(abs(fair_tot_tip - vegas_tot), 2)
@@ -2222,6 +2254,11 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
     tot_gold_mine_tier = "GOLD_MINE_MARCH_DOME_UNDER" if tot_is_gold_mine else ""
     tot_gold_mine_label = "[GOLD MINE] MARCH DOME UNDER (80.0% | n=10 | EB 54.9%)" if tot_is_gold_mine else ""
     tot_gold_mine_meta = dict(GOLD_MINE_META_NCAAB["GOLD_MINE_MARCH_DOME_UNDER"]) if tot_is_gold_mine else None
+    tot_is_apex_stack = bool(tot_is_gold_mine)
+    tot_apex_tier = "APEX_CBB_MARCH_DOME_UNDER" if tot_is_apex_stack else ""
+    tot_apex_layers = 6 if tot_is_apex_stack else 0
+    tot_apex_label = "[APEX STACK 6L] MARCH DOME UNDER (8-2-0BB | 80.0% | EB 54.9%)" if tot_is_apex_stack else ""
+    tot_apex_meta = dict(APEX_STACK_META_NCAAB["APEX_CBB_MARCH_DOME_UNDER"]) if tot_is_apex_stack else None
     if tot_is_gold_mine:
         tot_trigger_label = tot_gold_mine_label
         tot_priority = round(540.0 + tot_gap, 2)
@@ -2233,10 +2270,20 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
         "sp_gold_mine_tier": sp_gold_mine_tier,
         "sp_gold_mine_label": sp_gold_mine_label,
         "sp_gold_mine_meta": sp_gold_mine_meta,
+        "sp_is_apex_stack": sp_is_apex_stack,
+        "sp_apex_tier": sp_apex_tier,
+        "sp_apex_label": sp_apex_label,
+        "sp_apex_meta": sp_apex_meta,
+        "sp_apex_layers": sp_apex_layers,
         "tot_is_gold_mine": tot_is_gold_mine,
         "tot_gold_mine_tier": tot_gold_mine_tier,
         "tot_gold_mine_label": tot_gold_mine_label,
         "tot_gold_mine_meta": tot_gold_mine_meta,
+        "tot_is_apex_stack": tot_is_apex_stack,
+        "tot_apex_tier": tot_apex_tier,
+        "tot_apex_label": tot_apex_label,
+        "tot_apex_meta": tot_apex_meta,
+        "tot_apex_layers": tot_apex_layers,
         "sp_tier": sp_tier,
         "conv_tier": conv_tier,
         "conv_label": conv_label,
@@ -2375,8 +2422,11 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
         "sp_gap": sp_gap, "sp_win_prob": round(sp_prob, 4), "sp_ev_pct": sp_ev,
         "tournament_round": b3["tournament_round"],
         "sp_tier": b3["sp_tier"], "divergence_quarantined": b3["divergence_quarantined"],
+        "engine_version": ENGINE_VERSION_NCAAB,
         "sp_is_gold_mine": b3["sp_is_gold_mine"], "sp_gold_mine_tier": b3["sp_gold_mine_tier"],
         "sp_gold_mine_label": b3["sp_gold_mine_label"], "sp_gold_mine_meta": b3["sp_gold_mine_meta"],
+        "sp_is_apex_stack": b3["sp_is_apex_stack"], "sp_apex_tier": b3["sp_apex_tier"],
+        "sp_apex_label": b3["sp_apex_label"], "sp_apex_meta": b3["sp_apex_meta"], "sp_apex_layers": b3["sp_apex_layers"],
         "conv_tier": b3["conv_tier"], "conv_label": b3["conv_label"],
         "conv_priority": b3["conv_priority"], "hot_streak_veto": b3["hot_streak_veto"],
         "reverse_steam_veto": b3["reverse_steam_veto"], "steam_for_pick": b3["steam_for_pick"],
@@ -2386,6 +2436,8 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
         "tot_tier": b3["tot_tier"], "tot_divergence_quarantined": b3["tot_divergence_quarantined"],
         "tot_is_gold_mine": b3["tot_is_gold_mine"], "tot_gold_mine_tier": b3["tot_gold_mine_tier"],
         "tot_gold_mine_label": b3["tot_gold_mine_label"], "tot_gold_mine_meta": b3["tot_gold_mine_meta"],
+        "tot_is_apex_stack": b3["tot_is_apex_stack"], "tot_apex_tier": b3["tot_apex_tier"],
+        "tot_apex_label": b3["tot_apex_label"], "tot_apex_meta": b3["tot_apex_meta"], "tot_apex_layers": b3["tot_apex_layers"],
         "tot_trigger_label": b3["tot_trigger_label"], "tot_priority": b3["tot_priority"],
         "tot_reverse_steam_veto": b3["tot_reverse_steam_veto"],
         "safe_cushion": cushion,
@@ -2394,9 +2446,70 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
     }
 
 
+def _run_offline_self_test():
+    # Offline deterministic Block-3 + APEX STACK + GOLD MINE verification (0 network calls)
+    home_t = {"games_played": 28, "signed_streak": 4, "pace_poss": 64.0, "ftr": 30.0, "is_pressure_def": False, "is_zone_def": False}
+    away_t = {"games_played": 28, "signed_streak": 0, "pace_poss": 66.0, "ftr": 31.0, "is_pressure_def": False, "is_zone_def": False}
+    m8_calm = {"rest_delta": 0, "away_is_b2b": False, "home_is_b2b": False}
+    m11_flat = {"is_zone7_ascent": False}
+    m12_away_cft = {"clutch_ft_edge_home": -0.60, "clutch_full_edge_home": -0.50}
+
+    # Test 1: March Madness R64 TIER_A_X7 + NFL Dome Under -> Fires BOTH 8L Spread Apex & 6L Dome Under Apex!
+    b_mm = evaluate_ncaab_block3_convergence(
+        home_t, away_t, vegas_home_sp=-4.5, fair_home_tip=-2.0,
+        vegas_tot=144.5, fair_tot_tip=140.5, slow_pace=64.0, lg_sec=17.5,
+        m8=m8_calm, m11=m11_flat, m12=m12_away_cft, is_top25=False,
+        sightline_type="dome", postseason_regime="MARCH_MADNESS", tournament_round="R64",
+    )
+    assert b_mm["sp_tier"] == "SMASH" and b_mm["conv_tier"] == "TIER_A_X7", b_mm
+    assert b_mm["sp_is_gold_mine"] is True and b_mm["sp_is_apex_stack"] is True
+    assert b_mm["sp_apex_tier"] == "APEX_CBB_MARCH_R1_R2_P1" and b_mm["sp_apex_layers"] == 8
+    assert b_mm["tot_tier"] == "SMASH" and b_mm["tot_is_gold_mine"] is True and b_mm["tot_is_apex_stack"] is True
+    assert b_mm["tot_apex_tier"] == "APEX_CBB_MARCH_DOME_UNDER" and b_mm["tot_apex_layers"] == 6
+
+    # Test 2: Conference Tournament Guard -> Apex/Gold Mine strictly OFF in CONF_TOURNEY!
+    b_ct = evaluate_ncaab_block3_convergence(
+        home_t, away_t, vegas_home_sp=-4.5, fair_home_tip=-2.0,
+        vegas_tot=144.5, fair_tot_tip=140.5, slow_pace=64.0, lg_sec=17.5,
+        m8=m8_calm, m11=m11_flat, m12=m12_away_cft, is_top25=False,
+        sightline_type="dome", postseason_regime="CONF_TOURNEY", tournament_round="R64",
+    )
+    assert b_ct["sp_is_apex_stack"] is False and b_ct["tot_is_apex_stack"] is False
+
+    # Test 3: Sweet 16 (late round) -> Spread R1-R2 Apex OFF, Dome Under Apex still ON!
+    b_s16 = evaluate_ncaab_block3_convergence(
+        home_t, away_t, vegas_home_sp=-4.5, fair_home_tip=-2.0,
+        vegas_tot=144.5, fair_tot_tip=140.5, slow_pace=64.0, lg_sec=17.5,
+        m8=m8_calm, m11=m11_flat, m12=m12_away_cft, is_top25=False,
+        sightline_type="dome", postseason_regime="MARCH_MADNESS", tournament_round="Sweet 16",
+    )
+    assert b_s16["sp_is_apex_stack"] is False and b_s16["tot_is_apex_stack"] is True
+
+    # Test 4: Reverse-Steam Veto blocks both SMASH and Apex Stack when no injury is priced!
+    b_rv = evaluate_ncaab_block3_convergence(
+        home_t, away_t, vegas_home_sp=-4.5, fair_home_tip=-2.0,
+        vegas_tot=144.5, fair_tot_tip=140.5, slow_pace=64.0, lg_sec=17.5,
+        m8=m8_calm, m11=m11_flat, m12=m12_away_cft, is_top25=False,
+        sightline_type="dome", postseason_regime="MARCH_MADNESS", tournament_round="R64",
+        spread_steam_home=-2.5, total_steam=+3.0, has_priced_injury=False,
+    )
+    assert b_rv["sp_tier"] == "TOO_CLOSE" and b_rv["sp_is_apex_stack"] is False
+    assert b_rv["tot_tier"] == "TOO_CLOSE" and b_rv["tot_is_apex_stack"] is False
+
+    # Test 5: Zero emojis in Apex & Gold Mine labels
+    for lbl_c in (b_mm["sp_apex_label"], b_mm["tot_apex_label"], b_mm["sp_gold_mine_label"], b_mm["tot_gold_mine_label"]):
+        assert not any(ord(ch) > 0x2600 for ch in str(lbl_c)), f"Emoji in NCAAB Apex/GM label: {lbl_c}"
+
+    print(f"[SELF-TEST PASS 5/5] ncaab_core_engine.py ({ENGINE_VERSION_NCAAB}) -- APEX STACK (8L March R1-R2 P1 + 6L March Dome Under) + ConfT/Round/RevSteam Guards VERIFIED!")
+
+
 if __name__ == "__main__":
-    print(f"[NCAAB v337.0 Smoke Test] Building live {current_cbb_season()} D-I Men's CBB ratings + Block 3 PBP...")
-    st = build_live_ncaab_state()
-    print(f"  Teams Rated: {len(st['ranked'])} | PBP Games: {st['pbp_games_loaded']} | AP Top-25: {len(st['ranked_names'])}")
-    for r in st["ranked"][:5]:
-        print(f"    #{r['power_rank']:>2} {r['display_name']:<24} Net:{r['net_rtg']:+6.1f} | Pace:{r['pace_poss']:4.1f} | CFT:{r['clutch_ft_pct']:4.1f}% | Def:{r['def_style']:<10} | Stk:{r['signed_streak']:+d}")
+    import sys
+    if "--self-test" in sys.argv:
+        _run_offline_self_test()
+    else:
+        print(f"[NCAAB {ENGINE_VERSION_NCAAB} Smoke Test] Building live {current_cbb_season()} D-I Men's CBB ratings + Block 3 PBP...")
+        st = build_live_ncaab_state()
+        print(f"  Teams Rated: {len(st['ranked'])} | PBP Games: {st['pbp_games_loaded']} | AP Top-25: {len(st['ranked_names'])}")
+        for r in st["ranked"][:5]:
+            print(f"    #{r['power_rank']:>2} {r['display_name']:<24} Net:{r['net_rtg']:+6.1f} | Pace:{r['pace_poss']:4.1f} | CFT:{r['clutch_ft_pct']:4.1f}% | Def:{r['def_style']:<10} | Stk:{r['signed_streak']:+d}")

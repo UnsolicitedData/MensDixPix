@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v272.6 — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v272.8 — CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -211,6 +211,228 @@ function renderAnchorBadgeHTML(isAnchor, vehicles, compact = false) {
     const fullList = formatAnchorVehiclesFull(vehicles);
     const lbl = compact ? "ANCHOR · RR/PAT/L31/HNZ" : "ANCHOR · RR/PATENT/L31/HEINZ";
     return `<span class="badge b-cyan" title="Combinatoric Parlay Anchor: ${fullList}">${lbl}</span>`;
+}
+
+const GOLD_MINE_PROFILES = {
+    GOLD_MINE_ROAD_DOG: {
+        shortLabel: "[GOLD MINE] ROAD DOG (86.2% HO)",
+        hit5yrPct: 86.2,
+        record5yr: "25-4 (2023-26 HO) | 63-31 (15-26 Snap Era)",
+        ebPct: 59.47,
+        n5yr: 29,
+        nFull: 94,
+        roiFullPct: 27.95,
+        rule: "NFL Road Underdog + |v253 C4 Edge| >= 1.25 (straight -110, zero alt lines).",
+        sampleNote: "2023-26 Holdout: 25-4 (86.2%); 12-Yr Snap Era: 63-31 (67.0%, EB 59.5%, P(>BE)=97.7%, 9/12 prof yrs)."
+    },
+    GOLD_MINE_PLAYOFF_RAW_DOG: {
+        shortLabel: "[GOLD MINE] PLAYOFF RAW DOG (88.9% HO)",
+        hit5yrPct: 88.9,
+        record5yr: "8-1 (2023-26 Dual) | 8-2 (2022-26 All R4)",
+        ebPct: 55.80,
+        n5yr: 9,
+        nFull: 43,
+        roiFullPct: 33.50,
+        rule: "NFL R4 Playoffs (Wks 19-22) + Vegas Underdog ML + B0 & C4 Dual-Core Win% > 50.0% (k_ML=0.140).",
+        sampleNote: "Small sample (~2/yr): 8-1 Dual HO (88.9%), 8-2 All R4 22-26 (80.0%), 25-Yr 55.8% SU (+33.5% ROI, 5/5 eras)."
+    },
+    GOLD_MINE_CONF_CHAMP: {
+        shortLabel: "[GOLD MINE] CONF CHAMP SMASH (80.0%)",
+        hit5yrPct: 80.0,
+        record5yr: "8-2-1BB (All CC SMASH) | 4-0 (CC Favs)",
+        ebPct: 54.89,
+        n5yr: 10,
+        nFull: 10,
+        roiFullPct: 52.73,
+        rule: "NCAA FBS Conference Championship (neutral-site converged Ridge) + |Fair Spread - Vegas| >= 3.50 (straight -110).",
+        sampleNote: "Ultra-rare (n=10): 80.0% straight (+52.7% ROI), EB-shrunk 54.9% -- size strictly via Quarter-Kelly."
+    },
+    GOLD_MINE_MARCH_DOME_UNDER: {
+        shortLabel: "[GOLD MINE] MARCH DOME UNDER (80.0%)",
+        hit5yrPct: 80.0,
+        record5yr: "8-2-0BB (2022-26 March Madness)",
+        ebPct: 54.89,
+        n5yr: 10,
+        nFull: 10,
+        roiFullPct: 52.73,
+        rule: "March Madness + NFL Dome Sightline + Mature (>=10 GP) + T1 Fair Total <= Vegas - 2.5 (straight -110).",
+        sampleNote: "5-Yr March Madness NFL Domes (n=10): 8-2-0BB (80.0% straight, +52.7% ROI; 9-1 Safe Alt), EB 54.9%."
+    },
+    GOLD_MINE_MARCH_R1_R2_P1: {
+        shortLabel: "[GOLD MINE] MARCH R1-R2 P1 ELITE (80.0%)",
+        hit5yrPct: 80.0,
+        record5yr: "16-3-1BB (2023-26 R1-R2; 7-0 in 2025)",
+        ebPct: 56.98,
+        n5yr: 20,
+        nFull: 20,
+        roiFullPct: 52.73,
+        rule: "March Madness Opening Round / R64 / R32 + P1 Elite (TIER_A_X7 or TIER_B_X10, straight -110).",
+        sampleNote: "Early-round March Madness (n=20): 16-3-1BB (80.0% straight), EB 57.0% -- strictly off in Conf Tourneys."
+    }
+};
+
+function resolveGoldMineMeta(tierKey, rawMeta) {
+    const base = GOLD_MINE_PROFILES[tierKey] || null;
+    if (!base && !rawMeta) return null;
+    const m = rawMeta || {};
+    return {
+        shortLabel: (base && base.shortLabel) || "[GOLD MINE]",
+        hit5yrPct: Number(m.hit_5yr_pct !== undefined ? m.hit_5yr_pct : (base ? base.hit5yrPct : 80.0)),
+        record5yr: String(m.record_5yr || (base ? base.record5yr : "")),
+        ebPct: Number(m.eb_pct !== undefined ? m.eb_pct : (base ? base.ebPct : 55.0)),
+        n5yr: Number(m.n_5yr !== undefined ? m.n_5yr : (base ? base.n5yr : 10)),
+        nFull: Number(m.n_full !== undefined ? m.n_full : (base ? base.nFull : (m.n_5yr || 10))),
+        roiFullPct: Number(m.roi_full_pct !== undefined ? m.roi_full_pct : (base ? base.roiFullPct : 0.0)),
+        rule: String(m.rule || (base ? base.rule : "")),
+        sampleNote: String(m.sample_note || (base ? base.sampleNote : ""))
+    };
+}
+
+function buildGoldMineTipHTML(tierKey, label, rawMeta) {
+    const gm = resolveGoldMineMeta(tierKey, rawMeta);
+    if (!gm) return "";
+    const rows = [
+        _popRow("5-Yr / Holdout Straight", `${gm.hit5yrPct.toFixed(1)}% · ${gm.record5yr}`, "var(--gold)"),
+        _popRow("Sample Size (n) · EB%", `n=${gm.n5yr}${gm.nFull > gm.n5yr ? ` (Full n=${gm.nFull})` : ""} · EB ${gm.ebPct.toFixed(1)}%`, "var(--cyan)"),
+        _popRow("Historical Flat ROI", `${gm.roiFullPct > 0 ? "+" : ""}${gm.roiFullPct.toFixed(1)}% (Zero Alt Lines)`, "var(--emerald)")
+    ];
+    return `
+        <div class="dp-pop-head"><span style="color:var(--gold);">GOLD MINE IDENTIFIER</span><span>n=${gm.n5yr} · EB ${gm.ebPct.toFixed(1)}%</span></div>
+        <div class="dp-pop-why"><strong>${stripUiEmojis(label || gm.shortLabel)}</strong><br>${gm.rule}<br><span style="color:var(--text-3);">${gm.sampleNote}</span></div>
+        <div class="dp-pop-rows">${rows.join("")}</div>
+    `;
+}
+
+function renderGoldMineBadgeHTML(p, compact = false) {
+    if (!p || !p.isGoldMine) return "";
+    const tierKey = p.goldMineTier || p.convTier || "";
+    const gm = resolveGoldMineMeta(tierKey, p.goldMineMeta);
+    const lbl = stripUiEmojis(compact && gm ? gm.shortLabel : (p.goldMineLabel || (gm ? gm.shortLabel : "[GOLD MINE]")));
+    const tipKey = registerTipHTML(`gm_${p.propKey || tierKey}_${compact ? "c" : "f"}`, buildGoldMineTipHTML(tierKey, p.goldMineLabel || lbl, p.goldMineMeta));
+    return `<span class="badge b-gold has-tip" data-tip-key="${tipKey}" data-tip-tap="1" style="border:1.5px solid #f59e0b; background:rgba(245,158,11,0.18); color:#fcd34d; font-weight:900; letter-spacing:0.02em; box-shadow:0 0 8px rgba(245,158,11,0.28);">${lbl}</span>`;
+}
+
+const APEX_STACK_PROFILES = {
+    APEX_NFL_10L_ROAD_DOG: {
+        shortLabel: "[APEX STACK 10L] DIV ROAD DOG (93.8%)",
+        layers: 10, hitPct: 93.8, nFull: 16, ebPct: 58.09, roiFullPct: 79.0, altPct: 93.8,
+        recordStr: "15-1 (2002-26 | 5/5 Eras | 12/13 Yrs | 93.8% ML SU)",
+        rule: "NFL 10-Layer Max Apex: Divisional + Road + Dog + Short <=6.5 + Wk>=10 + Net EPA >+2.0 + Rush >+1.0 + TE >+0.5 + Pass-Pro >+0.3 + Underrated Margin >+2.0.",
+        sampleNote: "25-Yr Zero-Leakage Scan (n=16, p=0.0005, 5/5 eras): 15-1 ATS & 15-1 SU ML as +1..+4 Road Dog; EB 58.1%."
+    },
+    APEX_NFL_8L_DIV_ROAD_DOG: {
+        shortLabel: "[APEX STACK 8L] DIV ROAD DOG (79.5%)",
+        layers: 8, hitPct: 79.5, nFull: 39, ebPct: 59.99, roiFullPct: 51.7, altPct: 84.6,
+        recordStr: "31-8 (2002-26 | 5/5 Eras | 15/18 Yrs | 84.6% +6 Alt)",
+        rule: "NFL 8-Layer Div Road Dog: Divisional + Road + Dog + Short <=6.5 + Low Tot <=43.5 + Wk>=10 + Net EPA >+2.0 + Fade Opp 3g Havoc >=+3.0.",
+        sampleNote: "25-Yr Zero-Leakage Scan (n=39, p=0.0004, 5/5 eras): 31-8 (79.5% ATS / 84.6% +6 Alt); EB 60.0%."
+    },
+    APEX_NFL_7L_ROAD_TRENCH: {
+        shortLabel: "[APEX STACK 7L] ROAD TRENCH (78.7%)",
+        layers: 7, hitPct: 78.7, nFull: 47, ebPct: 60.80, roiFullPct: 50.3, altPct: 83.0,
+        recordStr: "37-10 (2002-26 | 5/5 Eras | 18/21 Yrs | 83.0% +6 Alt)",
+        rule: "NFL 7-Layer Road Trench Fade: Divisional + Road + Wk>=10 + Net EPA >+2.0 + Rush >+1.0 + Fade Opp 3g TO >=2.0 + Fade Opp 3g Havoc >=+3.0.",
+        sampleNote: "25-Yr Zero-Leakage Scan (n=47, p=0.0002, 5/5 eras): 37-10 (78.7% ATS / 72.3% SU ML); EB 60.8%."
+    },
+    APEX_NFL_6L_GRIND_UNDER: {
+        shortLabel: "[APEX STACK 6L] GRIND UNDER (79.4%)",
+        layers: 6, hitPct: 79.4, nFull: 34, ebPct: 59.24, roiFullPct: 51.6, altPct: 82.4,
+        recordStr: "27-7 (2002-26 | 5/5 Eras | 12/15 Yrs | 82.4% Safe+4)",
+        rule: "NFL 6-Layer Outdoor Late Sack/TO Grind Under: Outdoor + Wk>=11 + Short <=6.5 + Comb Def Sacks >=5.2 + Comb 3g TO >=3.5 + Comb Pass EPA <=0.0.",
+        sampleNote: "25-Yr Zero-Leakage Scan (n=34, p=0.0011, 5/5 eras): 27-7 (79.4% Straight / 82.4% Safe+4); EB 59.2%."
+    },
+    APEX_NFL_8L_DIV_HIGH_UNDER: {
+        shortLabel: "[APEX STACK 8L] DIV HIGH UNDER (77.1%)",
+        layers: 8, hitPct: 77.1, nFull: 35, ebPct: 58.80, roiFullPct: 47.3, altPct: 82.9,
+        recordStr: "27-8 (2002-26 | 5/5 Eras | 13/16 Yrs | 82.9% Safe+4)",
+        rule: "NFL 8-Layer Div High-Line Over-Fade Under: Divisional + Wk>=11 + Line >=46.5 + Comb Scoring >=46 + Fade Szn Over >=+1.5 + Comb Havoc >=26 + Comb 3g TO >=3.5 + Comb Rush <=-1.0.",
+        sampleNote: "25-Yr Zero-Leakage Scan (n=35, p=0.0023, 5/5 eras): 27-8 (77.1% Straight / 82.9% Safe+4); EB 58.8%."
+    },
+    APEX_NFL_8L_DOME_REBOUND_OVER: {
+        shortLabel: "[APEX STACK 8L] DOME OVER (100.0%)",
+        layers: 8, hitPct: 100.0, nFull: 12, ebPct: 57.48, roiFullPct: 90.9, altPct: 100.0,
+        recordStr: "12-0 (2002-26 | 5/5 Eras | 7/7 Yrs | 100.0% Safe-4)",
+        rule: "NFL 8-Layer Dome Low-Var Rebound Over: Dome + Non-Div + Wk<=12 + Line <=45.5 + Short <=6.5 + Comb Scoring <=42 + Fade Szn Under <=-1.5 + Comb 3g TO <=2.0.",
+        sampleNote: "25-Yr Zero-Leakage Scan (n=12, p=0.0004, 5/5 eras): 12-0 (100.0% Straight & Safe-4); EB 57.5%."
+    },
+    APEX_NFL_5L_CLEAN_AIR_OVER: {
+        shortLabel: "[APEX STACK 5L] CLEAN AIR OVER (78.8%)",
+        layers: 5, hitPct: 78.8, nFull: 33, ebPct: 58.93, roiFullPct: 50.4, altPct: 90.9,
+        recordStr: "26-7 (2002-26 | 4/5+1T Eras | 13/17 Yrs | 90.9% Safe-4)",
+        rule: "NFL 5-Layer Clean Air-Raid Over: Line <=45.5 + Short <=6.5 + Comb Pass EPA >=+2.0 + Comb Def Sacks <=4.2 + Comb 3g TO <=2.0 (Dry).",
+        sampleNote: "25-Yr Zero-Leakage Scan (n=33, p=0.0016): 26-7 (78.8% Straight / 90.9% Safe-4); EB 58.9%."
+    },
+    APEX_NCAA_CONF_CHAMP: {
+        shortLabel: "[APEX STACK 4L] CONF CHAMP (80.0%)",
+        layers: 4, hitPct: 80.0, nFull: 10, ebPct: 54.89, roiFullPct: 52.73, altPct: 90.0,
+        recordStr: "8-2-1BB (All CC SMASH | Favs 4-0 | 90.0% +6 Alt)",
+        rule: "NCAA FBS 4-Layer Converged Conf Champ: CONF_CHAMP Neutral Regime + L1 C4 Ridge >=3.50 + Non-Divergent / <=21.5 Cap.",
+        sampleNote: "23-Yr Zero-Leakage Walk-Forward (n=10): 80.0% Straight (+52.7% ROI) / 90.0% +6 Alt; EB 54.9%."
+    },
+    APEX_NCAA_TRENCH_HOT_DOG: {
+        shortLabel: "[APEX STACK 6L] TRENCH HOT DOG (71.0%)",
+        layers: 6, hitPct: 70.97, nFull: 62, ebPct: 64.48, roiFullPct: 35.48, altPct: 79.2,
+        recordStr: "Post-NIL 71.0% | Full 70.4% Short Hot Dog | 79.2% +6 Alt",
+        rule: "NCAA FBS 6-Layer Dual-Core Short Trench Hot Dog: Dog <=+7.0 + Dual-Core Agree (C4 >=4.0 & C8 >=1.5) + Def Stuff >+0.02 + Off Line Yds >+0.25 + Streak >=+2.",
+        sampleNote: "Pre- & Post-NIL Invariant (n=62): 70.4%-71.0% Straight / 79.2% +6 Alt; EB 64.5%."
+    },
+    APEX_CBB_MARCH_R1_R2_P1: {
+        shortLabel: "[APEX STACK 8L] MARCH R1-R2 P1 (80.0%)",
+        layers: 8, hitPct: 80.0, nFull: 20, ebPct: 56.98, roiFullPct: 52.73, altPct: 86.7,
+        recordStr: "16-3-1BB (2023-26 March R1-R2 | 7-0 in 2025 | 86.7% Alt)",
+        rule: "Men's CBB 8-Layer Early-Round March P1 Elite: MARCH_MADNESS Opening/R64/R32 + Mature + Line Cap + C3 Ridge >=1.5 + Fade 3+W / PZ + PBP Clutch + No Rev Steam.",
+        sampleNote: "5-Yr March Madness Audit (n=20): 16-3-1BB (80.0% Straight / 86.7% Alt); EB 57.0% -- off in Conf Tourneys."
+    },
+    APEX_CBB_MARCH_DOME_UNDER: {
+        shortLabel: "[APEX STACK 6L] MARCH DOME U (80.0%)",
+        layers: 6, hitPct: 80.0, nFull: 10, ebPct: 54.89, roiFullPct: 52.73, altPct: 90.0,
+        recordStr: "8-2-0BB (2022-26 March NFL Domes | 90.0% Safe Alt)",
+        rule: "Men's CBB 6-Layer March Dome Under: MARCH_MADNESS + NFL Dome Sightline (-2.8% eFG) + Mature (>=10 GP) + T1 65%-Slow Tempo + Under >=2.5 + No Rev Steam.",
+        sampleNote: "5-Yr March Madness NFL Domes (n=10): 8-2-0BB (80.0% Straight / 90.0% Safe Alt); EB 54.9%."
+    }
+};
+
+function resolveApexStackMeta(tierKey, rawMeta) {
+    const base = APEX_STACK_PROFILES[tierKey] || null;
+    if (!base && !rawMeta) return null;
+    const m = rawMeta || {};
+    return {
+        shortLabel: (base && base.shortLabel) || "[APEX STACK]",
+        layers: Number(m.layers !== undefined ? m.layers : (base ? base.layers : 5)),
+        hitPct: Number(m.hit_25yr_pct !== undefined ? m.hit_25yr_pct : (base ? base.hitPct : 80.0)),
+        recordStr: String(m.record_25yr || (base ? base.recordStr : "")),
+        ebPct: Number(m.eb_pct !== undefined ? m.eb_pct : (base ? base.ebPct : 58.0)),
+        nFull: Number(m.n_full !== undefined ? m.n_full : (base ? base.nFull : 10)),
+        roiFullPct: Number(m.roi_full_pct !== undefined ? m.roi_full_pct : (base ? base.roiFullPct : 50.0)),
+        altPct: Number(m.alt_pct !== undefined ? m.alt_pct : (base ? base.altPct : 85.0)),
+        rule: String(m.rule || (base ? base.rule : "")),
+        sampleNote: String(m.sample_note || (base ? base.sampleNote : ""))
+    };
+}
+
+function buildApexStackTipHTML(tierKey, label, rawMeta) {
+    const ax = resolveApexStackMeta(tierKey, rawMeta);
+    if (!ax) return "";
+    const rows = [
+        _popRow("Stacked Layers", `${ax.layers}-Layer Zero-Leakage Convergence`, "#f0abfc"),
+        _popRow("Historical Straight", `${ax.hitPct.toFixed(1)}% · ${ax.recordStr}`, "var(--gold)"),
+        _popRow("Sample (n) · EB%", `n=${ax.nFull} · EB ${ax.ebPct.toFixed(1)}% · Alt/Safe ${ax.altPct.toFixed(1)}%`, "var(--cyan)"),
+        _popRow("Historical Flat ROI", `${ax.roiFullPct > 0 ? "+" : ""}${ax.roiFullPct.toFixed(1)}% (Zero Alt Lines)`, "var(--emerald)")
+    ];
+    return `
+        <div class="dp-pop-head"><span style="color:#f0abfc;">APEX STACK (${ax.layers}L CONVERGENCE)</span><span>n=${ax.nFull} · EB ${ax.ebPct.toFixed(1)}%</span></div>
+        <div class="dp-pop-why"><strong>${stripUiEmojis(label || ax.shortLabel)}</strong><br>${ax.rule}<br><span style="color:var(--text-3);">${ax.sampleNote}</span></div>
+        <div class="dp-pop-rows">${rows.join("")}</div>
+    `;
+}
+
+function renderApexStackBadgeHTML(p, compact = false) {
+    if (!p || !p.isApexStack) return "";
+    const tierKey = p.apexTier || p.convTier || "";
+    const ax = resolveApexStackMeta(tierKey, p.apexMeta);
+    const lbl = stripUiEmojis(compact && ax ? ax.shortLabel : (p.apexLabel || (ax ? ax.shortLabel : "[APEX STACK]")));
+    const tipKey = registerTipHTML(`ax_${p.propKey || tierKey}_${compact ? "c" : "f"}`, buildApexStackTipHTML(tierKey, p.apexLabel || lbl, p.apexMeta));
+    return `<span class="badge b-apex has-tip" data-tip-key="${tipKey}" data-tip-tap="1" style="border:1.5px solid #e879f9; background:rgba(217,70,239,0.20); color:#f5d0fe; font-weight:900; letter-spacing:0.02em; box-shadow:0 0 9px rgba(217,70,239,0.34);">${lbl}</span>`;
 }
 
 function fmtSigned(val, decimals = 1) {
@@ -2382,6 +2604,77 @@ function recalculateAndRenderAll(opts = {}) {
                         isUnderdogMl,
                         isUpsetMlPick,
                         isDiamond: Boolean(prop.is_diamond && !_propGuardVetoed),
+                        ...(() => {
+                            const _vmG = game.v250_model || {};
+                            const _ubG = _vmG.unit_breakdown || {};
+                            const _nflReg = String(_vmG.nfl_regime || _ubG.nfl_regime || "").toUpperCase();
+                            const _ncaaReg = String(_vmG.ncaa_regime || (_vmG.ncaa_breakdown && _vmG.ncaa_breakdown.ncaa_regime) || "").toUpperCase();
+                            let gmTier = String(prop.gold_mine_tier || "");
+                            let gmLabel = stripUiEmojis(prop.gold_mine_label || "");
+                            let gmMeta = prop.gold_mine_meta || null;
+                            let isGm = Boolean(prop.is_gold_mine && !_propGuardVetoed && !isDivQuarantine);
+                            if (!isGm && !_propGuardVetoed && !isDivQuarantine) {
+                                if (gameLeague === "NFL" && prop.market_type === "spread" && activeBadge === "SMASH" && !isHomeSpread && vegasLine > 0 && Math.abs(vegasLine - baseProjectedLine) >= 1.25 && !_vmG.w17_18_rest_guard) {
+                                    isGm = true;
+                                    gmTier = "GOLD_MINE_ROAD_DOG";
+                                } else if (gameLeague === "NFL" && prop.market_type === "moneyline" && _nflReg === "R4_PLAYOFFS" && (prop.conv_tier === "DIAMOND_R4_RAW_DOG" || prop.conv_tier === "GOLD_MINE_PLAYOFF_RAW_DOG" || (isUpsetMlPick && activeBadge === "SMASH"))) {
+                                    isGm = true;
+                                    gmTier = "GOLD_MINE_PLAYOFF_RAW_DOG";
+                                } else if (gameLeague === "NCAA" && prop.market_type === "spread" && _ncaaReg === "CONF_CHAMP" && activeBadge === "SMASH" && Math.abs(vegasLine - baseProjectedLine) >= 3.5) {
+                                    isGm = true;
+                                    gmTier = "GOLD_MINE_CONF_CHAMP";
+                                }
+                            }
+                            if (isGm && gmTier && !gmLabel && GOLD_MINE_PROFILES[gmTier]) {
+                                gmLabel = GOLD_MINE_PROFILES[gmTier].shortLabel;
+                            }
+                            if (isGm && gmTier && !gmMeta) {
+                                gmMeta = resolveGoldMineMeta(gmTier, null);
+                            }
+                            let axTier = String(prop.apex_tier || "");
+                            let axLabel = stripUiEmojis(prop.apex_label || "");
+                            let axMeta = prop.apex_meta || null;
+                            let axLayers = Number(prop.apex_layers || 0);
+                            let isAx = Boolean(prop.is_apex_stack && !_propGuardVetoed && !isDivQuarantine);
+                            if (!isAx && !_propGuardVetoed && !isDivQuarantine) {
+                                if (prop.market_type === "spread" && _vmG.sp_is_apex_stack && activeBadge === "SMASH") {
+                                    isAx = true;
+                                    axTier = String(_vmG.sp_apex_tier || "");
+                                    axLabel = stripUiEmojis(_vmG.sp_apex_label || "");
+                                    axMeta = _vmG.sp_apex_meta || null;
+                                    axLayers = Number(_vmG.sp_apex_layers || 0);
+                                } else if (prop.market_type === "total" && _vmG.tot_is_apex_stack && activeBadge === "SMASH") {
+                                    isAx = true;
+                                    axTier = String(_vmG.tot_apex_tier || "");
+                                    axLabel = stripUiEmojis(_vmG.tot_apex_label || "");
+                                    axMeta = _vmG.tot_apex_meta || null;
+                                    axLayers = Number(_vmG.tot_apex_layers || 0);
+                                } else if (gameLeague === "NCAA" && prop.market_type === "spread" && _ncaaReg === "CONF_CHAMP" && activeBadge === "SMASH" && Math.abs(vegasLine - baseProjectedLine) >= 3.5) {
+                                    isAx = true;
+                                    axTier = "APEX_NCAA_CONF_CHAMP";
+                                }
+                            }
+                            if (isAx && axTier && !axLabel && APEX_STACK_PROFILES[axTier]) {
+                                axLabel = APEX_STACK_PROFILES[axTier].shortLabel;
+                            }
+                            if (isAx && axTier && !axMeta) {
+                                axMeta = resolveApexStackMeta(axTier, null);
+                            }
+                            if (isAx && !axLayers && axMeta) {
+                                axLayers = Number(axMeta.layers || 0);
+                            }
+                            return {
+                                isGoldMine: isGm,
+                                goldMineTier: gmTier,
+                                goldMineLabel: gmLabel,
+                                goldMineMeta: gmMeta,
+                                isApexStack: isAx,
+                                apexTier: axTier,
+                                apexLabel: axLabel,
+                                apexMeta: axMeta,
+                                apexLayers: axLayers
+                            };
+                        })(),
                         isFavAnchor: Boolean(prop.is_fav_anchor),
                         isRrAnchor: Boolean(prop.is_rr_anchor || prop.is_fav_anchor),
                         anchorVehicles: Array.isArray(prop.anchor_vehicles) ? prop.anchor_vehicles : (prop.is_fav_anchor ? ["RR", "PATENT", "YANKEE", "LUCKY_15", "LUCKY_31", "HEINZ"] : []),
@@ -2689,16 +2982,22 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
         : "";
     const _isGuardLbl = (p) => Boolean(p && (p.convTier === "BOWL_DOG_GUARD" || p.convTier === "NY6_CFP_GUARD" || /\[(?:BOWL )?GUARD\]|VETO/i.test(String(p.convLabel || ""))));
     const guardProp = [spreadProp, totalProp, mlProp].find(_isGuardLbl);
-    const diamondProp = [spreadProp, totalProp, mlProp].find(p => p && p.isDiamond && !_isGuardLbl(p));
-    const snipeProp = !diamondProp ? [spreadProp, totalProp, mlProp].find(p => p && p.convLabel && p.tierBadge === "SMASH" && !_isGuardLbl(p)) : null;
+    const apexProp = [spreadProp, totalProp, mlProp].find(p => p && p.isApexStack && !_isGuardLbl(p));
+    const goldMineProp = [spreadProp, totalProp, mlProp].find(p => p && p.isGoldMine && !_isGuardLbl(p));
+    const diamondProp = (!apexProp && !goldMineProp) ? [spreadProp, totalProp, mlProp].find(p => p && p.isDiamond && !_isGuardLbl(p)) : null;
+    const snipeProp = (!apexProp && !goldMineProp && !diamondProp) ? [spreadProp, totalProp, mlProp].find(p => p && p.convLabel && p.tierBadge === "SMASH" && !_isGuardLbl(p)) : null;
     const favAnchorBadge = (mlProp && mlProp.isFavAnchor) ? renderAnchorBadgeHTML(true, mlProp.anchorVehicles, true) : "";
     const guardBadge = guardProp
         ? `<span class="badge ${guardProp.convTier === "NY6_CFP_GUARD" ? "b-gold" : "b-pass"}">${guardProp.convLabel}</span>`
         : "";
-    const v252Badge = guardBadge + (diamondProp
-        ? `<span class="badge b-diamond">${diamondProp.convLabel || "BLUE MOON"}</span>`
-        : (snipeProp ? `<span class="badge b-smash">${snipeProp.convLabel}</span>` : ""));
-    const primaryCardProp = [spreadProp, totalProp, mlProp].find(p => p && p.isDiamond) || [spreadProp, totalProp, mlProp].find(p => p && p.tierBadge === "SMASH") || spreadProp || totalProp || mlProp;
+    const v252Badge = guardBadge + (apexProp
+        ? renderApexStackBadgeHTML(apexProp, true)
+        : (goldMineProp
+            ? renderGoldMineBadgeHTML(goldMineProp, true)
+            : (diamondProp
+                ? `<span class="badge b-diamond">${diamondProp.convLabel || "BLUE MOON"}</span>`
+                : (snipeProp ? `<span class="badge b-smash">${snipeProp.convLabel}</span>` : ""))));
+    const primaryCardProp = apexProp || goldMineProp || [spreadProp, totalProp, mlProp].find(p => p && p.isDiamond) || [spreadProp, totalProp, mlProp].find(p => p && p.tierBadge === "SMASH") || spreadProp || totalProp || mlProp;
     const headClickAttr = primaryCardProp ? ` onclick="if(!event.target.closest('.weather-pill, .badge, button')) window.selectPick('${primaryCardProp.propKey}', true)" style="cursor:pointer;"` : "";
 
     return `
@@ -2736,19 +3035,23 @@ function buildPickRowHTML(p) {
     const projDisp = isMl
         ? `${p.activeModelPct.toFixed(0)}% Win`
         : ((p.marketType === "spread") ? fmtSigned(p.projectedMean, 1) : Number(p.projectedMean).toFixed(1));
-    const upsetBadge = (isMl && p.isDiamond && p.isUpsetMlPick)
-        ? (AppState.activeMode === "tip"
-            ? `<span class="badge b-diamond">BLUE MOON DOG [LOCKED]</span>`
-            : `<span class="badge b-diamond">${p.convLabel || "BLUE MOON RAW DOG"}</span>`)
-        : ((isMl && p.isUpsetMlPick)
-            ? (AppState.activeMode === "tip"
-                ? `<span class="badge b-gold">RAW DOG [LOCKED]</span>`
-                : `<span class="badge b-gold">RAW DOG</span>`)
-            : (isMl
-                ? (p.isFavAnchor
-                    ? renderAnchorBadgeHTML(true, p.anchorVehicles, true)
-                    : (p.isUnderdogMl ? `<span class="badge b-muted">DOG</span>` : `<span class="badge b-muted">FAV</span>`))
-                : (p.isDiamond ? `<span class="badge b-diamond">${p.convLabel || "BLUE MOON"}</span>` : "")));
+    const upsetBadge = p.isApexStack
+        ? renderApexStackBadgeHTML(p, true)
+        : (p.isGoldMine
+            ? renderGoldMineBadgeHTML(p, true)
+            : ((isMl && p.isDiamond && p.isUpsetMlPick)
+                ? (AppState.activeMode === "tip"
+                    ? `<span class="badge b-diamond">BLUE MOON DOG [LOCKED]</span>`
+                    : `<span class="badge b-diamond">${p.convLabel || "BLUE MOON RAW DOG"}</span>`)
+                : ((isMl && p.isUpsetMlPick)
+                    ? (AppState.activeMode === "tip"
+                        ? `<span class="badge b-gold">RAW DOG [LOCKED]</span>`
+                        : `<span class="badge b-gold">RAW DOG</span>`)
+                    : (isMl
+                        ? (p.isFavAnchor
+                            ? renderAnchorBadgeHTML(true, p.anchorVehicles, true)
+                            : (p.isUnderdogMl ? `<span class="badge b-muted">DOG</span>` : `<span class="badge b-muted">FAV</span>`))
+                        : (p.isDiamond ? `<span class="badge b-diamond">${p.convLabel || "BLUE MOON"}</span>` : "")))));
     const slotBadge = p.flagshipSlot
         ? `<span class="badge ${p.flagshipSlot.includes("MÉNAGE") ? "b-gold" : "b-cyan"}">${p.flagshipSlot.replace("MÉNAGE À TROIS", "MÉNAGE").replace("5-PACK ", "").replace("6-PACK ", "")}</span>`
         : upsetBadge;
@@ -2987,17 +3290,33 @@ function renderPickInspector() {
                 const ub = vm.unit_breakdown || {};
                 const bov = vm.bowl_overrides || {};
                 const gameProps = AppState.processedProps.filter(x => x.gameId === g.gameId);
-                const otherDia = (!p.isDiamond && !p.convLabel) ? gameProps.find(x => x.isDiamond || (x.convLabel && x.tierBadge === "SMASH")) : null;
-                const activeP = p.convLabel ? p : otherDia;
-                if (!activeP || !activeP.convLabel) return "";
-                const ct = String(activeP.convTier || "").toUpperCase();
-                const lbl = String(activeP.convLabel || "");
+                const otherDia = (!p.isApexStack && !p.isGoldMine && !p.isDiamond && !p.convLabel) ? gameProps.find(x => x.isApexStack || x.isGoldMine || x.isDiamond || (x.convLabel && x.tierBadge === "SMASH")) : null;
+                const activeP = (p.isApexStack || p.isGoldMine || p.convLabel) ? p : otherDia;
+                if (!activeP || (!activeP.isApexStack && !activeP.isGoldMine && !activeP.convLabel)) return "";
+                const ct = String(activeP.apexTier || activeP.goldMineTier || activeP.convTier || "").toUpperCase();
+                const lbl = String(activeP.apexLabel || activeP.goldMineLabel || activeP.convLabel || "");
                 const isGuard = (ct === "BOWL_DOG_GUARD" || ct === "NY6_CFP_GUARD" || /\[(?:BOWL )?GUARD\]|VETO/i.test(lbl));
-                const isDia = Boolean(activeP.isDiamond && !isGuard);
+                const isAx = Boolean(activeP.isApexStack && !isGuard);
+                const isGm = Boolean(activeP.isGoldMine && !isGuard && !isAx);
+                const isDia = Boolean(activeP.isDiamond && !isGuard && !isAx && !isGm);
                 const isOnOtherMkt = (activeP.propKey !== p.propKey);
                 let ruleTxt = "";
                 let proofParts = [];
-                if (ct === "BOWL_DOG_GUARD" || /NON-CFP BOWL|PORTAL\/HC VETO/i.test(lbl)) {
+                if (isAx) {
+                    const axInfo = resolveApexStackMeta(ct, activeP.apexMeta);
+                    ruleTxt = axInfo ? axInfo.rule : "Verified cross-sport multi-layer Apex Stack convergence (zero alt lines).";
+                    if (axInfo) {
+                        proofParts.push(`${axInfo.layers}-Layer Straight: ${axInfo.hitPct.toFixed(1)}% (${axInfo.recordStr})`);
+                        proofParts.push(`Disclosure: n=${axInfo.nFull} | EB ${axInfo.ebPct.toFixed(1)}% | ROI +${axInfo.roiFullPct.toFixed(1)}% | Alt/Safe ${axInfo.altPct.toFixed(1)}%`);
+                    }
+                } else if (isGm) {
+                    const gmInfo = resolveGoldMineMeta(ct, activeP.goldMineMeta);
+                    ruleTxt = gmInfo ? gmInfo.rule : "Verified 80-90% 5-year straight-line Gold Mine pocket (zero alt lines).";
+                    if (gmInfo) {
+                        proofParts.push(`5-Yr/HO Straight: ${gmInfo.hit5yrPct.toFixed(1)}% (${gmInfo.record5yr})`);
+                        proofParts.push(`Disclosure: n=${gmInfo.n5yr} | EB ${gmInfo.ebPct.toFixed(1)}% | ROI ${gmInfo.roiFullPct > 0 ? "+" : ""}${gmInfo.roiFullPct.toFixed(1)}%`);
+                    }
+                } else if (ct === "BOWL_DOG_GUARD" || /NON-CFP BOWL|PORTAL\/HC VETO/i.test(lbl)) {
                     ruleTxt = "Non-CFP Bowl Underdog Guardrail: vetoes SMASH & Raw Dog status when the bowl underdog has >= 2 portal/opt-outs (<= -1.5 pts), QB1 out/watch, HC departed, or >= 2.0 pts sharp reverse steam.";
                     if (Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0) proofParts.push(g.portalOptouts.join(" | "));
                 } else if (ct === "NY6_CFP_GUARD") {
@@ -3038,11 +3357,15 @@ function renderPickInspector() {
                 }
                 const boxStyle = isGuard
                     ? "background:var(--red-bg); border:1px solid var(--red-bd); color:#fca5a5;"
-                    : (isDia
-                        ? "background:rgba(6, 182, 212, 0.10); border:1px solid #22d3ee; color:#cffafe;"
-                        : "background:var(--emerald-bg); border:1px solid var(--emerald-bd); color:#a7f3d0;");
-                const hdrCol = isGuard ? "var(--red)" : (isDia ? "#67e8f9" : "var(--emerald)");
-                const hdrTag = isGuard ? "GUARDRAIL VETO" : (isDia ? "WHY DIAMOND BADGE" : "WHY SNIPESHOT BADGE");
+                    : (isAx
+                        ? "background:rgba(217, 70, 239, 0.14); border:1.5px solid #e879f9; color:#fae8ff;"
+                        : (isGm
+                            ? "background:rgba(245, 158, 11, 0.14); border:1.5px solid #f59e0b; color:#fef3c7;"
+                            : (isDia
+                                ? "background:rgba(6, 182, 212, 0.10); border:1px solid #22d3ee; color:#cffafe;"
+                                : "background:var(--emerald-bg); border:1px solid var(--emerald-bd); color:#a7f3d0;")));
+                const hdrCol = isGuard ? "var(--red)" : (isAx ? "#f0abfc" : (isGm ? "#fcd34d" : (isDia ? "#67e8f9" : "var(--emerald)")));
+                const hdrTag = isGuard ? "GUARDRAIL VETO" : (isAx ? "WHY APEX STACK BADGE (CROSS-SPORT CONVERGENCE)" : (isGm ? "WHY GOLD MINE BADGE (80-90% STRAIGHT)" : (isDia ? "WHY DIAMOND BADGE" : "WHY SNIPESHOT BADGE")));
                 return `
                     <div style="padding:10px 12px; border-radius:var(--r-sm); ${boxStyle} font-size:11.5px; line-height:1.45;">
                         <div class="mono" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:10.5px; font-weight:800; color:${hdrCol}; margin-bottom:4px;">
@@ -4809,11 +5132,13 @@ function renderHistoricalLedger() {
                     ? `${Number(mlRec.ml_odds) > 0 ? "+" : ""}${mlRec.ml_odds}`
                     : (isRawDog ? "Vegas Dog" : "Vegas Fav");
                 const mlConvClean = stripUiEmojis(mlRec.conv_label || "");
-                const upsetPill = mlRec.is_diamond
-                    ? (showBallsDeep ? `<span class="badge b-diamond">${mlConvClean || "BLUE MOON RAW DOG"}</span>` : renderLockSpanHTML("Blue Moon [LOCKED]"))
+                const upsetPill = mlRec.is_gold_mine
+                    ? (showBallsDeep ? renderGoldMineBadgeHTML({ propKey: `ldg_ml_${archId}`, isGoldMine: true, goldMineTier: mlRec.gold_mine_tier || "GOLD_MINE_PLAYOFF_RAW_DOG", goldMineLabel: mlRec.gold_mine_label || mlConvClean, goldMineMeta: mlRec.gold_mine_meta }, true) : renderLockSpanHTML("Gold Mine [LOCKED]"))
+                    : (mlRec.is_diamond
+                        ? (showBallsDeep ? `<span class="badge b-diamond">${mlConvClean || "BLUE MOON RAW DOG"}</span>` : renderLockSpanHTML("Blue Moon [LOCKED]"))
                     : (isRawDog
                         ? (showBallsDeep ? `<span class="badge b-gold">${mlConvClean || "RAW DOG"}</span>` : renderLockSpanHTML("Raw Dog [LOCKED]"))
-                        : (mlRec.is_fav_anchor ? renderAnchorBadgeHTML(true, mlRec.anchor_vehicles, true) : `<span class="badge b-muted">FAV</span>`));
+                        : (mlRec.is_fav_anchor ? renderAnchorBadgeHTML(true, mlRec.anchor_vehicles, true) : `<span class="badge b-muted">FAV</span>`)));
                 vaultRows.ml_winners.push(`
                     <tr class="clickable-row" title="Click to replay Pre-Kick 13-Module Receipt" onclick="window.openModuleDossier('ledger', '${archId}', event)">
                         <td><span style="color:var(--gold); font-size:10px; font-weight:800;">${weekLabel}</span><br><strong>${cleanMatchup}</strong><br>${statusLabel}</td>
@@ -4917,9 +5242,13 @@ function renderHistoricalLedger() {
                 const fmtTipProj = isSpread ? fmtSigned(tipProj, 1) : tipProj.toFixed(1);
                 const fmtBdProj = isSpread ? fmtSigned(bdProj, 1) : bdProj.toFixed(1);
                 const v252ConvClean = stripUiEmojis(rec.conv_label || "");
-                const v252RowBadge = rec.is_diamond
-                    ? `<span class="badge b-diamond">${v252ConvClean || "BLUE MOON"}</span>`
-                    : ((ledgerTier === "SMASH" && v252ConvClean) ? `<span class="badge b-smash">${v252ConvClean}</span>` : "");
+                const v252RowBadge = rec.is_apex_stack
+                    ? renderApexStackBadgeHTML({ propKey: `ldg_ax_${type}_${archId}`, isApexStack: true, apexTier: rec.apex_tier || rec.conv_tier, apexLabel: rec.apex_label || v252ConvClean, apexMeta: rec.apex_meta }, true)
+                    : (rec.is_gold_mine
+                        ? renderGoldMineBadgeHTML({ propKey: `ldg_${type}_${archId}`, isGoldMine: true, goldMineTier: rec.gold_mine_tier || rec.conv_tier, goldMineLabel: rec.gold_mine_label || v252ConvClean, goldMineMeta: rec.gold_mine_meta }, true)
+                        : (rec.is_diamond
+                            ? `<span class="badge b-diamond">${v252ConvClean || "BLUE MOON"}</span>`
+                            : ((ledgerTier === "SMASH" && v252ConvClean) ? `<span class="badge b-smash">${v252ConvClean}</span>` : "")));
                 const rowHTML = buildStandardRow(
                     archId, weekLabel, cleanMatchup, statusLabel, type, slot, pickLabel, ledgerTier,
                     vegasLine, baseOdds, tipColor, fmtTipProj, tipWinPct, tipEvPct,
@@ -6522,6 +6851,60 @@ function recalculateHoopsAndRenderAll() {
                         isTierA: (propConvTier === "TIER_A_X7"),
                         isP1Elite: (propConvTier === "TIER_A_X7" || propConvTier === "TIER_B_X10"),
                         isX5: (propConvTier === "TIER_E_X5"),
+                        ...(() => {
+                            const _mm = (gameRecord.postseasonRegime === "MARCH_MADNESS");
+                            const _rdLow = String(gameRecord.tournamentRound || "").trim().toLowerCase();
+                            const _earlyRd = ["opening round", "first four", "r64", "1st round", "first round", "r32", "2nd round", "second round"].includes(_rdLow);
+                            const _isDome = String((gameRecord.m7 && gameRecord.m7.sightlineType) || "").toLowerCase() === "dome";
+                            let gmTier = String(prop.gold_mine_tier || "");
+                            let gmLabel = stripUiEmojis(prop.gold_mine_label || "");
+                            let gmMeta = prop.gold_mine_meta || null;
+                            let isGm = Boolean(prop.is_gold_mine && !isDivQuar && !propRevSteamVeto);
+                            if (!isGm && !isDivQuar && !propRevSteamVeto) {
+                                if (_mm && prop.market_type === "total" && activeBadge === "SMASH" && _isDome && activeProj < vegasLine && Math.abs(vegasLine - activeProj) >= 2.5) {
+                                    isGm = true;
+                                    gmTier = "GOLD_MINE_MARCH_DOME_UNDER";
+                                } else if (_mm && _earlyRd && prop.market_type === "spread" && activeBadge === "SMASH" && (propConvTier === "TIER_A_X7" || propConvTier === "TIER_B_X10")) {
+                                    isGm = true;
+                                    gmTier = "GOLD_MINE_MARCH_R1_R2_P1";
+                                }
+                            }
+                            if (isGm && gmTier && !gmLabel && GOLD_MINE_PROFILES[gmTier]) {
+                                gmLabel = GOLD_MINE_PROFILES[gmTier].shortLabel;
+                            }
+                            if (isGm && gmTier && !gmMeta) {
+                                gmMeta = resolveGoldMineMeta(gmTier, null);
+                            }
+                            let axTier = String(prop.apex_tier || "");
+                            let axLabel = stripUiEmojis(prop.apex_label || "");
+                            let axMeta = prop.apex_meta || null;
+                            let axLayers = Number(prop.apex_layers || 0);
+                            let isAx = Boolean(prop.is_apex_stack && !isDivQuar && !propRevSteamVeto);
+                            if (!isAx && isGm) {
+                                isAx = true;
+                                axTier = (gmTier === "GOLD_MINE_MARCH_DOME_UNDER") ? "APEX_CBB_MARCH_DOME_UNDER" : "APEX_CBB_MARCH_R1_R2_P1";
+                            }
+                            if (isAx && axTier && !axLabel && APEX_STACK_PROFILES[axTier]) {
+                                axLabel = APEX_STACK_PROFILES[axTier].shortLabel;
+                            }
+                            if (isAx && axTier && !axMeta) {
+                                axMeta = resolveApexStackMeta(axTier, null);
+                            }
+                            if (isAx && !axLayers && axMeta) {
+                                axLayers = Number(axMeta.layers || 0);
+                            }
+                            return {
+                                isGoldMine: isGm,
+                                goldMineTier: gmTier,
+                                goldMineLabel: gmLabel,
+                                goldMineMeta: gmMeta,
+                                isApexStack: isAx,
+                                apexTier: axTier,
+                                apexLabel: axLabel,
+                                apexMeta: axMeta,
+                                apexLayers: axLayers
+                            };
+                        })(),
                         hotStreakVeto: propHotVeto,
                         reverseSteamVeto: propRevSteamVeto,
                         isUnderdogMl,
@@ -6801,6 +7184,9 @@ function renderHoopsPicksFeed() {
             const aRk = g.awayRank ? `#${g.awayRank} ` : "";
             const hRk = g.homeRank ? `#${g.homeRank} ` : "";
             const slotBadge = slotProp ? `<span class="badge ${slotProp.flagshipSlot.includes("MÉNAGE") ? "b-gold" : "b-cyan"}">${slotProp.flagshipSlot.replace("MÉNAGE À TROIS", "MÉNAGE").replace("5-PACK ", "").replace("6-PACK ", "")}</span>` : "";
+            const hoopsAxProp = [spreadProp, totalProp].find(p => p && p.isApexStack);
+            const hoopsGmProp = !hoopsAxProp ? [spreadProp, totalProp].find(p => p && p.isGoldMine) : null;
+            const hoopsGmBadge = hoopsAxProp ? renderApexStackBadgeHTML(hoopsAxProp, true) : (hoopsGmProp ? renderGoldMineBadgeHTML(hoopsGmProp, true) : "");
             const eliteProp = [spreadProp, totalProp].find(p => p && p.isP1Elite);
             const eliteBadge = eliteProp ? renderHoopsEliteBadgeHTML(eliteProp) : "";
             const convProp = [spreadProp, totalProp].find(p => p && p.convLabel);
@@ -6831,7 +7217,7 @@ function renderHoopsPicksFeed() {
                             <span class="mono" style="font-size:11px; color:var(--text-2); font-weight:600;">
                                 ${isLive ? renderLiveScorePillHTML(espnM, pickToLiveOpts([spreadProp, totalProp, mlProp].find(x => x && x.propKey === HoopsState.selectedPropKey) || spreadProp || totalProp || mlProp, "ncaab")) : g.tipoffShort}
                             </span>
-                            ${eliteBadge}${slotBadge}${convBadge}${rawDogBadge}${cbbTxnBadge}${customBadge}
+                            ${hoopsGmBadge}${eliteBadge}${slotBadge}${convBadge}${rawDogBadge}${cbbTxnBadge}${customBadge}
                         </div>
                         <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                             ${renderHoopsVenuePillHTML(g)}
@@ -6876,6 +7262,7 @@ function renderHoopsPicksFeed() {
                     </div>
                     <div class="pick-title">
                         <span>${p.shortTitle}</span>
+                        ${p.isApexStack ? renderApexStackBadgeHTML(p, true) : (p.isGoldMine ? renderGoldMineBadgeHTML(p, true) : "")}
                         ${renderHoopsEliteBadgeHTML(p)}
                         ${p.convLabel ? `<span class="badge ${p.hotStreakVeto ? "b-pass" : (p.isTierA ? "b-smash" : "b-cyan")}">${p.convLabel}</span>` : ""}
                         ${renderHoopsVenuePillHTML(g)}
@@ -6964,6 +7351,7 @@ function renderHoopsPickInspector() {
                 <div style="font-size:18px; font-weight:800; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <span>${p.shortTitle}</span>
                     <span id="insp-tier-badge-wrap">${renderTierBadgeHTML(p.tierBadge)}</span>
+                    ${p.isApexStack ? renderApexStackBadgeHTML(p, true) : (p.isGoldMine ? renderGoldMineBadgeHTML(p, true) : "")}
                     ${renderHoopsEliteBadgeHTML(p)}
                 </div>
             </div>
@@ -6972,6 +7360,33 @@ function renderHoopsPickInspector() {
 
         <div class="insp-body">
             ${renderLiveInspectorBannerHTML(getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName, g.slateDate), pickToLiveOpts(p, "ncaab"))}
+            ${p.isApexStack ? (() => {
+                const axInfo = resolveApexStackMeta(p.apexTier, p.apexMeta);
+                if (!axInfo) return "";
+                return `
+                    <div style="padding:10px 12px; border-radius:var(--r-sm); background:rgba(217, 70, 239, 0.14); border:1.5px solid #e879f9; color:#fae8ff; font-size:11.5px; line-height:1.45;">
+                        <div class="mono" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:10.5px; font-weight:800; color:#f0abfc; margin-bottom:4px;">
+                            <span>WHY APEX STACK BADGE (${axInfo.layers}L CONVERGENCE)</span>
+                            <span>${stripUiEmojis(p.apexLabel || axInfo.shortLabel)}</span>
+                        </div>
+                        <div style="color:var(--text-1); margin-bottom:5px;">${axInfo.rule}</div>
+                        <div class="mono" style="font-size:10.5px; color:#f0abfc; font-weight:700;">Straight: ${axInfo.hitPct.toFixed(1)}% (${axInfo.recordStr}) · Disclosure: n=${axInfo.nFull} | EB ${axInfo.ebPct.toFixed(1)}% | Alt ${axInfo.altPct.toFixed(1)}%</div>
+                    </div>
+                `;
+            })() : (p.isGoldMine ? (() => {
+                const gmInfo = resolveGoldMineMeta(p.goldMineTier, p.goldMineMeta);
+                if (!gmInfo) return "";
+                return `
+                    <div style="padding:10px 12px; border-radius:var(--r-sm); background:rgba(245, 158, 11, 0.14); border:1.5px solid #f59e0b; color:#fef3c7; font-size:11.5px; line-height:1.45;">
+                        <div class="mono" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:10.5px; font-weight:800; color:#fcd34d; margin-bottom:4px;">
+                            <span>WHY GOLD MINE BADGE (80% STRAIGHT)</span>
+                            <span>${stripUiEmojis(p.goldMineLabel || gmInfo.shortLabel)}</span>
+                        </div>
+                        <div style="color:var(--text-1); margin-bottom:5px;">${gmInfo.rule}</div>
+                        <div class="mono" style="font-size:10.5px; color:#fcd34d; font-weight:700;">5-Yr Straight: ${gmInfo.hit5yrPct.toFixed(1)}% (${gmInfo.record5yr}) · Disclosure: n=${gmInfo.n5yr} | EB ${gmInfo.ebPct.toFixed(1)}%</div>
+                    </div>
+                `;
+            })() : "")}
             ${p.convLabel ? `<div class="guardrail-alert ${(p.hotStreakVeto || p.reverseSteamVeto) ? "hard" : "warn"}" style="${p.isTierA ? "border-color:var(--gold-bd); background:var(--gold-bg); color:var(--gold);" : (p.isP1Elite ? "border-color:var(--purple-bd); background:var(--purple-bg); color:var(--purple);" : (p.tierBadge === "SMASH" ? "border-color:var(--emerald-bd); background:var(--emerald-bg); color:var(--emerald);" : ""))}">${p.isTierA ? "TIER A · P1 ELITE — " : (p.isP1Elite ? "P1 ELITE · TIER B — " : "")}${p.convLabel}${p.isTierA ? " · Tightened X7 (>=1.5pt, <=12.5)" : (p.isP1Elite ? " · Tightened X10 (>=1.5pt, <=6.5)" : "")}</div>` : ""}
             ${(Math.abs(Number((g.homeTel && g.homeTel.star_injury_delta) || 0)) >= 0.1 || Math.abs(Number((g.awayTel && g.awayTel.star_injury_delta) || 0)) >= 0.1) ? (() => {
                 const notes = [];
