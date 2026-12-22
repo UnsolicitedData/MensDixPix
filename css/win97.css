@@ -1022,7 +1022,7 @@ body.dp-scroll-lock {
 }
 
 /* ==========================================================================
-   v1.3 TRUE DESKTOP WIDESCREEN LAYOUT (SEPARATE FROM MOBILE) & ZERO-CLIP INSPECTOR
+   v1.4 FULL-WIDTH EQUAL-HEIGHT PICK BOARD (ZERO EMPTY COLUMN) + IN-PLACE MODAL POPUP (DESKTOP & MOBILE)
 ========================================================================== */
 @media (min-width: 1024px) {
   .topbar-inner,
@@ -1043,25 +1043,105 @@ body.dp-scroll-lock {
   }
 
   .split-board {
-    grid-template-columns: minmax(0, 1.55fr) minmax(440px, 540px) !important;
-    gap: 18px !important;
-    align-items: start;
+    grid-template-columns: 1fr !important;
+    gap: 0 !important;
   }
 }
 
-/* 2-Column Pick Board on Ultra-Wide Desktop (>= 1680px) */
-@media (min-width: 1680px) {
+/* Full-Width Clean Equal-Height Pick Board (Zero Empty Column, Zero Jagged Gaps) */
+html, body {
+  overflow-x: clip !important;
+}
+.split-board {
+  grid-template-columns: 1fr !important;
+}
+@media (min-width: 1120px) {
   #picks-feed-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    align-items: start;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    align-items: stretch !important;
   }
   #picks-feed-list::before,
   #picks-feed-list .lookahead-divider,
-  #picks-feed-list .empty-state {
+  #picks-feed-list .empty-state,
+  #picks-feed-list .pick-row {
     grid-column: 1 / -1;
   }
+  #picks-feed-list .matchup-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  #picks-feed-list .matchup-card .market-strip {
+    margin-top: auto;
+  }
+}
+
+/* IN-PLACE MODAL POPUP RESEARCH INSPECTOR — BOTH DESKTOP & MOBILE (NEVER SCROLL UP AGAIN!) */
+.inspector-wrap {
+  position: fixed !important;
+  z-index: 640 !important;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.16s ease, transform 0.18s ease, visibility 0.16s ease;
+}
+@media (min-width: 961px) {
+  .inspector-wrap {
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: min(680px, calc(100vw - 36px)) !important;
+    max-height: 88vh !important;
+    transform: translate(-50%, -48%) scale(0.98) !important;
+    padding: 0 !important;
+  }
+  .inspector-wrap.mobile-open {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translate(-50%, -50%) scale(1) !important;
+  }
+  .inspector-wrap .inspector-card {
+    position: static !important;
+    max-height: 88vh !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), var(--bevel-out) !important;
+  }
+  .inspector-wrap .insp-body {
+    max-height: calc(88vh - 82px) !important;
+    overflow-y: auto !important;
+  }
+}
+@media (max-width: 960px) {
+  .inspector-wrap {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    width: 100% !important;
+    transform: translateY(105%) !important;
+    padding: 0 6px 6px 6px !important;
+  }
+  .inspector-wrap.mobile-open {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translateY(0) !important;
+  }
+  .inspector-wrap .insp-body {
+    max-height: 74vh !important;
+    overflow-y: auto !important;
+  }
+}
+.mobile-close-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+.dp-popover, #dp-badge-popover {
+  z-index: 99999 !important;
 }
 
 /* Hard-block horizontal overflow & text cut-off inside Research Inspector */

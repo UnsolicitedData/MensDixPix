@@ -80,7 +80,7 @@ HEADERS = {
 # ==============================================================================
 # 1. UNIVERSAL SACRED GEOMETRY & LOCKED NCAA v1.0 CONSTANTS
 # ==============================================================================
-ENGINE_VERSION_NCAA = "v1.1.1_ncaa_c4c8_lcd_60_71_optout_baked"
+ENGINE_VERSION_NCAA = "v1.1.2_ncaa_c4c8_lcd_60_71_storm_lbl_fix"
 
 PHI = 1.618033988749895
 PI = 3.141592653589793
@@ -1255,8 +1255,17 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
 
     under_triggers, over_triggers = [], []
     if (not is_dome) and (eff_w >= 15.0 or heavy_storm):
-        is_gale = (eff_w >= 18.0 or heavy_storm)
-        under_triggers.append(("X1_WIND_UNDER", f"{'[DIAMOND] Gale' if is_gale else '[SNIPESHOT]'} Wind UNDER ({eff_w:.0f}mph)", is_gale, "TOTALS_DIAMOND_WIDE" if is_gale else "TOTALS_SMASH"))
+        is_gale_wind = (eff_w >= 18.0)
+        is_diamond_wx = (is_gale_wind or heavy_storm)
+        if is_gale_wind and heavy_storm:
+            wx_lbl = f"[DIAMOND] Gale Storm UNDER ({eff_w:.0f}mph)"
+        elif is_gale_wind:
+            wx_lbl = f"[DIAMOND] Gale Wind UNDER ({eff_w:.0f}mph)"
+        elif heavy_storm:
+            wx_lbl = f"[DIAMOND] Heavy Storm UNDER (Rain/{eff_w:.0f}mph)"
+        else:
+            wx_lbl = f"[SNIPESHOT] Wind UNDER ({eff_w:.0f}mph)"
+        under_triggers.append(("X1_WIND_UNDER", wx_lbl, is_diamond_wx, "TOTALS_DIAMOND_WIDE" if is_diamond_wx else "TOTALS_SMASH"))
     if regime == "W1_4_EARLY" and 2.50 <= tot_gap <= DIV_CAP_TOTAL:
         if t_is_over and not heavy_storm:
             over_triggers.append(("TT1_EARLY_W1_4", f"[DIAMOND] Early W1-4 OVER (+{tot_gap:.1f} | 60.1%)", True, "TOTALS_DIAMOND_EARLY"))

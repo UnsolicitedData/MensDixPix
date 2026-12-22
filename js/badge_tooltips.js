@@ -1,5 +1,5 @@
 /**
- * DIXPIX — UNIVERSAL CARD & BADGE EXPLAINER POPOVERS (v3.7 — BACKTEST % + AUTO-COMPUTED LIVE SEASON % ACROSS NFL v253.2 / NCAA v1.1 LCD 61-71% / CBB v337.2 + ZERO-EMOJI WIN97 + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ + ZERO-EMOJI WIN97 SKIN LOCK + ROSTER TXN TOOLTIPS + UNIFIED 6-PACK + KICKER P3 & ST TOOLTIPS + SHARED DATA STORE + TEAM_TELEMETRY FIX + v337 CBB BADGES)
+ * DIXPIX — UNIVERSAL CARD & BADGE EXPLAINER POPOVERS (v3.8 — LIVE DIAMOND/STORM/WIDE-GAP PROOF + NON-CFP BOWL GUARD FIX + DESKTOP CLICK-TO-EXPLAIN + BACKTEST % + AUTO-COMPUTED LIVE SEASON % ACROSS NFL v253.2 / NCAA v1.1 LCD 61-71% / CBB v337.2 + ZERO-EMOJI WIN97 + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ + ZERO-EMOJI WIN97 SKIN LOCK + ROSTER TXN TOOLTIPS + UNIFIED 6-PACK + KICKER P3 & ST TOOLTIPS + SHARED DATA STORE + TEAM_TELEMETRY FIX + v337 CBB BADGES)
  * Drop-in companion module for NFL, NCAA FBS, and Men's CBB (NCAAB).
  *  - Adds CBB-style "WHY [PICK]?" Win97 hover popups to Football market cells & pick rows.
  *  - Explains WHY every badge & weather/venue pill fired across Football + CBB with live metrics.
@@ -788,13 +788,16 @@
       why =
         "Quarantines NY6 and College Football Playoff spreads & MLs from SMASH/Anchor status. Across 23 seasons of real lines, NY6/CFP spreads hit just 40.86% (-21.99% ROI) due to hyper-efficient market pricing and month-long prep variance.";
       rows.push(row("Effect", "Spread & ML SMASH quarantined", "var(--gold)"));
-    } else if (upper.includes("BOWL DOG GUARD") || upper.includes("BOWL GUARD")) {
-      head = "WHY BOWL DOG GUARD?";
+    } else if (upper.includes("BOWL DOG GUARD") || upper.includes("BOWL GUARD") || upper.includes("NON-CFP BOWL") || upper.includes("PORTAL/HC VETO")) {
+      head = "WHY NON-CFP BOWL DOG VETO?";
       tag = "NON-CFP VETO";
       statKey = "BOWL_DOG_GUARD";
       why =
-        "Protects against Non-CFP Bowl underdog blowouts caused by transfer-portal attrition, opt-outs, QB1 scratches, head-coach departures, or >= 2.0-pt sharp reverse steam against the dog.";
-      rows.push(row("Trigger", "Portal / HC / QB1 Attrition or Rev Steam", "var(--red)"));
+        "Blocks SMASH & Raw Dog status on Non-CFP Bowl underdogs when the underdog has >= 2 portal/opt-outs (<= -1.5 pts), QB1 out/watch, HC departed, or >= 2.0 pts sharp reverse steam against them.";
+      if (g && Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0) {
+        rows.push(row("Active Portal Wire", g.portalOptouts.join(" | "), "var(--gold)"));
+      }
+      rows.push(row("Effect", "Spread SMASH & Raw Dog vetoed to LEAN/TEASE", "var(--red)"));
     } else if (upper.includes("ROSTER CLIFF")) {
       head = "WHY ROSTER CLIFF (ALL-POS 3-PATH FIB5)?";
       tag = "NFL v253.2 WIRE";
@@ -884,18 +887,36 @@
       statKey = "EARLY_W1_4_TOTAL";
       why =
         "NCAA v1.1 Early-Season Totals (Weeks 1–4): |T1 gap| >= 2.50 pts exploiting early-season market miscalibration before sportsbook tempo/scoring priors fully converge.";
-    } else if (upper.includes("WIDE-GAP")) {
-      head = "WHY DIAMOND WIDE-GAP TOTAL?";
-      tag = "NCAA v1.1 TOTALS";
-      statKey = "WIDE_GAP_TOTAL";
-      why =
-        "NCAA v1.1 Wide-Gap Totals trigger: clean T1 Fair Total diverges >= 4.50 pts (up to 7.5 cap) from Vegas with Dome-Under trap retired and Service Academy penalty calibrated.";
-    } else if (upper.includes("WIND-ALIGNED") || upper.includes("WIND UNDER") || upper.includes("GALE")) {
-      head = `WHY ${rawText}?`;
-      tag = upper.includes("DIAMOND") || upper.includes("GALE") ? "DIAMOND TOTALS" : "SNIPESHOT TOTALS";
-      statKey = league === "NCAA" ? "SNIPESHOT_TOTAL" : "WIND_UNDER";
-      why =
-        "Outdoor sustained/effective wind (>= 12–15 mph) or heavy storm drag aligned with DixPix's Under projection. Suppresses downfield passing, kicking accuracy, and scoring tempo.";
+    } else if (upper.includes("WIDE-GAP") || upper.includes("HEAVY STORM") || upper.includes("GALE") || upper.includes("WIND-ALIGNED") || upper.includes("WIND UNDER")) {
+      const hasWide = upper.includes("WIDE-GAP");
+      const hasStorm = upper.includes("HEAVY STORM") || upper.includes("GALE") || upper.includes("WIND UNDER") || upper.includes("WIND-ALIGNED");
+      head = hasWide && hasStorm
+        ? "WHY DUAL DIAMOND TOTAL?"
+        : (hasWide ? "WHY DIAMOND WIDE-GAP TOTAL?" : `WHY ${rawText}?`);
+      tag = (upper.includes("DIAMOND") || hasWide || upper.includes("GALE") || upper.includes("HEAVY STORM")) ? "NCAA v1.1 DIAMOND" : "SNIPESHOT TOTALS";
+      statKey = hasWide ? "WIDE_GAP_TOTAL" : (league === "NCAA" ? "SNIPESHOT_TOTAL" : "WIND_UNDER");
+      if (hasWide && hasStorm) {
+        why =
+          "Dual [DIAMOND] Totals convergence: BOTH (1) Heavy Storm / Gale Wind weather drag AND (2) Wide-Gap T1 Fair Total (>= 4.5 pts off Vegas, <= 7.5 cap) align on the Under with zero conflicting Over triggers.";
+      } else if (hasWide) {
+        why =
+          "Qualifies as [DIAMOND] when clean T1 Fair Total diverges >= 4.50 pts (up to 7.5 cap) from Vegas with zero conflicting O/U triggers (Dome-Under trap retired, opt-out total drag baked in).";
+      } else {
+        why =
+          "Qualifies as [DIAMOND] when outdoor effective wind >= 18 mph OR heavy rain/snow storm (>= 3.5 mm/hr or storm code) aligns with DixPix's Under projection ([SNIPESHOT] at 15–17 mph wind).";
+      }
+      const vm = (g && g.v250Model) || (raw && raw.v250_model) || null;
+      if (vm && vm.fair_tot != null && vm.vegas_tot != null) {
+        const diff = Number(vm.fair_tot) - Number(vm.vegas_tot);
+        rows.push(row("Vegas -> T1 Fair Total", `${Number(vm.vegas_tot).toFixed(1)} -> ${Number(vm.fair_tot).toFixed(1)} (${fmtSigned(diff, 1)} pts)`, "var(--emerald)"));
+      }
+      if (vm && vm.smooth_wind_drag != null && Math.abs(Number(vm.smooth_wind_drag)) >= 0.1) {
+        rows.push(row("M7 Weather Drag", `${fmtSigned(vm.smooth_wind_drag, 2)} pts${vm.heavy_storm ? " (Heavy Storm)" : ""}`, "var(--cyan)"));
+      }
+      if (vm && vm.bowl_overrides && vm.bowl_overrides.optout_tot_drag && Math.abs(Number(vm.bowl_overrides.optout_tot_drag)) >= 0.1) {
+        rows.push(row("Opt-Out Total Drag", `${fmtSigned(vm.bowl_overrides.optout_tot_drag, 2)} pts (Baked In)`, "var(--gold)"));
+      }
+      rows.push(row("Diamond Gate", hasWide ? "|T1 Gap| >= 4.5 pts (<= 7.5 cap)" : "Eff Wind >= 18 mph OR Heavy Storm", "#67e8f9"));
     } else if (upper.includes("BLUE MOON") || upper.includes("BLUE-MOON") || upper.includes("DOUBLE-UNDER") || upper.includes("DIAMOND")) {
       head = `WHY ${rawText}?`;
       tag = "DIAMOND TIER";
@@ -1336,7 +1357,7 @@
       if (!to) hide();
     });
 
-    // Touch support: tap header badges on mobile without blocking market-cell selection
+    // Click/tap support on BOTH desktop and mobile for header badges without blocking market-cell clicks
     document.addEventListener("click", (e) => {
       const t = findTarget(e.target);
       if (!t || t.type !== "badge") {
@@ -1344,11 +1365,9 @@
         return;
       }
       if (t.el.closest(".market-cell")) return;
-      if (window.matchMedia && window.matchMedia("(hover: none)").matches) {
-        e.stopPropagation();
-        if (activeEl === t.el) hide();
-        else showTarget(t);
-      }
+      e.stopPropagation();
+      if (activeEl === t.el) hide();
+      else showTarget(t);
     });
 
     window.addEventListener("scroll", hide, true);

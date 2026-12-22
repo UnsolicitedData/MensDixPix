@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v272.4 — BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v272.5 — IN-PLACE MODAL INSPECTOR ON DESKTOP & MOBILE + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -803,6 +803,12 @@ function initDixPixPopovers() {
 
     window.addEventListener("scroll", hideDixPixPopover, true);
     window.addEventListener("resize", hideDixPixPopover);
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            hideDixPixPopover();
+            if (typeof window.closeAllOverlays === "function") window.closeAllOverlays();
+        }
+    });
 }
 
 function _popRow(k, v, color = "") {
@@ -1489,7 +1495,7 @@ window.selectPick = function(propKey, openMobileSheet = false) {
     AppState.selectedPropKey = propKey;
     renderPicksFeed();
     renderPickInspector();
-    if (openMobileSheet && window.innerWidth <= 960) {
+    if (openMobileSheet) {
         const wrap = document.getElementById("inspector-wrap");
         const bd = document.getElementById("drawer-backdrop");
         if (wrap) wrap.classList.add("mobile-open");
@@ -2975,6 +2981,79 @@ function renderPickInspector() {
 
         <div class="insp-body">
             ${renderLiveInspectorBannerHTML(getEspnScoreMatch(p.league, p.matchup, g.awayFullName, g.homeFullName), pickToLiveOpts(p, "football"))}
+            ${(() => {
+                const vm = g.v250Model || {};
+                const nb = vm.ncaa_breakdown || {};
+                const ub = vm.unit_breakdown || {};
+                const bov = vm.bowl_overrides || {};
+                const gameProps = AppState.processedProps.filter(x => x.gameId === g.gameId);
+                const otherDia = (!p.isDiamond && !p.convLabel) ? gameProps.find(x => x.isDiamond || (x.convLabel && x.tierBadge === "SMASH")) : null;
+                const activeP = p.convLabel ? p : otherDia;
+                if (!activeP || !activeP.convLabel) return "";
+                const ct = String(activeP.convTier || "").toUpperCase();
+                const lbl = String(activeP.convLabel || "");
+                const isGuard = (ct === "BOWL_DOG_GUARD" || ct === "NY6_CFP_GUARD" || /\[(?:BOWL )?GUARD\]|VETO/i.test(lbl));
+                const isDia = Boolean(activeP.isDiamond && !isGuard);
+                const isOnOtherMkt = (activeP.propKey !== p.propKey);
+                let ruleTxt = "";
+                let proofParts = [];
+                if (ct === "BOWL_DOG_GUARD" || /NON-CFP BOWL|PORTAL\/HC VETO/i.test(lbl)) {
+                    ruleTxt = "Non-CFP Bowl Underdog Guardrail: vetoes SMASH & Raw Dog status when the bowl underdog has >= 2 portal/opt-outs (<= -1.5 pts), QB1 out/watch, HC departed, or >= 2.0 pts sharp reverse steam.";
+                    if (Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0) proofParts.push(g.portalOptouts.join(" | "));
+                } else if (ct === "NY6_CFP_GUARD") {
+                    ruleTxt = "NY6 / CFP Guardrail: quarantines Playoff/NY6 spreads & MLs from SMASH/Anchor status (historically 40.9% / -22% ROI over 23 seasons).";
+                } else if (ct === "TT6_WIDE_GAP" || /WIDE-GAP/i.test(lbl)) {
+                    const totGap = Math.abs(Number(activeP.projectedMean) - Number(activeP.baseLine)).toFixed(1);
+                    const wxD = Number((g.homeTel && g.homeTel.weather_total_drag !== undefined) ? g.homeTel.weather_total_drag : (vm.smooth_wind_drag || 0));
+                    ruleTxt = "NCAA v1.1 [DIAMOND] Wide-Gap Total: requires clean T1 Fair Total divergence >= 4.5 pts (capped <= 7.5) from Vegas with zero conflicting O/U triggers (Dome-Under trap retired).";
+                    proofParts.push(`T1 Fair ${Number(activeP.projectedMean).toFixed(1)} vs Vegas ${activeP.baseLine} (${totGap} pt gap)`);
+                    if (Math.abs(wxD) >= 0.1) proofParts.push(`Weather Drag ${fmtSigned(wxD, 1)} pts`);
+                    if (bov.optout_tot_drag && Math.abs(Number(bov.optout_tot_drag)) >= 0.1) proofParts.push(`Opt-Out Total Drag ${fmtSigned(bov.optout_tot_drag, 1)} pts`);
+                    proofParts.push("23-Yr Verified: 55.1% Straight / 65.7% +4 Safe");
+                } else if (ct === "X1_WIND_UNDER" || /GALE|STORM|WIND UNDER/i.test(lbl)) {
+                    const effW = Number((g.envPayload && g.envPayload.eff_wind_mph) || g.windMph || 0);
+                    const precip = Number((g.envPayload && g.envPayload.precipitation) || 0);
+                    const totGap = Math.abs(Number(activeP.projectedMean) - Number(activeP.baseLine)).toFixed(1);
+                    ruleTxt = "Outdoor Gale/Heavy Storm Under: triggers [DIAMOND] when outdoor effective wind >= 18 mph OR heavy rain/snow storm (>= 3.5mm/hr or storm WMO code) aligns with DixPix's Under projection.";
+                    proofParts.push(`Eff Wind ${effW.toFixed(0)} mph${precip > 0 ? ` · Precip ${precip.toFixed(1)} mm/hr` : ""}`);
+                    proofParts.push(`Fair ${Number(activeP.projectedMean).toFixed(1)} vs Vegas ${activeP.baseLine} (-${totGap} pts)`);
+                } else if (ct === "TT1_EARLY_W1_4" || /EARLY W1-4/i.test(lbl)) {
+                    const totGap = Math.abs(Number(activeP.projectedMean) - Number(activeP.baseLine)).toFixed(1);
+                    ruleTxt = "NCAA v1.1 [DIAMOND] Early W1-4 Total: |T1 Fair - Vegas| >= 2.5 pts in Weeks 1–4 before sportsbook tempo/scoring priors stabilize.";
+                    proofParts.push(`Gap ${totGap} pts · 23-Yr Verified: 60.1% Straight (+14.7% ROI) / 72.5% +4 Safe`);
+                } else if (ct === "DIAMOND_HOT_DOG" || /HOT DOG/i.test(lbl)) {
+                    ruleTxt = "NCAA v1.1 [DIAMOND] Hot Dog: Underdog with >= +2 streak edge AND Pure Layer-1 C4 physics beating Vegas by >= 4.0 pts.";
+                    proofParts.push(`C4 Gap ${Number(vm.c4_gap || 0).toFixed(1)} pts · Streak Diff ${nb.streak_diff !== undefined ? fmtSigned(nb.streak_diff, 0) : "--"} · 23-Yr Verified: 69.4%–70.4% Straight / 79.2% +6 Alt`);
+                } else if (ct.startsWith("DIAMOND_") || isDia) {
+                    ruleTxt = (g.league === "NCAA")
+                        ? "NCAA v1.1 [DIAMOND] Tier: Multi-pillar zero-leakage convergence verified across 23 seasons (Pre-NIL & Post-NIL invariant)."
+                        : "NFL v253.2 [DIAMOND] Blue Moon Tier: Highest-conviction multi-factor convergence verified across 12–25 NFL seasons.";
+                    if (vm.c4_gap !== undefined && vm.c8_gap !== undefined) proofParts.push(`C4 ${Number(vm.c4_gap).toFixed(1)} / C8 ${Number(vm.c8_gap).toFixed(1)} pts`);
+                    if (vm.b0_gap !== undefined && vm.c4_gap !== undefined) proofParts.push(`B0 ${Number(vm.b0_gap).toFixed(1)} / C4 ${Number(vm.c4_gap).toFixed(1)} pts`);
+                    if (ub.nfl_regime) proofParts.push(`Regime ${ub.nfl_regime}`);
+                } else {
+                    ruleTxt = (g.league === "NCAA")
+                        ? "NCAA v1.1 [SNIPESHOT] Tier: Disciplined multi-factor convergence verified across 18–20 of 22 seasons."
+                        : "NFL v253.2 [SNIPESHOT] Tier: Disciplined weekly convergence verified across the Snap Era.";
+                }
+                const boxStyle = isGuard
+                    ? "background:var(--red-bg); border:1px solid var(--red-bd); color:#fca5a5;"
+                    : (isDia
+                        ? "background:rgba(6, 182, 212, 0.10); border:1px solid #22d3ee; color:#cffafe;"
+                        : "background:var(--emerald-bg); border:1px solid var(--emerald-bd); color:#a7f3d0;");
+                const hdrCol = isGuard ? "var(--red)" : (isDia ? "#67e8f9" : "var(--emerald)");
+                const hdrTag = isGuard ? "GUARDRAIL VETO" : (isDia ? "WHY DIAMOND BADGE" : "WHY SNIPESHOT BADGE");
+                return `
+                    <div style="padding:10px 12px; border-radius:var(--r-sm); ${boxStyle} font-size:11.5px; line-height:1.45;">
+                        <div class="mono" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:10.5px; font-weight:800; color:${hdrCol}; margin-bottom:4px;">
+                            <span>${hdrTag}${isOnOtherMkt ? ` (ON ${activeP.shortTitle})` : ""}</span>
+                            <span>${lbl}</span>
+                        </div>
+                        <div style="color:var(--text-1); margin-bottom:${proofParts.length ? "5px" : "0"};">${ruleTxt}</div>
+                        ${proofParts.length ? `<div class="mono" style="font-size:10.5px; color:${hdrCol}; font-weight:700;">${proofParts.join(" · ")}</div>` : ""}
+                    </div>
+                `;
+            })()}
             ${renderGameGuardrailChipsHTML(g)}
             ${renderGatekeeperPillsHTML(p.gatekeeperFlags, p.gatekeeperAction)}
 
@@ -8542,7 +8621,7 @@ window.setActiveSport = function(sportName) {
             HoopsState.selectedPropKey = propKey;
             renderHoopsPicksFeed();
             renderHoopsPickInspector();
-            if (openMobileSheet && window.innerWidth <= 960) {
+            if (openMobileSheet) {
                 const wrap = document.getElementById("inspector-wrap");
                 const bd = document.getElementById("drawer-backdrop");
                 if (wrap) wrap.classList.add("mobile-open");
