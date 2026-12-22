@@ -80,7 +80,7 @@ HEADERS = {
 # ==============================================================================
 # 1. UNIVERSAL SACRED GEOMETRY & LOCKED NCAA v1.0 CONSTANTS
 # ==============================================================================
-ENGINE_VERSION_NCAA = "v1.1_ncaa_c4c8_lcd_60_71_badges"
+ENGINE_VERSION_NCAA = "v1.1.1_ncaa_c4c8_lcd_60_71_optout_baked"
 
 PHI = 1.618033988749895
 PI = 3.141592653589793
@@ -144,7 +144,7 @@ NCAA_POS_REPL_FLOOR = {
 }
 
 SERVICE_ACADEMY_CODES = {"ARMY", "NAVY", "AFA"}
-ELITE_FCS_KEYWORDS = ("north dakota state", "south dakota state", "montana state", "villanova", "idaho", "sacramento state", "delaware", "missouri state")
+ELITE_FCS_KEYWORDS = ("south dakota state", "montana state", "montana grizzlies", "south dakota coyotes", "villanova", "idaho vandals", "uc davis", "tarleton", "mercer")
 
 ESPN_CODE_MAP = {
     "TA&M": "TAMU", "MIZ": "MIZZ", "SC": "SCAR", "KU": "KAN",
@@ -454,6 +454,7 @@ def parse_ncaa_roster_overrides(roster_overrides=None, ref_date=None):
             "raw_key": str(raw_k).strip(),
             "qb_delta_pts": round(clamp(float(entry.get("qb_delta_pts", 0.0) or 0.0), -7.5, 2.0), 2),
             "roster_optout_pts": round(clamp(float(entry.get("roster_optout_pts", 0.0) or 0.0), -8.0, 0.0), 2),
+            "non_qb_optout_count": int(entry.get("non_qb_optout_count", 0) or 0),
             "total_delta_pts": round(clamp(float(entry["total_delta_pts"]), -6.5, 2.5), 2) if entry.get("total_delta_pts") not in (None, "") else None,
             "hc_changed": bool(entry.get("hc_changed", False)),
             "lt_or_rb_pass_pro_out": bool(entry.get("lt_or_rb_pass_pro_out", False)),
@@ -1058,9 +1059,11 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
     talent_prior_pts = round(clamp(tal_diff * 0.014, -6.0, 6.0) * wk_prior_w, 2)
     ret_prior_pts = round(clamp(ret_diff * 3.5, -2.0, 2.0) * 0.35 * wk_prior_w, 2)
 
-    # Full Pure Layer-1 C4 Margin & Fair Home Spread
+    # Full Pure Layer-1 C4 Margin & Fair Home Spread (Pre-Roster & Post-Roster explicitly tracked!)
     verified_roster_home = round(qb_inj_home_edge + optout_home_edge + kicker_home_edge, 2)
-    c4_home_margin = c2_home_margin + trench_st_home + talent_prior_pts + ret_prior_pts + verified_roster_home
+    pre_roster_c4_margin = c2_home_margin + trench_st_home + talent_prior_pts + ret_prior_pts
+    pre_roster_fair_home_c4 = round(-pre_roster_c4_margin, 2)
+    c4_home_margin = pre_roster_c4_margin + verified_roster_home
     fair_home_c4 = round(-c4_home_margin, 2)
     c4_edge_home = round(float(vegas_home_sp) - fair_home_c4, 2)
 
@@ -1070,6 +1073,14 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
     h_qbr = float((hm.get("qb") or {}).get("adj_qbr", (hm.get("qb") or {}).get("starter_100", 55.0)))
     a_qbr = float((am.get("qb") or {}).get("adj_qbr", (am.get("qb") or {}).get("starter_100", 55.0)))
     surge_diff = float(hm.get("recent_surge", 0.0) or 0.0) - float(am.get("recent_surge", 0.0) or 0.0)
+
+    # Only add unpriced portion of verified_roster_home in C8 so we NEVER double-count opt-outs Vegas already moved for!
+    if verified_roster_home < 0.0:
+        unpriced_roster_home = min(0.0, max(verified_roster_home, c4_edge_home))
+    elif verified_roster_home > 0.0:
+        unpriced_roster_home = max(0.0, min(verified_roster_home, c4_edge_home))
+    else:
+        unpriced_roster_home = 0.0
 
     c8_residual_home = (
         C8_RESIDUAL_WEIGHTS["c4_pure_edge_home"] * clamp(c4_edge_home, -14.0, 14.0)
@@ -1084,7 +1095,7 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
         + C8_RESIDUAL_WEIGHTS["rest_diff_home"] * clamp(float(rest_diff or 0), -10.0, 10.0)
         + C8_RESIDUAL_WEIGHTS["is_conf_game"] * (1.0 if is_conf_game else 0.0)
         + C8_RESIDUAL_WEIGHTS["neutral_site"] * (1.0 if neutral else 0.0)
-        + 0.60 * verified_roster_home
+        + 0.60 * unpriced_roster_home
     )
     c8_edge_home = round(clamp(c8_residual_home, -9.0, 9.0), 2)
     fair_home_c8 = round(float(vegas_home_sp) - c8_edge_home, 2)
@@ -1128,13 +1139,14 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
     div_cap_c4 = DIV_CAP_TOP25_SP if is_top25 else DIV_CAP_UNRANKED_SP
     is_div = bool((c4_gap > div_cap_c4 and c8_gap > 3.5) or c8_gap > DIV_CAP_C8_SP)
 
-    # Non-CFP Bowl Underdog Guard (portal/HC/QB1 blowout protection)
+    # Non-CFP Bowl Underdog Guard (1:1 parity with scraper.py: HC departed, QB1 <= -1.5, >= 2 opt-outs, or opt-outs <= -1.50)
     pick_ov = h_ov if c8_pick_home else a_ov
     bowl_dog_guard = bool(
         is_non_cfp_bowl and c8_is_dog and (
             bool(pick_ov.get("hc_changed"))
-            or float(pick_ov.get("qb_delta_pts", 0.0) or 0.0) <= -2.5
-            or float(pick_ov.get("roster_optout_pts", 0.0) or 0.0) <= -3.0
+            or float(pick_ov.get("qb_delta_pts", 0.0) or 0.0) <= -1.5
+            or int(pick_ov.get("non_qb_optout_count", 0) or 0) >= 2
+            or float(pick_ov.get("roster_optout_pts", 0.0) or 0.0) <= -1.50
         )
     )
 
@@ -1331,10 +1343,15 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
         "lg_tot": lg_tot, "smooth_wind_drag": wx_drag, "heavy_storm": heavy_storm,
         "wx_tag": "DOME" if is_dome else f"{int(round(temp_f))}F/{eff_w:.0f}mph",
         "elev_1q_signal": elev["q1_signal"],
+        "optout_baked_in": True,
         "bowl_overrides": {
             "has_override": bool(h_ov or a_ov),
+            "optout_baked_in": True,
+            "pre_roster_fair_home_c4": pre_roster_fair_home_c4,
+            "post_roster_fair_home_c4": fair_home_c4,
             "home_qb_delta": round(h_qb_ov, 2), "away_qb_delta": round(a_qb_ov, 2),
             "home_optout_pts": round(h_optout_pts, 2), "away_optout_pts": round(a_optout_pts, 2),
+            "optout_net_home_spread_shift": round(-optout_home_edge, 2),
             "optout_tot_drag": optout_tot_drag,
             "home_hc_changed": bool(h_ov.get("hc_changed", False)), "away_hc_changed": bool(a_ov.get("hc_changed", False)),
             "home_note": h_ov.get("note", ""), "away_note": a_ov.get("note", ""),

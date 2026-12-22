@@ -6417,12 +6417,33 @@ def build_master_payload():
                     print(f"[v250 Eval Notice {game_id}] {_v250_eval_err}")
                     v250_res = None
 
+            _is_ncaa_bowl_g = bool(game_league == "NCAA" and is_ncaa_bowl_window(commence_str, is_neutral_site=is_neutral_site))
+            _is_non_cfp_bowl_g = bool(_is_ncaa_bowl_g and (not is_top25_game))
+            _ncaa_ov_map_live = (ncaa_v250_state.get("bowl_overrides") or {}) if (game_league == "NCAA" and ncaa_v250_state) else {}
+            _ov_mc = (ncaa_core.map_code if HAS_NCAA_CORE else (v250.map_code if HAS_V250_CORE else (lambda s: str(s or "").upper())))
+            _ov_nn = (ncaa_core.norm_name if HAS_NCAA_CORE else (v250.norm_name if HAS_V250_CORE else (lambda s: re.sub(r"[^a-z0-9]", "", str(s or "").lower()))))
+            _home_bowl_ov = (_ncaa_ov_map_live.get(f"code:{_ov_mc(home_code)}") or _ncaa_ov_map_live.get(f"name:{_ov_nn(home_full)}") or {}) if _ncaa_ov_map_live else {}
+            _away_bowl_ov = (_ncaa_ov_map_live.get(f"code:{_ov_mc(away_code)}") or _ncaa_ov_map_live.get(f"name:{_ov_nn(away_full)}") or {}) if _ncaa_ov_map_live else {}
+            _bowl_guard_alert_note = ""
+            _optout_baked_flag = False
+
             if v250_res:
                 fair_home_tip = float(v250_res["fair_home_sp"])
                 proj_total_tip_final = float(v250_res["fair_tot"])
                 weather_tot_drag = float(v250_res.get("smooth_wind_drag", weather_tot_drag))
                 rest_diff_val = int(v250_res.get("rest_diff", 0))
                 short_week_val = int(v250_res.get("short_week_flag", 0))
+                _optout_baked_flag = bool(v250_res.get("optout_baked_in", True))
+            elif game_league == "NCAA" and (_home_bowl_ov or _away_bowl_ov):
+                # Fallback safety: NEVER emit a pre-opt-out ghost line even if a team fell out of ncaa_v250_state!
+                _fb_h_ro = float(_home_bowl_ov.get("roster_optout_pts", 0.0) or 0.0)
+                _fb_a_ro = float(_away_bowl_ov.get("roster_optout_pts", 0.0) or 0.0)
+                _fb_h_qb = float(_home_bowl_ov.get("qb_delta_pts", 0.0) or 0.0)
+                _fb_a_qb = float(_away_bowl_ov.get("qb_delta_pts", 0.0) or 0.0)
+                _fb_net_home_edge = (_fb_h_ro + _fb_h_qb) - (_fb_a_ro + _fb_a_qb)
+                # Negative net_home_edge hurts HOME -> adds positive spread points to fair_home_tip (moves HOME toward underdog)
+                fair_home_tip = round(fair_home_tip - _fb_net_home_edge, 2)
+                _optout_baked_flag = True
 
             fair_home_bd = calc_report_calibrated_bd_spread(
                 fair_home_tip, vegas_home_sp if vegas_home_sp is not None else fair_home_tip, home_meta, away_meta,
@@ -6442,13 +6463,6 @@ def build_master_payload():
                 _open_tot = float(vegas_tot_ref)
             _steam_against_home = round(float(vegas_home_sp) - float(_open_home_sp), 2) if (vegas_home_sp is not None and _open_home_sp is not None) else 0.0
             _steam_against_away = round(-_steam_against_home, 2)
-
-            _is_ncaa_bowl_g = bool(game_league == "NCAA" and is_ncaa_bowl_window(commence_str, is_neutral_site=is_neutral_site))
-            _is_non_cfp_bowl_g = bool(_is_ncaa_bowl_g and (not is_top25_game))
-            _ncaa_ov_map_live = (ncaa_v250_state.get("bowl_overrides") or {}) if (game_league == "NCAA" and ncaa_v250_state) else {}
-            _home_bowl_ov = (_ncaa_ov_map_live.get(f"code:{v250.map_code(home_code)}") or _ncaa_ov_map_live.get(f"name:{v250.norm_name(home_full)}") or {}) if (HAS_V250_CORE and _ncaa_ov_map_live) else {}
-            _away_bowl_ov = (_ncaa_ov_map_live.get(f"code:{v250.map_code(away_code)}") or _ncaa_ov_map_live.get(f"name:{v250.norm_name(away_full)}") or {}) if (HAS_V250_CORE and _ncaa_ov_map_live) else {}
-            _bowl_guard_alert_note = ""
 
             if spread_market:
                 if vegas_home_sp is None:
@@ -6495,6 +6509,7 @@ def build_master_payload():
                     else:
                         badge = "SMASH" if ev_tip >= SMASH_EV_THRESHOLD else ("PASS" if ev_tip <= -19.0 else "TOO_CLOSE")
 
+                    _sp_is_dia_out = bool(v250_res and (tip_edge_pts >= 0.0) and v250_res.get("sp_is_diamond"))
                     # v253.1 NON-CFP BOWL UNDERDOG SPREAD SMASH GUARDRAIL
                     if game_league == "NCAA" and _is_non_cfp_bowl_g and badge == "SMASH" and point > 0.0:
                         _side_stm = _steam_against_away if is_away else _steam_against_home
@@ -6505,6 +6520,7 @@ def build_master_payload():
                         )
                         if _v_sp_g:
                             badge = "TOO_CLOSE"
+                            _sp_is_dia_out = False
                             _sp_conv_tier_out = _g_code
                             _sp_conv_lbl_out = _g_lbl
                             _bowl_guard_alert_note = _g_lbl
@@ -6532,7 +6548,7 @@ def build_master_payload():
                         "tier2_label": key_alt["tier2_label"],
                         "tier2_approved": key_alt["tier2_approved"],
                         "tier_badge": badge,
-                        "is_diamond": bool(v250_res and (tip_edge_pts >= 0.0) and v250_res.get("sp_is_diamond")),
+                        "is_diamond": _sp_is_dia_out,
                         "conv_tier": _sp_conv_tier_out,
                         "conv_label": _sp_conv_lbl_out,
                         "eb_stake_cap": (v250_res.get("sp_eb_cap_mult", 1.0) if (v250_res and tip_edge_pts >= 0.0) else 1.0),
@@ -6713,6 +6729,7 @@ def build_master_payload():
                                 )
                                 if _v_ml_g:
                                     is_upset = False
+                                    ml_is_diamond = False
                                     ml_credible = False
                                     ml_badge = "TOO_CLOSE"
                                     ml_conv_tier = _g_ml_code
@@ -6913,7 +6930,8 @@ def build_master_payload():
                     if _note:
                         _tobj["portal_optout_note"] = _note
                     _tot_imp = round(_qb_d + _ro_d, 1)
-                    _pts_str = f" ({_tot_imp:+.1f} pts)" if _tot_imp != 0.0 else ""
+                    _baked_tag = " · BAKED IN" if (_tot_imp != 0.0 and _optout_baked_flag) else ""
+                    _pts_str = f" ({_tot_imp:+.1f} pts{_baked_tag})" if _tot_imp != 0.0 else ""
                     _hc_str = " [HC CHANGED]" if _hc_c else ""
                     _lbl = _note if _note else ("Portal / Opt-Outs" if _tot_imp != 0.0 else "Coaching Change")
                     portal_optout_summary.append(f"{_tc}: {_lbl}{_pts_str}{_hc_str}")
@@ -6937,6 +6955,7 @@ def build_master_payload():
             "venue_lon": round(float(venue_lon), 4),
             "venue_check": venue_check,
             "venue_mismatch_alert": bool(venue_check.get("mismatch_alert", False)),
+            "optout_baked_in": bool(_optout_baked_flag),
             "portal_optout_summary": portal_optout_summary,
             "v250_model": v250_res,
             "game_id": game_id,
@@ -7090,7 +7109,7 @@ def build_master_payload():
             continue
         cands = []
         is_quarantined_sp = bool(g.get("divergence_alert") or g.get("top25_spread_quarantined"))
-        g_spreads = [] if is_quarantined_sp else [p for p in g["props_board"] if p["market_type"] == "spread" and not p.get("divergence_quarantined") and p.get("tier_badge") != "DIVERGENCE" and abs(p["base_line"]) <= 21.5 and abs(int(p.get("base_odds_over", -110))) < 220]
+        g_spreads = [] if is_quarantined_sp else [p for p in g["props_board"] if p["market_type"] == "spread" and not p.get("divergence_quarantined") and p.get("tier_badge") != "DIVERGENCE" and p.get("conv_tier") not in ("BOWL_DOG_GUARD", "NY6_CFP_GUARD") and abs(p["base_line"]) <= 21.5 and abs(int(p.get("base_odds_over", -110))) < 220]
         g_totals = [p for p in g["props_board"] if p["market_type"] == "total" and not p.get("divergence_quarantined") and p.get("tier_badge") != "DIVERGENCE" and abs(int(p.get("base_odds_over", -110))) < 220]
         if g_spreads:
             cands.append(max(g_spreads, key=lambda x: (1 if float(x.get("model_win_prob", 0.0)) >= 0.50 else 0, float(x.get("model_win_prob", 0.0)), float(x.get("ev_pct", -100.0)))))
