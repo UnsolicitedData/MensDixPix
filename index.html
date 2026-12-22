@@ -1798,100 +1798,37 @@
     }
 
   </style>
-  <link rel="stylesheet" href="./css/win97.css?v=8" />
+  <link rel="stylesheet" href="./css/win97.css?v=9" />
   <style>
-    /* Win97 Chrome Sync for Odds Refresh Schedule Strip & Panel */
-    .schedule-bar {
-      background: #141720;
-      border-top: 1px solid #2b3142;
-      border-bottom: 1px solid #050608;
-    }
-    .sched-pill {
-      border-radius: 0;
-      background: #0b0d12;
-      border-top: 1px solid #050608;
-      border-left: 1px solid #050608;
-      border-right: 1px solid #2d3448;
-      border-bottom: 1px solid #2d3448;
-    }
-    .sched-panel {
-      background: #12151d;
-      border-top: 1px solid #2b3142;
-    }
-    .sched-card {
-      border-radius: 0;
-      background: #161a24;
-      border-top: 2px solid #2e3549;
-      border-left: 2px solid #2e3549;
-      border-right: 2px solid #06070a;
-      border-bottom: 2px solid #06070a;
-    }
-    .sched-card.active-sport-card {
-      border-top-color: #3a5b8c;
-      border-left-color: #3a5b8c;
-    }
-    .sched-card-head {
-      background: linear-gradient(90deg, #1b365d, #13233d);
-      margin: -12px -14px 10px -14px;
-      padding: 6px 10px;
-      border-bottom: 1px solid #06070a;
-    }
+    /* Layout Helpers for FAGquestions Badges Sub-Tab & Pinned Click Popup (Colors controlled by win97.css) */
     #mob-roi-btn .ico { display: none; }
     body.dp-scroll-lock { overflow: hidden !important; touch-action: none; }
-    .badge.b-diamond { background: rgba(6, 182, 212, 0.22); color: #67e8f9; border: 1px solid #22d3ee; }
-    .badge.b-apex { background: rgba(217, 70, 239, 0.20); color: #f5d0fe; border: 1.5px solid #e879f9; font-weight: 900; box-shadow: 0 0 8px rgba(217, 70, 239, 0.30); }
-    .badge.b-gold-mine { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1.5px solid #f59e0b; font-weight: 900; box-shadow: 0 0 8px rgba(245, 158, 11, 0.26); }
 
-    /* Interactive Picks-Page Badges: subtle pointer cue */
     #view-picks .badge {
       cursor: pointer;
-      transition: filter 0.12s ease, transform 0.1s ease;
     }
     #view-picks .badge:hover {
-      filter: brightness(1.16);
+      filter: brightness(1.14);
     }
 
-    /* Prominent FAGquestions Sub-Tabs (Questions | Badges & Monikers) */
     .faq-subtabs-bar {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
       margin-bottom: 14px;
       padding: 6px;
-      background: #11141c;
-      border-top: 2px solid #06070a;
-      border-left: 2px solid #06070a;
-      border-right: 2px solid #2e3549;
-      border-bottom: 2px solid #2e3549;
     }
     .faq-subtab {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 16px;
-      background: #171b26;
-      color: var(--text-2);
-      border-top: 2px solid #2e3549;
-      border-left: 2px solid #2e3549;
-      border-right: 2px solid #06070a;
-      border-bottom: 2px solid #06070a;
+      padding: 7px 14px;
       font-family: var(--font-mono);
       font-size: 12px;
       font-weight: 800;
       letter-spacing: 0.03em;
       text-transform: uppercase;
-      transition: 0.14s ease;
-    }
-    .faq-subtab:hover {
-      color: var(--text-1);
-      background: #1e2332;
-    }
-    .faq-subtab.active {
-      background: linear-gradient(90deg, #1b365d, #13233d);
-      color: #ffffff;
-      border-top-color: #4f78b8;
-      border-left-color: #4f78b8;
     }
     .faq-subtab-count {
       display: inline-flex;
@@ -1902,17 +1839,16 @@
       padding: 0 6px;
       font-size: 10.5px;
       font-weight: 800;
-      background: rgba(255, 255, 255, 0.10);
+      background: #0c0c0c;
       color: var(--text-1);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid #4c4c4c;
     }
     .faq-subtab-count.is-accent {
-      background: rgba(245, 158, 11, 0.20);
-      color: #fcd34d;
-      border-color: rgba(245, 158, 11, 0.55);
+      background: var(--gold-bg);
+      color: var(--gold);
+      border-color: var(--gold-bd);
     }
 
-    /* Badges & Monikers Glossary Grid */
     .badge-glossary-toolbar {
       display: flex;
       justify-content: space-between;
@@ -1921,8 +1857,6 @@
       gap: 10px;
       padding: 10px 12px;
       margin-bottom: 14px;
-      background: #141720;
-      border: 1px solid #2b3142;
     }
     .badge-glossary-section {
       margin-bottom: 18px;
@@ -1934,16 +1868,10 @@
       gap: 8px;
       padding: 6px 11px;
       margin-bottom: 10px;
-      background: linear-gradient(90deg, #1b365d, #13233d);
-      border-top: 1px solid #3a5b8c;
-      border-left: 1px solid #3a5b8c;
-      border-right: 1px solid #06070a;
-      border-bottom: 1px solid #06070a;
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.05em;
-      color: #f4f6fb;
       text-transform: uppercase;
     }
     .badge-glossary-grid {
@@ -1952,21 +1880,10 @@
       gap: 10px;
     }
     .badge-glossary-card {
-      background: #161a24;
-      border-top: 2px solid #2e3549;
-      border-left: 2px solid #2e3549;
-      border-right: 2px solid #06070a;
-      border-bottom: 2px solid #06070a;
-      padding: 13px 14px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      transition: box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-    .badge-glossary-card.is-highlighted {
-      border-color: #22d3ee !important;
-      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.45), 0 0 18px rgba(34, 211, 238, 0.25);
-      background: #1a2130;
     }
     .bgc-top {
       display: flex;
@@ -1991,9 +1908,6 @@
     }
     .bgc-sport-tag {
       padding: 1px 5px;
-      background: #0b0d12;
-      border: 1px solid #2b3142;
-      color: var(--text-2);
     }
     .bgc-title {
       font-size: 13.5px;
@@ -2007,7 +1921,7 @@
     }
     .bgc-meta {
       padding-top: 7px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-top: 1px solid #3c3c3c;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -2023,19 +1937,12 @@
     .bgc-meta-k { color: var(--text-3); flex-shrink: 0; }
     .bgc-meta-v { color: var(--text-1); text-align: right; font-weight: 700; }
 
-    /* Interactive Pinned Badge Click Popup (Picks Page) */
     .dp-badge-click-popup {
       position: fixed;
       top: 0;
       left: 0;
       z-index: 100010;
       width: min(370px, calc(100vw - 24px));
-      background: #141822;
-      border-top: 2px solid #414b66;
-      border-left: 2px solid #414b66;
-      border-right: 2px solid #050608;
-      border-bottom: 2px solid #050608;
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(34, 211, 238, 0.25);
       color: var(--text-1);
       pointer-events: auto;
       display: none;
@@ -2044,26 +1951,17 @@
       display: block;
     }
     .dp-bcp-titlebar {
-      background: linear-gradient(90deg, #1b365d, #13233d);
       padding: 7px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      border-bottom: 1px solid #050608;
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.03em;
-      color: #ffffff;
     }
     .dp-bcp-close {
-      background: #23293a;
-      color: #f4f6fb;
-      border-top: 1px solid #4a5572;
-      border-left: 1px solid #4a5572;
-      border-right: 1px solid #06070a;
-      border-bottom: 1px solid #06070a;
       width: 20px;
       height: 20px;
       font-family: var(--font-mono);
@@ -2076,7 +1974,6 @@
       flex-shrink: 0;
       cursor: pointer;
     }
-    .dp-bcp-close:hover { background: #323b54; }
     .dp-bcp-body {
       padding: 11px 13px;
       max-height: 55vh;
@@ -2090,7 +1987,7 @@
       margin-bottom: 8px;
     }
     .dp-bcp-body .dp-pop-rows {
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid #404040;
       padding-top: 7px;
       display: flex;
       flex-direction: column;
@@ -2108,8 +2005,6 @@
     .dp-bcp-body .dp-pop-v { color: var(--text-1); font-weight: 700; text-align: right; }
     .dp-bcp-foot {
       padding: 8px 12px;
-      background: #0d1017;
-      border-top: 1px solid #262c3d;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -2121,18 +2016,11 @@
       align-items: center;
       gap: 5px;
       padding: 4px 10px;
-      background: rgba(6, 182, 212, 0.16);
-      border: 1px solid #22d3ee;
-      color: #67e8f9;
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 800;
       text-decoration: none;
       cursor: pointer;
-    }
-    .dp-bcp-link:hover {
-      background: rgba(6, 182, 212, 0.28);
-      color: #ffffff;
     }
     @media (max-width: 768px) {
       .badge-glossary-grid { grid-template-columns: minmax(0, 1fr); }
