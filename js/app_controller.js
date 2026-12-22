@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v272.8 — CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v272.9 — FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -45,6 +45,10 @@ const AppState = {
     safeFloorParlayLegs: new Set(),
     wongTeaserParlayLegs: new Set(),
     openFaq: new Set([0, 2, 4]),
+    faqSubTab: "questions",           // "questions" | "badges"
+    faqBadgeFilter: "ALL",            // "ALL" | "NFL" | "NCAA" | "NCAAB" | "CORE"
+    faqBadgeSearch: "",
+    faqHighlightBadgeId: null,
     mnfCutoffMs: Infinity,
     processedGames: [],
     processedProps: [],
@@ -1402,6 +1406,7 @@ function buildMarketCellTipHTML(p) {
 document.addEventListener("DOMContentLoaded", () => {
     document.body.setAttribute("data-sport", AppState.activeSport || "football");
     initDixPixPopovers();
+    initPicksBadgeClickPopups();
     bindUIControls();
     syncModeButtonsUI();
     pollDataFeed();
@@ -1512,7 +1517,9 @@ window.setAppView = function(viewName) {
     });
     const filterBar = document.getElementById("picks-filter-bar");
     if (filterBar) filterBar.style.display = (viewName === "picks") ? "flex" : "none";
+    if (typeof closeBadgeClickPopup === "function") closeBadgeClickPopup();
     window.closeMobileInspector();
+    if (viewName === "faq" && typeof syncFaqSubTabUI === "function") syncFaqSubTabUI();
     window.scrollTo({ top: 0, behavior: "smooth" });
 };
 
@@ -1765,6 +1772,7 @@ window.closeModuleDossier = function() {
 };
 
 window.closeAllOverlays = function() {
+    if (typeof closeBadgeClickPopup === "function") closeBadgeClickPopup();
     window.toggleSlipDrawer(false);
     window.closeMobileInspector();
     window.closeModuleDossier();
@@ -4044,7 +4052,7 @@ function renderTelemetryInspector() {
 }
 
 // ==========================================
-// VIEW 6: FAGQUESTIONS (FREQUENTLY ASKED GAMBLING QUESTIONS)
+// VIEW 6: FAGQUESTIONS + BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP
 // ==========================================
 const FAG_QUESTIONS_LIST = [
     {
@@ -4052,12 +4060,12 @@ const FAG_QUESTIONS_LIST = [
         a: "Every row on <strong>Picks</strong> shows four things at a glance: the <strong>bold title</strong> is the Vegas sportsbook line you actually bet, <strong>Proj</strong> is what DixPix says the true fair line is, the <strong>Weather/Altitude pill</strong> highlights stadium physics, and the right-hand meter shows our <strong>Win Probability &amp; Expected Value (EV%)</strong>. Tap any pick to open the Research Inspector with live weather drag, visual Signal Drivers, and execution lines. Single-bet Quarter-Kelly sizing (<strong>f*</strong>) is hard-capped at <strong>4.0%</strong> of bankroll."
     },
     {
-        q: "What do the SMASH, TEASE, and PASS badges mean?",
-        a: "<span class='badge b-smash'>SMASH</span> flags <strong>&ge; +10.0% EV</strong> (57.6%+ win probability at -110)—green-light value.<br><br><span class='badge b-muted'>TEASE</span> sits in the tight <strong>-18.9% to +9.9% EV</strong> buffer where sportsbook juice eats the edge—quarantined off the card.<br><br><span class='badge b-pass'>PASS</span> marks <strong>&le; -19.0% EV</strong> public traps (or v313 guardrail-blocked spots like 3rd-string QB unders or compromised pass-pro) that we avoid or fade in Porky's."
+        q: "What do the SMASH, LEAN, TEASE, PASS, DIVERGENCE, and specialty badges mean?",
+        a: "<span class='badge b-smash'>SMASH</span> flags green-light conviction plays (<strong>&ge; +10.0% EV</strong> or validated engine SMASH stamp passing all guardrails).<br><br><span class='badge b-cyan' style='opacity:0.88;'>LEAN</span> marks a real directional model edge (<strong>1.0+ pt</strong> NFL / <strong>1.75+ pt</strong> NCAA / <strong>&ge; 52.5%</strong> ML) below standalone SMASH threshold.<br><br><span class='badge b-muted'>TEASE</span> sits in the tight <strong>-18.9% to +9.9% EV</strong> buffer where sportsbook juice eats the edge—quarantined off the card.<br><br><span class='badge b-gold'>DIVERGENCE</span> quarantines extreme Vegas-vs-Model mismatches into Ledger Vault #8 so blind-spot outliers never pollute SMASH or the 6-Pack.<br><br><span class='badge b-pass'>PASS</span> marks <strong>&le; -19.0% EV</strong> public traps (or guardrail-blocked spots) that we avoid or fade in Porky's.<br><br>Want the full breakdown of <strong>[APEX STACK]</strong>, <strong>[GOLD MINE]</strong>, <strong>[DIAMOND]</strong>, <strong>[SNIPESHOT]</strong>, <strong>ANCHOR</strong>, <strong>P1 ELITE</strong>, and every Guardrail? <button type='button' class='chip active-gold' style='padding:3px 10px; font-size:11px; margin-left:4px;' onclick='window.setFaqSubTab("badges")'>Open Badges &amp; Monikers &rarr;</button>"
     },
     {
         q: "What is the difference between Just the Tip, Balls Deep, and DaVinci?",
-        a: "<strong>Just the Tip:</strong> Runs our pure Vegas-independent <strong>M1–M9</strong> baseline (efficiency, snap-by-snap EPA, turnover regression, weather ballistics, and travel strain) with zero M11–M13 leakage.<br><br><strong>Balls Deep:</strong> Unlocks <strong>M11–M13</strong> (10-Zone Elevation Hypoxia, Turnover EPA, Sacred Geometry M_rise), verified QB-only injury adjustments, the <strong>2-Key-Rung Perpetuity Alt Ladder</strong>, <strong>Always-On Wong Teasers</strong>, <strong>Regime Safe Totals</strong>, and <strong>Ceiling (+&phi;)</strong> escalators—and Balls Deep never overrules Just the Tip's side.<br><br><strong>DaVinci Mode:</strong> Opens the continuous <strong>Eye-Test Flow Slider (-3.236 to +3.236)</strong> so you can layer your own conviction on top of the model and watch spreads, totals, floors, and ceilings bend organically in real time."
+        a: "<strong>Just the Tip:</strong> Runs our pure Vegas-independent <strong>M1–M9</strong> baseline (efficiency, snap-by-snap EPA, turnover regression, weather ballistics, and travel strain) with zero M11–M13 leakage.<br><br><strong>Balls Deep:</strong> Unlocks <strong>M11–M13</strong> (10-Zone Elevation Hypoxia, Turnover EPA, Sacred Geometry M_rise), verified QB-only injury adjustments, the <strong>2-Key-Rung Perpetuity Alt Ladder</strong>, <strong>Always-On Wong Teasers</strong>, <strong>Regime Safe Totals</strong>, and <strong>Ceiling (+&phi;)</strong> escalators—and Balls Deep never overrules Just the Tip's side.<br><br><strong>DaVinci Mode:</strong> Opens the dual-slider <strong>Game-Script Simulator</strong> inside the Research Inspector so you can bend Margin and Total organically and watch spreads, totals, floors, and ceilings shift in real time."
     },
     {
         q: "Why does DixPix emphasize Weather & Altitude Physics?",
@@ -4076,14 +4084,604 @@ const FAG_QUESTIONS_LIST = [
         a: "The <strong>Flagship 6-Pack</strong> locks in our top 6 pre-kickoff plays of the current week (strictly 1 pick per game, blended Spread + O/U for clean uncorrelated Round Robins), led by our top 3 plays—the <strong>Ménage à Trois</strong>. Flip to <strong>Porky's Safe Floor Fades</strong> to see the 6 ugliest public traps (&le; -19.0% EV) paired with counter-strike Safe Floor fades. Tap <strong>+</strong> on any pick or open the slide-over <strong>Slip</strong> from any page to load 1-tap presets and inspect 30% Profit Boost payouts plus 2-Leg/3-Leg Round Robin ROI."
     },
     {
-        q: "How do Moneyline (ML) Winners, Raw Dogs, and ML Parlays work?",
-        a: "Every game's independent fair spread feeds directly into our NFL/NCAA Dual-Engine logistic curve at zero margin (<code>0 - Fair Spread</code>) to project the <strong>Straight-Up Outright Winner (ML Win %)</strong> and compare it against live sportsbook Moneyline odds (<code>h2h</code>).<br><br>• Filter by <strong>Moneyline</strong> on the Picks tab to shop priced MLs, compare DixPix Win% against Vig-Free Implied %, and add ML legs directly into the slide-over <strong>Slip</strong> for parlays or Round Robins.<br>• In <strong>Balls Deep</strong> mode, anytime DixPix projects a Vegas underdog to win outright (&gt;50.0%), it triggers a gold <strong>RAW DOG</strong> badge (underdog ML SMASH stamps across both NFL &amp; NCAA remain gated at &ge;58.7%).<br>• On the <strong>Ledger</strong> tab, click the <strong>ML WINNERS &amp; RAW DOGS</strong> vault card to track our overall straight-up winner record and <strong>Raw Dogs</strong>."
+        q: "How do Moneyline (ML) Winners, Raw Dogs, Anchors, and ML Parlays work?",
+        a: "Every game's independent fair spread feeds directly into our NFL/NCAA/CBB logistic curve at zero margin (<code>0 - Fair Spread</code>) to project the <strong>Straight-Up Outright Winner (ML Win %)</strong> and compare it against live sportsbook Moneyline odds (<code>h2h</code>).<br><br>• Filter by <strong>Moneyline</strong> on the Picks tab to shop priced MLs, compare DixPix Win% against Vig-Free Implied %, and add ML legs directly into the slide-over <strong>Slip</strong> for parlays or Round Robins.<br>• Anytime DixPix projects a Vegas underdog to win outright (&gt;50.0%), it triggers a gold <strong>RAW DOG</strong> badge (underdog ML SMASH stamps remain gated at &ge;58.7%).<br>• High-probability favorites priced between <strong>-350 and -181</strong> earn the cyan <strong>ANCHOR</strong> moniker for Round Robins, Patents, Yankees, Lucky 15/31 &amp; Heinz builds.<br>• On the <strong>Ledger</strong> tab, click the <strong>ML WINNERS &amp; RAW DOGS</strong> vault card to track our overall straight-up winner record and <strong>Raw Dogs</strong>."
     },
     {
         q: "How does the Historical Ledger grade picks—and what is 'Blue Balls'?",
-        a: "Every game locks its closing line automatically at kickoff and grades live against ESPN final scores.<br><br>• <strong>HIT:</strong> Cleared the closing line (or won outright on ML).<br>• <strong>BLUE BALLS (BB):</strong> Brutal spread/total beat missed by <strong>&le; 3.0 points</strong> (a single field goal or less).<br>• <strong>MISS:</strong> Missed by more than 3.0 points.<br>• <strong>Grenades Dodged:</strong> Counts every public trap we stamped PASS (&le; -19.0% EV) that failed to cover. Click any of the 7 Ledger Vault cards to inspect every completed receipt."
+        a: "Every game locks its closing line automatically at kickoff and grades live against ESPN final scores.<br><br>• <strong>HIT:</strong> Cleared the closing line (or won outright on ML).<br>• <strong>BLUE BALLS (BB):</strong> Brutal spread/total beat missed by <strong>&le; 3.0 points</strong> (a single field goal or less).<br>• <strong>MISS:</strong> Missed by more than 3.0 points.<br>• <strong>Grenades Dodged:</strong> Counts every public trap we stamped PASS (&le; -19.0% EV) that failed to cover. Click any of the <strong>8 Ledger Vault cards</strong> (including the quarantined <strong>Divergences</strong> Vault #8) to inspect every completed receipt."
     }
 ];
+
+const BADGE_MONIKERS_CATALOG = [
+    // --- GROUP 1: APEX & GOLD MINE ---
+    {
+        id: "apex_stack",
+        group: "1. Apex Stack & Gold Mine (Ultra-Selective Top Tiers)",
+        sports: ["NFL", "NCAA", "NCAAB"],
+        pillHTML: `<span class="badge b-apex">[APEX STACK 4L–10L]</span>`,
+        title: "Apex Stack Multi-Layer Convergence (4–10 Layers)",
+        meaning: "Highest-conviction tier in DixPix. Fires only when 4 to 10 independent, zero-leakage football or basketball layers stack in the exact same direction—strictly graded on raw straight -110 lines with zero alt-line crutches.",
+        gate: "NFL Spreads (10L/8L Div Road Dog, 7L Road Trench) · NFL Totals (6L Grind U, 8L Div High U, 8L Dome O, 5L Clean Air O) · NCAAF (4L Conf Champ, 6L Trench Hot Dog) · CBB (8L March R1–R2 P1, 6L March Dome U).",
+        proof: "71.0%–100.0% historical straight across 5–25 seasons (exact n & EB% disclosed on every hover/click)."
+    },
+    {
+        id: "gold_mine",
+        group: "1. Apex Stack & Gold Mine (Ultra-Selective Top Tiers)",
+        sports: ["NFL", "NCAA", "NCAAB"],
+        pillHTML: `<span class="badge b-gold-mine">[GOLD MINE]</span>`,
+        title: "Gold Mine Verified Straight-Line Pocket (80%–90%)",
+        meaning: "Flags ultra-rare situational pockets that have hit 80%–90% straight over recent multi-year holdouts. Always paired with transparent sample-size (n) and Empirical Bayes (EB%) disclosures so you size cleanly via Quarter-Kelly.",
+        gate: "NFL Road Dog (86.2% HO / 67.0% Snap) · NFL R4 Playoff Raw Dog (88.9% HO) · NCAAF Conf Champ SMASH (80.0%) · CBB March R1–R2 P1 Elite (80.0%) · CBB March Dome Under (80.0%).",
+        proof: "80.0%–88.9% holdout straight · EB 54.9%–59.5% · Zero alt lines."
+    },
+
+    // --- GROUP 2: CONVERGENCE & CORE ACTION TIERS ---
+    {
+        id: "diamond",
+        group: "2. Convergence & Core Action Tiers",
+        sports: ["NFL", "NCAA"],
+        pillHTML: `<span class="badge b-diamond">[DIAMOND]</span>`,
+        title: "Diamond / Blue Moon Multi-Pillar Convergence",
+        meaning: "Top-tier football convergence directly below Apex Stack and Gold Mine. Fires when core physics, trench/unit ratings, weather, or situational pillars lock together cleanly without any veto or divergence flag.",
+        gate: "NFL: BLUE MOON DOG, SHORT CLIFF, Wind-Aligned/Gale/OL+K UNDER, DIAMOND RAW DOG ML · NCAAF: HOT DOG, W1–4 BIG DOG, UNRANKED ROAD DOG, Wide-Gap UNDER, Gale/Heavy Storm UNDER, Early W1–4.",
+        proof: "NFL Snap Era: 62.0% Spread / 59.2% Total / 65.0% Wind Under · NCAAF 23-Yr: 55.1%–70.4% Straight."
+    },
+    {
+        id: "snipeshot",
+        group: "2. Convergence & Core Action Tiers",
+        sports: ["NFL", "NCAA"],
+        pillHTML: `<span class="badge b-smash">[SNIPESHOT]</span>`,
+        title: "Snipeshot Disciplined Weekly Convergence",
+        meaning: "Disciplined secondary SMASH convergence verified across 18–20+ seasons. Captures weekly high-volume edges where core EPA/Ridge + trench/weather factors clear the action floor cleanly.",
+        gate: "NFL: Dog >= 1.25, Short + Cliff, 2-Pillar O/U · NCAAF: TRENCH DOG, 4-PILLAR DOG, UNRK SHORT DOG, Alt Z7+ UNDER, Over SMASH.",
+        proof: "NFL Snap Era: 60.8% Spread / 57.9% Total · +6 Alt / Safe O/U: 69.6%–78.0%."
+    },
+    {
+        id: "smash",
+        group: "2. Convergence & Core Action Tiers",
+        sports: ["NFL", "NCAA", "NCAAB"],
+        pillHTML: `<span class="badge b-smash">SMASH</span>`,
+        title: "SMASH — Green-Light Action Play",
+        meaning: "Official DixPix green light. The model's fair line beats Vegas by enough to clear our >= +10.0% EV threshold (or a validated engine convergence gate) while passing every guardrail, rest, blowout, and divergence check.",
+        gate: "EV >= +10.0% (~57.6%+ at -110) or validated v253 / v1.1 / v337 SMASH stamp · Zero vetoes or divergence quarantine.",
+        proof: "Tracked directly in Official SMASH Ledger Vault #2 & Production Engine Overall Strip."
+    },
+    {
+        id: "lean",
+        group: "2. Convergence & Core Action Tiers",
+        sports: ["NFL", "NCAA"],
+        pillHTML: `<span class="badge b-cyan" style="opacity:0.88;">LEAN</span>`,
+        title: "LEAN — Directional Edge Below SMASH",
+        meaning: "DixPix sees a real directional edge on this side, but it sits below standalone SMASH/Snipeshot conviction (or was dialed down by a guardrail). Best used to monitor injury wires or pair into Alt/Teaser spots.",
+        gate: "Spread edge >= 1.0 pt (NFL) / >= 1.75 pts (NCAA), Total >= 1.5–2.0 pts, or ML >= 52.5% with >= 0% EV.",
+        proof: "Kept separate from Official SMASH records so only full-conviction plays count toward SMASH hit rate."
+    },
+    {
+        id: "tease",
+        group: "2. Convergence & Core Action Tiers",
+        sports: ["NFL", "NCAA", "NCAAB"],
+        pillHTML: `<span class="badge b-muted">TEASE</span>`,
+        title: "TEASE — Tight Buffer / Skip Straight",
+        meaning: "All Tease, No Squeeze. The line sits in the tight -18.9% to +9.9% EV zone where sportsbook vig eats your margin. Quarantined off the official card so coin-flips never dilute SMASH performance.",
+        gate: "-18.9% to +9.9% EV (or below ML credibility floor / guardrail downgrade).",
+        proof: "Audited transparently in Ledger Vault #3 (All Tease, No Squeeze)."
+    },
+    {
+        id: "pass",
+        group: "2. Convergence & Core Action Tiers",
+        sports: ["NFL", "NCAA", "NCAAB"],
+        pillHTML: `<span class="badge b-pass">PASS</span>`,
+        title: "PASS — Public Trap or Hard Block",
+        meaning: "Definitive stay-away or fade signal. Either the EV drops to <= -19.0% (exact -110 mirror of SMASH) or a hard gatekeeper guardrail blocked the spot (e.g., 3rd-string QB Under, compromised OL).",
+        gate: "EV <= -19.0% or hard Gatekeeper block.",
+        proof: "Failed traps count in Ledger Vault #4 (Grenades Dodged) & feed Porky's Safe Floor Fades."
+    },
+
+    // --- GROUP 3: MONEYLINE, PARLAY & PACK MONIKERS ---
+    {
+        id: "raw_dog",
+        group: "3. Moneyline, Parlay & Pack Monikers",
+        sports: ["NFL", "NCAA", "NCAAB"],
+        pillHTML: `<span class="badge b-gold">RAW DOG</span> <span class="badge b-smash">RAW DOG SMASH</span>`,
+        title: "Raw Dog — Outright Underdog ML Call",
+        meaning: "DixPix projects a Vegas Moneyline underdog to win the game straight up. Standard Raw Dogs flag >50% outright upside; Raw Dog SMASH requires high-confidence outright dominance.",
+        gate: "Vegas underdog (+money, <= +300 cap) with Model Win% > 50.0% (Football) or 52.5%–58.6% Lean / >= 58.7% SMASH (CBB & Underdog ML SMASH).",
+        proof: "NFL 25-Yr Sweep: 50.9% all Raw Dogs (+14.3% ROI), 54.9% Short Dogs (+18.9% ROI), 65.4% High-Conf (+49.9% ROI)."
+    },
+    {
+        id: "anchor",
+        group: "3. Moneyline, Parlay & Pack Monikers",
+        sports: ["NFL", "NCAA", "NCAAB"],
+        pillHTML: `<span class="badge b-cyan">ANCHOR · RR/PAT/L31/HNZ</span>`,
+        title: "Combinatoric Parlay / Round Robin Anchor",
+        meaning: "High-reliability Moneyline favorite built specifically to stabilize multi-leg tickets (Round Robins, Patents, Yankees, Lucky 15/31, and Heinz cards) without paying absurd -600 chalk.",
+        gate: "Favorite ML priced strictly between -350 and -181 with model win probability beating market vig-free implied %.",
+        proof: "NFL Snap Era: 74.87% (149–50, Avg -255, +4.80% ROI) · 20-Yr OOS: 74.19% (+3.94% ROI)."
+    },
+    {
+        id: "menage_flex",
+        group: "3. Moneyline, Parlay & Pack Monikers",
+        sports: ["NFL", "NCAA", "NCAAB"],
+        pillHTML: `<span class="badge b-gold">MÉNAGE #1</span> <span class="badge b-cyan">FLEX #4</span>`,
+        title: "Flagship 6-Pack Slots (Ménage à Trois & Flex)",
+        meaning: "MÉNAGE (#1–#3) marks the top 3 plays of the entire slate; FLEX (#4–#6) completes the 6-Pack with balanced Spread/Total exposure (max 1 pick per game for clean, uncorrelated Round Robins). Football locks Thursdays at 9:02 AM EST.",
+        gate: "Pre-kickoff / pre-tip games only · Excludes >21.5 blowouts, divergences, venue alerts & blocked traps.",
+        proof: "Tracked week-by-week in Ledger Vault #1 (Flagship 6-Pack)."
+    },
+    {
+        id: "porkys_trap",
+        group: "3. Moneyline, Parlay & Pack Monikers",
+        sports: ["NFL", "NCAA", "NCAAB"],
+        pillHTML: `<span class="badge b-pass">DAY-SHIFT TRAP #1</span> <span class="badge b-pass">KEEP IT IN YOUR PANTS #4</span>`,
+        title: "Porky's 6-Pack Trap & Safe Floor Fade Slots",
+        meaning: "Flags the 6 ugliest <= -19.0% EV public sucker bets on the slate (Top 3 = Day-Shift Traps; #4–#6 = Keep It In Your Pants) and pairs each one with an automated Safe Floor counter-strike on the opposite side.",
+        gate: "Opposite side EV <= -19.0% PASS trap · Counter-strike routed into 2-Key / Safe Floor cushion.",
+        proof: "Tracked in Ledger Vault #1 (toggle Flagship <-> Porky's)."
+    },
+
+    // --- GROUP 4: MEN'S CBB BLOCK 3 CONVERGENCE ---
+    {
+        id: "cbb_tier_a",
+        group: "4. Men's CBB (NCAAB) Block 3 Convergence",
+        sports: ["NCAAB"],
+        pillHTML: `<span class="badge b-gold">TIER A · P1 ELITE</span>`,
+        title: "Tier A · P1 Elite (X7 Fade Hot + Clutch FT)",
+        meaning: "Top regular-season Men's CBB convergence signal. Fades an opponent inflated by a 3+ game win streak while backing a team with a verified Last-5-Min PBP Clutch Free Throw % closing advantage.",
+        gate: "Opponent streak >= 3W + M12 Clutch FT edge >= 0.35 + Ridge gap >= 1.5 pts + >= 8 GP maturity + spread <= 12.5 + no Reverse-Steam Veto.",
+        proof: "62.6%–63.0% Straight (-110) | 74.8% Safe Alt · Elevates to [APEX STACK 8L] in March R1–R2 (80.0%)."
+    },
+    {
+        id: "cbb_tier_b",
+        group: "4. Men's CBB (NCAAB) Block 3 Convergence",
+        sports: ["NCAAB"],
+        pillHTML: `<span class="badge b-purple">P1 ELITE · TIER B</span>`,
+        title: "P1 Elite · Tier B (X10 Tight Closer + Press/Zone)",
+        meaning: "Secondary P1 Elite Men's CBB tier for tight matchups where late-game free-throw execution and defensive scheme disruption decide the cover.",
+        gate: "Tight spread <= 6.5 + Ridge gap >= 1.5 pts + >= 10 GP maturity + Clutch Closer >= 0.45 + Press/Zone edge >= 0.40.",
+        proof: "56.0%–61.4% Straight (-110) | 67.9%–71.4% Safe Alt."
+    },
+    {
+        id: "cbb_x5_scheme",
+        group: "4. Men's CBB (NCAAB) Block 3 Convergence",
+        sports: ["NCAAB"],
+        pillHTML: `<span class="badge b-cyan">X5 PRESS/ZONE</span> <span class="badge b-cyan">X1 / X2</span>`,
+        title: "CBB Scheme, Streak & Fatigue Triggers (X5 / X1 / X2)",
+        meaning: "Standalone Men's CBB Block 3 triggers: X5 flags Press/Zone defensive scheme mismatches; X1 fades overheated 3+W streaks; X2 captures B2B turnaround and high-altitude gym fatigue.",
+        gate: "Block 3 scheme/streak/altitude edge paired with Ridge spread support and zero Reverse-Steam or Hot-Streak veto.",
+        proof: "Filterable individually from the Men's CBB Badge dropdown on the Picks tab."
+    },
+    {
+        id: "cbb_tot_smash",
+        group: "4. Men's CBB (NCAAB) Block 3 Convergence",
+        sports: ["NCAAB"],
+        pillHTML: `<span class="badge b-smash">TOT SMASH (UNDER)</span>`,
+        title: "CBB Totals Under SMASH (Dome / Slow-Grind / Zone-7)",
+        meaning: "Highlights Men's CBB Under spots where shooting sightlines (NFL Dome -2.8% eFG / MTE Ballroom -2.4% eFG), slow half-court tempo, or Zone-7+ altitude drag suppress scoring below Vegas.",
+        gate: "T1 65%-Slow Tempo Fair Total <= Vegas - 2.5 pts + maturity >= 10 GP + no Reverse-Steam veto.",
+        proof: "March Madness NFL Domes: 8–2–0BB (80.0% Straight / 90.0% Safe Alt)."
+    },
+
+    // --- GROUP 5: GUARDRAILS, QUARANTINE & LIVE WIRE ALERTS ---
+    {
+        id: "divergence",
+        group: "5. Guardrails, Quarantine & Live Wire Alerts",
+        sports: ["NFL", "NCAA", "NCAAB"],
+        pillHTML: `<span class="badge b-gold">DIVERGENCE</span>`,
+        title: "Market Divergence Quarantine",
+        meaning: "Triggered when DixPix's independent projection disagrees TOO wildly with Vegas. Quarantined out of SMASH, Flagship 6-Pack, and Ceilings so potential hidden-injury blind spots never burn your card.",
+        gate: "Gap > 6.0 pts (Top-25 NCAA), > 6.5 pts (NFL Spread / CBB Top-25), > 7.5–8.5 pts (Unranked & Totals).",
+        proof: "Tracked separately in Ledger Vault #8 (Divergences) with Weather / Spread Cap / Total Cap filters."
+    },
+    {
+        id: "guard_veto",
+        group: "5. Guardrails, Quarantine & Live Wire Alerts",
+        sports: ["NFL", "NCAA", "NCAAB"],
+        pillHTML: `<span class="badge b-pass">[GUARD] VETO</span> <span class="badge b-gold">NY6/CFP GUARD</span>`,
+        title: "Hard Guardrail & Anti-Trap Vetoes",
+        meaning: "Automatic safety overrides that strip SMASH/Raw Dog status in historically toxic regimes: Non-CFP Bowl Portal/HC Veto, NY6/CFP Quarantine, NFL W17–18 Rest Guard, CBB Conference-Tourney Guard, Reverse-Steam Veto, and Hot-Streak Chalk Veto.",
+        gate: "Fires automatically when backtest-proven trap conditions (e.g., >= 2 bowl opt-outs, HC departure, >= 2.0 pt reverse steam) trigger.",
+        proof: "Eliminates -15% to -22% ROI trap pockets identified in 23-year walk-forward audits."
+    },
+    {
+        id: "optout_portal",
+        group: "5. Guardrails, Quarantine & Live Wire Alerts",
+        sports: ["NCAA"],
+        pillHTML: `<span class="badge b-gold">OPT-OUT/PORTAL</span>`,
+        title: "Bowl Opt-Out & Transfer Portal Impact (Baked In)",
+        meaning: "Flags active NCAA postseason opt-outs, transfer-portal exits, or head-coach departures. DixPix automatically prices verified point adjustments directly into the fair spread and total, showing Pre-OptOut -> Post-OptOut math inside the Inspector.",
+        gate: "Active Covers / RosterWatch / ESPN bowl roster adjustments detected on either team.",
+        proof: "Prevents betting stale regular-season ratings on depleted bowl rosters."
+    },
+    {
+        id: "roster_txn",
+        group: "5. Guardrails, Quarantine & Live Wire Alerts",
+        sports: ["NFL", "NCAA"],
+        pillHTML: `<span class="badge b-cyan">TXN</span> <span class="badge b-pass">BACKUP K</span> <span class="badge b-gold">ROSTER CLIFF</span>`,
+        title: "Live Roster Wire (TXN · Backup Kicker · Roster Cliff)",
+        meaning: "Tracks verified late-week roster movement: TXN flags depth-chart starter swaps; BACKUP K flags backup kicker P3 Fibonacci FG/total deltas; ROSTER CLIFF fires when our All-Pos 3-Path Fib5 engine detects a major multi-position dropoff (QB/WR/RB/OT/LB/K).",
+        gate: "Live Ourlads / ESPN depth-chart diffs & injury designations (OUT=1.0, DOUBTFUL=0.95).",
+        proof: "Feeds directly into NFL v253.4 & NCAA v1.1.4 Layer-1 fair lines."
+    },
+    {
+        id: "weather_venue",
+        group: "5. Guardrails, Quarantine & Live Wire Alerts",
+        sports: ["NFL", "NCAA", "NCAAB"],
+        pillHTML: `<span class="badge b-cyan">LATE WX SHIFT</span> <span class="badge b-pass">VENUE CHECK</span> <span class="badge b-gold">CUSTOM</span>`,
+        title: "Late Weather Shift · Venue Check · DaVinci Custom",
+        meaning: "LATE WX SHIFT flags meaningful wind/precip/temp changes after Thursday's 6-Pack Lock; VENUE CHECK flags an ESPN vs. theScore stadium discrepancy (blocking 6-Pack lock until verified); CUSTOM means you have an active DaVinci slider override on that game.",
+        gate: "NWS + Open-Meteo cross-check, ESPN x theScore venue validator, or active DaVinci Game-Script slider.",
+        proof: "Keeps locked Thursday picks live while alerting you to late meteorological swings."
+    },
+    {
+        id: "ledger_outcomes",
+        group: "5. Guardrails, Quarantine & Live Wire Alerts",
+        sports: ["NFL", "NCAA", "NCAAB"],
+        pillHTML: `<span class="badge b-smash">HIT</span> <span class="badge b-blue">BB (-1.5)</span> <span class="badge b-pass">MISS</span> <span class="badge b-smash">DODGED</span>`,
+        title: "Auto-Graded Ledger Outcome Badges",
+        meaning: "Every closing line freezes at kickoff/tip-off and grades live against ESPN finals. HIT = covered; BB (Blue Balls) = brutal loss missed by <= 3.0 pts (never counted as a win); MISS = > 3.0 pts off; DODGED = flagged PASS trap that failed to cover.",
+        gate: "Automated ESPN scoreboard settlement against frozen pre-game closing receipts.",
+        proof: "Click any completed Ledger row to replay the frozen Pre-Kick 13-Module Dossier."
+    }
+];
+
+function classifyBadgeToMonikerId(rawText) {
+    const u = String(rawText || "").toUpperCase().trim();
+    if (!u) return "smash";
+    if (u.includes("APEX STACK")) return "apex_stack";
+    if (u.includes("GOLD MINE")) return "gold_mine";
+    if (u.includes("DIAMOND") || u.includes("BLUE MOON")) return "diamond";
+    if (u.includes("SNIPESHOT")) return "snipeshot";
+    if (u.includes("TIER A") || u.includes("X7")) return "cbb_tier_a";
+    if (u.includes("TIER B") || u.includes("P1 ELITE") || u.includes("X10")) return "cbb_tier_b";
+    if (u.includes("X5") || u.includes("PRESS/ZONE") || /\bX[12]\b/.test(u)) return "cbb_x5_scheme";
+    if (u.includes("TOT SMASH") || u.includes("MARCH DOME")) return "cbb_tot_smash";
+    if (u.includes("GUARD") || u.includes("VETO") || u.includes("REST GUARD") || u.includes("NY6") || u.includes("CFP")) return "guard_veto";
+    if (u.includes("DIVERGENCE")) return "divergence";
+    if (u.includes("OPT-OUT") || u.includes("PORTAL")) return "optout_portal";
+    if (u.includes("ANCHOR")) return "anchor";
+    if (u.includes("RAW DOG") || u.includes("UPSET")) return "raw_dog";
+    if (u.includes("MÉNAGE") || u.includes("MENAGE") || u.includes("FLEX") || u.includes("6-PACK")) return "menage_flex";
+    if (u.includes("DAY-SHIFT") || u.includes("PANTS") || u.includes("PORKY")) return "porkys_trap";
+    if (u.includes("BACKUP K") || u.includes("TXN") || u.includes("ROSTER CLIFF") || u.includes("INJURY WIRE") || u.includes("3RD-STRING")) return "roster_txn";
+    if (u.includes("LATE WX") || u.includes("LATE WEATHER") || u.includes("VENUE CHECK") || u.includes("CUSTOM") || u.includes("M11>M13") || u.includes("FAA DELAY")) return "weather_venue";
+    if (u === "SMASH" || u.includes("KEY SMASH")) return "smash";
+    if (u === "LEAN") return "lean";
+    if (u === "TEASE" || u === "TOO_CLOSE") return "tease";
+    if (u === "PASS" || u.includes("PASS TRAP")) return "pass";
+    if (u === "HIT" || u === "MISS" || u.startsWith("BB") || u.includes("BLUE BALLS") || u.includes("DODGED")) return "ledger_outcomes";
+    return "smash";
+}
+
+function getBadgeCatalogEntry(monikerId) {
+    return BADGE_MONIKERS_CATALOG.find(item => item.id === monikerId) || BADGE_MONIKERS_CATALOG[0];
+}
+
+function syncFaqSubTabUI() {
+    const isBadges = (AppState.faqSubTab === "badges");
+    const btnQ = document.getElementById("faq-subtab-questions");
+    const btnB = document.getElementById("faq-subtab-badges");
+    const panQ = document.getElementById("faq-panel-questions");
+    const panB = document.getElementById("faq-panel-badges");
+    const cntB = document.getElementById("faq-badge-count");
+    if (btnQ) {
+        btnQ.classList.toggle("active", !isBadges);
+        btnQ.setAttribute("aria-selected", !isBadges ? "true" : "false");
+    }
+    if (btnB) {
+        btnB.classList.toggle("active", isBadges);
+        btnB.setAttribute("aria-selected", isBadges ? "true" : "false");
+    }
+    if (panQ) panQ.style.display = isBadges ? "none" : "block";
+    if (panB) panB.style.display = isBadges ? "block" : "none";
+    if (cntB) cntB.textContent = String(BADGE_MONIKERS_CATALOG.length);
+    if (isBadges) renderBadgesGlossary();
+}
+
+window.setFaqSubTab = function(subTab, highlightBadgeId = null) {
+    AppState.faqSubTab = (subTab === "badges") ? "badges" : "questions";
+    if (highlightBadgeId) {
+        AppState.faqBadgeFilter = "ALL";
+        AppState.faqBadgeSearch = "";
+        AppState.faqHighlightBadgeId = highlightBadgeId;
+    } else {
+        AppState.faqHighlightBadgeId = null;
+    }
+    syncFaqSubTabUI();
+    if (AppState.faqSubTab === "badges" && highlightBadgeId) {
+        requestAnimationFrame(() => {
+            const targetCard = document.getElementById(`badge-card-${highlightBadgeId}`);
+            if (targetCard) {
+                targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+                targetCard.classList.add("is-highlighted");
+                setTimeout(() => {
+                    targetCard.classList.remove("is-highlighted");
+                    if (AppState.faqHighlightBadgeId === highlightBadgeId) AppState.faqHighlightBadgeId = null;
+                }, 3200);
+            }
+        });
+    }
+};
+
+window.setFaqBadgeFilter = function(flt) {
+    AppState.faqBadgeFilter = flt || "ALL";
+    AppState.faqHighlightBadgeId = null;
+    renderBadgesGlossary();
+};
+
+window.setFaqBadgeSearch = function(val) {
+    AppState.faqBadgeSearch = String(val || "").trim().toLowerCase();
+    AppState.faqHighlightBadgeId = null;
+    renderBadgesGlossary();
+};
+
+window.openBadgeGlossary = function(monikerId = null, event = null) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    closeBadgeClickPopup();
+    hideDixPixPopover();
+    window.closeMobileInspector();
+    window.setAppView("faq");
+    window.setFaqSubTab("badges", monikerId || null);
+};
+
+function renderBadgesGlossary() {
+    const container = document.getElementById("faq-badges-glossary");
+    if (!container) return;
+
+    const flt = AppState.faqBadgeFilter || "ALL";
+    const q = AppState.faqBadgeSearch || "";
+
+    const filtered = BADGE_MONIKERS_CATALOG.filter(item => {
+        if (flt === "NFL" && !item.sports.includes("NFL")) return false;
+        if (flt === "NCAA" && !item.sports.includes("NCAA")) return false;
+        if (flt === "NCAAB" && !item.sports.includes("NCAAB")) return false;
+        if (flt === "CORE" && !(item.group.startsWith("2.") || item.group.startsWith("5."))) return false;
+        if (q) {
+            const hay = `${item.title} ${item.meaning} ${item.gate} ${item.proof} ${item.group} ${item.sports.join(" ")}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+        }
+        return true;
+    });
+
+    const groupsMap = new Map();
+    filtered.forEach(item => {
+        if (!groupsMap.has(item.group)) groupsMap.set(item.group, []);
+        groupsMap.get(item.group).push(item);
+    });
+
+    const toolbarHTML = `
+        <div class="badge-glossary-toolbar">
+            <div class="chip-group">
+                <button type="button" class="chip ${flt === "ALL" ? "active" : ""}" onclick="window.setFaqBadgeFilter('ALL')">All Badges (${BADGE_MONIKERS_CATALOG.length})</button>
+                <button type="button" class="chip ${flt === "NFL" ? "active" : ""}" onclick="window.setFaqBadgeFilter('NFL')">NFL</button>
+                <button type="button" class="chip ${flt === "NCAA" ? "active-smash" : ""}" onclick="window.setFaqBadgeFilter('NCAA')">NCAAF</button>
+                <button type="button" class="chip ${flt === "NCAAB" ? "active-gold" : ""}" onclick="window.setFaqBadgeFilter('NCAAB')">Men's CBB</button>
+                <button type="button" class="chip ${flt === "CORE" ? "active-weather" : ""}" onclick="window.setFaqBadgeFilter('CORE')">Core Tiers &amp; Guards</button>
+            </div>
+            <input type="text" class="search-input" style="width:210px;" placeholder="Search badge or moniker..." value="${(AppState.faqBadgeSearch || "").replace(/"/g, "&quot;")}" oninput="window.setFaqBadgeSearch(this.value)" />
+        </div>
+    `;
+
+    const sectionsHTML = groupsMap.size === 0
+        ? `<div class="empty-state">No badges or monikers match "${AppState.faqBadgeSearch}".</div>`
+        : Array.from(groupsMap.entries()).map(([groupName, items]) => `
+            <div class="badge-glossary-section">
+                <div class="badge-glossary-sec-head">
+                    <span>${groupName}</span>
+                    <span>${items.length} ${items.length === 1 ? "BADGE" : "BADGES"}</span>
+                </div>
+                <div class="badge-glossary-grid">
+                    ${items.map(item => `
+                        <div class="badge-glossary-card ${AppState.faqHighlightBadgeId === item.id ? "is-highlighted" : ""}" id="badge-card-${item.id}">
+                            <div class="bgc-top">
+                                <div class="bgc-pills">${item.pillHTML}</div>
+                                <div class="bgc-sports">
+                                    ${item.sports.map(sp => `<span class="bgc-sport-tag">${sp === "NCAA" ? "NCAAF" : (sp === "NCAAB" ? "CBB" : sp)}</span>`).join("")}
+                                </div>
+                            </div>
+                            <div class="bgc-title">${item.title}</div>
+                            <div class="bgc-meaning">${item.meaning}</div>
+                            <div class="bgc-meta">
+                                <div class="bgc-meta-row"><span class="bgc-meta-k">TRIGGER / GATE</span><span class="bgc-meta-v">${item.gate}</span></div>
+                                <div class="bgc-meta-row"><span class="bgc-meta-k">VALIDATION</span><span class="bgc-meta-v" style="color:var(--cyan);">${item.proof}</span></div>
+                            </div>
+                        </div>
+                    `).join("")}
+                </div>
+            </div>
+        `).join("");
+
+    container.innerHTML = toolbarHTML + sectionsHTML;
+}
+
+// ==========================================
+// PICKS-PAGE INTERACTIVE CLICK-ON-BADGE POPUP ("What are Badges?" LINK)
+// ==========================================
+let _activeBadgeClickEl = null;
+
+function closeBadgeClickPopup() {
+    const pop = document.getElementById("dp-badge-click-popup");
+    _activeBadgeClickEl = null;
+    if (!pop) return;
+    pop.classList.remove("open");
+    pop.setAttribute("aria-hidden", "true");
+}
+window.closeBadgeClickPopup = closeBadgeClickPopup;
+
+function positionBadgeClickPopup(anchorEl, popEl) {
+    if (!anchorEl || !popEl) return;
+    const rect = anchorEl.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const pad = 12;
+
+    popEl.style.left = "0px";
+    popEl.style.top = "0px";
+    popEl.classList.add("open");
+    popEl.setAttribute("aria-hidden", "false");
+
+    const pw = popEl.offsetWidth || 355;
+    const ph = popEl.offsetHeight || 200;
+
+    let top = rect.bottom + 10;
+    if (top + ph > vh - pad) {
+        top = rect.top - ph - 10;
+    }
+    if (top < pad) {
+        top = Math.max(pad, Math.min(vh - ph - pad, rect.bottom + 8));
+    }
+
+    let left = rect.left + (rect.width / 2) - (pw / 2);
+    left = Math.max(pad, Math.min(vw - pw - pad, left));
+
+    popEl.style.left = `${Math.round(left)}px`;
+    popEl.style.top = `${Math.round(top)}px`;
+}
+
+function buildBadgeClickPopupContent(badgeEl) {
+    const rawText = (badgeEl.textContent || "").replace(/\s+/g, " ").trim();
+    const monikerId = classifyBadgeToMonikerId(rawText);
+    const entry = getBadgeCatalogEntry(monikerId);
+    const tipKey = badgeEl.getAttribute("data-tip-key");
+
+    // 1. If badge already has rich live TIP_REGISTRY HTML (e.g., [APEX STACK] or [GOLD MINE]), reuse it verbatim
+    if (tipKey && TIP_REGISTRY.has(tipKey)) {
+        return {
+            title: rawText || entry.title,
+            monikerId,
+            bodyHTML: TIP_REGISTRY.get(tipKey)
+        };
+    }
+
+    // 2. Otherwise pull live card / market-cell context from Football or Men's CBB state
+    const rows = [];
+    const card = badgeEl.closest(".matchup-card, .pick-row, .inspector-card");
+    const cell = badgeEl.closest(".market-cell");
+    const isHoops = (AppState.activeSport === "ncaab");
+
+    let liveMatchup = "";
+    if (card) {
+        const txt = card.textContent || "";
+        const m = txt.match(/(?:#\d+\s+)?([A-Z0-9]{2,6})\s*@\s*(?:#\d+\s+)?([A-Z0-9]{2,6})/);
+        if (m) liveMatchup = `${m[1]} @ ${m[2]}`;
+    }
+    if (liveMatchup) rows.push(_popRow("Matchup", liveMatchup));
+
+    if (cell) {
+        const mkEl = cell.querySelector(".mc-top span");
+        const lnEl = cell.querySelector(".mc-line");
+        const ftEl = cell.querySelector(".mc-foot span");
+        if (mkEl && lnEl) rows.push(_popRow("Market & Line", `${mkEl.textContent.trim()} · ${lnEl.textContent.trim()}`));
+        if (ftEl) rows.push(_popRow("DixPix Read", ftEl.textContent.trim(), "var(--cyan)"));
+    }
+
+    // Pull exact live title attribute (e.g., OPT-OUT/PORTAL, TXN, BACKUP K, LATE WX SHIFT, ANCHOR)
+    const nativeTitle = (badgeEl.getAttribute("title") || "").trim();
+    if (nativeTitle) {
+        rows.push(_popRow("Live Detail", nativeTitle, "var(--gold)"));
+    }
+
+    // Match live game record for extra context
+    if (liveMatchup) {
+        const gamesList = isHoops ? (HoopsState.processedGames || []) : (AppState.processedGames || []);
+        const g = gamesList.find(x => String(x.matchup || "").toUpperCase().replace(/#\d+\s*/g, "") === liveMatchup.toUpperCase());
+        if (g) {
+            if (!isHoops && Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0 && monikerId === "optout_portal" && !nativeTitle) {
+                rows.push(_popRow("Portal / Opt-Out", g.portalOptouts[0], "var(--gold)"));
+            }
+            if (monikerId === "raw_dog" && g.mlWinnerTeam) {
+                rows.push(_popRow("Projected Winner", `${g.mlWinnerTeam} (${g.mlWinnerProbPct}% Win)`, "var(--gold)"));
+            }
+            if (monikerId === "divergence" && g.spreadDivergencePts != null) {
+                rows.push(_popRow("Model vs Vegas Gap", `${Number(g.spreadDivergencePts).toFixed(1)} pts`, "var(--gold)"));
+            }
+        }
+    }
+
+    rows.push(_popRow("Qualifying Gate", entry.gate));
+    rows.push(_popRow("Validation", entry.proof, "var(--emerald)"));
+
+    const bodyHTML = `
+        <div class="dp-pop-why"><strong>${entry.title}</strong><br>${entry.meaning}</div>
+        <div class="dp-pop-rows">${rows.join("")}</div>
+    `;
+    return {
+        title: rawText || entry.title,
+        monikerId,
+        bodyHTML
+    };
+}
+
+function openBadgeClickPopup(badgeEl) {
+    const pop = document.getElementById("dp-badge-click-popup");
+    if (!pop || !badgeEl) return;
+
+    // Hide hover tooltips so only our interactive click popup is shown
+    hideDixPixPopover();
+    const extPop = document.getElementById("dp-badge-popover");
+    if (extPop) extPop.classList.remove("show");
+    if (document.body) document.body.classList.remove("dp-badge-tip-open");
+
+    const data = buildBadgeClickPopupContent(badgeEl);
+    _activeBadgeClickEl = badgeEl;
+
+    pop.innerHTML = `
+        <div class="dp-bcp-titlebar">
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">BADGE: ${String(data.title).replace(/</g, "&lt;")}</span>
+            <button type="button" class="dp-bcp-close" aria-label="Close badge popup" onclick="window.closeBadgeClickPopup()">&times;</button>
+        </div>
+        <div class="dp-bcp-body">${data.bodyHTML}</div>
+        <div class="dp-bcp-foot">
+            <a href="#badges-monikers" class="dp-bcp-link" onclick="window.openBadgeGlossary('${data.monikerId}', event)">What are Badges? &rarr;</a>
+            <span class="mono" style="font-size:10px; color:var(--text-3);">Monikers &amp; Labels Guide</span>
+        </div>
+    `;
+    positionBadgeClickPopup(badgeEl, pop);
+}
+
+function initPicksBadgeClickPopups() {
+    if (window._dpBadgeClickBound) return;
+    window._dpBadgeClickBound = true;
+
+    // Capturing click listener so clicking a .badge on the Picks page opens the popup cleanly without hijacking into selectPick()
+    document.addEventListener("click", (e) => {
+        if (!e.target || typeof e.target.closest !== "function") return;
+
+        // Allow clicks inside the open badge popup (e.g., "What are Badges?" link & close button)
+        if (e.target.closest("#dp-badge-click-popup")) return;
+
+        // Only intercept badges inside the Picks view (#view-picks)
+        const picksView = e.target.closest("#view-picks");
+        const badgeEl = picksView ? e.target.closest(".badge") : null;
+        if (badgeEl && !badgeEl.closest("button, a")) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (_activeBadgeClickEl === badgeEl) {
+                closeBadgeClickPopup();
+            } else {
+                openBadgeClickPopup(badgeEl);
+            }
+            return;
+        }
+
+        // Click anywhere outside closes the pinned popup
+        if (_activeBadgeClickEl) {
+            closeBadgeClickPopup();
+        }
+    }, true);
+
+    window.addEventListener("resize", () => {
+        if (_activeBadgeClickEl) {
+            const pop = document.getElementById("dp-badge-click-popup");
+            if (pop && pop.classList.contains("open")) {
+                positionBadgeClickPopup(_activeBadgeClickEl, pop);
+            }
+        }
+    });
+}
 
 window.toggleFaqItem = function(idx) {
     if (AppState.openFaq.has(idx)) AppState.openFaq.delete(idx);
@@ -4094,6 +4692,8 @@ window.toggleFaqItem = function(idx) {
 function renderFaqAccordion() {
     const el = document.getElementById("faq-accordion-list");
     if (!el) return;
+    const cntQ = document.getElementById("faq-q-count");
+    if (cntQ) cntQ.textContent = String(FAG_QUESTIONS_LIST.length);
     el.innerHTML = FAG_QUESTIONS_LIST.map((item, idx) => {
         const isOpen = AppState.openFaq.has(idx);
         return `
@@ -4106,6 +4706,7 @@ function renderFaqAccordion() {
             </div>
         `;
     }).join("");
+    syncFaqSubTabUI();
 }
 
 
@@ -8776,10 +9377,13 @@ function renderHoopsFaqAccordion() {
         a: "Men's CBB runs on its own isolated <strong>13-Module Hardwood Engine</strong> (<code>hoops_data.json</code> + <code>DixPixNcaabEngine</code>) so it never touches Football:<br><br>• <strong>Synced Arena Location &amp; M7 Physics:</strong> Resolves exact campus vs. neutral-site venues (MTE ballrooms, March Madness domes, mountain gyms) automatically, pricing indoor air density (&rho;), ball-PSI air drop at &ge;4,000 ft, and sightline 3PT penalties.<br>• <strong>M11 10-Zone Elevation + Bench Depth:</strong> Computes <strong>net</strong> elevation climb/drop against the actual venue (even on neutral courts!) plus rotation bench stamina.<br>• <strong>M12 Steals, Blocks &amp; 2H FT Closer:</strong> Combines live-ball steals (~1.32 PPP), rim-protection <strong>blocks</strong> (~0.82 PPP deterrence + transition sparks), net turnovers, and late-game free-throw accuracy.<br>• <strong>M13 Glass Control (OReb% &amp; DReb%) + M_rise:</strong> Uses <strong>Offensive &amp; Defensive Rebounding</strong> alongside defensive havoc to price second-chance possessions and live spoilers."
     };
     const combined = [hoopsFaqItem, ...FAG_QUESTIONS_LIST];
+    const cntQ = document.getElementById("faq-q-count");
+    if (cntQ) cntQ.textContent = String(combined.length);
     el.innerHTML = combined.map((item, idx) => {
         const isOpen = AppState.openFaq.has(idx);
         return `<div class="faq-item ${isOpen ? "open" : ""}"><button type="button" class="faq-q" onclick="window.toggleFaqItem(${idx})"><span>${item.q}</span><span class="faq-chev">▼</span></button><div class="faq-a">${item.a}</div></div>`;
     }).join("");
+    syncFaqSubTabUI();
 }
 
 function renderHoopsLiveBottomTicker() {

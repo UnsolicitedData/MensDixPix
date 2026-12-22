@@ -1839,6 +1839,305 @@
     #mob-roi-btn .ico { display: none; }
     body.dp-scroll-lock { overflow: hidden !important; touch-action: none; }
     .badge.b-diamond { background: rgba(6, 182, 212, 0.22); color: #67e8f9; border: 1px solid #22d3ee; }
+    .badge.b-apex { background: rgba(217, 70, 239, 0.20); color: #f5d0fe; border: 1.5px solid #e879f9; font-weight: 900; box-shadow: 0 0 8px rgba(217, 70, 239, 0.30); }
+    .badge.b-gold-mine { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1.5px solid #f59e0b; font-weight: 900; box-shadow: 0 0 8px rgba(245, 158, 11, 0.26); }
+
+    /* Interactive Picks-Page Badges: subtle pointer cue */
+    #view-picks .badge {
+      cursor: pointer;
+      transition: filter 0.12s ease, transform 0.1s ease;
+    }
+    #view-picks .badge:hover {
+      filter: brightness(1.16);
+    }
+
+    /* Prominent FAGquestions Sub-Tabs (Questions | Badges & Monikers) */
+    .faq-subtabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 6px;
+      background: #11141c;
+      border-top: 2px solid #06070a;
+      border-left: 2px solid #06070a;
+      border-right: 2px solid #2e3549;
+      border-bottom: 2px solid #2e3549;
+    }
+    .faq-subtab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: #171b26;
+      color: var(--text-2);
+      border-top: 2px solid #2e3549;
+      border-left: 2px solid #2e3549;
+      border-right: 2px solid #06070a;
+      border-bottom: 2px solid #06070a;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      transition: 0.14s ease;
+    }
+    .faq-subtab:hover {
+      color: var(--text-1);
+      background: #1e2332;
+    }
+    .faq-subtab.active {
+      background: linear-gradient(90deg, #1b365d, #13233d);
+      color: #ffffff;
+      border-top-color: #4f78b8;
+      border-left-color: #4f78b8;
+    }
+    .faq-subtab-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.10);
+      color: var(--text-1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .faq-subtab-count.is-accent {
+      background: rgba(245, 158, 11, 0.20);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    /* Badges & Monikers Glossary Grid */
+    .badge-glossary-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      background: #141720;
+      border: 1px solid #2b3142;
+    }
+    .badge-glossary-section {
+      margin-bottom: 18px;
+    }
+    .badge-glossary-sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 11px;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #1b365d, #13233d);
+      border-top: 1px solid #3a5b8c;
+      border-left: 1px solid #3a5b8c;
+      border-right: 1px solid #06070a;
+      border-bottom: 1px solid #06070a;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #f4f6fb;
+      text-transform: uppercase;
+    }
+    .badge-glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 10px;
+    }
+    .badge-glossary-card {
+      background: #161a24;
+      border-top: 2px solid #2e3549;
+      border-left: 2px solid #2e3549;
+      border-right: 2px solid #06070a;
+      border-bottom: 2px solid #06070a;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .badge-glossary-card.is-highlighted {
+      border-color: #22d3ee !important;
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.45), 0 0 18px rgba(34, 211, 238, 0.25);
+      background: #1a2130;
+    }
+    .bgc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bgc-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .bgc-sports {
+      display: inline-flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 800;
+    }
+    .bgc-sport-tag {
+      padding: 1px 5px;
+      background: #0b0d12;
+      border: 1px solid #2b3142;
+      color: var(--text-2);
+    }
+    .bgc-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-1);
+    }
+    .bgc-meaning {
+      font-size: 12.2px;
+      color: var(--text-2);
+      line-height: 1.5;
+    }
+    .bgc-meta {
+      padding-top: 7px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+    .bgc-meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: baseline;
+    }
+    .bgc-meta-k { color: var(--text-3); flex-shrink: 0; }
+    .bgc-meta-v { color: var(--text-1); text-align: right; font-weight: 700; }
+
+    /* Interactive Pinned Badge Click Popup (Picks Page) */
+    .dp-badge-click-popup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100010;
+      width: min(370px, calc(100vw - 24px));
+      background: #141822;
+      border-top: 2px solid #414b66;
+      border-left: 2px solid #414b66;
+      border-right: 2px solid #050608;
+      border-bottom: 2px solid #050608;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(34, 211, 238, 0.25);
+      color: var(--text-1);
+      pointer-events: auto;
+      display: none;
+    }
+    .dp-badge-click-popup.open {
+      display: block;
+    }
+    .dp-bcp-titlebar {
+      background: linear-gradient(90deg, #1b365d, #13233d);
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #050608;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+    }
+    .dp-bcp-close {
+      background: #23293a;
+      color: #f4f6fb;
+      border-top: 1px solid #4a5572;
+      border-left: 1px solid #4a5572;
+      border-right: 1px solid #06070a;
+      border-bottom: 1px solid #06070a;
+      width: 20px;
+      height: 20px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .dp-bcp-close:hover { background: #323b54; }
+    .dp-bcp-body {
+      padding: 11px 13px;
+      max-height: 55vh;
+      overflow-y: auto;
+    }
+    .dp-bcp-body .dp-pop-head { display: none; }
+    .dp-bcp-body .dp-pop-why {
+      font-size: 12px;
+      color: var(--text-1);
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+    .dp-bcp-body .dp-pop-rows {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .dp-bcp-body .dp-pop-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 10.8px;
+    }
+    .dp-bcp-body .dp-pop-k { color: var(--text-2); flex-shrink: 0; }
+    .dp-bcp-body .dp-pop-v { color: var(--text-1); font-weight: 700; text-align: right; }
+    .dp-bcp-foot {
+      padding: 8px 12px;
+      background: #0d1017;
+      border-top: 1px solid #262c3d;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .dp-bcp-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      background: rgba(6, 182, 212, 0.16);
+      border: 1px solid #22d3ee;
+      color: #67e8f9;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .dp-bcp-link:hover {
+      background: rgba(6, 182, 212, 0.28);
+      color: #ffffff;
+    }
+    @media (max-width: 768px) {
+      .badge-glossary-grid { grid-template-columns: minmax(0, 1fr); }
+      .faq-subtab { padding: 7px 11px; font-size: 11px; }
+    }
   </style>
 </head>
 <body>
@@ -2199,7 +2498,7 @@
       </div>
     </section>
 
-    <!-- VIEW 6: FAGQUESTIONS (FREQUENTLY ASKED GAMBLING QUESTIONS) -->
+    <!-- VIEW 6: FAGQUESTIONS (FREQUENTLY ASKED GAMBLING QUESTIONS + BADGES & MONIKERS SUB-TAB) -->
     <section class="view-section" id="view-faq">
       <div class="faq-hero">
         <div>
@@ -2208,13 +2507,33 @@
             <span class="badge b-gold">FREQUENTLY ASKED GAMBLING QUESTIONS</span>
           </div>
           <p style="font-size:12.5px; color:var(--text-2);">
-            Complete plain-English walkthrough of how to use DixPix, read all 13 modules, weaponize the weather edge, and build cleaner tickets.
+            Complete plain-English walkthrough of how to use DixPix, decode every Badge &amp; Moniker, read all 13 modules, and build cleaner tickets.
           </p>
         </div>
-        <button type="button" class="chip" onclick="window.setAppView('picks')">← Back to Picks</button>
+        <div class="chip-group">
+          <button type="button" class="chip active-gold" onclick="window.setFaqSubTab('badges')">Badges &amp; Monikers &rarr;</button>
+          <button type="button" class="chip" onclick="window.setAppView('picks')">← Back to Picks</button>
+        </div>
       </div>
 
-      <div class="faq-list" id="faq-accordion-list"></div>
+      <div class="faq-subtabs-bar" role="tablist" aria-label="FAGquestions Sections">
+        <button type="button" class="faq-subtab active" id="faq-subtab-questions" role="tab" aria-selected="true" onclick="window.setFaqSubTab('questions')">
+          <span>FAGquestions Handbook</span>
+          <span class="faq-subtab-count" id="faq-q-count">9</span>
+        </button>
+        <button type="button" class="faq-subtab" id="faq-subtab-badges" role="tab" aria-selected="false" onclick="window.setFaqSubTab('badges')">
+          <span>Badges &amp; Monikers</span>
+          <span class="faq-subtab-count is-accent" id="faq-badge-count">22</span>
+        </button>
+      </div>
+
+      <div id="faq-panel-questions">
+        <div class="faq-list" id="faq-accordion-list"></div>
+      </div>
+
+      <div id="faq-panel-badges" style="display:none;">
+        <div id="faq-badges-glossary"></div>
+      </div>
 
       <div class="faq-thanks-card">
         <div>
@@ -2290,10 +2609,12 @@
 
   <!-- Global Interactive "Why This Call?" Hover & Tap Popover -->
   <div id="dixpix-popover" class="dp-popover" role="tooltip" aria-hidden="true"></div>
+  <!-- Interactive Click-on-Badge Popup (Picks Page -> "What are Badges?") -->
+  <div id="dp-badge-click-popup" class="dp-badge-click-popup" role="dialog" aria-label="Badge Explanation" aria-hidden="true"></div>
 
   <!-- Live Engine, Controller, Tooltips & ROI Time Machine Scripts -->
   <script src="./js/math_engine.js?v=3373"></script>
-  <script src="./js/app_controller.js?v=2728"></script>
+  <script src="./js/app_controller.js?v=2729"></script>
   <script src="./js/badge_tooltips.js?v=38"></script>
   <script src="./js/roi_time_machine.js?v=3"></script>
 
