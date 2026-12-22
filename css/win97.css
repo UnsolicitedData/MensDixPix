@@ -1,72 +1,68 @@
 /* ==========================================================================
-   DIXPIX — CALM 16/32-BIT WINDOWS 98 CLASSIC DARK THEME (v2.2 — LOW-GLARE)
-   Authentic retro dark charcoal palette inspired by classic Win98 Dark themes:
-   - Soft charcoal hierarchy (#141414 / #1e1e1e / #252525 / #171717 wells)
-     eliminates harsh pure-black (#000) + blinding-white (#fff) eye strain.
-   - Quiet monochrome chrome: 85% neutral charcoal/gray so ONLY true betting
-     verdicts (SMASH/HIT, PASS/MISS, DIVERGENCE) carry muted matte color.
-   - Subtle 1px Win98 bevels (#3e3e3e / #0e0e0e) + graphite window title bars.
-   - Preserves 100% of v1.5 Sticky Inspector & v1.7 Airtight Portrait Mobile Fit.
+   DIXPIX — AUTHENTIC 16/32-BIT WINDOWS 98 CLASSIC DARK THEME (v2.3)
+   Restores 100% of the crisp Win98 Dark chrome (#000000 desktop, #0c0c0c wells,
+   #242424/#2d2d2d charcoal faces, sharp #6e6e6e 3D bevels, classic #000080
+   active title bars, #f2f2f2 text) while softening ONLY badge colors and
+   Inspector / Ledger sub-box borders & lettering so nothing glares.
+   Preserves 100% of v1.5 Sticky Inspector & v1.7 Airtight Portrait Mobile Fit.
 ========================================================================== */
 
 :root {
-  /* Soft Low-Glare Classic Charcoal Palette (Zero Pure-#000 Halation) */
-  --bg-app: #141414;
-  --bg-surface: #1e1e1e;
-  --bg-card: #252525;
-  --bg-card-hover: #2d2d2d;
-  --bg-input: #171717;
-  --border: #363636;
-  --border-strong: #4a4a4a;
+  /* Authentic 16/32-Bit Neutral Dark Palette (Crisp Win98 Chrome Restored) */
+  --bg-app: #000000;
+  --bg-surface: #222222;
+  --bg-card: #2a2a2a;
+  --bg-card-hover: #353535;
+  --bg-input: #0c0c0c;
+  --border: #464646;
+  --border-strong: #666666;
 
-  /* Comfortable Retro System Text (Zero Blinding White) */
-  --text-1: #d8d8d8;
-  --text-2: #9c9c9c;
-  --text-3: #707070;
+  /* Crisp High-Contrast Retro System Text */
+  --text-1: #f0f0f0;
+  --text-2: #c4c4c4;
+  --text-3: #949494;
 
-  /* Desaturated Matte Vintage Signal Palette (Easy on the Eyes) */
-  --emerald: #68b884;
-  --emerald-bg: #1a241e;
-  --emerald-bd: #314d3b;
+  /* Softened 16-Bit Matte Signal Palette (Clean & Distinct — Zero Neon Glare) */
+  --emerald: #52c47a;
+  --emerald-bg: #112117;
+  --emerald-bd: #2e6b44;
 
-  --cyan: #6ea8b5;
-  --cyan-bg: #192226;
-  --cyan-bd: #334a52;
+  --cyan: #5fb8c4;
+  --cyan-bg: #112024;
+  --cyan-bd: #2f646e;
 
-  --gold: #c7a55b;
-  --gold-bg: #242017;
-  --gold-bd: #4f442c;
+  --gold: #d6b45a;
+  --gold-bg: #221d10;
+  --gold-bd: #6b5826;
 
-  --red: #cc6e6e;
-  --red-bg: #261b1b;
-  --red-bd: #543434;
+  --red: #d97373;
+  --red-bg: #251414;
+  --red-bd: #703535;
 
-  --blue: #7b9bc4;
-  --blue-bg: #1a212b;
-  --blue-bd: #38485e;
+  --blue: #7aa3db;
+  --blue-bg: #131c2b;
+  --blue-bd: #39557d;
 
-  --purple: #a887bd;
-  --purple-bg: #221c26;
-  --purple-bd: #4a3b54;
+  --purple: #be8cd6;
+  --purple-bg: #201526;
+  --purple-bd: #643e78;
 
-  /* Win98 Classic Dark Charcoal Chrome & Subtle 3D Bevels */
+  /* Win98 Dark Chrome & Crisp 3D Bevel Tokens (Restored 1:1 from v2.1) */
   --w97-face: #242424;
-  --w97-face-alt: #2b2b2b;
-  --w97-face-hover: #333333;
-  --w97-well: #161616;
-  --w97-hi: #424242;
-  --w97-hi-soft: #313131;
-  --w97-lo: #0d0d0d;
-  --w97-lo-soft: #181818;
+  --w97-face-alt: #2d2d2d;
+  --w97-face-hover: #383838;
+  --w97-well: #0c0c0c;
+  --w97-hi: #6e6e6e;
+  --w97-hi-soft: #444444;
+  --w97-lo: #000000;
+  --w97-lo-soft: #141414;
+  --w97-title-grad: linear-gradient(90deg, #000080 0%, #0e3f96 100%);
+  --w97-title-graphite: linear-gradient(90deg, #3d3d3d 0%, #1c1c1c 100%);
+  --w97-title-inactive: linear-gradient(90deg, #333333 0%, #1f1f1f 100%);
+  --w97-sel-bg: #000080;
+  --w97-sel-bd: #5a82d6;
 
-  /* Authentic Dark Win98 Title Bars: Calm Graphite + Muted Slate Active Focus */
-  --w97-title-grad: linear-gradient(90deg, #27354a 0%, #1d2636 100%);
-  --w97-title-graphite: linear-gradient(90deg, #323232 0%, #222222 100%);
-  --w97-title-inactive: linear-gradient(90deg, #2c2c2c 0%, #202020 100%);
-  --w97-sel-bg: #1f2836;
-  --w97-sel-bd: #4c6282;
-
-  /* Tight Classic 1px+1px Win98 3D Bevels (Tactile Without Loud Silver Wireframes) */
+  /* True Classic Win98 2-Pixel Double-Edge 3D Bevels */
   --bevel-out:
     inset 1px 1px 0 var(--w97-hi),
     inset -1px -1px 0 var(--w97-lo),
@@ -74,16 +70,21 @@
     inset -2px -2px 0 var(--w97-lo-soft);
   --bevel-btn:
     inset 1px 1px 0 var(--w97-hi),
-    inset -1px -1px 0 var(--w97-lo);
+    inset -1px -1px 0 var(--w97-lo),
+    inset 2px 2px 0 var(--w97-hi-soft),
+    inset -2px -2px 0 var(--w97-lo-soft);
   --bevel-in:
     inset 1px 1px 0 var(--w97-lo),
-    inset -1px -1px 0 var(--w97-hi);
+    inset -1px -1px 0 var(--w97-hi),
+    inset 2px 2px 0 var(--w97-lo-soft),
+    inset -2px -2px 0 var(--w97-hi-soft);
   --bevel-well:
-    inset 1px 1px 0 #0c0c0c,
-    inset -1px -1px 0 #363636;
+    inset 1px 1px 0 #000000,
+    inset -1px -1px 0 #5a5a5a,
+    inset 2px 2px 0 #181818;
   --bevel-etch:
-    inset 1px 1px 0 #343434,
-    1px 1px 0 #343434;
+    inset 1px 1px 0 #4a4a4a,
+    1px 1px 0 #4a4a4a;
 
   /* Crisp Square Win98 Geometry */
   --r-sm: 0px;
@@ -95,13 +96,13 @@
   --font-mono: "Consolas", "Lucida Console", "JetBrains Mono", ui-monospace, monospace;
 }
 
-/* Global Square Geometry & Soft Comfortable Rendering */
+/* Global Square Geometry & Sharp 90s Rendering */
 body {
   background: var(--bg-app);
   color: var(--text-1);
   font-family: var(--font-sans);
   font-size: 13px;
-  -webkit-font-smoothing: antialiased;
+  -webkit-font-smoothing: auto;
   padding-bottom: 44px;
 }
 
@@ -166,58 +167,60 @@ select,
 
 /* Classic Win98 Dark Scrollbars */
 ::-webkit-scrollbar {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
 }
 ::-webkit-scrollbar-track {
-  background: #171717;
-  border-left: 1px solid #0d0d0d;
+  background: #141414;
+  border-left: 1px solid #000000;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2f2f2f;
-  border: 1px solid #0d0d0d;
-  box-shadow: inset 1px 1px 0 #444444, inset -1px -1px 0 #181818;
+  background: var(--w97-face-alt);
+  border: 1px solid #000000;
+  box-shadow: inset 1px 1px 0 var(--w97-hi), inset -1px -1px 0 var(--w97-lo-soft);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3a3a3a;
+  background: var(--w97-face-hover);
 }
 ::-webkit-scrollbar-corner {
   background: var(--w97-face);
 }
 
 /* ==========================================================================
-   TOP APPLICATION WINDOW CHROME & MENU BAR (CALM GRAPHITE)
+   TOP APPLICATION WINDOW CHROME & MENU BAR
 ========================================================================== */
 .topbar {
   background: var(--w97-face);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border-bottom: 1px solid #0d0d0d;
-  box-shadow: 0 1px 0 #323232;
+  border-bottom: 2px solid #000000;
+  box-shadow: inset 0 -1px 0 #141414, 0 1px 0 #484848;
 }
 
+/* Classic Win98 Active Window Title Bar */
 .topbar::before {
   content: "D  DixPix — Quantitative Sports Engine";
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 23px;
+  height: 24px;
   padding: 0 12px;
-  background: var(--w97-title-graphite);
-  border-bottom: 1px solid #0d0d0d;
-  color: #dcdcdc;
+  background: var(--w97-title-grad);
+  border-bottom: 1px solid #000000;
+  color: #ffffff;
   font-family: var(--font-sans);
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.01em;
+  text-shadow: 1px 1px 0 #000000;
 }
 
 .topbar-inner {
   height: 44px;
   padding: 0 14px;
   background: var(--w97-face);
-  border-bottom: 1px solid #121212;
-  box-shadow: inset 0 1px 0 #363636;
+  border-bottom: 1px solid #101010;
+  box-shadow: inset 0 1px 0 #4a4a4a;
 }
 
 .brand {
@@ -225,16 +228,16 @@ select,
   font-weight: 800;
   letter-spacing: 0;
   gap: 8px;
-  color: #e0e0e0;
+  color: #ffffff;
 }
 
 .brand-mark {
   width: 22px;
   height: 22px;
-  background: #2c3a4f;
-  color: #e2e6ec;
-  border: 1px solid #0d0d0d;
-  box-shadow: inset 1px 1px 0 #4a5e7a, inset -1px -1px 0 #141c28;
+  background: #000080;
+  color: #ffffff;
+  border: 1px solid #000000;
+  box-shadow: inset 1px 1px 0 #5578d4, inset -1px -1px 0 #000038;
   font-size: 12px;
 }
 
@@ -254,25 +257,25 @@ select,
 }
 
 .nav-btn:hover {
-  color: #e2e2e2;
+  color: #ffffff;
   background: var(--w97-face-alt);
-  border-color: #0d0d0d;
+  border-color: #000000;
   box-shadow: var(--bevel-btn);
 }
 
 .nav-btn.active {
-  color: #e4e4e4;
+  color: #ffffff;
   background: var(--w97-well);
-  border-color: #0d0d0d;
+  border-color: #000000;
   box-shadow: var(--bevel-in);
 }
 
-/* Quiet Monochrome Engine Tier & Sport Switchers (Sunken Pressed State) */
+/* Engine Tier & Sport Switchers (Tip | Balls Deep | DaVinci & NFL | NCAAF | CBB) */
 .mode-seg,
 [class*="sport-seg"],
 [class*="sport-switch"] {
   background: var(--w97-well);
-  border: 1px solid #0d0d0d;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-well);
   padding: 2px;
   gap: 2px;
@@ -285,7 +288,7 @@ select,
   font-weight: 700;
   background: var(--w97-face-alt);
   color: var(--text-2);
-  border: 1px solid #0d0d0d;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-btn);
   transition: none;
 }
@@ -293,7 +296,7 @@ select,
 .mode-btn:hover,
 [class*="sport-btn"]:hover {
   background: var(--w97-face-hover);
-  color: #e4e4e4;
+  color: #ffffff;
 }
 
 .mode-btn:active,
@@ -305,35 +308,51 @@ select,
 .mode-btn.active,
 .mode-btn.active-tip,
 [class*="sport-btn"].active,
-.sport-btn.active-fb,
-.sport-btn.active-ncaaf,
-.sport-btn.active-allfb,
+.sport-btn.active-fb {
+  background: var(--w97-sel-bg);
+  color: #ffffff;
+  box-shadow: var(--bevel-in);
+  outline: 1px dotted #c8c8c8;
+  outline-offset: -3px;
+}
+
+.sport-btn.active-ncaaf {
+  background: var(--emerald-bg);
+  color: var(--emerald);
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 var(--emerald-bd);
+}
+
+.sport-btn.active-allfb {
+  background: var(--cyan-bg);
+  color: var(--cyan);
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 var(--cyan-bd);
+}
+
 .sport-btn.active-cbb {
-  background: #171717;
-  color: #e6e6e6;
-  box-shadow: var(--bevel-in), inset 0 -2px 0 #5b7294;
-  outline: none;
+  background: #291a0d;
+  color: #d99757;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #7a4c22;
 }
 
 .mode-btn.active-bd {
-  background: #171e19;
-  color: #a8d4b7;
-  box-shadow: var(--bevel-in), inset 0 -2px 0 #4d8a63;
+  background: var(--emerald-bg);
+  color: var(--emerald);
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 var(--emerald-bd);
 }
 
 .mode-btn.active-dv {
-  background: #211d15;
-  color: #d4bc84;
-  box-shadow: var(--bevel-in), inset 0 -2px 0 #9c8246;
+  background: var(--gold-bg);
+  color: var(--gold);
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 var(--gold-bd);
 }
 
-/* Slip Trigger, Replay Trigger & Mobile FAQ Button */
+/* Slip Trigger & Mobile FAQ Button */
 .slip-trigger,
 .roi-replay-trigger,
 .mob-faq-btn {
   background: var(--w97-face-alt);
   color: var(--text-1);
-  border: 1px solid #0d0d0d;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-btn);
   padding: 5px 10px;
   transition: none;
@@ -353,33 +372,33 @@ select,
 }
 
 .slip-trigger.has-legs {
-  background: #1c2428;
-  border-color: #3a525c;
+  background: var(--cyan-bg);
+  border-color: var(--cyan-bd);
   color: var(--cyan);
-  box-shadow: var(--bevel-btn);
+  box-shadow: inset 1px 1px 0 var(--cyan-bd), inset -1px -1px 0 #000000;
 }
 
 .slip-count,
 .roi-replay-count {
   background: var(--w97-well);
-  color: #d8d8d8;
-  border: 1px solid #363636;
+  color: #ffffff;
+  border: 1px solid #444444;
   box-shadow: var(--bevel-well);
   padding: 1px 6px;
 }
 
 /* DaVinci Active Bar */
 .davinci-bar {
-  background: #1d1b15;
-  border-top: 1px solid #4a4028;
-  box-shadow: none;
+  background: #1d190d;
+  border-top: 1px solid var(--gold-bd);
+  box-shadow: inset 0 1px 0 #4a3c16;
 }
 
-/* Odds Refresh Schedule Strip & Panel (Calm Neutral Dark) */
+/* Odds Refresh Schedule Strip & Panel (Pure Neutral Win98 Dark) */
 .schedule-bar {
-  background: #1a1a1a !important;
-  border-top: 1px solid #333333 !important;
-  border-bottom: 1px solid #0d0d0d !important;
+  background: #1d1d1d !important;
+  border-top: 1px solid #4a4a4a !important;
+  border-bottom: 1px solid #000000 !important;
 }
 .sched-dot {
   border-radius: 0 !important;
@@ -388,46 +407,46 @@ select,
 }
 .sched-pill {
   border-radius: 0 !important;
-  background: #151515 !important;
-  border-top: 1px solid #0d0d0d !important;
-  border-left: 1px solid #0d0d0d !important;
-  border-right: 1px solid #3a3a3a !important;
-  border-bottom: 1px solid #3a3a3a !important;
+  background: #0c0c0c !important;
+  border-top: 1px solid #000000 !important;
+  border-left: 1px solid #000000 !important;
+  border-right: 1px solid #555555 !important;
+  border-bottom: 1px solid #555555 !important;
   color: var(--text-2);
-}
-.sched-pill strong {
-  color: var(--text-1) !important;
 }
 .sched-panel {
   background: #1a1a1a !important;
-  border-top: 1px solid #333333 !important;
+  border-top: 1px solid #4a4a4a !important;
 }
 .sched-card {
   border-radius: 0 !important;
   background: var(--w97-face) !important;
-  border: 1px solid #0d0d0d !important;
+  border: 1px solid #000000 !important;
   box-shadow: var(--bevel-out) !important;
+}
+.sched-card.active-sport-card {
+  border-color: #000000 !important;
 }
 .sched-card-head {
   background: var(--w97-title-graphite) !important;
   margin: -12px -14px 10px -14px;
   padding: 6px 10px;
-  border-bottom: 1px solid #0d0d0d !important;
-  color: #dcdcdc !important;
+  border-bottom: 1px solid #000000 !important;
+  color: #ffffff !important;
 }
 .sched-card.active-sport-card .sched-card-head {
   background: var(--w97-title-grad) !important;
 }
 
 /* ==========================================================================
-   WIN98 DOCKED FILTER TOOLBAR (QUIET MONOCHROME CHROME)
+   WIN98 DOCKED FILTER TOOLBAR (FOOTBALL & MEN'S CBB)
 ========================================================================== */
 .filter-bar {
   background: var(--w97-face);
-  border: 1px solid #0d0d0d;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-out);
   margin: 8px auto 10px auto;
-  padding: 7px 12px;
+  padding: 8px 12px;
   max-width: calc(1440px - 36px);
 }
 
@@ -437,16 +456,16 @@ select,
 
 .chip-divider {
   width: 2px;
-  height: 18px;
-  background: #0d0d0d;
-  border-right: 1px solid #3c3c3c;
-  margin: 0 3px;
+  height: 20px;
+  background: #000000;
+  border-right: 1px solid #5a5a5a;
+  margin: 0 4px;
 }
 
 .chip {
   background: var(--w97-face-alt);
-  color: var(--text-2);
-  border: 1px solid #0d0d0d;
+  color: var(--text-1);
+  border: 1px solid #000000;
   box-shadow: var(--bevel-btn);
   padding: 4px 10px;
   font-size: 11.5px;
@@ -456,8 +475,8 @@ select,
 
 .chip:hover {
   background: var(--w97-face-hover);
-  color: #e4e4e4;
-  border-color: #0d0d0d;
+  color: #ffffff;
+  border-color: #000000;
 }
 
 .chip:active {
@@ -465,48 +484,61 @@ select,
   transform: translate(1px, 1px);
 }
 
-/* Pressed-In Calm Win98 Toggle Button (NO Electric Blue Boxes!) */
-.chip.active,
-.chip.active-weather,
-.chip.active-gold {
-  background: #161616;
-  color: #e6e6e6;
-  border-color: #0d0d0d;
-  box-shadow: var(--bevel-in), inset 0 -2px 0 #5b7294;
-  outline: none;
+/* Pressed-In Active Win98 Toggle Button */
+.chip.active {
+  background: var(--w97-sel-bg);
+  color: #ffffff;
+  border-color: #000000;
+  box-shadow: var(--bevel-in);
+  outline: 1px dotted #d4d4d4;
+  outline-offset: -3px;
 }
 
 .chip.active-smash {
-  background: #171f1a;
-  color: #9ecfb0;
-  border-color: #0d0d0d;
-  box-shadow: var(--bevel-in), inset 0 -2px 0 #4d8a63;
+  background: var(--emerald-bg);
+  color: var(--emerald);
+  border-color: var(--emerald-bd);
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 var(--emerald-bd);
+}
+
+.chip.active-weather {
+  background: var(--cyan-bg);
+  color: var(--cyan);
+  border-color: var(--cyan-bd);
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 var(--cyan-bd);
+}
+
+.chip.active-gold {
+  background: var(--gold-bg);
+  color: var(--gold);
+  border-color: var(--gold-bd);
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 var(--gold-bd);
 }
 
 .chip.active-red {
-  background: #221818;
-  color: #d49696;
-  border-color: #0d0d0d;
-  box-shadow: var(--bevel-in), inset 0 -2px 0 #8a4a4a;
+  background: var(--red-bg);
+  color: var(--red);
+  border-color: var(--red-bd);
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 var(--red-bd);
 }
 
 /* Classic Recessed Win98 Input & Dropdown */
 .search-input,
 .search-select {
   background: var(--w97-well);
-  color: var(--text-1);
-  border: 1px solid #0d0d0d;
+  color: #ffffff;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-in);
   padding: 4px 8px;
   font-size: 12px;
 }
 .search-input::placeholder {
-  color: #6e6e6e;
+  color: #888888;
 }
 .search-input:focus,
 .search-select:focus {
-  border-color: #555555;
-  outline: 1px dotted #8a8a8a;
+  border-color: #6e6e6e;
+  outline: 1px dotted #ffffff;
   outline-offset: -2px;
 }
 
@@ -523,8 +555,8 @@ select,
 
 /* Left Pane Framed as Classic Win98 Explorer Window (Graphite Title Bar) */
 .split-board > .feed-col {
-  background: #1c1c1c;
-  border: 1px solid #0d0d0d;
+  background: #1b1b1b;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-out);
   padding: 0 10px 10px 10px;
   gap: 8px;
@@ -534,22 +566,23 @@ select,
   content: "D  DixPix Master Pick Board";
   display: flex;
   align-items: center;
-  height: 25px;
+  height: 26px;
   margin: 2px -8px 4px -8px;
   padding: 0 10px;
   background: var(--w97-title-graphite);
-  border-bottom: 1px solid #0d0d0d;
-  color: #dcdcdc;
+  border-bottom: 1px solid #000000;
+  color: #ffffff;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.01em;
+  text-shadow: 1px 1px 0 #000000;
 }
 
 /* Matchup Cards & Single-Market Pick Rows */
 .matchup-card,
 .pick-row {
   background: var(--w97-face);
-  border: 1px solid #0d0d0d;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-out);
   padding: 10px 11px;
   transition: none;
@@ -558,98 +591,81 @@ select,
 .matchup-card:hover,
 .pick-row:hover {
   background: var(--w97-face-alt);
-  border-color: #0d0d0d;
+  border-color: #000000;
 }
 
 .matchup-card.selected,
 .pick-row.selected {
-  background: #292929;
-  border-color: #0d0d0d;
+  background: #2e2e2e;
+  border-color: #000000;
   box-shadow:
-    inset 3px 0 0 #5b7294,
-    inset 1px 1px 0 #484848,
-    inset -1px -1px 0 #0d0d0d;
+    inset 3px 0 0 #3a70d4,
+    inset 1px 1px 0 #787878,
+    inset -1px -1px 0 #000000;
 }
 
 .matchup-card.is-live,
 .pick-row.is-live {
-  border-color: #0d0d0d;
-  box-shadow: inset 3px 0 0 #a38849, var(--bevel-out);
+  border-color: #000000;
+  box-shadow: inset 3px 0 0 var(--gold), var(--bevel-out);
 }
 
 .matchup-card.is-diamond {
-  border-color: #0d0d0d;
-  box-shadow: inset 3px 0 0 #568591, var(--bevel-out);
+  border-color: #000000;
+  box-shadow: inset 3px 0 0 var(--cyan), var(--bevel-out);
 }
 
 .matchup-head {
   padding-bottom: 7px;
-  border-bottom: 1px solid #141414;
-  box-shadow: 0 1px 0 #353535;
+  border-bottom: 1px solid #0c0c0c;
+  box-shadow: 0 1px 0 #484848;
 }
 
 .matchup-head[onclick]:hover {
-  background: #2d2d2d;
+  background: #333333;
 }
 
-/* Sunken Calm Charcoal Data Wells for Spread / Total / ML */
+/* Sunken Pure-Black Win98 Data Wells for Spread / Total / ML */
 .market-strip {
   gap: 6px;
 }
 
 .market-cell {
   background: var(--w97-well);
-  border: 1px solid #0d0d0d;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-well);
   padding: 8px 9px;
   transition: none;
 }
 
 .market-cell:hover {
-  background: #1d1d1d;
-  border-color: #444444;
+  background: #161616;
+  border-color: #5a5a5a;
 }
 
 .market-cell.selected {
-  background: var(--w97-sel-bg);
-  border-color: var(--w97-sel-bd);
-  box-shadow: inset 1px 1px 0 #0c1118, inset -1px -1px 0 #4c6282;
+  background: #0a1b44;
+  border-color: #5a82d6;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #5a82d6;
 }
 
 .mc-top {
-  color: #888888;
-}
-
-/* Calm Market Cell Footer: Keep Non-SMASH Projections Neutral Gray, Not Neon Cyan! */
-.market-cell .mc-foot span {
-  color: #9e9e9e !important;
-  font-weight: 600 !important;
-}
-.market-cell:has(.b-smash) .mc-foot span {
-  color: var(--emerald) !important;
-  font-weight: 700 !important;
-}
-.market-cell:has(.b-pass) .mc-foot span {
-  color: var(--red) !important;
-}
-.market-cell:has(.b-gold) .mc-foot span {
-  color: var(--gold) !important;
+  color: #a4a4a4;
 }
 
 /* Classic Tiny Raised + Slip Buttons */
 .add-btn,
 .mini-add-btn {
   background: var(--w97-face-alt);
-  border: 1px solid #0d0d0d;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-btn);
-  color: #cccccc;
+  color: #ffffff;
   transition: none;
 }
 
 .add-btn:hover,
 .mini-add-btn:hover {
   background: var(--w97-face-hover);
-  color: #e8e8e8;
 }
 
 .add-btn:active,
@@ -660,233 +676,193 @@ select,
 
 .add-btn.in-slip,
 .mini-add-btn.in-slip {
-  background: #35545e;
-  color: #e6f2f5;
-  border-color: #0d0d0d;
+  background: var(--cyan);
+  color: #000000;
+  border-color: #000000;
   box-shadow: var(--bevel-in);
 }
 
 /* ==========================================================================
-   RESTRAINED, LOW-GLARE BADGE HIERARCHY (KILLS THE RAINBOW NOISE!)
-   - Neutral metadata badges (TEASE, LEAN, FLEX, MÉNAGE, OPT-OUT, WEATHER)
-     stay quiet dark charcoal with subtle 2px left indicators.
-   - Only core action/grade signals (SMASH/HIT, PASS/MISS, DIVERGENCE) tint.
+   SOFTENED 16-BIT SIGNAL BADGES (CLEAN, DISTINCT & EASY ON THE EYES)
 ========================================================================== */
 .badge {
   padding: 2px 6px;
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  box-shadow: none !important;
-  background: #1d1d1d !important;
-  color: #b0b0b0 !important;
-  border: 1px solid #3c3c3c !important;
+  letter-spacing: 0.04em;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.10), inset -1px -1px 0 #000000 !important;
 }
+.badge.b-smash  { background: var(--emerald-bg) !important; color: var(--emerald) !important; border: 1px solid var(--emerald-bd) !important; }
+.badge.b-pass   { background: var(--red-bg) !important;     color: var(--red) !important;     border: 1px solid var(--red-bd) !important; }
+.badge.b-gold   { background: var(--gold-bg) !important;    color: var(--gold) !important;    border: 1px solid var(--gold-bd) !important; }
+.badge.b-cyan   { background: var(--cyan-bg) !important;    color: var(--cyan) !important;    border: 1px solid var(--cyan-bd) !important; }
+.badge.b-blue   { background: var(--blue-bg) !important;    color: var(--blue) !important;    border: 1px solid var(--blue-bd) !important; }
+.badge.b-purple { background: var(--purple-bg) !important;  color: var(--purple) !important;  border: 1px solid var(--purple-bd) !important; }
+.badge.b-muted  { background: #232323 !important;           color: #b4b4b4 !important;        border: 1px solid #4c4c4c !important; }
+.badge.b-cbb    { background: #261a0e !important;           color: #d69658 !important;        border: 1px solid #754a24 !important; }
 
-/* Positive Action / Win: Quiet Matte Sage Green */
-.badge.b-smash {
-  background: var(--emerald-bg) !important;
-  color: var(--emerald) !important;
-  border: 1px solid var(--emerald-bd) !important;
-}
-
-/* Negative / Veto / Miss: Quiet Matte Brick Red */
-.badge.b-pass {
-  background: var(--red-bg) !important;
-  color: var(--red) !important;
-  border: 1px solid var(--red-bd) !important;
-}
-
-/* Caution / Opt-Out / Gold / Ménage / Divergence: Quiet Charcoal + Subtle Warm Ochre Accent */
-.badge.b-gold {
-  background: #201d16 !important;
-  color: #c2a566 !important;
-  border: 1px solid #443b27 !important;
-}
-
-/* Info / Lean / Flex: Quiet Charcoal + Subtle Muted Steel-Teal */
-.badge.b-cyan {
-  background: #1b2123 !important;
-  color: #8cb2bc !important;
-  border: 1px solid #35444a !important;
-}
-
-/* Blue Balls: Quiet Steel Blue */
-.badge.b-blue {
-  background: var(--blue-bg) !important;
-  color: var(--blue) !important;
-  border: 1px solid var(--blue-bd) !important;
-}
-
-/* P1 Elite / Purple: Quiet Dusty Plum */
-.badge.b-purple {
-  background: var(--purple-bg) !important;
-  color: var(--purple) !important;
-  border: 1px solid var(--purple-bd) !important;
-}
-
-/* Neutral TEASE / FAV / DOG */
-.badge.b-muted {
-  background: #1c1c1c !important;
-  color: #969696 !important;
-  border: 1px solid #383838 !important;
-}
-
-/* CBB Tag */
-.badge.b-cbb {
-  background: #231d17 !important;
-  color: #c49668 !important;
-  border: 1px solid #4a3a2b !important;
-}
-
-/* Diamond / Apex Stack / Gold Mine — Distinct via Left Bar, Zero Neon Glow */
 .badge.b-diamond {
-  background: #1a2225 !important;
-  color: #85bbc7 !important;
-  border: 1px solid #365059 !important;
-  border-left: 3px solid #6ea8b5 !important;
+  background: #112124 !important;
+  color: #7cc4cf !important;
+  border: 1px solid #356e78 !important;
+  border-left: 3px solid #5fb8c4 !important;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.10), inset -1px -1px 0 #000000 !important;
 }
 .badge.b-apex {
-  background: #231c26 !important;
-  color: #c49ed9 !important;
-  border: 1px solid #523e5e !important;
-  border-left: 3px solid #a887bd !important;
+  background: #221426 !important;
+  color: #cf9ce6 !important;
+  border: 1px solid #75458a !important;
+  border-left: 3px solid #be8cd6 !important;
   font-weight: 800 !important;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.12), inset -1px -1px 0 #000000 !important;
 }
 .badge.b-gold-mine {
-  background: #241f14 !important;
-  color: #d4b56a !important;
-  border: 1px solid #574828 !important;
-  border-left: 3px solid #c7a55b !important;
+  background: #241e0f !important;
+  color: #dec06e !important;
+  border: 1px solid #7d672b !important;
+  border-left: 3px solid #d6b45a !important;
   font-weight: 800 !important;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.12), inset -1px -1px 0 #000000 !important;
 }
 
-/* Keep Weather Pills Calm Neutral Charcoal (Not Bright Blue/Cyan Boxes!) */
-.weather-pill,
-.weather-pill.edge,
-.weather-pill.wind,
-.weather-pill.rain,
-.weather-pill.snow,
-.weather-pill.freeze {
-  background: #1a1a1a !important;
-  border: 1px solid #3a3a3a !important;
-  box-shadow: none !important;
-  color: #a8a8a8 !important;
+.weather-pill {
+  background: #141414;
+  border: 1px solid #484848;
+  box-shadow: var(--bevel-well);
+  color: #cccccc;
   padding: 2px 6px;
   font-size: 10.5px;
 }
 .weather-pill.edge,
-.weather-pill.wind,
-.weather-pill.rain,
-.weather-pill.snow,
-.weather-pill.freeze {
-  border-left: 2px solid #5d8c99 !important;
-  color: #b4c8cf !important;
-}
+.weather-pill.wind   { background: var(--cyan-bg); border-color: var(--cyan-bd); color: #82c4cf; }
+.weather-pill.rain   { background: var(--blue-bg); border-color: var(--blue-bd); color: #8db0de; }
+.weather-pill.snow   { background: #19212e; border-color: #4d6b91; color: #bed1eb; }
+.weather-pill.freeze { background: #122226; border-color: #3a7480; color: #96d1db; }
 
 /* ==========================================================================
-   RIGHT PANE — CALM ACTIVE INSPECTOR WINDOW (ZERO STACKED NEON BOXES)
+   RIGHT PANE — ACTIVE DETAILED INSPECTOR WIN98 WINDOW (SOFTENED SUB-BOXES)
 ========================================================================== */
 .inspector-card {
   top: 76px;
   background: var(--w97-face);
-  border: 1px solid #0d0d0d;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-out);
   padding: 2px;
 }
 
 .insp-head {
   background: var(--w97-title-grad);
-  border-bottom: 1px solid #0d0d0d;
+  border-bottom: 1px solid #000000;
   padding: 8px 12px;
-  color: #e2e6ed;
-  --text-1: #e2e6ed;
-  --text-2: #b4c1d4;
-  --text-3: #8ea0ba;
+  color: #ffffff;
+  --text-1: #ffffff;
+  --text-2: #dce6fa;
+  --text-3: #b0c4e8;
 }
 
 .insp-body {
   padding: 11px;
-  gap: 9px;
+  gap: 10px;
   background: #1e1e1e;
   max-height: calc(100vh - 172px);
 }
 
-/* Calm ALL Inspector Callout & Guardrail Sub-Boxes: Uniform Charcoal + Thin Left Indicator + Readable Neutral Text */
-.insp-body > div[style*="border"] {
-  background: #181818 !important;
-  border: 1px solid #343434 !important;
-  border-left: 3px solid #5c8a96 !important;
-  box-shadow: none !important;
+/* Soften Inspector Callout Sub-Boxes (WHY DIAMOND / APEX / GOLD MINE / LIVE BANNER):
+   Clean dark well + softened border + readable neutral body text + soft-tinted header */
+.insp-body > div[style*="rgba("] {
+  background: #141414 !important;
+  border: 1px solid #3c3c3c !important;
+  border-left: 3px solid var(--cyan) !important;
+  box-shadow: var(--bevel-well) !important;
   color: var(--text-1) !important;
 }
-.insp-body > div[style*="border"] > div {
-  color: var(--text-2) !important;
+.insp-body > div[style*="rgba("] > div:first-child {
+  color: #8cc4cf !important;
 }
-.insp-body > div[style*="border"] > div:first-child {
-  color: #9cbcc4 !important;
+.insp-body > div[style*="rgba("] > div:nth-child(2) {
+  color: #dcdcdc !important;
 }
-.insp-body > div[style*="border"] > div:nth-child(2) {
-  color: var(--text-1) !important;
+.insp-body > div[style*="rgba("] > div:nth-child(3) {
+  color: #8cc4cf !important;
 }
-.insp-body > div[style*="--red-bd"] {
+.insp-body > div[style*="--red-bd"],
+.insp-body > div[style*="rgba(239"] {
   border-left-color: var(--red) !important;
 }
-.insp-body > div[style*="--red-bd"] > div:first-child {
+.insp-body > div[style*="--red-bd"] > div:first-child,
+.insp-body > div[style*="--red-bd"] > div:nth-child(3) {
   color: var(--red) !important;
 }
 .insp-body > div[style*="#f59e0b"],
-.insp-body > div[style*="--gold-bd"] {
+.insp-body > div[style*="--gold-bd"],
+.insp-body > div[style*="rgba(245"] {
   border-left-color: var(--gold) !important;
 }
 .insp-body > div[style*="#f59e0b"] > div:first-child,
+.insp-body > div[style*="#f59e0b"] > div:nth-child(3),
 .insp-body > div[style*="--gold-bd"] > div:first-child {
   color: var(--gold) !important;
 }
-.insp-body > div[style*="#e879f9"] {
+.insp-body > div[style*="#e879f9"],
+.insp-body > div[style*="rgba(217"] {
   border-left-color: var(--purple) !important;
 }
-.insp-body > div[style*="#e879f9"] > div:first-child {
+.insp-body > div[style*="#e879f9"] > div:first-child,
+.insp-body > div[style*="#e879f9"] > div:nth-child(3) {
   color: var(--purple) !important;
 }
+.insp-body > div[style*="rgba(16,185,129"] {
+  border-left-color: var(--emerald) !important;
+}
+.insp-body > div[style*="rgba(16,185,129"] span {
+  color: var(--emerald) !important;
+}
 
+/* Soften Inspector Guardrail Sub-Boxes (PORTAL / OPT-OUT, BAKED INTO LINE, INJURY, TXN) */
 .guardrail-alert {
-  background: #181818 !important;
-  border: 1px solid #343434 !important;
-  border-left: 3px solid #686868 !important;
-  box-shadow: none !important;
-  color: #b8b8b8 !important;
+  background: #141414 !important;
+  border: 1px solid #3c3c3c !important;
+  border-left: 3px solid #666666 !important;
+  box-shadow: var(--bevel-well);
+  color: #cccccc !important;
   font-weight: 500 !important;
 }
 .guardrail-alert strong {
-  color: #d4d4d4 !important;
   font-weight: 700 !important;
 }
 .guardrail-alert.hard {
-  border-left-color: #a65858 !important;
+  border-left-color: var(--red) !important;
+  color: #d4b0b0 !important;
 }
 .guardrail-alert.hard strong {
-  color: #cf8080 !important;
+  color: var(--red) !important;
 }
 .guardrail-alert.warn {
-  border-left-color: #9c8246 !important;
+  border-left-color: var(--gold) !important;
+  color: #cfc6ad !important;
 }
 .guardrail-alert.warn strong {
-  color: #c7a967 !important;
+  color: var(--gold) !important;
+}
+.guardrail-alert[style*="--cyan-bd"] {
+  border-left-color: var(--cyan) !important;
+  color: #b4cbd0 !important;
+}
+.guardrail-alert[style*="--cyan-bd"] strong {
+  color: var(--cyan) !important;
 }
 
-/* Sunken Stat Wells (Vegas Line / DixPix Proj / Model EV) */
+/* Sunken Pure-Black Stat Wells (Vegas Line / DixPix Proj / Model EV) */
 .stat-box {
   background: var(--w97-well);
-  border: 1px solid #0d0d0d;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-well);
   padding: 8px 10px;
 }
 .stat-k {
-  color: #888888;
+  color: #a2a2a2;
 }
 
-/* Etched Win98 Group Box Frames */
+/* Etched Win98 Group Box Frames (Classic Dialog Fieldsets) */
 .weather-edge-box,
 .chart-box,
 .bd-panel,
@@ -898,24 +874,24 @@ select,
 .ledger-filter-bar,
 .faq-hero,
 .faq-thanks-card {
-  background: #222222;
-  border: 1px solid #0d0d0d;
+  background: #232323;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-etch);
 }
 
 .weather-edge-box {
-  border: 1px solid #343434;
-  border-left: 3px solid #568591;
-  background: #1b1b1b;
-  box-shadow: none;
+  border: 1px solid #3e3e3e;
+  border-left: 3px solid var(--cyan-bd);
+  background: #181818;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #363636;
 }
 
 .bd-panel.locked,
 .dv-script-box {
-  border: 1px solid #3e3726;
-  border-left: 3px solid #9c8246;
-  background: #1c1a16;
-  box-shadow: none;
+  border: 1px solid #473c1f;
+  border-left: 3px solid var(--gold);
+  background: #1a1813;
+  box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #363122;
 }
 
 .w-metric,
@@ -924,25 +900,25 @@ select,
 .slip-leg-item,
 .eos-pill {
   background: var(--w97-well);
-  border: 1px solid #0d0d0d;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-well);
 }
 .w-metric-k {
-  color: #888888;
+  color: #a0a0a0;
 }
 
 /* Classic Win98 Segmented Progress Bars */
 .bar-track,
 .meter-track {
-  background: #121212;
-  border: 1px solid #0d0d0d;
+  background: #080808;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-well);
-  height: 10px;
+  height: 11px;
   padding: 1px;
 }
 
 .meter-track {
-  height: 8px;
+  height: 9px;
 }
 
 .bar-fill,
@@ -951,16 +927,16 @@ select,
     90deg,
     transparent 0px,
     transparent 7px,
-    #121212 7px,
-    #121212 9px
+    #080808 7px,
+    #080808 9px
   );
 }
 
 /* Classic Win98 Raised Command Buttons */
 .primary-btn {
   background: var(--w97-face-alt);
-  color: #dcdcdc;
-  border: 1px solid #0d0d0d;
+  color: #ffffff;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-out);
   padding: 8px 14px;
   font-size: 12.5px;
@@ -970,9 +946,8 @@ select,
 
 .primary-btn:hover {
   background: var(--w97-face-hover);
-  color: #ffffff;
   opacity: 1;
-  outline: 1px dotted #8a8a8a;
+  outline: 1px dotted #d4d4d4;
   outline-offset: -4px;
 }
 
@@ -982,24 +957,22 @@ select,
 }
 
 .primary-btn.gold {
-  background: #332c1d;
-  color: #d9bd78;
-  border-color: #0d0d0d;
-  box-shadow: inset 1px 1px 0 #594d32, inset -1px -1px 0 #14110b;
+  background: var(--gold);
+  color: #0e0b03;
+  box-shadow: inset 1px 1px 0 #f0dca0, inset -1px -1px 0 #5c4b14, 1px 1px 0 #000000;
 }
 
 .primary-btn.cyan {
-  background: #213238;
-  color: #a9d0d9;
-  border-color: #0d0d0d;
-  box-shadow: inset 1px 1px 0 #3f5e69, inset -1px -1px 0 #0d1619;
+  background: var(--cyan);
+  color: #051214;
+  box-shadow: inset 1px 1px 0 #a8e1e8, inset -1px -1px 0 #1b484f, 1px 1px 0 #000000;
 }
 
 /* Classic Win98 Trackbar Slider (DaVinci) */
 .dv-range {
   height: 6px;
   background: var(--w97-well);
-  border: 1px solid #0d0d0d;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-well);
 }
 
@@ -1007,238 +980,175 @@ select,
   width: 12px;
   height: 20px;
   border-radius: 0;
-  background: #383838;
-  border: 1px solid #0d0d0d;
-  box-shadow: inset 1px 1px 0 #9c8246, inset -1px -1px 0 #0d0d0d;
+  background: #3a3a3a;
+  border: 1px solid #000000;
+  box-shadow: inset 1px 1px 0 var(--gold), inset -1px -1px 0 #000000;
 }
 
 /* ==========================================================================
-   LEDGER — CALM MONOCHROME VAULT CARDS, OVERALL STRIP & TABLES (ZERO RAINBOW!)
+   TABLES (EXPLORER DETAILS VIEW), VAULTS, FAQ & BADGES GLOSSARY
 ========================================================================== */
-.engine-overall-strip {
-  background: var(--w97-face) !important;
-  border: 1px solid #0d0d0d !important;
-  box-shadow: var(--bevel-out) !important;
-  transition: none;
-}
-.engine-overall-strip:hover {
-  background: var(--w97-face-alt) !important;
-}
-.engine-overall-strip.active {
-  background: #1d2229 !important;
-  border-color: #465770 !important;
-  box-shadow: var(--bevel-in) !important;
-}
-/* Tame the 5-color metric pills inside the top Overall Strip into calm monochrome */
-.engine-overall-strip .eos-pill span {
-  color: #888888 !important;
-}
-.engine-overall-strip .eos-pill strong {
-  color: #d8d8d8 !important;
-}
-
-/* Tame all 8 Vault Tiles: Unified Neutral Headers, Calm Hierarchy */
-.vault-tile {
-  background: var(--w97-face);
-  border: 1px solid #0d0d0d;
-  box-shadow: var(--bevel-out);
-  transition: none;
-}
-.vault-tile:hover {
-  background: var(--w97-face-alt);
-  border-color: #0d0d0d;
-}
-.vault-tile.active {
-  background: #1b212a;
-  border-color: #4c6282;
-  box-shadow: var(--bevel-in);
-}
-/* Make every Vault Card header title consistent neutral light-gray (NOT 8 rainbow neon colors!) */
-.vault-tile > .mono:first-child,
-.vault-tile > div:first-child > .mono:first-child {
-  color: #969696 !important;
-  letter-spacing: 0.04em;
-}
-.vault-tile.active > .mono:first-child,
-.vault-tile.active > div:first-child > .mono:first-child {
-  color: #c8d4e6 !important;
-}
-/* Keep BB and secondary vault text readable without blinding cyan/blue/yellow glare */
-.vault-tile span[style*="--blue"] {
-  color: #8ea6c7 !important;
-}
-.vault-tile [style*="--gold"] {
-  color: #c2a566 !important;
-}
-.vault-tile [style*="--cyan"] {
-  color: #93bbc4 !important;
-}
-
-.vault-drawer {
-  background: var(--w97-face);
-  border: 1px solid #0d0d0d;
-  box-shadow: var(--bevel-out);
-  padding: 2px;
-}
-
-.vault-drawer-head {
-  background: var(--w97-title-grad);
-  border-bottom: 1px solid #0d0d0d;
-  padding: 8px 12px;
-  color: #e2e6ed;
-  --text-2: #b8c6db;
-}
-
-/* Tables (Explorer Details View) — Calm Text Columns, Signal Badges Carry Color */
 .table-box {
   background: var(--w97-well);
-  border: 1px solid #0d0d0d;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-in);
 }
 
 table.pf-table th {
   background: var(--w97-face-alt);
-  color: #b8b8b8;
-  border-right: 1px solid #0d0d0d;
-  border-bottom: 1px solid #0d0d0d;
+  color: #ffffff;
+  border-right: 1px solid #000000;
+  border-bottom: 1px solid #000000;
   box-shadow: inset 1px 1px 0 var(--w97-hi), inset -1px -1px 0 var(--w97-lo-soft);
   padding: 8px 12px;
   font-size: 10.5px;
 }
 
 table.pf-table td {
-  border-bottom: 1px solid #242424;
-  border-right: 1px solid #1e1e1e;
+  border-bottom: 1px solid #222222;
+  border-right: 1px solid #181818;
   padding: 9px 12px;
-  color: var(--text-1);
-}
-
-/* Calm down loud inline green/yellow/cyan text across Ledger table columns so Result & Tier badges stand out */
-table.pf-table td:nth-child(1) > span:first-child {
-  color: #969696 !important;
-}
-table.pf-table td:nth-child(5),
-table.pf-table td:nth-child(6) > span {
-  color: #c6c6c6 !important;
-}
-table.pf-table td:nth-child(6) small {
-  color: #8c8c8c !important;
-}
-table.pf-table td button,
-table.pf-table td .roi-replay-btn {
-  background: #262626 !important;
-  color: #c4c4c4 !important;
-  border: 1px solid #0d0d0d !important;
-  box-shadow: var(--bevel-btn) !important;
-}
-table.pf-table td button:hover,
-table.pf-table td .roi-replay-btn:hover {
-  background: #333333 !important;
-  color: #e6e6e6 !important;
 }
 
 table.pf-table tbody tr:nth-child(even) {
-  background: #1a1a1a;
+  background: #121212;
 }
 
 table.pf-table tbody tr:hover,
 .clickable-row:hover {
-  background: #222b38 !important;
-  color: #e6e6e6;
+  background: #0a246a !important;
+  color: #ffffff;
+}
+
+/* Ledger Vault Cards & Overall Strip (Crisp Win98 Chrome + Softened Sub-Box Letters) */
+.vault-tile,
+.engine-overall-strip {
+  background: var(--w97-face);
+  border: 1px solid #000000;
+  box-shadow: var(--bevel-out);
+  transition: none;
+}
+
+.vault-tile:hover,
+.engine-overall-strip:hover {
+  background: var(--w97-face-hover);
+  border-color: #000000;
+}
+
+.vault-tile.active,
+.engine-overall-strip.active {
+  background: var(--w97-well);
+  border-color: #5a82d6;
+  box-shadow: var(--bevel-in);
+}
+
+.vault-drawer {
+  background: var(--w97-face);
+  border: 1px solid #000000;
+  box-shadow: var(--bevel-out);
+  padding: 2px;
+}
+
+.vault-drawer-head {
+  background: var(--w97-title-grad);
+  border-bottom: 1px solid #000000;
+  padding: 8px 12px;
+  color: #ffffff;
+  --text-2: #e0e8ff;
 }
 
 /* FAGquestions Accordion, Badges Glossary & Ledger Stage Sub-Tabs */
 .faq-item {
   background: var(--w97-face);
-  border: 1px solid #0d0d0d;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-out);
 }
 
 .faq-item.open {
-  background: #1d1d1d;
-  border-color: #0d0d0d;
+  background: #1c1c1c;
+  border-color: #000000;
 }
 
 .faq-item.open .faq-q {
   background: var(--w97-title-grad);
-  color: #e2e6ed;
-  border-bottom: 1px solid #0d0d0d;
+  color: #ffffff;
+  border-bottom: 1px solid #000000;
 }
 
 .faq-subtabs-bar,
 .ledger-stage-tabs {
-  background: #181818 !important;
-  border: 1px solid #0d0d0d !important;
+  background: #161616 !important;
+  border: 1px solid #000000 !important;
   box-shadow: var(--bevel-well) !important;
 }
 .faq-subtab,
 .ledger-stage-tab {
   background: var(--w97-face-alt) !important;
   color: var(--text-2) !important;
-  border: 1px solid #0d0d0d !important;
+  border: 1px solid #000000 !important;
   box-shadow: var(--bevel-btn) !important;
   transition: none !important;
 }
 .faq-subtab:hover,
 .ledger-stage-tab:hover {
   background: var(--w97-face-hover) !important;
-  color: #e4e4e4 !important;
+  color: #ffffff !important;
 }
 .faq-subtab.active,
 .ledger-stage-tab.active {
   background: var(--w97-title-grad) !important;
-  color: #e6ebf2 !important;
+  color: #ffffff !important;
   box-shadow: var(--bevel-in) !important;
 }
 .badge-glossary-toolbar {
   background: var(--w97-face) !important;
-  border: 1px solid #0d0d0d !important;
+  border: 1px solid #000000 !important;
   box-shadow: var(--bevel-out) !important;
 }
 .badge-glossary-sec-head {
   background: var(--w97-title-graphite) !important;
-  border: 1px solid #0d0d0d !important;
-  box-shadow: inset 1px 1px 0 #424242, inset -1px -1px 0 #141414 !important;
-  color: #dcdcdc !important;
+  border: 1px solid #000000 !important;
+  box-shadow: inset 1px 1px 0 #666666, inset -1px -1px 0 #101010 !important;
+  color: #ffffff !important;
 }
 .badge-glossary-card {
   background: var(--w97-face) !important;
-  border: 1px solid #0d0d0d !important;
+  border: 1px solid #000000 !important;
   box-shadow: var(--bevel-out) !important;
 }
 .badge-glossary-card.is-highlighted {
-  background: #1e2633 !important;
-  border: 2px solid #526a8c !important;
+  background: #162238 !important;
+  border: 2px solid #5a82d6 !important;
   box-shadow: var(--bevel-in) !important;
 }
 .bgc-sport-tag {
-  background: #161616 !important;
-  border: 1px solid #3c3c3c !important;
-  color: #b4b4b4 !important;
+  background: #0c0c0c !important;
+  border: 1px solid #505050 !important;
+  color: #d0d0d0 !important;
 }
 
 /* ==========================================================================
    WIN98 DIALOG WINDOWS (BET SLIP, 13-MODULE DOSSIER & POPOVERS)
 ========================================================================== */
 .drawer-backdrop {
-  background: rgba(10, 10, 10, 0.70);
+  background: rgba(0, 0, 0, 0.72);
   backdrop-filter: none;
 }
 
 .slip-drawer,
 .dossier-drawer {
   background: var(--w97-face);
-  border: 2px solid #0d0d0d;
-  box-shadow: var(--bevel-out), -6px 0 20px rgba(0, 0, 0, 0.75);
+  border: 2px solid #000000;
+  box-shadow: var(--bevel-out), -6px 0 20px rgba(0, 0, 0, 0.9);
   padding: 2px;
 }
 
 .drawer-head {
   background: var(--w97-title-grad);
-  border-bottom: 1px solid #0d0d0d;
+  border-bottom: 1px solid #000000;
   padding: 8px 12px;
-  color: #e2e6ed;
-  --text-2: #b8c6db;
+  color: #ffffff;
+  --text-2: #e0e8ff;
 }
 
 .drawer-head .chip {
@@ -1248,58 +1158,58 @@ table.pf-table tbody tr:hover,
 
 .drawer-foot {
   background: var(--w97-face);
-  border-top: 1px solid #0d0d0d;
-  box-shadow: inset 0 1px 0 #3c3c3c;
+  border-top: 1px solid #000000;
+  box-shadow: inset 0 1px 0 #555555;
 }
 
 .dp-popover {
   background: var(--w97-face);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border: 1px solid #0d0d0d;
-  box-shadow: var(--bevel-out), 4px 4px 0 rgba(0, 0, 0, 0.65);
+  border: 1px solid #000000;
+  box-shadow: var(--bevel-out), 4px 4px 0 #000000;
 }
 
 .dp-pop-head {
   background: var(--w97-title-grad);
-  color: #e2e6ed;
+  color: #ffffff;
   margin: -11px -13px 8px -13px;
   padding: 6px 10px;
-  border-bottom: 1px solid #0d0d0d;
+  border-bottom: 1px solid #000000;
 }
 
-/* Interactive Pinned Badge Click Popup (Calm Win98 Dialog Box) */
+/* Interactive Pinned Badge Click Popup (True Win98 Dialog Box) */
 .dp-badge-click-popup {
   background: var(--w97-face) !important;
-  border: 1px solid #0d0d0d !important;
-  box-shadow: var(--bevel-out), 5px 5px 0 rgba(0, 0, 0, 0.72) !important;
+  border: 1px solid #000000 !important;
+  box-shadow: var(--bevel-out), 5px 5px 0 #000000 !important;
 }
 .dp-bcp-titlebar {
   background: var(--w97-title-grad) !important;
-  border-bottom: 1px solid #0d0d0d !important;
-  color: #e2e6ed !important;
+  border-bottom: 1px solid #000000 !important;
+  color: #ffffff !important;
 }
 .dp-bcp-close {
   background: var(--w97-face-alt) !important;
-  color: #d8d8d8 !important;
-  border: 1px solid #0d0d0d !important;
+  color: #ffffff !important;
+  border: 1px solid #000000 !important;
   box-shadow: var(--bevel-btn) !important;
 }
 .dp-bcp-close:hover {
   background: var(--w97-face-hover) !important;
 }
 .dp-bcp-foot {
-  background: #1c1c1c !important;
-  border-top: 1px solid #363636 !important;
+  background: #1b1b1b !important;
+  border-top: 1px solid #444444 !important;
 }
 .dp-bcp-link {
   background: var(--w97-face-alt) !important;
-  border: 1px solid #0d0d0d !important;
+  border: 1px solid #000000 !important;
   box-shadow: var(--bevel-btn) !important;
-  color: #9ec0c9 !important;
+  color: var(--cyan) !important;
 }
 .dp-bcp-link:hover {
-  background: var(--w97-title-grad) !important;
+  background: var(--w97-sel-bg) !important;
   color: #ffffff !important;
 }
 
@@ -1319,8 +1229,8 @@ table.pf-table tbody tr:hover,
 
 .live-wire-tag {
   background: var(--w97-face-alt);
-  color: #cccccc;
-  border: 1px solid #0d0d0d;
+  color: #ffffff;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-btn);
   padding: 0 10px;
   font-size: 10.5px;
@@ -1339,19 +1249,14 @@ table.pf-table tbody tr:hover,
   display: flex;
   align-items: center;
   background: var(--w97-well);
-  border: 1px solid #0d0d0d;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-well);
-}
-
-.live-wire-track,
-.live-wire-track span {
-  color: #a4a4a4 !important;
 }
 
 /* Classic Right-Side Sunken System-Tray Status Pane */
 body[data-sport="ncaab"] .live-wire-bar::after {
   content: "hoops_data.json · LIVE";
-  color: #c49668;
+  color: #d69658;
 }
 .live-wire-bar::after {
   content: "data.json · LIVE";
@@ -1361,7 +1266,7 @@ body[data-sport="ncaab"] .live-wire-bar::after {
   display: inline-flex;
   align-items: center;
   background: var(--w97-well);
-  border: 1px solid #0d0d0d;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-well);
   color: var(--emerald);
   font-size: 10.5px;
@@ -1379,14 +1284,14 @@ body[data-sport="ncaab"] .live-wire-bar::after {
 
 .mob-tab {
   background: var(--w97-face-alt);
-  border: 1px solid #0d0d0d;
+  border: 1px solid #000000;
   box-shadow: var(--bevel-btn);
   color: var(--text-2);
 }
 
 .mob-tab.active {
   background: var(--w97-sel-bg);
-  color: #e6ebf2;
+  color: #ffffff;
   box-shadow: var(--bevel-in);
 }
 
