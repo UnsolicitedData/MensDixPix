@@ -37,12 +37,24 @@ except Exception as _v250_err:
     print(f"[v250 Notice] v250_core_engine unavailable ({_v250_err}); using legacy v241 core.")
 
 try:
-    import nfl_core_engine as nfl_core
+    import nfl_core_engine_v253_2 as nfl_core
     HAS_NFL_CORE = True
-except Exception as _nfl_core_err:
-    nfl_core = None
-    HAS_NFL_CORE = False
-    print(f"[v251 NFL Core Notice] nfl_core_engine unavailable ({_nfl_core_err}); falling back to v250 NFL.")
+except Exception:
+    try:
+        import nfl_core_engine as nfl_core
+        HAS_NFL_CORE = True
+    except Exception as _nfl_core_err:
+        nfl_core = None
+        HAS_NFL_CORE = False
+        print(f"[v253.2 NFL Core Notice] nfl_core_engine unavailable ({_nfl_core_err}); falling back to v250 NFL.")
+
+try:
+    import ncaa_core_engine as ncaa_core
+    HAS_NCAA_CORE = True
+except Exception as _ncaa_core_err:
+    ncaa_core = None
+    HAS_NCAA_CORE = False
+    print(f"[v1.0 NCAA Core Notice] ncaa_core_engine unavailable ({_ncaa_core_err}); falling back to v250 NCAA.")
 
 DATA_FILE = "data.json"
 POLL_INTERVAL_SECONDS = 14400  # 4 hours
@@ -5828,7 +5840,10 @@ def build_master_payload():
         if not HAS_V250_CORE:
             return None
         try:
-            st = v250.build_live_ncaa_v250_state(season_year, roster_overrides=roster_overrides_data)
+            if HAS_NCAA_CORE and hasattr(ncaa_core, "build_live_ncaa_state"):
+                st = ncaa_core.build_live_ncaa_state(season_year, roster_overrides=roster_overrides_data)
+            else:
+                st = v250.build_live_ncaa_v250_state(season_year, roster_overrides=roster_overrides_data)
             print(f"[v250.1 NCAA Core] Ready: {len(st['ranked'])} FBS teams (Zero Tiers!) | Live Avg Total: {st['lg_tot']:.2f}")
             return st
         except Exception as e:
@@ -5878,7 +5893,10 @@ def build_master_payload():
                     if _mk and not str(_mk).startswith("_") and isinstance(_mv, dict):
                         merged_ncaa_ov[_mk] = _mv
             if merged_ncaa_ov and hasattr(v250, "apply_ncaa_overrides_to_state"):
-                v250.apply_ncaa_overrides_to_state(ncaa_v250_state, {"NCAA": merged_ncaa_ov})
+                if HAS_NCAA_CORE and hasattr(ncaa_core, "apply_ncaa_overrides_to_state"):
+                    ncaa_core.apply_ncaa_overrides_to_state(ncaa_v250_state, {"NCAA": merged_ncaa_ov})
+                else:
+                    v250.apply_ncaa_overrides_to_state(ncaa_v250_state, {"NCAA": merged_ncaa_ov})
         except Exception as _abw_err:
             print(f"[Auto Bowl Wire Notice] {_abw_err}")
 
@@ -6180,17 +6198,37 @@ def build_master_payload():
                             espn_away_txn_info=away_txn,
                         )
                     elif game_league == "NCAA" and ncaa_v250_state:
-                        v250_res = v250.evaluate_ncaa_game_v250(
-                            ncaa_v250_state, away_code, home_code, vegas_home_sp, vegas_tot_ref, env_weather,
-                            is_top25=is_top25_game, neutral=is_neutral_site, away_tz_shift=tz_shift,
-                            away_name=away_full, home_name=home_full,
-                            espn_home_qb_delta=home_inj["qb_replacement_delta"],
-                            espn_away_qb_delta=away_inj["qb_replacement_delta"],
-                            espn_home_k_info=home_inj,
-                            espn_away_k_info=away_inj,
-                            home_elev_m=home_meta.get("elev_m", 150),
-                            away_elev_m=away_meta.get("elev_m", 150),
-                        )
+                        if HAS_NCAA_CORE and hasattr(ncaa_core, "evaluate_ncaa_game") and str(ncaa_v250_state.get("engine_version", "")).startswith("v1."):
+                            _nc_is_bowl = is_ncaa_bowl_window(commence_str, is_neutral_site=is_neutral_site)
+                            _nc_h_rk = int(home_meta.get("ap_rank") or (15 if home_full in ranked_ncaa_set else 99))
+                            _nc_a_rk = int(away_meta.get("ap_rank") or (15 if away_full in ranked_ncaa_set else 99))
+                            v250_res = ncaa_core.evaluate_ncaa_game(
+                                ncaa_v250_state, away_code, home_code, vegas_home_sp, vegas_tot_ref, env_weather,
+                                is_top25=is_top25_game, neutral=is_neutral_site, away_tz_shift=tz_shift,
+                                away_name=away_full, home_name=home_full,
+                                espn_home_qb_delta=home_inj["qb_replacement_delta"],
+                                espn_away_qb_delta=away_inj["qb_replacement_delta"],
+                                espn_home_k_info=home_inj,
+                                espn_away_k_info=away_inj,
+                                home_elev_m=home_meta.get("elev_m", 150),
+                                away_elev_m=away_meta.get("elev_m", 150),
+                                is_bowl=_nc_is_bowl,
+                                is_ny6_cfp=bool(_nc_is_bowl and is_top25_game),
+                                home_rank=_nc_h_rk,
+                                away_rank=_nc_a_rk,
+                            )
+                        else:
+                            v250_res = v250.evaluate_ncaa_game_v250(
+                                ncaa_v250_state, away_code, home_code, vegas_home_sp, vegas_tot_ref, env_weather,
+                                is_top25=is_top25_game, neutral=is_neutral_site, away_tz_shift=tz_shift,
+                                away_name=away_full, home_name=home_full,
+                                espn_home_qb_delta=home_inj["qb_replacement_delta"],
+                                espn_away_qb_delta=away_inj["qb_replacement_delta"],
+                                espn_home_k_info=home_inj,
+                                espn_away_k_info=away_inj,
+                                home_elev_m=home_meta.get("elev_m", 150),
+                                away_elev_m=away_meta.get("elev_m", 150),
+                            )
                 except Exception as _v250_eval_err:
                     print(f"[v250 Eval Notice {game_id}] {_v250_eval_err}")
                     v250_res = None
@@ -6247,7 +6285,7 @@ def build_master_payload():
                     bd_edge_pts = point - model_bd_spread
 
                     lg_eng = get_dedicated_engine(game_league)
-                    if game_league == "NFL" and v250_res and v250_res.get("sp_win_prob") is not None:
+                    if game_league in ("NFL", "NCAA") and v250_res and v250_res.get("sp_win_prob") is not None and str(v250_res.get("engine_version", "")).startswith(("v253", "v1.")):
                         _v253_sp_p = float(v250_res["sp_win_prob"])
                         win_prob_tip = _v253_sp_p if tip_edge_pts >= 0.0 else round(1.0 - _v253_sp_p, 4)
                     else:
@@ -6347,7 +6385,7 @@ def build_master_payload():
                     total_diff_bd = abs(proj_total_bd - t_point)
 
                     lg_tot_eng = get_dedicated_engine(game_league)
-                    if game_league == "NFL" and v250_res and v250_res.get("tot_win_prob") is not None:
+                    if game_league in ("NFL", "NCAA") and v250_res and v250_res.get("tot_win_prob") is not None and str(v250_res.get("engine_version", "")).startswith(("v253", "v1.")):
                         calc_prob_tip = max(0.50, float(v250_res["tot_win_prob"]))
                     else:
                         calc_prob_tip = max(0.50, lg_tot_eng.total_win_prob(total_diff_tip))
@@ -6442,6 +6480,32 @@ def build_master_payload():
                             ml_conv_tier = _ml_v252["conv_tier"]
                             ml_conv_label = _ml_v252["conv_label"]
                             is_upset = _ml_v252["is_raw_dog"]
+                            ml_credible = bool(ml_badge == "SMASH")
+                        elif game_league == "NCAA" and HAS_NCAA_CORE and v250_res and hasattr(ncaa_core, "evaluate_ncaa_ml_side") and v250_res.get("fair_home_c8") is not None:
+                            _v_h_sp_nc = float(vegas_home_sp if vegas_home_sp is not None else fair_home_tip)
+                            _nc_rk_dog = bool(v250_res.get("away_ranked_dog_only") if is_away_ml else v250_res.get("home_ranked_dog_only"))
+                            _nc_tr_side = (-float(v250_res.get("trench_st_home", 0.0))) if is_away_ml else float(v250_res.get("trench_st_home", 0.0))
+                            _ml_nc = ncaa_core.evaluate_ncaa_ml_side(
+                                v250_res["fair_home_c8"], v250_res.get("fair_home_c4", fair_home_tip),
+                                _v_h_sp_nc, is_away_ml, ml_px,
+                                regime=v250_res.get("ncaa_regime", "W5_11_CORE"),
+                                is_div_quar=bool(v250_res.get("divergence_quarantined", False)),
+                                is_ny6_cfp=bool(v250_res.get("ny6_cfp_guard", False)),
+                                is_ranked_dog_only=_nc_rk_dog,
+                                trench_st_side=_nc_tr_side,
+                                bowl_dog_veto=bool(v250_res.get("bowl_dog_guard", False)),
+                            )
+                            ml_prob_tip = _ml_nc["prob"]
+                            ml_prob_bd = lg_ml_eng.win_prob(0.0 - model_bd_sp)
+                            ml_ev_tip = _ml_nc["ev_pct"]
+                            ml_ev_bd = calc_ev_pct(ml_prob_bd, ml_px)
+                            ml_badge = _ml_nc["tier"]
+                            ml_is_diamond = _ml_nc["is_diamond"]
+                            ml_is_fav_anchor = _ml_nc["is_fav_anchor"]
+                            ml_anchor_vehicles = list(_ml_nc.get("anchor_vehicles") or [])
+                            ml_conv_tier = _ml_nc["conv_tier"]
+                            ml_conv_label = _ml_nc["conv_label"]
+                            is_upset = _ml_nc["is_raw_dog"]
                             ml_credible = bool(ml_badge == "SMASH")
                         else:
                             ml_prob_tip = lg_ml_eng.win_prob(0.0 - model_tip_sp)
@@ -7099,7 +7163,7 @@ def build_master_payload():
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v253.1_nfl_eb_cliffs_ncaa_bowl_guard",
+            "telemetry_version": "v253.2_nfl_allpos3p_fib5_ncaa_v1_isolated",
             "odds_api_key_slot": ODDS_API_STATUS.get("key_slot"),
             "odds_api_credits_remaining": ODDS_API_STATUS.get("credits_remaining"),
             "key_1_credits_remaining": ODDS_API_STATUS.get("key_1_remaining"),

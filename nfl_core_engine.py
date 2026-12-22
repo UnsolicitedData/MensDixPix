@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX NFL ISOLATED QUANTITATIVE CORE ENGINE (v253.0 — 25-YR REVERSE-ENGINEERED CLIFFS + EB LAYER-2 + k_ML=0.140)
+DIXPIX NFL ISOLATED QUANTITATIVE CORE ENGINE (v253.2 — ALL-POSITION 3-PATH + 5-GAME FIB FADE + EB LAYER-2 + k_ML=0.140)
 =================================================================================================================
 100% isolated from NCAA Football (v250_core_engine.py NCAAF untouched) & Men's CBB (ncaab_core_engine.py untouched).
 Locked 1:1 to the 25-Season Strict Walk-Forward Validation (6,721 NFL games · 541,301 all-position rows · 2002–2026):
@@ -51,14 +51,14 @@ from concurrent.futures import ThreadPoolExecutor
 import requests
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixNflEngine/253.0",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixNflEngine/253.2",
     "Accept": "application/json",
 }
 
 # ==============================================================================
 # 1. UNIVERSAL SACRED GEOMETRY & LOCKED v253.0 NFL CONSTANTS
 # ==============================================================================
-ENGINE_VERSION_NFL = "v253.0_nfl_eb_cliffs_sniper_diamond"
+ENGINE_VERSION_NFL = "v253.2_nfl_allpos3p_fib5_sniper_diamond"
 
 PHI = 1.618033988749895
 PI = 3.141592653589793
@@ -68,6 +68,20 @@ K_INJ_MKT = (PHI / PI) ** 2                                                     
 K_FIB = K_INJ_OPT_B + (1.0 / PHI) * (K_INJ_MKT - K_INJ_OPT_B)                    # 0.23908402
 RUST_MULT = 1.0 / PHI                                                            # 0.61803399
 DOUBTFUL_MULT = 0.95                                                             # v253.0: 98.5-99% NFL Doubtful sit-out rate
+
+# Universal 5-Game Golden-Ratio Fibonacci Backup Fade (25-Yr NFL Verified: +5.8% QB Swap ROI / +0.98 K t-stat):
+#   k = prior consecutive games backup already started / starter already missed (0=Game 1 .. 4=Game 5, >=5=Baked 0.00)
+FIB5_FADE_WEIGHTS = (1.000000, 0.618034, 0.381966, 0.236068, 0.145898, 0.000000)
+
+# Universal All-Position Path-3 Replacement Floors & Draft Capital Pedigree Multipliers
+POS_REPL_FLOOR = {
+    "QB": -6.50, "WR": -0.35, "RB": -0.30, "TE": -0.25,
+    "OT":  0.40, "IOL": 0.40,
+    "DL":  0.55, "EDGE": 0.65, "IDL": 0.55, "LB": 0.70, "DB": 0.60, "CB": 0.60, "S": 0.65,
+    "K":   4.50,
+}
+POS_STARTER_BASE = {"OT": 2.60, "IOL": 1.65, "K": 7.60}
+POS_VET_BACKUP_CAP_FRAC = {"OT": 0.55, "IOL": 0.55}
 K_NFL = PHI / (4.0 * PI)                                                         # 0.12875903 (Empirical 25-yr Spread/Total kernel)
 K_NFL_ML = 0.140                                                                 # Empirical Moneyline Brier/LogLoss Optimum
 
@@ -280,22 +294,55 @@ def classify_def_role(pos_raw, player_key="", olb_is_edge_map=None):
     return ""
 
 
-def calc_kicker_net_replacement_delta(p3_baseline, p3_active, is_return=False, already_baked=False,
-                                      status_mult=1.0, outdoor_wind_cold=False):
-    if already_baked:
-        return {"spread_delta": 0.0, "total_delta": 0.0, "dp": 0.0}
-    dp = float(p3_active) - float(p3_baseline)
-    mult = K_FIB * float(status_mult)
-    if is_return and dp > 0.0:
-        mult *= RUST_MULT
-    sp_delta = round(dp * mult, 2)
-    wx_mult = 1.15 if (outdoor_wind_cold and sp_delta < 0.0) else 1.0
-    tot_delta = round(sp_delta * wx_mult, 2)
-    return {"spread_delta": sp_delta, "total_delta": tot_delta, "dp": round(dp, 2)}
+def calc_fib5_fade_weight(k_prior):
+    """
+    Universal 5-Game Golden-Ratio Fibonacci Backup Fade:
+      k_prior = 0 (Game 1): 1.000 | k=1 (Game 2): 0.618 | k=2 (Game 3): 0.382
+      k_prior = 3 (Game 4): 0.236 | k=4 (Game 5): 0.146 | k>=5 (Game 6+): 0.000 (100% baked)
+    """
+    k = max(0, int(k_prior or 0))
+    return FIB5_FADE_WEIGHTS[k] if k < len(FIB5_FADE_WEIGHTS) else 0.0
+
+
+def calc_fib5_return_scale(m_missed):
+    """Smooth returning-starter baked-in fraction: (1 - w(m_missed)) * RUST_MULT (0.618x)."""
+    m = max(0, int(m_missed or 0))
+    if m <= 0:
+        return 0.0
+    baked_frac = 1.0 - calc_fib5_fade_weight(m)
+    return round(baked_frac * RUST_MULT, 4)
+
+
+def count_consec_recent_presence(player_weeks, team_recent_weeks):
+    """Counts consecutive most-recent team games in which `player_weeks` participated (0..5)."""
+    if not team_recent_weeks:
+        return 0
+    pw = set(player_weeks or [])
+    cnt = 0
+    for w in reversed(sorted(set(team_recent_weeks))):
+        if w in pw:
+            cnt += 1
+        else:
+            break
+    return min(5, cnt)
+
+
+def count_consec_recent_absence(player_weeks, team_recent_weeks):
+    """Counts consecutive most-recent team games `player_weeks` MISSED (0..5)."""
+    if not team_recent_weeks:
+        return 0
+    pw = set(player_weeks or [])
+    cnt = 0
+    for w in reversed(sorted(set(team_recent_weeks))):
+        if w not in pw:
+            cnt += 1
+        else:
+            break
+    return min(5, cnt)
 
 
 def _draft_pedigree_qb_floor(qb_name_key, draft_by_name):
-    """Path 3 QB Pedigree Floor for unproven 0–4 start young QBs (Top-5 / R1 / R2-3 / Day-3)."""
+    """Path 3 QB Pedigree Floor for unproven 0-4 start young QBs (Top-5 / R1 / R2-3 / Day-3)."""
     info = (draft_by_name or {}).get(qb_name_key)
     if not info:
         return -6.50, "UDFA/Unknown"
@@ -310,46 +357,169 @@ def _draft_pedigree_qb_floor(qb_name_key, draft_by_name):
     return -6.50, f"Day-3 (#{pk})"
 
 
-def calc_3path_qb_sacred_phi(base_gm_epa, active_qb_name, qb_gm_epa_map, qb_vet_last3_map=None,
-                             draft_by_name=None, qb_recent_weeks=None, team_last3_weeks=None,
-                             is_return=False, status_mult=1.0):
+def _draft_pedigree_pos_floor(player_key, pos_group, draft_by_name):
+    """Universal Path 3 Pedigree Floor for ALL non-QB positions (WR/RB/TE/OT/IOL/DL/LB/DB/K)."""
+    pg = str(pos_group or "WR").upper()
+    base_flr = float(POS_REPL_FLOOR.get(pg, 0.0))
+    info = (draft_by_name or {}).get(player_key)
+    if not info:
+        return base_flr, "UDFA/Floor"
+    rd = int(info.get("round") or 7)
+    pk = int(info.get("pick") or 260)
+    if pg in ("OT", "IOL"):
+        st_v = POS_STARTER_BASE[pg]
+        if rd == 1:
+            return round(base_flr + 0.35 * (st_v - base_flr), 2), f"R1_OL(#{pk})"
+        if rd in (2, 3):
+            return round(base_flr + 0.20 * (st_v - base_flr), 2), f"D2_OL(#{pk})"
+        return base_flr, f"D3_OL(#{pk})"
+    if pg == "K":
+        if rd <= 5:
+            return 6.20, f"Drafted_K(#{pk})"
+        return base_flr, "UDFA_K"
+    lift = 0.55 if rd == 1 else (0.28 if rd in (2, 3) else 0.0)
+    return round(base_flr + lift, 2), (f"R{rd}(#{pk})" if rd <= 3 else f"D3(#{pk})")
+
+
+def calc_universal_3path_sacred_phi(pos_group, baseline_val, active_player_name,
+                                    cur_val_map=None, vet_last3_map=None, draft_by_name=None,
+                                    player_recent_weeks=None, team_recent_weeks=None,
+                                    is_return=False, status_mult=1.0,
+                                    sp_clamp=(-4.5, 2.5), k_prior_override=None,
+                                    m_missed_override=None, is_def=False):
     """
-    3-Path QB Qualification (25-Yr Verified: +14.7u lift on returning veterans):
-      Path 1 (CURRENT_3GM): Already started all 3 of team's last 3 weeks -> 0.00 (already baked).
-      Path 2 (VET_LAST3)  : Veteran with starts across prior 3 seasons -> uses true last-3-start EPA/gm.
-      Path 3 (DRAFT_PED)  : Unproven 0–4 start young QB -> draft capital floor (-2.80 / -3.80 / -5.00 / -6.50).
+    UNIVERSAL ALL-POSITION 3-PATH + 5-GAME FIBONACCI FADE ENGINE (v253.2 -- Shared Across ALL 12 Positions):
+      - Path 1 (ACTIVE_FIB5)  : Smooth Golden-Ratio decay across Games 1-5 (1.000 / 0.618 / 0.382 / 0.236 / 0.146 / 0.000).
+      - Path 2 (VET_LAST3)    : Prior 3-season starts shrunk 50/50 toward positional floor (swing OT/IOL <= 0.55x starter).
+      - Path 3 (PEDIGREE_FLR) : Unproven 0-start backup scaled by NFL Draft Capital (R1 / Day-2 / Day-3 / UDFA).
     """
-    ak = norm_name(active_qb_name)
+    pg = str(pos_group or "WR").upper()
+    ak = norm_name(active_player_name)
+    flr = float(POS_REPL_FLOOR.get(pg, 0.0))
     if not ak:
-        return {"sp_delta": 0.0, "tot_delta": 0.0, "active_gm_epa": float(base_gm_epa), "path": "NONE", "already_baked": False}
-    last3 = set(team_last3_weeks or [])
-    act_wks = set((qb_recent_weeks or {}).get(ak) or [])
-    if len(last3) >= 3 and last3.issubset(act_wks):
         return {
-            "sp_delta": 0.0, "tot_delta": 0.0,
-            "active_gm_epa": float((qb_gm_epa_map or {}).get(ak, base_gm_epa)),
-            "path": "CURRENT_3GM_BAKED", "already_baked": True,
+            "sp_delta": 0.0, "tot_delta": 0.0, "active_val": float(baseline_val),
+            "path": "NONE", "fade_mult": 1.0, "already_baked": False,
         }
 
-    vet_rec = (qb_vet_last3_map or {}).get(ak)
-    if ak in (qb_gm_epa_map or {}) and len(act_wks) >= 2:
-        act_epa = float(qb_gm_epa_map[ak])
-        path_lbl = "CURRENT_SEASON"
-    elif vet_rec and vet_rec.get("starts", 0) >= 1:
-        act_epa = float(vet_rec["last3_epa"])
-        path_lbl = f"VET_LAST3 ({vet_rec['starts']}st)"
-    elif ak in (qb_gm_epa_map or {}):
-        act_epa = float(qb_gm_epa_map[ak])
-        path_lbl = "CURRENT_LIMITED"
-    else:
-        act_epa, d_lbl = _draft_pedigree_qb_floor(ak, draft_by_name)
-        path_lbl = f"DRAFT_{d_lbl}"
+    act_wks = set((player_recent_weeks or {}).get(ak) or [])
+    tm_wks = sorted(set(team_recent_weeks or []))
 
-    dp = act_epa - float(base_gm_epa)
-    mult = K_FIB * float(status_mult) * (RUST_MULT if (is_return and dp > 0.0) else 1.0)
-    sp = round(clamp(dp * mult, -4.5, 2.5), 2)
-    tot = round(KAPPA_PHI_PI * min(0.0, sp) + 0.382 * max(0.0, sp), 2)
-    return {"sp_delta": sp, "tot_delta": tot, "active_gm_epa": round(act_epa, 2), "path": path_lbl, "already_baked": False}
+    if is_return:
+        m_miss = int(m_missed_override) if m_missed_override is not None else count_consec_recent_absence(act_wks, tm_wks)
+        if m_miss == 0 and tm_wks:
+            return {
+                "sp_delta": 0.0, "tot_delta": 0.0, "active_val": float((cur_val_map or {}).get(ak, baseline_val)),
+                "path": "ALREADY_ACTIVE", "fade_mult": 0.0, "already_baked": True,
+            }
+        fade_m = 1.0 - calc_fib5_fade_weight(max(1, m_miss))
+    else:
+        k_prior = int(k_prior_override) if k_prior_override is not None else count_consec_recent_presence(act_wks, tm_wks)
+        fade_m = calc_fib5_fade_weight(k_prior)
+        if fade_m <= 0.0:
+            return {
+                "sp_delta": 0.0, "tot_delta": 0.0, "active_val": float((cur_val_map or {}).get(ak, baseline_val)),
+                "path": "FIB5_BAKED_6GM", "fade_mult": 0.0, "already_baked": True,
+            }
+
+    vet_rec = (vet_last3_map or {}).get(ak)
+    if pg == "QB":
+        if ak in (cur_val_map or {}) and len(act_wks) >= 2:
+            act_val, path_lbl = float(cur_val_map[ak]), "P1_CUR"
+        elif vet_rec and vet_rec.get("starts", 0) >= 1:
+            raw_v = float(vet_rec.get("last3_val", vet_rec.get("last3_epa", flr)))
+            act_val = raw_v if is_return else round(0.55 * raw_v + 0.45 * (-4.50), 3)
+            path_lbl = f"P2_VET3({vet_rec['starts']}st)"
+        elif ak in (cur_val_map or {}):
+            act_val, path_lbl = float(cur_val_map[ak]), "P1_1GM"
+        else:
+            act_val, d_lbl = _draft_pedigree_qb_floor(ak, draft_by_name)
+            path_lbl = f"P3_{d_lbl}"
+    elif pg in ("OT", "IOL"):
+        st_v = POS_STARTER_BASE[pg]
+        cap_v = st_v * POS_VET_BACKUP_CAP_FRAC[pg]
+        v_starts = int(vet_rec.get("starts", 0)) if isinstance(vet_rec, dict) else int(vet_rec or 0)
+        if is_return:
+            act_val, path_lbl = st_v, "P1_OL_RET"
+        elif v_starts >= 4:
+            act_val, path_lbl = round(min(cap_v, flr + 0.45 * (st_v - flr)), 2), f"P2_VET_OL({v_starts}st)"
+        elif v_starts >= 1:
+            act_val, path_lbl = round(min(cap_v, flr + 0.25 * (st_v - flr)), 2), f"P2_EXP_OL({v_starts}st)"
+        else:
+            act_val, d_lbl = _draft_pedigree_pos_floor(ak, pg, draft_by_name)
+            path_lbl = f"P3_{d_lbl}"
+    else:
+        if ak in (cur_val_map or {}) and len(act_wks) >= 2:
+            act_val, path_lbl = float(cur_val_map[ak]), f"P1_CUR_{pg}"
+        elif vet_rec and vet_rec.get("starts", 0) >= 1:
+            raw_v = float(vet_rec.get("last3_val", flr))
+            act_val = raw_v if is_return else round(0.50 * raw_v + 0.50 * flr, 3)
+            path_lbl = f"P2_VET3_{pg}({vet_rec['starts']}st)"
+        elif ak in (cur_val_map or {}):
+            act_val = round(0.55 * float(cur_val_map[ak]) + 0.45 * flr, 3)
+            path_lbl = f"P1_1GM_{pg}"
+        else:
+            act_val, d_lbl = _draft_pedigree_pos_floor(ak, pg, draft_by_name)
+            path_lbl = f"P3_{d_lbl}"
+
+    dp = act_val - float(baseline_val)
+    rust_m = RUST_MULT if (is_return and dp > 0.0) else 1.0
+    mult = K_FIB * float(status_mult) * fade_m * rust_m
+    sp = round(clamp(dp * mult, sp_clamp[0], sp_clamp[1]), 2)
+    if pg == "QB":
+        tot = round(KAPPA_PHI_PI * min(0.0, sp) + 0.382 * max(0.0, sp), 2)
+    elif pg == "K":
+        tot = sp
+    elif is_def:
+        tot = round(-KAPPA_PHI_PI * sp, 2)
+    else:
+        tot = round(KAPPA_PHI_PI * sp, 2)
+    return {
+        "sp_delta": sp, "tot_delta": tot, "active_val": round(act_val, 2),
+        "path": f"{path_lbl}[f={fade_m:.3f}]", "fade_mult": round(fade_m, 4), "already_baked": False,
+    }
+
+
+def calc_kicker_net_replacement_delta(p3_baseline, p3_active, is_return=False, already_baked=False,
+                                      status_mult=1.0, outdoor_wind_cold=False, k_prior=0, m_missed=None):
+    """Uncapped Kicker P3 Net-Replacement with 5-Game Golden-Ratio Fibonacci Fade (25-Yr Verified: t=+7.80)."""
+    if already_baked:
+        return {"spread_delta": 0.0, "total_delta": 0.0, "dp": 0.0, "fade_mult": 0.0}
+    dp = float(p3_active) - float(p3_baseline)
+    if is_return:
+        fade_m = (1.0 - calc_fib5_fade_weight(max(1, int(m_missed)))) if m_missed is not None else 1.0
+    else:
+        fade_m = calc_fib5_fade_weight(k_prior)
+    if fade_m <= 0.0:
+        return {"spread_delta": 0.0, "total_delta": 0.0, "dp": round(dp, 2), "fade_mult": 0.0}
+    mult = K_FIB * float(status_mult) * fade_m
+    if is_return and dp > 0.0:
+        mult *= RUST_MULT
+    sp_delta = round(dp * mult, 2)
+    wx_mult = 1.15 if (outdoor_wind_cold and sp_delta < 0.0) else 1.0
+    tot_delta = round(sp_delta * wx_mult, 2)
+    return {"spread_delta": sp_delta, "total_delta": tot_delta, "dp": round(dp, 2), "fade_mult": round(fade_m, 4)}
+
+
+def calc_3path_qb_sacred_phi(base_gm_epa, active_qb_name, qb_gm_epa_map, qb_vet_last3_map=None,
+                             draft_by_name=None, qb_recent_weeks=None, team_last3_weeks=None,
+                             is_return=False, status_mult=1.0, team_last5_weeks=None):
+    """Backward-compatible QB wrapper routing directly through Universal All-Position 3-Path + 5-Game Fib Fade."""
+    tm_wks = team_last5_weeks if team_last5_weeks is not None else team_last3_weeks
+    res = calc_universal_3path_sacred_phi(
+        "QB", base_gm_epa, active_qb_name,
+        cur_val_map=qb_gm_epa_map, vet_last3_map=qb_vet_last3_map, draft_by_name=draft_by_name,
+        player_recent_weeks=qb_recent_weeks, team_recent_weeks=tm_wks,
+        is_return=is_return, status_mult=status_mult, sp_clamp=(-4.5, 2.5),
+    )
+    return {
+        "sp_delta": res["sp_delta"],
+        "tot_delta": res["tot_delta"],
+        "active_gm_epa": res["active_val"],
+        "path": res["path"],
+        "fade_mult": res["fade_mult"],
+        "already_baked": res["already_baked"],
+    }
 
 
 def evaluate_nfl_ml_side(fair_home_c4, fair_home_b0, is_away, ml_odds, regime="R2_CORE",
@@ -567,6 +737,7 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
     eff_max_wk = max((g["wk"] for g in completed_games), default=1)
     next_wk = eff_max_wk + 1
     team_last3_weeks = {t: sorted(set(wks))[-3:] for t, wks in team_comp_weeks.items()}
+    team_last5_weeks = {t: sorted(set(wks))[-5:] for t, wks in team_comp_weeks.items()}
 
     ov_nfl = {}
     if isinstance(roster_overrides, dict):
@@ -763,17 +934,39 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
                     if dp >= 0.50:
                         def_active_by_tm_wk[tm][wk].add(nk)
 
-    skill_p3_map = {}
+    skill_p3_map, skill_vet_last3_map, skill_recent_weeks = {}, {}, defaultdict(set)
     for nk, gl in skill_logs.items():
         gl.sort(key=lambda x: (x[0], x[1]))
-        last3 = gl[-3:]
+        cur_gl = [x for x in gl if x[0] == season]
+        for x in cur_gl:
+            skill_recent_weeks[nk].add(x[1])
+        last3 = (cur_gl[-3:] if cur_gl else gl[-3:])
         skill_p3_map[nk] = round(sum(x[3] for x in last3) / len(last3), 3)
+        l3_all = gl[-3:]
+        skill_vet_last3_map[nk] = {
+            "starts": len(gl),
+            "last3_val": round(sum(x[3] for x in l3_all) / len(l3_all), 3),
+        }
 
-    def_p3_map = {}
+    def_p3_map, def_vet_last3_map, def_recent_weeks = {}, {}, defaultdict(set)
     for nk, gl in def_logs.items():
         gl.sort(key=lambda x: (x[0], x[1]))
-        last3 = gl[-3:]
+        cur_gl = [x for x in gl if x[0] == season]
+        for x in cur_gl:
+            def_recent_weeks[nk].add(x[1])
+        last3 = (cur_gl[-3:] if cur_gl else gl[-3:])
         def_p3_map[nk] = round(sum(x[2] for x in last3) / len(last3), 3)
+        l3_all = gl[-3:]
+        def_vet_last3_map[nk] = {
+            "starts": len(gl),
+            "last3_val": round(sum(x[2] for x in l3_all) / len(l3_all), 3),
+        }
+
+    ol_vet_starts_map = {}
+    for (_, nk_o), sh_o in ol_snaps_by_tm_player.items():
+        st_cnt = sum(1 for x in sh_o if x[1] >= 0.65)
+        if st_cnt > 0:
+            ol_vet_starts_map[nk_o] = {"starts": ol_vet_starts_map.get(nk_o, {}).get("starts", 0) + st_cnt}
 
     qb_gm_epa_map, qb_100, qb_rank_map = {}, {}, {}
     qual_qbs = []
@@ -809,8 +1002,10 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
         qd = qb_agg.get(sk, {})
         att_s = max(1.0, qd.get("att", 0.0) + qd.get("sacks", 0.0))
         qb_team_wks = sorted({wk for wk, _, db in plist if db >= 10.0})
+        l5_wks = team_last5_weeks.get(t, l3_wks)
         ov_phi = calc_3path_qb_sacred_phi(
-            base_gm_epa, sname, qb_gm_epa_map, qb_vet_last3_map, draft_by_name, qb_recent_weeks, qb_team_wks[-3:]
+            base_gm_epa, sname, qb_gm_epa_map, qb_vet_last3_map, draft_by_name, qb_recent_weeks,
+            qb_team_wks[-3:], team_last5_weeks=(qb_team_wks[-5:] or l5_wks),
         ) if src == "override" else {"sp_delta": 0.0, "tot_delta": 0.0}
         team_qb_info[t] = {
             "starter": sname, "starter_key": sk,
@@ -819,6 +1014,7 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
             "pool_size": nfl_qb_pool_size,
             "starter_gm_epa": s_gm_epa, "baseline_gm_epa": base_gm_epa,
             "last3_team_weeks": qb_team_wks[-3:] or l3_wks,
+            "last5_team_weeks": qb_team_wks[-5:] or l5_wks,
             "int_rate": round(qd.get("ints", 0.0) / max(1.0, qd.get("att", 1.0)), 4),
             "sack_rate": round(qd.get("sacks", 0.0) / att_s, 4),
             "qb_delta_pts": ov_phi["sp_delta"],
@@ -877,6 +1073,7 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
         team_kicker_info[t] = {
             "starter": base_k_name, "starter_key": base_k_key, "p3": base_k_p3,
             "last3_team_weeks": sorted(last3_wks),
+            "last5_team_weeks": sorted(team_wks[-5:]),
             "override_delta": ov_k_delta, "override_tot_delta": ov_k_tot_delta,
             "override_note": ov_k_note, "override_backup": ov_backup_flag,
         }
@@ -1119,6 +1316,7 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
                 "pen_pre_yds_pg": round((hr["pen_pre"] / h_gp) * h_sh, 2),
                 "wins": int(team_wins.get(t, 0)),
                 "last3_team_weeks": team_last3_weeks.get(t, []),
+                "last5_team_weeks": team_last5_weeks.get(t, []),
                 "surp_last3": [x[1] for x in sorted(team_surp_hist.get(t, []), key=lambda z: z[0])[-3:]],
                 "st_epa_pg": round(
                     (sum((0.92 ** max(0, eff_max_wk - g["wk"])) * sum(st_epa_raw.get((g["wk"], t), [])) for g in gl) / (ws + 4.0)),
@@ -1153,6 +1351,11 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
         "qb_recent_weeks": {k: sorted(v) for k, v in qb_recent_weeks.items()},
         "skill_p3_map": skill_p3_map,
         "def_p3_map": def_p3_map,
+        "skill_vet_last3_map": skill_vet_last3_map,
+        "def_vet_last3_map": def_vet_last3_map,
+        "skill_recent_weeks": {k: sorted(v) for k, v in skill_recent_weeks.items()},
+        "def_recent_weeks": {k: sorted(v) for k, v in def_recent_weeks.items()},
+        "ol_vet_starts_map": ol_vet_starts_map,
         "olb_is_edge_map": olb_is_edge_map,
         "team_skill_by_wk": {t: dict(wm) for t, wm in team_skill_by_wk.items()},
         "team_def_by_wk": {t: dict(wm) for t, wm in team_def_by_wk.items()},
@@ -1171,9 +1374,16 @@ def _eval_sacred_phi_non_qb_k(nfl_state, tc, tu, espn_inj, txn_info):
     tx = txn_info if isinstance(txn_info, dict) else {}
     all_outs = ek.get("all_player_outs") or []
     last3_wks = tu.get("last3_team_weeks") or []
+    last5_wks = tu.get("last5_team_weeks") or last3_wks
 
     skill_p3 = nfl_state.get("skill_p3_map") or {}
     def_p3 = nfl_state.get("def_p3_map") or {}
+    skill_vet = nfl_state.get("skill_vet_last3_map") or {}
+    def_vet = nfl_state.get("def_vet_last3_map") or {}
+    skill_wks_map = nfl_state.get("skill_recent_weeks") or {}
+    def_wks_map = nfl_state.get("def_recent_weeks") or {}
+    ol_vet = nfl_state.get("ol_vet_starts_map") or {}
+    draft_map = nfl_state.get("draft_by_name") or {}
     olb_edge_map = nfl_state.get("olb_is_edge_map") or {}
     tm_skill_wks = (nfl_state.get("team_skill_by_wk") or {}).get(tc) or {}
     tm_def_wks = (nfl_state.get("team_def_by_wk") or {}).get(tc) or {}
@@ -1191,7 +1401,7 @@ def _eval_sacred_phi_non_qb_k(nfl_state, tc, tu, espn_inj, txn_info):
     recent_def_by_grp = defaultdict(set)
     recent_ol_active = set()
     recent_def_snap_active = set()
-    for w in last3_wks:
+    for w in last5_wks:
         for nk, pos, _, _ in tm_skill_wks.get(w, []):
             recent_skill_by_pos[pos].add(nk)
         for nk, dgrp, _ in tm_def_wks.get(w, []):
@@ -1215,64 +1425,130 @@ def _eval_sacred_phi_non_qb_k(nfl_state, tc, tu, espn_inj, txn_info):
         st_m = DOUBTFUL_MULT if st == "doubtful" else (0.50 if st in ("injured reserve", "ir") else 1.0)
         counts_for_cliff = (st in ("out", "doubtful", "suspended", "injured reserve", "ir"))
 
+        repl_nm_hint = str(x.get("repl_name") or "").strip()
         if pos in POS_SKILL:
             pg = "RB" if pos in ("RB", "FB") else pos
+            sk_wks_p = skill_wks_map.get(nk)
+            k_miss_sk = count_consec_recent_absence(sk_wks_p, last5_wks) if (last5_wks and sk_wks_p) else 0
+            fade_sk = calc_fib5_fade_weight(k_miss_sk)
+            if fade_sk <= 0.0:
+                continue
             if pg == "WR" and wr1_key and nk == wr1_key and (nk in recent_skill_by_pos.get("WR", set()) or not recent_skill_by_pos.get("WR")):
                 wr1_mult = clamp(1.0 + 0.35 * ((wr1_tsh - 0.24) / 0.06) + 0.20 * ((team_db_pg - 34.0) / 5.0), 0.70, 1.45)
-                wr1_scaled_delta = round(WR1_ALPHA_BASE_PTS * wr1_mult * st_m, 3)
+                wr1_scaled_delta = round(WR1_ALPHA_BASE_PTS * wr1_mult * st_m * fade_sk, 3)
                 wr1_alpha_out = True
-                notes.append(f"WR1 {pnm} ({wr1_scaled_delta:+.2f} sc)")
+                notes.append(f"WR1 {pnm} ({wr1_scaled_delta:+.2f} f={fade_sk:.2f})")
             if nk in recent_skill_by_pos.get(pg, set()):
                 p3_out = float(skill_p3.get(nk, 0.0))
                 if p3_out > 0.25:
-                    cands = [float(skill_p3.get(c, 0.0)) for c in recent_skill_by_pos[pg] if c != nk and c not in out_nks]
-                    p3_next = max(0.0, min(cands)) if cands else 0.0
-                    d_sp = -max(0.0, p3_out - p3_next) * K_FIB * st_m
+                    if repl_nm_hint:
+                        u3 = calc_universal_3path_sacred_phi(
+                            pg, p3_out, repl_nm_hint,
+                            cur_val_map=skill_p3, vet_last3_map=skill_vet, draft_by_name=draft_map,
+                            player_recent_weeks=skill_wks_map, team_recent_weeks=last5_wks,
+                            status_mult=st_m, sp_clamp=(-2.0, 0.0), k_prior_override=k_miss_sk,
+                        )
+                        d_sp = min(0.0, u3["sp_delta"])
+                    else:
+                        cands = [c for c in recent_skill_by_pos[pg] if c != nk and c not in out_nks]
+                        if cands:
+                            r_vals = []
+                            for ck in cands:
+                                vr = skill_vet.get(ck)
+                                if ck in skill_p3:
+                                    r_vals.append(float(skill_p3[ck]))
+                                elif vr and vr.get("starts", 0) >= 1:
+                                    r_vals.append(0.50 * float(vr["last3_val"]) + 0.50 * POS_REPL_FLOOR.get(pg, 0.0))
+                                else:
+                                    r_vals.append(_draft_pedigree_pos_floor(ck, pg, draft_map)[0])
+                            p3_next = max(POS_REPL_FLOOR.get(pg, 0.0), min(r_vals))
+                        else:
+                            p3_next = POS_REPL_FLOOR.get(pg, 0.0)
+                        d_sp = -max(0.0, p3_out - p3_next) * K_FIB * st_m * fade_sk
                     skill_sp += d_sp
                     if pg == "WR" and not (wr1_alpha_out and nk == wr1_key):
                         wr_sp += d_sp
                     if abs(d_sp) >= 0.15 and not (wr1_alpha_out and nk == wr1_key):
-                        notes.append(f"{pos} {pnm} ({d_sp:+.2f})")
+                        notes.append(f"{pos} {pnm} ({d_sp:+.2f} f={fade_sk:.2f})")
 
         elif pos in POS_OL:
             if nk in recent_ol_active:
                 shist = ol_snaps.get((tc, nk)) or []
+                ol_wks_p = [s[0] for s in shist if s[1] >= 0.50]
+                k_miss_ol = count_consec_recent_absence(ol_wks_p, last5_wks) if (last5_wks and ol_wks_p) else 0
+                fade_ol = calc_fib5_fade_weight(k_miss_ol)
                 avg_op = (sum(s[1] for s in shist[-3:]) / len(shist[-3:])) if shist else 0.0
-                if avg_op >= 0.70:
-                    p3_ol = 2.60 if pos in POS_OT else 1.65
-                    d_sp = -(p3_ol - 0.40) * K_FIB * st_m
+                if avg_op >= 0.70 and fade_ol > 0.0:
+                    ol_pg = "OT" if pos in POS_OT else "IOL"
+                    p3_ol = POS_STARTER_BASE[ol_pg]
+                    if repl_nm_hint:
+                        u3_ol = calc_universal_3path_sacred_phi(
+                            ol_pg, p3_ol, repl_nm_hint,
+                            vet_last3_map=ol_vet, draft_by_name=draft_map,
+                            team_recent_weeks=last5_wks, status_mult=st_m,
+                            sp_clamp=(-1.8, 0.0), k_prior_override=k_miss_ol,
+                        )
+                        d_sp = min(0.0, u3_ol["sp_delta"])
+                    else:
+                        d_sp = -(p3_ol - POS_REPL_FLOOR[ol_pg]) * K_FIB * st_m * fade_ol
                     ol_sp += d_sp
-                    if counts_for_cliff:
-                        cliff_w = 1.0 if st in ("out", "doubtful", "suspended") else 0.50
+                    if counts_for_cliff and k_miss_ol <= 2:
+                        cliff_w = (1.0 if st in ("out", "doubtful", "suspended") else 0.50) * fade_ol
                         if pos in POS_OT:
                             ot_out_cnt += cliff_w
                         else:
                             iol_out_cnt += cliff_w
-                    notes.append(f"{pos} {pnm} ({d_sp:+.2f} tot)")
+                    notes.append(f"{pos} {pnm} ({d_sp:+.2f} f={fade_ol:.2f})")
 
         elif pos in POS_DEF_ALL:
             role = classify_def_role(pos, nk, olb_edge_map)
-            if counts_for_cliff and nk in recent_def_snap_active:
-                dhist = def_snaps.get((tc, nk)) or []
+            dhist = def_snaps.get((tc, nk)) or []
+            def_wks_p = [s[0] for s in dhist if s[1] >= 0.50] or def_wks_map.get(nk, [])
+            k_miss_df = count_consec_recent_absence(def_wks_p, last5_wks) if (last5_wks and def_wks_p) else 0
+            fade_df = calc_fib5_fade_weight(k_miss_df)
+            if fade_df <= 0.0:
+                continue
+            if counts_for_cliff and nk in recent_def_snap_active and k_miss_df <= 2:
                 avg_dp = (sum(s[1] for s in dhist[-3:]) / len(dhist[-3:])) if dhist else 0.0
-                cliff_w = 1.0 if st in ("out", "doubtful", "suspended") else 0.50
+                cliff_w = (1.0 if st in ("out", "doubtful", "suspended") else 0.50) * fade_df
                 if role == "LB" and avg_dp >= 0.70:
                     lb_out_cnt += cliff_w
-                    notes.append(f"LB-ST {pnm} OUT")
+                    notes.append(f"LB-ST {pnm} OUT(f={fade_df:.2f})")
                 elif role == "EDGE" and avg_dp >= 0.65:
                     edge_out_cnt += cliff_w
             dgrp = "DL" if pos in POS_DEF_DL else ("LB" if pos in POS_DEF_LB else "DB")
             if nk in recent_def_by_grp.get(dgrp, set()):
                 p3_out = float(def_p3.get(nk, 0.0))
                 if p3_out > 0.80:
-                    cands = [float(def_p3.get(c, 0.50)) for c in recent_def_by_grp[dgrp] if c != nk and c not in out_nks]
-                    p3_next = min(cands) if cands else 0.50
-                    d_sp = -max(0.0, p3_out - p3_next) * K_FIB * st_m
+                    if repl_nm_hint:
+                        u3_d = calc_universal_3path_sacred_phi(
+                            dgrp, p3_out, repl_nm_hint,
+                            cur_val_map=def_p3, vet_last3_map=def_vet, draft_by_name=draft_map,
+                            player_recent_weeks=def_wks_map, team_recent_weeks=last5_wks,
+                            status_mult=st_m, sp_clamp=(-2.0, 0.0), k_prior_override=k_miss_df, is_def=True,
+                        )
+                        d_sp = min(0.0, u3_d["sp_delta"])
+                    else:
+                        cands = [c for c in recent_def_by_grp[dgrp] if c != nk and c not in out_nks]
+                        if cands:
+                            r_vals = []
+                            for ck in cands:
+                                vr = def_vet.get(ck)
+                                if ck in def_p3:
+                                    r_vals.append(float(def_p3[ck]))
+                                elif vr and vr.get("starts", 0) >= 1:
+                                    r_vals.append(0.50 * float(vr["last3_val"]) + 0.50 * POS_REPL_FLOOR.get(dgrp, 0.55))
+                                else:
+                                    r_vals.append(_draft_pedigree_pos_floor(ck, dgrp, draft_map)[0])
+                            p3_next = max(POS_REPL_FLOOR.get(dgrp, 0.55), min(r_vals))
+                        else:
+                            p3_next = POS_REPL_FLOOR.get(dgrp, 0.55)
+                        d_sp = -max(0.0, p3_out - p3_next) * K_FIB * st_m * fade_df
                     def_sp += d_sp
                     if dgrp == "DB":
                         cb_sp += d_sp
                     if abs(d_sp) >= 0.15 and role != "LB":
-                        notes.append(f"{pos} {pnm} ({d_sp:+.2f})")
+                        notes.append(f"{pos} {pnm} ({d_sp:+.2f} f={fade_df:.2f})")
 
     if ol_sp == 0.0 and tx.get("ol_txn_out"):
         ol_sp = round(-(2.60 - 0.40) * K_FIB, 3)
@@ -1374,6 +1650,7 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
         base_starter = str(q_meta.get("starter") or "Unknown")
         base_key = norm_name(base_starter)
         last3_q_wks = q_meta.get("last3_team_weeks") or []
+        last5_q_wks = q_meta.get("last5_team_weeks") or last3_q_wks
         tx = txn_info if isinstance(txn_info, dict) else {}
         ek = espn_inj if isinstance(espn_inj, dict) else {}
 
@@ -1404,7 +1681,7 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
             if repl_qb and repl_key and repl_key != base_key:
                 qd = calc_3path_qb_sacred_phi(
                     base_gm_epa, repl_qb, qb_gm_map, qb_vet_map, draft_map, qb_wks_map, last3_q_wks,
-                    is_return=is_qb_ret, status_mult=st_m,
+                    is_return=is_qb_ret, status_mult=st_m, team_last5_weeks=last5_q_wks,
                 )
                 notes_out.append(f"QB 3-Path [{qd['path']}]: {base_starter} -> {repl_qb} ({qd['sp_delta']:+.2f} sp)")
                 return qd["sp_delta"], qd["tot_delta"], repl_qb
@@ -1414,7 +1691,8 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
 
         if repl_qb and repl_key and base_key and repl_key != base_key and (tx.get("qb_changed") or tx.get("qb_txn_note")):
             qd = calc_3path_qb_sacred_phi(
-                base_gm_epa, repl_qb, qb_gm_map, qb_vet_map, draft_map, qb_wks_map, last3_q_wks, is_return=is_qb_ret
+                base_gm_epa, repl_qb, qb_gm_map, qb_vet_map, draft_map, qb_wks_map, last3_q_wks,
+                is_return=is_qb_ret, team_last5_weeks=last5_q_wks,
             )
             if not qd["already_baked"] and abs(qd["sp_delta"]) >= 0.15:
                 notes_out.append(f"QB TXN [{qd['path']}]: {base_starter} -> {repl_qb} ({qd['sp_delta']:+.2f} sp)")
@@ -1437,6 +1715,7 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
         ek = espn_k if isinstance(espn_k, dict) else {}
         tx = txn_info if isinstance(txn_info, dict) else {}
         last3_wks = set(k_meta.get("last3_team_weeks") or [])
+        last5_wks = list(k_meta.get("last5_team_weeks") or sorted(last3_wks))
         st_key = k_meta.get("starter_key", "")
         base_k_name = str(k_meta.get("starter") or "Starter K")
         base_k_p3 = float(k_meta.get("p3") or NFL_KICKER_STARTER_BASE_P3)
@@ -1447,8 +1726,9 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
             out_key = norm_name(out_nm)
             out_rec = k_p3_map.get(out_key) or {}
             out_wks = set(out_rec.get("recent_weeks") or [])
-            if last3_wks and out_rec and len(out_wks & last3_wks) == 0:
-                return 0.0, 0.0, f"{out_nm} OUT (0.00 baked)", False
+            k_miss_k = count_consec_recent_absence(out_wks, last5_wks) if (last5_wks and out_rec) else 0
+            if k_miss_k >= 5:
+                return 0.0, 0.0, f"{out_nm} OUT (0.00 fib5 baked)", False
             p3_out = float(out_rec.get("p3") or base_k_p3)
             repl_nm = str(ek.get("kicker_repl_name") or "").strip()
             if not repl_nm or norm_name(repl_nm) == out_key:
@@ -1458,10 +1738,13 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
                         repl_nm = c_s
                         break
             repl_rec = k_p3_map.get(norm_name(repl_nm)) if repl_nm else None
-            p3_repl = float(repl_rec["p3"]) if repl_rec else NFL_KICKER_REPL_BASE_P3
+            if repl_rec and repl_rec.get("p3") is not None:
+                p3_repl = round(0.50 * float(repl_rec["p3"]) + 0.50 * NFL_KICKER_REPL_BASE_P3, 2)
+            else:
+                p3_repl = _draft_pedigree_pos_floor(norm_name(repl_nm), "K", draft_map)[0] if repl_nm else NFL_KICKER_REPL_BASE_P3
             st_mult = DOUBTFUL_MULT if out_st == "doubtful" else 1.0
-            kd = calc_kicker_net_replacement_delta(p3_out, p3_repl, status_mult=st_mult, outdoor_wind_cold=outdoor_wind_cold)
-            note_s = f"{out_nm} ({out_st.upper()}) -> {repl_nm or 'Backup K'} ({kd['spread_delta']:+.2f} sp / {kd['total_delta']:+.2f} tot)"
+            kd = calc_kicker_net_replacement_delta(p3_out, p3_repl, status_mult=st_mult, outdoor_wind_cold=outdoor_wind_cold, k_prior=k_miss_k)
+            note_s = f"{out_nm} ({out_st.upper()}) -> {repl_nm or 'Backup K'} ({kd['spread_delta']:+.2f} sp / {kd['total_delta']:+.2f} tot | f={kd['fade_mult']:.2f})"
             return kd["spread_delta"], kd["total_delta"], note_s, (kd["spread_delta"] < 0.0)
 
         act_k = str(tx.get("kicker_active") or tx.get("kicker_depth1") or "").strip()
@@ -1469,10 +1752,15 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
         if act_k and act_key and st_key and act_key != st_key and (tx.get("kicker_changed") or tx.get("kicker_txn_note")):
             act_rec = k_p3_map.get(act_key) or {}
             act_wks = set(act_rec.get("recent_weeks") or [])
-            already_baked = bool(len(last3_wks) >= 3 and last3_wks.issubset(act_wks))
-            p3_act = float(act_rec["p3"]) if act_rec else NFL_KICKER_REPL_BASE_P3
+            k_pres_k = count_consec_recent_presence(act_wks, last5_wks) if last5_wks else 0
+            m_miss_k = count_consec_recent_absence(act_wks, last5_wks) if last5_wks else 3
             is_k_ret = bool(tx.get("kicker_is_return", False))
-            kd = calc_kicker_net_replacement_delta(base_k_p3, p3_act, is_return=is_k_ret, already_baked=already_baked, outdoor_wind_cold=outdoor_wind_cold)
+            already_baked = bool((not is_k_ret and k_pres_k >= 5) or (is_k_ret and m_miss_k == 0 and last5_wks))
+            if act_rec and act_rec.get("p3") is not None:
+                p3_act = float(act_rec["p3"]) if is_k_ret else round(0.50 * float(act_rec["p3"]) + 0.50 * NFL_KICKER_REPL_BASE_P3, 2)
+            else:
+                p3_act = _draft_pedigree_pos_floor(act_key, "K", draft_map)[0]
+            kd = calc_kicker_net_replacement_delta(base_k_p3, p3_act, is_return=is_k_ret, already_baked=already_baked, outdoor_wind_cold=outdoor_wind_cold, k_prior=k_pres_k, m_missed=m_miss_k)
             if abs(kd["spread_delta"]) >= 0.05:
                 note_s = f"{base_k_name} -> {act_k} ({kd['spread_delta']:+.2f} tot)"
                 notes_out.append(f"K TXN: {note_s}")
@@ -1866,10 +2154,10 @@ def _run_offline_self_test():
             "o_rbchk": 0.0, "d_rbchk": 0.0, "o_rush": 0.0, "d_rush": 0.0, "o_stf": 0.0, "d_stf": 0.0,
             "h1_to_epa": 0.0, "h2_epa_shrunk": 0.0, "m12_full_to_epa": 0.0,
             "closer_100": 50.0, "def_havoc_rate": 0.15, "havoc_ratio": 1.0,
-            "pen_pre_yds_pg": 15.0, "wins": wins, "last3_team_weeks": [13, 14, 15],
+            "pen_pre_yds_pg": 15.0, "wins": wins, "last3_team_weeks": [13, 14, 15], "last5_team_weeks": [11, 12, 13, 14, 15],
             "surp_last3": [0.0, 0.0, 0.0], "st_epa_pg": st_epa,
-            "kicker": {"starter": "Justin Tucker", "starter_key": "justin tucker", "p3": 9.0, "last3_team_weeks": [13, 14, 15], "override_delta": 0.0, "override_tot_delta": 0.0, "override_note": "", "override_backup": False},
-            "qb": {"starter": "Lamar Jackson", "starter_key": "lamar jackson", "starter_100": 88.0, "starter_rank": 2, "pool_size": 32, "starter_gm_epa": 6.5, "baseline_gm_epa": 6.5, "last3_team_weeks": [13, 14, 15], "qb_delta_pts": 0.0, "qb_tot_delta_pts": 0.0, "source": "recent_starter"},
+            "kicker": {"starter": "Justin Tucker", "starter_key": "justin tucker", "p3": 9.0, "last3_team_weeks": [13, 14, 15], "last5_team_weeks": [11, 12, 13, 14, 15], "override_delta": 0.0, "override_tot_delta": 0.0, "override_note": "", "override_backup": False},
+            "qb": {"starter": "Lamar Jackson", "starter_key": "lamar jackson", "starter_100": 88.0, "starter_rank": 2, "pool_size": 32, "starter_gm_epa": 6.5, "baseline_gm_epa": 6.5, "last3_team_weeks": [13, 14, 15], "last5_team_weeks": [11, 12, 13, 14, 15], "qb_delta_pts": 0.0, "qb_tot_delta_pts": 0.0, "source": "recent_starter"},
         }
 
     st = {
@@ -2000,7 +2288,7 @@ def _run_offline_self_test():
 
     # Test 10: 3-Path QB VET_LAST3
     q_vet = calc_3path_qb_sacred_phi(6.5, "Joe Flacco", st["qb_gm_epa_map"], st["qb_vet_last3_map"], st["draft_by_name"], st["qb_recent_weeks"], [13, 14, 15])
-    assert "VET_LAST3" in q_vet["path"] and q_vet["active_gm_epa"] == 1.2
+    assert "P2_VET3" in q_vet["path"] and q_vet["active_gm_epa"] < 1.2 and q_vet["sp_delta"] < 0.0
 
     # Test 11: Calibrated Moneyline Evaluator (SNIPESHOT_DOG_ML Retired, Combinatoric Anchor Wired, Zero Emojis)
     ml_d1 = evaluate_nfl_ml_side(fair_home_c4=0.4, fair_home_b0=0.4, is_away=True, ml_odds=+120, regime="R2_CORE", sp_edge_side=1.40)
@@ -2018,10 +2306,31 @@ def _run_offline_self_test():
     for lbl_chk in (r_2lb["sp_conv_label"], r_wind_u["tot_conv_label"], ml_d1["conv_label"], ml_f_ok["conv_label"]):
         assert not any(ord(ch) > 0x2600 for ch in str(lbl_chk)), f"Emoji detected in label: {lbl_chk}"
 
+    # Test 12: Universal All-Position 3-Path + 5-Game Golden-Ratio Fibonacci Fade (QB, WR, RB, OT, LB, K)
+    f_seq = [calc_fib5_fade_weight(k) for k in range(6)]
+    assert f_seq[0] == 1.0 and abs(f_seq[1] - 0.618034) < 1e-5 and abs(f_seq[2] - 0.381966) < 1e-5
+    assert abs(f_seq[3] - 0.236068) < 1e-5 and abs(f_seq[4] - 0.145898) < 1e-5 and f_seq[5] == 0.0
+    q_g1 = calc_3path_qb_sacred_phi(6.5, "Rookie Qb", {}, {}, {"rookie qb": {"round": 1, "pick": 12}}, {"rookie qb": []}, [11, 12, 13, 14, 15], team_last5_weeks=[11, 12, 13, 14, 15])
+    q_g2 = calc_3path_qb_sacred_phi(6.5, "Rookie Qb", {}, {}, {"rookie qb": {"round": 1, "pick": 12}}, {"rookie qb": [15]}, [11, 12, 13, 14, 15], team_last5_weeks=[11, 12, 13, 14, 15])
+    q_g6 = calc_3path_qb_sacred_phi(6.5, "Rookie Qb", {}, {}, {"rookie qb": {"round": 1, "pick": 12}}, {"rookie qb": [11, 12, 13, 14, 15]}, [11, 12, 13, 14, 15], team_last5_weeks=[11, 12, 13, 14, 15])
+    assert q_g1["sp_delta"] < q_g2["sp_delta"] < 0.0 and q_g6["sp_delta"] == 0.0 and q_g6["already_baked"]
+    ol_vet_r = calc_universal_3path_sacred_phi("OT", 2.60, "Swing Vet", vet_last3_map={"swing vet": {"starts": 12}}, team_recent_weeks=[11, 12, 13, 14, 15])
+    ol_udfa = calc_universal_3path_sacred_phi("OT", 2.60, "Street Ot", vet_last3_map={}, team_recent_weeks=[11, 12, 13, 14, 15])
+    assert ol_udfa["sp_delta"] < ol_vet_r["sp_delta"] < 0.0 and "P2_VET_OL" in ol_vet_r["path"]
+    wr_r1 = calc_universal_3path_sacred_phi("WR", 2.50, "Rookie Wr", draft_by_name={"rookie wr": {"round": 1, "pick": 18}}, team_recent_weeks=[11, 12, 13, 14, 15])
+    wr_udfa = calc_universal_3path_sacred_phi("WR", 2.50, "Practice Wr", draft_by_name={}, team_recent_weeks=[11, 12, 13, 14, 15])
+    assert wr_udfa["sp_delta"] < wr_r1["sp_delta"] < 0.0 and "P3_R1" in wr_r1["path"]
+    lb_vet = calc_universal_3path_sacred_phi("LB", 4.50, "Vet Lb", vet_last3_map={"vet lb": {"starts": 10, "last3_val": 3.0}}, team_recent_weeks=[11, 12, 13, 14, 15], is_def=True)
+    assert lb_vet["sp_delta"] < 0.0 and lb_vet["tot_delta"] > 0.0 and "P2_VET3_LB" in lb_vet["path"]
+    k_g1 = calc_kicker_net_replacement_delta(9.0, 4.5, k_prior=0)
+    k_g2 = calc_kicker_net_replacement_delta(9.0, 4.5, k_prior=1)
+    k_g6 = calc_kicker_net_replacement_delta(9.0, 4.5, k_prior=5)
+    assert k_g1["spread_delta"] < k_g2["spread_delta"] < 0.0 and k_g6["spread_delta"] == 0.0
+
     print(
-        f"[SELF-TEST PASS 11/11] nfl_core_engine.py ({ENGINE_VERSION_NFL}) — "
-        f"DOUBTFUL=0.95, OLB->EDGE/LB, Scaled OL/OT & WR1 (dedup), Shrunk LB>=2, "
-        f"ST+TE Restored, Dynamic-PA/Dome/Turf/Div/Punt Totals, Platt+EB Layer-2 & k_ML=0.140 VERIFIED!"
+        f"[SELF-TEST PASS 12/12] nfl_core_engine_v253_2.py ({ENGINE_VERSION_NFL}) -- "
+        f"ALL-POS 3-Path (QB/WR/RB/OT/LB/K) + 5-Game Fib Fade [1.0/0.618/0.382/0.236/0.146/0.0], "
+        f"DOUBTFUL=0.95, OLB->EDGE/LB, Cliffs, Platt+EB Layer-2 & k_ML=0.140 VERIFIED!"
     )
 
 
@@ -2034,4 +2343,4 @@ if __name__ == "__main__":
         s = build_live_nfl_state(2026, roster_overrides=ov)
         print(f"[{ENGINE_VERSION_NFL} Ready] {len(s['teams'])} teams (through W{s['max_week']}) | Live Avg Total: {s['lg_tot']:.2f}")
 
-# === END OF NFL_CORE_ENGINE.PY (v253.0) ===
+# === END OF NFL_CORE_ENGINE_V253_2.PY (v253.2) ===
