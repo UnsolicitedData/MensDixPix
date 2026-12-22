@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v271.2 — v252.0 LEDGER BADGES + ZERO-EMOJI WIN97 SKIN LOCK + NFL v252.0 BLUE-MOON/SNIPESHOT/FAV-ANCHOR + k_ML=0.140 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v272.0 — NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -191,6 +191,28 @@ function stripUiEmojis(s) {
     return String(s || "").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D]/gu, "").replace(/\s{2,}/g, " ").trim();
 }
 
+function formatAnchorVehiclesFull(vehicles) {
+    const arr = (Array.isArray(vehicles) && vehicles.length > 0)
+        ? vehicles
+        : ["RR", "PATENT", "YANKEE", "LUCKY_15", "LUCKY_31", "HEINZ"];
+    const mapLbl = {
+        RR: "Round Robin",
+        PATENT: "Patent",
+        YANKEE: "Yankee",
+        LUCKY_15: "Lucky 15",
+        LUCKY_31: "Lucky 31",
+        HEINZ: "Heinz"
+    };
+    return arr.map(v => mapLbl[String(v || "").toUpperCase()] || String(v)).join(" / ");
+}
+
+function renderAnchorBadgeHTML(isAnchor, vehicles, compact = false) {
+    if (!isAnchor) return "";
+    const fullList = formatAnchorVehiclesFull(vehicles);
+    const lbl = compact ? "ANCHOR · RR/PAT/L31/HNZ" : "ANCHOR · RR/PATENT/L31/HEINZ";
+    return `<span class="badge b-cyan" title="Combinatoric Parlay Anchor: ${fullList}">${lbl}</span>`;
+}
+
 function fmtSigned(val, decimals = 1) {
     const n = Number(val || 0);
     const s = n.toFixed(decimals);
@@ -282,6 +304,19 @@ function renderGameGuardrailChipsHTML(gameRecord) {
     if (gameRecord.venueMismatchAlert) {
         const vmTxt = String((gameRecord.venueCheck && gameRecord.venueCheck.note) || "ESPN vs theScore venue mismatch").replace(/"/g, "&quot;");
         chips.push(`<span class="badge b-pass" title="${vmTxt}">VENUE CHECK (ESPN vs theScore)</span>`);
+    }
+    const _vmG = gameRecord.v250Model || {};
+    if (_vmG.ny6_cfp_guard) {
+        chips.push(`<span class="badge b-gold">NY6/CFP GUARD (Spread &amp; ML Quarantine)</span>`);
+    }
+    if (_vmG.bowl_dog_guard) {
+        chips.push(`<span class="badge b-pass">BOWL DOG GUARD (Portal/HC/QB1 Veto)</span>`);
+    }
+    if (_vmG.w17_18_rest_guard) {
+        chips.push(`<span class="badge b-gold">W17-18 REST GUARD</span>`);
+    }
+    if (_vmG.unit_breakdown && _vmG.unit_breakdown.has_roster_cliff) {
+        chips.push(`<span class="badge b-gold">ROSTER CLIFF (All-Pos 3-Path Fib5)</span>`);
     }
     if (gameRecord.divergenceAlert) {
         chips.push(`<span class="badge b-gold">MARKET DIVERGENCE (${Number(gameRecord.spreadDivergencePts || 0).toFixed(1)} pts)</span>`);
@@ -839,7 +874,11 @@ function buildM9WhyTipHTML(p) {
             const b0g = vm.b0_gap !== undefined ? `B0 ${Number(vm.b0_gap).toFixed(1)}` : "";
             const c4g = vm.c4_gap !== undefined ? `C4 ${Number(vm.c4_gap).toFixed(1)}` : "";
             const dualTxt = (b0g && c4g) ? ` (${b0g} / ${c4g}${vm.dual_core_agree ? " ✓" : ""})` : "";
-            rows.push(_popRow("NFL v252 Regime", `${ub.nfl_regime}${dualTxt}`, "var(--cyan)"));
+            const _nflVerLbl = String(vm.engine_version || "").startsWith("v253.2") ? "NFL v253.2 Regime" : "NFL Regime";
+            rows.push(_popRow(_nflVerLbl, `${ub.nfl_regime}${dualTxt}`, "var(--cyan)"));
+        }
+        if (ub.has_roster_cliff) {
+            rows.push(_popRow("All-Pos 3-Path Fib5", "Active Roster Cliff Detected", "var(--gold)"));
         }
         if (ub.wr_cb_clean_edge !== undefined && Math.abs(ub.wr_cb_clean_edge) >= 0.05) {
             rows.push(_popRow("WR / CB Clean Injuries", `${g.homeTeam} ${fmtSigned(ub.wr_cb_clean_edge, 2)} pts`, "var(--gold)"));
@@ -874,19 +913,35 @@ function buildM9WhyTipHTML(p) {
             rows.push(_popRow("QB1 (Rank / 1–100)", `${fmtQbShort(g.awayTeam, at)} | ${fmtQbShort(g.homeTeam, ht)}`));
         }
     } else {
-        // NCAA 15-Pass Ridge + QB-vs-Havoc + M12/M13 + Auto Bowl Opt-Outs
+        // NCAA v1.0 Isolated Core (C4 Pure Physics + C8 Residual + Trench/ST + Blue-Chip Fib5) with v250 fallback
         const nb = vm.ncaa_breakdown || {};
+        const isV1Ncaa = Boolean(String(vm.engine_version || "").startsWith("v1.") || nb.c4_pure_fair_home !== undefined);
         const edgePts = (p.marketType === "moneyline")
             ? Math.abs(p.projectedMean).toFixed(1)
             : Math.abs(p.baseLine - p.projectedMean).toFixed(1);
         whyTxt = p.marketType === "moneyline"
-            ? `15-Pass Ridge projects <strong>${p.pickTeamCode}</strong> at <strong>${p.activeModelPct.toFixed(1)}%</strong> outright win prob (fair margin ${fmtSigned(p.projectedMean, 1)}).`
-            : `15-Pass Ridge makes <strong>${p.pickTeamCode} ${fmtSigned(p.projectedMean, 1)}</strong> vs Vegas <strong>${p.lineDisplay}</strong> (${edgePts} pt edge) after SOS, QB-vs-Havoc, and venue adjustments.`;
+            ? `${isV1Ncaa ? "NCAA v1.0 (C4/C8)" : "15-Pass Ridge"} projects <strong>${p.pickTeamCode}</strong> at <strong>${p.activeModelPct.toFixed(1)}%</strong> outright win prob (fair margin ${fmtSigned(p.projectedMean, 1)}).`
+            : `${isV1Ncaa ? "NCAA v1.0 (C4 Pure Physics + C8 Residual)" : "15-Pass Ridge"} makes <strong>${p.pickTeamCode} ${fmtSigned(p.projectedMean, 1)}</strong> vs Vegas <strong>${p.lineDisplay}</strong> (${edgePts} pt edge).`;
 
+        if (isV1Ncaa && nb.ncaa_regime) {
+            const c4g = vm.c4_gap !== undefined ? `C4 ${Number(vm.c4_gap).toFixed(1)}` : "";
+            const c8g = vm.c8_gap !== undefined ? `C8 ${Number(vm.c8_gap).toFixed(1)}` : "";
+            const dTxt = (c4g && c8g) ? ` (${c4g} / ${c8g}${vm.dual_core_agree ? " ✓" : ""})` : "";
+            rows.push(_popRow("NCAA v1.0 Regime", `${nb.ncaa_regime}${dTxt}`, "var(--cyan)"));
+        }
         if (at.power_pts !== undefined && ht.power_pts !== undefined) {
             const aRk = at.epa_rank ? ` #${at.epa_rank}` : "";
             const hRk = ht.epa_rank ? ` #${ht.epa_rank}` : "";
             rows.push(_popRow("15-Pass Ridge Power", `${g.awayTeam}${aRk} (${fmtSigned(at.power_pts, 1)}) vs ${g.homeTeam}${hRk} (${fmtSigned(ht.power_pts, 1)})`));
+        }
+        if (nb.trench_st_home_pts !== undefined && Math.abs(nb.trench_st_home_pts) >= 0.05) {
+            rows.push(_popRow("Trench + ST EPA", `${g.homeTeam} ${fmtSigned(nb.trench_st_home_pts, 2)} pts`, "var(--emerald)"));
+        }
+        if (nb.talent_prior_home_pts !== undefined && Math.abs(nb.talent_prior_home_pts) >= 0.05) {
+            rows.push(_popRow("Talent / Ret Prior", `${g.homeTeam} ${fmtSigned(nb.talent_prior_home_pts, 2)} / ${fmtSigned(nb.returning_prior_home_pts || 0, 2)} pts`));
+        }
+        if (nb.verified_roster_home_pts !== undefined && Math.abs(nb.verified_roster_home_pts) >= 0.05) {
+            rows.push(_popRow("3-Path Fib5 Roster", `${g.homeTeam} ${fmtSigned(nb.verified_roster_home_pts, 2)} pts`, "var(--gold)"));
         }
         if (nb.qb_havoc_home_pts !== undefined && Math.abs(nb.qb_havoc_home_pts) >= 0.05) {
             rows.push(_popRow("QB-vs-Havoc Mismatch", `${g.homeTeam} ${fmtSigned(nb.qb_havoc_home_pts, 2)} pts`, "var(--cyan)"));
@@ -1068,7 +1123,11 @@ function buildMarketCellTipHTML(p) {
             if (Math.abs(ub.qb_home_edge || 0) >= 0.1) rows.push(_popRow("QB Edge", `${g.homeTeam} ${fmtSigned(ub.qb_home_edge, 1)} pts`, "var(--gold)"));
         } else if (g.league === "NCAA" && vm.ncaa_breakdown) {
             const nb = vm.ncaa_breakdown;
-            if (Math.abs(nb.qb_havoc_home_pts || 0) >= 0.1) rows.push(_popRow("QB-vs-Havoc", `${g.homeTeam} ${fmtSigned(nb.qb_havoc_home_pts, 1)} pts`, "var(--cyan)"));
+            if (nb.c4_pure_fair_home !== undefined && nb.c8_residual_fair_home !== undefined) {
+                rows.push(_popRow("NCAA v1.0 (C4 / C8)", `C4 ${fmtSigned(nb.c4_pure_fair_home, 1)} / C8 ${fmtSigned(nb.c8_residual_fair_home, 1)}`, "var(--cyan)"));
+            }
+            if (Math.abs(nb.trench_st_home_pts || 0) >= 0.1) rows.push(_popRow("Trench + ST EPA", `${g.homeTeam} ${fmtSigned(nb.trench_st_home_pts, 1)} pts`, "var(--emerald)"));
+            else if (Math.abs(nb.qb_havoc_home_pts || 0) >= 0.1) rows.push(_popRow("QB-vs-Havoc", `${g.homeTeam} ${fmtSigned(nb.qb_havoc_home_pts, 1)} pts`, "var(--cyan)"));
             if (Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0) rows.push(_popRow("Portal/Opt-Out", g.portalOptouts[0], "var(--gold)"));
         }
     } else if (p.marketType === "total") {
@@ -1082,7 +1141,8 @@ function buildMarketCellTipHTML(p) {
     } else {
         rows.push(_popRow("Win% vs Market Imp", `${p.activeModelPct.toFixed(1)}% vs ${p.vigFreePct.toFixed(1)}%`));
         rows.push(_popRow("Fair Spread Margin", `${p.pickTeamCode} ${fmtSigned(p.projectedMean, 1)}`));
-        if (p.isUpsetMlPick) rows.push(_popRow("Spot", "Raw Dog Outright Call", "var(--gold)"));
+        if (p.isUpsetMlPick) rows.push(_popRow("Spot", p.isDiamond ? (p.convLabel || "Diamond Raw Dog Call") : "Raw Dog Outright Call", "var(--gold)"));
+        if (p.isFavAnchor) rows.push(_popRow("Parlay Anchor", formatAnchorVehiclesFull(p.anchorVehicles), "var(--cyan)"));
     }
     rows.push(_popRow("Win% · EV%", `${p.activeModelPct.toFixed(1)}% · ${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(1)}%`, getTierColor(p.tierBadge)));
     return `
@@ -2092,11 +2152,23 @@ function recalculateAndRenderAll(opts = {}) {
                     let tipDisplayLabel = cleanLabelCodes(prop.player);
                     let activeDisplayLabel = cleanLabelCodes(prop.player);
                     let lineDisplay = fmtSigned(vegasLine);
+                    const _vEngStr = String((game.v250_model && game.v250_model.engine_version) || "");
+                    const _isIsolatedV253OrV1 = Boolean(_vEngStr.startsWith("v253.") || _vEngStr.startsWith("v1."));
+                    const _isCustomDvEarly = Boolean(mode === "davinci" && gameRecord.daVinciScript && gameRecord.daVinciScript.isCustom);
+                    if (_isIsolatedV253OrV1 && !_isCustomDvEarly && prop.model_win_prob !== undefined && prop.model_win_prob !== null && (prop.market_type === "spread" || prop.market_type === "total" || prop.market_type === "moneyline")) {
+                        const _calP = Math.max(0.005, Math.min(0.995, Number(prop.model_win_prob)));
+                        tipModelProb = _calP;
+                        if (mode === "tip" || mode === "balls_deep") {
+                            activeModelProb = _calP;
+                        }
+                    }
                     const mlOddsVal = Number(prop.base_odds_over || -110);
                     const isUnderdogMl = Boolean(prop.market_type === "moneyline" && (prop.is_underdog || mlOddsVal > 0));
                     const mlCredFloor = isUnderdogMl ? ML_DOG_SMASH_FLOOR : 0.48;
-                    const mlCredible = Boolean(prop.market_type !== "moneyline" || (activeModelProb >= mlCredFloor && mlOddsVal <= 300));
-                    const isUpsetMlPick = Boolean(prop.market_type === "moneyline" && isUnderdogMl && activeModelProb > 0.50);
+                    const mlCredible = Boolean(prop.market_type !== "moneyline" || (_isIsolatedV253OrV1 && prop.tier_badge === "SMASH") || (activeModelProb >= mlCredFloor && mlOddsVal <= 300));
+                    const isUpsetMlPick = (_isIsolatedV253OrV1 && !_isCustomDvEarly && prop.market_type === "moneyline" && prop.is_upset_pick !== undefined)
+                        ? Boolean(prop.is_upset_pick)
+                        : Boolean(prop.market_type === "moneyline" && isUnderdogMl && activeModelProb > 0.50);
 
                     if (prop.market_type === "spread") {
                         shortTitle = `${pickTeamCode} ${fmtSigned(vegasLine)}`;
@@ -2140,9 +2212,9 @@ function recalculateAndRenderAll(opts = {}) {
                     );
                     let tipBadge = gatekeeper.blocked ? "PASS" : ((rawTipTier === "SMASH" && !tipCredible) ? "TOO_CLOSE" : rawTipTier);
                     let activeBadge = gatekeeper.blocked ? "PASS" : ((rawActiveTier === "SMASH" && !mlCredible) ? "TOO_CLOSE" : rawActiveTier);
-                    // Honor v250.2 validated SMASH stamps (e.g. NFL >=1.65 pt spread edge or calm-over/wind-under totals) when not custom DaVinci
+                    // Honor NFL v253.2 & NCAA v1.0 validated SMASH / Guardrail stamps across Spread, Total & ML when not custom DaVinci
                     const isCustomDv = Boolean(mode === "davinci" && gameRecord.daVinciScript && gameRecord.daVinciScript.isCustom);
-                    if (!gatekeeper.blocked && !isDivQuarantine && (prop.market_type === "spread" || prop.market_type === "total" || (gameLeague === "NFL" && prop.market_type === "moneyline" && game.v250_model))) {
+                    if (!gatekeeper.blocked && !isDivQuarantine && (prop.market_type === "spread" || prop.market_type === "total" || ((gameLeague === "NFL" || gameLeague === "NCAA") && prop.market_type === "moneyline" && game.v250_model))) {
                         if (prop.tier_badge === "SMASH") {
                             tipBadge = "SMASH";
                             if (!isCustomDv) activeBadge = "SMASH";
@@ -2221,6 +2293,8 @@ function recalculateAndRenderAll(opts = {}) {
                         isUpsetMlPick,
                         isDiamond: Boolean(prop.is_diamond),
                         isFavAnchor: Boolean(prop.is_fav_anchor),
+                        isRrAnchor: Boolean(prop.is_rr_anchor || prop.is_fav_anchor),
+                        anchorVehicles: Array.isArray(prop.anchor_vehicles) ? prop.anchor_vehicles : (prop.is_fav_anchor ? ["RR", "PATENT", "YANKEE", "LUCKY_15", "LUCKY_31", "HEINZ"] : []),
                         convTier: prop.conv_tier || "",
                         convLabel: stripUiEmojis(prop.conv_label || ""),
                         flagshipSlot: prop.flagship_slot || "",
@@ -2525,7 +2599,7 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
         : "";
     const diamondProp = [spreadProp, totalProp, mlProp].find(p => p && p.isDiamond);
     const snipeProp = !diamondProp ? [spreadProp, totalProp, mlProp].find(p => p && p.convLabel && p.tierBadge === "SMASH") : null;
-    const favAnchorBadge = (mlProp && mlProp.isFavAnchor) ? `<span class="badge b-cyan">FAV ANCHOR</span>` : "";
+    const favAnchorBadge = (mlProp && mlProp.isFavAnchor) ? renderAnchorBadgeHTML(true, mlProp.anchorVehicles, true) : "";
     const v252Badge = diamondProp
         ? `<span class="badge b-diamond">${diamondProp.convLabel || "BLUE MOON"}</span>`
         : (snipeProp ? `<span class="badge b-smash">${snipeProp.convLabel}</span>` : "");
@@ -2567,11 +2641,19 @@ function buildPickRowHTML(p) {
     const projDisp = isMl
         ? `${p.activeModelPct.toFixed(0)}% Win`
         : ((p.marketType === "spread") ? fmtSigned(p.projectedMean, 1) : Number(p.projectedMean).toFixed(1));
-    const upsetBadge = (isMl && p.isUpsetMlPick)
+    const upsetBadge = (isMl && p.isDiamond && p.isUpsetMlPick)
         ? (AppState.activeMode === "tip"
-            ? `<span class="badge b-gold">RAW DOG [LOCKED]</span>`
-            : `<span class="badge b-gold">RAW DOG</span>`)
-        : (isMl ? (p.isUnderdogMl ? `<span class="badge b-muted">DOG</span>` : `<span class="badge b-muted">FAV</span>`) : "");
+            ? `<span class="badge b-diamond">BLUE MOON DOG [LOCKED]</span>`
+            : `<span class="badge b-diamond">${p.convLabel || "BLUE MOON RAW DOG"}</span>`)
+        : ((isMl && p.isUpsetMlPick)
+            ? (AppState.activeMode === "tip"
+                ? `<span class="badge b-gold">RAW DOG [LOCKED]</span>`
+                : `<span class="badge b-gold">RAW DOG</span>`)
+            : (isMl
+                ? (p.isFavAnchor
+                    ? renderAnchorBadgeHTML(true, p.anchorVehicles, true)
+                    : (p.isUnderdogMl ? `<span class="badge b-muted">DOG</span>` : `<span class="badge b-muted">FAV</span>`))
+                : (p.isDiamond ? `<span class="badge b-diamond">${p.convLabel || "BLUE MOON"}</span>` : "")));
     const slotBadge = p.flagshipSlot
         ? `<span class="badge ${p.flagshipSlot.includes("MÉNAGE") ? "b-gold" : "b-cyan"}">${p.flagshipSlot.replace("MÉNAGE À TROIS", "MÉNAGE").replace("5-PACK ", "").replace("6-PACK ", "")}</span>`
         : upsetBadge;
@@ -2822,8 +2904,8 @@ function renderPickInspector() {
                 </div>
             </div>
 
-            <!-- STRAIGHT-UP OUTRIGHT ML WINNER CALLOUT -->
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:9px 12px; border-radius:var(--r-sm); background:var(--bg-input); border:1px solid ${g.mlIsUpset && !locked ? "var(--gold-bd)" : "var(--border)"}; font-family:var(--font-mono); font-size:11.5px;">
+            <!-- STRAIGHT-UP OUTRIGHT ML WINNER & COMBINATORIC ANCHOR CALLOUT -->
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:9px 12px; border-radius:var(--r-sm); background:var(--bg-input); border:1px solid ${g.mlIsUpset && !locked ? "var(--gold-bd)" : (p.isFavAnchor ? "var(--cyan-bd)" : "var(--border)")}; font-family:var(--font-mono); font-size:11.5px;">
                 <span id="insp-ml-winner-txt">
                     Outright Winner: <strong style="color:var(--text-1);">${g.mlWinnerTeam}</strong> (${g.mlWinnerProbPct}%)
                     ${isMlPick ? ` · <span style="color:var(--text-2);">Mkt Imp ${p.vigFreePct.toFixed(1)}%</span>` : ""}
@@ -2835,6 +2917,22 @@ function renderPickInspector() {
                     : `<span style="color:var(--text-3); font-size:10.5px;">Fair Margin ${fmtSigned(g.m9.fairHomeSpread, 1)}</span>`
                 }
             </div>
+            ${(() => {
+                const ancProp = p.isFavAnchor
+                    ? p
+                    : AppState.processedProps.find(x => x.gameId === g.gameId && x.marketType === "moneyline" && x.isFavAnchor);
+                if (!ancProp) return "";
+                const ancInSlip = AppState.selectedParlayLegs.has(ancProp.propKey);
+                return `
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:9px 12px; border-radius:var(--r-sm); background:rgba(6,182,212,0.09); border:1px solid var(--cyan-bd); font-family:var(--font-mono); font-size:11px;">
+                        <div style="display:flex; flex-direction:column; gap:3px;">
+                            <span style="color:var(--cyan); font-weight:800;">COMBINATORIC ANCHOR: ${ancProp.shortTitle} (${ancProp.activeModelPct.toFixed(1)}% Win)</span>
+                            <span style="color:var(--text-2); font-size:10.5px;">Eligible Leg: ${formatAnchorVehiclesFull(ancProp.anchorVehicles)}</span>
+                        </div>
+                        <button type="button" class="chip ${ancInSlip ? "active-weather" : ""}" style="padding:3px 9px; font-size:10.5px;" onclick="window.toggleParlayLeg('${ancProp.propKey}', event)">${ancInSlip ? "✓ Anchor in Slip" : "+ Add Anchor"}</button>
+                    </div>
+                `;
+            })()}
 
             <!-- DIXPIX WEATHER & BALLISTIC PHYSICS MOAT -->
             <div class="weather-edge-box">
@@ -4547,7 +4645,7 @@ function renderHistoricalLedger() {
                     ? (showBallsDeep ? `<span class="badge b-diamond">${mlConvClean || "BLUE MOON RAW DOG"}</span>` : renderLockSpanHTML("Blue Moon [LOCKED]"))
                     : (isRawDog
                         ? (showBallsDeep ? `<span class="badge b-gold">${mlConvClean || "RAW DOG"}</span>` : renderLockSpanHTML("Raw Dog [LOCKED]"))
-                        : (mlRec.is_fav_anchor ? `<span class="badge b-cyan">FAV ANCHOR</span>` : `<span class="badge b-muted">FAV</span>`));
+                        : (mlRec.is_fav_anchor ? renderAnchorBadgeHTML(true, mlRec.anchor_vehicles, true) : `<span class="badge b-muted">FAV</span>`));
                 vaultRows.ml_winners.push(`
                     <tr class="clickable-row" title="Click to replay Pre-Kick 13-Module Receipt" onclick="window.openModuleDossier('ledger', '${archId}', event)">
                         <td><span style="color:var(--gold); font-size:10px; font-weight:800;">${weekLabel}</span><br><strong>${cleanMatchup}</strong><br>${statusLabel}</td>
@@ -4997,8 +5095,8 @@ function renderHistoricalLedger() {
         ? "NCAAF"
         : (AppState.leagueFilter === "NFL" ? "NFL" : "ALL FOOTBALL");
     const activeEngTag = AppState.leagueFilter === "NCAA"
-        ? "v250.14"
-        : (AppState.leagueFilter === "NFL" ? "v252.0" : "NFL v252.0 / NCAAF v250.14");
+        ? "v1.0"
+        : (AppState.leagueFilter === "NFL" ? "v253.2" : "NFL v253.2 / NCAAF v1.0");
     const prodOverallStripHTML = `
         <div class="engine-overall-strip ${selectedScope === "PROD_OVERALL" ? "active" : ""}" onclick="window.toggleProdOverallStrip()" title="Click to toggle all 8 Vault Cards between Active Week (${activeWeekLabel}) and Production Engine Overall (W${PROD_ENGINE_MIN_WEEK}+)">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
