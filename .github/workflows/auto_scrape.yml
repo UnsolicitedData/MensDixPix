@@ -41,7 +41,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install requests
+        run: pip install requests pyarrow
 
       - name: Run DixPix Football Scraper & Auto-Grader
         env:
