@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v272.1 — PROJ SYNC + BD UNFREEZE + LEAN + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v272.1 — v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -1098,15 +1098,17 @@ function buildEvTipHTML(p) {
             ? "Quarantined (>6.0 pt Top-25 / >6.5 pt NFL divergence) — verify late QB/opt-out news before betting."
             : (p.tierBadge === "PASS"
                 ? "≤-19.0% EV public trap or guardrail-blocked spot — fade or stay away."
-                : "Inside the -18.9% to +9.9% EV TEASE zone — sportsbook vig eats most of the standalone edge."));
+                : (p.isLean
+                    ? "Directional model LEAN (1.0+ pt NFL / 1.75+ pt NCAA) — below standalone SMASH/Sniper threshold; monitor Wed–Fri injury reports or pair in teasers/alts."
+                    : "Inside the -18.9% to +9.9% EV TEASE zone — sportsbook vig eats most of the standalone edge.")));
     const rows = [
-        _popRow("Model Win Prob", `${p.activeModelPct.toFixed(1)}%`, getTierColor(p.tierBadge)),
+        _popRow("Model Win Prob", `${p.activeModelPct.toFixed(1)}%`, getTierColor(p.tierBadge, p.isLean)),
         _popRow("Vegas Vig-Free Implied", `${p.vigFreePct.toFixed(1)}% (${p.baseOdds > 0 ? "+" : ""}${p.baseOdds})`),
-        _popRow("Expected Value (EV)", `${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(1)}%`, getTierColor(p.tierBadge)),
+        _popRow("Expected Value (EV)", `${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(1)}%`, getTierColor(p.tierBadge, p.isLean)),
         _popRow("Quarter-Kelly Stake", p.quarterKellyPct > 0 ? `${p.quarterKellyPct}% bankroll${p.isKellyCapped ? " (4% CAP)" : ""}` : "0.0% (No Bet)")
     ];
     return `
-        <div class="dp-pop-head"><span>EXPECTED VALUE &amp; TIER</span><span>${p.tierBadge}</span></div>
+        <div class="dp-pop-head"><span>EXPECTED VALUE &amp; TIER</span><span>${p.isLean ? "LEAN" : p.tierBadge}</span></div>
         <div class="dp-pop-why">${tierExplain}</div>
         <div class="dp-pop-rows">${rows.join("")}</div>
     `;
@@ -1146,9 +1148,9 @@ function buildMarketCellTipHTML(p) {
         if (p.isUpsetMlPick) rows.push(_popRow("Spot", p.isDiamond ? (p.convLabel || "Diamond Raw Dog Call") : "Raw Dog Outright Call", "var(--gold)"));
         if (p.isFavAnchor) rows.push(_popRow("Parlay Anchor", formatAnchorVehiclesFull(p.anchorVehicles), "var(--cyan)"));
     }
-    rows.push(_popRow("Win% · EV%", `${p.activeModelPct.toFixed(1)}% · ${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(1)}%`, getTierColor(p.tierBadge)));
+    rows.push(_popRow("Win% · EV%", `${p.activeModelPct.toFixed(1)}% · ${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(1)}%`, getTierColor(p.tierBadge, p.isLean)));
     return `
-        <div class="dp-pop-head"><span>WHY ${p.shortTitle}?</span><span>${p.tierBadge}</span></div>
+        <div class="dp-pop-head"><span>WHY ${p.shortTitle}?</span><span>${p.isLean ? "LEAN" : p.tierBadge}</span></div>
         <div class="dp-pop-rows" style="border-top:none; padding-top:0;">${rows.join("")}</div>
         <div class="mono" style="font-size:9.5px; color:var(--text-3); margin-top:7px;">Click card for full Research Inspector breakdown →</div>
     `;
@@ -1826,19 +1828,31 @@ function recalculateAndRenderAll(opts = {}) {
                     ));
 
             const _vmAuth = game.v250_model || null;
-            const _useAuthV253OrV1 = Boolean(_vmAuth && /^(v253\.|v1\.)/.test(String(_vmAuth.engine_version || "")));
+            const _vmVer = String((_vmAuth && _vmAuth.engine_version) || "");
+            const _useAuthV253OrV1 = Boolean(_vmAuth && (_vmVer.startsWith("v253.") || _vmVer.startsWith("v1.")));
             if (_useAuthV253OrV1) {
-                const _s = _vmAuth.fair_home_sp != null ? _vmAuth.fair_home_sp : _vmAuth.c4_fair_sp;
-                if (_s != null && !isNaN(Number(_s))) {
-                    const _dBd = Number((m9Bd.fairHomeSpread - m9Base.fairHomeSpread).toFixed(2));
-                    const _dAct = Number((m9.fairHomeSpread - m9Base.fairHomeSpread).toFixed(2));
-                    const _b = Number(Number(_s).toFixed(2));
-                    const _nf = (r) => { const d0 = vegasHomeSpread - _b, d1 = vegasHomeSpread - r; return (d0 > 0 && d1 <= 0) ? Number((vegasHomeSpread - 0.1).toFixed(2)) : ((d0 < 0 && d1 >= 0) ? Number((vegasHomeSpread + 0.1).toFixed(2)) : Number(r.toFixed(2))); };
-                    m9Base.fairHomeSpread = _b;
-                    m9Bd.fairHomeSpread = _nf(_b + _dBd);
-                    m9.fairHomeSpread = mode === "tip" ? _b : (mode === "balls_deep" ? m9Bd.fairHomeSpread : Number((_b + _dAct).toFixed(2)));
+                const _authSp = (_vmAuth.fair_home_sp !== undefined && _vmAuth.fair_home_sp !== null)
+                    ? Number(_vmAuth.fair_home_sp)
+                    : ((_vmAuth.c4_fair_sp !== undefined && _vmAuth.c4_fair_sp !== null) ? Number(_vmAuth.c4_fair_sp) : null);
+                if (_authSp !== null && !isNaN(_authSp)) {
+                    const _spDeltaBd = Number((m9Bd.fairHomeSpread - m9Base.fairHomeSpread).toFixed(2));
+                    const _spDeltaAct = Number((m9.fairHomeSpread - m9Base.fairHomeSpread).toFixed(2));
+                    const _baseSp = Number(_authSp.toFixed(2));
+                    const _clampNoFlip = (rawNext) => {
+                        const baseDiff = vegasHomeSpread - _baseSp;
+                        const nextDiff = vegasHomeSpread - rawNext;
+                        if (baseDiff > 0 && nextDiff <= 0) return Number((vegasHomeSpread - 0.10).toFixed(2));
+                        if (baseDiff < 0 && nextDiff >= 0) return Number((vegasHomeSpread + 0.10).toFixed(2));
+                        return Number(rawNext.toFixed(2));
+                    };
+                    m9Base.fairHomeSpread = _baseSp;
+                    m9Bd.fairHomeSpread = _clampNoFlip(_baseSp + _spDeltaBd);
+                    if (mode === "tip") m9.fairHomeSpread = m9Base.fairHomeSpread;
+                    else if (mode === "balls_deep") m9.fairHomeSpread = m9Bd.fairHomeSpread;
+                    else m9.fairHomeSpread = Number((_baseSp + _spDeltaAct).toFixed(2));
                 }
             }
+
             const psiBd = Number((m9Bd.fairHomeSpread - m9Base.fairHomeSpread).toFixed(2));
             const psi11_12 = (mode === "tip") ? 0 : Number((m9.fairHomeSpread - m9Base.fairHomeSpread).toFixed(2));
 
@@ -1853,11 +1867,15 @@ function recalculateAndRenderAll(opts = {}) {
                 const epaSum = Math.max(-0.20, Math.min(0.20, (homeTel.net_epa_per_play || 0) + (awayTel.net_epa_per_play || 0)));
                 baseTelemetryTotal = Number(Math.max(28.0, Math.min(78.0, totalIntercept + (epaSum * playScaler) - windPenalty)).toFixed(1));
             }
-
             if (_useAuthV253OrV1) {
-                const _t = _vmAuth.fair_tot != null ? _vmAuth.fair_tot : _vmAuth.tot_fair;
-                if (_t != null && !isNaN(Number(_t))) baseTelemetryTotal = Number(Number(_t).toFixed(1));
+                const _authTot = (_vmAuth.fair_tot !== undefined && _vmAuth.fair_tot !== null)
+                    ? Number(_vmAuth.fair_tot)
+                    : ((_vmAuth.tot_fair !== undefined && _vmAuth.tot_fair !== null) ? Number(_vmAuth.tot_fair) : null);
+                if (_authTot !== null && !isNaN(_authTot)) {
+                    baseTelemetryTotal = Number(_authTot.toFixed(1));
+                }
             }
+
             const m13Details = (mode === "davinci" ? m9.m13Details : m9Bd.m13Details) || {
                 mRiseMultiplier: 1.0, mRiseDog: 1.0, mRiseFav: 1.0, mRiseSignedHomeDelta: 0.0,
                 deltaContext: 0.0, dogHavocRatio: 1.0, riseHomeSpreadAdj: 0.0,
@@ -2177,11 +2195,14 @@ function recalculateAndRenderAll(opts = {}) {
                     const _isCustomDvEarly = Boolean(mode === "davinci" && gameRecord.daVinciScript && gameRecord.daVinciScript.isCustom);
                     if (_isIsolatedV253OrV1 && !_isCustomDvEarly && prop.model_win_prob !== undefined && prop.model_win_prob !== null && (prop.market_type === "spread" || prop.market_type === "total" || prop.market_type === "moneyline")) {
                         const _calP = Math.max(0.005, Math.min(0.995, Number(prop.model_win_prob)));
-                        const _bdS = Math.max(-0.04, Math.min(0.04, bdModelProb - tipModelProb));
+                        const _bdShift = Math.max(-0.04, Math.min(0.04, bdModelProb - tipModelProb));
                         tipModelProb = _calP;
-                        bdModelProb = Math.max(0.005, Math.min(0.995, _calP + _bdS));
-                        if (mode === "tip") activeModelProb = tipModelProb;
-                        else if (mode === "balls_deep") activeModelProb = bdModelProb;
+                        bdModelProb = Math.max(0.005, Math.min(0.995, _calP + _bdShift));
+                        if (mode === "tip") {
+                            activeModelProb = tipModelProb;
+                        } else if (mode === "balls_deep") {
+                            activeModelProb = bdModelProb;
+                        }
                     }
                     const mlOddsVal = Number(prop.base_odds_over || -110);
                     const isUnderdogMl = Boolean(prop.market_type === "moneyline" && (prop.is_underdog || mlOddsVal > 0));
@@ -2306,7 +2327,16 @@ function recalculateAndRenderAll(opts = {}) {
                         quarterKellyPct: gatekeeper.blocked ? 0.0 : Number(m2Active.quarterKellyStakePct.toFixed(2)),
                         isKellyCapped: Boolean(m2Active.isKellyCapped && !gatekeeper.blocked),
                         tierBadge: activeBadge,
-                        isLean: Boolean(activeBadge === "TOO_CLOSE" && !gatekeeper.blocked && !isDivQuarantine && ((prop.market_type === "spread" && (vegasLine - finalCalculatedLine) >= (gameLeague === "NCAA" ? 1.75 : 1.0)) || (prop.market_type === "total" && Math.abs(finalCalculatedLine - vegasLine) >= (gameLeague === "NCAA" ? 2.0 : 1.5)) || (prop.market_type === "moneyline" && activeModelProb >= 0.525 && activeEvPct >= 0.0))),
+                        isLean: Boolean(
+                            activeBadge === "TOO_CLOSE" &&
+                            !gatekeeper.blocked &&
+                            !isDivQuarantine &&
+                            (
+                                (prop.market_type === "spread" && (vegasLine - finalCalculatedLine) >= (gameLeague === "NCAA" ? 1.75 : 1.0)) ||
+                                (prop.market_type === "total" && Math.abs(finalCalculatedLine - vegasLine) >= (gameLeague === "NCAA" ? 2.0 : 1.5)) ||
+                                (prop.market_type === "moneyline" && activeModelProb >= 0.525 && activeEvPct >= 0.0)
+                            )
+                        ),
                         gatekeeperBlocked: gatekeeper.blocked,
                         gatekeeperAction: gatekeeper.action,
                         gatekeeperFlags: propFlags,
