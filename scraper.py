@@ -3169,7 +3169,12 @@ def fetch_espn_scores():
                         "indoor": venue_obj.get("indoor"),
                         "city": (venue_addr.get("city") or "").strip(),
                         "venue_state": (venue_addr.get("state") or "").strip(),
-                        "country": (venue_addr.get("country") or "").strip()
+                        "country": (venue_addr.get("country") or "").strip(),
+                        "event_name": str(ev.get("name") or ev.get("shortName") or "").strip(),
+                        "bowl_headline": " ".join(
+                            [str(ev.get("name") or "").strip()]
+                            + [str(n.get("headline") or "").strip() for n in (comp.get("notes") or []) if isinstance(n, dict) and n.get("headline")]
+                        ).strip(),
                     }
                     _index_rec(f"{lg}_{a_abbr}_{h_abbr}", rec_payload)
                     _index_rec(f"{a_abbr}_{h_abbr}", rec_payload)
@@ -4973,7 +4978,8 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 "result_balls_deep": "PENDING",
                 "result_key_alt": "PENDING"
             }
-            existing["engine_version"] = "v253.0_nfl_eb_cliffs_sniper_diamond" if g.get("league") == "NFL" else "v250_pure_football_core"
+            _live_v_ev = ((g.get("v250_model") or {}).get("engine_version") or "").strip()
+            existing["engine_version"] = _live_v_ev or ("v253.2_nfl_allpos3p_fib5_sniper_diamond" if g.get("league") == "NFL" else "v1.0_ncaa_c4c8_allpos3p_fib5_tight_badges")
             if best_total:
                 existing["total_record"] = {
                     "pick_label": best_total["player"],
@@ -5051,7 +5057,7 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 continue
             if str(_ent.get("league") or ("NCAA" if _gid.startswith("NCAA_") else "NFL")).upper() != "NFL":
                 continue
-            if _ent.get("engine_version") == "v253.0_nfl_eb_cliffs_sniper_diamond":
+            if str(_ent.get("engine_version") or "").startswith("v253."):
                 continue
             _c_dt = _parse_iso_dt_utc(_ent.get("commence_time", ""))
             if not _c_dt:
@@ -5263,7 +5269,7 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                         "result_balls_deep": "PENDING",
                     }
 
-                _ent["engine_version"] = "v253.0_nfl_eb_cliffs_sniper_diamond"
+                _ent["engine_version"] = str(_res.get("engine_version") or "v253.2_nfl_allpos3p_fib5_sniper_diamond")
                 _v252_migrated += 1
             except Exception as _v252_me:
                 print(f"[v252.0 Ledger Re-Sync Skip {_gid}] {_v252_me}")
@@ -5271,7 +5277,8 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
             print(f"[v252.0 NFL Ledger Re-Sync] Re-evaluated & re-graded {_v252_migrated} W14+ NFL entry(s) strictly walk-forward (NCAAF untouched!).")
 
     for gid, entry in entries.items():
-        if entry.get("engine_version") in ("v237_2key_rung_perpetuity", "v241_quant_core_revamp", "v250_pure_football_core", "v252.0_nfl_lcd_sniper_diamond") or entry.get("status") == "FINAL" or gid == "nfl_mnf_lac_bal_2026_w10":
+        _ent_ev_s = str(entry.get("engine_version") or "")
+        if _ent_ev_s in ("v237_2key_rung_perpetuity", "v241_quant_core_revamp", "v250_pure_football_core", "v252.0_nfl_lcd_sniper_diamond") or _ent_ev_s.startswith(("v251.", "v252.", "v253.", "v1.0_ncaa")) or entry.get("status") == "FINAL" or gid == "nfl_mnf_lac_bal_2026_w10":
             continue
         try:
             src_g = game_lookup_by_gid.get(gid)
@@ -5822,10 +5829,10 @@ def build_master_payload():
         if HAS_NFL_CORE:
             try:
                 st = nfl_core.build_live_nfl_state(season_year, roster_overrides=roster_overrides_data)
-                print(f"[v253.0 NFL Isolated Core] Ready: {len(st['teams'])} teams (through W{st['max_week']}) | Live Avg Total: {st['lg_tot']:.2f}")
+                print(f"[{st.get('engine_version', 'v253.2')} NFL Isolated Core] Ready: {len(st['teams'])} teams (through W{st['max_week']}) | Live Avg Total: {st['lg_tot']:.2f}")
                 return st
             except Exception as e:
-                print(f"[v253.0 NFL Core Fallback Notice] {e} — falling back to v250 NFL.")
+                print(f"[v253.2 NFL Core Fallback Notice] {e} -- falling back to v250 NFL.")
         if not HAS_V250_CORE:
             return None
         try:
@@ -5837,13 +5844,17 @@ def build_master_payload():
             return None
 
     def _safe_build_ncaa_v250():
+        if HAS_NCAA_CORE and hasattr(ncaa_core, "build_live_ncaa_state"):
+            try:
+                st = ncaa_core.build_live_ncaa_state(season_year, roster_overrides=roster_overrides_data)
+                print(f"[{st.get('engine_version', 'v1.0')} NCAA Isolated Core] Ready: {len(st['ranked'])} FBS teams | Live Avg Total: {st['lg_tot']:.2f}")
+                return st
+            except Exception as e:
+                print(f"[v1.0 NCAA Core Fallback Notice] {e} -- falling back to v250 NCAA.")
         if not HAS_V250_CORE:
             return None
         try:
-            if HAS_NCAA_CORE and hasattr(ncaa_core, "build_live_ncaa_state"):
-                st = ncaa_core.build_live_ncaa_state(season_year, roster_overrides=roster_overrides_data)
-            else:
-                st = v250.build_live_ncaa_v250_state(season_year, roster_overrides=roster_overrides_data)
+            st = v250.build_live_ncaa_v250_state(season_year, roster_overrides=roster_overrides_data)
             print(f"[v250.1 NCAA Core] Ready: {len(st['ranked'])} FBS teams (Zero Tiers!) | Live Avg Total: {st['lg_tot']:.2f}")
             return st
         except Exception as e:
@@ -6200,8 +6211,10 @@ def build_master_payload():
                     elif game_league == "NCAA" and ncaa_v250_state:
                         if HAS_NCAA_CORE and hasattr(ncaa_core, "evaluate_ncaa_game") and str(ncaa_v250_state.get("engine_version", "")).startswith("v1."):
                             _nc_is_bowl = is_ncaa_bowl_window(commence_str, is_neutral_site=is_neutral_site)
-                            _nc_h_rk = int(home_meta.get("ap_rank") or (15 if home_full in ranked_ncaa_set else 99))
-                            _nc_a_rk = int(away_meta.get("ap_rank") or (15 if away_full in ranked_ncaa_set else 99))
+                            _nc_h_rk = int(home_meta.get("poll_rank") or (15 if home_full in ranked_ncaa_set else 99))
+                            _nc_a_rk = int(away_meta.get("poll_rank") or (15 if away_full in ranked_ncaa_set else 99))
+                            _nc_bowl_hl = str(espn_meta_v.get("bowl_headline") or espn_meta_v.get("event_name") or "").strip()
+                            _nc_both_t15 = bool(_nc_h_rk <= 15 and _nc_a_rk <= 15)
                             v250_res = ncaa_core.evaluate_ncaa_game(
                                 ncaa_v250_state, away_code, home_code, vegas_home_sp, vegas_tot_ref, env_weather,
                                 is_top25=is_top25_game, neutral=is_neutral_site, away_tz_shift=tz_shift,
@@ -6213,7 +6226,8 @@ def build_master_payload():
                                 home_elev_m=home_meta.get("elev_m", 150),
                                 away_elev_m=away_meta.get("elev_m", 150),
                                 is_bowl=_nc_is_bowl,
-                                is_ny6_cfp=bool(_nc_is_bowl and is_top25_game),
+                                is_ny6_cfp=bool(_nc_is_bowl and _nc_both_t15),
+                                bowl_headline=_nc_bowl_hl,
                                 home_rank=_nc_h_rk,
                                 away_rank=_nc_a_rk,
                             )
@@ -6651,10 +6665,10 @@ def build_master_payload():
                         _km = _u.get("kicker") or {}
                         _tobj["kicker_starter"] = _km.get("starter", "Starter K")
                         _tobj["kicker_p3"] = _km.get("p3", 7.8)
-                        _tobj["telemetry_source"] = "v253.0_nfl_eb_cliffs_sniper_diamond" if (HAS_NFL_CORE and nfl_v250_state.get("engine_version", "").startswith("v253")) else ("v251.0_nfl_4regime_sacredphi_b3" if (HAS_NFL_CORE and nfl_v250_state.get("engine_version", "").startswith("v251")) else "v253.1_nfl_units_txn_kicker_st")
+                        _tobj["telemetry_source"] = str(nfl_v250_state.get("engine_version") or "v253.2_nfl_allpos3p_fib5_sniper_diamond")
             elif game_league == "NCAA" and ncaa_v250_state:
                 for _tobj, _tc, _tn in ((home_tel_obj, home_code, home_full), (away_tel_obj, away_code, away_full)):
-                    _u = ncaa_v250_state["by_name"].get(v250.norm_name(_tn)) or ncaa_v250_state["by_code"].get(v250.map_code(_tc))
+                    _u = ncaa_v250_state["by_name"].get(v250.norm_name(_tn)) or (ncaa_v250_state["by_name"].get(ncaa_core.norm_name(_tn)) if HAS_NCAA_CORE else None) or ncaa_v250_state["by_code"].get(v250.map_code(_tc))
                     if _u:
                         _tobj["rating_100"] = _u["rating_100"]
                         _tobj["power_pts"] = _u["power_pts"]
@@ -6677,7 +6691,7 @@ def build_master_payload():
                         _tobj["qb_sack_rate"] = _qb.get("sack_rate")
                         _tobj.pop("fbs_tier", None)
                         _tobj.pop("fbs_tier_label", None)
-                        _tobj["telemetry_source"] = "v253.1_ncaa_qb_havoc_txn_kicker"
+                        _tobj["telemetry_source"] = str(ncaa_v250_state.get("engine_version") or "v253.1_ncaa_qb_havoc_txn_kicker")
 
         if v250_res:
             _kbd = v250_res.get("unit_breakdown") or v250_res.get("ncaa_breakdown") or {}
@@ -7187,7 +7201,7 @@ def write_atomic_json(payload, filepath=DATA_FILE):
 
 def run_daemon():
     print("=========================================================")
-    print(" DIXPIX QUANTITATIVE ENGINE -- DUAL-LEAGUE LIVE DAEMON (v253.0 -- 25-YR EB CLIFFS + DIAMOND DOG ML + COMBINATORIC ANCHOR | NCAAF v253.1 UNTOUCHED)")
+    print(" DIXPIX QUANTITATIVE ENGINE -- DUAL-LEAGUE LIVE DAEMON (NFL v253.2 ALL-POS 3-PATH FIB5 | NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES)")
     print(f" Target Feed: ./{DATA_FILE} | Refresh Cadence: {POLL_INTERVAL_SECONDS}s")
     print("=========================================================")
 

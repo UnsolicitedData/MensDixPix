@@ -204,6 +204,10 @@ def norm_name(name):
     return re.sub(r"[^a-z0-9]", "", str(name or "").lower())
 
 
+def norm_name_spaced(name):
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", "", str(name or "").lower().replace("é", "e").replace("'", "").replace("’", "").replace(".", "").replace("-", " "))).strip()
+
+
 def clamp(v, lo, hi):
     return max(lo, min(hi, float(v)))
 
@@ -423,7 +427,13 @@ def _download_sdv_table(tag, season, filenames, timeout=30):
 
 def parse_ncaa_roster_overrides(roster_overrides=None, ref_date=None):
     if _v250_shared and hasattr(_v250_shared, "parse_ncaa_roster_overrides"):
-        return _v250_shared.parse_ncaa_roster_overrides(roster_overrides=roster_overrides, ref_date=ref_date)
+        base_ov = dict(_v250_shared.parse_ncaa_roster_overrides(roster_overrides=roster_overrides, ref_date=ref_date) or {})
+        for k, v in list(base_ov.items()):
+            if k.startswith("name:"):
+                raw_n = k[5:]
+                base_ov.setdefault(f"name:{norm_name(raw_n)}", v)
+                base_ov.setdefault(f"name:{norm_name_spaced(raw_n)}", v)
+        return base_ov
     if not isinstance(roster_overrides, dict):
         return {}
     raw_ncaa = roster_overrides.get("NCAA")
@@ -456,9 +466,10 @@ def parse_ncaa_roster_overrides(roster_overrides=None, ref_date=None):
             "watch_notes": list(entry.get("watch_notes") or []),
             "note": str(entry.get("note") or "").strip(),
         }
-        ck, nk = map_code(raw_k), norm_name(raw_k)
+        ck, nk, nks = map_code(raw_k), norm_name(raw_k), norm_name_spaced(raw_k)
         if ck: parsed[f"code:{ck}"] = clean_ov
         if nk: parsed[f"name:{nk}"] = clean_ov
+        if nks: parsed[f"name:{nks}"] = clean_ov
     return parsed
 
 
@@ -497,7 +508,8 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
                 for ent in nd.get("standings", {}).get("entries", []):
                     tm = ent.get("team", {})
                     tid = str(tm.get("id") or "").strip()
-                    dn, ab = norm_name(tm.get("displayName") or tm.get("name")), map_code(tm.get("abbreviation"))
+                    raw_disp = tm.get("displayName") or tm.get("name") or ""
+                    dn, ab = norm_name(raw_disp), map_code(tm.get("abbreviation"))
                     if dn: fbs_names.add(dn)
                     if ab: fbs_codes.add(ab)
                     if tid:
@@ -539,6 +551,7 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
                     "dt": dt, "wk": int(wk or 15), "stype": stype, "neu": bool(c0.get("neutralSite", False)),
                     "hid": str(ht.get("id") or ""), "aid": str(at.get("id") or ""),
                     "hn": norm_name(ht.get("displayName") or ht.get("name")), "an": norm_name(at.get("displayName") or at.get("name")),
+                    "hn_sp": norm_name_spaced(ht.get("displayName") or ht.get("name")), "an_sp": norm_name_spaced(at.get("displayName") or at.get("name")),
                     "ha": map_code(ht.get("abbreviation")), "aa": map_code(at.get("abbreviation")),
                     "hp": hs, "ap": as_,
                 }
@@ -630,10 +643,10 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
         if not tid or not anm:
             continue
         nk_p = norm_name(anm)
+        nk_p_sp = norm_name_spaced(anm)
         t_code = tid_to_code.get(tid, "")
-        t_name = tid_to_name.get(tid, "")
-        if nk_p and (t_code or t_name):
-            player_owner_map[nk_p] = {"code": t_code, "name": t_name, "team_id": tid}
+        if nk_p_sp and t_code:
+            player_owner_map.setdefault(nk_p_sp, set()).add(t_code)
         cat = str(r.get("category") or "").strip().lower()
         comp_att = re.split(r"[-/]", str(r.get("completionspassingattempts") or ""))
         att = float(comp_att[1]) if (len(comp_att) >= 2 and comp_att[1].strip().isdigit()) else 0.0
@@ -663,7 +676,7 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
     def _is_fbs(nk, ab):
         return (not any(kw in nk for kw in ELITE_FCS_KEYWORDS)) and ((nk in fbs_names) or (ab in fbs_codes))
 
-    gbf, code_map, name_to_tid = {}, {}, {}
+    gbf, code_map, name_to_tid, name_to_spaced = {}, {}, {}, {}
     for gid, gm in scores.items():
         sides = [
             (gm["hn"], gm["ha"], gm["hid"], gm["hp"], True),
@@ -676,6 +689,8 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
                 continue
             code_map[mn] = ma
             if mid: name_to_tid[mn] = mid
+            sp_nm = gm.get("hn_sp") if ish else gm.get("an_sp")
+            if sp_nm: name_to_spaced[mn] = sp_nm
             ha = 0.0 if gm["neu"] else (1.30 if ish else -1.30)
             pfn, pan = max(0.0, pf - ha), max(0.0, pa + ha)
             rm = pfn - pan
@@ -808,6 +823,8 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
         }
         uniq.append(rec)
         teams_by_name[k] = rec
+        if name_to_spaced.get(k):
+            teams_by_name[name_to_spaced[k]] = rec
         if ab:
             teams_by_code[ab] = rec
 
@@ -824,7 +841,7 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
         "engine_version": ENGINE_VERSION_NCAA,
         "season": season, "max_week": max_wk_seen, "lg_tot": lg_tot,
         "by_code": teams_by_code, "by_name": teams_by_name, "ranked": uniq,
-        "bowl_overrides": {}, "player_owner_map": player_owner_map,
+        "bowl_overrides": {}, "player_owner_map": {k: sorted(v) for k, v in player_owner_map.items()},
     }
     return apply_ncaa_overrides_to_state(state, roster_overrides=roster_overrides, ref_date=cutoff_date)
 
@@ -909,8 +926,10 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
                        is_bowl=False, is_ny6_cfp=False, bowl_headline="",
                        home_rank=99, away_rank=99, rest_diff=0):
     ac, hc = map_code(away_code), map_code(home_code)
-    am = (ncaa_state.get("by_name") or {}).get(norm_name(away_name)) or (ncaa_state.get("by_code") or {}).get(ac)
-    hm = (ncaa_state.get("by_name") or {}).get(norm_name(home_name)) or (ncaa_state.get("by_code") or {}).get(hc)
+    bn = ncaa_state.get("by_name") or {}
+    bc = ncaa_state.get("by_code") or {}
+    am = bn.get(norm_name(away_name)) or bn.get(norm_name_spaced(away_name)) or bc.get(ac)
+    hm = bn.get(norm_name(home_name)) or bn.get(norm_name_spaced(home_name)) or bc.get(hc)
     if not am or not hm:
         return None
 
@@ -946,8 +965,8 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
 
     # Verified Pre-Game Roster/Injury/Bowl Wires ONLY (Universal All-Position 3-Path + 5-Game Fib Fade)
     ov_map = ncaa_state.get("bowl_overrides") or {}
-    h_ov = ov_map.get(f"code:{hc}") or ov_map.get(f"name:{norm_name(home_name)}") or hm.get("bowl_override") or {}
-    a_ov = ov_map.get(f"code:{ac}") or ov_map.get(f"name:{norm_name(away_name)}") or am.get("bowl_override") or {}
+    h_ov = ov_map.get(f"code:{hc}") or ov_map.get(f"name:{norm_name(home_name)}") or ov_map.get(f"name:{norm_name_spaced(home_name)}") or hm.get("bowl_override") or {}
+    a_ov = ov_map.get(f"code:{ac}") or ov_map.get(f"name:{norm_name(away_name)}") or ov_map.get(f"name:{norm_name_spaced(away_name)}") or am.get("bowl_override") or {}
 
     h_fade = calc_fib5_fade_weight(h_ov.get("k_prior", 0))
     a_fade = calc_fib5_fade_weight(a_ov.get("k_prior", 0))
