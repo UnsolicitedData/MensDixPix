@@ -980,7 +980,7 @@ body.dp-scroll-lock {
 }
 
 .matchup-card.is-diamond {
-  border-color: #22d3ee;
+  border-color: var(--w97-lo);
   box-shadow: inset 3px 0 0 #22d3ee, var(--bevel-out);
 }
 
@@ -1022,9 +1022,19 @@ body.dp-scroll-lock {
 }
 
 /* ==========================================================================
-   v1.4 FULL-WIDTH EQUAL-HEIGHT PICK BOARD (ZERO EMPTY COLUMN) + IN-PLACE MODAL POPUP (DESKTOP & MOBILE)
+   v1.5 CLASSIC 1-COLUMN PICK BOARD (LEFT) + TRULY STICKY INSPECTOR (RIGHT)
+   (ZERO 2-WIDE CARD WALL, ZERO EMPTY RIGHT COLUMN, ZERO SCROLLING BACK UP)
 ========================================================================== */
-@media (min-width: 1024px) {
+html,
+body,
+.main-wrap,
+.view-section,
+.split-board {
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+@media (min-width: 961px) {
   .topbar-inner,
   .schedule-bar-inner,
   .sched-panel-inner,
@@ -1032,96 +1042,81 @@ body.dp-scroll-lock {
   .filter-bar,
   .main-wrap,
   .app-footer {
-    max-width: min(98vw, 1920px) !important;
+    max-width: min(96vw, 1520px) !important;
     width: 100% !important;
-    padding-left: 20px !important;
-    padding-right: 20px !important;
+    padding-left: 18px !important;
+    padding-right: 18px !important;
   }
 
   .filter-bar {
-    max-width: calc(min(98vw, 1920px) - 40px) !important;
+    max-width: calc(min(96vw, 1520px) - 36px) !important;
   }
 
+  /* Classic 2-Pane Split: Single-Column Pick Board (Left) + Always-Visible Sticky Inspector (Right) */
   .split-board {
-    grid-template-columns: 1fr !important;
-    gap: 0 !important;
-  }
-}
-
-/* Full-Width Clean Equal-Height Pick Board (Zero Empty Column, Zero Jagged Gaps) */
-html, body {
-  overflow-x: clip !important;
-}
-.split-board {
-  grid-template-columns: 1fr !important;
-}
-@media (min-width: 1120px) {
-  #picks-feed-list {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 12px !important;
-    align-items: stretch !important;
+    grid-template-columns: minmax(0, 1.38fr) minmax(410px, 490px) !important;
+    gap: 16px !important;
+    align-items: start !important;
   }
-  #picks-feed-list::before,
-  #picks-feed-list .lookahead-divider,
-  #picks-feed-list .empty-state,
-  #picks-feed-list .pick-row {
-    grid-column: 1 / -1;
-  }
-  #picks-feed-list .matchup-card {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-  }
-  #picks-feed-list .matchup-card .market-strip {
-    margin-top: auto;
-  }
-}
 
-/* IN-PLACE MODAL POPUP RESEARCH INSPECTOR — BOTH DESKTOP & MOBILE (NEVER SCROLL UP AGAIN!) */
-.inspector-wrap {
-  position: fixed !important;
-  z-index: 640 !important;
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.16s ease, transform 0.18s ease, visibility 0.16s ease;
-}
-@media (min-width: 961px) {
-  .inspector-wrap {
-    top: 50% !important;
-    left: 50% !important;
-    right: auto !important;
-    bottom: auto !important;
-    width: min(680px, calc(100vw - 36px)) !important;
-    max-height: 88vh !important;
-    transform: translate(-50%, -48%) scale(0.98) !important;
-    padding: 0 !important;
+  /* Strictly 1 game card per row — clean vertical scan, zero cluttered 2-up wall */
+  #picks-feed-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
   }
-  .inspector-wrap.mobile-open {
+
+  /* TRUE STICKY ON THE GRID ITEM ITSELF (.inspector-wrap) — glides smoothly as you scroll! */
+  .inspector-wrap {
+    position: sticky !important;
+    top: 106px !important;
+    align-self: start !important;
+    z-index: 50 !important;
     opacity: 1 !important;
     visibility: visible !important;
     pointer-events: auto !important;
-    transform: translate(-50%, -50%) scale(1) !important;
+    transform: none !important;
+    width: 100% !important;
+    padding: 0 !important;
   }
+
   .inspector-wrap .inspector-card {
     position: static !important;
-    max-height: 88vh !important;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), var(--bevel-out) !important;
+    top: auto !important;
+    max-height: calc(100vh - 146px) !important;
+    display: flex;
+    flex-direction: column;
   }
+
   .inspector-wrap .insp-body {
-    max-height: calc(88vh - 82px) !important;
+    max-height: calc(100vh - 210px) !important;
     overflow-y: auto !important;
+    flex: 1 1 auto;
+  }
+
+  .mobile-close-btn {
+    display: none !important;
   }
 }
+
 @media (max-width: 960px) {
+  .split-board {
+    grid-template-columns: 1fr !important;
+  }
   .inspector-wrap {
+    position: fixed !important;
     left: 0 !important;
     right: 0 !important;
     bottom: 0 !important;
     top: auto !important;
     width: 100% !important;
+    z-index: 640 !important;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
     transform: translateY(105%) !important;
+    transition: opacity 0.16s ease, transform 0.2s ease, visibility 0.16s ease;
     padding: 0 6px 6px 6px !important;
   }
   .inspector-wrap.mobile-open {
@@ -1130,16 +1125,20 @@ html, body {
     pointer-events: auto !important;
     transform: translateY(0) !important;
   }
+  .inspector-wrap .inspector-card {
+    position: static !important;
+  }
   .inspector-wrap .insp-body {
     max-height: 74vh !important;
     overflow-y: auto !important;
   }
+  .mobile-close-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+  }
 }
-.mobile-close-btn {
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-}
+
 .dp-popover, #dp-badge-popover {
   z-index: 99999 !important;
 }
