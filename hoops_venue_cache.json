@@ -977,6 +977,12 @@
     "lon": -79.96,
     "tz": -5
   },
+  "moscow|id|usa": {
+    "elev_m": 786,
+    "lat": 46.73,
+    "lon": -117.0,
+    "tz": -8
+  },
   "muncie|in|usa": {
     "elev_m": 284,
     "lat": 40.19,
