@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v272.0 — NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v272.1 — PROJ SYNC + BD UNFREEZE + LEAN + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -226,17 +226,19 @@ function getTierFromEv(evPct) {
     return "TOO_CLOSE";
 }
 
-function getTierColor(tierBadge) {
+function getTierColor(tierBadge, isLean = false) {
     if (tierBadge === "SMASH") return "var(--emerald)";
     if (tierBadge === "DIVERGENCE") return "var(--gold)";
     if (tierBadge === "PASS") return "var(--red)";
+    if (isLean) return "var(--cyan)";
     return "var(--text-2)";
 }
 
-function renderTierBadgeHTML(tierBadge) {
+function renderTierBadgeHTML(tierBadge, isLean = false) {
     if (tierBadge === "SMASH") return `<span class="badge b-smash">SMASH</span>`;
     if (tierBadge === "DIVERGENCE") return `<span class="badge b-gold">DIVERGENCE</span>`;
     if (tierBadge === "PASS") return `<span class="badge b-pass">PASS</span>`;
+    if (isLean) return `<span class="badge b-cyan" style="opacity:0.88;">LEAN</span>`;
     return `<span class="badge b-muted">TEASE</span>`;
 }
 
@@ -1823,6 +1825,20 @@ function recalculateAndRenderAll(opts = {}) {
                         gameWithLeague, m8.phiCircadianPenalty, psiCoupledActive, "davinci", vegasHomeSpread, elevActive.psiElevPts, elevActive, sliderVal
                     ));
 
+            const _vmAuth = game.v250_model || null;
+            const _useAuthV253OrV1 = Boolean(_vmAuth && /^(v253\.|v1\.)/.test(String(_vmAuth.engine_version || "")));
+            if (_useAuthV253OrV1) {
+                const _s = _vmAuth.fair_home_sp != null ? _vmAuth.fair_home_sp : _vmAuth.c4_fair_sp;
+                if (_s != null && !isNaN(Number(_s))) {
+                    const _dBd = Number((m9Bd.fairHomeSpread - m9Base.fairHomeSpread).toFixed(2));
+                    const _dAct = Number((m9.fairHomeSpread - m9Base.fairHomeSpread).toFixed(2));
+                    const _b = Number(Number(_s).toFixed(2));
+                    const _nf = (r) => { const d0 = vegasHomeSpread - _b, d1 = vegasHomeSpread - r; return (d0 > 0 && d1 <= 0) ? Number((vegasHomeSpread - 0.1).toFixed(2)) : ((d0 < 0 && d1 >= 0) ? Number((vegasHomeSpread + 0.1).toFixed(2)) : Number(r.toFixed(2))); };
+                    m9Base.fairHomeSpread = _b;
+                    m9Bd.fairHomeSpread = _nf(_b + _dBd);
+                    m9.fairHomeSpread = mode === "tip" ? _b : (mode === "balls_deep" ? m9Bd.fairHomeSpread : Number((_b + _dAct).toFixed(2)));
+                }
+            }
             const psiBd = Number((m9Bd.fairHomeSpread - m9Base.fairHomeSpread).toFixed(2));
             const psi11_12 = (mode === "tip") ? 0 : Number((m9.fairHomeSpread - m9Base.fairHomeSpread).toFixed(2));
 
@@ -1838,6 +1854,10 @@ function recalculateAndRenderAll(opts = {}) {
                 baseTelemetryTotal = Number(Math.max(28.0, Math.min(78.0, totalIntercept + (epaSum * playScaler) - windPenalty)).toFixed(1));
             }
 
+            if (_useAuthV253OrV1) {
+                const _t = _vmAuth.fair_tot != null ? _vmAuth.fair_tot : _vmAuth.tot_fair;
+                if (_t != null && !isNaN(Number(_t))) baseTelemetryTotal = Number(Number(_t).toFixed(1));
+            }
             const m13Details = (mode === "davinci" ? m9.m13Details : m9Bd.m13Details) || {
                 mRiseMultiplier: 1.0, mRiseDog: 1.0, mRiseFav: 1.0, mRiseSignedHomeDelta: 0.0,
                 deltaContext: 0.0, dogHavocRatio: 1.0, riseHomeSpreadAdj: 0.0,
@@ -2157,10 +2177,11 @@ function recalculateAndRenderAll(opts = {}) {
                     const _isCustomDvEarly = Boolean(mode === "davinci" && gameRecord.daVinciScript && gameRecord.daVinciScript.isCustom);
                     if (_isIsolatedV253OrV1 && !_isCustomDvEarly && prop.model_win_prob !== undefined && prop.model_win_prob !== null && (prop.market_type === "spread" || prop.market_type === "total" || prop.market_type === "moneyline")) {
                         const _calP = Math.max(0.005, Math.min(0.995, Number(prop.model_win_prob)));
+                        const _bdS = Math.max(-0.04, Math.min(0.04, bdModelProb - tipModelProb));
                         tipModelProb = _calP;
-                        if (mode === "tip" || mode === "balls_deep") {
-                            activeModelProb = _calP;
-                        }
+                        bdModelProb = Math.max(0.005, Math.min(0.995, _calP + _bdS));
+                        if (mode === "tip") activeModelProb = tipModelProb;
+                        else if (mode === "balls_deep") activeModelProb = bdModelProb;
                     }
                     const mlOddsVal = Number(prop.base_odds_over || -110);
                     const isUnderdogMl = Boolean(prop.market_type === "moneyline" && (prop.is_underdog || mlOddsVal > 0));
@@ -2285,6 +2306,7 @@ function recalculateAndRenderAll(opts = {}) {
                         quarterKellyPct: gatekeeper.blocked ? 0.0 : Number(m2Active.quarterKellyStakePct.toFixed(2)),
                         isKellyCapped: Boolean(m2Active.isKellyCapped && !gatekeeper.blocked),
                         tierBadge: activeBadge,
+                        isLean: Boolean(activeBadge === "TOO_CLOSE" && !gatekeeper.blocked && !isDivQuarantine && ((prop.market_type === "spread" && (vegasLine - finalCalculatedLine) >= (gameLeague === "NCAA" ? 1.75 : 1.0)) || (prop.market_type === "total" && Math.abs(finalCalculatedLine - vegasLine) >= (gameLeague === "NCAA" ? 2.0 : 1.5)) || (prop.market_type === "moneyline" && activeModelProb >= 0.525 && activeEvPct >= 0.0))),
                         gatekeeperBlocked: gatekeeper.blocked,
                         gatekeeperAction: gatekeeper.action,
                         gatekeeperFlags: propFlags,
@@ -2539,7 +2561,7 @@ function buildMarketCellHTML(p, labelTag) {
     }
     const isSel = (p.propKey === AppState.selectedPropKey);
     const inSlip = AppState.selectedParlayLegs.has(p.propKey);
-    const col = getTierColor(p.tierBadge);
+    const col = getTierColor(p.tierBadge, p.isLean);
     const isMl = (p.marketType === "moneyline");
     const projTxt = isMl
         ? `${p.activeModelPct.toFixed(0)}% Win`
@@ -2552,7 +2574,7 @@ function buildMarketCellHTML(p, labelTag) {
         <div class="market-cell ${isSel ? "selected" : ""}" data-tip-key="${registerTipHTML('mc_' + p.propKey, buildMarketCellTipHTML(p))}" onclick="window.selectPick('${p.propKey}', true)">
             <div class="mc-top">
                 <span>${labelTag}</span>
-                ${renderTierBadgeHTML(p.tierBadge)}
+                ${renderTierBadgeHTML(p.tierBadge, p.isLean)}
             </div>
             <div class="mc-line">${cellTitle}</div>
             <div class="mc-foot">
@@ -2636,7 +2658,7 @@ function buildPickRowHTML(p) {
     const inSlip = AppState.selectedParlayLegs.has(p.propKey);
     const espnMatch = getEspnScoreMatch(p.league, p.matchup, g.awayFullName, g.homeFullName);
     const isLive = Boolean(espnMatch && espnMatch.state === "in");
-    const col = getTierColor(p.tierBadge);
+    const col = getTierColor(p.tierBadge, p.isLean);
     const isMl = (p.marketType === "moneyline");
     const projDisp = isMl
         ? `${p.activeModelPct.toFixed(0)}% Win`
@@ -2692,7 +2714,7 @@ function buildPickRowHTML(p) {
             </div>
 
             <div style="display:flex; align-items:center; gap:8px;">
-                ${renderTierBadgeHTML(p.tierBadge)}
+                ${renderTierBadgeHTML(p.tierBadge, p.isLean)}
                 <button type="button" class="add-btn ${inSlip ? "in-slip" : ""}" title="${inSlip ? "Remove from Slip" : "Add to Slip"}" onclick="window.toggleParlayLeg('${p.propKey}', event)">
                     ${inSlip ? "✓" : "+"}
                 </button>
@@ -2809,7 +2831,7 @@ function renderPickInspector() {
     const g = p.gameRecord;
     const locked = (AppState.activeMode === "tip");
     const inSlip = AppState.selectedParlayLegs.has(p.propKey);
-    const col = getTierColor(p.tierBadge);
+    const col = getTierColor(p.tierBadge, p.isLean);
     const isMlPick = (p.marketType === "moneyline");
     const projDisp = isMlPick
         ? `${p.activeModelPct.toFixed(1)}%`
@@ -2878,7 +2900,7 @@ function renderPickInspector() {
                 </div>
                 <div style="font-size:18px; font-weight:800; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <span>${p.shortTitle}</span>
-                    <span id="insp-tier-badge-wrap">${renderTierBadgeHTML(p.tierBadge)}</span>
+                    <span id="insp-tier-badge-wrap">${renderTierBadgeHTML(p.tierBadge, p.isLean)}</span>
                 </div>
             </div>
             <button type="button" class="chip mobile-close-btn" onclick="window.closeMobileInspector()">✕</button>
