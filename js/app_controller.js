@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v272.1 — v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v272.3 — WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -273,6 +273,11 @@ function renderGameGuardrailChipsHTML(gameRecord) {
         const favTeam = injPts < 0 ? gameRecord.homeTeam : gameRecord.awayTeam;
         chips.push(`<span class="badge b-pass">INJURY WIRE (${favTeam} +${Math.abs(injPts).toFixed(1)} pts)</span>`);
     }
+    const banners = [];
+    const _isSelfSwap = (txt) => {
+        const m = String(txt || "").match(/:\s*([A-Za-z0-9'. -]+?)\s*(?:->|→)\s*([A-Za-z0-9'. -]+?)\s*$/);
+        return Boolean(m && m[1].trim().toLowerCase() === m[2].trim().toLowerCase());
+    };
     const _hkD = Number((gameRecord.homeTel && gameRecord.homeTel.kicker_delta_pts) || 0);
     const _akD = Number((gameRecord.awayTel && gameRecord.awayTel.kicker_delta_pts) || 0);
     const _hkBak = Boolean(gameRecord.homeTel && gameRecord.homeTel.backup_kicker_alert);
@@ -281,22 +286,21 @@ function renderGameGuardrailChipsHTML(gameRecord) {
         const _kNotes = [];
         if (_akBak || Math.abs(_akD) >= 0.1) _kNotes.push(`${gameRecord.awayTeam}: ${(gameRecord.awayTel && gameRecord.awayTel.kicker_note) || fmtSigned(_akD, 2) + " pts"}`);
         if (_hkBak || Math.abs(_hkD) >= 0.1) _kNotes.push(`${gameRecord.homeTeam}: ${(gameRecord.homeTel && gameRecord.homeTel.kicker_note) || fmtSigned(_hkD, 2) + " pts"}`);
-        const _kCls = (_hkBak || _akBak) ? "b-pass" : "b-cyan";
-        chips.push(`<span class="badge ${_kCls}" title="${_kNotes.join(" | ").replace(/"/g, "&quot;")}">${(_hkBak || _akBak) ? "BACKUP K" : "KICKER Δ"} (${_kNotes.join(" | ")})</span>`);
+        const _isBak = (_hkBak || _akBak);
+        banners.push(`<div class="guardrail-alert ${_isBak ? "hard" : "warn"}" style="${_isBak ? "" : "border-color:var(--cyan-bd); color:var(--cyan);"}"><strong>${_isBak ? "BACKUP KICKER" : "KICKER Δ"}:</strong> ${_kNotes.join(" | ")}</div>`);
     }
-    const _aTxNotes = (gameRecord.awayTel && Array.isArray(gameRecord.awayTel.txn_notes)) ? gameRecord.awayTel.txn_notes : [];
-    const _hTxNotes = (gameRecord.homeTel && Array.isArray(gameRecord.homeTel.txn_notes)) ? gameRecord.homeTel.txn_notes : [];
+    const _aTxNotes = (gameRecord.awayTel && Array.isArray(gameRecord.awayTel.txn_notes)) ? gameRecord.awayTel.txn_notes.filter(n => !_isSelfSwap(n)) : [];
+    const _hTxNotes = (gameRecord.homeTel && Array.isArray(gameRecord.homeTel.txn_notes)) ? gameRecord.homeTel.txn_notes.filter(n => !_isSelfSwap(n)) : [];
     const _allTxNotes = [
         ..._aTxNotes.map(n => `${gameRecord.awayTeam}: ${n}`),
         ..._hTxNotes.map(n => `${gameRecord.homeTeam}: ${n}`)
     ];
-    if (_allTxNotes.length > 0 || (gameRecord.homeTel && gameRecord.homeTel.txn_alert) || (gameRecord.awayTel && gameRecord.awayTel.txn_alert)) {
-        const _txTip = _allTxNotes.join(" | ").replace(/"/g, "&quot;");
-        chips.push(`<span class="badge b-cyan" title="${_txTip}">TXN (${_allTxNotes.join(" | ") || "Roster Update"})</span>`);
+    if (_allTxNotes.length > 0) {
+        banners.push(`<div class="guardrail-alert warn" style="border-color:var(--cyan-bd); color:var(--cyan);"><strong>ROSTER TXN:</strong> ${_allTxNotes.join(" | ")}</div>`);
     }
     if (Array.isArray(gameRecord.portalOptouts) && gameRecord.portalOptouts.length > 0) {
         gameRecord.portalOptouts.forEach(noteTxt => {
-            chips.push(`<span class="badge b-gold">PORTAL / OPT-OUT: ${noteTxt}</span>`);
+            banners.push(`<div class="guardrail-alert warn"><strong>PORTAL / OPT-OUT:</strong> ${noteTxt}</div>`);
         });
     }
     if (gameRecord.lateWeatherShift) {
@@ -323,8 +327,9 @@ function renderGameGuardrailChipsHTML(gameRecord) {
     if (gameRecord.divergenceAlert) {
         chips.push(`<span class="badge b-gold">MARKET DIVERGENCE (${Number(gameRecord.spreadDivergencePts || 0).toFixed(1)} pts)</span>`);
     }
-    if (chips.length === 0) return "";
-    return `<div class="chip-group" style="gap:5px;">${chips.join("")}</div>`;
+    if (chips.length === 0 && banners.length === 0) return "";
+    const chipRow = chips.length > 0 ? `<div class="chip-group" style="gap:5px; flex-wrap:wrap;">${chips.join("")}</div>` : "";
+    return `${chipRow}${banners.join("")}`;
 }
 
 function isRankedNCAAGame(game) {
@@ -5551,7 +5556,8 @@ const HOOPS_CODE_ALIASES = {
     "NCSU": "NCST", "SAMH": "SHSU", "SHST": "SHSU", "PVAM": "PV", "MDES": "UMES",
     "NORS": "NORF", "WEBB": "GWEB", "CHATT": "UTC",
     "L-IL": "LUC", "LIL": "LUC", "LOYOLA": "LUC", "L-MD": "LOY",
-    "UALR": "LR", "NCO": "UNCO", "COC": "COFC", "CHAR": "COFC"
+    "UALR": "LR", "NCO": "UNCO", "COC": "COFC", "CHAR": "COFC",
+    "GWR": "GW", "GWU": "GW", "FLOI": "FIU", "FIUP": "FIU"
 };
 
 const _HOOPS_PAREN_MAP = {

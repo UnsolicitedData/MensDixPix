@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DIXPIX — DARK WINDOWS 97 QUANT TERMINAL THEME (v1.2 — MOBILE OVERFLOW + CHIP SCROLL + SCROLL-LOCK + DIAMOND TIER)
+   DIXPIX — DARK WINDOWS 97 QUANT TERMINAL THEME (v1.3 — TRUE WIDESCREEN DESKTOP + ZERO-CLIP INSPECTOR + MOBILE ISOLATION)
    Drop-in presentation layer: preserves exact DixPix obsidian palette &
    betting signal colors while applying classic Win95/97 3D beveled chrome.
    Safe across Football & Men's CBB — zero JS / DOM-ID changes required.
@@ -1019,4 +1019,71 @@ body.dp-scroll-lock {
   .dp-popover {
     max-width: calc(100vw - 20px) !important;
   }
+}
+
+/* ==========================================================================
+   v1.3 TRUE DESKTOP WIDESCREEN LAYOUT (SEPARATE FROM MOBILE) & ZERO-CLIP INSPECTOR
+========================================================================== */
+@media (min-width: 1024px) {
+  .topbar-inner,
+  .schedule-bar-inner,
+  .sched-panel-inner,
+  .davinci-bar-inner,
+  .filter-bar,
+  .main-wrap,
+  .app-footer {
+    max-width: min(98vw, 1920px) !important;
+    width: 100% !important;
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+
+  .filter-bar {
+    max-width: calc(min(98vw, 1920px) - 40px) !important;
+  }
+
+  .split-board {
+    grid-template-columns: minmax(0, 1.55fr) minmax(440px, 540px) !important;
+    gap: 18px !important;
+    align-items: start;
+  }
+}
+
+/* 2-Column Pick Board on Ultra-Wide Desktop (>= 1680px) */
+@media (min-width: 1680px) {
+  #picks-feed-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+  #picks-feed-list::before,
+  #picks-feed-list .lookahead-divider,
+  #picks-feed-list .empty-state {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Hard-block horizontal overflow & text cut-off inside Research Inspector */
+.inspector-card,
+.insp-body,
+.matchup-card,
+.matchup-head {
+  min-width: 0;
+}
+.inspector-card,
+.insp-body {
+  overflow-x: hidden !important;
+}
+.insp-body .badge,
+.insp-body .guardrail-alert {
+  white-space: normal !important;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  line-height: 1.38;
+}
+.insp-body .chip-group {
+  flex-wrap: wrap !important;
+  max-width: 100%;
 }

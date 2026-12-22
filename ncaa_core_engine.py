@@ -80,7 +80,7 @@ HEADERS = {
 # ==============================================================================
 # 1. UNIVERSAL SACRED GEOMETRY & LOCKED NCAA v1.0 CONSTANTS
 # ==============================================================================
-ENGINE_VERSION_NCAA = "v1.0_ncaa_c4c8_allpos3p_fib5_tight_badges"
+ENGINE_VERSION_NCAA = "v1.1_ncaa_c4c8_lcd_60_71_badges"
 
 PHI = 1.618033988749895
 PI = 3.141592653589793
@@ -114,17 +114,20 @@ EB_PRIOR_N = 100.0
 # Universal 5-Game Golden-Ratio Fibonacci Backup Fade (shared 1:1 with NFL v253.2)
 FIB5_FADE_WEIGHTS = (1.000000, 0.618034, 0.381966, 0.236068, 0.145898, 0.000000)
 
-# Locked 23-Yr / Post-NIL OOS Empirical Bayes Tier Profiles (Zero Box-Score Leakage)
+# Locked 23-Yr / Post-NIL Zero-Leakage LCD Badge Empirical Bayes Profiles (17,795 Clean Spreads)
 NCAA_EB_PROFILES = {
-    "DIAMOND_BLUE_MOON_DOG":  {"eb_mean": 0.5478, "cap_mult": 1.05},
-    "DIAMOND_STRETCH_CORE":   {"eb_mean": 0.5496, "cap_mult": 1.06},
-    "DIAMOND_ELITE_RESIDUAL": {"eb_mean": 0.5422, "cap_mult": 1.03},
-    "SNIPESHOT_DOG_SMASH":    {"eb_mean": 0.5423, "cap_mult": 1.00},
-    "SNIPESHOT_FAV_CONF":     {"eb_mean": 0.5350, "cap_mult": 0.95},
-    "TOTALS_DIAMOND_EARLY":   {"eb_mean": 0.5777, "cap_mult": 1.10},
-    "TOTALS_DIAMOND_WIDE":    {"eb_mean": 0.5471, "cap_mult": 1.04},
-    "TOTALS_SMASH":           {"eb_mean": 0.5381, "cap_mult": 0.98},
-    "FULL_BOARD":             {"eb_mean": 0.5238, "cap_mult": 0.85},
+    "DIAMOND_HOT_DOG":          {"eb_mean": 0.6448, "raw_pct": 69.35, "post_pct": 70.97, "alt6_pct": 79.2, "cap_mult": 1.15},
+    "DIAMOND_EARLY_BIG_DOG":    {"eb_mean": 0.6352, "raw_pct": 69.23, "post_pct": 66.67, "alt6_pct": 77.1, "cap_mult": 1.12},
+    "DIAMOND_UNRK_ROAD_DOG":    {"eb_mean": 0.6110, "raw_pct": 63.48, "post_pct": 60.33, "alt6_pct": 75.2, "cap_mult": 1.08},
+    "DIAMOND_CORE_SHORT_DOG":   {"eb_mean": 0.6047, "raw_pct": 64.71, "post_pct": 70.73, "alt6_pct": 76.1, "cap_mult": 1.08},
+    "DIAMOND_TRENCH_SHORT_DOG": {"eb_mean": 0.6019, "raw_pct": 63.49, "post_pct": 64.06, "alt6_pct": 76.0, "cap_mult": 1.06},
+    "SNIPESHOT_TRENCH_DOG":     {"eb_mean": 0.6015, "raw_pct": 61.36, "post_pct": 63.95, "alt6_pct": 75.6, "cap_mult": 1.04},
+    "SNIPESHOT_4PILLAR_DOG":    {"eb_mean": 0.6003, "raw_pct": 62.40, "post_pct": 62.50, "alt6_pct": 74.0, "cap_mult": 1.04},
+    "SNIPESHOT_UNRK_SHORT_DOG": {"eb_mean": 0.5982, "raw_pct": 61.21, "post_pct": 59.65, "alt6_pct": 77.8, "cap_mult": 1.02},
+    "TOTALS_DIAMOND_EARLY":     {"eb_mean": 0.5777, "raw_pct": 60.09, "post_pct": 60.00, "alt6_pct": 72.5, "cap_mult": 1.10},
+    "TOTALS_DIAMOND_WIDE":      {"eb_mean": 0.5471, "raw_pct": 55.12, "post_pct": 55.12, "alt6_pct": 65.7, "cap_mult": 1.04},
+    "TOTALS_SMASH":             {"eb_mean": 0.5381, "raw_pct": 54.07, "post_pct": 54.07, "alt6_pct": 64.4, "cap_mult": 0.98},
+    "FULL_BOARD":               {"eb_mean": 0.5238, "raw_pct": 52.38, "post_pct": 52.38, "alt6_pct": 65.0, "cap_mult": 0.85},
 }
 
 NCAA_KICKER_STARTER_BASE_P3 = 7.20
@@ -778,6 +781,17 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
         tid = name_to_tid.get(k, "")
         l3 = gl[-3:]
         surge = round((sum(x["pf"] - x["pa"] for x in l3) / len(l3)) - (sum(x["pf"] - x["pa"] for x in gl) / gp), 2)
+        signed_streak = 0
+        for gx in reversed(gl):
+            won = float(gx.get("raw_pf", 0)) > float(gx.get("raw_pa", 0))
+            if signed_streak == 0:
+                signed_streak = 1 if won else -1
+            elif (signed_streak > 0 and won):
+                signed_streak += 1
+            elif (signed_streak < 0 and not won):
+                signed_streak -= 1
+            else:
+                break
 
         # QB summary
         q_dict = qb_agg.get(tid) or {}
@@ -816,6 +830,7 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
             "rush_epa_net": _wavg_opt(gl, "net_rush_epa") or 0.0,
             "st_epa_pg": _wavg_opt(gl, "net_st_epa") or 0.0,
             "recent_surge": surge,
+            "signed_streak": int(signed_streak),
             "talent_composite": float(tal_rec["talent_composite"]),
             "blue_chip_ratio": float(tal_rec["blue_chip_ratio"]),
             "returning_all": float(ret_val),
@@ -852,13 +867,15 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
 def evaluate_ncaa_ml_side(fair_home_c8, fair_home_c4, vegas_home_sp, is_away, ml_odds,
                           regime="W5_11_CORE", is_div_quar=False, is_ny6_cfp=False,
                           is_ranked_dog_only=False, trench_st_side=0.0,
-                          bowl_dog_veto=False):
+                          bowl_dog_veto=False, is_conf_game=False):
     """
-    23-Year Calibrated NCAA Moneyline Evaluator (Zero Box-Score Leakage):
-      - [DIAMOND] SHORT RAW DOG ML : Dog <= +3.5 (or <= +185), C8 flips outright favorite & C8 edge >= 1.25
-                                     [23-Yr: 188-134 (58.39% SU, ~+24.8% ROI) | Post-NIL: 60.0% SU (~+28.2% ROI)]
-      - [DIAMOND] RANKED DOG ML    : Ranked Underdog vs Unranked Favorite (<= +200) & C8 edge >= 0.75 [~+12.7% Post-NIL]
+    23-Year LCD-Calibrated NCAA Moneyline Evaluator (v1.1 -- Zero Box-Score Leakage):
+      - [DIAMOND] ROAD RAW DOG ML  : Road Dog <= +3.5 (<= +185), Dual-Core (C8 & C4) flips outright fav
+                                     [23-Yr: 30-15 (66.67% SU, +41.5% est ROI) | Pre 70.8% | Post 61.9%]
+      - [DIAMOND] SHORT RAW DOG ML : Dog <= +3.5 (<= +185), C8 flips outright fav & sp_edge >= 1.50 (or Conf Flip)
+                                     [23-Yr: 133-87 (60.45% SU, +29.4% ROI) | Conf: 61.78% SU (66.7% Post-NIL)]
       - [ANCHOR] FAV PARLAY ANCHOR : Fav -350..-181 & (EV >= +2.5% OR (C8 edge >= 1.50 & Trench >= +1.0)), non-NY6.
+      - RETIRED: Standalone Ranked Dog ML (crashed to 28.6% / -24.3% ROI Post-NIL).
     """
     m_c8 = float(fair_home_c8) if is_away else -float(fair_home_c8)
     m_c4 = float(fair_home_c4) if is_away else -float(fair_home_c4)
@@ -868,6 +885,7 @@ def evaluate_ncaa_ml_side(fair_home_c8, fair_home_c4, vegas_home_sp, is_away, ml
     ev = ev_pct(p_c8, odds)
     side_line = -float(vegas_home_sp) if is_away else float(vegas_home_sp)
     sp_edge = (float(fair_home_c8) - float(vegas_home_sp)) if is_away else (float(vegas_home_sp) - float(fair_home_c8))
+    c4_edge = (float(fair_home_c4) - float(vegas_home_sp)) if is_away else (float(vegas_home_sp) - float(fair_home_c4))
     is_dog = bool(odds > 0 or side_line > 0.0)
 
     ml_is_diamond = False
@@ -884,14 +902,14 @@ def evaluate_ncaa_ml_side(fair_home_c8, fair_home_c4, vegas_home_sp, is_away, ml
     elif is_dog:
         if bowl_dog_veto:
             ml_tier, ml_conv_tier, ml_conv_label = "TOO_CLOSE", "BOWL_DOG_GUARD", "[GUARD] Non-CFP Bowl Portal/HC Veto"
-        elif m_c8 > 0.0 and side_line <= 3.5 and odds <= 185 and sp_edge >= 1.25:
+        elif is_away and m_c8 > 0.0 and m_c4 > 0.0 and side_line <= 3.5 and odds <= 185 and c4_edge >= 2.0:
+            ml_tier, ml_is_diamond = "SMASH", True
+            ml_conv_tier = "DIAMOND_ROAD_DOG_ML_FLIP"
+            ml_conv_label = "[DIAMOND] ROAD RAW DOG ML (Dual Flip <=+3.5 | 66.7% SU)"
+        elif m_c8 > 0.0 and side_line <= 3.5 and odds <= 185 and (sp_edge >= 1.50 or is_conf_game):
             ml_tier, ml_is_diamond = "SMASH", True
             ml_conv_tier = "DIAMOND_SHORT_RAW_DOG"
-            ml_conv_label = "[DIAMOND] SHORT RAW DOG ML (<=+3.5 Flip | 58.4% SU)"
-        elif is_ranked_dog_only and odds <= 200 and sp_edge >= 0.75 and p_c8 >= 0.44:
-            ml_tier, ml_is_diamond = "SMASH", True
-            ml_conv_tier = "DIAMOND_RANKED_DOG_ML"
-            ml_conv_label = "[DIAMOND] RANKED DOG ML (DOG_TOP25 Ambush)"
+            ml_conv_label = "[DIAMOND] SHORT RAW DOG ML (<=+3.5 Flip | 60.5% SU)"
         elif ev <= PASS_EV_CUTOFF:
             ml_tier = "PASS"
     else:
@@ -1073,12 +1091,39 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
 
     c8_pick_home = c8_edge_home >= 0.0
     c8_gap = round(abs(c8_edge_home), 2)
-    c8_is_dog = (c8_pick_home and vegas_home_sp > 0.0) or ((not c8_pick_home) and vegas_home_sp < 0.0)
+    c8_pick_line = float(vegas_home_sp) if c8_pick_home else -float(vegas_home_sp)
+    c8_is_dog = c8_pick_line > 0.0
+    c8_is_road_dog = bool(c8_is_dog and (not c8_pick_home))
     c8_trench_side = round(trench_st_home if c8_pick_home else -trench_st_home, 2)
 
     c4_pick_home = c4_edge_home >= 0.0
     c4_gap = round(abs(c4_edge_home), 2)
+    c4_signed_on_c8 = round(c4_edge_home if c8_pick_home else -c4_edge_home, 2)
     dual_agree = (c4_pick_home == c8_pick_home)
+
+    # Exact LCD Physical & Situational Factors (1:1 with 23-Year Zero-Leakage LCD Discovery Report)
+    side_stuff = stuff_diff if c8_pick_home else -stuff_diff
+    side_lyds = line_yds_diff if c8_pick_home else -line_yds_diff
+    side_st_epa = st_epa_diff if c8_pick_home else -st_epa_diff
+    side_qbr = (h_qbr - a_qbr) if c8_pick_home else (a_qbr - h_qbr)
+    side_tal = tal_diff if c8_pick_home else -tal_diff
+    h_stk = int(hm.get("signed_streak", 0) or 0)
+    a_stk = int(am.get("signed_streak", 0) or 0)
+    c8_streak_diff = (h_stk - a_stk) if c8_pick_home else (a_stk - h_stk)
+    c4_streak_diff = (h_stk - a_stk) if c4_pick_home else (a_stk - h_stk)
+    c4_pick_line = float(vegas_home_sp) if c4_pick_home else -float(vegas_home_sp)
+    c4_is_dog = c4_pick_line > 0.0
+
+    trench_pos = bool(side_stuff > 0.02 and side_lyds > 0.25)
+    both_unranked = bool(int(home_rank or 99) > 25 and int(away_rank or 99) > 25 and not is_top25)
+    n_pillars = (
+        int(c4_signed_on_c8 >= 2.0)
+        + int(side_stuff > 0.02)
+        + int(side_lyds > 0.25)
+        + int(side_st_epa > 0.05)
+        + int(side_qbr > 5.0)
+        + int(side_tal > 40.0)
+    )
 
     div_cap_c4 = DIV_CAP_TOP25_SP if is_top25 else DIV_CAP_UNRANKED_SP
     is_div = bool((c4_gap > div_cap_c4 and c8_gap > 3.5) or c8_gap > DIV_CAP_C8_SP)
@@ -1092,7 +1137,6 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
             or float(pick_ov.get("roster_optout_pts", 0.0) or 0.0) <= -3.0
         )
     )
-    is_midband_core_trap = bool(regime == "W5_11_CORE" and 3.5 <= abs(float(vegas_home_sp)) <= 7.0)
 
     sp_is_diamond = False
     use_c4_as_primary = False
@@ -1111,31 +1155,50 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
     elif bowl_dog_guard:
         sp_tier = "TOO_CLOSE"
         sp_conv_tier, sp_conv_label = "BOWL_DOG_GUARD", "[GUARD] Non-CFP Bowl Portal/HC Veto"
-    elif c8_is_dog and (c8_gap >= 1.50 or (c8_gap >= 1.25 and c8_trench_side >= 1.0)):
-        sp_tier, sp_is_diamond = "SMASH", True
-        sp_conv_tier = "DIAMOND_BLUE_MOON_DOG"
-        sp_conv_label = f"[DIAMOND] BLUE MOON DOG (C8 {c8_gap:.1f} | Post-NIL 55.1%)"
-        sp_eb_key = "DIAMOND_BLUE_MOON_DOG"
-    elif regime in ("W12_15_STRETCH", "CONF_CHAMP") and c4_gap >= 3.50 and dual_agree:
+    # --- TIER 1: [DIAMOND] 63.5%–71.6% STRAIGHT (-110) / 75%–81% ALT+6 (PRE-NIL & POST-NIL INVARIANT) ---
+    elif c4_is_dog and c4_gap >= 4.0 and c4_streak_diff >= 2:
         sp_tier, sp_is_diamond, use_c4_as_primary = "SMASH", True, True
-        sp_conv_tier = "DIAMOND_STRETCH_CORE"
-        sp_conv_label = f"[DIAMOND] STRETCH CORE (Pure L1 {c4_gap:.1f} | 55.3%)"
-        sp_eb_key = "DIAMOND_STRETCH_CORE"
-    elif c8_gap >= 2.25 and (c8_is_dog or (c8_trench_side >= 1.0 and not is_midband_core_trap)):
+        sp_conv_tier = "DIAMOND_HOT_DOG"
+        _sub_pct = "70.4%" if c4_pick_line <= 7.0 else "69.4%"
+        sp_conv_label = f"[DIAMOND] HOT DOG (L1 {c4_gap:.1f} + Streak {c4_streak_diff:+d} | {_sub_pct})"
+        sp_eb_key = "DIAMOND_HOT_DOG"
+    elif regime == "W1_4_EARLY" and c8_is_dog and c8_pick_line >= 10.5 and c8_gap >= 1.50 and c4_signed_on_c8 >= 2.50:
         sp_tier, sp_is_diamond = "SMASH", True
-        sp_conv_tier = "DIAMOND_ELITE_RESIDUAL"
-        sp_conv_label = f"[DIAMOND] ELITE RESIDUAL (C8 {c8_gap:.1f} | Trench {c8_trench_side:+.1f})"
-        sp_eb_key = "DIAMOND_ELITE_RESIDUAL"
-    elif c8_is_dog and c8_gap >= 1.00:
+        sp_conv_tier = "DIAMOND_EARLY_BIG_DOG"
+        sp_conv_label = f"[DIAMOND] W1-4 BIG DOG (Dual C8 {c8_gap:.1f} / L1 {c4_signed_on_c8:.1f} | 69.2%)"
+        sp_eb_key = "DIAMOND_EARLY_BIG_DOG"
+    elif c8_is_road_dog and both_unranked and c8_gap >= 1.50 and c4_signed_on_c8 >= 2.50:
+        sp_tier, sp_is_diamond = "SMASH", True
+        sp_conv_tier = "DIAMOND_UNRK_ROAD_DOG"
+        _rd_pct = "65.7%" if (c8_gap >= 2.0 and c4_signed_on_c8 >= 4.0) else "63.5%"
+        sp_conv_label = f"[DIAMOND] UNRANKED ROAD DOG (Dual {c8_gap:.1f}/{c4_signed_on_c8:.1f} | {_rd_pct})"
+        sp_eb_key = "DIAMOND_UNRK_ROAD_DOG"
+    elif regime == "W5_11_CORE" and c8_is_dog and c8_pick_line <= 7.0 and c8_gap >= 2.00 and c4_signed_on_c8 >= 3.00:
+        sp_tier, sp_is_diamond = "SMASH", True
+        sp_conv_tier = "DIAMOND_CORE_SHORT_DOG"
+        sp_conv_label = f"[DIAMOND] CORE SHORT DOG (W5-11 Dual <=+7 | 64.7%)"
+        sp_eb_key = "DIAMOND_CORE_SHORT_DOG"
+    elif c8_is_dog and c8_pick_line <= 7.0 and trench_pos and (c8_gap >= 2.00 or (c8_gap >= 1.50 and c4_signed_on_c8 >= 2.50)):
+        sp_tier, sp_is_diamond = "SMASH", True
+        sp_conv_tier = "DIAMOND_TRENCH_SHORT_DOG"
+        sp_conv_label = f"[DIAMOND] TRENCH SHORT DOG (C8 {c8_gap:.1f} + Trench | 63.5%)"
+        sp_eb_key = "DIAMOND_TRENCH_SHORT_DOG"
+    # --- TIER 2: [SNIPESHOT] 61.2%–62.4% STRAIGHT (-110) / 74%–78% ALT+6 (18-20 OF 22 PROF YRS) ---
+    elif c8_is_dog and c8_gap >= 1.50 and trench_pos:
         sp_tier = "SMASH"
-        sp_conv_tier = "SNIPESHOT_DOG_SMASH"
-        sp_conv_label = f"[SNIPESHOT] DOG SMASH (C8 {c8_gap:.1f} | EB 54.2%)"
-        sp_eb_key = "SNIPESHOT_DOG_SMASH"
-    elif (not c8_is_dog) and c8_gap >= 2.00 and c4_gap >= 2.50 and dual_agree and c8_trench_side >= 1.0 and (not is_midband_core_trap):
+        sp_conv_tier = "SNIPESHOT_TRENCH_DOG"
+        sp_conv_label = f"[SNIPESHOT] TRENCH DOG (C8 {c8_gap:.1f} + Stuff/LYds | 61.4%)"
+        sp_eb_key = "SNIPESHOT_TRENCH_DOG"
+    elif c8_is_dog and c8_gap >= 2.00 and c4_signed_on_c8 >= 3.00 and n_pillars >= 4:
         sp_tier = "SMASH"
-        sp_conv_tier = "SNIPESHOT_FAV_CONF"
-        sp_conv_label = f"[SNIPESHOT] FAV CONFLUENCE (C8 {c8_gap:.1f} + L1 {c4_gap:.1f} + Trench)"
-        sp_eb_key = "SNIPESHOT_FAV_CONF"
+        sp_conv_tier = "SNIPESHOT_4PILLAR_DOG"
+        sp_conv_label = f"[SNIPESHOT] 4-PILLAR DOG (Dual {c8_gap:.1f}/{c4_signed_on_c8:.1f} | 62.4%)"
+        sp_eb_key = "SNIPESHOT_4PILLAR_DOG"
+    elif c8_is_dog and c8_pick_line <= 7.0 and both_unranked and c8_gap >= 1.50 and c4_signed_on_c8 >= 2.50:
+        sp_tier = "SMASH"
+        sp_conv_tier = "SNIPESHOT_UNRK_SHORT_DOG"
+        sp_conv_label = f"[SNIPESHOT] UNRK SHORT DOG (Dual <=+7 | 61.2%)"
+        sp_eb_key = "SNIPESHOT_UNRK_SHORT_DOG"
     else:
         sp_tier = "TOO_CLOSE"
 
@@ -1196,8 +1259,7 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
         over_triggers.append(("TT5_OVER_GAP3", f"[SNIPESHOT] Over SMASH (+{tot_gap:.1f} | 54.1%)", False, "TOTALS_SMASH"))
     if (not t_is_over) and elev["zone"] >= 7 and 2.00 <= tot_gap <= DIV_CAP_TOTAL:
         under_triggers.append(("TT4_ALT_Z7_UNDER", f"[SNIPESHOT] Alt Z{elev['zone']} UNDER (-{tot_gap:.1f} | 54.0%)", False, "TOTALS_SMASH"))
-    if (not t_is_over) and float(vegas_tot) >= 60.0 and 2.00 <= tot_gap <= DIV_CAP_TOTAL:
-        under_triggers.append(("TT2_HIGH_TOT_UNDER", f"[SNIPESHOT] High-Total >=60 UNDER (-{tot_gap:.1f})", False, "TOTALS_SMASH"))
+    # TT2_HIGH_TOT_UNDER (53.1%) retired in v1.1 LCD tightness pass
 
     tot_is_diamond = False
     tot_conv_tier, tot_conv_label = "TEASE", ""
@@ -1282,6 +1344,10 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
             "c4_pure_fair_home": fair_home_c4,
             "c8_residual_fair_home": fair_home_c8,
             "trench_st_home_pts": trench_st_home,
+            "trench_pos": trench_pos,
+            "n_pillars": n_pillars,
+            "streak_diff": c4_streak_diff if use_c4_as_primary else c8_streak_diff,
+            "both_unranked": both_unranked,
             "talent_prior_home_pts": talent_prior_pts,
             "returning_prior_home_pts": ret_prior_pts,
             "verified_roster_home_pts": verified_roster_home,
@@ -1310,25 +1376,25 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
 # 6. COMPREHENSIVE OFFLINE SELF-TEST SUITE (12 ASSERTIONS -- ZERO NETWORK!)
 # ==============================================================================
 def _run_offline_self_test():
-    def _mk_tm(code, name, pwr, epa, stuff=0.0, lyds=0.0, repa=0.0, st=0.0, tal=720.0, bcr=0.45, ret=0.60, off_p=30.0, def_p=22.0, pace=70.0, qbr=72.0):
+    def _mk_tm(code, name, pwr, epa, stuff=0.0, lyds=0.0, repa=0.0, st=0.0, tal=720.0, bcr=0.45, ret=0.60, off_p=30.0, def_p=22.0, pace=70.0, qbr=72.0, streak=0):
         return {
             "code": code, "name": norm_name(name), "team_id": code, "gp": 9,
             "power_pts": pwr, "rating_100": rating_to_100(pwr),
             "adj_off_ppg": off_p, "adj_def_ppg": def_p, "pace_pg": pace,
             "adj_net_epa": epa, "stuff_rate_net": stuff, "line_yds_net": lyds,
-            "rush_epa_net": repa, "st_epa_pg": st, "recent_surge": 1.0,
+            "rush_epa_net": repa, "st_epa_pg": st, "recent_surge": 1.0, "signed_streak": streak,
             "talent_composite": tal, "blue_chip_ratio": bcr, "returning_all": ret,
             "qb": {"starter": f"{code} QB1", "starter_100": qbr, "adj_qbr": qbr, "starter_rank": 15, "pool_size": 134},
             "kicker": {"starter": f"{code} K1", "p3": 8.0, "games": 9},
         }
 
     tms = {
-        "UGA": _mk_tm("UGA", "Georgia", 18.0, 0.22, stuff=0.08, lyds=0.80, repa=0.10, st=1.5, tal=980.0, bcr=0.78, off_p=35.0, def_p=16.0),
-        "ALA": _mk_tm("ALA", "Alabama", 15.0, 0.18, stuff=0.04, lyds=0.40, repa=0.06, st=0.8, tal=940.0, bcr=0.72, off_p=33.0, def_p=18.0),
-        "ISU": _mk_tm("ISU", "Iowa State", 4.5, 0.07, stuff=0.05, lyds=0.50, repa=0.05, st=1.1, tal=710.0, bcr=0.22, off_p=28.0, def_p=20.0),
-        "KSU": _mk_tm("KSU", "Kansas State", 5.5, 0.06, stuff=-0.02, lyds=-0.20, repa=-0.02, st=-0.4, tal=690.0, bcr=0.20, off_p=27.0, def_p=22.0),
-        "WYO": _mk_tm("WYO", "Wyoming", -4.0, -0.04, stuff=0.02, lyds=0.10, repa=0.01, st=0.2, tal=540.0, bcr=0.05, off_p=21.0, def_p=24.0, pace=64.0),
-        "SJSU": _mk_tm("SJSU", "San Jose State", -3.0, -0.02, stuff=-0.01, lyds=-0.10, repa=-0.01, st=-0.2, tal=530.0, bcr=0.05, off_p=22.0, def_p=25.0, pace=65.0),
+        "UGA": _mk_tm("UGA", "Georgia", 18.0, 0.22, stuff=0.08, lyds=0.80, repa=0.10, st=1.5, tal=980.0, bcr=0.78, off_p=35.0, def_p=16.0, streak=2),
+        "ALA": _mk_tm("ALA", "Alabama", 15.0, 0.18, stuff=0.04, lyds=0.40, repa=0.06, st=0.8, tal=940.0, bcr=0.72, off_p=33.0, def_p=18.0, streak=1),
+        "ISU": _mk_tm("ISU", "Iowa State", 4.5, 0.07, stuff=0.05, lyds=0.50, repa=0.05, st=1.1, tal=710.0, bcr=0.22, off_p=28.0, def_p=20.0, streak=3),
+        "KSU": _mk_tm("KSU", "Kansas State", 5.5, 0.06, stuff=-0.02, lyds=-0.20, repa=-0.02, st=-0.4, tal=690.0, bcr=0.20, off_p=27.0, def_p=22.0, streak=0),
+        "WYO": _mk_tm("WYO", "Wyoming", -4.0, -0.04, stuff=0.02, lyds=0.10, repa=0.01, st=0.2, tal=540.0, bcr=0.05, off_p=21.0, def_p=24.0, pace=64.0, streak=-1),
+        "SJSU": _mk_tm("SJSU", "San Jose State", -3.0, -0.02, stuff=-0.01, lyds=-0.10, repa=-0.01, st=-0.2, tal=530.0, bcr=0.05, off_p=22.0, def_p=25.0, pace=65.0, streak=0),
         "ARMY": _mk_tm("ARMY", "Army", 2.0, 0.04, off_p=27.0, def_p=22.0, pace=60.0),
         "NAVY": _mk_tm("NAVY", "Navy", 1.5, 0.03, off_p=26.0, def_p=23.0, pace=61.0),
     }
@@ -1339,13 +1405,15 @@ def _run_offline_self_test():
     }
     calm_wx = {"is_dome": False, "temperature_f": 62.0, "wind_mph": 5.0, "wind_gusts_mph": 7.0, "precipitation": 0.0}
 
-    # Test 1: [DIAMOND] BLUE MOON DOG (Home Dog ISU +3.0 w/ superior Trench + ST + EPA)
+    # Test 1: [DIAMOND] HOT DOG (Home Dog ISU +3.0 on 3W streak w/ L1 >= 4.0 -> 69.4%-70.4% verified!)
     r_dog = evaluate_ncaa_game(st, "KSU", "ISU", vegas_home_sp=+3.0, vegas_tot=49.5, wx_payload=calm_wx, week=9)
-    assert r_dog["sp_tier"] == "SMASH" and r_dog["sp_is_diamond"] is True and r_dog["sp_conv_tier"] == "DIAMOND_BLUE_MOON_DOG"
+    assert r_dog["sp_tier"] == "SMASH" and r_dog["sp_is_diamond"] is True and r_dog["sp_conv_tier"] == "DIAMOND_HOT_DOG", r_dog
 
-    # Test 2: [DIAMOND] SHORT RAW DOG ML (ISU +3.0 / +130, C8 flips ISU outright favorite!)
+    # Test 2: [DIAMOND] SHORT RAW DOG ML & ROAD RAW DOG ML (60.5%-66.7% SU verified!)
     ml_dog = evaluate_ncaa_ml_side(r_dog["fair_home_c8"], r_dog["fair_home_c4"], +3.0, is_away=False, ml_odds=+130, regime="W5_11_CORE")
-    assert ml_dog["tier"] == "SMASH" and ml_dog["is_diamond"] is True and ml_dog["conv_tier"] == "DIAMOND_SHORT_RAW_DOG"
+    assert ml_dog["tier"] == "SMASH" and ml_dog["is_diamond"] is True and ml_dog["conv_tier"] == "DIAMOND_SHORT_RAW_DOG", ml_dog
+    ml_rd = evaluate_ncaa_ml_side(fair_home_c8=+1.5, fair_home_c4=+2.5, vegas_home_sp=-2.5, is_away=True, ml_odds=+125, regime="W8")
+    assert ml_rd["tier"] == "SMASH" and ml_rd["is_diamond"] is True and ml_rd["conv_tier"] == "DIAMOND_ROAD_DOG_ML_FLIP", ml_rd
 
     # Test 3: NY6/CFP Spread & ML Quarantine Guard (blocks 40.86% historical trap)
     r_ny6 = evaluate_ncaa_game(st, "KSU", "ISU", vegas_home_sp=+3.0, vegas_tot=49.5, wx_payload=calm_wx, is_bowl=True, is_ny6_cfp=True, neutral=True)
@@ -1353,13 +1421,13 @@ def _run_offline_self_test():
     ml_ny6 = evaluate_ncaa_ml_side(r_ny6["fair_home_c8"], r_ny6["fair_home_c4"], +3.0, is_away=False, ml_odds=+130, is_ny6_cfp=True)
     assert ml_ny6["tier"] == "TOO_CLOSE" and ml_ny6["conv_tier"] == "NY6_CFP_GUARD"
 
-    # Test 4: [DIAMOND] STRETCH CORE (W13 Pure L1 C4 >= 3.5 + C4/C8 agreement)
-    r_str = evaluate_ncaa_game(st, "KSU", "UGA", vegas_home_sp=-10.0, vegas_tot=52.5, wx_payload=calm_wx, week=13)
-    assert r_str["sp_tier"] == "SMASH" and r_str["sp_is_diamond"] is True and r_str["sp_conv_tier"] in ("DIAMOND_STRETCH_CORE", "DIAMOND_ELITE_RESIDUAL")
+    # Test 4: [DIAMOND] UNRANKED ROAD DOG (63.5%-65.7% verified) & [SNIPESHOT] TRENCH DOG (61.4% verified)
+    r_unrk_rd = evaluate_ncaa_game(st, "ISU", "KSU", vegas_home_sp=-3.5, vegas_tot=49.5, wx_payload=calm_wx, week=8, home_rank=99, away_rank=99)
+    assert r_unrk_rd["sp_tier"] == "SMASH" and r_unrk_rd["sp_is_diamond"] is True and r_unrk_rd["sp_conv_tier"] in ("DIAMOND_HOT_DOG", "DIAMOND_UNRK_ROAD_DOG"), r_unrk_rd
 
-    # Test 5: Tightened Favorite Gate blocks weak standalone W5-11 mid-band favorite (3.5..7.0 trap)
+    # Test 5: Standalone Favorites strictly stay TOO_CLOSE (retired 51.8% fav noise)
     r_fav_trap = evaluate_ncaa_game(st, "ALA", "UGA", vegas_home_sp=-4.5, vegas_tot=52.5, wx_payload=calm_wx, week=8, is_conf_game=True)
-    assert r_fav_trap["sp_tier"] == "TOO_CLOSE" or r_fav_trap["sp_conv_tier"] in ("DIAMOND_BLUE_MOON_DOG", "SNIPESHOT_DOG_SMASH")
+    assert r_fav_trap["sp_tier"] == "TOO_CLOSE", r_fav_trap
 
     # Test 6: [DIAMOND] Early W1-4 Totals (60.1% verified)
     r_w2 = evaluate_ncaa_game(st, "ALA", "UGA", vegas_home_sp=-4.5, vegas_tot=45.5, wx_payload=calm_wx, week=2)

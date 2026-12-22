@@ -1,5 +1,5 @@
 /**
- * DIXPIX — UNIVERSAL CARD & BADGE EXPLAINER POPOVERS (v3.6 — NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 BADGES & GUARDS + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ + ZERO-EMOJI WIN97 SKIN LOCK + ROSTER TXN TOOLTIPS + UNIFIED 6-PACK + KICKER P3 & ST TOOLTIPS + SHARED DATA STORE + TEAM_TELEMETRY FIX + v337 CBB BADGES)
+ * DIXPIX — UNIVERSAL CARD & BADGE EXPLAINER POPOVERS (v3.7 — BACKTEST % + AUTO-COMPUTED LIVE SEASON % ACROSS NFL v253.2 / NCAA v1.1 LCD 61-71% / CBB v337.2 + ZERO-EMOJI WIN97 + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ + ZERO-EMOJI WIN97 SKIN LOCK + ROSTER TXN TOOLTIPS + UNIFIED 6-PACK + KICKER P3 & ST TOOLTIPS + SHARED DATA STORE + TEAM_TELEMETRY FIX + v337 CBB BADGES)
  * Drop-in companion module for NFL, NCAA FBS, and Men's CBB (NCAAB).
  *  - Adds CBB-style "WHY [PICK]?" Win97 hover popups to Football market cells & pick rows.
  *  - Explains WHY every badge & weather/venue pill fired across Football + CBB with live metrics.
@@ -140,6 +140,197 @@
     if (document.querySelector(".mode-btn.active-dv")) return "davinci";
     if (document.querySelector(".mode-btn.active-bd")) return "balls_deep";
     return "tip";
+  }
+
+
+  // =========================================================================
+  // 2B. VERIFIED BACKTEST % REGISTRY & AUTO-COMPUTED LIVE SEASON % ENGINE
+  // =========================================================================
+  const BADGE_BACKTEST_STATS = {
+    // --- NFL (v253.0 / v253.2 Snap Era 2015-2026 & 20-Yr OOS) ---
+    "NFL:BLUE_MOON_DOG":      { bt: "64.8% Raw (58.3% EB) · 79.8% +6 Alt", alt: "Holdout 23-26: 74.1% (10/12 yrs)" },
+    "NFL:DIAMOND_SPREAD":     { bt: "62.0% Raw (58.7% EB) · 78.6% +6 Alt", alt: "116-71 Snap Era (+18.4% ROI)" },
+    "NFL:SNIPESHOT_SPREAD":   { bt: "60.8% Raw (58.8% EB) · 78.0% +6 Alt", alt: "191-123 Snap / 55.6% 20-Yr" },
+    "NFL:DIAMOND_TOTAL":      { bt: "59.2% Raw (57.3% EB) · 72.2% +4 Safe", alt: "Holdout 23-26: 63.9%" },
+    "NFL:WIND_UNDER":         { bt: "65.0% Raw (57.1% EB) · 73.5% Safe", alt: "39-21 Snap Era (+24.1% ROI)" },
+    "NFL:SNIPESHOT_TOTAL":    { bt: "57.9% Raw (56.9% EB) · 69.6% +4 Safe", alt: "256-186 Snap / 56.4% 20-Yr" },
+    "NFL:RAW_DOG_ML":         { bt: "65.4% High-Conf (+49.9% ROI) · 55.0% R4", alt: "Clean Portfolio: 58.3% (+12.9% ROI)" },
+    "NFL:ANCHOR":             { bt: "74.9% Snap (149-50) · 74.2% 20-Yr", alt: "Avg -255 (+4.8% ROI · Parlay Anchor)" },
+    "NFL:SMASH":              { bt: "58.3% Combined Snap · 56.0% 20-Yr", alt: "Spread 60.8% / Total 57.9%" },
+    "NFL:MENAGE":             { bt: "Top-3 Weekly EV Core (Thu Lock)", alt: "Spread 60.8% / Total 57.9% Pool" },
+    "NFL:FLEX":               { bt: "6-Pack Flex #4-#6 (Thu Lock)", alt: "Balanced Spread + Total Pool" },
+    "NFL:TEASE":              { bt: "Coin-Flip Buffer (~50-52% Raw)", alt: "Skipped (Below -110 52.4% BE)" },
+    "NFL:LEAN":               { bt: "Directional Lean (1.0+ pt NFL)", alt: "Below SMASH Gate (Watch/Teaser)" },
+    "NFL:PASS":               { bt: "<= -19.0% EV Public Trap", alt: "Fade Pool / Grenades Dodged" },
+    "NFL:DIVERGENCE":         { bt: "Quarantined (>6.5 pt NFL Cap)", alt: "Excluded from SMASH & 6-Pack" },
+
+    // --- NCAA FBS (v1.1 23-Year Zero-Leakage LCD Discovery: 17,795 Spreads) ---
+    "NCAA:DIAMOND_HOT_DOG":          { bt: "69.4% Raw (64.5% EB) · 79.2% +6 Alt", alt: "Post-NIL 71.0% (Short <=7: 70.4%/72.9%)" },
+    "NCAA:DIAMOND_EARLY_BIG_DOG":    { bt: "69.2% Raw (63.5% EB) · 77.1% +6 Alt", alt: "108-48 (Pre 69.9% / Post 66.7%)" },
+    "NCAA:DIAMOND_UNRK_ROAD_DOG":    { bt: "63.5% Raw (61.1% EB) · 75.2% +6 Alt", alt: "186-107 · C8>=2/C4>=4: 65.7% (81.4% Post Alt)" },
+    "NCAA:DIAMOND_CORE_SHORT_DOG":   { bt: "64.7% Raw (60.5% EB) · 76.1% +6 Alt", alt: "99-54 (Pre 62.5% / Post 70.7%)" },
+    "NCAA:DIAMOND_TRENCH_SHORT_DOG": { bt: "63.5% Raw (60.2% EB) · 76.0% +6 Alt", alt: "120-69 (Pre 63.2% / Post 64.1%)" },
+    "NCAA:SNIPESHOT_TRENCH_DOG":     { bt: "61.4% Raw (60.2% EB) · 75.6% +6 Alt", alt: "316-199 (Pre 60.3% / Post 64.0%)" },
+    "NCAA:SNIPESHOT_4PILLAR_DOG":    { bt: "62.4% Raw (60.0% EB) · 74.0% +6 Alt", alt: "161-97 (20/22 Prof Yrs · 62.5% Post)" },
+    "NCAA:SNIPESHOT_UNRK_SHORT_DOG": { bt: "61.2% Raw (59.8% EB) · 77.8% +6 Alt", alt: "262-166 (18/22 Prof Yrs)" },
+    "NCAA:ROAD_RAW_DOG_ML":          { bt: "66.7% SU (30-15 · +41.5% est ROI)", alt: "Pre 70.8% / Post 61.9% SU" },
+    "NCAA:SHORT_RAW_DOG_ML":         { bt: "60.5% SU (133-87 · +29.4% est ROI)", alt: "Conf Flip: 61.8% SU (66.7% Post-NIL)" },
+    "NCAA:EARLY_W1_4_TOTAL":         { bt: "60.1% Raw (+14.7% ROI) · 72.5% +4 Safe", alt: "140-93 (60.0% Excl-55.5)" },
+    "NCAA:WIDE_GAP_TOTAL":           { bt: "55.1% Raw (+5.2% ROI) · 65.7% +4 Safe", alt: "320-264 Excl-55.5" },
+    "NCAA:SNIPESHOT_TOTAL":          { bt: "54.1% Over / 54.0% Z7+ Under", alt: "64.4% +4.0 Safe Settlement" },
+    "NCAA:ANCHOR":                   { bt: "Non-NY6 Calibrated Fav (-350..-181)", alt: "k_ML=0.105 · Parlay Anchor Leg" },
+    "NCAA:SMASH":                    { bt: "61.2%-70.4% LCD Spreads · 55-60% Tot", alt: "75%-81% +6 Alt / 65%-73% +4 Safe" },
+    "NCAA:NY6_CFP_GUARD":            { bt: "40.9% Historical Trap (-22.0% ROI)", alt: "38-55 Reason for Quarantine" },
+    "NCAA:BOWL_DOG_GUARD":           { bt: "37.9% SU Trap (33-54 Non-CFP)", alt: "Portal / HC / QB1 Attrition Guard" },
+    "NCAA:TEASE":                    { bt: "Non-LCD Spot (Below 61% Gate)", alt: "Skipped from Core SMASH" },
+    "NCAA:LEAN":                     { bt: "Directional Lean (1.75+ pt NCAA)", alt: "Below 61%+ LCD SMASH Gate" },
+    "NCAA:PASS":                     { bt: "<= -19.0% EV Public Trap", alt: "Fade Pool / Grenades Dodged" },
+    "NCAA:DIVERGENCE":               { bt: "Quarantined (>6.0 T25 / >8.5 Unrk)", alt: "Excluded from SMASH & 6-Pack" },
+
+    // --- MEN'S CBB (v335.2-v337.2: 2,419 Reg + 1,763 5-Yr Postseason Games) ---
+    "NCAAB:TIER_A_X7":        { bt: "63.0% Reg · 73.3% March · 74.8%/86.7% Alt", alt: "58-34 Reg (+18.7u) / 11-2-2BB March" },
+    "NCAAB:TIER_B_X10":       { bt: "56.0% Reg · 62.5% March · 67.9% Alt", alt: "P1 Elite (A+B): 61.4% Reg / 67.7% March" },
+    "NCAAB:P1_ELITE":         { bt: "61.4% Reg (124-78) · 67.7% March", alt: "71.4% Reg / 77.4% March +4.5 Alt" },
+    "NCAAB:TIER_C_X1":        { bt: "53.9% Conf · 62.5% March · 75.0% March Alt", alt: "Off in Conf Tourneys" },
+    "NCAAB:TIER_D_X2":        { bt: "53.0% Reg (123-109) · 63.8% Alt", alt: "Off in Postseason" },
+    "NCAAB:TIER_E_X5":        { bt: "51.9% Str · 69.4% +4.5 Alt (+7.0% ROI)", alt: "Off in Postseason" },
+    "NCAAB:DOME_UNDER":       { bt: "80.0% March (8-2) · 90.0% Safe Alt", alt: "+52.7% Straight / +41.4% Alt ROI" },
+    "NCAAB:ZONE7_UNDER":      { bt: "57.5% Reg (23-17) · 67.5% Safe Alt", alt: "+9.8% Straight / +6.1% Alt ROI" },
+    "NCAAB:SLOW_GRIND_UNDER": { bt: "55.3% Reg · 65.6% March · 61.4% ConfT", alt: "70.0% Postseason / 81.2% March Safe" },
+    "NCAAB:MENAGE":           { bt: "56.0% Reg · 57.0% March · 70.1% Alt", alt: "Top-3 Daily Convergence Core" },
+    "NCAAB:FLEX":             { bt: "57.6% 6-Pack Reg · 56.0% March", alt: "67.8% Reg / 68.1% March Cushion" },
+    "NCAAB:RAW_DOG_ML":       { bt: "Calibrated k_ML=0.140 (>=58.7% SMASH)", alt: "70.3% ML Winners (2,420g OOS)" },
+    "NCAAB:SMASH":            { bt: "57.6% 6-Pack · 61.4% P1 · 55-66% Unders", alt: "67.8%-74.8% Balls Deep Cushion" },
+    "NCAAB:HOT_STREAK_VETO":  { bt: "48.8% Reg / 46.8% March (Blocked)", alt: "Hard Anti-Chalk Protection" },
+    "NCAAB:REVERSE_STEAM":    { bt: "Blind-Spot Guard (>=-2.0pt Move)", alt: "Protects Unreported Scratches" },
+    "NCAAB:TEASE":            { bt: "52.5% Coin-Flip Buffer (Skipped)", alt: "Below Block 3 SMASH Gates" },
+    "NCAAB:PASS":             { bt: "<= -19.0% EV / Vetoed Trap", alt: "Avoid / Grenades Dodged" },
+    "NCAAB:DIVERGENCE":       { bt: "Quarantined (>6.5 T25 / >8.5 Unrk)", alt: "Unrated & Buy-Game Guard" }
+  };
+
+  function parseLedgerWkNum(entry) {
+    const raw = (entry && (entry.week || entry.week_label)) || "";
+    const s = String(raw).toLowerCase();
+    if (s.includes("wild")) return 19;
+    if (s.includes("div")) return 20;
+    if (s.includes("conf")) return 21;
+    if (s.includes("super")) return 22;
+    const m = s.match(/(\d+)/);
+    return m ? parseInt(m[1], 10) : 14;
+  }
+
+  function computeLiveBadgeRecord(sport, league, badgeKey) {
+    try {
+      const isHoops = (sport === "ncaab" || league === "NCAAB");
+      const rawEntries = isHoops
+        ? (typeof HoopsState !== "undefined" && HoopsState.rawPayload && HoopsState.rawPayload.historical_ledger && HoopsState.rawPayload.historical_ledger.entries)
+        : (typeof AppState !== "undefined" && AppState.rawPayload && AppState.rawPayload.historical_ledger && AppState.rawPayload.historical_ledger.entries);
+      if (!rawEntries || typeof rawEntries !== "object") return null;
+
+      let w = 0, l = 0, bb = 0, altW = 0, altN = 0;
+      const tallyRes = (res, altRes) => {
+        if (res === "HIT" || res === "WIN") w++;
+        else if (res === "BLUE_BALLS") bb++;
+        else if (res === "MISS" || res === "LOSS") l++;
+        else return;
+        if (altRes === "HIT" || altRes === "WIN") { altW++; altN++; }
+        else if (altRes === "MISS" || altRes === "BLUE_BALLS" || altRes === "LOSS") { altN++; }
+      };
+
+      const targetLg = isHoops ? "NCAAB" : (league === "NCAA" ? "NCAA" : "NFL");
+      Object.values(rawEntries).forEach((e) => {
+        if (!e) return;
+        if (!isHoops) {
+          const eLg = String(e.league || "NFL").toUpperCase();
+          if (eLg !== targetLg) return;
+          if (parseLedgerWkNum(e) < 14) return;
+        }
+        const sr = e.spread_record || null;
+        const tr = e.total_record || null;
+        const mr = e.ml_record || null;
+
+        const checkRec = (rec, mkt) => {
+          if (!rec) return;
+          const res = rec.result_tip || rec.result || "";
+          if (!["HIT", "MISS", "BLUE_BALLS", "WIN", "LOSS"].includes(res)) return;
+          const altRes = rec.result_key_alt || rec.result_safe_total || rec.result_floor || "";
+          const ct = String(rec.conv_tier || "").toUpperCase();
+          const cl = String(rec.conv_label || "").toUpperCase();
+          const tb = String(rec.tier_badge || rec.tip_badge || "").toUpperCase();
+          const slot = String(rec.flagship_slot || "").toUpperCase();
+          const isDia = Boolean(rec.is_diamond);
+
+          let hit = false;
+          if (badgeKey === "SMASH") hit = (tb === "SMASH" && mkt !== "ML");
+          else if (badgeKey === "TEASE" || badgeKey === "LEAN") hit = (tb === "TOO_CLOSE" && mkt !== "ML");
+          else if (badgeKey === "PASS") hit = (tb === "PASS" && mkt !== "ML");
+          else if (badgeKey === "DIVERGENCE") hit = (tb === "DIVERGENCE" || Boolean(rec.divergence_quarantined));
+          else if (badgeKey === "MENAGE") hit = slot.includes("MÉNAGE") || slot.includes("MENAGE");
+          else if (badgeKey === "FLEX") hit = Boolean(slot);
+          else if (badgeKey === "ANCHOR") hit = (mkt === "ML" && Boolean(rec.is_fav_anchor || rec.is_rr_anchor));
+          else if (badgeKey === "RAW_DOG_ML" || badgeKey === "SHORT_RAW_DOG_ML" || badgeKey === "ROAD_RAW_DOG_ML") {
+            hit = (mkt === "ML" && Boolean(rec.is_upset_pick || (rec.is_underdog && Number(rec.tip_win_pct || 0) > 50)));
+          }
+          else if (badgeKey === "BLUE_MOON_DOG") hit = (mkt === "SPREAD" && (ct.includes("BLUE_MOON") || cl.includes("BLUE MOON")));
+          else if (badgeKey === "DIAMOND_SPREAD") hit = (mkt === "SPREAD" && (isDia || cl.includes("DIAMOND")));
+          else if (badgeKey === "SNIPESHOT_SPREAD") hit = (mkt === "SPREAD" && tb === "SMASH");
+          else if (badgeKey === "DIAMOND_TOTAL") hit = (mkt === "TOTAL" && (isDia || cl.includes("DIAMOND")));
+          else if (badgeKey === "WIND_UNDER") hit = (mkt === "TOTAL" && (ct.includes("WIND") || cl.includes("WIND")));
+          else if (badgeKey === "SNIPESHOT_TOTAL" || badgeKey === "EARLY_W1_4_TOTAL" || badgeKey === "WIDE_GAP_TOTAL") {
+            hit = (mkt === "TOTAL" && tb === "SMASH" && (badgeKey === "SNIPESHOT_TOTAL" || ct.includes(badgeKey.split("_")[0]) || cl.includes(badgeKey === "EARLY_W1_4_TOTAL" ? "W1-4" : "WIDE")));
+          }
+          else if (badgeKey.startsWith("DIAMOND_") || badgeKey.startsWith("SNIPESHOT_")) {
+            hit = (mkt === "SPREAD" && (ct === badgeKey || cl.includes(badgeKey.replace("DIAMOND_", "").replace("SNIPESHOT_", "").replace(/_/g, " "))));
+          }
+          else if (badgeKey === "TIER_A_X7") hit = (ct === "TIER_A_X7" || cl.includes("X7"));
+          else if (badgeKey === "TIER_B_X10") hit = (ct === "TIER_B_X10" || cl.includes("X10"));
+          else if (badgeKey === "P1_ELITE") hit = (ct === "TIER_A_X7" || ct === "TIER_B_X10" || cl.includes("X7") || cl.includes("X10"));
+          else if (badgeKey === "TIER_C_X1") hit = (ct === "TIER_C_X1" || cl.includes("X1 "));
+          else if (badgeKey === "TIER_D_X2") hit = (ct === "TIER_D_X2" || cl.includes("X2 "));
+          else if (badgeKey === "TIER_E_X5") hit = (ct === "TIER_E_X5" || cl.includes("X5"));
+          else if (badgeKey === "DOME_UNDER") hit = (mkt === "TOTAL" && cl.includes("DOME"));
+          else if (badgeKey === "ZONE7_UNDER") hit = (mkt === "TOTAL" && cl.includes("ZONE"));
+          else if (badgeKey === "SLOW_GRIND_UNDER") hit = (mkt === "TOTAL" && (cl.includes("SLOW") || cl.includes("GRIND")));
+          else if (badgeKey === "HOT_STREAK_VETO") hit = (ct === "HOT_STREAK_VETO" || cl.includes("HOT-STREAK"));
+          else if (badgeKey === "REVERSE_STEAM") hit = (ct === "REVERSE_STEAM_VETO" || cl.includes("REVERSE STEAM"));
+
+          if (hit) tallyRes(res, altRes);
+        };
+
+        checkRec(sr, "SPREAD");
+        checkRec(tr, "TOTAL");
+        checkRec(mr, "ML");
+      });
+
+      const tot = w + l + bb;
+      const scopeLbl = isHoops ? "Live 26-27" : `Live ${targetLg} W14+`;
+      if (tot === 0) {
+        return { label: scopeLbl, text: "0-0 (Pending 1st Final)", color: "var(--text-2)" };
+      }
+      const pct = ((w / tot) * 100).toFixed(1);
+      const recStr = `${w}W-${l}L${bb > 0 ? `-${bb}BB` : ""} (${pct}%)`;
+      const altStr = (altN >= 2 && badgeKey !== "RAW_DOG_ML" && badgeKey !== "ANCHOR")
+        ? ` · Alt ${((altW / altN) * 100).toFixed(0)}%`
+        : "";
+      const col = Number(pct) >= 55.0 ? "var(--emerald)" : (Number(pct) >= 52.4 ? "var(--cyan)" : "var(--gold)");
+      return { label: scopeLbl, text: `${recStr}${altStr}`, color: col };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function appendStatsRows(rows, sport, league, badgeKey) {
+    if (!badgeKey) return;
+    const prefix = (sport === "ncaab" || league === "NCAAB") ? "NCAAB" : (league === "NCAA" ? "NCAA" : "NFL");
+    const btObj = BADGE_BACKTEST_STATS[`${prefix}:${badgeKey}`];
+    if (btObj) {
+      rows.push(row("Backtest % (OOS)", btObj.bt, "var(--emerald)"));
+      if (btObj.alt) rows.push(row("Backtest Detail", btObj.alt, "var(--cyan)"));
+    }
+    const liveObj = computeLiveBadgeRecord(sport, prefix, badgeKey);
+    if (liveObj) {
+      rows.push(row(liveObj.label, liveObj.text, liveObj.color));
+    }
   }
 
   function matchSideProp(props, marketType, lineText) {
@@ -470,6 +661,7 @@
     let head = `WHY ${rawText}?`;
     let tag = ctx.sport === "ncaab" ? "NCAAB" : league;
     let why = "";
+    let statKey = "";
     const rows = [];
 
     if (ctx.matchup) rows.push(row("Matchup", ctx.matchup));
@@ -478,6 +670,7 @@
     if (upper.includes("DIVERGENCE")) {
       head = "WHY MARKET DIVERGENCE?";
       tag = "QUARANTINED";
+      statKey = "DIVERGENCE";
       why =
         (p && Array.isArray(p.gatekeeperFlags) && p.gatekeeperFlags[0]) ||
         "DixPix's pure projection disagrees sharply with Vegas beyond our outlier cap. Quarantined from SMASH, Flagship 6-Pack & Ceilings as a likely blind spot—check late QB, injury, or lineup news before firing.";
@@ -557,6 +750,7 @@
     else if (upper.includes("REVERSE STEAM")) {
       head = "WHY REVERSE STEAM VETO?";
       tag = "BLIND-SPOT GUARD";
+      statKey = "REVERSE_STEAM";
       why =
         "Sharp market money moved >= 2.0 pts (spread) or >= 2.5 pts (total) against our side with no player injury yet priced into star_injury_delta. Automatically downgraded from SMASH to TEASE to protect against unreported scratches.";
       if (g && g.spread_steam_home != null) {
@@ -569,6 +763,7 @@
     else if (upper.includes("HOT-STREAK VETO") || upper.includes("3+W CHALK")) {
       head = "WHY HOT-STREAK VETO?";
       tag = "BLOCK 3 VETO";
+      statKey = "HOT_STREAK_VETO";
       why =
         "Anti-chalk guardrail: blocks SMASH status when backing a favorite riding a 3+ game winning streak. Public recency bias systematically inflates spreads on hot favorites in Men's CBB.";
       if (g) {
@@ -585,23 +780,25 @@
       rows.push(row("Effect", "SMASH blocked on chalk side", "var(--red)"));
     }
 
-    // --- 3b. NFL v253.2 & NCAA v1.0 DIAMOND, SNIPESHOT, GUARDS & COMBINATORIC ANCHOR ---
+    // --- 3b. NFL v253.2 & NCAA v1.1 LCD (61%-71%) DIAMOND, SNIPESHOT, GUARDS & ANCHOR ---
     else if (upper.includes("NY6/CFP") || upper.includes("NY6_CFP")) {
       head = "WHY NY6 / CFP GUARD?";
-      tag = "NCAA v1.0 GUARD";
+      tag = "NCAA v1.1 GUARD";
+      statKey = "NY6_CFP_GUARD";
       why =
         "Quarantines NY6 and College Football Playoff spreads & MLs from SMASH/Anchor status. Across 23 seasons of real lines, NY6/CFP spreads hit just 40.86% (-21.99% ROI) due to hyper-efficient market pricing and month-long prep variance.";
-      rows.push(row("23-Yr Historical Trap", "40.86% ATS (-21.99% ROI)", "var(--gold)"));
       rows.push(row("Effect", "Spread & ML SMASH quarantined", "var(--gold)"));
     } else if (upper.includes("BOWL DOG GUARD") || upper.includes("BOWL GUARD")) {
       head = "WHY BOWL DOG GUARD?";
       tag = "NON-CFP VETO";
+      statKey = "BOWL_DOG_GUARD";
       why =
         "Protects against Non-CFP Bowl underdog blowouts caused by transfer-portal attrition, opt-outs, QB1 scratches, head-coach departures, or >= 2.0-pt sharp reverse steam against the dog.";
       rows.push(row("Trigger", "Portal / HC / QB1 Attrition or Rev Steam", "var(--red)"));
     } else if (upper.includes("ROSTER CLIFF")) {
       head = "WHY ROSTER CLIFF (ALL-POS 3-PATH FIB5)?";
       tag = "NFL v253.2 WIRE";
+      statKey = "DIAMOND_SPREAD";
       why =
         "Verified pre-game injury/depth cliff detected across any of the 12 NFL position groups (QB, WR, RB, TE, OT, IOL, EDGE, IDL, LB, CB, S, K) using 3-Path replacement math (Current -> Vet L3 -> Draft Pedigree) and the 5-Game Golden-Ratio Fibonacci Fade [1.00, 0.62, 0.38, 0.24, 0.15, 0.00].";
       rows.push(row("Fade Window", "Games 1–5 (100% baked by Game 6+)", "var(--cyan)"));
@@ -611,73 +808,146 @@
       why =
         "Late regular-season (Weeks 17–18) playoff-seeding rest & motivation guardrail protecting against unpriced starter resting or tanking incentives.";
       rows.push(row("Effect", "Tightens SMASH & ML conviction gates", "var(--gold)"));
-    } else if (upper.includes("STRETCH CORE")) {
-      head = "WHY DIAMOND STRETCH CORE?";
-      tag = "NCAA v1.0 DIAMOND";
+    } else if (upper.includes("HOT DOG")) {
+      head = "WHY DIAMOND HOT DOG?";
+      tag = "NCAA v1.1 DIAMOND";
+      statKey = "DIAMOND_HOT_DOG";
       why =
-        "NCAA v1.0 Late-Season Stretch Core (Weeks 12–15 & Conference Championships): Pure Layer-1 C4 physics divergence >= 3.50 pts with C4 & C8 dual-core directional agreement.";
-      rows.push(row("23-Yr Verified ATS", "55.31% Full (55.30% Pre / 55.32% Post-NIL)", "var(--emerald)"));
-    } else if (upper.includes("ELITE RESIDUAL")) {
-      head = "WHY DIAMOND ELITE RESIDUAL?";
-      tag = "NCAA v1.0 DIAMOND";
+        "Highest-conviction NCAA v1.1 LCD convergence: Underdog riding a +2 or better win-streak edge where Pure Layer-1 C4 physics (Ridge + EPA + Trench + ST) beats Vegas by >= 4.0 pts. Market consistently underprices hot underdogs against brand-name chalk.";
+      rows.push(row("Profitable Seasons", "18 of 22 Seasons (+32.4% to +36.7% ROI)", "var(--gold)"));
+    } else if (upper.includes("W1-4 BIG DOG")) {
+      head = "WHY DIAMOND W1-4 BIG DOG?";
+      tag = "NCAA v1.1 DIAMOND";
+      statKey = "DIAMOND_EARLY_BIG_DOG";
       why =
-        "NCAA v1.0 Layer-2 C8 Market-Residual outlier (>= 2.25 pts) backed by era-invariant Stuff Rate, Line Yards, Special Teams EPA, and Talent/Portal priors (favorites strictly require Trench/ST >= +1.0 outside W5–11 mid-band traps).";
-      rows.push(row("Post-NIL Verified", "54.4% ATS · Zero Box-Score Leakage", "var(--emerald)"));
+        "Early-Season Big Dog (Weeks 1–4, Dog >= +10.5) backed by Dual-Core agreement (C8 >= 1.5 & Pure L1 C4 >= 2.5). Exploits inflated early-season favorite lines priced on preseason reputation rather than trench & efficiency physics.";
+      rows.push(row("Profitable Seasons", "14 of 22 Seasons (+32.2% ROI)", "var(--gold)"));
+    } else if (upper.includes("UNRANKED ROAD DOG")) {
+      head = "WHY DIAMOND UNRANKED ROAD DOG?";
+      tag = "NCAA v1.1 DIAMOND";
+      statKey = "DIAMOND_UNRK_ROAD_DOG";
+      why =
+        "Both teams unranked + Road Underdog backed by Dual-Core convergence (C8 >= 1.5 & C4 >= 2.5). Exploits the softest liquidity pocket on the FBS board where home-field reputation gets overbet.";
+      rows.push(row("Profitable Seasons", "18 of 20 Seasons (+21.2% to +28.4% ROI)", "var(--gold)"));
+    } else if (upper.includes("CORE SHORT DOG")) {
+      head = "WHY DIAMOND CORE SHORT DOG?";
+      tag = "NCAA v1.1 DIAMOND";
+      statKey = "DIAMOND_CORE_SHORT_DOG";
+      why =
+        "Mid-Season Core Short Dog (Weeks 5–11, Dog <= +7.0) with strong Dual-Core agreement (C8 >= 2.0 & C4 >= 3.0). Climbed even higher in the NIL/Portal era (70.7% Post-NIL).";
+      rows.push(row("Profitable Seasons", "17 of 21 Seasons (+23.5% ROI)", "var(--gold)"));
+    } else if (upper.includes("TRENCH SHORT DOG")) {
+      head = "WHY DIAMOND TRENCH SHORT DOG?";
+      tag = "NCAA v1.1 DIAMOND";
+      statKey = "DIAMOND_TRENCH_SHORT_DOG";
+      why =
+        "Short Underdog (<= +7.0) with verified Trench superiority (Stuff Rate > +2% AND Line Yards/Carry > +0.25) plus C8 >= 2.0 (or Dual C8>=1.5 & C4>=2.5).";
+      rows.push(row("Profitable Seasons", "18 of 22 Seasons (+21.2% ROI)", "var(--gold)"));
+    } else if (upper.includes("TRENCH DOG")) {
+      head = "WHY SNIPESHOT TRENCH DOG?";
+      tag = "NCAA v1.1 SNIPESHOT";
+      statKey = "SNIPESHOT_TRENCH_DOG";
+      why =
+        "Workhorse weekly NCAA v1.1 LCD Sniper (~23 picks/yr): Underdog with C8 residual >= 1.50 AND verified Stuff Rate + Line Yards trench dominance.";
+      rows.push(row("Profitable Seasons", "18 of 22 Seasons (+17.1% ROI · 316-199)", "var(--cyan)"));
+    } else if (upper.includes("4-PILLAR DOG")) {
+      head = "WHY SNIPESHOT 4-PILLAR DOG?";
+      tag = "NCAA v1.1 SNIPESHOT";
+      statKey = "SNIPESHOT_4PILLAR_DOG";
+      why =
+        "Underdog backed by Dual-Core (C8 >= 2.0 & C4 >= 3.0) AND >= 4 independent confirming physical pillars (C4 Edge, Stuff Rate, Line Yards, ST EPA, QB QBR, Talent).";
+      rows.push(row("Profitable Seasons", "20 of 22 Seasons (Most Consistent NCAA Tier)", "var(--cyan)"));
+    } else if (upper.includes("UNRK SHORT DOG")) {
+      head = "WHY SNIPESHOT UNRK SHORT DOG?";
+      tag = "NCAA v1.1 SNIPESHOT";
+      statKey = "SNIPESHOT_UNRK_SHORT_DOG";
+      why =
+        "Both teams unranked + Short Underdog (<= +7.0) backed by Dual-Core convergence (C8 >= 1.5 & C4 >= 2.5). Hits 77.8% on +6 Alts across 428 games.";
+      rows.push(row("Profitable Seasons", "18 of 22 Seasons (262-166)", "var(--cyan)"));
+    } else if (upper.includes("ROAD RAW DOG")) {
+      head = "WHY DIAMOND ROAD RAW DOG ML?";
+      tag = "NCAA v1.1 DIAMOND ML";
+      statKey = "ROAD_RAW_DOG_ML";
+      why =
+        "Road Underdog (<= +3.5 / <= +185) where BOTH Layer-1 C4 and Layer-2 C8 flip the road dog into an outright favorite with >= 2.0 pts of C4 edge.";
+      rows.push(row("Rule Gate", "Road Dog <= +3.5 · Dual-Core Outright Flip", "var(--gold)"));
     } else if (upper.includes("SHORT RAW DOG")) {
       head = "WHY DIAMOND SHORT RAW DOG ML?";
-      tag = "NCAA v1.0 DIAMOND";
+      tag = "NCAA v1.1 DIAMOND ML";
+      statKey = "SHORT_RAW_DOG_ML";
       why =
-        "NCAA v1.0 Short Underdog Moneyline flip: Vegas underdog <= +3.5 (<= +185) where Layer-2 C8 flips the dog into an outright favorite with >= 1.25 pts of spread edge.";
-      rows.push(row("23-Yr Verified SU", "58.39% SU (~+24.8% ROI) · 60.0% Post-NIL", "var(--emerald)"));
-    } else if (upper.includes("RANKED DOG ML")) {
-      head = "WHY DIAMOND RANKED DOG ML?";
-      tag = "NCAA v1.0 DIAMOND";
-      why =
-        "NCAA v1.0 Top-25 Underdog Ambush: Ranked underdog facing an unranked favorite (<= +200 ML) with >= 0.75 pts C8 edge and >= 44% outright win probability.";
-      rows.push(row("Post-NIL Profile", "~+12.7% Est. ROI (DOG_TOP25_ONLY)", "var(--emerald)"));
+        "Short Underdog Moneyline flip (<= +3.5 / <= +185) where Layer-2 C8 flips the dog into an outright favorite with >= 1.50 pts of edge (or Conference-Game flip).";
+      rows.push(row("Rule Gate", "Dog <= +3.5 · C8 Outright Flip", "var(--gold)"));
     } else if (upper.includes("EARLY W1-4")) {
       head = "WHY DIAMOND EARLY W1-4 TOTAL?";
-      tag = "NCAA v1.0 TOTALS";
+      tag = "NCAA v1.1 TOTALS";
+      statKey = "EARLY_W1_4_TOTAL";
       why =
-        "NCAA v1.0 Early-Season Totals (Weeks 1–4): |T1 gap| >= 2.50 pts exploiting early-season market miscalibration before sportsbook tempo/scoring priors fully converge.";
-      rows.push(row("23-Yr Verified", "60.09% (+14.71% ROI) · 72.5% +4.0 Safe", "var(--emerald)"));
+        "NCAA v1.1 Early-Season Totals (Weeks 1–4): |T1 gap| >= 2.50 pts exploiting early-season market miscalibration before sportsbook tempo/scoring priors fully converge.";
     } else if (upper.includes("WIDE-GAP")) {
       head = "WHY DIAMOND WIDE-GAP TOTAL?";
-      tag = "NCAA v1.0 TOTALS";
+      tag = "NCAA v1.1 TOTALS";
+      statKey = "WIDE_GAP_TOTAL";
       why =
-        "NCAA v1.0 Wide-Gap Totals trigger: clean T1 Fair Total diverges >= 4.50 pts (up to 7.5 cap) from Vegas with Dome-Under trap retired and Service Academy penalty calibrated.";
-      rows.push(row("23-Yr Verified", "55.12% (+5.24% ROI excl. 55.5)", "var(--emerald)"));
-    } else if (upper.includes("BLUE MOON") || upper.includes("BLUE-MOON") || upper.includes("GALE") || upper.includes("DOUBLE-UNDER")) {
+        "NCAA v1.1 Wide-Gap Totals trigger: clean T1 Fair Total diverges >= 4.50 pts (up to 7.5 cap) from Vegas with Dome-Under trap retired and Service Academy penalty calibrated.";
+    } else if (upper.includes("WIND-ALIGNED") || upper.includes("WIND UNDER") || upper.includes("GALE")) {
+      head = `WHY ${rawText}?`;
+      tag = upper.includes("DIAMOND") || upper.includes("GALE") ? "DIAMOND TOTALS" : "SNIPESHOT TOTALS";
+      statKey = league === "NCAA" ? "SNIPESHOT_TOTAL" : "WIND_UNDER";
+      why =
+        "Outdoor sustained/effective wind (>= 12–15 mph) or heavy storm drag aligned with DixPix's Under projection. Suppresses downfield passing, kicking accuracy, and scoring tempo.";
+    } else if (upper.includes("BLUE MOON") || upper.includes("BLUE-MOON") || upper.includes("DOUBLE-UNDER") || upper.includes("DIAMOND")) {
       head = `WHY ${rawText}?`;
       tag = "DIAMOND TIER";
+      statKey = upper.includes("RAW DOG") || upper.includes("ML")
+        ? "RAW_DOG_ML"
+        : (upper.includes("UNDER") || upper.includes("OVER") || upper.includes("TOTAL") ? "DIAMOND_TOTAL" : (upper.includes("DOG") ? "BLUE_MOON_DOG" : "DIAMOND_SPREAD"));
       why =
         league === "NCAA"
-          ? "NCAA v1.0 Diamond Blue Moon Dog: Underdog with Layer-2 C8 residual >= 1.50 pts (or >= 1.25 + Trench/ST >= +1.0) verified across 23 seasons (54.3% Full / 55.1% Post-NIL), or Gale/Storm outdoor Under (>= 18 mph)."
-          : "NFL v253.2 Diamond in the Rough ('Once in a Blue Moon'): highest-conviction multi-factor convergence verified across 25 NFL seasons (6,721 games). Fires on Underdog/Dome-Cold/Playoff Core >=3.0 spreads, Heavy OL+K or Gale Wind >=18 / Double-Under totals, or p>=55% / Playoff Dual-Core Raw Dog MLs.";
-      rows.push(row("Verified Tier", league === "NCAA" ? "55.1% Post-NIL ATS · 67.7% +3.5 Alt" : "66–76% Spreads · 60–70% Totals · +32–50% ML ROI", "var(--emerald)"));
-    } else if (upper.includes("FAV CONFLUENCE") || upper.includes("DOG SMASH") || upper.includes("SNIPESHOT")) {
+          ? "NCAA v1.1 LCD Diamond Tier: Multi-pillar zero-leakage convergence verified at 63.5%–71.6% Straight (-110) and 75%–81% on +6 Alts across 23 seasons (Pre-NIL & Post-NIL)."
+          : "NFL v253.2 Diamond in the Rough ('Once in a Blue Moon'): highest-conviction multi-factor convergence verified across 12–20 NFL seasons (62.0%–64.8% Spreads, 59.2%–65.0% Totals, 78%–80% +6 Alts).";
+    } else if (upper.includes("SNIPESHOT")) {
       head = `WHY ${rawText}?`;
       tag = "WEEKLY SNIPESHOT";
+      statKey = (upper.includes("UNDER") || upper.includes("OVER") || upper.includes("TOTAL")) ? "SNIPESHOT_TOTAL" : (league === "NCAA" ? "SNIPESHOT_TRENCH_DOG" : "SNIPESHOT_SPREAD");
       why =
         league === "NCAA"
-          ? "NCAA v1.0 Snipeshot Tier: Underdog with C8 >= 1.00 (54.3% Full / 55.1% Post-NIL), Strict Favorite Confluence (C8 >= 2.0 + C4 >= 2.5 + Trench/ST >= +1.0 outside W5–11 trap), or Block-3 Totals (Wind >= 15, Dry Over >= +3.0, Alt Z7+ Under, High-Total >= 60 Under)."
-          : "NFL v253.2 Weekly Snipeshot: disciplined conviction tier verified across 25 NFL seasons. Requires Core >=3.0 or Dual-Core (B0 & C4 same side >=2.5) on spreads, Pure 3-Pillar Totals (Wind>=15, OL+K<=-0.35, Calm Mkt-Rev>=2.5), or k_ML=0.140 Dog ML EV>=10%.";
-      rows.push(row("Verified Tier", league === "NCAA" ? "54.2% Dog EB · 54.0% Block-3 Totals" : "59.9% Spreads · 56.5% Totals · +19.9% ML ROI", "var(--cyan)"));
+          ? "NCAA v1.1 LCD Weekly Snipeshot: Disciplined multi-factor convergence verified at 61.2%–62.4% Straight (-110) and 74%–78% on +6 Alts across 18–20 of 22 seasons."
+          : "NFL v253.2 Weekly Snipeshot: Disciplined conviction tier verified at 60.8% Spreads (78.0% +6 Alt) and 57.9% Totals (69.6% +4 Safe) across the Snap Era.";
     } else if (upper.includes("ANCHOR")) {
       head = "WHY COMBINATORIC PARLAY ANCHOR?";
-      tag = league === "NCAA" ? "NCAA v1.0 ANCHOR" : "NFL v253.2 ANCHOR";
+      tag = league === "NCAA" ? "NCAA v1.1 ANCHOR" : "NFL v253.2 ANCHOR";
+      statKey = "ANCHOR";
       why =
         league === "NCAA"
-          ? "NCAA v1.0 calibrated favorite anchor (-181 to -350 with EV >= +2.5% or C8 >= 1.50 + Trench aligned, non-NY6). Built to stabilize multi-leg Round Robin, Patent, Yankee, Lucky 15, Lucky 31, and Heinz tickets."
-          : "NFL v253.2 calibrated favorite anchor (-181 to -350 with >= 0% EV at k_ML = 0.140; 73.0% hit rate across 5/5 profitable 5-year eras). Designed to anchor Round Robin, Patent, Yankee, Lucky 15, Lucky 31, and Heinz tickets.";
+          ? "NCAA v1.1 calibrated favorite anchor (-181 to -350 with EV >= +2.5% or C8 >= 1.50 + Trench aligned, non-NY6). Built to stabilize multi-leg Round Robin, Patent, Yankee, Lucky 15, Lucky 31, and Heinz tickets."
+          : "NFL v253.2 calibrated favorite anchor (-181 to -350 with EV >= +2.5% or sp_edge >= 1.25 + Roster Cliff). Built to stabilize Round Robin, Patent, Yankee, Lucky 15, Lucky 31, and Heinz tickets.";
       rows.push(row("Eligible Tickets", "RR / Patent / Yankee / Lucky 15 / Lucky 31 / Heinz", "var(--cyan)"));
-      rows.push(row("Calibration", league === "NCAA" ? "k_ML = 0.105 (Non-NY6 Only)" : "k_ML = 0.140 · 73.0% 25-Yr Hit%", "var(--emerald)"));
+    } else if (upper.includes("DOME") && upper.includes("UNDER")) {
+      head = "WHY DOME SIGHTLINE UNDER?";
+      tag = "MARCH MADNESS ELITE";
+      statKey = "DOME_UNDER";
+      why =
+        "March Madness NFL Dome Sightline Under (Alamodome, Lucas Oil, Superdome, State Farm): vast stadium depth perception suppresses 3PT shooting eFG% when T1 Asymmetric Tempo leans Under (>= 2.5 pts).";
+    } else if (upper.includes("ZONE-7") || upper.includes("ZONE 7") || upper.includes("MOUNTAIN UNDER")) {
+      head = "WHY ZONE-7 MOUNTAIN UNDER?";
+      tag = "ALTITUDE TOTALS";
+      statKey = "ZONE7_UNDER";
+      why =
+        "High-altitude venue (Zone 7+ Mountain Ascent, >= 10 GP) aligned with a T1 Asymmetric Tempo Under (>= 2.5 pts). Thin air induces 2H leg fatigue and flat jump shots.";
+    } else if (upper.includes("SLOW-GRIND") || upper.includes("SLOW GRIND")) {
+      head = "WHY SLOW-GRIND UNDER?";
+      tag = "TEMPO TOTALS SMASH";
+      statKey = "SLOW_GRIND_UNDER";
+      why =
+        "Confirmed half-court grind (slow_pace <= 65.0, avg_pace <= 68.5, avg_ftr <= 35.0, >= 10 GP) aligned with T1 Under (>= 3.0 pts). Crushes even harder in Conference Tournaments & March Madness.";
     }
 
     // --- 4. TIER A · P1 ELITE (CBB) ---
     else if (upper.includes("TIER A")) {
       head = "WHY TIER A · P1 ELITE?";
       tag = "ELITE CONVERGENCE";
+      statKey = "TIER_A_X7";
       why =
         "Top-tier Men's CBB Block 3 convergence (X7): fades a 3+ win-streak opponent with a verified Last-5-Min Clutch FT% edge (>= 0.35), >= 1.5 pt Ridge gap, >= 8 GP, and <= 12.5 spread cap.";
       rows.push(row("Verified Hit Rate", "62.6%–63.0% (-110) | 74.8% Alt", "var(--emerald)"));
@@ -697,6 +967,7 @@
     else if (upper.includes("TIER B") || upper.includes("P1 ELITE")) {
       head = "WHY P1 ELITE · TIER B?";
       tag = "BLOCK 3 ELITE";
+      statKey = upper.includes("TIER B") ? "TIER_B_X10" : "P1_ELITE";
       why =
         "Verified Tier B convergence (X10): tight spread (<= 6.5) with >= 1.5 pt Ridge gap, >= 10 GP maturity, Clutch Closer edge (>= 0.45), and Press/Zone style edge (>= 0.40).";
       rows.push(row("Verified Hit Rate", "56.0%–61.4% (-110) | 67.9%–71.4% Alt", "var(--cyan)"));
@@ -707,6 +978,7 @@
     else if (upper.includes("X7") || (upper.includes("FADE HOT") && upper.includes("CLUTCH"))) {
       head = "WHY X7 FADE HOT + CLUTCH FT?";
       tag = "TIER A SIGNAL";
+      statKey = "TIER_A_X7";
       why =
         "Triggers when fading an opponent inflated by a 3+ game win streak while holding a meaningful M12 Clutch Free Throw % advantage in the final 5 minutes.";
       rows.push(row("Out-of-Sample", "62.6% (-110) · 74.8% Alt", "var(--emerald)"));
@@ -726,6 +998,7 @@
     else if (upper.includes("X5") || upper.includes("PRESS/ZONE")) {
       head = "WHY X5 PRESS / ZONE EDGE?";
       tag = "SCHEME MISMATCH";
+      statKey = "TIER_E_X5";
       why =
         "Defensive scheme mismatch detected by Block 3: one team's Press or Zone defense directly exploits the opponent's ball-handling, turnover rate, or perimeter shot profile.";
       if (g) {
@@ -746,6 +1019,7 @@
     else if (/\bX\d+\b/.test(upper)) {
       head = `WHY ${rawText}?`;
       tag = "BLOCK 3 SIGNAL";
+      statKey = upper.includes("X10") ? "TIER_B_X10" : (upper.includes("X2") ? "TIER_D_X2" : (upper.includes("X1") ? "TIER_C_X1" : "SMASH"));
       why =
         "Verified Men's CBB Block 3 convergence trigger combining core efficiency margin with situational, defensive-style, pace, or late-game free-throw edges.";
       rows.push(row("Trigger", rawText, "var(--cyan)"));
@@ -755,6 +1029,7 @@
     else if (upper.includes("MÉNAGE") || upper.includes("MENAGE")) {
       head = `WHY ${rawText}?`;
       tag = "TOP 3 CORE";
+      statKey = "MENAGE";
       why =
         "Ménage à Trois: one of the top 3 pre-kickoff/pre-tip plays on the entire board, ranked by highest non-quarantined Tip EV% (Football) or Block 3 Convergence Priority (Men's CBB). Strictly 1 play per game.";
       if (p) {
@@ -764,6 +1039,7 @@
     } else if (upper.includes("FLEX")) {
       head = `WHY ${rawText}?`;
       tag = "6-PACK FLEX";
+      statKey = "FLEX";
       why =
         "Slots #4–#6 rounding out the Flagship 6-Pack with balanced Spread/Total exposure, excluding extreme divergence outliers and blocked traps.";
       if (p) {
@@ -776,6 +1052,7 @@
     else if (upper.includes("RAW DOG") || upper.includes("UPSET")) {
       head = "WHY RAW DOG?";
       tag = "OUTRIGHT DOG";
+      statKey = (league === "NCAA") ? "SHORT_RAW_DOG_ML" : "RAW_DOG_ML";
       why =
         league === "NCAA"
           ? "DixPix projects this Vegas underdog to win outright on the Moneyline, clearing the ≥ 58.7% NCAA outright win-probability floor and ≤ +300 odds cap."
@@ -790,6 +1067,7 @@
     else if (upper === "SMASH") {
       head = `WHY SMASH${ctx.cellLine ? ` (${ctx.cellLine})` : ""}?`;
       tag = "HIGH CONVICTION";
+      statKey = "SMASH";
       why =
         ctx.sport === "ncaab"
           ? "Cleared all Men's CBB Block 3 conviction & EV gates with zero divergence quarantine or Hot-Streak Veto."
@@ -801,9 +1079,18 @@
       } else if (ctx.cellFoot) {
         rows.push(row("Model Projection", ctx.cellFoot, "var(--emerald)"));
       }
+    } else if (upper === "LEAN") {
+      head = `WHY LEAN${ctx.cellLine ? ` (${ctx.cellLine})` : ""}?`;
+      tag = "DIRECTIONAL LEAN";
+      statKey = "LEAN";
+      why =
+        "Real directional model edge (1.0+ pt NFL / 1.75+ pt NCAA) sitting below our tightened 61%+ SMASH/Snipeshot gate. Monitor Wed–Fri injury/weather updates or use in alt cushions/teasers.";
+      if (ctx.cellMarket) rows.push(row("Market", `${ctx.cellMarket} · ${ctx.cellLine}`));
+      if (p) rows.push(row("Win% · EV%", `${Number(p.activeModelPct ?? p.tipModelPct ?? 0).toFixed(1)}% · ${fmtSigned(p.evPct ?? p.tipEvPct, 1)}%`, "var(--cyan)"));
     } else if (upper === "TEASE" || upper === "TOO_CLOSE") {
       head = `WHY TEASE${ctx.cellLine ? ` (${ctx.cellLine})` : ""}?`;
-      tag = "SKIP / LEAN ONLY";
+      tag = "SKIP / NO BET";
+      statKey = "TEASE";
       why =
         "All Tease, No Squeeze: sits in the -18.9% to +9.9% EV buffer (or below ML credibility floor) where sportsbook juice eats the edge. Quarantined out of core Ledger hit rates so coin-flips don't dilute conviction plays.";
       if (ctx.cellMarket) rows.push(row("Market", `${ctx.cellMarket} · ${ctx.cellLine}`));
@@ -816,6 +1103,7 @@
     } else if (upper === "PASS") {
       head = `WHY PASS${ctx.cellLine ? ` (${ctx.cellLine})` : ""}?`;
       tag = "PUBLIC TRAP";
+      statKey = "PASS";
       why =
         (p && Array.isArray(p.gatekeeperFlags) && p.gatekeeperFlags[0]) ||
         "Definitive fade: Model EV drops to ≤ -19.0% (exact -110 mirror of SMASH) or trips a hard guardrail veto. Backing the opposite side qualifies for Porky's Safe Floor Fades.";
@@ -940,6 +1228,8 @@
       tag = "CLASSIFICATION";
       why = "Active DixPix model classification or status tag assigned to this matchup by the live quantitative engine.";
     }
+
+    if (statKey) appendStatsRows(rows, ctx.sport, league, statKey);
 
     return `
       <div class="dp-pop-head"><span>${esc(head)}</span><span>${esc(tag)}</span></div>
