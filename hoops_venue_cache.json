@@ -323,6 +323,12 @@
     "lon": -104.82,
     "tz": -7
   },
+  "columbia|mo|usa": {
+    "elev_m": 215,
+    "lat": 38.95,
+    "lon": -92.33,
+    "tz": -6
+  },
   "columbia|sc|usa": {
     "elev_m": 89,
     "lat": 34.0,
@@ -466,6 +472,12 @@
     "lat": 31.76,
     "lon": -106.49,
     "tz": -7
+  },
+  "elon|nc|usa": {
+    "elev_m": 215,
+    "lat": 36.1,
+    "lon": -79.51,
+    "tz": -5
   },
   "erie|pa|usa": {
     "elev_m": 199,
@@ -1013,6 +1025,12 @@
     "lon": -79.06,
     "tz": -5
   },
+  "norfolk|va|usa": {
+    "elev_m": 2,
+    "lat": 36.85,
+    "lon": -76.29,
+    "tz": -5
+  },
   "normal|il|usa": {
     "elev_m": 244,
     "lat": 40.51,
@@ -1161,6 +1179,12 @@
     "elev_m": 567,
     "lat": 37.13,
     "lon": -80.58,
+    "tz": -5
+  },
+  "raleigh|nc|usa": {
+    "elev_m": 96,
+    "lat": 35.77,
+    "lon": -78.64,
     "tz": -5
   },
   "reno|nv|usa": {
