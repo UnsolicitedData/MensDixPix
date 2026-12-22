@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE -- DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v253.0 -- 25-YR EB CLIFFS + CALIBRATED DIAMOND DOG ML + COMBINATORIC ANCHOR + k_ML=0.140 | NCAAF v253.1 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
+DIXPIX QUANTITATIVE ENGINE -- DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v253.3 -- FAIL-CLOSED ESPN-ROSTER BOWL WIRE + STALE GHOST PURGE + ZERO-BLEED FOOTBALL FIREWALL | 25-YR EB CLIFFS + CALIBRATED DIAMOND DOG ML + COMBINATORIC ANCHOR + k_ML=0.140 | NCAAF v253.1 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -1696,9 +1696,13 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
         "indiana", "colorado", "north carolina", "south carolina", "virginia"
     }
     short_school_aliases = {
-        "smu", "lsu", "byu", "tcu", "usc", "ucf", "uab", "usf", "fau", "fiu",
+        "asu", "smu", "lsu", "byu", "tcu", "usc", "ucf", "uab", "usf", "fau", "fiu",
         "cal", "unc", "pitt", "ucla", "unlv", "utep", "utsa", "army", "navy",
-        "duke", "rice", "troy", "uconn", "umass", "utah", "iowa", "ohio", "ole miss"
+        "duke", "rice", "troy", "uconn", "umass", "utah", "iowa", "ohio", "ole miss",
+        "wsu", "osu", "fsu", "wvu", "ksu", "isu", "msu", "bsu", "csu", "usu",
+        "unm", "niu", "wmu", "emu", "cmu", "bgsu", "wku", "odu", "jmu", "ecu",
+        "mtsu", "shsu", "txst", "usm", "ulm", "ull", "nd", "ou", "uk", "gt",
+        "vt", "bc", "uva", "syr", "orst", "wash", "uw"
     }
 
     for g in ncaa_odds:
@@ -1775,6 +1779,29 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
     if not scheduled_teams:
         return {}
 
+    # Build complete 138-team FBS alias registry so ANY unscheduled team heading resets active_tc immediately (zero bleed!)
+    all_fbs_alias_to_code = dict(heading_alias_to_code)
+    for _reg_nm, _reg_m in NCAA_TEAM_REGISTRY.items():
+        _rc = ESPN_CODE_MAP.get(str(_reg_m.get("code") or "").upper(), str(_reg_m.get("code") or "").upper())
+        if not _rc:
+            continue
+        _rn = normalize_team_key(_reg_nm)
+        _rt = _rn.split()
+        _rsch = " ".join(_rt[:-1]) if len(_rt) >= 2 else _rn
+        if len(_rt) >= 3 and _rt[-2] in (
+            "crimson", "fighting", "demon", "red", "golden", "blue", "yellow", "green",
+            "tar", "sun", "horned", "nittany", "mean", "ragin", "black", "scarlet", "wake"
+        ):
+            _rsch = " ".join(_rt[:-2])
+        for _cand_a in (_rn, _rsch, _rc.lower()):
+            if _cand_a and (len(_cand_a) >= 4 or _cand_a in short_school_aliases):
+                all_fbs_alias_to_code.setdefault(_cand_a, _rc)
+    if ncaa_v250_state:
+        for _snm, _srec in (ncaa_v250_state.get("by_name") or {}).items():
+            _sc = ESPN_CODE_MAP.get(str((_srec or {}).get("code") or "").upper(), str((_srec or {}).get("code") or "").upper())
+            if _sc and _snm and len(_snm) >= 4:
+                all_fbs_alias_to_code.setdefault(_snm, _sc)
+
     raw_owner_map = (ncaa_v250_state or {}).get("player_owner_map") or {}
     player_owner_map = {}
     for p_k, codes in raw_owner_map.items():
@@ -1783,6 +1810,58 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
             player_owner_map[clean_pk] = {ESPN_CODE_MAP.get(str(c).upper(), str(c).upper()) for c in (codes or []) if c}
     for q_k, q_codes in qb1_owner_map.items():
         player_owner_map.setdefault(q_k, set()).update(q_codes)
+
+    # Fetch official $0 ESPN 2026 active rosters for scheduled bowl teams so player ownership is 100% fail-closed!
+    verified_roster_teams = set()
+    def _fetch_espn_scheduled_rosters():
+        code_to_tid = {}
+        try:
+            rt = requests.get("https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams?groups=80&limit=200", headers=HEADERS, timeout=9)
+            if rt.status_code == 200:
+                for sp_b in (rt.json().get("sports") or []):
+                    for lg_b in (sp_b.get("leagues") or []):
+                        for tw in (lg_b.get("teams") or []):
+                            t = tw.get("team") or {}
+                            ab = ESPN_CODE_MAP.get(str(t.get("abbreviation") or "").upper(), str(t.get("abbreviation") or "").upper())
+                            tid = str(t.get("id") or "").strip()
+                            if ab and tid and ab in scheduled_teams:
+                                code_to_tid[ab] = tid
+                            elif tid:
+                                dn = normalize_team_key(t.get("displayName") or t.get("name") or "")
+                                hit_tc = alias_to_code.get(dn) or heading_alias_to_code.get(dn)
+                                if hit_tc and hit_tc in scheduled_teams:
+                                    code_to_tid[hit_tc] = tid
+        except Exception:
+            pass
+        if not code_to_tid:
+            return {}, set()
+
+        def _pull_one_roster(item):
+            tc_r, tid_r = item
+            p_set = set()
+            try:
+                rr = requests.get(f"https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{tid_r}/roster", headers=HEADERS, timeout=7)
+                if rr.status_code != 200:
+                    return tc_r, p_set
+                for grp in (rr.json().get("athletes") or []):
+                    for ath in (grp.get("items") or []):
+                        for nm_k in ("fullName", "displayName", "shortName"):
+                            nv = re.sub(r"[^a-z0-9 ]", "", str(ath.get(nm_k) or "").lower()).strip()
+                            if nv and len(nv) >= 4:
+                                p_set.add(nv)
+            except Exception:
+                pass
+            return tc_r, p_set
+
+        roster_owners = {}
+        loaded_tcs = set()
+        with ThreadPoolExecutor(max_workers=10) as rpool:
+            for tc_r, p_set in rpool.map(_pull_one_roster, list(code_to_tid.items())):
+                if len(p_set) >= 25:
+                    loaded_tcs.add(tc_r)
+                    for pn_r in p_set:
+                        roster_owners.setdefault(pn_r, set()).add(tc_r)
+        return roster_owners, loaded_tcs
 
     team_intel = {
         tc: {
@@ -1869,26 +1948,33 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
                 return True
         return False
 
-    def _verify_player_team(tc, pname):
-        """Verifies player belongs to tc via SportsDataverse FBS roster map; re-attributes or drops mismatches."""
+    def _verify_player_team(tc, pname, strict_html_tracker=False):
+        """v253.3 FAIL-CLOSED Roster Verification:
+        Cross-checks player against SportsDataverse stats + live 2026 ESPN team rosters.
+        On HTML tracker pages (ActionNet/Covers/RosterWatch/PFN/SBD/Fox), a player MUST be
+        verified on tc's 2026 roster/stats (or unambiguously on one scheduled team's roster);
+        unverified/other-school players (e.g. Minnesota QB or Auburn K) are DROPPED immediately."""
         p_norm = re.sub(r"[^a-z0-9 ]", "", str(pname or "").lower()).strip()
         if not p_norm or p_norm in ("qb1", "k1"):
-            return tc
+            return None if strict_html_tracker else tc
         owners = player_owner_map.get(p_norm)
-        if not owners:
-            return tc
-        if tc in owners:
-            return tc
-        sched_owners = sorted(o for o in owners if o in scheduled_teams)
-        if len(sched_owners) == 1:
-            return sched_owners[0]
-        return None
+        if owners:
+            if tc in owners:
+                return tc
+            sched_owners = sorted(o for o in owners if o in scheduled_teams)
+            if len(sched_owners) == 1:
+                return sched_owners[0]
+            return None
+        # Fail-CLOSED on public HTML trackers whenever ESPN rosters OR SportsDataverse map is available!
+        if strict_html_tracker and (tc in verified_roster_teams or len(player_owner_map) >= 100):
+            return None
+        return tc
 
-    def _record_player(tc, pname, pos, source_tag, is_qb_flag=False, status_tier="OUT", status_weight=1.0):
+    def _record_player(tc, pname, pos, source_tag, is_qb_flag=False, status_tier="OUT", status_weight=1.0, strict_html_tracker=False):
         if status_tier in ("CLEARED", "NONE"):
             return
         p_clean = re.sub(r"\s+", " ", str(pname or "").strip())
-        verified_tc = _verify_player_team(tc, p_clean)
+        verified_tc = _verify_player_team(tc, p_clean, strict_html_tracker=strict_html_tracker)
         if not verified_tc:
             return
         tc = verified_tc
@@ -1898,7 +1984,18 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
 
         p_norm = re.sub(r"[^a-z0-9 ]", "", p_clean.lower()).strip()
         pos_u = KEY_POS_MAP.get(str(pos or "").upper(), str(pos or "").upper())
-        is_qb1_actual = is_qb_flag or (pos_u == "QB" and (_matches_qb1(tc, p_clean.lower()) or not scheduled_teams[tc]["qb_starter"])) or (p_clean and _matches_qb1(tc, p_clean.lower()))
+        has_known_qb1 = bool(scheduled_teams[tc]["qb_starter"])
+        matches_actual_qb1 = bool(p_clean and _matches_qb1(tc, p_clean.lower()))
+        # STRICT QB1 GUARD: Never stamp a backup/0-snap QB as QB1 when team's actual QB1 is known!
+        if pos_u == "QB":
+            if has_known_qb1:
+                is_qb1_actual = matches_actual_qb1
+                if not is_qb1_actual:
+                    return  # Backup QB entering portal does NOT trigger QB1 shock or non-QB opt-out penalty!
+            else:
+                is_qb1_actual = bool(is_qb_flag)
+        else:
+            is_qb1_actual = bool(matches_actual_qb1)
 
         if status_tier == "WATCH":
             intel["sources"].add(source_tag)
@@ -1948,6 +2045,21 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
             return hits[0][1]
         if len(hits) > 1:
             return None
+        return None
+
+    def _match_any_fbs_heading(segment_low):
+        """Returns canonical code of ANY of the 138 FBS teams (scheduled or unscheduled) when a
+        heading or table cell names a team, so unscheduled schools reset active_tc cleanly."""
+        seg = re.sub(r"\s+", " ", segment_low).strip(" :|-–—•*")
+        if not seg or len(seg) > 65:
+            return None
+        if re.search(r"\b(against|vs\.?|versus|at|from|over|to|beat|lost to|defeated)\s+", seg):
+            return None
+        if seg in all_fbs_alias_to_code:
+            return all_fbs_alias_to_code[seg]
+        for al_k, tc_v in all_fbs_alias_to_code.items():
+            if len(al_k) >= 4 and re.search(rf"(?:^|\b){re.escape(al_k)}(?:\b|$)", seg):
+                return tc_v
         return None
 
     def _fetch_espn_league_injuries():
@@ -2000,11 +2112,15 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
         ("Fox", f"https://www.foxsports.com/stories/college-football/college-football-transfer-portal-tracker-bowl-skip-{season_year}"),
     ]
 
-    with ThreadPoolExecutor(max_workers=8) as pool:
+    with ThreadPoolExecutor(max_workers=9) as pool:
+        f_rosters = pool.submit(_fetch_espn_scheduled_rosters)
         f_inj = pool.submit(_fetch_espn_league_injuries)
         f_news = pool.submit(_fetch_espn_cfb_news)
         f_trackers = [pool.submit(_fetch_tracker_page, tag, u) for tag, u in tracker_urls]
 
+        espn_roster_owners, verified_roster_teams = f_rosters.result()
+        for _rpn, _rtcs in (espn_roster_owners or {}).items():
+            player_owner_map.setdefault(_rpn, set()).update(_rtcs)
         espn_inj_json = f_inj.result()
         espn_news_json = f_news.result()
         tracker_pages = [ft.result() for ft in f_trackers]
@@ -2107,6 +2223,7 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
         if not raw_html:
             continue
         cleaned = re.sub(r"(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", raw_html)
+        cleaned = re.sub(r"(?i)</table[^>]*>", "\n__TBL_END__\n", cleaned)
         cleaned = re.sub(r"(?i)</(td|th)[^>]*>", " | ", cleaned)
         cleaned = re.sub(r"(?i)<(h[1-6]|caption)[^>]*>", "\n__HDR__ ", cleaned)
         cleaned = re.sub(r"(?i)</(h[1-6]|caption)[^>]*>", "\n", cleaned)
@@ -2121,6 +2238,11 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
         active_sec_tier = "NONE"
         active_sec_wt = 0.0
         for ln in lines:
+            if ln.strip() == "__TBL_END__":
+                active_tc = None
+                active_ttl = 0
+                active_sec_tier, active_sec_wt = "NONE", 0.0
+                continue
             is_hdr = ln.startswith("__HDR__") or ln.startswith("__LBL__")
             body_ln = re.sub(r"^__(?:HDR|LBL)__\s*", "", ln).strip()
             if not body_ln or len(body_ln) < 3:
@@ -2136,7 +2258,15 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
                         row_tc = _match_heading_team(cells[1].lower())
                     if row_tc:
                         active_tc = row_tc
-                        active_ttl = 8
+                        active_ttl = 6
+                    else:
+                        # Table row belongs to an UNSCHEDULED FBS team -> clear context immediately!
+                        _unsched_c = _match_any_fbs_heading(cells[0].lower()) or (len(cells) >= 2 and _match_any_fbs_heading(cells[1].lower()))
+                        if _unsched_c and _unsched_c not in scheduled_teams:
+                            active_tc = None
+                            active_ttl = 0
+                            active_sec_tier, active_sec_wt = "NONE", 0.0
+                            continue
 
             if is_hdr:
                 sec_t, sec_w = _section_status_from_header(body_low)
@@ -2147,17 +2277,24 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
                 hdr_tc = _match_heading_team(hdr_team_probe) or _match_heading_team(body_low)
                 if hdr_tc:
                     active_tc = hdr_tc
-                    active_ttl = 22
+                    active_ttl = 12
                     if sec_t != "NONE":
                         active_sec_tier, active_sec_wt = sec_t, sec_w
                     else:
                         active_sec_tier, active_sec_wt = "NONE", 0.0
                     continue
+                # CRITICAL ZERO-BLEED RESET: Heading names an unscheduled FBS team (e.g. Minnesota, Auburn) -> clear active_tc!
+                _any_hdr_tc = _match_any_fbs_heading(hdr_team_probe) or _match_any_fbs_heading(body_low)
+                if _any_hdr_tc and _any_hdr_tc not in scheduled_teams:
+                    active_tc = None
+                    active_ttl = 0
+                    active_sec_tier, active_sec_wt = "NONE", 0.0
+                    continue
                 if sec_t != "NONE" and active_tc:
                     active_sec_tier, active_sec_wt = sec_t, sec_w
-                    active_ttl = max(active_ttl, 16)
+                    active_ttl = max(active_ttl, 10)
                     continue
-                if ln.startswith("__HDR__") and re.search(r"\b(bowl|playoff|semifinal|quarterfinal|championship)\b", body_low):
+                if ln.startswith("__HDR__"):
                     active_tc = None
                     active_ttl = 0
                     active_sec_tier, active_sec_wt = "NONE", 0.0
@@ -2172,9 +2309,15 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
                     solo_tc = _match_heading_team(solo_probe) or _match_heading_team(body_low)
                     if solo_tc and (len(solo_probe) <= 36 or sec_t_s != "NONE"):
                         active_tc = solo_tc
-                        active_ttl = 18
+                        active_ttl = 8
                         if sec_t_s != "NONE":
                             active_sec_tier, active_sec_wt = sec_t_s, sec_w_s
+                        continue
+                    _any_solo_tc = _match_any_fbs_heading(solo_probe) or _match_any_fbs_heading(body_low)
+                    if _any_solo_tc and _any_solo_tc not in scheduled_teams and len(solo_probe) <= 36:
+                        active_tc = None
+                        active_ttl = 0
+                        active_sec_tier, active_sec_wt = "NONE", 0.0
                         continue
                 if active_ttl > 0:
                     active_ttl -= 1
@@ -2201,7 +2344,7 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
                     continue
 
             if _matches_qb1(line_tc, body_low):
-                _record_player(line_tc, scheduled_teams[line_tc]["qb_starter"], "QB", tag, is_qb_flag=True, status_tier=s_tier, status_weight=s_wt)
+                _record_player(line_tc, scheduled_teams[line_tc]["qb_starter"], "QB", tag, is_qb_flag=True, status_tier=s_tier, status_weight=s_wt, strict_html_tracker=True)
                 continue
 
             m_list_a = re.findall(rf"\b({NAME_PAT})\s*(?:,|\(|\|)\s*({POS_PAT})\b", body_ln)
@@ -2209,11 +2352,12 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
             _BAD_NAMES = {"bowl game", "transfer portal", "nfl draft", "college football", "head coach", "offensive coordinator", "defensive coordinator", "will not", "plans to", "expected to"}
             for p_nm, p_pos in m_list_a:
                 if p_nm.lower() not in _BAD_NAMES:
-                    _record_player(line_tc, p_nm, p_pos, tag, is_qb_flag=(p_pos == "QB"), status_tier=s_tier, status_weight=s_wt)
+                    is_st_qb_a = (p_pos == "QB" and ("starting qb" in body_low or _matches_qb1(line_tc, p_nm.lower())))
+                    _record_player(line_tc, p_nm, p_pos, tag, is_qb_flag=is_st_qb_a, status_tier=s_tier, status_weight=s_wt, strict_html_tracker=True)
             for p_pos, p_nm in m_list_b:
                 if p_nm.lower() not in _BAD_NAMES:
-                    is_st_qb = (p_pos == "QB" and ("starting qb" in body_low or _matches_qb1(line_tc, p_nm.lower())))
-                    _record_player(line_tc, p_nm, p_pos, tag, is_qb_flag=is_st_qb, status_tier=s_tier, status_weight=s_wt)
+                    is_st_qb_b = (p_pos == "QB" and ("starting qb" in body_low or _matches_qb1(line_tc, p_nm.lower())))
+                    _record_player(line_tc, p_nm, p_pos, tag, is_qb_flag=is_st_qb_b, status_tier=s_tier, status_weight=s_wt, strict_html_tracker=True)
 
     auto_ncaa = {}
     for tc, intel in team_intel.items():
@@ -4457,7 +4601,14 @@ LEGACY_CODE_MAP = {
     "AIFO": "AFA", "UTST": "USU", "NEWO": "NEV", "HARA": "HAW", "WAST": "WSU",
     "ARBL": "ARMY", "NAMI": "NAVY", "TUGR": "TULN", "METI": "MEM", "SOFL": "USF",
     "EACA": "ECU", "UTRO": "UTSA", "LIFL": "LIB", "SABU": "SAM", "VITE": "VT",
-    "MI(O": "MIOH"
+    "MI(O": "MIOH", "EAMI": "EMU", "WEMI": "WMU", "BAST": "BALL", "OHBO": "OHIO",
+    "AKZI": "AKR", "CEMI": "CMU", "BUBU": "UB", "RIOW": "RICE", "TEOW": "TEM",
+    "BOGR": "BGSU", "TORO": "TOL", "DEBL": "DEL", "FLAT": "FAU", "TUGO": "TLSA",
+    "SOAL": "USA", "LOTE": "LT", "MATH": "MRSH", "OLDO": "ODU", "COCA": "CCU",
+    "FLIN": "FIU", "MITE": "MTSU", "TRTR": "TROY", "JAST": "JVST", "NOIL": "NIU",
+    "NOTE": "UNT", "LORA": "ULL", "GEST": "GAST", "SAHO": "SHSU", "ULMO": "ULM",
+    "UABL": "UAB", "CH49": "CLT", "TEST": "TXST", "SAST": "SAC", "KEST": "KENT",
+    "MIST": "MOST"
 }
 
 def _is_corrupted_live_entry(entry):
@@ -4485,7 +4636,11 @@ def deduplicate_ledger_entries(entries):
     for gid, e in entries.items():
         if not isinstance(e, dict):
             continue
-        lg = e.get("league") or ("NCAA" if gid.startswith("NCAA_") else "NFL")
+        # STRICT ZERO-BLEED FIREWALL: Never allow Men's CBB (NCAAB) entries inside Football data.json
+        _raw_lg = str(e.get("league") or "").upper()
+        if _raw_lg == "NCAAB" or str(gid).startswith(("NCAAB_", "cbb_")):
+            continue
+        lg = _raw_lg if _raw_lg in ("NFL", "NCAA") else ("NCAA" if str(gid).startswith("NCAA_") else "NFL")
         e["league"] = lg
         a_clean = _norm_fb_code(e.get("away_team", ""))
         h_clean = _norm_fb_code(e.get("home_team", ""))
@@ -4776,13 +4931,25 @@ def scrub_live_poisoned_entries(entries, now_utc):
             and gid in ("NFL_NYJ_LAC_2026", "NFL_LV_DEN_2026", "NFL_JAX_NYG_2026")
             and odds_abs >= 118
         )
-        was_live_poisoned = (odds_abs >= 220) or (t_odds_abs >= 220) or is_sunday_nov22_poison
+        # STRICT ZERO-BLEED FIREWALL: Reject any NCAAB entry from Football data.json
+        if str(e.get("league") or "").upper() == "NCAAB" or str(gid).startswith(("NCAAB_", "cbb_")):
+            removed += 1
+            continue
+        # Purge legacy Week 10 duplicate LAC_BAL_2026 (already archived under nfl_mnf_lac_bal_2026_w10)
+        # AND any >7-day-old ungraded non-FINAL Beta ghost row (e.g. Nov 17-21 4-letter codes EAMI/WEMI/KEST/MIST)
+        is_legacy_lac_dup = (gid == "LAC_BAL_2026" and e.get("status") != "FINAL")
+        is_stale_ungraded_ghost = False
+        if e.get("status") != "FINAL" and not e.get("final_score"):
+            _edt_sc = _parse_iso_dt_utc(c_time)
+            if _edt_sc and (now_utc - _edt_sc).total_seconds() > (7 * 86400):
+                is_stale_ungraded_ghost = True
+        was_live_poisoned = (odds_abs >= 220) or (t_odds_abs >= 220) or is_sunday_nov22_poison or is_legacy_lac_dup or is_stale_ungraded_ghost
         if was_live_poisoned:
             removed += 1
             continue
         scrubbed[gid] = e
     if removed:
-        print(f"[SCRUB] Removed {removed} live-poisoned Sunday entries from ledger.")
+        print(f"[SCRUB] Removed {removed} live-poisoned / stale >7d ungraded ghost entries from ledger.")
     return scrubbed
 
 
@@ -5821,7 +5988,10 @@ def build_master_payload():
     if os.path.exists("roster_overrides.json"):
         try:
             with open("roster_overrides.json", "r", encoding="utf-8") as _ovf:
-                roster_overrides_data = json.load(_ovf)
+                _raw_ov_fb = json.load(_ovf)
+                if isinstance(_raw_ov_fb, dict):
+                    # STRICT ZERO-BLEED FIREWALL: Retain ONLY NFL & NCAA football blocks (never NCAAB)
+                    roster_overrides_data = {k: v for k, v in _raw_ov_fb.items() if str(k).upper() in ("NFL", "NCAA")}
         except Exception as _ove:
             print(f"[Roster Overrides Notice] {_ove}")
 
@@ -7177,7 +7347,7 @@ def build_master_payload():
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v253.2_nfl_allpos3p_fib5_ncaa_v1_isolated",
+            "telemetry_version": "v253.3_nfl_allpos3p_fib5_ncaa_v1_failclosed_bowlwire",
             "odds_api_key_slot": ODDS_API_STATUS.get("key_slot"),
             "odds_api_credits_remaining": ODDS_API_STATUS.get("credits_remaining"),
             "key_1_credits_remaining": ODDS_API_STATUS.get("key_1_remaining"),
@@ -7194,6 +7364,7 @@ def build_master_payload():
     }
 
 def write_atomic_json(payload, filepath=DATA_FILE):
+    assert os.path.basename(str(filepath)) == "data.json", f"ISOLATION VIOLATION: Football scraper cannot write {filepath}"
     temp_path = f"{filepath}.tmp"
     with open(temp_path, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)

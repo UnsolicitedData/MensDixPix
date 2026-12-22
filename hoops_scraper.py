@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v337.2 — AUTO ROSTER TRANSACTIONS/INCOMING RETURNS + UNIFIED 6-PACK + TIGHTENED BLOCK 3 + FIB NET-REPLACEMENT)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v337.3 — GWR/FLOI ALIASES + FEED-GHOST PURGE + ZERO-BLEED SPORT FIREWALL + AUTO ROSTER TRANSACTIONS/INCOMING RETURNS + UNIFIED 6-PACK + TIGHTENED BLOCK 3 + FIB NET-REPLACEMENT)
 100% Isolated from Football (NEVER reads or writes data.json, scraper.py, or v250_core_engine.py).
 Target Feed: ./hoops_data.json  |  Consumed by: js/app_controller.js (v268.7 HoopsState) & js/math_engine.js (v336.0)
 
@@ -102,6 +102,7 @@ HOOPS_SCRAPER_CODE_ALIASES = {
     "VAN": "VAN", "UK": "UK", "UNC": "UNC", "WAKE": "WAKE", "CLEM": "CLEM",
     "GT": "GT", "FSU": "FSU", "MIA": "MIA", "VT": "VT", "UVA": "UVA",
     "PITT": "PITT", "SYR": "SYR", "BC": "BC", "ND": "ND", "SMU": "SMU",
+    "GWR": "GW", "GWU": "GW", "FLOI": "FIU", "FIUP": "FIU",
 }
 
 _SCRAPER_SAINT_NEXT = {
@@ -204,6 +205,9 @@ def canon_hoops_name(name):
     s = re.sub(r"^n\s+colorado\b", "northern colorado", s)
     s = re.sub(r"^miami\s+oh\b", "miami ohio", s)
     s = re.sub(r"^miami\s+fl\b", "miami florida", s)
+    s = re.sub(r"^gw\b", "george washington", s)
+    s = re.sub(r"^florida\s+int\s*l\b", "fiu", s)
+    s = re.sub(r"^florida\s+international\b", "fiu", s)
     s = re.sub(r"\bsaint\b", "st", s)
     s = re.sub(r"\bmt\b", "mount", s)
     s = re.sub(r"\bn\s+carolina\b", "north carolina", s)
@@ -860,7 +864,7 @@ def fetch_espn_hoops_events(now_utc=None, days_back=5, days_forward=3, extra_ymd
     ref = now_utc or datetime.now(timezone.utc)
     ymd_set = {(ref + timedelta(days=d)).strftime("%Y%m%d") for d in range(-days_back, days_forward + 1)}
     if extra_ymd_dates:
-        for d_s in sorted(extra_ymd_dates)[:14]:
+        for d_s in sorted(extra_ymd_dates)[:21]:
             if re.match(r"^\d{8}$", str(d_s)):
                 ymd_set.add(str(d_s))
     ymd_list = sorted(ymd_set)
@@ -1514,6 +1518,10 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
     for raw_gid, raw_ent in raw_entries.items():
         if not isinstance(raw_ent, dict):
             continue
+        # STRICT ZERO-BLEED FIREWALL: Never allow Football (NFL/NCAA) entries inside hoops_data.json
+        _rlg = str(raw_ent.get("league") or "NCAAB").upper()
+        if _rlg in ("NFL", "NCAA", "NCAAF") or str(raw_gid).startswith(("NFL_", "NCAA_")):
+            continue
         had_clean_gid = bool(re.match(r"^NCAAB_[A-Z0-9&]+_[A-Z0-9&]+_\d{8}$", str(raw_gid)))
         had_clean_iso = bool(re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", str(raw_ent.get("commence_time") or "")))
         canon_gid, ent = _canonicalize_hoops_entry_in_place(raw_gid, raw_ent)
@@ -1901,6 +1909,45 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
                 winner = ent["home_team"] if h_sc > a_sc else ent["away_team"]
                 mr["result_tip"] = "HIT" if mr.get("pick_team") == winner else "MISS"
 
+    # 3. Phantom Feed-Ghost Purge (e.g., mis-mapped 'CP @ PUR' when Purdue actually played 'CBU @ PUR' FINAL):
+    #    Drop any >14h past-tipoff ungraded entry whose team already went FINAL in another game that same day,
+    #    OR any >36h past-tipoff ungraded entry that matches NEITHER ESPN nor theScore (cancelled/postponed/feed error).
+    final_team_dates = {}
+    for _fgid, _fent in entries.items():
+        if _fent.get("status") == "FINAL":
+            _fdt = _parse_utc_iso(_fent.get("commence_time") or _fent.get("date_label"))
+            if _fdt:
+                for _ftm in (canon_hoops_code(_fent.get("away_team", "")), canon_hoops_code(_fent.get("home_team", ""))):
+                    if _ftm:
+                        final_team_dates.setdefault(_ftm, []).append((_fdt, _fgid))
+
+    ghost_purged = []
+    for _gid in list(entries.keys()):
+        _ent = entries[_gid]
+        if _ent.get("status") == "FINAL":
+            continue
+        _cdt = _parse_utc_iso(_ent.get("commence_time") or _ent.get("date_label"))
+        if not _cdt:
+            continue
+        _hrs_past = (now_utc - _cdt).total_seconds() / 3600.0
+        if _hrs_past < 14.0:
+            continue
+        _ac_g = canon_hoops_code(_ent.get("away_team", ""))
+        _hc_g = canon_hoops_code(_ent.get("home_team", ""))
+        _team_played_other_final = False
+        for _tm_g in (_ac_g, _hc_g):
+            for _fdt, _fgid in final_team_dates.get(_tm_g, []):
+                if _fgid != _gid and abs((_fdt - _cdt).total_seconds()) <= 24 * 3600:
+                    _team_played_other_final = True
+                    break
+            if _team_played_other_final:
+                break
+        if _team_played_other_final or _hrs_past >= 36.0:
+            ghost_purged.append(f"{_ent.get('matchup')} ({_ent.get('date_label')})")
+            del entries[_gid]
+    if ghost_purged:
+        print(f"[Hoops Ghost Purge v337.3] Removed {len(ghost_purged)} unmatched/mis-mapped past-tip ghost(s): {ghost_purged[:8]}", flush=True)
+
     stale_locked = []
     for _gid, _ent in entries.items():
         if _ent.get("status") != "FINAL" and _ent.get("is_locked"):
@@ -2037,7 +2084,10 @@ def build_hoops_payload():
     if os.path.exists(ROSTER_OVERRIDES_FILE):
         try:
             with open(ROSTER_OVERRIDES_FILE, "r", encoding="utf-8") as f:
-                roster_ov = json.load(f)
+                _raw_hov = json.load(f)
+                if isinstance(_raw_hov, dict):
+                    # STRICT ZERO-BLEED FIREWALL: Retain ONLY NCAAB overrides (never NFL/NCAA football keys)
+                    roster_ov = {"NCAAB": dict(_raw_hov.get("NCAAB") or {})} if isinstance(_raw_hov.get("NCAAB"), dict) else {}
         except Exception:
             roster_ov = {}
 
@@ -2067,6 +2117,7 @@ def build_hoops_payload():
         if _cdt:
             extra_espn_ymds.add(_cdt.strftime("%Y%m%d"))
             extra_espn_ymds.add((_cdt - timedelta(days=1)).strftime("%Y%m%d"))
+            extra_espn_ymds.add((_cdt + timedelta(days=1)).strftime("%Y%m%d"))
 
     t0 = time.time()
     print(f"[1/4] Building live {season_yr} D-I Men's CBB ratings + ESPN schedules ({len(extra_espn_ymds)} backfill dates) + theScore odds...", flush=True)
@@ -2518,7 +2569,7 @@ def build_hoops_payload():
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v337.2_ncaab_txn_unified_6pack_tight_badges_fib_inj_x5",
+            "telemetry_version": "v337.3_ncaab_isolated_gwr_floi_ghostpurge_txn_6pack",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
             "key_1_credits_remaining": key_balances.get("key_1_remaining"),
@@ -2536,6 +2587,7 @@ def build_hoops_payload():
 
 
 def write_atomic_json(payload, filepath=HOOPS_DATA_FILE):
+    assert os.path.basename(str(filepath)) == "hoops_data.json", f"ISOLATION VIOLATION: hoops_scraper cannot write {filepath}"
     tmp = f"{filepath}.tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
