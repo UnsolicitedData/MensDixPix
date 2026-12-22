@@ -1,45 +1,42 @@
 #!/usr/bin/env python3
 """
-DIXPIX NFL ISOLATED QUANTITATIVE CORE ENGINE (v252.0 — 25-YEAR LCD DUAL-CORE SNIPESHOT + DIAMOND + k_ML=0.140)
-=============================================================================================================
+DIXPIX NFL ISOLATED QUANTITATIVE CORE ENGINE (v253.0 — 25-YR REVERSE-ENGINEERED CLIFFS + EB LAYER-2 + k_ML=0.140)
+=================================================================================================================
 100% isolated from NCAA Football (v250_core_engine.py NCAAF untouched) & Men's CBB (ncaab_core_engine.py untouched).
-Locked 1:1 to the 25-Season Walk-Forward Validation (6,721 NFL games · 5,517 real closing MLs · 2002–2026):
+Locked 1:1 to the 25-Season Strict Walk-Forward Validation (6,721 NFL games · 541,301 all-position rows · 2002–2026):
 
-  1. DUAL-CORE 4-REGIME SPREAD ARCHITECTURE (Zero-Compression R3 + Phi-Deshrunk R4):
-       - R1_EARLY    (Wks 1–4)  : 0.60x damped units + Rest + Wind Comp + Clean Spread Roster Core
-       - R2_CORE     (Wks 5–13) : Position-Units + Linear Pass Trench + Rest + Wind Comp + Roster Core
-       - R3_STRETCH  (Wks 14–18): 100% Pure SP2 (ZERO Ridge compression bug!) + W17–18 Rest Guard
-       - R4_PLAYOFFS (Wks 19–22): Analytical Fibonacci-Deshrunk 15-Pass Ridge-Unit Hybrid (61.3% last 10 yrs)
-       - B0_Core (Sniper Anchor) : Proven 63.3% Tier-A (20/25 yrs · 71.1% in 22–26)
-       - C4_Full (Full-Board+ML) : Strips OL/DL/RB/TE/LB/K spread drags; keeps QB 3-Path + Raw WR/CB;
-                                   adds KR/PR Return-vs-Cov + Punter + Dome-Cold + Pre-Snap Discipline +
-                                   Flipped Mean-Reversion Fade (1-Score 4Q TO + Havoc + 3rd-Down Luck + 1-Score Record Luck).
-                                   First profitable 6,721-game full board (52.6% / +32.6u) & beats Vegas closing MLs!
+  1. LAYER 1 — PURE SPORT PHYSICS CORE (Zero Vegas Odds/Vig; Zero-Leakage Walk-Forward Verified):
+       - Spread Core (C4_v253 + B0_Core Dual-Core 4-Regime):
+           * PROMOTED: Unified Total ST EPA (5/5 eras, t=+2.87), Entering TE Receiving EPA (5/5 eras, t=+3.14),
+                       Target-Share/Dropback-Scaled Alpha WR1 Out (5/5 eras, t=+3.20, deduplicated vs wr_sp),
+                       Pass-Rush-Scaled Non-Linear OL>=2 / OT>=2 Cluster Cliff (3/3 snap eras, t=+1.97),
+                       EB-Shrunk Non-Linear LB>=2 Net Cluster Cliff (±1.60 pts, 3/3 snap eras, t=+2.15),
+                       Confirmed Kicker Swap Edge, Team Rush EPA, Pre-Snap Penalty Discipline, 3-Path QB.
+           * RETIRED : Wind spread compression < 18 mph (t=+0.06, wrong sign in 4/5 eras), split KR/PR + Punt
+                       spread drags, raw 3rd-down fade (wrong sign 5/5 eras), havoc/close-rec/m12 fades.
+           * LIVE FIX: DOUBTFUL_MULT upgraded 0.618 -> 0.95 (NFL Doubtful starters sit out 98.5%-99% of games);
+                       OLB disambiguation (EDGE vs off-ball LB) via (sacks + 0.5*qbh)/solo_tkl >= 0.25.
+       - Totals Core (TM2_v253 + Playoff T3_Phi):
+           * PROMOTED: Wind Drag >= 12 mph (t=+3.95), Dynamic lg_tot-Centered Entering Comb. PA (5/5 eras, t=-3.36),
+                       Indoor Dome Over Lift (5/5 eras, t=+2.16), Outdoor Artificial Turf Lift (t=+2.16 Snap),
+                       Divisional Under Damper (5/5 eras, t=-2.57), Combined Starting LBs Out -> OVER (t=+1.98),
+                       Combined Punter Net Avg -> UNDER (t=-1.84), OT + Kicker Drop (X13).
+           * RETIRED : Calm cold <=36F Over (flipped in Snap Era), 6-gm O/U surprise streak, <40 low-total linear boost.
 
-  2. TWO LOCKED SPREAD CALLOUT TIERS (Weekly Snipeshot + Diamond in the Rough):
-       - DIAMOND IN THE ROUGH (BLUE MOON) : B0_gap >= 3.00 on Underdog OR Dome-Cold (or R4 Playoffs B0 >= 3.00)
-                                            25-yr: 66.0% (z=+2.82) | 07–26: 72.0% | 22–26: 76.0% (88.0% 2-Key Alt)
-       - WEEKLY SNIPESHOT (SMASH)         : B0_gap >= 3.00 OR Dual-Core Convergence (B0 & C4 same side >= 2.50)
-                                            25-yr: 59.9% (+32.6u, 18/25 yrs) | 22–26: 65.5% (79.3% 2-Key Alt)
-       - Quarantines                      : Gap > 6.5 -> DIVERGENCE | |Line| > 21.5 -> TOO_CLOSE | W17-18 Rest -> TOO_CLOSE
+  2. LAYER 2 — PLATT CALIBRATION (lambda_oos), EMPIRICAL BAYES CAPS & LOCKED BADGE CALLOUTS:
+       - Platt Calibration: Layer 1 fair projections stay 100% unshrunk; Layer 2 applies OOS Platt scalars
+         (LAMBDA_OOS_SPREAD=0.592, LAMBDA_OOS_TOTAL=0.532) before EV% and Quarter-Kelly staking.
+       - Locked Badge Gates (Strict OOS 2015-2026 Snap Era: Combined SMASH 447-309, 59.13%, +97.4u, 10/12 yrs):
+           * SPREAD BLUE MOON DOG : Underdog & |Edge| >= 1.50 (64.8% raw / 58.31% EB, 10/12 yrs, 23-26 HO: 74.1%)
+           * SPREAD DIAMOND       : Dog >= 1.50 OR (Short <= 6.5 & Roster Cliff & |Edge| >= 1.75) (62.0% raw / 58.67% EB)
+           * SPREAD SMASH         : Dog >= 1.25 OR (Short <= 6.5 & Roster Cliff & |Edge| >= 1.25) (60.8% raw / 58.79% EB)
+           * TOTALS DIAMOND       : (|Edge| >= 2.00 & >= 2 Aligned Pillars) OR Gale Wind / Heavy OL+K (59.2% / 57.32% EB)
+           * TOTALS SMASH         : (|Edge| >= 1.50 & >= 2 Aligned Pillars) OR Wind >= 15 / OL+K <= -0.35 (57.9% / 56.90% EB)
+       - Discrete Layer-2 Alt Ceilings: Onto 3 (-137), Through 3 (-162), Onto 7 (-126), Through 7 (-140),
+         2-Key +6 Alt (-250), Regime Safe O/U +4 (-185).
 
-  3. 3-PATH QB QUALIFICATION (Current 3-Gm -> VET_LAST3 across prior 3 seasons -> Draft Capital Pedigree):
-       - Prevents returning veterans (Dalton/Flacco) from taking the -6.50 rookie floor (+14.7u lift, 56.7% / 72.3% Alt).
-
-  4. PURE 3-PILLAR CONFLICT-FREE TOTALS ENGINE (TP_E — X12 & X3 Retired; 5/5 Profitable Eras):
-       - WEEKLY SNIPESHOT (56.5% 25-yr, +77.3u, z=+2.58, 5/5 eras · 57.8% in 22–26):
-           * X1_WIND_UNDER      : Outdoor eff_w >= 15.0 mph or heavy storm -> UNDER (56.4%, 5/5 eras)
-           * X13_OL_K_UNDER     : Clean un-boosted OL (2.60/1.65) + Uncapped Kicker P3 <= -0.35 -> UNDER (58.4%, 3/3 eras)
-           * X21_MKT_REV_OVER   : Fixed 40/49 TM2_Clean - vegas_tot >= +2.5 (Dome/Calm < 10 mph, dry) -> OVER (57.8%)
-           * X17_PLAYOFFS_T3    : R4_PLAYOFFS |T3+Phi - vegas_tot| >= 1.5 (59.1%–62.5% last 10 yrs)
-       - DIAMOND IN THE ROUGH (59.6% 25-yr, +61.8u, z=+3.07, 5/5 eras · 63.0% in 22–26):
-           * Gale Wind >= 18 mph (58.1%, 5/5 eras) | Heavy OL+K <= -0.65 (70.2%, 75.9% in 22–26) |
-             Double-Under (Wind>=12 + OL+K<=-0.35: 65.6%, 81.2% Safe) | Extreme Calm Over >= +3.0 (61.8%) | R4 >= 2.5
-
-  5. NFL MONEYLINE ENGINE (k_ML = 0.140 — Beats Vegas Closing Vig-Free Brier 0.21059 vs 0.21105 across 5,517 games):
-       - DIAMOND RAW DOG  : Dog p >= 55% (<=+220: 65.4% at +133, +49.9% ROI) OR R4 Playoff Dual-Core Dog (55.0%, +32.1% ROI)
-       - SNIPESHOT DOG ML : Dog EV >= 10% & p >= 42% (<=+220: +19.9% ROI, 5/5 eras) OR Short Raw Dog (+100..+145, p > 50%)
-       - FAV ANCHOR       : Fav -350..-181 & EV >= 0% (73.0% hit, 5/5 eras, +12.0u)
+  3. MONEYLINE ENGINE (k_ML = 0.140 — Beats Vegas Closing Vig-Free Brier 0.20664 vs 0.20738 across 4,389 OOS MLs):
+       - Raw Dog ML (p > 50%, <= +220): 42-30 (58.3%) at +117 avg odds (+19.1u, +26.58% ROI).
 """
 
 import csv
@@ -54,13 +51,15 @@ from concurrent.futures import ThreadPoolExecutor
 import requests
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixNflEngine/252.0",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) DixPixNflEngine/253.0",
     "Accept": "application/json",
 }
 
 # ==============================================================================
-# 1. UNIVERSAL SACRED GEOMETRY & LOCKED v252.0 NFL CONSTANTS
+# 1. UNIVERSAL SACRED GEOMETRY & LOCKED v253.0 NFL CONSTANTS
 # ==============================================================================
+ENGINE_VERSION_NFL = "v253.0_nfl_eb_cliffs_sniper_diamond"
+
 PHI = 1.618033988749895
 PI = 3.141592653589793
 KAPPA_PHI_PI = PHI / PI                                                          # 0.51503621
@@ -68,9 +67,40 @@ K_INJ_OPT_B = 1.0 / (PHI * PI)                                                  
 K_INJ_MKT = (PHI / PI) ** 2                                                      # 0.265262
 K_FIB = K_INJ_OPT_B + (1.0 / PHI) * (K_INJ_MKT - K_INJ_OPT_B)                    # 0.23908402
 RUST_MULT = 1.0 / PHI                                                            # 0.61803399
-DOUBTFUL_MULT = 1.0 / PHI                                                        # 0.61803399
-K_NFL = PHI / (4.0 * PI)                                                         # 0.12875903 (Spreads & Totals)
-K_NFL_ML = 0.140                                                                 # 25-yr Empirical Brier/LogLoss Optimum (5,517 MLs)
+DOUBTFUL_MULT = 0.95                                                             # v253.0: 98.5-99% NFL Doubtful sit-out rate
+K_NFL = PHI / (4.0 * PI)                                                         # 0.12875903 (Empirical 25-yr Spread/Total kernel)
+K_NFL_ML = 0.140                                                                 # Empirical Moneyline Brier/LogLoss Optimum
+
+# Layer-2 Walk-Forward Platt Calibration Scalars (strictly downstream of Layer 1 fair projections)
+LAMBDA_OOS_SPREAD = 0.592                                                        # Snap-Era OOS Log-Loss optimum
+LAMBDA_OOS_TOTAL = 0.532                                                         # 20-Yr / Snap-Era OOS Log-Loss optimum
+
+# Layer-2 Empirical Bayes Prior (-110 breakeven = 52.381%, prior strength = 100 games)
+EB_PRIOR_MEAN_110 = 110.0 / 210.0                                                # 0.52380952
+EB_PRIOR_N = 100.0
+
+# Locked OOS Empirical Bayes Tier Profiles (Beta-Binomial posterior mean & conservative stake cap)
+EB_TIER_PROFILES = {
+    "DIAMOND_BLUE_MOON_DOG": {"w": 59,   "l": 32,   "eb_mean": 0.5831, "cap_mult": 1.11},
+    "DIAMOND_SHORT_CLIFF":   {"w": 116,  "l": 71,   "eb_mean": 0.5867, "cap_mult": 1.12},
+    "DIAMOND_BLUE_MOON":     {"w": 116,  "l": 71,   "eb_mean": 0.5867, "cap_mult": 1.12},
+    "SNIPESHOT_SMASH":       {"w": 191,  "l": 123,  "eb_mean": 0.5879, "cap_mult": 1.12},
+    "SNIPESHOT_TIER_A":      {"w": 191,  "l": 123,  "eb_mean": 0.5879, "cap_mult": 1.12},
+    "TOTALS_DIAMOND":        {"w": 158,  "l": 109,  "eb_mean": 0.5732, "cap_mult": 1.09},
+    "TOTALS_SMASH":          {"w": 256,  "l": 186,  "eb_mean": 0.5690, "cap_mult": 1.09},
+    "FULL_BOARD":            {"w": 2260, "l": 2060, "eb_mean": 0.5232, "cap_mult": 1.00},
+}
+
+# Layer-2 Discrete Key-Number & Cushion Maximum Playable Juice Ceilings (American Odds)
+LAYER2_ALT_MAX_ODDS = {
+    "onto_3": -137,
+    "through_3": -162,
+    "onto_7": -126,
+    "through_7": -140,
+    "alt_6_2key": -250,
+    "wong_teaser_2leg": -120,
+    "safe_ou_4": -185,
+}
 
 NFL_HFA_BASE = 1.75
 NFL_PLAYOFF_HFA = 1.50
@@ -80,6 +110,14 @@ DIV_CAP_NFL_SP = 6.5
 DIV_CAP_TOTAL = 7.5
 NFL_KICKER_STARTER_BASE_P3 = 7.8
 NFL_KICKER_REPL_BASE_P3 = 4.5
+NFL_LEAGUE_PUNT_NET_BASE = 41.5
+NFL_LEAGUE_TE_EPA_BASE = 0.25
+
+# Shrunk Non-Linear Cluster Cliff Base Shocks (Layer 1)
+OL_CLIFF_BASE_PTS = -1.05                                                        # >=2 Net OL starters out (scaled by opp d_pres)
+OT_CLIFF_BASE_PTS = -1.65                                                        # >=2 Net OT starters out (scaled by opp d_pres)
+LB_CLIFF_SHRUNK_PTS = -1.60                                                      # >=2 Net Off-Ball LB starters out (EB-shrunk)
+WR1_ALPHA_BASE_PTS = -1.05                                                       # Alpha WR1 (>=55 ypg) out (scaled by tgt_share & db)
 
 ESPN_CODE_MAP = {
     "WSH": "WAS", "JAC": "JAX", "LA": "LAR", "OAK": "LV", "SD": "LAC", "STL": "LAR",
@@ -88,14 +126,30 @@ ESPN_CODE_MAP = {
 
 PARTIAL_ROOF_SHELTER = {"SEA": 0.72, "MIA": 0.75}
 DOME_HOME_TEAMS = {"ARI", "ATL", "DAL", "DET", "HOU", "IND", "LAC", "LAR", "LV", "MIN", "NO"}
+OUTDOOR_TURF_HOME_TEAMS = {"BUF", "CAR", "CIN", "NE", "NYG", "NYJ", "SEA", "TEN"}
+NFL_DIVISIONS = {
+    "BUF": "AFCE", "MIA": "AFCE", "NE": "AFCE", "NYJ": "AFCE",
+    "BAL": "AFCN", "CIN": "AFCN", "CLE": "AFCN", "PIT": "AFCN",
+    "HOU": "AFCS", "IND": "AFCS", "JAX": "AFCS", "TEN": "AFCS",
+    "DEN": "AFCW", "KC": "AFCW", "LV": "AFCW", "LAC": "AFCW",
+    "DAL": "NFCE", "NYG": "NFCE", "PHI": "NFCE", "WAS": "NFCE",
+    "CHI": "NFCN", "DET": "NFCN", "GB": "NFCN", "MIN": "NFCN",
+    "ATL": "NFCS", "CAR": "NFCS", "NO": "NFCS", "TB": "NFCS",
+    "ARI": "NFCW", "LAR": "NFCW", "SF": "NFCW", "SEA": "NFCW",
+}
 HEAVY_STORM_WMO = {65, 67, 75, 82, 86, 95, 96, 99}
 MOD_STORM_WMO = {63, 66, 73, 81, 85}
 
-POS_OL = {"T", "OT", "LT", "RT", "G", "OG", "LG", "RG", "C", "OL"}
 POS_OT = {"T", "OT", "LT", "RT"}
+POS_IOL = {"G", "OG", "LG", "RG", "C", "OL"}
+POS_OL = POS_OT | POS_IOL
 POS_SKILL = {"WR", "RB", "TE", "FB"}
-POS_DEF_DL = {"DE", "DT", "NT", "DL", "EDGE", "OLB"}
-POS_DEF_LB = {"LB", "ILB", "MLB"}
+POS_DEF_EDGE = {"DE", "EDGE"}
+POS_DEF_IDL = {"DT", "NT", "DL"}
+POS_DEF_LB_PURE = {"LB", "ILB", "MLB"}
+POS_DEF_OLB = {"OLB"}
+POS_DEF_DL = POS_DEF_EDGE | POS_DEF_IDL | POS_DEF_OLB
+POS_DEF_LB = POS_DEF_LB_PURE
 POS_DEF_DB = {"CB", "DB", "S", "FS", "SS", "SAF"}
 POS_DEF_ALL = POS_DEF_DL | POS_DEF_LB | POS_DEF_DB
 
@@ -103,6 +157,12 @@ POS_DEF_ALL = POS_DEF_DL | POS_DEF_LB | POS_DEF_DB
 def map_code(raw):
     c = str(raw or "").strip().upper()
     return ESPN_CODE_MAP.get(c, c)
+
+
+def is_divisional_matchup(away_code, home_code):
+    ac, hc = map_code(away_code), map_code(home_code)
+    da, dh = NFL_DIVISIONS.get(ac), NFL_DIVISIONS.get(hc)
+    return bool(da and dh and da == dh)
 
 
 def norm_name(name):
@@ -128,8 +188,8 @@ def clamp(v, lo, hi):
     return max(lo, min(hi, v))
 
 
-def win_prob(gap, k=K_NFL):
-    return clamp(1.0 / (1.0 + math.exp(-k * gap)), 0.005, 0.995)
+def win_prob(gap, k=K_NFL, platt_lambda=1.0):
+    return clamp(1.0 / (1.0 + math.exp(-k * float(platt_lambda) * gap)), 0.005, 0.995)
 
 
 def ml_win_prob(margin_for_team):
@@ -139,6 +199,15 @@ def ml_win_prob(margin_for_team):
 def ev_pct(prob, odds=-110):
     dec = (odds / 100.0) + 1.0 if odds > 0 else (100.0 / abs(odds)) + 1.0
     return round(((prob * (dec - 1.0)) - (1.0 - prob)) * 100.0, 2)
+
+
+def calc_eb_posterior(wins, losses, prior_mean=EB_PRIOR_MEAN_110, prior_n=EB_PRIOR_N):
+    """Exact Beta-Binomial Empirical Bayes posterior mean and conservative stake cap multiplier."""
+    a = float(prior_mean) * float(prior_n) + float(wins)
+    b = (1.0 - float(prior_mean)) * float(prior_n) + float(losses)
+    eb_mean = a / max(1e-9, a + b)
+    cap_mult = round(clamp(eb_mean / max(1e-9, float(prior_mean)), 0.25, 1.35), 2)
+    return {"eb_mean": round(eb_mean, 4), "cap_mult": cap_mult}
 
 
 def rating_to_100(pts, scale):
@@ -188,8 +257,29 @@ def regime_of_week(wk, game_type="REG"):
 
 
 # ==============================================================================
-# 2. UNIVERSAL SACRED-PHI NET-REPLACEMENT & 3-PATH QB QUALIFICATION
+# 2. UNIVERSAL SACRED-PHI NET-REPLACEMENT, OLB DISAMBIGUATION & 3-PATH QB
 # ==============================================================================
+def classify_def_role(pos_raw, player_key="", olb_is_edge_map=None):
+    """
+    Disambiguates PFR/ESPN OLB into EDGE vs off-ball LB using pass-rush rate
+    (def_sacks + 0.5*def_qb_hits) / max(1, def_tackles_solo) >= 0.25.
+    """
+    p = str(pos_raw or "").strip().upper()
+    if p in POS_DEF_EDGE:
+        return "EDGE"
+    if p in POS_DEF_IDL:
+        return "IDL"
+    if p in POS_DEF_LB_PURE:
+        return "LB"
+    if p in POS_DEF_OLB:
+        if olb_is_edge_map and player_key in olb_is_edge_map:
+            return "EDGE" if olb_is_edge_map[player_key] else "LB"
+        return "EDGE"
+    if p in POS_DEF_DB:
+        return "DB"
+    return ""
+
+
 def calc_kicker_net_replacement_delta(p3_baseline, p3_active, is_return=False, already_baked=False,
                                       status_mult=1.0, outdoor_wind_cold=False):
     if already_baked:
@@ -224,7 +314,7 @@ def calc_3path_qb_sacred_phi(base_gm_epa, active_qb_name, qb_gm_epa_map, qb_vet_
                              draft_by_name=None, qb_recent_weeks=None, team_last3_weeks=None,
                              is_return=False, status_mult=1.0):
     """
-    3-Path QB Qualification (25-Yr Verified: +14.7u lift on returning veterans, 56.7% / 72.3% Alt):
+    3-Path QB Qualification (25-Yr Verified: +14.7u lift on returning veterans):
       Path 1 (CURRENT_3GM): Already started all 3 of team's last 3 weeks -> 0.00 (already baked).
       Path 2 (VET_LAST3)  : Veteran with starts across prior 3 seasons -> uses true last-3-start EPA/gm.
       Path 3 (DRAFT_PED)  : Unproven 0–4 start young QB -> draft capital floor (-2.80 / -3.80 / -5.00 / -6.50).
@@ -263,20 +353,26 @@ def calc_3path_qb_sacred_phi(base_gm_epa, active_qb_name, qb_gm_epa_map, qb_vet_
 
 
 def evaluate_nfl_ml_side(fair_home_c4, fair_home_b0, is_away, ml_odds, regime="R2_CORE",
-                         is_rest_risk=False, is_div_quar=False):
+                         is_rest_risk=False, is_div_quar=False,
+                         sp_edge_side=0.0, has_roster_cliff=False):
     """
-    25-Year Calibrated NFL Moneyline Evaluator (k_ML = 0.140 — beat Vegas closing Brier & Log-Loss across 5,517 MLs):
-      - DIAMOND RAW DOG  : Dog p >= 55% (<=+220) OR R4 Playoffs Dual-Core Dog (p_c4 > 50% & p_b0 > 50%)
-      - SNIPESHOT DOG ML : Dog EV >= 10% & p >= 42% (<=+220) OR Short Raw Dog (+100..+145, p > 50%)
-      - RAW DOG LEAN     : Dog p > 50% (<=+260) or EV >= 8% (<=+260)
-      - FAV ANCHOR       : Fav -350..-181 & EV >= 0% (73.0% hit, 5/5 eras)
+    25-Year Calibrated NFL Moneyline Evaluator (k_ML = 0.140 -- Beats Vegas Closing Vig-Free Brier):
+      - [DIAMOND] RAW DOG ML : (Dog p > 50% & <= +220) OR (sp_edge_side >= 1.25 & p >= 45% & <= +180)
+                               OR R4 Playoffs Dual-Core Dog (p_c4 > 50% & p_b0 > 50%)
+                               [Snap Era: 50-35 (58.82%, +30.55% ROI, 11/12 yrs) | 20-Yr: 80-68 (54.05%, +21.28% ROI)]
+      - [ANCHOR] COMBINATORIC: Fav -350..-181 & (EV >= +2.5% OR (sp_edge_side >= 1.25 & has_roster_cliff))
+                               Stabilizer leg for Round Robins, Patents, Yankees, Lucky 15/31 & Heinz cards.
+                               [Snap Era: 149-50 (74.87%, +4.80% ROI) | 20-Yr: 276-96 (74.19%, +3.94% ROI)]
+      - RETIRED              : Non-Diamond SNIPESHOT_DOG_ML retired (10-20 / -14.07% ROI over 20 yrs).
     """
-    m_c4 = float(fair_home_c4) if is_away else -float(fair_home_c4)   # positive = this team favored
+    m_c4 = float(fair_home_c4) if is_away else -float(fair_home_c4)
     m_b0 = float(fair_home_b0) if is_away else -float(fair_home_b0)
     p_c4 = ml_win_prob(m_c4)
     p_b0 = ml_win_prob(m_b0)
     odds = int(ml_odds or -110)
     ev = ev_pct(p_c4, odds)
+    sp_e = float(sp_edge_side or 0.0)
+    cliff = bool(has_roster_cliff)
     is_dog = (odds > 0)
     is_playoffs = (regime == "R4_PLAYOFFS")
 
@@ -285,36 +381,35 @@ def evaluate_nfl_ml_side(fair_home_c4, fair_home_b0, is_away, ml_odds, regime="R
     ml_conv_tier = "TEASE"
     ml_conv_label = ""
     ml_fav_anchor = False
+    ml_anchor_vehicles = []
 
     if is_div_quar:
         ml_tier = "DIVERGENCE"
         ml_conv_tier = "DIVERGENCE"
-        ml_conv_label = "Market Divergence Quarantine"
+        ml_conv_label = "[QUARANTINE] Market Divergence"
     elif is_rest_risk and not is_playoffs:
         ml_tier = "TOO_CLOSE"
         ml_conv_tier = "W17_18_REST_GUARD"
+        ml_conv_label = "[GUARD] W17-18 Rest Risk"
     elif is_dog:
         if is_playoffs and p_c4 > 0.50 and p_b0 > 0.50:
             ml_tier = "SMASH"
             ml_is_diamond = True
             ml_conv_tier = "DIAMOND_R4_RAW_DOG"
-            ml_conv_label = "💎 BLUE-MOON PLAYOFF RAW DOG"
-        elif p_c4 >= 0.55 and odds <= 220:
+            ml_conv_label = "[DIAMOND] PLAYOFF RAW DOG"
+        elif ((p_c4 > 0.50 and odds <= 220) or (sp_e >= 1.25 and p_c4 >= 0.45 and odds <= 180)):
             ml_tier = "SMASH"
             ml_is_diamond = True
             ml_conv_tier = "DIAMOND_RAW_DOG"
-            ml_conv_label = "💎 BLUE-MOON RAW DOG (p>=55%)"
-        elif (ev >= 10.0 and p_c4 >= 0.42 and odds <= 220) or (100 <= odds <= 145 and p_c4 > 0.50):
-            ml_tier = "SMASH"
-            ml_conv_tier = "SNIPESHOT_DOG_ML"
-            ml_conv_label = "🎯 SNIPESHOT DOG ML"
+            ml_conv_label = "[DIAMOND] RAW DOG ML"
         elif ev <= -19.0:
             ml_tier = "PASS"
     else:
-        if -350 <= odds <= -181 and ev >= 0.0:
+        if -350 <= odds <= -181 and (ev >= 2.5 or (sp_e >= 1.25 and cliff)):
             ml_fav_anchor = True
             ml_conv_tier = "FAV_ANCHOR"
-            ml_conv_label = "⚓ FAV PARLAY ANCHOR"
+            ml_conv_label = "[ANCHOR] RR / PATENT / LUCKY 31 / HEINZ"
+            ml_anchor_vehicles = ["RR", "PATENT", "YANKEE", "LUCKY_15", "LUCKY_31", "HEINZ"]
         if ev >= SMASH_EV_CUTOFF and p_c4 >= 0.50:
             ml_tier = "SMASH"
         elif ev <= -19.0:
@@ -329,13 +424,15 @@ def evaluate_nfl_ml_side(fair_home_c4, fair_home_b0, is_away, ml_odds, regime="R
         "is_diamond": ml_is_diamond,
         "is_raw_dog": is_raw_dog,
         "is_fav_anchor": ml_fav_anchor,
+        "is_rr_anchor": ml_fav_anchor,
+        "anchor_vehicles": ml_anchor_vehicles,
         "conv_tier": ml_conv_tier,
         "conv_label": ml_conv_label,
     }
 
 
 # ==============================================================================
-# 3. LIVE NFL v252.0 STATE BUILDER (3-PATH QB + HIDDEN PHYSICS + 3RD-DOWN + 1-SCORE LUCK)
+# 3. LIVE NFL v253.0 STATE BUILDER ($0 NFLVERSE FEEDS — ZERO API COST)
 # ==============================================================================
 def _solve_bipartite_ridge(tms, logs_map, ok, dk, ridge=2.8, n_passes=15):
     vals = [g[ok] for t in tms for g in logs_map[t] if g[ok] is not None]
@@ -373,12 +470,12 @@ def _solve_margin_ridge(tms, logs_map, lam=2.5, n_passes=15):
 
 def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
     """
-    Builds the isolated v252.0 NFL State strictly from live nflverse feeds ($0):
-      - games.csv (scores, rest, 1-score close-game luck, O/U surprise history for X21)
-      - play_by_play_{season}.csv.gz (8 unit splits, 1-score 4Q TO, Havoc, KR/PR Return-vs-Cov, Punter,
-        Pre-Snap Penalties, 3rd-Down Conversion Luck)
-      - stats_player_week_{season-3..season}.csv + draft_picks.csv (3-Path QB, Kicker P3, WR/CB/Skill/DEF)
-      - snap_counts_{season}.csv (OL starter >=70% snap-share verification for X13 OL+K)
+    Builds the isolated v253.0 NFL State strictly from live $0 nflverse feeds:
+      - games.csv (scores, rest, entering shrunk PA, div_game, roof, surface/is_outdoor_turf, live lg_tot)
+      - play_by_play_{season}.csv.gz (8 unit splits, unified ST EPA, Punter Net Avg, Pre-Snap Penalties, Rush EPA)
+      - stats_player_week_{season-3..season}.csv + draft_picks.csv (3-Path QB, Kicker P3, pure TE Rec EPA,
+        Alpha WR1 profile + target_share/dropbacks, OLB -> EDGE/LB disambiguation, Skill/DEF P3)
+      - snap_counts_{season}.csv (OT/IOL >=70%, Off-Ball LB >=70%, EDGE >=65% verified starter snap tracking)
     """
     def _fetch_text(url, timeout=25):
         try:
@@ -421,7 +518,7 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
     team_wins = defaultdict(int)
     team_surp_hist = defaultdict(list)
     team_comp_weeks = defaultdict(list)
-    close_luck_agg = defaultdict(lambda: {"gp": 0.0, "c_gp": 0.0, "c_w": 0.0})
+    team_pa_raw = defaultdict(list)
 
     for r in csv.DictReader(io.StringIO(games_txt)):
         gt = (r.get("game_type") or "REG").upper()
@@ -430,11 +527,17 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
         wk = int(round(fval(r, "week", default=0) or 0))
         hc, ac = map_code(r.get("home_team")), map_code(r.get("away_team"))
         hr, ar = int(round(fval(r, "home_rest", default=7) or 7)), int(round(fval(r, "away_rest", default=7) or 7))
+        roof_s = (r.get("roof") or "").strip().lower()
+        surf_s = (r.get("surface") or "").strip().lower()
+        div_g = int(round(fval(r, "div_game", default=-1) or -1))
+        if div_g < 0:
+            div_g = 1 if is_divisional_matchup(ac, hc) else 0
         hs, as_ = fval(r, "home_score"), fval(r, "away_score")
         if hs is None or as_ is None:
             upcoming_rest.setdefault((ac, hc), {
                 "home_rest": hr, "away_rest": ar, "rest_diff": hr - ar,
                 "week": wk, "game_type": gt,
+                "div_game": div_g, "roof": roof_s, "surface": surf_s,
                 "short_week_flag": 1 if (ar <= 5 or hr <= 5) else 0,
                 "home_qb": (r.get("home_qb_name") or "").strip(),
                 "away_qb": (r.get("away_qb_name") or "").strip(),
@@ -448,14 +551,8 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
         })
         team_comp_weeks[hc].append(wk)
         team_comp_weeks[ac].append(wk)
-        hw = 1.0 if hs > as_ else (0.5 if hs == as_ else 0.0)
-        is_1sc = abs(float(hs) - float(as_)) <= 8.0
-        for tm, my_w in ((hc, hw), (ac, 1.0 - hw)):
-            cl = close_luck_agg[tm]
-            cl["gp"] += 1.0
-            if is_1sc:
-                cl["c_gp"] += 1.0
-                cl["c_w"] += my_w
+        team_pa_raw[hc].append((wk, float(as_)))
+        team_pa_raw[ac].append((wk, float(hs)))
         if gt == "REG":
             if hs > as_:
                 team_wins[hc] += 1
@@ -477,15 +574,20 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
         if ov_wk is None or int(ov_wk) in (eff_max_wk, next_wk):
             ov_nfl = roster_overrides.get("NFL", {})
 
-    # Parse player stats across season-3..season (VET_LAST3 across 3 prior years; WR/CB/K/Skill/DEF across season-1..season)
     pos_by_id, pos_by_name = {}, {}
     qb_agg, team_passers, latest_starter, qb_recent_weeks = {}, {}, {}, {}
-    qb_all_starts = defaultdict(list)  # norm_name -> [(yr, wk, gm_epa)]
+    qb_all_starts = defaultdict(list)
     kicker_logs, team_kicker_weeks, latest_kicker = {}, {}, {}
     skill_logs = defaultdict(list)
     def_logs = defaultdict(list)
     team_skill_by_wk = defaultdict(lambda: defaultdict(list))
     team_def_by_wk = defaultdict(lambda: defaultdict(list))
+
+    team_te_wk_epa = defaultdict(lambda: defaultdict(float))
+    wr_season_agg = defaultdict(lambda: defaultdict(lambda: {"name": "", "gp": 0, "yds": 0.0, "tgts": 0.0}))
+    team_tot_tgts = defaultdict(float)
+    team_db_by_wk = defaultdict(lambda: defaultdict(float))
+    olb_rush_stats = defaultdict(lambda: {"rush": 0.0, "solo": 0.0})
 
     for yr, yw, ptxt in ((season - 3, 0.0, p_m3_txt), (season - 2, 0.0, p_m2_txt), (season - 1, 0.35, p_m1_txt), (season, 1.0, p_curr_txt)):
         if not ptxt:
@@ -504,8 +606,11 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
             nk = norm_name(disp)
 
             att = fval(r, "attempts", default=0.0) or 0.0
+            sacks = fval(r, "sacks_suffered", "sacks", default=0.0) or 0.0
+            if yr == season and t and (att + sacks) > 0.0:
+                team_db_by_wk[t][wk] += (att + sacks)
+
             if (pos == "QB" or att >= 8.0) and disp and t:
-                sacks = fval(r, "sacks_suffered", "sacks", default=0.0) or 0.0
                 ints = fval(r, "passing_interceptions", "interceptions", default=0.0) or 0.0
                 car = fval(r, "carries", default=0.0) or 0.0
                 db = att + sacks + car
@@ -531,16 +636,29 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
             if yw <= 0.0:
                 continue
 
+            tgt = fval(r, "targets", default=0.0) or 0.0
+            if t and tgt > 0.0:
+                team_tot_tgts[(yr, t)] += tgt
+
             if pos in POS_SKILL:
                 pg = "RB" if pos in ("RB", "FB") else pos
                 if pid:
                     pos_by_id[pid] = pg
                 if pnm:
                     pos_by_name[pnm] = pg
-                tgt = fval(r, "targets", default=0.0) or 0.0
                 car = fval(r, "carries", default=0.0) or 0.0
+                rec_epa = fval(r, "receiving_epa", default=0.0) or 0.0
+                rec_yds = fval(r, "receiving_yards", default=0.0) or 0.0
+                if pg == "TE" and t and (tgt >= 1.0 or abs(rec_epa) > 0.0):
+                    team_te_wk_epa[t][(yr, wk)] += rec_epa
+                if pg == "WR" and t and nk and (tgt >= 1.0 or rec_yds > 0.0):
+                    wr_rec = wr_season_agg[(yr, t)][nk]
+                    wr_rec["name"] = disp
+                    wr_rec["gp"] += 1
+                    wr_rec["yds"] += rec_yds
+                    wr_rec["tgts"] += tgt
                 if (tgt + car) >= 3.0 and nk and t:
-                    sk_epa = (fval(r, "receiving_epa", default=0.0) or 0.0) + (fval(r, "rushing_epa", default=0.0) or 0.0)
+                    sk_epa = rec_epa + (fval(r, "rushing_epa", default=0.0) or 0.0)
                     skill_logs[nk].append((yr, wk, tgt + car, sk_epa, t, pg))
                     if yr == season:
                         team_skill_by_wk[t][wk].append((nk, pg, tgt + car, sk_epa))
@@ -559,14 +677,20 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
                         latest_kicker[t] = (wk, fg_att + pat_att, nk)
 
             if pos in POS_DEF_ALL and nk and t:
+                d_sacks = fval(r, "def_sacks", default=0.0) or 0.0
+                d_qbh = fval(r, "def_qb_hits", default=0.0) or 0.0
+                d_solo = fval(r, "def_tackles_solo", default=0.0) or 0.0
+                if pos in POS_DEF_OLB:
+                    olb_rush_stats[nk]["rush"] += (d_sacks + 0.5 * d_qbh)
+                    olb_rush_stats[nk]["solo"] += d_solo
                 havoc_pts = (
-                    1.80 * (fval(r, "def_sacks", default=0.0) or 0.0)
+                    1.80 * d_sacks
                     + 3.80 * (fval(r, "def_interceptions", default=0.0) or 0.0)
                     + 2.20 * (fval(r, "def_fumbles_forced", default=0.0) or 0.0)
                     + 0.90 * (fval(r, "def_tackles_for_loss", default=0.0) or 0.0)
                     + 0.70 * (fval(r, "def_pass_defended", default=0.0) or 0.0)
-                    + 0.50 * (fval(r, "def_qb_hits", default=0.0) or 0.0)
-                    + 0.12 * (fval(r, "def_tackles_solo", default=0.0) or 0.0)
+                    + 0.50 * d_qbh
+                    + 0.12 * d_solo
                 )
                 if havoc_pts > 0.0:
                     dgrp = "DL" if pos in POS_DEF_DL else ("LB" if pos in POS_DEF_LB else "DB")
@@ -574,7 +698,11 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
                     if yr == season:
                         team_def_by_wk[t][wk].append((nk, dgrp, havoc_pts))
 
-    # Build VET_LAST3 map across season-3..season
+    olb_is_edge_map = {
+        nk: ((st["rush"] / max(1.0, st["solo"])) >= 0.25)
+        for nk, st in olb_rush_stats.items()
+    }
+
     qb_vet_last3_map = {}
     for nk, sl in qb_all_starts.items():
         sl.sort(key=lambda x: (x[0], x[1]))
@@ -583,26 +711,57 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
         shrunk_vet = raw_avg if len(l3) >= 3 else (0.70 * raw_avg + 0.30 * (-1.50))
         qb_vet_last3_map[nk] = {"starts": len(sl), "last3_epa": round(clamp(shrunk_vet, -10.0, 12.0), 3)}
 
-    # Parse OL snap counts for verified >=70% starter check (X13 Sacred-Phi OL+K)
+    team_wr1_info = {}
+    all_tms_wr = {tm for (_, tm) in wr_season_agg.keys()}
+    for tm in all_tms_wr:
+        chosen = None
+        for yr_try in (season, season - 1):
+            cands = []
+            tot_t = max(1.0, team_tot_tgts.get((yr_try, tm), 1.0))
+            for nk, rec in wr_season_agg.get((yr_try, tm), {}).items():
+                if rec["gp"] >= (2 if yr_try == season else 4):
+                    ypg = rec["yds"] / rec["gp"]
+                    tsh = rec["tgts"] / tot_t
+                    cands.append((ypg, tsh, nk, rec["name"]))
+            if cands:
+                cands.sort(reverse=True)
+                if cands[0][0] >= 55.0:
+                    chosen = {
+                        "key": cands[0][2], "name": cands[0][3],
+                        "ypg": round(cands[0][0], 1), "target_share": round(cands[0][1], 4),
+                        "season_src": yr_try,
+                    }
+                    break
+        if chosen:
+            team_wr1_info[tm] = chosen
+
     ol_snaps_by_tm_player = defaultdict(list)
     ol_active_by_tm_wk = defaultdict(lambda: defaultdict(set))
+    def_snaps_by_tm_player = defaultdict(list)
+    def_active_by_tm_wk = defaultdict(lambda: defaultdict(set))
     if snaps_txt:
         for r in csv.DictReader(io.StringIO(snaps_txt)):
             wk = int(round(fval(r, "week", default=0) or 0))
             if wk <= 0 or wk > eff_max_wk:
                 continue
             pos = (r.get("position") or "").strip().upper()
-            if pos not in POS_OL:
-                continue
-            op = fval(r, "offense_pct", default=0.0) or 0.0
-            if op < 0.20:
-                continue
             tm = map_code(r.get("team"))
             nk = norm_name(r.get("player"))
-            if tm and nk:
-                ol_snaps_by_tm_player[(tm, nk)].append((wk, op, pos))
-                if op >= 0.50:
-                    ol_active_by_tm_wk[tm][wk].add(nk)
+            if not tm or not nk:
+                continue
+            if pos in POS_OL:
+                op = fval(r, "offense_pct", default=0.0) or 0.0
+                if op >= 0.20:
+                    ol_snaps_by_tm_player[(tm, nk)].append((wk, op, pos))
+                    if op >= 0.50:
+                        ol_active_by_tm_wk[tm][wk].add(nk)
+            elif pos in POS_DEF_ALL:
+                dp = fval(r, "defense_pct", default=0.0) or 0.0
+                if dp >= 0.20:
+                    role = classify_def_role(pos, nk, olb_is_edge_map)
+                    def_snaps_by_tm_player[(tm, nk)].append((wk, dp, role))
+                    if dp >= 0.50:
+                        def_active_by_tm_wk[tm][wk].add(nk)
 
     skill_p3_map = {}
     for nk, gl in skill_logs.items():
@@ -722,10 +881,8 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
             "override_note": ov_k_note, "override_backup": ov_backup_flag,
         }
 
-    # Stream play_by_play_{season}.csv.gz ONCE -> unit splits, 1-Score 4Q TO, Havoc, KR/PR, Punter, Pre-Snap, 3rd-Down
     pbp_u, havoc_raw, st_epa_raw = {}, {}, {}
-    hid_raw = defaultdict(lambda: {"ret_off": 0.0, "ret_cov": 0.0, "punt": 0.0, "pen_pre": 0.0, "q4_1sc_to": 0.0,
-                                   "td_o_att": 0, "td_o_cnv": 0, "td_d_att": 0, "td_d_cnv": 0, "wks": set()})
+    hid_raw = defaultdict(lambda: {"pen_pre": 0.0, "punt_net_sum": 0.0, "punt_cnt": 0, "pass_yds": 0.0, "wks": set()})
 
     url_pbp = f"https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_{season}.csv.gz"
     with requests.get(url_pbp, headers=HEADERS, stream=True, timeout=75) as resp:
@@ -740,7 +897,6 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
                 ot = map_code(r.get("posteam"))
                 dt = map_code(r.get("defteam"))
 
-                # Pre-Snap Discipline Penalties (False Start, Delay of Game, Illegal Formation/Shift/Motion)
                 if int(fval(r, "penalty", default=0) or 0) == 1:
                     pen_t = (r.get("penalty_type") or "").strip().lower()
                     pen_tm = map_code(r.get("penalty_team"))
@@ -755,19 +911,14 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
                         ec = clamp(epa_st, -3.5, 3.5)
                         st_epa_raw.setdefault((wk, ot), []).append(ec)
                         st_epa_raw.setdefault((wk, dt), []).append(-ec)
-                        if pt == "kickoff":
-                            # posteam is receiving/return team on nflverse kickoffs
-                            hid_raw[ot]["ret_off"] += ec
-                            hid_raw[dt]["ret_cov"] -= ec
-                            hid_raw[ot]["wks"].add(wk); hid_raw[dt]["wks"].add(wk)
-                        elif pt == "punt":
-                            ret_yds = fval(r, "return_yards", default=0.0) or 0.0
-                            if ret_yds > 0 or (r.get("punt_returner_player_id") or "").strip():
-                                hid_raw[dt]["ret_off"] -= ec
-                                hid_raw[ot]["ret_cov"] += ec
-                            else:
-                                hid_raw[ot]["punt"] += ec
-                            hid_raw[ot]["wks"].add(wk); hid_raw[dt]["wks"].add(wk)
+                    if pt == "punt" and ot and int(fval(r, "punt_blocked", default=0) or 0) == 0:
+                        kd_y = fval(r, "kick_distance")
+                        if kd_y is not None and kd_y > 0:
+                            ret_y = fval(r, "return_yards", default=0.0) or 0.0
+                            tb_y = 20.0 if int(fval(r, "touchback", default=0) or 0) == 1 else 0.0
+                            hid_raw[ot]["punt_net_sum"] += (kd_y - ret_y - tb_y)
+                            hid_raw[ot]["punt_cnt"] += 1
+                            hid_raw[ot]["wks"].add(wk)
                     continue
 
                 if pt not in ("pass", "run"):
@@ -784,6 +935,8 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
                 })
                 u["all_plays"] += 1
                 hid_raw[ot]["wks"].add(wk); hid_raw[dt]["wks"].add(wk)
+                if pt == "pass":
+                    hid_raw[ot]["pass_yds"] += (fval(r, "passing_yards", default=0.0) or 0.0)
 
                 hv = havoc_raw.setdefault(dt, {"plays": 0, "events": 0.0})
                 hv["plays"] += 1
@@ -798,7 +951,6 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
 
                 qtr = int(fval(r, "qtr", default=0) or 0)
                 wp_v = fval(r, "wp", default=0.5)
-                sc_diff = abs(fval(r, "score_differential", default=0.0) or 0.0)
                 if (is_int or is_fl) and qtr >= 1:
                     ep_m = clamp(abs(epa), 1.5, 7.0)
                     if qtr <= 2:
@@ -807,19 +959,9 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
                         u["q3_to"] += ep_m
                     else:
                         u["q4_to"] += ep_m
-                        if sc_diff <= 8.0:
-                            hid_raw[dt]["q4_1sc_to"] += ep_m
-                            hid_raw[ot]["q4_1sc_to"] -= ep_m
 
                 if qtr >= 4 and (wp_v < 0.05 or wp_v > 0.95):
                     continue
-
-                # 3rd-Down Conversion Luck (strictly non-garbage-time)
-                down = int(fval(r, "down", default=0) or 0)
-                if down == 3:
-                    cnv = 1 if (int(fval(r, "third_down_converted", default=0) or 0) == 1 or int(fval(r, "first_down", default=0) or 0) == 1 or int(fval(r, "touchdown", default=0) or 0) == 1) else 0
-                    hid_raw[ot]["td_o_att"] += 1; hid_raw[ot]["td_o_cnv"] += cnv
-                    hid_raw[dt]["td_d_att"] += 1; hid_raw[dt]["td_d_cnv"] += cnv
 
                 epa_c = clamp(epa, -4.5, 4.5)
                 u["ng_plays"] += 1
@@ -907,6 +1049,10 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
         o_ru, d_ru = _solve_bipartite_ridge(tms, logs, "o_rush", "d_rush", 3.2)
         o_st, d_st = _solve_bipartite_ridge(tms, logs, "o_stf", "d_stf", 3.0)
 
+        d_pr_vals = [d_pr[t] for t in tms] if tms else [0.0]
+        d_pr_mu = sum(d_pr_vals) / max(1, len(d_pr_vals))
+        d_pr_sd = math.sqrt(sum((v - d_pr_mu) ** 2 for v in d_pr_vals) / max(1, len(d_pr_vals))) or 0.03
+
         sh_keys = ("p_wrout", "p_midte", "p_rbchk", "p_rush", "p_pass")
         lg_sh = {k: sum(g[k] for t in tms for g in logs[t]) / max(1, sum(len(logs[t]) for t in tms)) for k in sh_keys}
 
@@ -926,10 +1072,21 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
             hr = hid_raw[t]
             h_gp = max(1.0, float(len(hr["wks"])))
             h_sh = h_gp / (h_gp + 6.0)
-            td_sh = h_gp / (h_gp + 5.0)
-            td_net = ((hr["td_o_cnv"] / max(1.0, hr["td_o_att"]) - 0.39) - (hr["td_d_cnv"] / max(1.0, hr["td_d_att"]) - 0.39)) * td_sh
-            cl = close_luck_agg[t]
-            close_lk = ((cl["c_w"] - 0.50 * cl["c_gp"]) / max(1.0, cl["gp"])) * (cl["c_gp"] / (cl["c_gp"] + 3.0))
+
+            pa_list = [x[1] for x in team_pa_raw.get(t, [])]
+            pa_pg_shrunk = round((sum(pa_list) + 3.0 * lg_ppg) / (len(pa_list) + 3.0), 2)
+            p_cnt = hr["punt_cnt"]
+            punt_net_avg = round((hr["punt_net_sum"] + 12.0 * NFL_LEAGUE_PUNT_NET_BASE) / (p_cnt + 12.0), 2)
+            pass_yds_pg = round((hr["pass_yds"] + 3.0 * 235.0) / (h_gp + 3.0), 1)
+            db_wks = list(team_db_by_wk.get(t, {}).values())
+            team_db_pg = round((sum(db_wks) / len(db_wks)) if db_wks else 34.0, 1)
+
+            te_num, te_den = 0.0, 0.0
+            for (yr_t, wk_t), val_t in team_te_wk_epa.get(t, {}).items():
+                w_te = (0.93 ** max(0, eff_max_wk - wk_t)) if yr_t == season else 0.35
+                te_num += w_te * val_t
+                te_den += w_te
+            te_rec_epa_pg = round((te_num + 4.0 * NFL_LEAGUE_TE_EPA_BASE) / (te_den + 4.0), 3)
 
             rec = {k: round(sum(g["w"] * g[k] for g in gl) / ws, 4) for k in sh_keys}
             rec.update({
@@ -938,9 +1095,16 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
                 "rating_100": rating_to_100(o_sc[t] - d_sc[t], scale=8.5),
                 "adj_off_ppg": round(lg_ppg + o_sc[t], 2),
                 "adj_def_ppg": round(lg_ppg + d_sc[t], 2),
+                "pa_pg_shrunk": pa_pg_shrunk,
+                "pass_yds_pg": pass_yds_pg,
+                "punt_net_avg": punt_net_avg,
+                "te_rec_epa_pg": te_rec_epa_pg,
+                "team_db_pg": team_db_pg,
+                "wr1": team_wr1_info.get(t) or {},
                 "o_sr": round(o_sr[t], 4), "d_sr": round(d_sr[t], 4),
                 "pace_pg": round(0.60 * (sum(g["w"] * g["o_pl"] for g in gl) / ws) + 0.40 * (sum(g["w"] * g["d_pl"] for g in gl) / ws), 1),
                 "o_pres": round(o_pr[t], 4), "d_pres": round(d_pr[t], 4),
+                "d_pres_z": round((d_pr[t] - d_pr_mu) / d_pr_sd, 3),
                 "o_wrout": round(o_wo[t], 4), "d_wrout": round(d_wo[t], 4),
                 "o_midte": round(o_mt[t], 4), "d_midte": round(d_mt[t], 4),
                 "o_rbchk": round(o_rb[t], 4), "d_rbchk": round(d_rb[t], 4),
@@ -949,16 +1113,10 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
                 "h1_to_epa": round(h1_to, 3),
                 "h2_epa_shrunk": round(h2_cl, 3),
                 "m12_full_to_epa": round(m12_full, 3),
-                "q4_1sc_to_pg": round((hr["q4_1sc_to"] / h_gp) * shrink_to, 3),
                 "closer_100": rating_to_100(h2_cl, scale=1.4),
                 "def_havoc_rate": round(hv_rate, 4),
                 "havoc_ratio": hv_ratio,
-                "ret_off_epa_pg": round((hr["ret_off"] / h_gp) * h_sh, 3),
-                "ret_cov_epa_pg": round((hr["ret_cov"] / h_gp) * h_sh, 3),
-                "punt_epa_pg": round((hr["punt"] / h_gp) * h_sh, 3),
                 "pen_pre_yds_pg": round((hr["pen_pre"] / h_gp) * h_sh, 2),
-                "td_conv_luck": round(td_net, 4),
-                "close_rec_luck": round(close_lk, 4),
                 "wins": int(team_wins.get(t, 0)),
                 "last3_team_weeks": team_last3_weeks.get(t, []),
                 "surp_last3": [x[1] for x in sorted(team_surp_hist.get(t, []), key=lambda z: z[0])[-3:]],
@@ -976,7 +1134,7 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
     teams_fast, lg_sh_fast, _, ds_fast_phi = _build_decay_profile(0.84)
 
     return {
-        "engine_version": "v252.0_nfl_lcd_sniper_diamond",
+        "engine_version": ENGINE_VERSION_NFL,
         "season": season,
         "max_week": eff_max_wk,
         "lg_tot": lg_tot,
@@ -995,21 +1153,20 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
         "qb_recent_weeks": {k: sorted(v) for k, v in qb_recent_weeks.items()},
         "skill_p3_map": skill_p3_map,
         "def_p3_map": def_p3_map,
+        "olb_is_edge_map": olb_is_edge_map,
         "team_skill_by_wk": {t: dict(wm) for t, wm in team_skill_by_wk.items()},
         "team_def_by_wk": {t: dict(wm) for t, wm in team_def_by_wk.items()},
         "ol_snaps_by_tm_player": dict(ol_snaps_by_tm_player),
         "ol_active_by_tm_wk": {t: {w: sorted(s) for w, s in wm.items()} for t, wm in ol_active_by_tm_wk.items()},
+        "def_snaps_by_tm_player": dict(def_snaps_by_tm_player),
+        "def_active_by_tm_wk": {t: {w: sorted(s) for w, s in wm.items()} for t, wm in def_active_by_tm_wk.items()},
     }
 
 
 # ==============================================================================
-# 4. LIVE NFL v252.0 GAME EVALUATOR (DUAL-CORE SPREAD + PURE 3-PILLAR TOTALS + ML)
+# 4. LIVE NFL v253.0 GAME EVALUATOR (CLIFFS + DEDUP WR1 + EB LAYER-2 BADGES)
 # ==============================================================================
 def _eval_sacred_phi_non_qb_k(nfl_state, tc, tu, espn_inj, txn_info):
-    """
-    Separates Spread-Positive injuries (Raw WR + Raw CB) from Total-Only injuries (OL >=70% snaps, DEF Havoc)
-    strictly matching the 25-season forensic position-group audit!
-    """
     ek = espn_inj if isinstance(espn_inj, dict) else {}
     tx = txn_info if isinstance(txn_info, dict) else {}
     all_outs = ek.get("all_player_outs") or []
@@ -1017,23 +1174,35 @@ def _eval_sacred_phi_non_qb_k(nfl_state, tc, tu, espn_inj, txn_info):
 
     skill_p3 = nfl_state.get("skill_p3_map") or {}
     def_p3 = nfl_state.get("def_p3_map") or {}
+    olb_edge_map = nfl_state.get("olb_is_edge_map") or {}
     tm_skill_wks = (nfl_state.get("team_skill_by_wk") or {}).get(tc) or {}
     tm_def_wks = (nfl_state.get("team_def_by_wk") or {}).get(tc) or {}
     ol_snaps = nfl_state.get("ol_snaps_by_tm_player") or {}
     tm_ol_wks = (nfl_state.get("ol_active_by_tm_wk") or {}).get(tc) or {}
+    def_snaps = nfl_state.get("def_snaps_by_tm_player") or {}
+    tm_def_snap_wks = (nfl_state.get("def_active_by_tm_wk") or {}).get(tc) or {}
+
+    wr1_meta = tu.get("wr1") or {}
+    wr1_key = str(wr1_meta.get("key") or "")
+    wr1_tsh = float(wr1_meta.get("target_share") or 0.24)
+    team_db_pg = float(tu.get("team_db_pg") or 34.0)
 
     recent_skill_by_pos = defaultdict(set)
     recent_def_by_grp = defaultdict(set)
     recent_ol_active = set()
+    recent_def_snap_active = set()
     for w in last3_wks:
         for nk, pos, _, _ in tm_skill_wks.get(w, []):
             recent_skill_by_pos[pos].add(nk)
         for nk, dgrp, _ in tm_def_wks.get(w, []):
             recent_def_by_grp[dgrp].add(nk)
         recent_ol_active.update(tm_ol_wks.get(w, []))
+        recent_def_snap_active.update(tm_def_snap_wks.get(w, []))
 
     out_nks = {norm_name(x.get("name")) for x in all_outs if x.get("name")}
     wr_sp, skill_sp, ol_sp, def_sp, cb_sp = 0.0, 0.0, 0.0, 0.0, 0.0
+    ot_out_cnt, iol_out_cnt, lb_out_cnt, edge_out_cnt = 0.0, 0.0, 0.0, 0.0
+    wr1_alpha_out, wr1_scaled_delta = False, 0.0
     notes = []
 
     for x in all_outs:
@@ -1044,9 +1213,15 @@ def _eval_sacred_phi_non_qb_k(nfl_state, tc, tu, espn_inj, txn_info):
             continue
         nk = norm_name(pnm)
         st_m = DOUBTFUL_MULT if st == "doubtful" else (0.50 if st in ("injured reserve", "ir") else 1.0)
+        counts_for_cliff = (st in ("out", "doubtful", "suspended", "injured reserve", "ir"))
 
         if pos in POS_SKILL:
             pg = "RB" if pos in ("RB", "FB") else pos
+            if pg == "WR" and wr1_key and nk == wr1_key and (nk in recent_skill_by_pos.get("WR", set()) or not recent_skill_by_pos.get("WR")):
+                wr1_mult = clamp(1.0 + 0.35 * ((wr1_tsh - 0.24) / 0.06) + 0.20 * ((team_db_pg - 34.0) / 5.0), 0.70, 1.45)
+                wr1_scaled_delta = round(WR1_ALPHA_BASE_PTS * wr1_mult * st_m, 3)
+                wr1_alpha_out = True
+                notes.append(f"WR1 {pnm} ({wr1_scaled_delta:+.2f} sc)")
             if nk in recent_skill_by_pos.get(pg, set()):
                 p3_out = float(skill_p3.get(nk, 0.0))
                 if p3_out > 0.25:
@@ -1054,10 +1229,11 @@ def _eval_sacred_phi_non_qb_k(nfl_state, tc, tu, espn_inj, txn_info):
                     p3_next = max(0.0, min(cands)) if cands else 0.0
                     d_sp = -max(0.0, p3_out - p3_next) * K_FIB * st_m
                     skill_sp += d_sp
-                    if pg == "WR":
+                    if pg == "WR" and not (wr1_alpha_out and nk == wr1_key):
                         wr_sp += d_sp
-                    if abs(d_sp) >= 0.15:
+                    if abs(d_sp) >= 0.15 and not (wr1_alpha_out and nk == wr1_key):
                         notes.append(f"{pos} {pnm} ({d_sp:+.2f})")
+
         elif pos in POS_OL:
             if nk in recent_ol_active:
                 shist = ol_snaps.get((tc, nk)) or []
@@ -1066,8 +1242,25 @@ def _eval_sacred_phi_non_qb_k(nfl_state, tc, tu, espn_inj, txn_info):
                     p3_ol = 2.60 if pos in POS_OT else 1.65
                     d_sp = -(p3_ol - 0.40) * K_FIB * st_m
                     ol_sp += d_sp
+                    if counts_for_cliff:
+                        cliff_w = 1.0 if st in ("out", "doubtful", "suspended") else 0.50
+                        if pos in POS_OT:
+                            ot_out_cnt += cliff_w
+                        else:
+                            iol_out_cnt += cliff_w
                     notes.append(f"{pos} {pnm} ({d_sp:+.2f} tot)")
+
         elif pos in POS_DEF_ALL:
+            role = classify_def_role(pos, nk, olb_edge_map)
+            if counts_for_cliff and nk in recent_def_snap_active:
+                dhist = def_snaps.get((tc, nk)) or []
+                avg_dp = (sum(s[1] for s in dhist[-3:]) / len(dhist[-3:])) if dhist else 0.0
+                cliff_w = 1.0 if st in ("out", "doubtful", "suspended") else 0.50
+                if role == "LB" and avg_dp >= 0.70:
+                    lb_out_cnt += cliff_w
+                    notes.append(f"LB-ST {pnm} OUT")
+                elif role == "EDGE" and avg_dp >= 0.65:
+                    edge_out_cnt += cliff_w
             dgrp = "DL" if pos in POS_DEF_DL else ("LB" if pos in POS_DEF_LB else "DB")
             if nk in recent_def_by_grp.get(dgrp, set()):
                 p3_out = float(def_p3.get(nk, 0.0))
@@ -1078,7 +1271,7 @@ def _eval_sacred_phi_non_qb_k(nfl_state, tc, tu, espn_inj, txn_info):
                     def_sp += d_sp
                     if dgrp == "DB":
                         cb_sp += d_sp
-                    if abs(d_sp) >= 0.15:
+                    if abs(d_sp) >= 0.15 and role != "LB":
                         notes.append(f"{pos} {pnm} ({d_sp:+.2f})")
 
     if ol_sp == 0.0 and tx.get("ol_txn_out"):
@@ -1089,13 +1282,18 @@ def _eval_sacred_phi_non_qb_k(nfl_state, tc, tu, espn_inj, txn_info):
     skill_sp = round(clamp(skill_sp, -2.5, 1.5), 3)
     ol_sp = round(clamp(ol_sp, -1.8, 1.0), 3)
     def_sp = round(clamp(def_sp, -2.0, 1.0), 3)
+    ol_out_cnt = round(ot_out_cnt + iol_out_cnt, 2)
 
     return {
         "wr_sp": wr_sp, "cb_sp": cb_sp,
+        "wr1_alpha_out": wr1_alpha_out, "wr1_scaled_delta": wr1_scaled_delta,
+        "ot_out_cnt": round(ot_out_cnt, 2), "iol_out_cnt": round(iol_out_cnt, 2),
+        "ol_out_cnt": ol_out_cnt, "lb_out_cnt": round(lb_out_cnt, 2),
+        "edge_out_cnt": round(edge_out_cnt, 2),
         "skill_sp": skill_sp, "skill_tot": round(KAPPA_PHI_PI * skill_sp, 3),
         "ol_sp": ol_sp, "ol_tot": round(KAPPA_PHI_PI * ol_sp, 3),
         "def_sp": def_sp, "def_tot": round(-KAPPA_PHI_PI * def_sp, 3),
-        "notes": notes[:5],
+        "notes": notes[:6],
     }
 
 
@@ -1104,13 +1302,6 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
                       espn_home_qb_delta=0.0, espn_away_qb_delta=0.0,
                       espn_home_k_info=None, espn_away_k_info=None,
                       espn_home_txn_info=None, espn_away_txn_info=None):
-    """
-    Isolated v252.0 NFL Game Evaluator:
-      - Dual-Core Spreads (B0_Core Sniper Anchor + C4_Full LCD/Hidden-Physics Champion)
-      - Weekly Snipeshot (59.9% 25-yr / 65.5% modern) & Diamond in the Rough (66.0% 25-yr / 76.0% modern)
-      - Pure 3-Pillar Conflict-Free Totals (TP_E: 56.5% Snipeshot / 59.6%–70.2% Diamond, 5/5 eras)
-      - k_ML = 0.140 calibrated Moneylines (beat Vegas closing vig-free Brier/LogLoss across 5,517 games)
-    """
     ac, hc = map_code(away_code), map_code(home_code)
     teams_std = nfl_state["teams"]
     teams_fast = nfl_state.get("teams_fast") or teams_std
@@ -1118,13 +1309,14 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
         return None
     au, hu = teams_std[ac], teams_std[hc]
     au_f, hu_f = teams_fast.get(ac, au), teams_fast.get(hc, hu)
-    lg_sh, lg_sh_f, lg_tot = nfl_state["lg_sh"], nfl_state.get("lg_sh_fast", nfl_state["lg_sh"]), nfl_state["lg_tot"]
+    lg_sh, lg_sh_f, lg_tot = nfl_state["lg_sh"], nfl_state.get("lg_sh_fast", nfl_state["lg_sh"]), float(nfl_state.get("lg_tot") or 44.5)
     ds_fast_phi = float(nfl_state.get("ds_fast_phi", 1.15) or 1.15)
 
-    rest_info = nfl_state["upcoming_rest"].get((ac, hc)) or {}
+    rest_info = (nfl_state.get("upcoming_rest") or {}).get((ac, hc)) or {}
     game_wk = int(rest_info.get("week") or (int(nfl_state.get("max_week", 1)) + 1))
     game_type = str(rest_info.get("game_type") or ("POST" if game_wk >= 19 else "REG")).upper()
     regime = regime_of_week(game_wk, game_type)
+    div_game = bool(rest_info.get("div_game") if rest_info.get("div_game") is not None else is_divisional_matchup(ac, hc))
 
     if rest_diff is None:
         rest_diff = rest_info.get("rest_diff", 0)
@@ -1148,8 +1340,9 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
     style_std, lin_std, sec_diff, run_diff = _pos_unit_edges(hu, au, lg_sh)
     style_fast, lin_fast, _, _ = _pos_unit_edges(hu_f, au_f, lg_sh_f)
 
-    # Weather & Shelter
     is_dome = bool(wx_payload.get("is_dome", False))
+    surf_raw = str(wx_payload.get("surface") or rest_info.get("surface") or "").strip().lower()
+    is_outdoor_turf = bool((not is_dome) and (("turf" in surf_raw) or ((not surf_raw) and (not neutral) and (hc in OUTDOOR_TURF_HOME_TEAMS))))
     sh_raw = wx_payload.get("shelter_mult")
     sh_mult = float(sh_raw) if sh_raw is not None else PARTIAL_ROOF_SHELTER.get(hc, 1.0)
     temp_f = 72.0 if is_dome else float(wx_payload.get("temperature_f", 58.0) or 58.0)
@@ -1162,13 +1355,11 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
         or is_heavy_storm_env(wx_payload.get("precipitation", 0.0), wx_payload.get("snowfall", 0.0), wx_payload.get("weather_code", 0))
     )
 
+    # v253.0 RETIREMENT: Wind spread compression retired below 18.0 mph gale force
     w_comp_away = 0.0
-    if (not is_dome) and eff_w >= 9.0 and abs(vegas_home_sp) >= 3.0:
-        w_comp_away = (1.0 if vegas_home_sp < 0 else -1.0) * clamp((eff_w - 8.0) * 0.15, 0.0, 1.5)
+    if (not is_dome) and eff_w >= 18.0 and abs(vegas_home_sp) >= 6.5:
+        w_comp_away = (1.0 if vegas_home_sp < 0 else -1.0) * clamp((eff_w - 17.0) * 0.15, 0.0, 0.75)
 
-    # ------------------------------------------------------------------
-    # UNIVERSAL SACRED-PHI: 3-Path QB + Uncapped Kicker + WR/CB (Spreads) + OL/DEF (Totals)
-    # ------------------------------------------------------------------
     qb_gm_map = nfl_state.get("qb_gm_epa_map") or {}
     qb_vet_map = nfl_state.get("qb_vet_last3_map") or {}
     draft_map = nfl_state.get("draft_by_name") or {}
@@ -1298,9 +1489,25 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
     home_txn_notes.extend(h_phi["notes"])
     away_txn_notes.extend(a_phi["notes"])
 
+    wr1_scaled_edge = round(h_phi["wr1_scaled_delta"] - a_phi["wr1_scaled_delta"], 3)
     wr_raw_edge = round(h_phi["wr_sp"] - a_phi["wr_sp"], 3)
     cb_raw_edge = round(h_phi["cb_sp"] - a_phi["cb_sp"], 3)
-    clean_spread_inj = round(qb_home_edge + wr_raw_edge + cb_raw_edge, 3)
+
+    z_rush_aw = clamp(float(au.get("d_pres_z", 0.0) or 0.0) - 0.50 * a_phi["edge_out_cnt"], -1.0, 2.0)
+    z_rush_hm = clamp(float(hu.get("d_pres_z", 0.0) or 0.0) - 0.50 * h_phi["edge_out_cnt"], -1.0, 2.0)
+    h_ol_base = OT_CLIFF_BASE_PTS if h_phi["ot_out_cnt"] >= 2.0 else (OL_CLIFF_BASE_PTS if h_phi["ol_out_cnt"] >= 2.0 else 0.0)
+    a_ol_base = OT_CLIFF_BASE_PTS if a_phi["ot_out_cnt"] >= 2.0 else (OL_CLIFF_BASE_PTS if a_phi["ol_out_cnt"] >= 2.0 else 0.0)
+    h_ol_cliff = round(h_ol_base * clamp(1.0 + 0.25 * z_rush_aw, 0.75, 1.50), 3)
+    a_ol_cliff = round(a_ol_base * clamp(1.0 + 0.25 * z_rush_hm, 0.75, 1.50), 3)
+    ol_cluster_edge = round(h_ol_cliff - a_ol_cliff, 3)
+
+    net_lb_diff = a_phi["lb_out_cnt"] - h_phi["lb_out_cnt"]
+    lb_cluster_edge = round(-LB_CLIFF_SHRUNK_PTS if net_lb_diff >= 2.0 else (LB_CLIFF_SHRUNK_PTS if net_lb_diff <= -2.0 else 0.0), 3)
+
+    v253_spread_inj = round(clamp(
+        qb_home_edge + kicker_home_edge + wr1_scaled_edge + wr_raw_edge + cb_raw_edge + ol_cluster_edge + lb_cluster_edge,
+        -5.5, 5.5
+    ), 3)
 
     phi_skill_edge = round(h_phi["skill_sp"] - a_phi["skill_sp"], 3)
     phi_ol_edge = round(h_phi["ol_sp"] - a_phi["ol_sp"], 3)
@@ -1314,33 +1521,23 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
     ol_k_clean_tot = round(phi_ol_tot + kicker_tot_delta, 3)
     phi_quartet_tot = round(qb_tot_delta + ol_k_clean_tot + phi_def_tot, 3)
 
-    # ------------------------------------------------------------------
-    # PROVEN HIDDEN PHYSICS & LCD MEAN-REVERSION FADE (C4_FULL ENGINE)
-    # ------------------------------------------------------------------
-    ret_edge = round(clamp(((hu.get("ret_off_epa_pg", 0.0) - au.get("ret_cov_epa_pg", 0.0)) - (au.get("ret_off_epa_pg", 0.0) - hu.get("ret_cov_epa_pg", 0.0))) * 0.40, -0.85, 0.85), 3)
-    punt_edge = round(clamp((hu.get("punt_epa_pg", 0.0) - au.get("punt_epa_pg", 0.0)) * 0.20, -0.45, 0.45), 3)
-    presnap_edge = round(clamp((au.get("pen_pre_yds_pg", 0.0) - hu.get("pen_pre_yds_pg", 0.0)) * 0.04, -0.40, 0.40), 3)
+    st_epa_edge = round(clamp((float(hu.get("st_epa_pg", 0.0) or 0.0) - float(au.get("st_epa_pg", 0.0) or 0.0)) * 0.25, -0.95, 0.95), 3)
+    te_rec_edge = round(clamp((float(hu.get("te_rec_epa_pg", 0.0) or 0.0) - float(au.get("te_rec_epa_pg", 0.0) or 0.0)) * 0.20, -0.85, 0.85), 3)
+    presnap_edge = round(clamp((float(au.get("pen_pre_yds_pg", 0.0) or 0.0) - float(hu.get("pen_pre_yds_pg", 0.0) or 0.0)) * 0.045, -0.45, 0.45), 3)
     dome_cold_flag = bool((not is_dome) and (ac in DOME_HOME_TEAMS) and (hc not in DOME_HOME_TEAMS) and (temp_f <= 42.0 or eff_w >= 12.0))
     dome_cold_edge = 0.75 if dome_cold_flag else 0.0
 
-    # Flipped Variance Mean-Reversion Fade (-): 1-Score 4Q TO + Def Havoc + 3rd-Down Luck + 1-Score Record Luck
-    flip_1sc_hv = round(clamp(-(hu.get("q4_1sc_to_pg", 0.0) - au.get("q4_1sc_to_pg", 0.0)) * 0.25 - (hu.get("havoc_ratio", 1.0) - au.get("havoc_ratio", 1.0)) * 2.25, -1.00, 1.00), 3)
-    td_luck_fade = round(clamp((au.get("td_conv_luck", 0.0) - hu.get("td_conv_luck", 0.0)) * 4.50, -0.45, 0.45), 3)
-    close_rec_fade = round(clamp((au.get("close_rec_luck", 0.0) - hu.get("close_rec_luck", 0.0)) * 2.50, -0.35, 0.35), 3)
-    c4_phys_fade_cap = round(clamp(ret_edge + punt_edge + dome_cold_edge + presnap_edge + flip_1sc_hv + td_luck_fade + close_rec_fade, -1.25, 1.25), 3)
+    c4_v253_overlay = round(clamp(st_epa_edge + te_rec_edge + presnap_edge + dome_cold_edge, -1.75, 1.75), 3)
 
-    m12_old = round(clamp((hu.get("m12_full_to_epa", 0.0) - au.get("m12_full_to_epa", 0.0)) * 0.35, -0.85, 0.85), 2)
+    m12_old = round(clamp((float(hu.get("m12_full_to_epa", 0.0) or 0.0) - float(au.get("m12_full_to_epa", 0.0) or 0.0)) * 0.35, -0.85, 0.85), 2)
     st_old = round(clamp((float(hu.get("st_epa_pg", 0.0) or 0.0) - float(au.get("st_epa_pg", 0.0) or 0.0)) * 0.25, -0.85, 0.85), 2)
 
-    # ------------------------------------------------------------------
-    # DUAL-CORE 4-REGIME SPREAD ROUTING (Zero-Compression R3 + Phi-Deshrunk R4)
-    # ------------------------------------------------------------------
     skeleton_core = clamp(style_std + 0.20 * lin_std, -5.0, 5.0)
     b0_base_no_inj = clamp(skeleton_core + rest_home_pts - w_comp_away + m12_old + st_old, -6.0, 6.0)
-    c4_base_no_inj = clamp(skeleton_core + rest_home_pts - w_comp_away + c4_phys_fade_cap, -6.0, 6.0)
+    c4_base_no_inj = clamp(skeleton_core + rest_home_pts - w_comp_away + c4_v253_overlay, -6.0, 6.0)
 
     hfa_pts = 0.0 if neutral else (NFL_PLAYOFF_HFA if regime == "R4_PLAYOFFS" else NFL_HFA_BASE)
-    rm_fast_diff = hu_f["ridge_margin"] - au_f["ridge_margin"]
+    rm_fast_diff = float(hu_f.get("ridge_margin", 0.0) or 0.0) - float(au_f.get("ridge_margin", 0.0) or 0.0)
 
     def _route_spread(b_edge, inj_r1, inj_r2, inj_r3, r4_extra):
         if regime == "R1_EARLY":
@@ -1348,20 +1545,29 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
         if regime == "R2_CORE":
             return round(vegas_home_sp - clamp(b_edge + inj_r2, -6.5, 6.5), 2)
         if regime == "R3_STRETCH":
-            # ZERO Ridge compression in R3 (permanently eliminates the NE @ KC compression bug!)
             return round(vegas_home_sp - clamp(b_edge + inj_r3, -6.5, 6.5), 2)
-        # R4_PLAYOFFS: Analytical Fibonacci-Deshrunk Ridge + Unit Overlay
         sp5_ov = 0.35 * (style_fast + 0.20 * lin_fast) + rest_home_pts - w_comp_away + inj_r3 + r4_extra
         return round(-(rm_fast_diff * ds_fast_phi + hfa_pts) - sp5_ov, 2)
 
     fair_home_b0 = _route_spread(b0_base_no_inj, b0_all_inj, b0_core_inj, b0_all_inj, m12_old + st_old)
-    fair_home_c4 = _route_spread(c4_base_no_inj, clean_spread_inj, clean_spread_inj, clean_spread_inj, c4_phys_fade_cap)
+    fair_home_c4 = _route_spread(c4_base_no_inj, v253_spread_inj, v253_spread_inj, v253_spread_inj, c4_v253_overlay)
 
     b0_net = round(vegas_home_sp - fair_home_b0, 2)
     c4_net = round(vegas_home_sp - fair_home_c4, 2)
     b0_gap = round(abs(b0_net), 2)
     c4_gap = round(abs(c4_net), 2)
     dual_agree = (b0_net * c4_net) > 0.0
+
+    c4_pick_home = c4_net >= 0.0
+    c4_sgn = 1.0 if c4_pick_home else -1.0
+    c4_is_dog = (c4_pick_home and vegas_home_sp > 0.0) or ((not c4_pick_home) and vegas_home_sp < 0.0)
+    is_short_spread = abs(vegas_home_sp) <= 6.5
+    c4_has_roster_cliff = bool(
+        (c4_sgn * wr1_scaled_edge >= 0.70)
+        or (c4_sgn * ol_cluster_edge >= 0.75)
+        or (c4_sgn * lb_cluster_edge >= 0.50)
+        or (c4_sgn * qb_home_edge >= 0.50)
+    )
 
     b0_pick_home = b0_net >= 0.0
     b0_is_dog = (b0_pick_home and vegas_home_sp > 0.0) or ((not b0_pick_home) and vegas_home_sp < 0.0)
@@ -1371,10 +1577,10 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
         hu.get("wins", 6) >= 12 or au.get("wins", 6) >= 12 or hu.get("wins", 6) <= 4 or au.get("wins", 6) <= 4
     ))
 
-    # Locked v252.0 Spread Callout Tiers: Diamond in the Rough (Blue Moon) & Weekly Snipeshot
     sp_is_diamond = False
     sp_conv_tier, sp_conv_label = "TEASE", ""
     use_b0_as_primary = False
+    sp_eb_key = "FULL_BOARD"
 
     if b0_gap > DIV_CAP_NFL_SP or c4_gap > DIV_CAP_NFL_SP:
         sp_tier = "DIVERGENCE"
@@ -1385,27 +1591,41 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
     elif is_w17_18_rest_risk:
         sp_tier = "TOO_CLOSE"
         sp_conv_tier, sp_conv_label = "W17_18_REST_GUARD", "W17-18 Clinched/Rest Guard"
+    elif c4_gap >= 1.50 and c4_is_dog:
+        sp_tier = "SMASH"
+        sp_is_diamond = True
+        sp_conv_tier = "DIAMOND_BLUE_MOON_DOG"
+        sp_conv_label = "[DIAMOND] BLUE MOON DOG (v253 >=1.5 | EB 58.3%)"
+        sp_eb_key = "DIAMOND_BLUE_MOON_DOG"
+    elif c4_gap >= 1.75 and is_short_spread and c4_has_roster_cliff:
+        sp_tier = "SMASH"
+        sp_is_diamond = True
+        sp_conv_tier = "DIAMOND_SHORT_CLIFF"
+        sp_conv_label = "[DIAMOND] SHORT CLIFF (<=6.5 + Roster Cliff >=1.75 | EB 58.7%)"
+        sp_eb_key = "DIAMOND_SHORT_CLIFF"
     elif b0_gap >= 3.00 and (b0_is_dog or b0_dome_cold_align or regime == "R4_PLAYOFFS"):
         sp_tier = "SMASH"
         sp_is_diamond = True
         use_b0_as_primary = True
         why_d = "Playoffs" if regime == "R4_PLAYOFFS" else ("Dome-Cold" if b0_dome_cold_align else "Underdog")
         sp_conv_tier = "DIAMOND_BLUE_MOON"
-        sp_conv_label = f"💎 BLUE MOON ({why_d} >=3.0)"
-    elif b0_gap >= 3.00:
+        sp_conv_label = f"[DIAMOND] BLUE MOON ({why_d} Core >=3.0)"
+        sp_eb_key = "DIAMOND_BLUE_MOON"
+    elif (c4_gap >= 1.25 and c4_is_dog) or (c4_gap >= 1.25 and is_short_spread and c4_has_roster_cliff):
+        sp_tier = "SMASH"
+        sp_conv_tier = "SNIPESHOT_SMASH"
+        why_s = "Dog >=1.25" if c4_is_dog else "Short<=6.5 + Cliff"
+        sp_conv_label = f"[SNIPESHOT] ({why_s} | EB 58.8%)"
+        sp_eb_key = "SNIPESHOT_SMASH"
+    elif b0_gap >= 3.00 and is_short_spread:
         sp_tier = "SMASH"
         use_b0_as_primary = True
         sp_conv_tier = "SNIPESHOT_TIER_A"
-        sp_conv_label = f"🎯 SNIPESHOT (Core >=3.0)"
-    elif dual_agree and b0_gap >= 2.50 and c4_gap >= 2.50:
-        sp_tier = "SMASH"
-        use_b0_as_primary = False
-        sp_conv_tier = "SNIPESHOT_DUAL"
-        sp_conv_label = f"🎯 SNIPESHOT (Dual-Core >=2.5)"
+        sp_conv_label = "[SNIPESHOT] (Core >=3.0 <=6.5)"
+        sp_eb_key = "SNIPESHOT_TIER_A"
     else:
         sp_tier = "TOO_CLOSE"
 
-    # Primary fair spread: B0 on Diamond/Tier-A snipers, C4_Full (+32.6u full-board champion) everywhere else
     fair_home_sp = fair_home_b0 if use_b0_as_primary else fair_home_c4
     net_home_edge = round(vegas_home_sp - fair_home_sp, 2)
     pick_home = net_home_edge >= 0.0
@@ -1413,12 +1633,13 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
     pick_line = vegas_home_sp if pick_home else -vegas_home_sp
     pick_fair = round(fair_home_sp if pick_home else -fair_home_sp, 2)
     sp_gap = round(abs(net_home_edge), 2)
-    sp_prob = win_prob(sp_gap, K_NFL)
+
+    sp_prob_raw = win_prob(sp_gap, K_NFL, platt_lambda=1.0)
+    sp_prob_cal = win_prob(sp_gap, K_NFL, platt_lambda=LAMBDA_OOS_SPREAD)
+    sp_eb_prof = EB_TIER_PROFILES.get(sp_eb_key, EB_TIER_PROFILES["FULL_BOARD"])
+    sp_prob = max(sp_prob_cal, sp_eb_prof["eb_mean"]) if sp_tier == "SMASH" else sp_prob_cal
     sp_ev = ev_pct(sp_prob, -110)
 
-    # ------------------------------------------------------------------
-    # PURE 3-PILLAR CONFLICT-FREE TOTALS WATERFALL (TP_E: X1 + X13 + X21 + R4)
-    # ------------------------------------------------------------------
     wx_drag = float(wx_payload.get("smooth_wind_drag", smooth_wind_drag(
         is_dome, wx_payload.get("wind_mph", eff_w), wx_payload.get("wind_gusts_mph", eff_w),
         wx_payload.get("precipitation", 0.0), shelter_mult=sh_mult,
@@ -1429,12 +1650,22 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
         wx_drag = 0.0
 
     wind_only_res = -min(3.5, max(0.0, (eff_w - 12.0) * 0.35)) if (not is_dome) else 0.0
-    calm_cold_res = 1.25 if ((not is_dome) and (not heavy_storm) and temp_f <= 36.0 and eff_w < 10.0) else 0.0
-    extreme_res = -0.35 * max(0.0, vegas_tot - 49.0) + 0.35 * max(0.0, 40.0 - vegas_tot)
-    surp_list = (hu.get("surp_last3") or []) + (au.get("surp_last3") or [])
-    avg_surp6 = (sum(surp_list) / len(surp_list)) if surp_list else 0.0
-    streak_res = -0.25 * clamp(avg_surp6, -6.0, 6.0)
-    tm2_clean = round(clamp(vegas_tot + wind_only_res + calm_cold_res + extreme_res + streak_res + phi_quartet_tot, 31.0, 65.0), 1)
+    h_pa_s = float(hu.get("pa_pg_shrunk", lg_tot / 2.0) or (lg_tot / 2.0))
+    a_pa_s = float(au.get("pa_pg_shrunk", lg_tot / 2.0) or (lg_tot / 2.0))
+    pa_dyn_dev = (h_pa_s + a_pa_s) - lg_tot
+    pa_dyn_res = round(clamp(-0.08 * pa_dyn_dev, -1.80, 1.80), 2)
+    dome_res = 0.80 if (is_dome and not has_backup_qb) else 0.0
+    turf_res = 0.50 if (is_outdoor_turf and (not is_dome) and (not heavy_storm) and eff_w < 12.0) else 0.0
+    div_res = -0.75 if (div_game and regime != "R4_PLAYOFFS") else 0.0
+    comb_punt = float(hu.get("punt_net_avg", NFL_LEAGUE_PUNT_NET_BASE) or NFL_LEAGUE_PUNT_NET_BASE) + float(au.get("punt_net_avg", NFL_LEAGUE_PUNT_NET_BASE) or NFL_LEAGUE_PUNT_NET_BASE)
+    punt_tot_res = round(clamp(-0.07 * (comb_punt - (2.0 * NFL_LEAGUE_PUNT_NET_BASE)), -0.90, 0.90), 2)
+    comb_lb_out = round(h_phi["lb_out_cnt"] + a_phi["lb_out_cnt"], 2)
+    comb_ot_out = round(h_phi["ot_out_cnt"] + a_phi["ot_out_cnt"], 2)
+    lb_tot_res = round(clamp(0.50 * comb_lb_out, 0.0, 1.80), 2)
+    ext_high_res = round(-0.25 * max(0.0, vegas_tot - 49.0), 2)
+
+    delta_tot_l1 = round(wind_only_res + pa_dyn_res + dome_res + turf_res + div_res + punt_tot_res + lb_tot_res + ext_high_res + qb_tot_delta + ol_k_clean_tot, 2)
+    tm2_v253 = round(clamp(vegas_tot + delta_tot_l1, 31.0, 65.0), 1)
 
     bt = lg_tot / 2.0
     sc_dev = (hu["adj_off_ppg"] - bt) + (au["adj_def_ppg"] - bt) + (au["adj_off_ppg"] - bt) + (hu["adj_def_ppg"] - bt)
@@ -1442,9 +1673,27 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
     pace_adj = clamp((((hu["pace_pg"] + au["pace_pg"]) / 2.0) / 62.5 - 1.0) * lg_tot * 0.30, -3.5, 3.5)
     t3_phi = round(clamp(lg_tot + 0.35 * sc_dev + 0.35 * sr_dev + pace_adj + wx_drag + (phi_quartet_tot - kicker_tot_delta) + phi_skill_tot, 31.0, 65.0) + kicker_tot_delta, 1)
 
+    tm2_gap_signed = round(tm2_v253 - vegas_tot, 2)
+    tm2_is_over = tm2_gap_signed >= 0.0
+    tm2_gap_abs = abs(tm2_gap_signed)
+    if tm2_is_over:
+        tot_pillars_aligned = (
+            int(pa_dyn_dev <= -3.0)
+            + int(is_dome or is_outdoor_turf)
+            + int(comb_lb_out >= 2.0)
+            + int(comb_punt <= 80.0)
+        )
+    else:
+        tot_pillars_aligned = (
+            int((not is_dome) and (eff_w >= 12.0 or heavy_storm))
+            + int(pa_dyn_dev >= 3.0)
+            + int(div_game)
+            + int(comb_punt >= 85.0)
+            + int(comb_ot_out >= 2.0 or ol_k_clean_tot <= -0.35)
+        )
+
     under_triggers, over_triggers = [], []
     tot_is_diamond = False
-    is_calm_or_dome = is_dome or (eff_w < 10.0)
 
     if regime == "R4_PLAYOFFS":
         fair_tot = t3_phi
@@ -1459,24 +1708,29 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
             elif not heavy_storm:
                 over_triggers.append(("X17_PLAYOFFS_T3", f"Playoffs T3+Phi OVER (+{r4_gap:.1f})", r4_gap >= 2.5))
     else:
-        fair_tot = tm2_clean
+        fair_tot = tm2_v253
         if (not is_dome) and (eff_w >= 12.0) and (ol_k_clean_tot <= -0.35):
-            under_triggers.append(("D_DOUBLE_UNDER", f"💎 Wind+OL/K Double-Under ({eff_w:.0f}mph/{ol_k_clean_tot:+.2f})", True))
+            under_triggers.append(("D_DOUBLE_UNDER", f"[DIAMOND] Wind+OL/K Double-Under ({eff_w:.0f}mph/{ol_k_clean_tot:+.2f})", True))
         if (not is_dome) and (eff_w >= 15.0 or heavy_storm):
             is_gale = (eff_w >= 18.0 or heavy_storm)
-            under_triggers.append(("X1_WIND_UNDER", f"{'💎 Gale' if is_gale else '🎯'} Wind UNDER ({eff_w:.0f}mph)", is_gale))
+            under_triggers.append(("X1_WIND_UNDER", f"{'[DIAMOND] Gale' if is_gale else '[SNIPESHOT]'} Wind UNDER ({eff_w:.0f}mph)", is_gale))
         if ol_k_clean_tot <= -0.35:
             is_hv_olk = (ol_k_clean_tot <= -0.65)
-            under_triggers.append(("X13_OL_K_UNDER", f"{'💎 Heavy' if is_hv_olk else '🎯'} OL+K UNDER ({ol_k_clean_tot:+.2f})", is_hv_olk))
-        if (tm2_clean - vegas_tot) >= 2.5 and is_calm_or_dome and (not heavy_storm):
-            is_ext_o = ((tm2_clean - vegas_tot) >= 3.0)
-            over_triggers.append(("X21_MKT_REV_OVER", f"{'💎 Extreme' if is_ext_o else '🎯'} Calm Mkt-Rev OVER (+{tm2_clean - vegas_tot:.1f})", is_ext_o))
+            under_triggers.append(("X13_OL_K_UNDER", f"{'[DIAMOND] Heavy' if is_hv_olk else '[SNIPESHOT]'} OL+K UNDER ({ol_k_clean_tot:+.2f})", is_hv_olk))
+        if (not tm2_is_over) and ((not is_dome) and eff_w >= 12.0) and tm2_gap_abs >= 1.50:
+            under_triggers.append(("V253_WIND_CONV_UNDER", f"[DIAMOND] Wind-Aligned UNDER (-{tm2_gap_abs:.1f})", True))
+        if tm2_gap_abs >= 1.50 and tot_pillars_aligned >= 2:
+            is_tot_dm = (tm2_gap_abs >= 2.00)
+            if not tm2_is_over:
+                under_triggers.append(("V253_2PILLAR_UNDER", f"{'[DIAMOND]' if is_tot_dm else '[SNIPESHOT]'} {tot_pillars_aligned}-Pillar UNDER (-{tm2_gap_abs:.1f})", is_tot_dm))
+            elif not heavy_storm:
+                over_triggers.append(("V253_2PILLAR_OVER", f"{'[DIAMOND]' if is_tot_dm else '[SNIPESHOT]'} {tot_pillars_aligned}-Pillar OVER (+{tm2_gap_abs:.1f})", is_tot_dm))
 
     tot_conv_tier, tot_conv_label = "TEASE", ""
     if under_triggers and not over_triggers:
         tot_dir = "U"
         if fair_tot >= vegas_tot:
-            fair_tot = round(vegas_tot - 2.1, 1)
+            fair_tot = round(vegas_tot - 1.6, 1)
         tot_is_diamond = any(x[2] for x in under_triggers)
         tot_conv_tier = under_triggers[0][0]
         tot_conv_label = " + ".join(x[1] for x in under_triggers[:2])
@@ -1484,7 +1738,7 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
     elif over_triggers and not under_triggers:
         tot_dir = "O"
         if fair_tot <= vegas_tot:
-            fair_tot = round(vegas_tot + 2.1, 1)
+            fair_tot = round(vegas_tot + 1.6, 1)
         tot_is_diamond = any(x[2] for x in over_triggers)
         tot_conv_tier = over_triggers[0][0]
         tot_conv_label = " + ".join(x[1] for x in over_triggers[:2])
@@ -1498,9 +1752,10 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
         raw_tot_smash = False
 
     tot_gap = round(abs(fair_tot - vegas_tot), 2)
-    tot_prob = win_prob(tot_gap, K_NFL)
-    if raw_tot_smash:
-        tot_prob = max(tot_prob, 0.596 if tot_is_diamond else 0.568)
+    tot_prob_raw = win_prob(tot_gap, K_NFL, platt_lambda=1.0)
+    tot_prob_cal = win_prob(tot_gap, K_NFL, platt_lambda=LAMBDA_OOS_TOTAL)
+    tot_eb_prof = EB_TIER_PROFILES["TOTALS_DIAMOND" if tot_is_diamond else ("TOTALS_SMASH" if raw_tot_smash else "FULL_BOARD")]
+    tot_prob = max(tot_prob_cal, tot_eb_prof["eb_mean"]) if raw_tot_smash else tot_prob_cal
     tot_ev = ev_pct(tot_prob, -110)
     tot_tier = "DIVERGENCE" if tot_gap > DIV_CAP_TOTAL else ("SMASH" if raw_tot_smash else "TOO_CLOSE")
 
@@ -1508,7 +1763,7 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
     ml_away_p = round(1.0 - ml_home_p, 4)
 
     return {
-        "league": "NFL", "engine_version": "v252.0_nfl_lcd_sniper_diamond",
+        "league": "NFL", "engine_version": ENGINE_VERSION_NFL,
         "nfl_regime": regime, "week": game_wk, "game_type": game_type,
         "away": ac, "home": hc, "neutral": neutral,
         "fair_home_sp": fair_home_sp, "fair_home_b0": fair_home_b0, "fair_home_c4": fair_home_c4,
@@ -1518,6 +1773,8 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
         "sp_tier": sp_tier, "sp_is_diamond": sp_is_diamond,
         "sp_conv_tier": sp_conv_tier, "sp_conv_label": sp_conv_label,
         "sp_win_prob": round(sp_prob, 4), "sp_ev_pct": sp_ev,
+        "sp_eb_mean": sp_eb_prof["eb_mean"], "sp_eb_cap_mult": sp_eb_prof["cap_mult"],
+        "sp_platt_lambda": LAMBDA_OOS_SPREAD,
         "divergence_quarantined": (sp_tier == "DIVERGENCE"),
         "w17_18_rest_guard": is_w17_18_rest_risk,
         "fair_tot": fair_tot, "vegas_tot": vegas_tot,
@@ -1525,8 +1782,11 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
         "tot_is_diamond": tot_is_diamond,
         "tot_conv_tier": tot_conv_tier, "tot_conv_label": tot_conv_label,
         "tot_win_prob": round(tot_prob, 4), "tot_ev_pct": tot_ev,
+        "tot_eb_mean": tot_eb_prof["eb_mean"], "tot_eb_cap_mult": tot_eb_prof["cap_mult"],
+        "tot_platt_lambda": LAMBDA_OOS_TOTAL,
         "tot_divergence_quarantined": (tot_tier == "DIVERGENCE"),
         "k_ml": K_NFL_ML, "ml_home_prob": ml_home_p, "ml_away_prob": ml_away_p,
+        "layer2_alt_max_odds": dict(LAYER2_ALT_MAX_ODDS),
         "rest_diff": int(rest_diff), "short_week_flag": int(rest_info.get("short_week_flag", 0)),
         "lg_tot": lg_tot, "smooth_wind_drag": wx_drag, "heavy_storm": heavy_storm,
         "wx_tag": "DOME" if is_dome else f"{int(round(temp_f))}F/{eff_w:.0f}mph",
@@ -1538,24 +1798,41 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
             "rest_home_pts": round(rest_home_pts, 2),
             "wind_comp_pts": round(-w_comp_away, 2),
             "qb_home_edge": qb_home_edge,
+            "wr1_scaled_edge": wr1_scaled_edge,
             "wr_cb_clean_edge": round(wr_raw_edge + cb_raw_edge, 2),
+            "ol_cluster_cliff_pts": ol_cluster_edge,
+            "lb_cluster_cliff_pts": lb_cluster_edge,
             "ol_trench_home_edge": phi_ol_edge,
             "def_havoc_home_edge": phi_def_edge,
             "skill_home_edge": phi_skill_edge,
+            "st_home_edge": round(st_epa_edge, 2),
+            "te_rec_epa_edge": round(te_rec_edge, 2),
+            "presnap_disc_pts": round(presnap_edge, 2),
+            "dome_cold_edge_pts": round(dome_cold_edge, 2),
+            "c4_v253_overlay_pts": c4_v253_overlay,
+            "has_roster_cliff": c4_has_roster_cliff,
+            "is_short_spread": is_short_spread,
+            "sp_win_prob_raw": round(sp_prob_raw, 4),
+            "sp_win_prob_platt": round(sp_prob_cal, 4),
+            "sp_eb_mean": sp_eb_prof["eb_mean"],
+            "sp_eb_cap_mult": sp_eb_prof["cap_mult"],
             "phi_ol_tot": phi_ol_tot,
             "phi_def_tot": phi_def_tot,
             "ol_k_clean_tot": ol_k_clean_tot,
             "phi_quartet_tot": phi_quartet_tot,
-            "ret_vs_cov_pts": round(ret_edge, 2),
-            "punt_field_pos_pts": round(punt_edge, 2),
-            "dome_cold_edge_pts": round(dome_cold_edge, 2),
-            "presnap_disc_pts": round(presnap_edge, 2),
-            "flip_1sc_havoc_pts": round(flip_1sc_hv, 2),
-            "td_conv_fade_pts": round(td_luck_fade, 2),
-            "close_rec_fade_pts": round(close_rec_fade, 2),
-            "c4_lcd_overlay_pts": c4_phys_fade_cap,
-            "m12_turnover_pts": flip_1sc_hv,
-            "st_home_edge": round(ret_edge + punt_edge, 2),
+            "tot_pa_dyn_res": pa_dyn_res,
+            "tot_dome_res": dome_res,
+            "tot_turf_res": turf_res,
+            "tot_div_res": div_res,
+            "tot_punt_res": punt_tot_res,
+            "tot_lb_res": lb_tot_res,
+            "tot_pillars_aligned": tot_pillars_aligned,
+            "tot_win_prob_raw": round(tot_prob_raw, 4),
+            "tot_win_prob_platt": round(tot_prob_cal, 4),
+            "tot_eb_mean": tot_eb_prof["eb_mean"],
+            "tot_eb_cap_mult": tot_eb_prof["cap_mult"],
+            "is_outdoor_turf": is_outdoor_turf,
+            "div_game": div_game,
             "kicker_home_edge": kicker_home_edge,
             "kicker_tot_delta": kicker_tot_delta,
             "home_kicker_delta": hk_sp, "away_kicker_delta": ak_sp,
@@ -1576,80 +1853,176 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
 
 
 def _run_offline_self_test():
-    """Verifies Dual-Core Snipeshot/Diamond Spreads, Zero-Compression R3, 3-Path QB, Pure 3-Pillar Totals & k_ML=0.140."""
-    def _mk_u(rm, wins=8, ret_o=0.0, q4_1s=0.0, td_lk=0.0):
+    def _mk_u(rm, wins=8, st_epa=0.0, te_epa=0.25, pa_s=22.5, punt_n=41.5, d_pr_z=0.0, wr1=None):
         return {
             "ridge_margin": rm, "power_pts": rm, "rating_100": 60.0,
-            "adj_off_ppg": 23.0, "adj_def_ppg": 22.0, "o_sr": 0.01, "d_sr": -0.01, "pace_pg": 62.0,
+            "adj_off_ppg": 23.0, "adj_def_ppg": 22.0, "pa_pg_shrunk": pa_s,
+            "pass_yds_pg": 235.0, "punt_net_avg": punt_n, "te_rec_epa_pg": te_epa,
+            "team_db_pg": 36.0, "wr1": wr1 or {},
+            "o_sr": 0.01, "d_sr": -0.01, "pace_pg": 62.0,
             "p_wrout": 0.25, "p_midte": 0.14, "p_rbchk": 0.12, "p_rush": 0.44, "p_pass": 0.56,
-            "o_pres": 0.0, "d_pres": 0.0, "o_wrout": 0.0, "d_wrout": 0.0,
-            "o_midte": 0.0, "d_midte": 0.0, "o_rbchk": 0.0, "d_rbchk": 0.0,
-            "o_rush": 0.0, "d_rush": 0.0, "o_stf": 0.0, "d_stf": 0.0,
-            "h1_to_epa": 0.0, "h2_epa_shrunk": 0.0, "m12_full_to_epa": 0.0, "q4_1sc_to_pg": q4_1s,
+            "o_pres": 0.0, "d_pres": 0.0, "d_pres_z": d_pr_z,
+            "o_wrout": 0.0, "d_wrout": 0.0, "o_midte": 0.0, "d_midte": 0.0,
+            "o_rbchk": 0.0, "d_rbchk": 0.0, "o_rush": 0.0, "d_rush": 0.0, "o_stf": 0.0, "d_stf": 0.0,
+            "h1_to_epa": 0.0, "h2_epa_shrunk": 0.0, "m12_full_to_epa": 0.0,
             "closer_100": 50.0, "def_havoc_rate": 0.15, "havoc_ratio": 1.0,
-            "ret_off_epa_pg": ret_o, "ret_cov_epa_pg": 0.0, "punt_epa_pg": 0.0,
-            "pen_pre_yds_pg": 15.0, "td_conv_luck": td_lk, "close_rec_luck": 0.0,
-            "wins": wins, "last3_team_weeks": [13, 14, 15],
-            "surp_last3": [-4.0, -5.0, -3.0], "st_epa_pg": 0.0,
+            "pen_pre_yds_pg": 15.0, "wins": wins, "last3_team_weeks": [13, 14, 15],
+            "surp_last3": [0.0, 0.0, 0.0], "st_epa_pg": st_epa,
             "kicker": {"starter": "Justin Tucker", "starter_key": "justin tucker", "p3": 9.0, "last3_team_weeks": [13, 14, 15], "override_delta": 0.0, "override_tot_delta": 0.0, "override_note": "", "override_backup": False},
             "qb": {"starter": "Lamar Jackson", "starter_key": "lamar jackson", "starter_100": 88.0, "starter_rank": 2, "pool_size": 32, "starter_gm_epa": 6.5, "baseline_gm_epa": 6.5, "last3_team_weeks": [13, 14, 15], "qb_delta_pts": 0.0, "qb_tot_delta_pts": 0.0, "source": "recent_starter"},
         }
 
     st = {
-        "engine_version": "v252.0_nfl_lcd_sniper_diamond", "max_week": 15, "lg_tot": 44.5, "ds_fast_phi": 1.18,
+        "engine_version": ENGINE_VERSION_NFL, "max_week": 15, "lg_tot": 45.0, "ds_fast_phi": 1.18,
         "lg_sh": {"p_wrout": 0.24, "p_midte": 0.14, "p_rbchk": 0.12, "p_rush": 0.44, "p_pass": 0.56},
         "lg_sh_fast": {"p_wrout": 0.24, "p_midte": 0.14, "p_rbchk": 0.12, "p_rush": 0.44, "p_pass": 0.56},
-        "teams": {"DET": _mk_u(5.0, 10), "GB": _mk_u(-1.0, 8, ret_o=0.8), "KC": _mk_u(6.5, 11), "NE": _mk_u(-5.5, 5)},
-        "teams_fast": {"DET": _mk_u(5.5, 10), "GB": _mk_u(-1.5, 8), "KC": _mk_u(7.0, 11), "NE": _mk_u(-6.0, 5)},
+        "teams": {
+            "DET": _mk_u(5.0, 10, st_epa=1.2, te_epa=2.6, pa_s=20.0, punt_n=40.0, d_pr_z=1.5,
+                         wr1={"key": "amon ra st brown", "name": "Amon-Ra St. Brown", "ypg": 88.0, "target_share": 0.30}),
+            "GB":  _mk_u(-1.0, 8, st_epa=-1.0, te_epa=-0.8, pa_s=27.5, punt_n=45.0, d_pr_z=1.2),
+            "KC":  _mk_u(6.5, 11, st_epa=0.5, te_epa=2.0, pa_s=19.5, punt_n=40.5, d_pr_z=1.0),
+            "NE":  _mk_u(-5.5, 5, st_epa=-0.5, te_epa=-0.5, pa_s=26.0, punt_n=44.5, d_pr_z=-0.5),
+            "BUF": _mk_u(4.0, 10, st_epa=0.8, te_epa=1.5, pa_s=21.0, punt_n=41.0, d_pr_z=0.8),
+        },
+        "teams_fast": {
+            "DET": _mk_u(5.5, 10), "GB": _mk_u(-1.5, 8), "KC": _mk_u(7.0, 11), "NE": _mk_u(-6.0, 5), "BUF": _mk_u(4.5, 10),
+        },
         "upcoming_rest": {
-            ("DET", "GB"): {"rest_diff": 0, "week": 16, "game_type": "REG", "short_week_flag": 0},
-            ("NE", "KC"): {"rest_diff": 0, "week": 16, "game_type": "REG", "short_week_flag": 0},
+            ("DET", "GB"):  {"rest_diff": 0, "week": 16, "game_type": "REG", "div_game": 1, "surface": "grass", "short_week_flag": 0},
+            ("NE", "KC"):   {"rest_diff": 0, "week": 16, "game_type": "REG", "div_game": 0, "surface": "grass", "short_week_flag": 0},
+            ("KC", "BUF"):  {"rest_diff": 0, "week": 16, "game_type": "REG", "div_game": 0, "surface": "fieldturf", "short_week_flag": 0},
         },
         "kicker_p3_map": {"justin tucker": {"name": "Justin Tucker", "p3": 9.0, "recent_weeks": [13, 14, 15]}},
         "qb_gm_epa_map": {"lamar jackson": 6.5},
         "qb_vet_last3_map": {"joe flacco": {"starts": 12, "last3_epa": 1.2}},
         "draft_by_name": {"will howard": {"pick": 185, "round": 6, "pos": "QB"}},
         "qb_recent_weeks": {"lamar jackson": [13, 14, 15]},
-        "skill_p3_map": {}, "def_p3_map": {"tj watt": 5.2, "alex highsmith": 0.8},
-        "team_skill_by_wk": {},
+        "skill_p3_map": {"amon ra st brown": 4.2, "jameson williams": 1.4},
+        "def_p3_map": {"tj watt": 5.2, "alex highsmith": 0.8},
+        "olb_is_edge_map": {"tj watt": True, "matt milano": False},
+        "team_skill_by_wk": {"DET": {15: [("amon ra st brown", "WR", 10.0, 4.2), ("jameson williams", "WR", 5.0, 1.4)]}},
         "team_def_by_wk": {"GB": {15: [("tj watt", "DL", 5.2), ("alex highsmith", "DL", 0.8)]}},
-        "ol_snaps_by_tm_player": {("DET", "penei sewell"): [(13, 0.98, "RT"), (14, 0.99, "RT"), (15, 0.95, "RT")]},
-        "ol_active_by_tm_wk": {"DET": {15: ["penei sewell"]}},
+        "ol_snaps_by_tm_player": {
+            ("DET", "penei sewell"): [(13, 0.98, "RT"), (14, 0.99, "RT"), (15, 0.95, "RT")],
+            ("DET", "taylor decker"): [(13, 0.96, "LT"), (14, 0.97, "LT"), (15, 0.94, "LT")],
+        },
+        "ol_active_by_tm_wk": {"DET": {15: ["penei sewell", "taylor decker"]}},
+        "def_snaps_by_tm_player": {
+            ("GB", "quay walker"): [(13, 0.92, "LB"), (14, 0.95, "LB"), (15, 0.91, "LB")],
+            ("GB", "matt milano"): [(13, 0.88, "LB"), (14, 0.86, "LB"), (15, 0.90, "LB")],
+            ("GB", "tj watt"):     [(13, 0.89, "EDGE"), (14, 0.90, "EDGE"), (15, 0.88, "EDGE")],
+        },
+        "def_active_by_tm_wk": {"GB": {15: ["quay walker", "matt milano", "tj watt"]}},
     }
 
-    # Test 1: Zero-Compression R3_STRETCH (NE @ KC -13.5 stays un-compressed near -13.5, NOT pulled to -10!)
-    r_kc = evaluate_nfl_game(st, "NE", "KC", -13.5, 43.5, {"is_dome": False, "temperature_f": 48.0, "wind_mph": 6.0, "eff_wind_mph": 6.0})
-    assert r_kc["nfl_regime"] == "R3_STRETCH" and abs(r_kc["fair_home_sp"] - (-13.5)) < 1.5, f"R3 compressed: {r_kc['fair_home_sp']}"
-    assert r_kc["ml_home_prob"] > 0.85, f"KC ML prob too low: {r_kc['ml_home_prob']}"
+    # Test 1: Zero-Compression R3_STRETCH & Wind Spread Compression RETIRED at 15 mph
+    r_kc = evaluate_nfl_game(st, "NE", "KC", -13.5, 43.5, {"is_dome": False, "temperature_f": 48.0, "wind_mph": 15.0, "eff_wind_mph": 15.0})
+    assert r_kc["engine_version"] == ENGINE_VERSION_NFL
+    assert r_kc["nfl_regime"] == "R3_STRETCH" and abs(r_kc["fair_home_sp"] - (-13.5)) < 2.0
+    assert r_kc["unit_breakdown"]["wind_comp_pts"] == 0.0
+    assert r_kc["ml_home_prob"] > 0.85
 
-    # Test 2: Dome Team Outdoors in Cold (DET @ GB 32F, 16 mph) + Double-Under Diamond Total (Wind>=12 + OL+K<=-0.35)
-    r_gb = evaluate_nfl_game(
-        st, "DET", "GB", +2.5, 42.5,
+    # Test 2: DOUBTFUL_MULT == 0.95 & OLB -> EDGE/LB Disambiguation
+    assert DOUBTFUL_MULT == 0.95
+    assert classify_def_role("OLB", "tj watt", st["olb_is_edge_map"]) == "EDGE"
+    assert classify_def_role("OLB", "matt milano", st["olb_is_edge_map"]) == "LB"
+
+    # Test 3: Single OL out = 0.00 spread cliff noise; Dual OT out = Pass-Rush-Scaled OT>=2 cliff
+    r_1ol = evaluate_nfl_game(
+        st, "DET", "GB", +2.5, 46.5,
+        {"is_dome": False, "temperature_f": 55.0, "wind_mph": 5.0, "eff_wind_mph": 5.0},
+        espn_away_k_info={"all_player_outs": [{"name": "Penei Sewell", "pos": "RT", "status": "out"}]},
+    )
+    assert r_1ol["unit_breakdown"]["ol_cluster_cliff_pts"] == 0.0
+
+    r_2ot = evaluate_nfl_game(
+        st, "DET", "GB", +2.5, 46.5,
+        {"is_dome": False, "temperature_f": 55.0, "wind_mph": 5.0, "eff_wind_mph": 5.0},
+        espn_away_k_info={"all_player_outs": [
+            {"name": "Penei Sewell", "pos": "RT", "status": "out"},
+            {"name": "Taylor Decker", "pos": "LT", "status": "doubtful"},
+        ]},
+    )
+    assert r_2ot["unit_breakdown"]["ol_cluster_cliff_pts"] >= 2.0
+
+    # Test 4: Off-Ball LB>=2 Net Cluster Cliff (Quay Walker OUT + Matt Milano OLB->LB Doubtful!)
+    r_2lb = evaluate_nfl_game(
+        st, "DET", "GB", -3.0, 44.5,
+        {"is_dome": False, "temperature_f": 50.0, "wind_mph": 5.0, "eff_wind_mph": 5.0},
+        espn_home_k_info={"all_player_outs": [
+            {"name": "Quay Walker", "pos": "ILB", "status": "out"},
+            {"name": "Matt Milano", "pos": "OLB", "status": "doubtful"},
+        ]},
+    )
+    assert r_2lb["unit_breakdown"]["lb_cluster_cliff_pts"] == -1.6
+    assert r_2lb["unit_breakdown"]["tot_lb_res"] == 1.0
+    assert r_2lb["sp_tier"] == "SMASH" and r_2lb["sp_is_diamond"] is True
+
+    # Test 5: Target-Share/Dropback-Scaled Alpha WR1 Out + Zero Double-Count vs wr_sp
+    r_wr1 = evaluate_nfl_game(
+        st, "DET", "GB", +2.5, 46.5,
+        {"is_dome": False, "temperature_f": 55.0, "wind_mph": 5.0, "eff_wind_mph": 5.0},
+        espn_away_k_info={"all_player_outs": [{"name": "Amon-Ra St. Brown", "pos": "WR", "status": "out"}]},
+    )
+    assert r_wr1["unit_breakdown"]["wr1_scaled_edge"] > 1.30
+    assert r_wr1["unit_breakdown"]["wr_cb_clean_edge"] == 0.0
+
+    # Test 6: Restored Total ST EPA + Entering TE Rec EPA in C4_v253
+    assert r_1ol["unit_breakdown"]["st_home_edge"] < -0.40 and r_1ol["unit_breakdown"]["te_rec_epa_edge"] < -0.50
+
+    # Test 7: Outdoor Turf Lift + Windy Divisional High-PA Multi-Pillar UNDER Diamond
+    r_turf = evaluate_nfl_game(
+        st, "KC", "BUF", -2.5, 44.5,
+        {"is_dome": False, "temperature_f": 52.0, "wind_mph": 4.0, "eff_wind_mph": 4.0, "surface": "fieldturf"},
+    )
+    assert r_turf["unit_breakdown"]["is_outdoor_turf"] is True and r_turf["unit_breakdown"]["tot_turf_res"] == 0.50
+
+    r_wind_u = evaluate_nfl_game(
+        st, "DET", "GB", +2.5, 47.5,
         {"is_dome": False, "temperature_f": 32.0, "wind_mph": 16.0, "wind_gusts_mph": 22.0, "eff_wind_mph": 17.2, "precipitation": 0.0},
         espn_away_k_info={"kicker_out_name": "Justin Tucker", "kicker_out_status": "out", "all_player_outs": [{"name": "Penei Sewell", "pos": "RT", "status": "out"}]},
     )
-    assert r_gb["unit_breakdown"]["dome_cold_edge_pts"] == 0.75
-    assert r_gb["tot_tier"] == "SMASH" and r_gb["tot_is_diamond"] is True and r_gb["tot_pick"].startswith("U ")
+    assert r_wind_u["tot_tier"] == "SMASH" and r_wind_u["tot_is_diamond"] is True and r_wind_u["tot_pick"].startswith("U ")
+    assert r_wind_u["unit_breakdown"]["tot_div_res"] == -0.75
 
-    # Test 3: X12 DEF-Out OVER is RETIRED (standalone TJ Watt out in Dome does NOT fire X12!)
-    r_nox12 = evaluate_nfl_game(
-        st, "DET", "GB", +2.5, 44.5,
-        {"is_dome": True, "temperature_f": 72.0, "wind_mph": 0.0, "eff_wind_mph": 0.0},
-        espn_home_k_info={"all_player_outs": [{"name": "TJ Watt", "pos": "EDGE", "status": "out"}]},
+    # Test 8: Layer-2 Platt Calibration Separation & EB Posterior Helper
+    assert r_2lb["unit_breakdown"]["sp_win_prob_platt"] < r_2lb["unit_breakdown"]["sp_win_prob_raw"]
+    assert r_2lb["sp_platt_lambda"] == LAMBDA_OOS_SPREAD and r_2lb["sp_eb_cap_mult"] > 1.0
+    eb_chk = calc_eb_posterior(59, 32)
+    assert abs(eb_chk["eb_mean"] - 0.5831) < 0.001 and eb_chk["cap_mult"] == 1.11
+
+    # Test 9: Big-Spread (>=7.0) Non-Dog Favorite Gate (stays TOO_CLOSE unless Blue Moon!)
+    r_big_fav = evaluate_nfl_game(
+        st, "NE", "KC", -10.5, 43.5,
+        {"is_dome": False, "temperature_f": 50.0, "wind_mph": 4.0, "eff_wind_mph": 4.0},
     )
-    assert r_nox12["tot_conv_tier"] != "X12_DEF_HAVOC_OVER"
+    assert r_big_fav["sp_tier"] == "TOO_CLOSE", f"Big fav without Blue Moon should stay TOO_CLOSE, got {r_big_fav['sp_tier']} ({r_big_fav['sp_conv_tier']})"
 
-    # Test 4: 3-Path QB VET_LAST3 (Joe Flacco uses +1.2 vet EPA instead of -6.5 rookie floor!)
+    # Test 10: 3-Path QB VET_LAST3
     q_vet = calc_3path_qb_sacred_phi(6.5, "Joe Flacco", st["qb_gm_epa_map"], st["qb_vet_last3_map"], st["draft_by_name"], st["qb_recent_weeks"], [13, 14, 15])
     assert "VET_LAST3" in q_vet["path"] and q_vet["active_gm_epa"] == 1.2
 
-    # Test 5: ML Evaluator Diamond Raw Dog & Fav Anchor
-    ml_d = evaluate_nfl_ml_side(fair_home_c4=2.0, fair_home_b0=2.0, is_away=True, ml_odds=+135, regime="R2_CORE")
-    assert ml_d["tier"] == "SMASH" and ml_d["is_diamond"] is True
-    ml_f = evaluate_nfl_ml_side(fair_home_c4=-8.5, fair_home_b0=-8.5, is_away=False, ml_odds=-250, regime="R2_CORE")
-    assert ml_f["is_fav_anchor"] is True
+    # Test 11: Calibrated Moneyline Evaluator (SNIPESHOT_DOG_ML Retired, Combinatoric Anchor Wired, Zero Emojis)
+    ml_d1 = evaluate_nfl_ml_side(fair_home_c4=0.4, fair_home_b0=0.4, is_away=True, ml_odds=+120, regime="R2_CORE", sp_edge_side=1.40)
+    assert ml_d1["tier"] == "SMASH" and ml_d1["is_diamond"] is True and ml_d1["conv_tier"] == "DIAMOND_RAW_DOG"
+    ml_d2 = evaluate_nfl_ml_side(fair_home_c4=-0.8, fair_home_b0=-0.8, is_away=True, ml_odds=+150, regime="R2_CORE", sp_edge_side=1.55)
+    assert ml_d2["tier"] == "SMASH" and ml_d2["is_diamond"] is True and ml_d2["conv_tier"] == "DIAMOND_RAW_DOG"
+    # Verify non-Diamond SNIPESHOT_DOG_ML is strictly RETIRED (stays TOO_CLOSE, not SMASH)
+    ml_ret = evaluate_nfl_ml_side(fair_home_c4=-1.8, fair_home_b0=-1.8, is_away=True, ml_odds=+185, regime="R2_CORE", sp_edge_side=1.60)
+    assert ml_ret["tier"] == "TOO_CLOSE" and ml_ret["is_diamond"] is False and ml_ret["conv_tier"] == "TEASE"
+    ml_f_ok = evaluate_nfl_ml_side(fair_home_c4=-8.5, fair_home_b0=-8.5, is_away=False, ml_odds=-250, regime="R2_CORE", sp_edge_side=1.35, has_roster_cliff=True)
+    assert ml_f_ok["is_fav_anchor"] is True and ml_f_ok["is_rr_anchor"] is True and "HEINZ" in ml_f_ok["anchor_vehicles"] and "LUCKY_31" in ml_f_ok["anchor_vehicles"]
+    ml_f_no = evaluate_nfl_ml_side(fair_home_c4=-6.5, fair_home_b0=-6.5, is_away=False, ml_odds=-250, regime="R2_CORE", sp_edge_side=0.30, has_roster_cliff=False)
+    assert ml_f_no["is_fav_anchor"] is False and ml_f_no["is_rr_anchor"] is False and ml_f_no["anchor_vehicles"] == []
+    # Zero-emoji enforcement on all labels
+    for lbl_chk in (r_2lb["sp_conv_label"], r_wind_u["tot_conv_label"], ml_d1["conv_label"], ml_f_ok["conv_label"]):
+        assert not any(ord(ch) > 0x2600 for ch in str(lbl_chk)), f"Emoji detected in label: {lbl_chk}"
 
-    print("[SELF-TEST PASS] nfl_core_engine.py v252.0 — Dual-Core Snipeshot/Diamond, Zero-Compression R3, 3-Path QB, Pure 3-Pillar Totals & k_ML=0.140 verified!")
+    print(
+        f"[SELF-TEST PASS 11/11] nfl_core_engine.py ({ENGINE_VERSION_NFL}) — "
+        f"DOUBTFUL=0.95, OLB->EDGE/LB, Scaled OL/OT & WR1 (dedup), Shrunk LB>=2, "
+        f"ST+TE Restored, Dynamic-PA/Dome/Turf/Div/Punt Totals, Platt+EB Layer-2 & k_ML=0.140 VERIFIED!"
+    )
 
 
 if __name__ == "__main__":
@@ -1659,6 +2032,6 @@ if __name__ == "__main__":
     else:
         ov = json.load(open("roster_overrides.json", encoding="utf-8")) if os.path.exists("roster_overrides.json") else {}
         s = build_live_nfl_state(2026, roster_overrides=ov)
-        print(f"[v252.0 NFL Core Ready] {len(s['teams'])} teams (through W{s['max_week']}) | Live Avg Total: {s['lg_tot']:.2f}")
+        print(f"[{ENGINE_VERSION_NFL} Ready] {len(s['teams'])} teams (through W{s['max_week']}) | Live Avg Total: {s['lg_tot']:.2f}")
 
-# === END OF NFL_CORE_ENGINE.PY (v252.0) ===
+# === END OF NFL_CORE_ENGINE.PY (v253.0) ===

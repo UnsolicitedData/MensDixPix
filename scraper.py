@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v252.0 — 25-YR LCD DUAL-CORE NFL SNIPESHOT/DIAMOND + k_ML=0.140 + PURE 3-PILLAR TOTALS | NCAAF v250.14 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
+DIXPIX QUANTITATIVE ENGINE -- DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v253.0 -- 25-YR EB CLIFFS + CALIBRATED DIAMOND DOG ML + COMBINATORIC ANCHOR + k_ML=0.140 | NCAAF v253.1 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -1384,12 +1384,12 @@ def fetch_espn_game_injuries(event_id, league="NFL"):
                 # Non-QB IR/Out players NEVER pollute qb_replacement_delta; OL trench outs tracked separately for matchup-scaled trench drag!
                 if pos in ("OT", "LT", "RT", "T"):
                     pass_pro_compromised = True
-                    ol_w = 0.50 if status in ("injured reserve", "ir") else (0.618 if status == "doubtful" else 1.0)
+                    ol_w = 0.50 if status in ("injured reserve", "ir") else ((0.95 if league == "NFL" else 0.618) if status == "doubtful" else 1.0)
                     ot_out_eff += ol_w
                     if pname and len(ol_out_names) < 5:
                         ol_out_names.append(f"{pname} ({pos})")
                 elif pos in ("C", "OG", "G", "OL"):
-                    ol_w = 0.45 if status in ("injured reserve", "ir") else (0.618 if status == "doubtful" else 1.0)
+                    ol_w = 0.45 if status in ("injured reserve", "ir") else ((0.95 if league == "NFL" else 0.618) if status == "doubtful" else 1.0)
                     iol_out_eff += ol_w
                     if pname and len(ol_out_names) < 5:
                         ol_out_names.append(f"{pname} ({pos})")
@@ -1412,7 +1412,7 @@ def fetch_espn_game_injuries(event_id, league="NFL"):
                     kicker_out_status = status
                 if pname and pos:
                     all_player_outs.append({"name": pname, "pos": pos, "status": status})
-                if pos in ("QB", "K", "PK", "OT", "LT", "RT", "T", "CB", "WR", "RB", "DE", "EDGE", "LB") and len(key_outs) < 6:
+                if pos in ("QB", "K", "PK", "OT", "LT", "RT", "T", "G", "OG", "LG", "RG", "C", "CB", "WR", "RB", "TE", "DE", "EDGE", "LB", "ILB", "MLB", "OLB") and len(key_outs) < 8:
                     key_outs.append(f"{pname} ({pos}, {status.upper()})")
 
             # Strictly QB replacement shock only; kicker net-replacement delta is computed uncapped via P3 * k_fib (0.239084) in v250_core_engine.py!
@@ -1652,7 +1652,7 @@ def fetch_nfl_roster_transactions_and_depth(active_nfl_codes, now_utc=None):
 
 def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026, now_utc=None):
     """
-    v250.14 100% AUTOMATED BOWL OPT-OUT, TRANSFER PORTAL & COACHING-CHANGE SCRAPER ($0, ZERO MANUAL EDITING).
+    v253.1 100% AUTOMATED BOWL OPT-OUT, TRANSFER PORTAL & COACHING-CHANGE SCRAPER ($0, ZERO MANUAL EDITING).
     Upgrades over v250.7:
       1. 3-Letter School Alias Fix: Preserves SMU, LSU, BYU, TCU, USC, UCF, UAB, USF, FAU, FIU, Cal, etc.
          on headings & table cells so short-name programs never get skipped or bleed into opponents.
@@ -1699,10 +1699,12 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
             t_code = reg_m["code"] if reg_m else ""
             qb_starter = ""
             qb_100 = 55.0
-            if ncaa_v250_state and HAS_V250_CORE:
-                rec = ncaa_v250_state.get("by_name", {}).get(v250.norm_name(full_nm))
+            if ncaa_v250_state:
+                _n_fn = v250.norm_name if HAS_V250_CORE else normalize_team_key
+                _c_fn = v250.map_code if HAS_V250_CORE else (lambda c: ESPN_CODE_MAP.get(str(c or "").upper(), str(c or "").upper()))
+                rec = (ncaa_v250_state.get("by_name") or {}).get(_n_fn(full_nm))
                 if not rec and t_code:
-                    rec = ncaa_v250_state.get("by_code", {}).get(v250.map_code(t_code))
+                    rec = (ncaa_v250_state.get("by_code") or {}).get(_c_fn(t_code))
                 if rec:
                     if not t_code and rec.get("code"):
                         t_code = rec["code"]
@@ -1822,7 +1824,7 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
         "QB": "QB", "QUARTERBACK": "QB",
         "K": "K", "PK": "K", "KICKER": "K",
         "RB": "RB", "WR": "WR", "TE": "TE",
-        "OT": "OT", "OL": "OT", "LT": "OT", "RT": "OT", "OG": "OL", "C": "OL",
+        "OT": "OT", "OL": "OT", "LT": "OT", "RT": "OT", "OG": "OL", "LG": "OL", "RG": "OL", "C": "OL",
         "DE": "EDGE", "EDGE": "EDGE", "DT": "DL", "DL": "DL",
         "LB": "LB", "ILB": "LB", "OLB": "LB",
         "CB": "CB", "DB": "DB", "S": "S", "FS": "S", "SS": "S",
@@ -1978,13 +1980,15 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
         return tag, ""
 
     tracker_urls = [
+        ("ActionNet", f"https://www.actionnetwork.com/ncaaf/{season_year}-college-football-bowl-news-tracker-opt-outs-transfer-portal-injuries-coaching-changes-updates"),
+        ("RosterWatch", "https://cfbrosterwatch.com/opt-outs"),
         ("PFN", "https://www.profootballnetwork.com/cfb-hq/bowls/player-opt-outs"),
         ("SBD", f"https://www.sportsbettingdime.com/news/college-football/{season_year}-bowl-opt-out-tracker-players-injuries/"),
         ("Covers", "https://www.covers.com/ncaaf/bowl-game-opt-out-tracker"),
         ("Fox", f"https://www.foxsports.com/stories/college-football/college-football-transfer-portal-tracker-bowl-skip-{season_year}"),
     ]
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=8) as pool:
         f_inj = pool.submit(_fetch_espn_league_injuries)
         f_news = pool.submit(_fetch_espn_cfb_news)
         f_trackers = [pool.submit(_fetch_tracker_page, tag, u) for tag, u in tracker_urls]
@@ -2076,7 +2080,17 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
                         for p_pos, p_nm in pos_hits:
                             _record_player(tc, p_nm, p_pos, "ESPN-News", is_qb_flag=(p_pos == "QB"), status_tier=s_tier, status_weight=s_wt)
 
-    # Source 3: Public Bowl Opt-Out & Transfer Portal Trackers (Strict Structural + Column Scoping)
+    # Source 3: Public Bowl Opt-Out & Transfer Portal Trackers (v253.1 Section-Inherited Scoping)
+    def _section_status_from_header(hdr_low):
+        if any(k in hdr_low for k in ("potential transfer portal", "potential portal", "potential opt", "questionable", "watch list")):
+            return "WATCH", 0.0
+        if any(k in hdr_low for k in ("also out", "ruled out", "transfer portal", "opt-out", "opt out", "opt-outs", "opt outs", "nfl draft", "not playing", "inactive", "injuries")):
+            return "OUT", 1.0
+        return "NONE", 0.0
+
+    POS_PAT = r"(?:QB|RB|WR|TE|OT|OL|LT|RT|OG|LG|RG|C|DE|EDGE|DT|DL|LB|ILB|OLB|CB|DB|S|FS|SS|K|PK)"
+    NAME_PAT = r"[A-Z][a-zA-Z'’-]+(?:\s+[A-Z][a-zA-Z'’-]+)"
+
     for tag, raw_html in tracker_pages:
         if not raw_html:
             continue
@@ -2084,7 +2098,7 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
         cleaned = re.sub(r"(?i)</(td|th)[^>]*>", " | ", cleaned)
         cleaned = re.sub(r"(?i)<(h[1-6]|caption)[^>]*>", "\n__HDR__ ", cleaned)
         cleaned = re.sub(r"(?i)</(h[1-6]|caption)[^>]*>", "\n", cleaned)
-        cleaned = re.sub(r"(?i)<(strong|b)[^>]*>\s*([^<]{2,55}?)\s*</\1>", r"\n__LBL__ \2\n", cleaned)
+        cleaned = re.sub(r"(?i)<(strong|b)[^>]*>\s*([^<]{2,65}?)\s*</\1>", r"\n__LBL__ \2\n", cleaned)
         cleaned = re.sub(r"(?i)</(tr|li|p|div|br)[^>]*>", "\n", cleaned)
         cleaned = re.sub(r"<[^>]+>", " ", cleaned)
         cleaned = html.unescape(cleaned)
@@ -2092,11 +2106,14 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
 
         active_tc = None
         active_ttl = 0
+        active_sec_tier = "NONE"
+        active_sec_wt = 0.0
         for ln in lines:
             is_hdr = ln.startswith("__HDR__") or ln.startswith("__LBL__")
             body_ln = re.sub(r"^__(?:HDR|LBL)__\s*", "", ln).strip()
             if not body_ln or len(body_ln) < 3:
                 continue
+            body_low = body_ln.lower()
 
             row_tc = None
             if "|" in body_ln:
@@ -2110,48 +2127,81 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
                         active_ttl = 8
 
             if is_hdr:
-                hdr_tc = _match_heading_team(body_ln.lower())
+                sec_t, sec_w = _section_status_from_header(body_low)
+                hdr_team_probe = re.sub(
+                    r"\b(potential\s+transfer\s+portal|transfer\s+portal|potential\s+portal|also\s+out|opt[- ]?outs?|injuries|coaching\s+changes?|not\s+playing|inactive)\b.*$",
+                    "", body_low
+                ).strip(" :|-–—•*")
+                hdr_tc = _match_heading_team(hdr_team_probe) or _match_heading_team(body_low)
                 if hdr_tc:
                     active_tc = hdr_tc
-                    active_ttl = 18
+                    active_ttl = 22
+                    if sec_t != "NONE":
+                        active_sec_tier, active_sec_wt = sec_t, sec_w
+                    else:
+                        active_sec_tier, active_sec_wt = "NONE", 0.0
                     continue
-                if ln.startswith("__HDR__") and re.search(r"\b(bowl|playoff|semifinal|quarterfinal|championship)\b", body_ln.lower()):
+                if sec_t != "NONE" and active_tc:
+                    active_sec_tier, active_sec_wt = sec_t, sec_w
+                    active_ttl = max(active_ttl, 16)
+                    continue
+                if ln.startswith("__HDR__") and re.search(r"\b(bowl|playoff|semifinal|quarterfinal|championship)\b", body_low):
                     active_tc = None
                     active_ttl = 0
+                    active_sec_tier, active_sec_wt = "NONE", 0.0
                     continue
             elif not row_tc:
-                if len(body_ln) <= 40 and "|" not in body_ln:
-                    solo_tc = _match_heading_team(body_ln.lower())
-                    if solo_tc:
+                if len(body_ln) <= 55 and "|" not in body_ln:
+                    sec_t_s, sec_w_s = _section_status_from_header(body_low)
+                    solo_probe = re.sub(
+                        r"\b(potential\s+transfer\s+portal|transfer\s+portal|potential\s+portal|also\s+out|opt[- ]?outs?|injuries|coaching\s+changes?)\b.*$",
+                        "", body_low
+                    ).strip(" :|-–—•*")
+                    solo_tc = _match_heading_team(solo_probe) or _match_heading_team(body_low)
+                    if solo_tc and (len(solo_probe) <= 36 or sec_t_s != "NONE"):
                         active_tc = solo_tc
-                        active_ttl = 14
+                        active_ttl = 18
+                        if sec_t_s != "NONE":
+                            active_sec_tier, active_sec_wt = sec_t_s, sec_w_s
                         continue
                 if active_ttl > 0:
                     active_ttl -= 1
                 else:
                     active_tc = None
+                    active_sec_tier, active_sec_wt = "NONE", 0.0
 
             line_tc = row_tc or active_tc
             if not line_tc:
                 continue
 
-            ln_low = body_ln.lower()
-            s_tier, s_wt = _classify_bowl_status(ln_low)
-            if s_tier in ("CLEARED", "NONE"):
-                continue
+            if any(hkw in body_low for hkw in HC_CHANGE_KWS) or re.search(r"\b(interim\s+(?:head\s+)?coach|without\s+head\s+coach|head\s+coach\s+.*\bleft\b)\b", body_low):
+                team_intel[line_tc]["hc_changed"] = True
+                team_intel[line_tc]["hc_reason"] = "HC departed/interim"
+                team_intel[line_tc]["sources"].add(tag)
 
-            if _matches_qb1(line_tc, ln_low):
+            s_tier, s_wt = _classify_bowl_status(body_low)
+            if s_tier == "CLEARED":
+                continue
+            if s_tier == "NONE":
+                if active_sec_tier in ("OUT", "DOUBTFUL", "WATCH"):
+                    s_tier, s_wt = active_sec_tier, active_sec_wt
+                else:
+                    continue
+
+            if _matches_qb1(line_tc, body_low):
                 _record_player(line_tc, scheduled_teams[line_tc]["qb_starter"], "QB", tag, is_qb_flag=True, status_tier=s_tier, status_weight=s_wt)
                 continue
 
-            m_list_a = re.findall(r"\b([A-Z][a-z'’-]+\s+[A-Z][a-z'’-]+)\s*(?:,|\(|\|)\s*(QB|RB|WR|TE|OT|OL|LT|RT|DE|EDGE|DT|DL|LB|CB|DB|S|K|PK)\b", body_ln)
-            m_list_b = re.findall(r"\b(QB|RB|WR|TE|OT|OL|LT|RT|DE|EDGE|DT|DL|LB|CB|DB|S|K|PK)\s+(?:\|\s*)?([A-Z][a-z'’-]+\s+[A-Z][a-z'’-]+)\b", body_ln)
+            m_list_a = re.findall(rf"\b({NAME_PAT})\s*(?:,|\(|\|)\s*({POS_PAT})\b", body_ln)
+            m_list_b = re.findall(rf"\b(?:(?:Starting|Leading|Top|Backup|Slot|Stud|Original\s+starting)\s+)?({POS_PAT})(?:/[A-Z]+)?\s+(?:\|\s*)?({NAME_PAT})\b", body_ln)
+            _BAD_NAMES = {"bowl game", "transfer portal", "nfl draft", "college football", "head coach", "offensive coordinator", "defensive coordinator", "will not", "plans to", "expected to"}
             for p_nm, p_pos in m_list_a:
-                if p_nm.lower() not in ("bowl game", "transfer portal", "nfl draft", "college football"):
+                if p_nm.lower() not in _BAD_NAMES:
                     _record_player(line_tc, p_nm, p_pos, tag, is_qb_flag=(p_pos == "QB"), status_tier=s_tier, status_weight=s_wt)
             for p_pos, p_nm in m_list_b:
-                if p_nm.lower() not in ("bowl game", "transfer portal", "nfl draft", "college football"):
-                    _record_player(line_tc, p_nm, p_pos, tag, is_qb_flag=(p_pos == "QB"), status_tier=s_tier, status_weight=s_wt)
+                if p_nm.lower() not in _BAD_NAMES:
+                    is_st_qb = (p_pos == "QB" and ("starting qb" in body_low or _matches_qb1(line_tc, p_nm.lower())))
+                    _record_player(line_tc, p_nm, p_pos, tag, is_qb_flag=is_st_qb, status_tier=s_tier, status_weight=s_wt)
 
     auto_ncaa = {}
     for tc, intel in team_intel.items():
@@ -2170,13 +2220,12 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
         qb_lbl = ""
         if has_qb1:
             qb_lbl, qb_max_w = max(intel["qb_out_names"].values(), key=lambda x: x[1])
-            base_qb_shock = max(3.25, min(4.75, 2.50 + (qb_100 / 100.0) * 2.50))
+            base_qb_shock = max(3.50, min(5.25, 2.75 + (qb_100 / 100.0) * 2.50))
             qb_delta = round(-base_qb_shock * qb_max_w, 2)
 
         non_qb_eff = sum(w for _, _, w in intel["non_qb_optouts"].values())
-        optout_pts = round(-min(4.5, non_qb_eff * 0.85), 2) if non_qb_eff > 0 else 0.0
-        if has_hc and optout_pts == 0.0 and qb_delta == 0.0:
-            optout_pts = -1.0
+        hc_pen = -2.0 if has_hc else 0.0
+        optout_pts = round(-min(6.0, (non_qb_eff * 0.90) + abs(hc_pen)), 2) if (non_qb_eff > 0 or has_hc) else 0.0
 
         note_parts = []
         if has_qb1:
@@ -2202,14 +2251,15 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
             "kicker_out": next(iter(intel["kicker_out_names"])) if has_k_out else "",
             "kicker_returning": next(iter(intel["kicker_ret_names"])) if has_k_ret else "",
             "txn_notes": list(intel["txn_notes"]) + ([f"Auto K OUT: {next(iter(intel['kicker_out_names']))}"] if has_k_out else []),
+            "non_qb_optout_count": int(n_non_qb),
             "watch_notes": list(intel["watch_notes"]),
             "note": f"Auto: {' + '.join(note_parts)} [{src_tag}]",
         }
 
     if auto_ncaa:
-        print(f"[Auto Bowl Wire v250.14] Auto-detected live opt-outs/portal/watch/HC intel for {len(auto_ncaa)} NCAA team(s): {', '.join(sorted(auto_ncaa.keys()))}")
+        print(f"[Auto Bowl Wire v253.1] Auto-detected live opt-outs/portal/watch/HC intel for {len(auto_ncaa)} NCAA team(s): {', '.join(sorted(auto_ncaa.keys()))}")
     else:
-        print(f"[Auto Bowl Wire v250.14] Scanned {len(scheduled_teams)} scheduled NCAA teams across ESPN + public trackers — 0 active alerts.")
+        print(f"[Auto Bowl Wire v253.1] Scanned {len(scheduled_teams)} scheduled NCAA teams across ESPN + public trackers — 0 active alerts.")
     return {"NCAA": auto_ncaa} if auto_ncaa else {}
 
 def get_team_meta(full_name, league="NFL", nflverse_map=None, cfb_epa_map=None, standings_map=None, poll_map=None):
@@ -3457,7 +3507,7 @@ def calc_key_number_alt_spread(base_line, model_fair_line, base_odds=-110, logis
     tier2_approved = bool(on_model_side)
     fmt_t2 = f"{'+' if tier2_line > 0 else ''}{tier2_line:.1f}"
     tier2_note = f"Wong {t_pts_str} Teaser ({fmt_t2} crosses {cnt2} keys)"
-    tier2_label = f"🎯 WONG TEASER ({fmt_t2} via {t_pts_str} • {tier2_prob_pct}% Win • {'+' if tier2_ev_pct > 0 else ''}{tier2_ev_pct}% 2L EV)"
+    tier2_label = f"[WONG TEASER] {fmt_t2} ({t_pts_str} | {tier2_prob_pct}% Win | {'+' if tier2_ev_pct > 0 else ''}{tier2_ev_pct}% 2L EV)"
 
     return {
         "alt_line": round(alt_line, 1),
@@ -4626,6 +4676,66 @@ class _NcaaDedicatedEngine:
 NFL_ENGINE = _NflDedicatedEngine()
 NCAA_ENGINE = _NcaaDedicatedEngine()
 
+def is_ncaa_bowl_window(commence_str, is_neutral_site=False):
+    """True for NCAA Bowl / Postseason calendar (Dec 10 through Jan 20)."""
+    dt = _parse_iso_dt_utc(commence_str)
+    if dt:
+        if (dt.month == 12 and dt.day >= 10) or (dt.month == 1 and dt.day <= 20):
+            return True
+    return bool(is_neutral_site and dt and dt.month in (12, 1))
+
+
+def evaluate_ncaa_bowl_dog_guard(is_non_cfp_bowl, is_dog, dog_spread_line, dog_ml_odds,
+                                 sp_gap, dog_steam_against, dog_tel_meta, dog_override_meta):
+    """
+    v253.1 NON-CFP NCAA BOWL UNDERDOG & RAW DOG GUARDRAIL (Zero-Touch CFP / Top-25 Playoff Games):
+      Blocks catastrophic unranked/G5 Bowl Raw Dog & Spread SMASH blowouts (FAU 17-42, MTSU 10-45,
+      WMU 17-65, USA 7-38) while preserving full-roster CFP Playoff Raw Dogs (Iowa 25-24, BYU 31-21):
+        1. Attrition Red Flag : QB1 out/portal/watch, Head Coach departed/interim, or >= 2 opt-outs
+                                (portal_optout_pts <= -1.50).
+        2. Reverse Steam Veto : Vegas steamed >= 2.0 pts AGAINST the bowl underdog since open.
+        3. Unpriced Shock Cap : Non-CFP bowl underdog priced >= +4.5 (or ML > +165) while model backs
+                                them, OR spread divergence > 5.0 pts on an unranked bowl dog.
+    Returns (veto_spread_smash, veto_raw_dog, veto_reason_code, veto_label).
+    """
+    if (not is_non_cfp_bowl) or (not is_dog):
+        return False, False, "", ""
+
+    tel = dog_tel_meta if isinstance(dog_tel_meta, dict) else {}
+    ov = dog_override_meta if isinstance(dog_override_meta, dict) else {}
+
+    reasons = []
+    if bool(ov.get("hc_changed")) or bool(tel.get("hc_changed")):
+        reasons.append("HC_DEPARTED")
+    if float(ov.get("qb_delta_pts", 0.0) or 0.0) <= -1.5 or float(tel.get("qb_replacement_delta", 0.0) or 0.0) <= -1.5:
+        reasons.append("QB1_OUT_PORTAL")
+    if bool(ov.get("watch_notes")) or bool(tel.get("portal_watch_notes")):
+        reasons.append("QB1_WATCH")
+    if int(ov.get("non_qb_optout_count", 0) or 0) >= 2 or float(ov.get("roster_optout_pts", 0.0) or 0.0) <= -1.50:
+        reasons.append("PORTAL_EXODUS")
+    if float(dog_steam_against or 0.0) >= 2.0:
+        reasons.append(f"REV_STEAM_{float(dog_steam_against):.1f}")
+
+    sp_reasons = list(reasons)
+    if float(sp_gap or 0.0) > 5.0:
+        sp_reasons.append(f"BOWL_DIV_{float(sp_gap):.1f}")
+    veto_sp = bool(sp_reasons)
+
+    ml_reasons = list(reasons)
+    if dog_spread_line is not None and float(dog_spread_line) >= 4.5:
+        ml_reasons.append(f"DOG_LINE_+{float(dog_spread_line):.1f}")
+    elif dog_ml_odds is not None and int(dog_ml_odds) > 165:
+        ml_reasons.append(f"DOG_ML_+{int(dog_ml_odds)}")
+    veto_ml = bool(ml_reasons)
+
+    if not veto_sp and not veto_ml:
+        return False, False, "", ""
+    top_rs = ml_reasons if veto_ml else sp_reasons
+    code = "BOWL_DOG_GUARD"
+    lbl = f"[BOWL GUARD] Non-CFP Dog Veto ({', '.join(top_rs[:3])})"
+    return veto_sp, veto_ml, code, lbl
+
+
 def get_dedicated_engine(league):
     return NCAA_ENGINE if str(league or "NFL").upper() == "NCAA" else NFL_ENGINE
 
@@ -4851,7 +4961,7 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 "result_balls_deep": "PENDING",
                 "result_key_alt": "PENDING"
             }
-            existing["engine_version"] = "v252.0_nfl_lcd_sniper_diamond" if g.get("league") == "NFL" else "v250_pure_football_core"
+            existing["engine_version"] = "v253.0_nfl_eb_cliffs_sniper_diamond" if g.get("league") == "NFL" else "v250_pure_football_core"
             if best_total:
                 existing["total_record"] = {
                     "pick_label": best_total["player"],
@@ -4898,6 +5008,8 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                     "tier_badge": best_ml.get("tier_badge", "TOO_CLOSE"),
                     "is_diamond": bool(best_ml.get("is_diamond", False)),
                     "is_fav_anchor": bool(best_ml.get("is_fav_anchor", False)),
+                    "is_rr_anchor": bool(best_ml.get("is_rr_anchor", best_ml.get("is_fav_anchor", False))),
+                    "anchor_vehicles": list(best_ml.get("anchor_vehicles") or []),
                     "conv_tier": best_ml.get("conv_tier", ""),
                     "conv_label": best_ml.get("conv_label", ""),
                     "result_tip": "PENDING",
@@ -4927,7 +5039,7 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 continue
             if str(_ent.get("league") or ("NCAA" if _gid.startswith("NCAA_") else "NFL")).upper() != "NFL":
                 continue
-            if _ent.get("engine_version") == "v252.0_nfl_lcd_sniper_diamond":
+            if _ent.get("engine_version") == "v253.0_nfl_eb_cliffs_sniper_diamond":
                 continue
             _c_dt = _parse_iso_dt_utc(_ent.get("commence_time", ""))
             if not _c_dt:
@@ -4996,7 +5108,7 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 _sp_odds = _i(_sr.get("odds"), -110)
                 if abs(_sp_odds) >= 220 or _sp_odds == 0:
                     _sp_odds = -110
-                _sp_prob = NFL_ENGINE.win_prob(_p_ln - _p_fair)
+                _sp_prob = float(_res["sp_win_prob"]) if _res.get("sp_win_prob") is not None else NFL_ENGINE.win_prob(_p_ln - _p_fair)
                 _sp_ev = calc_ev_pct(_sp_prob, _sp_odds)
                 _ka = NFL_ENGINE.key_alt(_p_ln, _p_fair, _sp_odds)
                 _c_sp = math.floor(_p_ln - 3.0) + 0.5
@@ -5085,11 +5197,16 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 if _ml_px is None and _mr.get("ml_odds") is not None and _norm_fb_code(_mr.get("pick_team", "")) == _ml_tm:
                     _ml_px = _mr.get("ml_odds")
                 if _ml_px is not None:
+                    _ml_sp_e = (float(_v_home_sp) - float(_res["fair_home_c4"])) if _ml_pick_home else (float(_res["fair_home_c4"]) - float(_v_home_sp))
+                    _ml_ub = _res.get("unit_breakdown") or {}
+                    _ml_has_clf = bool(_ml_ub.get("has_roster_cliff")) and (_ml_sp_e >= 0.0)
                     _ml_eval = nfl_core.evaluate_nfl_ml_side(
                         _res["fair_home_c4"], _res["fair_home_b0"], not _ml_pick_home, int(_ml_px),
                         regime=_res.get("nfl_regime", "R3_STRETCH"),
                         is_rest_risk=bool(_res.get("w17_18_rest_guard", False)),
                         is_div_quar=bool(_res.get("divergence_quarantined", False)),
+                        sp_edge_side=_ml_sp_e,
+                        has_roster_cliff=_ml_has_clf,
                     )
                     _ml_pfx = "vs" if _ml_pick_home else "@"
                     _ent["ml_record"] = {
@@ -5100,6 +5217,8 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                         "is_upset_pick": bool(_ml_eval["is_raw_dog"]),
                         "is_diamond": bool(_ml_eval["is_diamond"]),
                         "is_fav_anchor": bool(_ml_eval["is_fav_anchor"]),
+                        "is_rr_anchor": bool(_ml_eval.get("is_rr_anchor", _ml_eval["is_fav_anchor"])),
+                        "anchor_vehicles": list(_ml_eval.get("anchor_vehicles") or []),
                         "conv_tier": _ml_eval["conv_tier"],
                         "conv_label": _ml_eval["conv_label"],
                         "tip_win_pct": round(_ml_eval["prob"] * 100.0, 2),
@@ -5132,7 +5251,7 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                         "result_balls_deep": "PENDING",
                     }
 
-                _ent["engine_version"] = "v252.0_nfl_lcd_sniper_diamond"
+                _ent["engine_version"] = "v253.0_nfl_eb_cliffs_sniper_diamond"
                 _v252_migrated += 1
             except Exception as _v252_me:
                 print(f"[v252.0 Ledger Re-Sync Skip {_gid}] {_v252_me}")
@@ -5691,10 +5810,10 @@ def build_master_payload():
         if HAS_NFL_CORE:
             try:
                 st = nfl_core.build_live_nfl_state(season_year, roster_overrides=roster_overrides_data)
-                print(f"[v252.0 NFL Isolated Core] Ready: {len(st['teams'])} teams (through W{st['max_week']}) | Live Avg Total: {st['lg_tot']:.2f}")
+                print(f"[v253.0 NFL Isolated Core] Ready: {len(st['teams'])} teams (through W{st['max_week']}) | Live Avg Total: {st['lg_tot']:.2f}")
                 return st
             except Exception as e:
-                print(f"[v252.0 NFL Core Fallback Notice] {e} — falling back to v250 NFL.")
+                print(f"[v253.0 NFL Core Fallback Notice] {e} — falling back to v250 NFL.")
         if not HAS_V250_CORE:
             return None
         try:
@@ -6049,7 +6168,7 @@ def build_master_payload():
             if HAS_V250_CORE and vegas_home_sp is not None and vegas_tot_ref is not None:
                 try:
                     if game_league == "NFL" and nfl_v250_state:
-                        _nfl_eval_fn = nfl_core.evaluate_nfl_game if (HAS_NFL_CORE and nfl_v250_state.get("engine_version", "").startswith(("v251", "v252"))) else v250.evaluate_nfl_game_v250
+                        _nfl_eval_fn = nfl_core.evaluate_nfl_game if (HAS_NFL_CORE and nfl_v250_state.get("engine_version", "").startswith(("v251", "v252", "v253"))) else v250.evaluate_nfl_game_v250
                         v250_res = _nfl_eval_fn(
                             nfl_v250_state, away_code, home_code, vegas_home_sp, vegas_tot_ref, env_weather,
                             neutral=is_neutral_site,
@@ -6087,6 +6206,28 @@ def build_master_payload():
                 fair_home_tip, vegas_home_sp if vegas_home_sp is not None else fair_home_tip, home_meta, away_meta,
                 injury_diff, psi_11_12, elev_info, kickoff_local_hour, game_league
             )
+            # Zero-cost Opening Line & Reverse-Steam Tracker (preserves first-seen line across scrapes)
+            _prev_g_open = old_games_by_id.get(game_id) or old_games_by_id.get(f"{game_league}_{home_code}_{away_code}_{season_year}") or {}
+            _open_home_sp = _prev_g_open.get("opening_home_spread")
+            if _open_home_sp is None and _prev_g_open.get("v250_model"):
+                _open_home_sp = (_prev_g_open["v250_model"] or {}).get("vegas_home_sp")
+            if _open_home_sp is None and vegas_home_sp is not None:
+                _open_home_sp = float(vegas_home_sp)
+            _open_tot = _prev_g_open.get("opening_total")
+            if _open_tot is None and _prev_g_open.get("v250_model"):
+                _open_tot = (_prev_g_open["v250_model"] or {}).get("vegas_tot")
+            if _open_tot is None and vegas_tot_ref is not None:
+                _open_tot = float(vegas_tot_ref)
+            _steam_against_home = round(float(vegas_home_sp) - float(_open_home_sp), 2) if (vegas_home_sp is not None and _open_home_sp is not None) else 0.0
+            _steam_against_away = round(-_steam_against_home, 2)
+
+            _is_ncaa_bowl_g = bool(game_league == "NCAA" and is_ncaa_bowl_window(commence_str, is_neutral_site=is_neutral_site))
+            _is_non_cfp_bowl_g = bool(_is_ncaa_bowl_g and (not is_top25_game))
+            _ncaa_ov_map_live = (ncaa_v250_state.get("bowl_overrides") or {}) if (game_league == "NCAA" and ncaa_v250_state) else {}
+            _home_bowl_ov = (_ncaa_ov_map_live.get(f"code:{v250.map_code(home_code)}") or _ncaa_ov_map_live.get(f"name:{v250.norm_name(home_full)}") or {}) if (HAS_V250_CORE and _ncaa_ov_map_live) else {}
+            _away_bowl_ov = (_ncaa_ov_map_live.get(f"code:{v250.map_code(away_code)}") or _ncaa_ov_map_live.get(f"name:{v250.norm_name(away_full)}") or {}) if (HAS_V250_CORE and _ncaa_ov_map_live) else {}
+            _bowl_guard_alert_note = ""
+
             if spread_market:
                 if vegas_home_sp is None:
                     vegas_home_sp = fair_home_tip
@@ -6106,13 +6247,19 @@ def build_master_payload():
                     bd_edge_pts = point - model_bd_spread
 
                     lg_eng = get_dedicated_engine(game_league)
-                    win_prob_tip = lg_eng.win_prob(tip_edge_pts)
+                    if game_league == "NFL" and v250_res and v250_res.get("sp_win_prob") is not None:
+                        _v253_sp_p = float(v250_res["sp_win_prob"])
+                        win_prob_tip = _v253_sp_p if tip_edge_pts >= 0.0 else round(1.0 - _v253_sp_p, 4)
+                    else:
+                        win_prob_tip = lg_eng.win_prob(tip_edge_pts)
                     win_prob_bd = lg_eng.win_prob(bd_edge_pts)
 
                     ev_tip = calc_ev_pct(win_prob_tip, price)
                     ev_bd = calc_ev_pct(win_prob_bd, price)
                     key_alt = lg_eng.key_alt(point, model_bd_spread, price)
                     sp_div_quarantined = bool(v250_res and v250_res.get("divergence_quarantined"))
+                    _sp_conv_tier_out = (v250_res.get("sp_conv_tier", "") if (v250_res and tip_edge_pts >= 0.0) else "")
+                    _sp_conv_lbl_out = (v250_res.get("sp_conv_label", "") if (v250_res and tip_edge_pts >= 0.0) else "")
                     if sp_div_quarantined:
                         badge = "DIVERGENCE"
                     elif v250_res:
@@ -6125,6 +6272,20 @@ def build_master_payload():
                             badge = "TOO_CLOSE"
                     else:
                         badge = "SMASH" if ev_tip >= SMASH_EV_THRESHOLD else ("PASS" if ev_tip <= -19.0 else "TOO_CLOSE")
+
+                    # v253.1 NON-CFP BOWL UNDERDOG SPREAD SMASH GUARDRAIL
+                    if game_league == "NCAA" and _is_non_cfp_bowl_g and badge == "SMASH" and point > 0.0:
+                        _side_stm = _steam_against_away if is_away else _steam_against_home
+                        _side_inj = away_inj if is_away else home_inj
+                        _side_bov = _away_bowl_ov if is_away else _home_bowl_ov
+                        _v_sp_g, _, _g_code, _g_lbl = evaluate_ncaa_bowl_dog_guard(
+                            True, True, point, None, abs(tip_edge_pts), _side_stm, _side_inj, _side_bov
+                        )
+                        if _v_sp_g:
+                            badge = "TOO_CLOSE"
+                            _sp_conv_tier_out = _g_code
+                            _sp_conv_lbl_out = _g_lbl
+                            _bowl_guard_alert_note = _g_lbl
 
                     props_board.append({
                         "player": f"{t_code} Spread ({'+' if point > 0 else ''}{point}) ({t_code} {prefix} {opp_code})",
@@ -6150,8 +6311,9 @@ def build_master_payload():
                         "tier2_approved": key_alt["tier2_approved"],
                         "tier_badge": badge,
                         "is_diamond": bool(v250_res and (tip_edge_pts >= 0.0) and v250_res.get("sp_is_diamond")),
-                        "conv_tier": (v250_res.get("sp_conv_tier", "") if (v250_res and tip_edge_pts >= 0.0) else ""),
-                        "conv_label": (v250_res.get("sp_conv_label", "") if (v250_res and tip_edge_pts >= 0.0) else ""),
+                        "conv_tier": _sp_conv_tier_out,
+                        "conv_label": _sp_conv_lbl_out,
+                        "eb_stake_cap": (v250_res.get("sp_eb_cap_mult", 1.0) if (v250_res and tip_edge_pts >= 0.0) else 1.0),
                         "divergence_quarantined": sp_div_quarantined,
                         "flagship_slot": "",
                         "projected_variance_sigma2": 0,
@@ -6185,7 +6347,10 @@ def build_master_payload():
                     total_diff_bd = abs(proj_total_bd - t_point)
 
                     lg_tot_eng = get_dedicated_engine(game_league)
-                    calc_prob_tip = max(0.50, lg_tot_eng.total_win_prob(total_diff_tip))
+                    if game_league == "NFL" and v250_res and v250_res.get("tot_win_prob") is not None:
+                        calc_prob_tip = max(0.50, float(v250_res["tot_win_prob"]))
+                    else:
+                        calc_prob_tip = max(0.50, lg_tot_eng.total_win_prob(total_diff_tip))
                     calc_prob_bd = max(0.50, lg_tot_eng.total_win_prob(total_diff_bd))
 
                     ev_tip = calc_ev_pct(calc_prob_tip, active_price)
@@ -6220,6 +6385,7 @@ def build_master_payload():
                         "is_diamond": bool(v250_res and v250_res.get("tot_is_diamond")),
                         "conv_tier": (v250_res.get("tot_conv_tier", "") if v250_res else ""),
                         "conv_label": (v250_res.get("tot_conv_label", "") if v250_res else ""),
+                        "eb_stake_cap": (v250_res.get("tot_eb_cap_mult", 1.0) if v250_res else 1.0),
                         "divergence_quarantined": tot_div_quarantined,
                         "flagship_slot": "",
                         "projected_variance_sigma2": 0,
@@ -6248,15 +6414,22 @@ def build_master_payload():
                         is_dog = bool(ml_px > 0)
                         ml_is_diamond = False
                         ml_is_fav_anchor = False
+                        ml_anchor_vehicles = []
                         ml_conv_tier = ""
                         ml_conv_label = ""
                         if game_league == "NFL" and HAS_NFL_CORE and v250_res and hasattr(nfl_core, "evaluate_nfl_ml_side") and v250_res.get("fair_home_c4") is not None:
+                            _v_h_sp_ml = float(vegas_home_sp if vegas_home_sp is not None else fair_home_tip)
+                            _ml_sp_e = (float(v250_res["fair_home_c4"]) - _v_h_sp_ml) if is_away_ml else (_v_h_sp_ml - float(v250_res["fair_home_c4"]))
+                            _ml_ub = v250_res.get("unit_breakdown") or {}
+                            _ml_has_clf = bool(_ml_ub.get("has_roster_cliff")) and (_ml_sp_e >= 0.0)
                             _ml_v252 = nfl_core.evaluate_nfl_ml_side(
                                 v250_res["fair_home_c4"], v250_res.get("fair_home_b0", fair_home_tip),
                                 is_away_ml, ml_px,
                                 regime=v250_res.get("nfl_regime", "R2_CORE"),
                                 is_rest_risk=bool(v250_res.get("w17_18_rest_guard", False)),
                                 is_div_quar=bool(v250_res.get("divergence_quarantined", False)),
+                                sp_edge_side=_ml_sp_e,
+                                has_roster_cliff=_ml_has_clf,
                             )
                             ml_prob_tip = _ml_v252["prob"]
                             ml_prob_bd = lg_ml_eng.ml_win_prob(0.0 - model_bd_sp) if hasattr(lg_ml_eng, "ml_win_prob") else lg_ml_eng.win_prob(0.0 - model_bd_sp)
@@ -6265,6 +6438,7 @@ def build_master_payload():
                             ml_badge = _ml_v252["tier"]
                             ml_is_diamond = _ml_v252["is_diamond"]
                             ml_is_fav_anchor = _ml_v252["is_fav_anchor"]
+                            ml_anchor_vehicles = list(_ml_v252.get("anchor_vehicles") or [])
                             ml_conv_tier = _ml_v252["conv_tier"]
                             ml_conv_label = _ml_v252["conv_label"]
                             is_upset = _ml_v252["is_raw_dog"]
@@ -6274,10 +6448,29 @@ def build_master_payload():
                             ml_prob_bd = lg_ml_eng.win_prob(0.0 - model_bd_sp)
                             ml_ev_tip = calc_ev_pct(ml_prob_tip, ml_px)
                             ml_ev_bd = calc_ev_pct(ml_prob_bd, ml_px)
+                            ml_div_q = bool(v250_res and v250_res.get("divergence_quarantined"))
                             ml_cred_floor = ML_DOG_SMASH_FLOOR if is_dog else 0.48
-                            ml_credible = bool(ml_prob_tip >= ml_cred_floor and ml_px <= 300)
-                            is_upset = bool(is_dog and ml_prob_tip > 0.50)
-                            ml_badge = "SMASH" if (ml_ev_tip >= SMASH_EV_THRESHOLD and ml_credible) else ("PASS" if ml_ev_tip <= -19.0 else "TOO_CLOSE")
+                            ml_credible = bool((not ml_div_q) and ml_prob_tip >= ml_cred_floor and ml_px <= 300)
+                            is_upset = bool((not ml_div_q) and is_dog and ml_prob_tip > 0.50)
+                            ml_badge = "DIVERGENCE" if ml_div_q else ("SMASH" if (ml_ev_tip >= SMASH_EV_THRESHOLD and ml_credible) else ("PASS" if ml_ev_tip <= -19.0 else "TOO_CLOSE"))
+                            # v253.1 NON-CFP BOWL RAW DOG VETO (Blocks FAU/MTSU/WMU/USA-type portal/HC blowouts; CFP untouched!)
+                            if game_league == "NCAA" and _is_non_cfp_bowl_g and is_dog and (is_upset or ml_badge == "SMASH"):
+                                _side_line_ml = (-float(vegas_home_sp) if is_away_ml else float(vegas_home_sp)) if vegas_home_sp is not None else None
+                                _side_stm_ml = _steam_against_away if is_away_ml else _steam_against_home
+                                _side_inj_ml = away_inj if is_away_ml else home_inj
+                                _side_bov_ml = _away_bowl_ov if is_away_ml else _home_bowl_ov
+                                _sp_g_ml = abs((float(_side_line_ml) - model_tip_sp) if _side_line_ml is not None else 0.0)
+                                _, _v_ml_g, _g_ml_code, _g_ml_lbl = evaluate_ncaa_bowl_dog_guard(
+                                    True, True, _side_line_ml, ml_px, _sp_g_ml, _side_stm_ml, _side_inj_ml, _side_bov_ml
+                                )
+                                if _v_ml_g:
+                                    is_upset = False
+                                    ml_credible = False
+                                    ml_badge = "TOO_CLOSE"
+                                    ml_conv_tier = _g_ml_code
+                                    ml_conv_label = _g_ml_lbl
+                                    if not _bowl_guard_alert_note:
+                                        _bowl_guard_alert_note = _g_ml_lbl
                         ml_pfx = "@" if is_away_ml else "vs"
                         props_board.append({
                             "player": f"{ml_code} ML ({'+' if ml_px > 0 else ''}{ml_px}) ({ml_code} {ml_pfx} {ml_opp})",
@@ -6289,6 +6482,8 @@ def build_master_payload():
                             "is_upset_pick": is_upset,
                             "is_diamond": ml_is_diamond,
                             "is_fav_anchor": ml_is_fav_anchor,
+                            "is_rr_anchor": ml_is_fav_anchor,
+                            "anchor_vehicles": ml_anchor_vehicles,
                             "conv_tier": ml_conv_tier,
                             "conv_label": ml_conv_label,
                             "model_win_prob": round(ml_prob_tip, 4),
@@ -6392,7 +6587,7 @@ def build_master_payload():
                         _km = _u.get("kicker") or {}
                         _tobj["kicker_starter"] = _km.get("starter", "Starter K")
                         _tobj["kicker_p3"] = _km.get("p3", 7.8)
-                        _tobj["telemetry_source"] = "v252.0_nfl_lcd_sniper_diamond" if (HAS_NFL_CORE and nfl_v250_state.get("engine_version", "").startswith("v252")) else ("v251.0_nfl_4regime_sacredphi_b3" if (HAS_NFL_CORE and nfl_v250_state.get("engine_version", "").startswith("v251")) else "v250.14_nfl_units_txn_kicker_st")
+                        _tobj["telemetry_source"] = "v253.0_nfl_eb_cliffs_sniper_diamond" if (HAS_NFL_CORE and nfl_v250_state.get("engine_version", "").startswith("v253")) else ("v251.0_nfl_4regime_sacredphi_b3" if (HAS_NFL_CORE and nfl_v250_state.get("engine_version", "").startswith("v251")) else "v253.1_nfl_units_txn_kicker_st")
             elif game_league == "NCAA" and ncaa_v250_state:
                 for _tobj, _tc, _tn in ((home_tel_obj, home_code, home_full), (away_tel_obj, away_code, away_full)):
                     _u = ncaa_v250_state["by_name"].get(v250.norm_name(_tn)) or ncaa_v250_state["by_code"].get(v250.map_code(_tc))
@@ -6418,7 +6613,7 @@ def build_master_payload():
                         _tobj["qb_sack_rate"] = _qb.get("sack_rate")
                         _tobj.pop("fbs_tier", None)
                         _tobj.pop("fbs_tier_label", None)
-                        _tobj["telemetry_source"] = "v250.14_ncaa_qb_havoc_txn_kicker"
+                        _tobj["telemetry_source"] = "v253.1_ncaa_qb_havoc_txn_kicker"
 
         if v250_res:
             _kbd = v250_res.get("unit_breakdown") or v250_res.get("ncaa_breakdown") or {}
@@ -6480,6 +6675,11 @@ def build_master_payload():
         top25_q = bool(v250_res.get("top25_spread_quarantined")) if v250_res else False
 
         games_slate.append({
+            "opening_home_spread": round(float(_open_home_sp), 2) if (book and _open_home_sp is not None) else None,
+            "opening_total": round(float(_open_tot), 2) if (book and _open_tot is not None) else None,
+            "steam_against_home_pts": _steam_against_home if book else 0.0,
+            "is_non_cfp_bowl": _is_non_cfp_bowl_g if book else False,
+            "bowl_dog_guard_note": _bowl_guard_alert_note if book else "",
             "spread_divergence_pts": sp_div_pts,
             "divergence_alert": div_alert,
             "top25_spread_quarantined": top25_q,
@@ -6648,8 +6848,9 @@ def build_master_payload():
             cands.append(max(g_spreads, key=lambda x: (1 if float(x.get("model_win_prob", 0.0)) >= 0.50 else 0, float(x.get("model_win_prob", 0.0)), float(x.get("ev_pct", -100.0)))))
         if g_totals:
             cands.append(max(g_totals, key=lambda x: x["ev_pct"]))
-        if cands:
-            best_c = max(cands, key=lambda x: (1 if x.get("tier_badge") == "SMASH" else 0, float(x.get("ev_pct", -100.0))))
+        smash_cands = [c for c in cands if c.get("tier_badge") == "SMASH"]
+        if smash_cands:
+            best_c = max(smash_cands, key=lambda x: (1 if x.get("is_diamond") else 0, float(x.get("ev_pct", -100.0))))
             best_per_game.append((g["game_id"], g, best_c))
 
     best_per_game.sort(key=lambda x: (1 if x[2].get("tier_badge") == "SMASH" else 0, float(x[2].get("ev_pct", -100.0))), reverse=True)
@@ -6898,7 +7099,7 @@ def build_master_payload():
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v252.0_nfl_lcd_sniper_diamond_ncaa_v250_14",
+            "telemetry_version": "v253.1_nfl_eb_cliffs_ncaa_bowl_guard",
             "odds_api_key_slot": ODDS_API_STATUS.get("key_slot"),
             "odds_api_credits_remaining": ODDS_API_STATUS.get("credits_remaining"),
             "key_1_credits_remaining": ODDS_API_STATUS.get("key_1_remaining"),
@@ -6922,7 +7123,7 @@ def write_atomic_json(payload, filepath=DATA_FILE):
 
 def run_daemon():
     print("=========================================================")
-    print(" DIXPIX QUANTITATIVE ENGINE — DUAL-LEAGUE LIVE DAEMON (v252.0 — 25-YR LCD NFL SNIPESHOT/DIAMOND + k_ML=0.140 | NCAAF v250.14 UNTOUCHED)")
+    print(" DIXPIX QUANTITATIVE ENGINE -- DUAL-LEAGUE LIVE DAEMON (v253.0 -- 25-YR EB CLIFFS + DIAMOND DOG ML + COMBINATORIC ANCHOR | NCAAF v253.1 UNTOUCHED)")
     print(f" Target Feed: ./{DATA_FILE} | Refresh Cadence: {POLL_INTERVAL_SECONDS}s")
     print("=========================================================")
 
