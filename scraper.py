@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE -- DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v253.3 -- FAIL-CLOSED ESPN-ROSTER BOWL WIRE + STALE GHOST PURGE + ZERO-BLEED FOOTBALL FIREWALL | 25-YR EB CLIFFS + CALIBRATED DIAMOND DOG ML + COMBINATORIC ANCHOR + k_ML=0.140 | NCAAF v253.1 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
+DIXPIX QUANTITATIVE ENGINE -- DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v253.4 -- 30-MIN NOAA METAR/SPECI & NWS ALERTS LOCAL WEATHER VERIFY + 2.3MM/HR STORM RULE + --WEATHER-REFRESH | FAIL-CLOSED ESPN-ROSTER BOWL WIRE + STALE GHOST PURGE + ZERO-BLEED FOOTBALL FIREWALL | 25-YR EB CLIFFS + CALIBRATED DIAMOND DOG ML + COMBINATORIC ANCHOR + k_ML=0.140 | NCAAF v253.1 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -89,6 +89,10 @@ NWS_HEADERS = {
 }
 NWS_POINTS_CACHE = {}
 NWS_HOURLY_CACHE = {}
+LOCAL_METAR_CACHE = {}
+NWS_ALERTS_CACHE = {}
+HEAVY_STORM_PRECIP_MM = 2.3
+HEAVY_STORM_WMO_SET = {65, 67, 75, 82, 86, 95, 96, 99}
 
 GOLDEN_RATIO_PHI = 1.6180339887
 GOLDEN_PLAY_SCALER = 38.5145
@@ -2902,19 +2906,187 @@ def fetch_nws_kickoff_hourly_weather(lat, lon, commence_time_iso, now_utc=None):
     }
 
 
-def reconcile_nws_and_open_meteo_weather(om_weather, nws_weather):
+def _parse_metar_wx_tokens(wx_str):
+    """Classifies official NOAA METAR/SPECI present-weather string (e.g. '+RA', 'TSRA', '-RA BR', 'VCTS', 'SN')."""
+    s = str(wx_str or "").strip().upper()
+    if not s:
+        return False, False, False
+    tokens = s.split()
+    active_precip = False
+    active_heavy = False
+    active_thunder = False
+    for tok in tokens:
+        if "TS" in tok:
+            active_thunder = True
+            if not tok.startswith("VC"):
+                active_precip = True
+                active_heavy = True
+        if any(code in tok for code in ("RA", "SN", "DZ", "PL", "GR", "GS", "SG", "UP")):
+            if not tok.startswith("VC"):
+                active_precip = True
+                if tok.startswith("+") or "TS" in tok or "FZ" in tok or "GR" in tok:
+                    active_heavy = True
+    return active_precip, active_heavy, active_thunder
+
+
+def fetch_local_metar_and_nws_alerts(lat, lon, commence_time_iso, now_utc=None):
+    """
+    $0 Commercial-Legal Ground-Truth Local Weather Verifier (NOAA AWC METAR/SPECI + NWS Active Alerts):
+      - Fires automatically for any outdoor US venue within [-1.5h, +3.5h] of kickoff.
+      - Queries NOAA Aviation Weather Center METAR/SPECI (~20-30 min cadence; instant SPECI updates when
+        rain/storms begin or wind shifts) within a ~35-mile bounding box of the stadium.
+      - Queries NWS Active Alerts (api.weather.gov/alerts/active?point=lat,lon, ~2 min cadence) for
+        Severe Thunderstorm, Flood, High Wind, Winter Storm, or Blizzard warnings/watches/advisories.
+      - Fails open cleanly (returns None) if outside window, non-US, or NOAA has a transient timeout.
+    """
+    if not commence_time_iso or not _is_us_nws_covered(lat, lon):
+        return None
+    dt_kick = _parse_iso_dt_utc(commence_time_iso)
+    if not dt_kick:
+        return None
+    ref_now = now_utc or datetime.now(timezone.utc)
+    hrs_ahead = (dt_kick - ref_now).total_seconds() / 3600.0
+    if hrs_ahead < -1.5 or hrs_ahead > 3.5:
+        return None
+
+    lat_f = round(float(lat), 4)
+    lon_f = round(float(lon), 4)
+    ck = f"{lat_f:.2f},{lon_f:.2f}"
+
+    metar_hit = LOCAL_METAR_CACHE.get(ck)
+    if metar_hit is None:
+        metar_hit = {}
+        try:
+            bbox = f"{lat_f - 0.55:.2f},{lon_f - 0.65:.2f},{lat_f + 0.55:.2f},{lon_f + 0.65:.2f}"
+            url_m = f"https://aviationweather.gov/api/data/metar?bbox={bbox}&format=json&hours=1.5"
+            rm = requests.get(url_m, headers=NWS_HEADERS, timeout=6)
+            if rm.status_code == 200:
+                obs_list = rm.json() if isinstance(rm.json(), list) else []
+                best_obs = None
+                best_score = None
+                for obs in obs_list:
+                    if not isinstance(obs, dict):
+                        continue
+                    o_lat = obs.get("lat")
+                    o_lon = obs.get("lon")
+                    if o_lat is None or o_lon is None:
+                        continue
+                    try:
+                        dist_mi = calc_haversine_miles(lat_f, lon_f, float(o_lat), float(o_lon))
+                    except Exception:
+                        continue
+                    if dist_mi > 40.0:
+                        continue
+                    obs_epoch = obs.get("obsTime")
+                    age_min = 60.0
+                    obs_iso = ""
+                    if obs_epoch is not None:
+                        try:
+                            o_dt = datetime.fromtimestamp(float(obs_epoch), tz=timezone.utc)
+                            age_min = max(0.0, (ref_now - o_dt).total_seconds() / 60.0)
+                            obs_iso = o_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+                        except Exception:
+                            pass
+                    if age_min > 90.0:
+                        continue
+                    rtype = str(obs.get("metarType") or "METAR").upper()
+                    score = dist_mi + (age_min * 0.25) - (4.0 if rtype == "SPECI" else 0.0)
+                    if best_score is None or score < best_score:
+                        best_score = score
+                        temp_c = obs.get("temp")
+                        temp_f_obs = round((float(temp_c) * 9.0 / 5.0) + 32.0, 1) if temp_c is not None else None
+                        wspd_kt = obs.get("wspd")
+                        wgst_kt = obs.get("wgst")
+                        w_mph_obs = round(float(wspd_kt) * 1.15078, 1) if wspd_kt is not None else None
+                        g_mph_obs = round(float(wgst_kt) * 1.15078, 1) if wgst_kt is not None else None
+                        pr_in = obs.get("precip")
+                        pr_mm_obs = round(float(pr_in) * 25.4, 2) if pr_in not in (None, "") else 0.0
+                        wx_s = str(obs.get("wxString") or "").strip()
+                        act_p, act_h, act_ts = _parse_metar_wx_tokens(wx_s)
+                        if pr_mm_obs >= 0.5:
+                            act_p = True
+                        if pr_mm_obs >= HEAVY_STORM_PRECIP_MM:
+                            act_h = True
+                        best_obs = {
+                            "station_id": str(obs.get("icaoId") or "").strip().upper(),
+                            "report_type": rtype,
+                            "distance_mi": round(dist_mi, 1),
+                            "obs_time_utc": obs_iso,
+                            "age_min": int(round(age_min)),
+                            "temp_f": temp_f_obs,
+                            "wind_mph": w_mph_obs,
+                            "wind_gusts_mph": g_mph_obs,
+                            "wx_string": wx_s,
+                            "precip_mm_hr": pr_mm_obs,
+                            "active_precip": act_p,
+                            "active_heavy_precip": act_h,
+                            "active_thunder": act_ts,
+                        }
+                if best_obs:
+                    metar_hit = best_obs
+        except Exception:
+            pass
+        LOCAL_METAR_CACHE[ck] = metar_hit
+
+    alert_hit = NWS_ALERTS_CACHE.get(ck)
+    if alert_hit is None:
+        alert_hit = {"alerts": [], "has_storm_alert": False}
+        STORM_ALERT_KWS = (
+            "severe thunderstorm", "tornado", "flash flood", "flood warning", "flood watch",
+            "flood advisory", "high wind", "wind advisory", "blizzard", "winter storm",
+            "ice storm", "heavy rain", "gale", "special weather statement",
+        )
+        try:
+            ra = requests.get(f"https://api.weather.gov/alerts/active?point={lat_f:.4f},{lon_f:.4f}", headers=NWS_HEADERS, timeout=6)
+            if ra.status_code == 200:
+                feats = (ra.json() or {}).get("features") or []
+                ev_names = []
+                has_sa = False
+                for feat in feats:
+                    props = (feat or {}).get("properties") or {}
+                    ev_nm = str(props.get("event") or "").strip()
+                    if not ev_nm:
+                        continue
+                    if ev_nm not in ev_names:
+                        ev_names.append(ev_nm)
+                    if any(kw in ev_nm.lower() for kw in STORM_ALERT_KWS):
+                        has_sa = True
+                alert_hit = {"alerts": ev_names[:4], "has_storm_alert": has_sa}
+        except Exception:
+            pass
+        NWS_ALERTS_CACHE[ck] = alert_hit
+
+    if not metar_hit and not alert_hit.get("alerts"):
+        return None
+    return {
+        "hrs_ahead": round(hrs_ahead, 2),
+        "metar": metar_hit or {},
+        "alerts": list(alert_hit.get("alerts") or []),
+        "has_storm_alert": bool(alert_hit.get("has_storm_alert", False)),
+    }
+
+
+def reconcile_nws_and_open_meteo_weather(om_weather, nws_weather, local_obs=None, venue_lat=None, venue_lon=None):
     """
     Cross-references official US National Weather Service (NWS) hourly forecast against Open-Meteo
-    for maximum kickoff accuracy WITHOUT changing a single model weight or drag formula:
-      - Inside 72h (NWS local WFO human-refined NDFD sweet spot): 80% NWS / 20% Open-Meteo when
-        models agree, or 70% NWS / 30% Open-Meteo if they diverge sharply (kills single-model spikes).
-      - 72h-162h: 65% NWS / 35% Open-Meteo.
-      - Keeps Open-Meteo's barometric surface_pressure (hPa) & continuous mm/hr precip/snowfall.
-      - Cross-checks storm/precip signals: catches localized NWS thunderstorms/snow missed by Open-Meteo,
-        and clears phantom <0.6 mm/hr Open-Meteo drizzle when NWS reports dry (PoP <= 15%).
+    AND layers 30-minute NOAA Aviation Weather Center METAR/SPECI + NWS Active Alerts inside 3.5h of kickoff:
+      - Inside 72h: 80% NWS / 20% Open-Meteo (70/30 on sharp disagreement); 72h-162h: 65/35.
+      - Uses the unified 2.3 mm/hr heavy-storm precip threshold (v250.16 / ncaa v1.1.5).
+      - Half-hour ground-truth verification (inside 3.5h of kickoff):
+          * Blends observed airport METAR/SPECI temp & wind (55% inside 90m; 35% at 90-210m).
+          * CONFIRMED_PRECIP / CONFIRMED_ALERT: locks heavy_storm=True & heavy_storm_diamond_eligible=True
+            when METAR confirms rain/thunder/snow or NWS has an active storm/flood/wind alert.
+          * SW / Warm-Sector Dry Hold (lat <= 36.5 or temp >= 50F) when METAR is completely DRY & no NWS alert:
+              - PoP < 65%: damps unconfirmed convective precip spike 0.50x, sets heavy_storm=False
+                & heavy_storm_diamond_eligible=False so ghost cells cannot auto-stamp [DIAMOND].
+              - PoP >= 65% (squall line on the doorstep): keeps full 2.3+ mm/hr drag in fair total & blocks
+                SMASH Overs, while holding [DIAMOND] promotion until wind >= 14 mph or METAR confirms rain.
     """
     out = dict(om_weather or {})
     if out.get("is_dome"):
+        out["heavy_storm"] = False
+        out["heavy_storm_verified"] = True
+        out["heavy_storm_diamond_eligible"] = False
         out["weather_crosscheck"] = {"primary": "DOME", "note": "Indoor climate-controlled venue"}
         return out
 
@@ -2927,60 +3099,151 @@ def reconcile_nws_and_open_meteo_weather(om_weather, nws_weather):
     om_wc = int(out.get("weather_code", 0) or 0)
     sh_mult = float(out.get("shelter_mult", 1.0) or 1.0)
 
-    if not nws_weather:
-        out["weather_crosscheck"] = {
-            "primary": "OpenMeteo_Only",
-            "om_temp_f": round(om_t, 1),
-            "om_wind_mph": round(om_w, 1),
-            "note": "Outside NWS 7-day/US window — Open-Meteo 3h kickoff forecast active"
-        }
-        return out
-
-    nws_t = float(nws_weather["temperature_f"])
-    nws_w = float(nws_weather["wind_mph"])
-    nws_g = nws_weather.get("wind_gusts_mph")
-    nws_pop = int(nws_weather.get("pop_pct", 0))
-    nws_sf = str(nws_weather.get("short_forecast") or "")
-    hrs_ahead = float(nws_weather.get("hrs_ahead", 48.0))
-
-    temp_diff = round(abs(nws_t - om_t), 1)
-    wind_diff = round(abs(nws_w - om_w), 1)
-
-    # Accuracy weighting: NWS WFO human-refined NDFD is strongest inside 72h; smooth blend damps outliers
-    if hrs_ahead <= 72.0:
-        w_nws = 0.70 if (wind_diff > 6.0 or temp_diff > 8.0) else 0.80
-    else:
-        w_nws = 0.65
-
-    final_t = round((w_nws * nws_t) + ((1.0 - w_nws) * om_t), 1)
-    final_w = round((w_nws * nws_w) + ((1.0 - w_nws) * om_w), 1)
-    if nws_g is not None:
-        final_g = round(max(final_w, (w_nws * float(nws_g)) + ((1.0 - w_nws) * om_g)), 1)
-    else:
-        # Anchor Open-Meteo gust excess onto reconciled sustained wind so global gust spikes can't hijack NWS
-        om_excess = max(0.0, om_g - om_w)
-        final_g = round(max(final_w, final_w + om_excess * 0.75), 1)
-
+    final_t, final_w, final_g = om_t, om_w, om_g
     final_pr, final_rn, final_sn, final_wc = om_pr, om_rn, om_sn, om_wc
-    nws_wmo = int(nws_weather.get("wmo_code", 0) or 0)
-    nws_p_est = float(nws_weather.get("est_precip_mm", 0.0) or 0.0)
-    nws_s_est = float(nws_weather.get("est_snow_cm", 0.0) or 0.0)
+    nws_pop = 0
+    nws_sf = ""
+    w_nws = 0.0
+    temp_diff = 0.0
+    wind_diff = 0.0
+    nws_t = om_t
+    nws_w = om_w
 
-    if nws_wmo > 0 and nws_pop >= 55:
-        if nws_s_est > final_sn:
-            final_sn = round(nws_s_est, 2)
-        if nws_p_est > final_pr:
-            final_pr = round(nws_p_est, 2)
+    if nws_weather:
+        nws_t = float(nws_weather["temperature_f"])
+        nws_w = float(nws_weather["wind_mph"])
+        nws_g = nws_weather.get("wind_gusts_mph")
+        nws_pop = int(nws_weather.get("pop_pct", 0))
+        nws_sf = str(nws_weather.get("short_forecast") or "")
+        hrs_ahead = float(nws_weather.get("hrs_ahead", 48.0))
+
+        temp_diff = round(abs(nws_t - om_t), 1)
+        wind_diff = round(abs(nws_w - om_w), 1)
+
+        if hrs_ahead <= 72.0:
+            w_nws = 0.70 if (wind_diff > 6.0 or temp_diff > 8.0) else 0.80
+        else:
+            w_nws = 0.65
+
+        final_t = round((w_nws * nws_t) + ((1.0 - w_nws) * om_t), 1)
+        final_w = round((w_nws * nws_w) + ((1.0 - w_nws) * om_w), 1)
+        if nws_g is not None:
+            final_g = round(max(final_w, (w_nws * float(nws_g)) + ((1.0 - w_nws) * om_g)), 1)
+        else:
+            om_excess = max(0.0, om_g - om_w)
+            final_g = round(max(final_w, final_w + om_excess * 0.75), 1)
+
+        nws_wmo = int(nws_weather.get("wmo_code", 0) or 0)
+        nws_p_est = float(nws_weather.get("est_precip_mm", 0.0) or 0.0)
+        nws_s_est = float(nws_weather.get("est_snow_cm", 0.0) or 0.0)
+
+        if nws_wmo > 0 and nws_pop >= 55:
+            if nws_s_est > final_sn:
+                final_sn = round(nws_s_est, 2)
+            if nws_p_est > final_pr:
+                final_pr = round(nws_p_est, 2)
+                if final_sn == 0.0:
+                    final_rn = round(max(final_rn, nws_p_est), 2)
+            if nws_wmo in SNOW_WMO_CODES or (nws_wmo > final_wc and final_wc not in SNOW_WMO_CODES):
+                final_wc = nws_wmo
+        elif nws_pop <= 15 and nws_wmo == 0 and om_pr < 0.6 and om_sn == 0.0:
+            final_pr = 0.0
+            final_rn = 0.0
+            if final_wc in RAIN_WMO_CODES and final_wc < 63:
+                final_wc = 0
+
+    if HAS_V250_CORE and hasattr(v250, "is_heavy_storm_env"):
+        base_heavy = bool(v250.is_heavy_storm_env(final_pr, final_sn, final_wc))
+    else:
+        base_heavy = bool(final_pr >= HEAVY_STORM_PRECIP_MM or final_sn >= 1.5 or final_wc in HEAVY_STORM_WMO_SET)
+
+    heavy_storm_flag = base_heavy
+    heavy_storm_verified = None
+    heavy_storm_diamond_ok = base_heavy
+    metar_status = "OUTSIDE_3H_WINDOW"
+    metar_meta = {}
+    nws_alerts_list = []
+
+    if isinstance(local_obs, dict) and (local_obs.get("metar") or local_obs.get("alerts")):
+        m_obs = local_obs.get("metar") or {}
+        nws_alerts_list = list(local_obs.get("alerts") or [])
+        has_storm_alert = bool(local_obs.get("has_storm_alert", False))
+        hrs_loc = float(local_obs.get("hrs_ahead", 2.0))
+        w_obs = 0.55 if hrs_loc <= 1.5 else 0.35
+
+        if m_obs.get("temp_f") is not None:
+            final_t = round((w_obs * float(m_obs["temp_f"])) + ((1.0 - w_obs) * final_t), 1)
+        if m_obs.get("wind_mph") is not None:
+            final_w = round((w_obs * float(m_obs["wind_mph"])) + ((1.0 - w_obs) * final_w), 1)
+            if m_obs.get("wind_gusts_mph") is not None:
+                final_g = round(max(final_w, (w_obs * float(m_obs["wind_gusts_mph"])) + ((1.0 - w_obs) * final_g)), 1)
+            else:
+                final_g = round(max(final_w, final_g), 1)
+
+        if HAS_V250_CORE and hasattr(v250, "compute_effective_wind"):
+            tmp_eff_w = v250.compute_effective_wind(final_w, final_g, shelter_mult=sh_mult)
+        else:
+            tmp_eff_w = round((final_w + min(5.0, 0.20 * max(0.0, final_g - final_w))) * sh_mult, 1)
+
+        metar_act_p = bool(m_obs.get("active_precip", False))
+        metar_act_h = bool(m_obs.get("active_heavy_precip", False))
+        metar_pr_mm = float(m_obs.get("precip_mm_hr", 0.0) or 0.0)
+        lat_chk = float(venue_lat) if venue_lat is not None else 40.0
+        lon_chk = float(venue_lon) if venue_lon is not None else -85.0
+        is_sw_or_warm = bool((lat_chk <= 36.5 and lon_chk <= -90.0) or (lat_chk <= 35.5) or (final_t >= 50.0))
+        is_cold_or_gale = bool(final_t <= 42.0 or final_sn >= 1.5 or tmp_eff_w >= 18.0)
+
+        if metar_pr_mm > final_pr:
+            final_pr = round(metar_pr_mm, 2)
             if final_sn == 0.0:
-                final_rn = round(max(final_rn, nws_p_est), 2)
-        if nws_wmo in SNOW_WMO_CODES or (nws_wmo > final_wc and final_wc not in SNOW_WMO_CODES):
-            final_wc = nws_wmo
-    elif nws_pop <= 15 and nws_wmo == 0 and om_pr < 0.6 and om_sn == 0.0:
-        # NWS confirms dry sky — clear phantom Open-Meteo micro-drizzle
-        final_pr = 0.0
-        final_rn = 0.0
-        if final_wc in RAIN_WMO_CODES and final_wc < 63:
-            final_wc = 0
+                final_rn = round(max(final_rn, metar_pr_mm), 2)
+
+        if metar_act_h or (metar_act_p and (final_pr >= HEAVY_STORM_PRECIP_MM or final_wc in HEAVY_STORM_WMO_SET or metar_pr_mm >= 1.5)):
+            if final_pr < HEAVY_STORM_PRECIP_MM and metar_act_h:
+                final_pr = HEAVY_STORM_PRECIP_MM
+                if final_sn == 0.0:
+                    final_rn = max(final_rn, HEAVY_STORM_PRECIP_MM)
+            if final_wc == 0:
+                final_wc = 95 if m_obs.get("active_thunder") else 65
+            heavy_storm_flag = True
+            heavy_storm_verified = True
+            heavy_storm_diamond_ok = True
+            metar_status = "CONFIRMED_PRECIP"
+        elif has_storm_alert and (base_heavy or final_pr >= 1.5 or tmp_eff_w >= 14.0):
+            heavy_storm_flag = True
+            heavy_storm_verified = True
+            heavy_storm_diamond_ok = True
+            metar_status = "CONFIRMED_ALERT"
+        elif base_heavy and is_sw_or_warm and (not is_cold_or_gale) and m_obs.get("station_id") and (not metar_act_p) and (not has_storm_alert):
+            heavy_storm_verified = True
+            if nws_pop < 65:
+                final_pr = round(final_pr * 0.50, 2)
+                final_rn = round(final_rn * 0.50, 2)
+                if final_wc in HEAVY_STORM_WMO_SET:
+                    final_wc = 61 if final_pr >= 0.5 else 0
+                heavy_storm_flag = False
+                heavy_storm_diamond_ok = False
+                metar_status = "SW_DRY_UNCONFIRMED_HOLD"
+            else:
+                heavy_storm_flag = True
+                heavy_storm_diamond_ok = bool(tmp_eff_w >= 14.0)
+                metar_status = "SW_DRY_HIGH_POP_CAUTION"
+        else:
+            metar_status = "OBS_MATCHED_DRY" if (not metar_act_p) else "OBS_LIGHT_PRECIP"
+
+        metar_meta = {
+            "metar_station": m_obs.get("station_id", ""),
+            "metar_type": m_obs.get("report_type", ""),
+            "metar_dist_mi": m_obs.get("distance_mi"),
+            "metar_age_min": m_obs.get("age_min"),
+            "metar_obs_utc": m_obs.get("obs_time_utc", ""),
+            "metar_temp_f": m_obs.get("temp_f"),
+            "metar_wind_mph": m_obs.get("wind_mph"),
+            "metar_wx": m_obs.get("wx_string") or "DRY/CLR",
+            "metar_precip_mm": metar_pr_mm,
+            "metar_status": metar_status,
+            "nws_alerts": nws_alerts_list,
+        }
 
     out["temperature_f"] = final_t
     out["wind_mph"] = final_w
@@ -2989,8 +3252,13 @@ def reconcile_nws_and_open_meteo_weather(om_weather, nws_weather):
     out["rain"] = round(final_rn, 2)
     out["snowfall"] = round(final_sn, 2)
     out["weather_code"] = final_wc
+    out["heavy_storm"] = bool(heavy_storm_flag)
+    if heavy_storm_verified is not None:
+        out["heavy_storm_verified"] = True
+        out["heavy_storm_diamond_eligible"] = bool(heavy_storm_diamond_ok)
+    else:
+        out["heavy_storm_diamond_eligible"] = bool(heavy_storm_flag)
 
-    # Recompute exact v250 effective wind, badges & smooth_wind_drag using untouched v250 functions
     if HAS_V250_CORE and hasattr(v250, "compute_effective_wind"):
         out["eff_wind_mph"] = v250.compute_effective_wind(final_w, final_g, shelter_mult=sh_mult)
     else:
@@ -3011,19 +3279,33 @@ def reconcile_nws_and_open_meteo_weather(om_weather, nws_weather):
     else:
         out["weather_badges"] = derive_weather_badges(final_t, final_w, final_g, final_rn, final_sn, final_pr, final_wc, is_dome=False)
 
-    out["weather_source"] = f"NWS+OpenMeteo ({int(round(w_nws * 100))}/{int(round((1.0 - w_nws) * 100))})"
-    out["weather_crosscheck"] = {
-        "primary": "NWS+OpenMeteo",
-        "nws_weight_pct": int(round(w_nws * 100)),
-        "nws_temp_f": nws_t,
-        "om_temp_f": round(om_t, 1),
-        "nws_wind_mph": nws_w,
-        "om_wind_mph": round(om_w, 1),
-        "nws_pop_pct": nws_pop,
-        "nws_short": nws_sf,
-        "temp_diff_f": temp_diff,
-        "wind_diff_mph": wind_diff
-    }
+    if nws_weather:
+        src_base = f"NWS+OpenMeteo ({int(round(w_nws * 100))}/{int(round((1.0 - w_nws) * 100))})"
+        out["weather_source"] = f"{src_base} + METAR({metar_meta['metar_station']})" if metar_meta.get("metar_station") else src_base
+        cc_obj = {
+            "primary": "NWS+OpenMeteo+METAR" if metar_meta.get("metar_station") else "NWS+OpenMeteo",
+            "nws_weight_pct": int(round(w_nws * 100)),
+            "nws_temp_f": nws_t,
+            "om_temp_f": round(om_t, 1),
+            "nws_wind_mph": nws_w,
+            "om_wind_mph": round(om_w, 1),
+            "nws_pop_pct": nws_pop,
+            "nws_short": nws_sf,
+            "temp_diff_f": temp_diff,
+            "wind_diff_mph": wind_diff,
+            "metar_status": metar_status,
+        }
+    else:
+        out["weather_source"] = f"OpenMeteo + METAR({metar_meta['metar_station']})" if metar_meta.get("metar_station") else out.get("weather_source", "OpenMeteo")
+        cc_obj = {
+            "primary": "OpenMeteo+METAR" if metar_meta.get("metar_station") else "OpenMeteo_Only",
+            "om_temp_f": round(om_t, 1),
+            "om_wind_mph": round(om_w, 1),
+            "metar_status": metar_status,
+            "note": "Outside NWS 7-day/US window — Open-Meteo 3h kickoff forecast active",
+        }
+    cc_obj.update(metar_meta)
+    out["weather_crosscheck"] = cc_obj
     return out
 
 
@@ -6126,7 +6408,7 @@ def build_master_payload():
         "NCAA": (THESCORE_FB_CACHE.get("NCAA") or {}).get("venue_lookup") or {},
     }
     venue_check_stats = {"MATCHED": 0, "OVERRIDE_VERIFIED": 0, "SINGLE_SOURCE": 0, "MISMATCH": 0}
-    nws_wx_stats = {"nws_reconciled": 0, "om_only": 0}
+    nws_wx_stats = {"nws_reconciled": 0, "om_only": 0, "metar_verified": 0, "sw_dry_holds": 0}
     active_nfl_codes = set()
     for _g_tx in nfl_odds:
         _hm_tx = get_team_meta(_g_tx.get("home_team", ""), "NFL")
@@ -6298,11 +6580,18 @@ def build_master_payload():
             env_weather = fetch_live_stadium_weather(home_meta)
         if not env_weather.get("is_dome"):
             nws_kick_wx = fetch_nws_kickoff_hourly_weather(venue_lat, venue_lon, commence_str, now_utc=now_utc)
-            env_weather = reconcile_nws_and_open_meteo_weather(env_weather, nws_kick_wx)
+            local_metar_obs = fetch_local_metar_and_nws_alerts(venue_lat, venue_lon, commence_str, now_utc=now_utc)
+            env_weather = reconcile_nws_and_open_meteo_weather(
+                env_weather, nws_kick_wx, local_obs=local_metar_obs, venue_lat=venue_lat, venue_lon=venue_lon
+            )
             if nws_kick_wx:
                 nws_wx_stats["nws_reconciled"] += 1
             else:
                 nws_wx_stats["om_only"] += 1
+            if local_metar_obs:
+                nws_wx_stats["metar_verified"] += 1
+                if str((env_weather.get("weather_crosscheck") or {}).get("metar_status") or "").startswith("SW_DRY_"):
+                    nws_wx_stats["sw_dry_holds"] += 1
         env_weather["neutral_site"] = is_neutral_site
         wind_mph = 0.0 if env_weather.get("is_dome") else float(env_weather.get("eff_wind_mph", env_weather.get("wind_mph", 0.0)))
 
@@ -7040,8 +7329,8 @@ def build_master_payload():
 
     # Print NWS Weather Cross-Reference & ESPN x theScore Venue Cross-Check telemetry
     print(
-        f"[NWS + Open-Meteo Weather v250.11] Reconciled {nws_wx_stats['nws_reconciled']} outdoor game(s) with NWS | "
-        f"Open-Meteo only: {nws_wx_stats['om_only']} | "
+        f"[NWS + Open-Meteo + METAR Weather v253.4] NWS: {nws_wx_stats['nws_reconciled']} | "
+        f"OM-only: {nws_wx_stats['om_only']} | METAR-30m Verified: {nws_wx_stats['metar_verified']} (SW Dry Holds: {nws_wx_stats['sw_dry_holds']}) | "
         f"[Venue Cross-Check] Matched: {venue_check_stats['MATCHED']} | Override: {venue_check_stats['OVERRIDE_VERIFIED']} | "
         f"Single-Src: {venue_check_stats['SINGLE_SOURCE']} | Mismatches: {venue_check_stats['MISMATCH']}",
         flush=True
@@ -7366,7 +7655,7 @@ def build_master_payload():
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v253.3_nfl_allpos3p_fib5_ncaa_v1_failclosed_bowlwire",
+            "telemetry_version": "v253.4_metar30m_23mm_storm_nfl2532_ncaa115",
             "odds_api_key_slot": ODDS_API_STATUS.get("key_slot"),
             "odds_api_credits_remaining": ODDS_API_STATUS.get("credits_remaining"),
             "key_1_credits_remaining": ODDS_API_STATUS.get("key_1_remaining"),
@@ -7405,8 +7694,145 @@ def run_daemon():
             print(f"[Scraper Error] {err}")
         time.sleep(POLL_INTERVAL_SECONDS)
 
+def refresh_imminent_local_weather_only():
+    """
+    $0 Odds-API-Credit 30-Minute Pre-Kickoff Weather & Storm Verifier (--weather-refresh):
+      - Loads existing data.json and checks if any unlocked outdoor game kicks off inside 3.5 hours.
+      - If none qualify, exits immediately in <1s with zero file writes (zero noisy git commits!).
+      - For qualifying imminent outdoor games, refreshes Open-Meteo + NWS Hourly + NOAA AWC METAR/SPECI
+        + NWS Active Alerts, updates environmental_payload, adjusts total projection & heavy-storm badge
+        delta cleanly without burning a single Odds API credit, and writes data.json atomically.
+    """
+    payload = load_existing_payload()
+    games = payload.get("games") if isinstance(payload, dict) else None
+    if not isinstance(games, list) or not games:
+        print("[30m Weather Refresh] No existing games in data.json — skipping.")
+        return False
+
+    now_utc = datetime.now(timezone.utc)
+    now_iso = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+    updated_count = 0
+
+    for g in games:
+        if not isinstance(g, dict):
+            continue
+        env = g.get("environmental_payload") or {}
+        if env.get("is_dome"):
+            continue
+        c_str = g.get("commence_time", "")
+        dt_kick = _parse_iso_dt_utc(c_str)
+        if not dt_kick:
+            continue
+        hrs_ahead = (dt_kick - now_utc).total_seconds() / 3600.0
+        if hrs_ahead <= 0.0 or hrs_ahead > 3.5:
+            continue
+
+        v_lat = g.get("venue_lat")
+        v_lon = g.get("venue_lon")
+        if v_lat is None or v_lon is None:
+            continue
+        v_elev = env.get("elevation_m", 0)
+        hc = g.get("home_team", "")
+        is_neu = bool(g.get("neutral_site", False))
+        old_drag = float(env.get("smooth_wind_drag", 0.0) or 0.0)
+        old_hs_dia = bool(env.get("heavy_storm_diamond_eligible", env.get("heavy_storm", False)))
+
+        if HAS_V250_CORE:
+            new_wx = v250.fetch_kickoff_hourly_weather(v_lat, v_lon, c_str, elev_m=v_elev, is_dome=False, home_code=("" if is_neu else hc))
+        else:
+            new_wx = dict(env)
+        nws_wx = fetch_nws_kickoff_hourly_weather(v_lat, v_lon, c_str, now_utc=now_utc)
+        loc_obs = fetch_local_metar_and_nws_alerts(v_lat, v_lon, c_str, now_utc=now_utc)
+        new_wx = reconcile_nws_and_open_meteo_weather(new_wx, nws_wx, local_obs=loc_obs, venue_lat=v_lat, venue_lon=v_lon)
+        new_wx["neutral_site"] = is_neu
+
+        new_drag = float(new_wx.get("smooth_wind_drag", old_drag) or 0.0)
+        drag_delta = round(new_drag - old_drag, 2)
+        new_hs = bool(new_wx.get("heavy_storm", False))
+        new_hs_dia = bool(new_wx.get("heavy_storm_diamond_eligible", new_hs))
+        new_eff_w = float(new_wx.get("eff_wind_mph", new_wx.get("wind_mph", 0.0)) or 0.0)
+        g["environmental_payload"] = new_wx
+
+        ht = (g.get("team_telemetry") or {}).get("home")
+        if isinstance(ht, dict):
+            ht["weather_total_drag"] = new_drag
+            if ht.get("v250_fair_total") is not None and abs(drag_delta) >= 0.05:
+                ht["v250_fair_total"] = round(max(28.0, min(78.0, float(ht["v250_fair_total"]) + drag_delta)), 1)
+
+        vm = g.get("v250_model")
+        if isinstance(vm, dict):
+            vm["smooth_wind_drag"] = new_drag
+            vm["heavy_storm"] = new_hs
+            vm["wx_tag"] = f"{int(round(new_wx.get('temperature_f', 54)))}F/{new_eff_w:.0f}mph"
+            if vm.get("fair_tot") is not None and abs(drag_delta) >= 0.05:
+                vm["fair_tot"] = round(max(28.0, min(78.0, float(vm["fair_tot"]) + drag_delta)), 1)
+
+        for p in (g.get("props_board") or []):
+            if p.get("market_type") != "total":
+                continue
+            v_tot = float(p.get("base_line", 45.0))
+            if abs(drag_delta) >= 0.05 and p.get("projected_mean_mu") is not None:
+                new_ft = round(max(28.0, min(78.0, float(p["projected_mean_mu"]) + drag_delta)), 1)
+                p["projected_mean_mu"] = new_ft
+                if p.get("balls_deep_proj") is not None:
+                    p["balls_deep_proj"] = round(max(28.0, min(78.0, float(p["balls_deep_proj"]) + drag_delta)), 1)
+                t_dir = "U" if new_ft < v_tot else "O"
+                p["player"] = f"{g['away_team']}@{g['home_team']} Total ({t_dir} {v_tot}) ({g['away_team']} @ {g['home_team']})"
+                lg_e = get_dedicated_engine(g.get("league", "NFL"))
+                p_prob = max(0.50, lg_e.total_win_prob(abs(new_ft - v_tot)))
+                p["model_win_prob"] = round(p_prob, 4)
+                p["ev_pct"] = calc_ev_pct(p_prob, int(p.get("base_odds_over", -110) or -110))
+            if new_hs_dia and not old_hs_dia:
+                p["tier_badge"] = "SMASH"
+                p["is_diamond"] = True
+                p["conv_tier"] = "X1_WIND_UNDER"
+                p["conv_label"] = f"[DIAMOND] Heavy Storm UNDER (Rain/{new_eff_w:.0f}mph METAR)"
+                if isinstance(vm, dict):
+                    vm["tot_tier"] = "SMASH"
+                    vm["tot_is_diamond"] = True
+                    vm["tot_conv_tier"] = "X1_WIND_UNDER"
+                    vm["tot_conv_label"] = p["conv_label"]
+            elif (not new_hs_dia) and p.get("conv_tier") == "X1_WIND_UNDER" and new_eff_w < 15.0:
+                p["tier_badge"] = "TOO_CLOSE"
+                p["is_diamond"] = False
+                p["conv_tier"] = "SW_DRY_HOLD"
+                p["conv_label"] = ""
+                if isinstance(vm, dict):
+                    vm["tot_tier"] = "TOO_CLOSE"
+                    vm["tot_is_diamond"] = False
+                    vm["tot_conv_tier"] = "SW_DRY_HOLD"
+                    vm["tot_conv_label"] = ""
+
+        led_entries = (payload.get("historical_ledger") or {}).get("entries") or {}
+        le = led_entries.get(g.get("game_id"))
+        if isinstance(le, dict) and not le.get("is_locked") and le.get("status") == "PRE_GAME":
+            snap = le.get("pre_kick_snapshot")
+            if isinstance(snap, dict):
+                snap["environmental_payload"] = dict(new_wx)
+        updated_count += 1
+        _cc = new_wx.get("weather_crosscheck") or {}
+        print(
+            f"  [30m METAR Check] {g.get('away_team')}@{g.get('home_team')} (T-{hrs_ahead:.1f}h): "
+            f"stn={_cc.get('metar_station') or '--'} wx='{_cc.get('metar_wx') or '--'}' "
+            f"status={_cc.get('metar_status')} precip={new_wx.get('precipitation')}mm drag={old_drag}->{new_drag}"
+        )
+
+    if updated_count > 0:
+        payload.setdefault("slate_info", {})["last_weather_verified"] = now_iso
+        payload["slate_info"]["last_updated"] = now_iso
+        write_atomic_json(payload, DATA_FILE)
+        print(f"[30m Weather Refresh] Updated {updated_count} imminent outdoor game(s) ($0 Odds API credits).")
+        return True
+    print("[30m Weather Refresh] 0 outdoor games inside 3.5h kickoff window — no changes.")
+    return False
+
+
 if __name__ == "__main__":
-    if os.environ.get("GITHUB_ACTIONS") == "true":
+    import sys as _sys
+    _args = set(_sys.argv[1:])
+    if "--weather-refresh" in _args:
+        refresh_imminent_local_weather_only()
+    elif "--once" in _args or os.environ.get("GITHUB_ACTIONS") == "true":
         payload = build_master_payload()
         write_atomic_json(payload, DATA_FILE)
         print(f"[Cloud Scraper] Successfully synced {len(payload['games'])} NFL + NCAA games to {DATA_FILE}")

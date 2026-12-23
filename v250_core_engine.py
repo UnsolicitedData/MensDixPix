@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX v250.15 — LOCKED PURE-FOOTBALL CORE ENGINE (+ GOLD_MINE_CONF_CHAMP TAG) (+ ROSTER TRANSACTIONS, DEPTH-CHART DIFFS, KICKER P3 FIB NET-REPLACEMENT, SPECIAL TEAMS EPA, BAROMETRIC STATION PRESSURE, SYMMETRIC NEUTRAL M11 & PLAYER-OWNERSHIP BOWL WIRE) (PRODUCTION MODULE — HEAVY-STORM PRECIP/WMO OVERHAUL + AUTO BOWL OPT-OUT/PORTAL ENGINE + AUTO NEUTRAL-SITE VENUE LOOKUP)
+DIXPIX v250.16 — LOCKED PURE-FOOTBALL CORE ENGINE (+ 2.3 MM/HR HEAVY STORM + METAR/NWS VERIFIED FLAG) (+ GOLD_MINE_CONF_CHAMP TAG) (+ ROSTER TRANSACTIONS, DEPTH-CHART DIFFS, KICKER P3 FIB NET-REPLACEMENT, SPECIAL TEAMS EPA, BAROMETRIC STATION PRESSURE, SYMMETRIC NEUTRAL M11 & PLAYER-OWNERSHIP BOWL WIRE) (PRODUCTION MODULE — HEAVY-STORM PRECIP/WMO OVERHAUL + AUTO BOWL OPT-OUT/PORTAL ENGINE + AUTO NEUTRAL-SITE VENUE LOOKUP)
 Validated across 322 NFL games (2025 W5-18 + 2026 W5-12) & 133 NCAA FBS games (2026 W12-13).
 v250.3 Upgrades:
   - Fixed Open-Meteo gust hijacking: anchored eff_wind_mph to sustained wind + damped/capped gust
@@ -558,10 +558,13 @@ def derive_weather_badges(temp_f, wind_mph, gusts_mph=0.0, rain=0.0, snow=0.0, p
     return badges
 
 
+HEAVY_STORM_PRECIP_MM = 2.3
+
+
 def is_heavy_storm_env(precip=0.0, snow=0.0, w_code=0):
-    """True when kickoff window features heavy rain (>=3.0 mm/h), heavy snow (>=1.5 cm/h), or severe storm WMO."""
+    """True when kickoff window features heavy rain (>=2.3 mm/h), heavy snow (>=1.5 cm/h), or severe storm WMO."""
     return (
-        float(precip or 0.0) >= 3.0
+        float(precip or 0.0) >= HEAVY_STORM_PRECIP_MM
         or float(snow or 0.0) >= 1.5
         or int(w_code or 0) in HEAVY_STORM_WMO
     )
@@ -1502,14 +1505,17 @@ def evaluate_nfl_game_v250(nfl_state, away_code, home_code, vegas_home_sp, vegas
     tot_prob = win_prob(tot_gap, K_NFL)
     tot_ev = ev_pct(tot_prob, -110)
 
-    heavy_storm = (not is_dome) and (
-        bool(wx_payload.get("heavy_storm", False))
-        or is_heavy_storm_env(
-            wx_payload.get("precipitation", 0.0),
-            wx_payload.get("snowfall", 0.0),
-            wx_payload.get("weather_code", 0),
+    if wx_payload.get("heavy_storm_verified") is not None:
+        heavy_storm = (not is_dome) and bool(wx_payload.get("heavy_storm", False))
+    else:
+        heavy_storm = (not is_dome) and (
+            bool(wx_payload.get("heavy_storm", False))
+            or is_heavy_storm_env(
+                wx_payload.get("precipitation", 0.0),
+                wx_payload.get("snowfall", 0.0),
+                wx_payload.get("weather_code", 0),
+            )
         )
-    )
     calm_over_hit = (not has_backup_qb) and (is_dome or (eff_w < 7.0 and not heavy_storm)) and (fair_tot >= vegas_tot + 2.0)
     wind_under_hit = (not is_dome) and (eff_w >= 9.0 or heavy_storm) and (fair_tot <= vegas_tot - 1.0)
     raw_tot_smash = (calm_over_hit or wind_under_hit or tot_ev >= SMASH_EV_CUTOFF)
@@ -2193,14 +2199,17 @@ def evaluate_ncaa_game_v250(ncaa_state, away_code, home_code, vegas_home_sp, veg
     tot_gap = round(abs(fair_tot - vegas_tot), 2)
     tot_prob = win_prob(tot_gap, K_NCAA_TOT)
     tot_ev = ev_pct(tot_prob, -110)
-    heavy_storm = (not is_dome) and (
-        bool(wx_payload.get("heavy_storm", False))
-        or is_heavy_storm_env(
-            wx_payload.get("precipitation", 0.0),
-            wx_payload.get("snowfall", 0.0),
-            wx_payload.get("weather_code", 0),
+    if wx_payload.get("heavy_storm_verified") is not None:
+        heavy_storm = (not is_dome) and bool(wx_payload.get("heavy_storm", False))
+    else:
+        heavy_storm = (not is_dome) and (
+            bool(wx_payload.get("heavy_storm", False))
+            or is_heavy_storm_env(
+                wx_payload.get("precipitation", 0.0),
+                wx_payload.get("snowfall", 0.0),
+                wx_payload.get("weather_code", 0),
+            )
         )
-    )
     raw_tot_smash = (tot_ev >= SMASH_EV_CUTOFF)
     if tot_dir == "O" and heavy_storm:
         raw_tot_smash = False

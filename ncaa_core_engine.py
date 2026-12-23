@@ -80,7 +80,7 @@ HEADERS = {
 # ==============================================================================
 # 1. UNIVERSAL SACRED GEOMETRY & LOCKED NCAA v1.0 CONSTANTS
 # ==============================================================================
-ENGINE_VERSION_NCAA = "v1.1.4_ncaa_c4c8_apex_stack_goldmine"
+ENGINE_VERSION_NCAA = "v1.1.5_ncaa_c4c8_metar_23mm_storm"
 
 PHI = 1.618033988749895
 PI = 3.141592653589793
@@ -396,11 +396,14 @@ def compute_effective_wind(wind_mph, gusts_mph=0.0, shelter_mult=1.0):
     return round((w + min(5.0, 0.20 * max(0.0, g - w))) * float(shelter_mult or 1.0), 2)
 
 
+HEAVY_STORM_PRECIP_MM = 2.3
+
+
 def is_heavy_storm_env(precip=0.0, snow=0.0, w_code=0):
     if _v250_shared and hasattr(_v250_shared, "is_heavy_storm_env"):
         return _v250_shared.is_heavy_storm_env(precip, snow, w_code)
     p, sn, wc = float(precip or 0.0), float(snow or 0.0), int(w_code or 0)
-    return bool(p >= 3.5 or sn >= 1.5 or wc in (65, 67, 75, 82, 86, 95, 96, 99))
+    return bool(p >= HEAVY_STORM_PRECIP_MM or sn >= 1.5 or wc in (65, 67, 75, 82, 86, 95, 96, 99))
 
 
 def smooth_wind_drag(is_dome, wind_mph, gusts_mph=0.0, precip=0.0, shelter_mult=1.0, w_code=0, snow=0.0):
@@ -1016,9 +1019,15 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
     sh_mult = float(wx.get("shelter_mult", 1.0) or 1.0)
     eff_w = float(wx.get("eff_wind_mph", compute_effective_wind(wx.get("wind_mph", 0.0), wx.get("wind_gusts_mph", 0.0), sh_mult)) or 0.0)
     temp_f = float(wx.get("temperature_f", 56.0) or 56.0)
-    heavy_storm = (not is_dome) and (
-        bool(wx.get("heavy_storm", False))
-        or is_heavy_storm_env(wx.get("precipitation", 0.0), wx.get("snowfall", 0.0), wx.get("weather_code", 0))
+    if wx.get("heavy_storm_verified") is not None:
+        heavy_storm = (not is_dome) and bool(wx.get("heavy_storm", False))
+    else:
+        heavy_storm = (not is_dome) and (
+            bool(wx.get("heavy_storm", False))
+            or is_heavy_storm_env(wx.get("precipitation", 0.0), wx.get("snowfall", 0.0), wx.get("weather_code", 0))
+        )
+    heavy_storm_diamond_ok = (not is_dome) and bool(
+        wx.get("heavy_storm_diamond_eligible") if wx.get("heavy_storm_diamond_eligible") is not None else heavy_storm
     )
     tz_home_pts = round(min(0.85, 0.24 * abs(int(away_tz_shift or 0)) * (1.25 if int(away_tz_shift or 0) > 0 else 0.80)), 2) if (away_tz_shift and not neutral) else 0.0
 
@@ -1319,15 +1328,18 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
     t_is_over = tot_edge_over >= 0.0
 
     under_triggers, over_triggers = [], []
-    if (not is_dome) and (eff_w >= 15.0 or heavy_storm):
+    if (not is_dome) and (eff_w >= 15.0 or heavy_storm_diamond_ok):
         is_gale_wind = (eff_w >= 18.0)
-        is_diamond_wx = (is_gale_wind or heavy_storm)
-        if is_gale_wind and heavy_storm:
-            wx_lbl = f"[DIAMOND] Gale Storm UNDER ({eff_w:.0f}mph)"
+        is_diamond_wx = (is_gale_wind or heavy_storm_diamond_ok)
+        _wx_cc = wx.get("weather_crosscheck") if isinstance(wx.get("weather_crosscheck"), dict) else {}
+        _metar_ok = str(_wx_cc.get("metar_status") or "").startswith("CONFIRMED_")
+        _metar_tag = " METAR" if _metar_ok else ""
+        if is_gale_wind and heavy_storm_diamond_ok:
+            wx_lbl = f"[DIAMOND] Gale Storm UNDER ({eff_w:.0f}mph{_metar_tag})"
         elif is_gale_wind:
             wx_lbl = f"[DIAMOND] Gale Wind UNDER ({eff_w:.0f}mph)"
-        elif heavy_storm:
-            wx_lbl = f"[DIAMOND] Heavy Storm UNDER (Rain/{eff_w:.0f}mph)"
+        elif heavy_storm_diamond_ok:
+            wx_lbl = f"[DIAMOND] Heavy Storm UNDER (Rain/{eff_w:.0f}mph{_metar_tag})"
         else:
             wx_lbl = f"[SNIPESHOT] Wind UNDER ({eff_w:.0f}mph)"
         under_triggers.append(("X1_WIND_UNDER", wx_lbl, is_diamond_wx, "TOTALS_DIAMOND_WIDE" if is_diamond_wx else "TOTALS_SMASH"))
@@ -1583,7 +1595,22 @@ def _run_offline_self_test():
     for n_lbl in (r_cc_gm["sp_apex_label"], r_dog["sp_apex_label"]):
         assert not any(ord(ch) > 0x2600 for ch in str(n_lbl)), f"Emoji in NCAA Apex label: {n_lbl}"
 
-    print(f"[SELF-TEST PASS 15/15] ncaa_core_engine.py ({ENGINE_VERSION_NCAA}) -- APEX STACK (4L Conf Champ + 6L Trench Hot Dog) + GOLD MINE + C4/C8 + All-Pos 3-Path + Fib5 Fade + Totals Block-3 VERIFIED!")
+    # Test 16: 2.3 mm/hr heavy storm threshold fires cleanly
+    assert is_heavy_storm_env(2.3, 0.0, 61) is True and is_heavy_storm_env(2.2, 0.0, 61) is False
+    # Test 17: METAR/NWS Southwest dry-turf hold blocks false [DIAMOND] while keeping Over blocked
+    sw_dry_wx = {
+        "is_dome": False, "temperature_f": 63.0, "wind_mph": 10.0, "wind_gusts_mph": 12.0,
+        "eff_wind_mph": 10.4, "precipitation": 3.2, "snowfall": 0.0, "weather_code": 95,
+        "heavy_storm": True, "heavy_storm_verified": True, "heavy_storm_diamond_eligible": False,
+        "weather_crosscheck": {"metar_status": "SW_DRY_HIGH_POP_CAUTION"},
+    }
+    r_sw_hold = evaluate_ncaa_game(st, "ALA", "UGA", vegas_home_sp=-4.5, vegas_tot=49.5, wx_payload=sw_dry_wx, week=10)
+    assert r_sw_hold["heavy_storm"] is True and r_sw_hold["tot_is_diamond"] is False and r_sw_hold["tot_conv_tier"] != "X1_WIND_UNDER", r_sw_hold
+    sw_wet_wx = dict(sw_dry_wx, heavy_storm_diamond_eligible=True, weather_crosscheck={"metar_status": "CONFIRMED_PRECIP"})
+    r_sw_wet = evaluate_ncaa_game(st, "ALA", "UGA", vegas_home_sp=-4.5, vegas_tot=49.5, wx_payload=sw_wet_wx, week=10)
+    assert r_sw_wet["tot_tier"] == "SMASH" and r_sw_wet["tot_is_diamond"] is True and "METAR" in r_sw_wet["tot_conv_label"], r_sw_wet
+
+    print(f"[SELF-TEST PASS 17/17] ncaa_core_engine.py ({ENGINE_VERSION_NCAA}) -- 2.3mm/hr + METAR SW Verify + APEX STACK + GOLD MINE + C4/C8 + All-Pos 3-Path + Fib5 Fade VERIFIED!")
 
 
 if __name__ == "__main__":
