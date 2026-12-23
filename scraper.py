@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE -- DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v253.4 -- 30-MIN NOAA METAR/SPECI & NWS ALERTS LOCAL WEATHER VERIFY + 2.3MM/HR STORM RULE + --WEATHER-REFRESH | FAIL-CLOSED ESPN-ROSTER BOWL WIRE + STALE GHOST PURGE + ZERO-BLEED FOOTBALL FIREWALL | 25-YR EB CLIFFS + CALIBRATED DIAMOND DOG ML + COMBINATORIC ANCHOR + k_ML=0.140 | NCAAF v253.1 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
+DIXPIX QUANTITATIVE ENGINE -- DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v253.5 -- TIER-FIRST SWEET-SPOT 6-PACK & ZERO-DUP SLOT LOCK +  30-MIN NOAA METAR/SPECI & NWS ALERTS LOCAL WEATHER VERIFY + 2.3MM/HR STORM RULE + --WEATHER-REFRESH | FAIL-CLOSED ESPN-ROSTER BOWL WIRE + STALE GHOST PURGE + ZERO-BLEED FOOTBALL FIREWALL | 25-YR EB CLIFFS + CALIBRATED DIAMOND DOG ML + COMBINATORIC ANCHOR + k_ML=0.140 | NCAAF v253.1 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -5422,7 +5422,7 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 "is_diamond": bool(best_spread.get("is_diamond", False)),
                 "conv_tier": best_spread.get("conv_tier", ""),
                 "conv_label": best_spread.get("conv_label", ""),
-                "flagship_slot": best_spread.get("flagship_slot", ""),
+                "flagship_slot": "" if (best_spread.get("tier_badge") == "DIVERGENCE" or best_spread.get("divergence_quarantined") or best_spread.get("conv_tier") in ("BOWL_DOG_GUARD", "NY6_CFP_GUARD")) else best_spread.get("flagship_slot", ""),
                 "result_tip": "PENDING",
                 "result_balls_deep": "PENDING",
                 "result_key_alt": "PENDING"
@@ -5455,7 +5455,7 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                     "is_diamond": bool(best_total.get("is_diamond", False)),
                     "conv_tier": best_total.get("conv_tier", ""),
                     "conv_label": best_total.get("conv_label", ""),
-                    "flagship_slot": best_total.get("flagship_slot", ""),
+                    "flagship_slot": "" if (best_total.get("tier_badge") == "DIVERGENCE" or best_total.get("divergence_quarantined")) else best_total.get("flagship_slot", ""),
                     "result_tip": "PENDING",
                     "result_balls_deep": "PENDING",
                     "result_safe_total": "PENDING"
@@ -7390,7 +7390,35 @@ def build_master_payload():
             return False, ""
         return True, f"Late Weather Shift since Thu Lock: {', '.join(parts)}"
 
-    # Blended Top-6 Flagship 6-Pack Selection (Strict 1-pick-per-game, max 4 per market, Venue-Verified ONLY)
+    # Blended Top-6 Flagship 6-Pack Selection (v253.5: Tier-First + Sweet-Spot Edge + Capped EV + Non-CFP Bowl Guard + Zero Dup Slots)
+    def _flagship_tier_rank(g_obj, p_obj):
+        if p_obj.get("is_apex_stack"):
+            t_rank = 4
+        elif p_obj.get("is_gold_mine"):
+            t_rank = 3
+        elif p_obj.get("is_diamond"):
+            t_rank = 2
+        elif p_obj.get("tier_badge") == "SMASH":
+            t_rank = 1
+        else:
+            t_rank = 0
+        lg_p = str(g_obj.get("league") or "NFL").upper()
+        mk_p = p_obj.get("market_type", "spread")
+        gap_pts = abs(float(p_obj.get("base_line", 0.0)) - float(p_obj.get("projected_mean_mu", 0.0)))
+        if mk_p == "total":
+            in_sweet = 1 if (2.0 <= gap_pts <= 5.5) else 0
+            tot_pref = 1
+        elif lg_p == "NFL":
+            in_sweet = 1 if (1.5 <= gap_pts <= 4.5) else 0
+            tot_pref = 0
+        else:
+            in_sweet = 1 if (2.5 <= gap_pts <= 5.5) else 0
+            tot_pref = 0
+        capped_ev = min(22.0, float(p_obj.get("ev_pct", -100.0)))
+        # Slight penalty for extreme non-diamond gaps >5.5 pts so Vegas blind spots never steal Menage #1-#3
+        outlier_pen = 0 if (t_rank >= 2 or gap_pts <= 5.5) else -1
+        return (t_rank, outlier_pen, in_sweet, tot_pref, round(capped_ev, 2), -round(abs(gap_pts - 3.5), 2))
+
     best_per_game = []
     games_by_gid_live = {g["game_id"]: g for g in games_slate}
     for g in current_week_eligible:
@@ -7398,7 +7426,24 @@ def build_master_payload():
             continue
         cands = []
         is_quarantined_sp = bool(g.get("divergence_alert") or g.get("top25_spread_quarantined"))
-        g_spreads = [] if is_quarantined_sp else [p for p in g["props_board"] if p["market_type"] == "spread" and not p.get("divergence_quarantined") and p.get("tier_badge") != "DIVERGENCE" and p.get("conv_tier") not in ("BOWL_DOG_GUARD", "NY6_CFP_GUARD") and abs(p["base_line"]) <= 21.5 and abs(int(p.get("base_odds_over", -110))) < 220]
+        _g_is_non_cfp_bowl = bool(
+            g.get("league") == "NCAA"
+            and is_ncaa_bowl_window(g.get("commence_time", ""), is_neutral_site=bool(g.get("neutral_site")))
+            and not bool(
+                ((g.get("team_telemetry") or {}).get("home") or {}).get("poll_rank")
+                or ((g.get("team_telemetry") or {}).get("away") or {}).get("poll_rank")
+            )
+        )
+        g_spreads = [] if is_quarantined_sp else [
+            p for p in g["props_board"]
+            if p["market_type"] == "spread"
+            and not p.get("divergence_quarantined")
+            and p.get("tier_badge") != "DIVERGENCE"
+            and p.get("conv_tier") not in ("BOWL_DOG_GUARD", "NY6_CFP_GUARD")
+            and abs(p["base_line"]) <= 21.5
+            and abs(int(p.get("base_odds_over", -110))) < 220
+            and not (_g_is_non_cfp_bowl and float(p.get("base_line", 0.0)) > 0.0 and abs(float(p.get("base_line", 0.0)) - float(p.get("projected_mean_mu", 0.0))) > 5.0)
+        ]
         g_totals = [p for p in g["props_board"] if p["market_type"] == "total" and not p.get("divergence_quarantined") and p.get("tier_badge") != "DIVERGENCE" and abs(int(p.get("base_odds_over", -110))) < 220]
         if g_spreads:
             cands.append(max(g_spreads, key=lambda x: (1 if float(x.get("model_win_prob", 0.0)) >= 0.50 else 0, float(x.get("model_win_prob", 0.0)), float(x.get("ev_pct", -100.0)))))
@@ -7406,10 +7451,10 @@ def build_master_payload():
             cands.append(max(g_totals, key=lambda x: x["ev_pct"]))
         smash_cands = [c for c in cands if c.get("tier_badge") == "SMASH"]
         if smash_cands:
-            best_c = max(smash_cands, key=lambda x: (1 if x.get("is_diamond") else 0, float(x.get("ev_pct", -100.0))))
+            best_c = max(smash_cands, key=lambda x: _flagship_tier_rank(g, x))
             best_per_game.append((g["game_id"], g, best_c))
 
-    best_per_game.sort(key=lambda x: (1 if x[2].get("tier_badge") == "SMASH" else 0, float(x[2].get("ev_pct", -100.0))), reverse=True)
+    best_per_game.sort(key=lambda x: _flagship_tier_rank(x[1], x[2]), reverse=True)
     selected_six = []
     sp_cnt = tot_cnt = 0
     for gid, g_obj, p in best_per_game:
@@ -7481,7 +7526,7 @@ def build_master_payload():
                 if mk_t == "spread" and lk_tm and str(lp.get("player", "")).startswith(f"{lk_tm} "):
                     matched_p = lp
                     break
-            if matched_p:
+            if matched_p and matched_p.get("tier_badge") != "DIVERGENCE" and not matched_p.get("divergence_quarantined") and matched_p.get("conv_tier") not in ("BOWL_DOG_GUARD", "NY6_CFP_GUARD"):
                 matched_p["flagship_slot"] = lk_item.get("slot", "")
                 matched_p["locked_thursday_line"] = lk_item.get("locked_line")
                 matched_p["locked_thursday_proj"] = lk_item.get("locked_proj")
@@ -7494,8 +7539,26 @@ def build_master_payload():
                 lk_item["live_tier_badge"] = matched_p.get("tier_badge")
         print(f"[Thursday 6-Pack Lock] Preserved {len(weekly_6pack_lock.get('picks', []))} frozen picks for {cur_week_key} (Late Weather Shifts: {shift_cnt}).", flush=True)
     else:
+        # Check current-week locked/final ledger entries so early-week bowls never create duplicate slot numbers
+        _used_slot_nums = set()
+        _existing_led_e = (old_payload.get("historical_ledger") or {}).get("entries") or {}
+        for _le in _existing_led_e.values():
+            if not isinstance(_le, dict) or not (_le.get("is_locked") or _le.get("status") == "FINAL"):
+                continue
+            _ldt = _parse_iso_dt_utc(_le.get("commence_time", ""))
+            if not _ldt:
+                continue
+            _lwk = max(1, min(22, ((_ldt - week1_start_utc_early).days // 7) + 1))
+            if _lwk != dynamic_week_cur:
+                continue
+            for _rk in ("spread_record", "total_record"):
+                _sl = str(((_le.get(_rk) or {}).get("flagship_slot") or ""))
+                _m_sl = re.search(r"#(\d+)", _sl)
+                if _m_sl:
+                    _used_slot_nums.add(int(_m_sl.group(1)))
+        _open_slots = [n for n in range(1, 7) if n not in _used_slot_nums]
         locked_picks_list = []
-        for idx, (gid, g_obj, p) in enumerate(selected_six, start=1):
+        for idx, (gid, g_obj, p) in zip(_open_slots, selected_six):
             slot_lbl = f"MÉNAGE À TROIS #{idx}" if idx <= 3 else f"6-PACK FLEX #{idx}"
             p["flagship_slot"] = slot_lbl
             p_team = g_obj["home_team"] if (p["market_type"] == "spread" and str(p.get("player", "")).startswith(f"{g_obj['home_team']} ")) else (g_obj["away_team"] if p["market_type"] == "spread" else f"{g_obj['away_team']}/{g_obj['home_team']}")

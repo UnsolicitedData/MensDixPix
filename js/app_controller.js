@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v272.11 — FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v273.2 — SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -72,6 +72,78 @@ function compareModelSideFirst(a, b) {
     if (bFav !== aFav) return bFav - aFav;
     const pDiff = Number(b.tipModelPct || 0) - Number(a.tipModelPct || 0);
     if (Math.abs(pDiff) > 0.001) return pDiff;
+    return Number(b.tipEvPct || 0) - Number(a.tipEvPct || 0);
+}
+
+// Flat-1u ROI profit helper (Blue Balls settles as a real -1.0u loss; Push settles at 0.0u)
+function calcFlatUnitProfit(outcome, americanOdds = -110) {
+    if (outcome === "PUSH") return 0.0;
+    if (outcome === "MISS" || outcome === "BLUE_BALLS") return -1.0;
+    if (outcome !== "HIT") return 0.0;
+    const o = Number(americanOdds || -110);
+    if (!isFinite(o) || o === 0) return 100.0 / 110.0;
+    return o > 0 ? (o / 100.0) : (100.0 / Math.abs(o));
+}
+
+function parseAltOddsFromLabel(labelStr, fallbackOdds = -185) {
+    const m = String(labelStr || "").match(/\(([+-]\d{3,4})\)/);
+    if (m) {
+        const n = parseInt(m[1], 10);
+        if (isFinite(n) && Math.abs(n) >= 100) return n;
+    }
+    return fallbackOdds;
+}
+
+// Football Tier-First + Sweet-Spot + Capped-EV Flagship 6-Pack Comparator (kills Menage EV% inversion)
+function getFootballFlagshipRankTuple(p) {
+    if (!p) return [0, -1, 0, 0, -100, -99];
+    const tRank = p.isApexStack ? 4 : (p.isGoldMine ? 3 : (p.isDiamond ? 2 : (p.tipBadge === "SMASH" ? 1 : 0)));
+    const mk = p.marketType || "spread";
+    const lg = String(p.league || "NFL").toUpperCase();
+    const gapPts = Math.abs(Number(p.baseLine || 0) - Number(p.tipProjectedMean !== undefined ? p.tipProjectedMean : (p.projectedMean || 0)));
+    const inSweet = (mk === "total")
+        ? ((gapPts >= 2.0 && gapPts <= 5.5) ? 1 : 0)
+        : (lg === "NFL"
+            ? ((gapPts >= 1.5 && gapPts <= 4.5) ? 1 : 0)
+            : ((gapPts >= 2.5 && gapPts <= 5.5) ? 1 : 0));
+    const totPref = (mk === "total") ? 1 : 0;
+    const outlierPen = (tRank >= 2 || gapPts <= 5.5) ? 0 : -1;
+    const cappedEv = Math.min(22.0, Number(p.tipEvPct || -100));
+    return [tRank, outlierPen, inSweet, totPref, Number(cappedEv.toFixed(2)), -Number(Math.abs(gapPts - 3.5).toFixed(2))];
+}
+
+function compareFootballFlagship(a, b) {
+    const ta = getFootballFlagshipRankTuple(a);
+    const tb = getFootballFlagshipRankTuple(b);
+    for (let i = 0; i < ta.length; i++) {
+        if (tb[i] !== ta[i]) return tb[i] - ta[i];
+    }
+    return Number(b.tipEvPct || 0) - Number(a.tipEvPct || 0);
+}
+
+// Men's CBB Tier-First + Sweet-Spot + Capped-EV Flagship 6-Pack Comparator
+function getHoopsFlagshipRankTuple(p) {
+    if (!p) return [0, 0, 0, -1, 0, -100, -99];
+    const ax = p.isApexStack ? 1 : 0;
+    const gm = p.isGoldMine ? 1 : 0;
+    const tierBkt = Math.floor(Number(p.convPriority || 0) / 50) * 50;
+    const mk = p.marketType || "spread";
+    const gapPts = Math.abs(Number(p.baseLine || 0) - Number(p.tipProjectedMean !== undefined ? p.tipProjectedMean : (p.projectedMean || 0)));
+    const inSweet = (mk === "total")
+        ? ((gapPts >= 2.5 && gapPts <= 5.5) ? 1 : 0)
+        : ((gapPts >= 1.5 && gapPts <= 4.5) ? 1 : 0);
+    const outlierPen = (ax || gm || gapPts <= (mk === "total" ? 6.5 : 5.5)) ? 0 : -1;
+    const cappedEv = Math.min(22.0, Number(p.tipEvPct || -100));
+    const centerGap = (mk === "total") ? 3.5 : 3.0;
+    return [ax, gm, tierBkt, outlierPen, inSweet, Number(cappedEv.toFixed(2)), -Number(Math.abs(gapPts - centerGap).toFixed(2))];
+}
+
+function compareHoopsFlagship(a, b) {
+    const ta = getHoopsFlagshipRankTuple(a);
+    const tb = getHoopsFlagshipRankTuple(b);
+    for (let i = 0; i < ta.length; i++) {
+        if (tb[i] !== ta[i]) return tb[i] - ta[i];
+    }
     return Number(b.tipEvPct || 0) - Number(a.tipEvPct || 0);
 }
 const PHI = (typeof GOLDEN_RATIO_PHI !== "undefined") ? GOLDEN_RATIO_PHI : 1.6180339887;
@@ -2732,7 +2804,7 @@ function recalculateAndRenderAll(opts = {}) {
             gameCandidates.push(gameTotals[0]);
         }
         if (gameCandidates.length > 0) {
-            gameCandidates.sort((a, b) => b.tipEvPct - a.tipEvPct);
+            gameCandidates.sort(compareFootballFlagship);
             bestPlayPerGame.push(gameCandidates[0]);
         }
     });
@@ -2747,7 +2819,7 @@ function recalculateAndRenderAll(opts = {}) {
                 p.marketType === lk.market_type &&
                 (lk.market_type === "total" || p.pickTeamCode === cleanTeamCode(lk.pick_team || ""))
             );
-            if (foundP) {
+            if (foundP && foundP.tipBadge !== "DIVERGENCE" && !foundP.divergenceQuarantined && foundP.convTier !== "BOWL_DOG_GUARD" && foundP.convTier !== "NY6_CFP_GUARD") {
                 foundP.flagshipSlot = lk.slot || foundP.flagshipSlot;
                 foundP.lockedThursdayLine = (lk.locked_line !== undefined && lk.locked_line !== null) ? Number(lk.locked_line) : foundP.baseLine;
                 foundP.lockedThursdayProj = (lk.locked_proj !== undefined && lk.locked_proj !== null) ? Number(lk.locked_proj) : foundP.tipProjectedMean;
@@ -2768,7 +2840,7 @@ function recalculateAndRenderAll(opts = {}) {
     if (lockedMatched.length > 0) {
         AppState.flagshipFivePack = lockedMatched;
     } else {
-        bestPlayPerGame.sort((a, b) => ((b.tipBadge === "SMASH" ? 1 : 0) - (a.tipBadge === "SMASH" ? 1 : 0)) || (b.tipEvPct - a.tipEvPct));
+        bestPlayPerGame.sort(compareFootballFlagship);
         const selectedSix = [];
         const usedGameIds = new Set();
         let spreadCount = 0, totalCount = 0;
@@ -2793,7 +2865,7 @@ function recalculateAndRenderAll(opts = {}) {
                 usedGameIds.add(p.gameId);
             }
         }
-        selectedSix.sort((a, b) => b.tipEvPct - a.tipEvPct);
+        selectedSix.sort(compareFootballFlagship);
         selectedSix.slice(0, 3).forEach((p, i) => { p.flagshipSlot = `MÉNAGE À TROIS #${i + 1}`; });
         selectedSix.slice(3, 6).forEach((p, i) => { p.flagshipSlot = `6-PACK FLEX #${i + 4}`; });
         AppState.flagshipFivePack = selectedSix;
@@ -5387,9 +5459,17 @@ function renderHistoricalLedger() {
     const selectedScope = AppState.ledgerWeekFilter || "CURRENT";
     const selectedStage = AppState.ledgerStageTab || "ALL";
     const matchesStageTab = (stageKey) => (selectedStage === "ALL" || stageKey === selectedStage);
-    const matchesSelectedScope = (wkLabel, stageKey = "REGULAR") => {
+    const isCurrentLockedEngineEntry = (entObj, lgCode) => {
+        const ev = String((entObj && entObj.engine_version) || ((entObj && entObj.pre_kick_snapshot && entObj.pre_kick_snapshot.v250_model && entObj.pre_kick_snapshot.v250_model.engine_version) || "")).toLowerCase();
+        if (lgCode === "NCAA") return ev.startsWith("v1.") || ev.startsWith("v253.");
+        return ev.startsWith("v253.");
+    };
+    const matchesSelectedScope = (wkLabel, stageKey = "REGULAR", entObj = null, lgCode = "NFL") => {
         if (!matchesStageTab(stageKey)) return false;
         const wNum = parseWeekNum(wkLabel);
+        if (selectedScope === "CURRENT_ENGINE") {
+            return entObj ? isCurrentLockedEngineEntry(entObj, lgCode) : (wNum >= PROD_ENGINE_MIN_WEEK);
+        }
         if (selectedStage === "BOWLS_CFP" || selectedStage === "PLAYOFFS") {
             if (selectedScope === "CURRENT" || selectedScope === "PROD_OVERALL" || selectedScope === "ALL_TIME" || selectedScope === "ALL") return true;
             return wkLabel === selectedScope;
@@ -5400,6 +5480,7 @@ function renderHistoricalLedger() {
         if (selectedScope === "ALL_TIME" || selectedScope === "ALL") return true;
         return wkLabel === selectedScope;
     };
+    let fbTipNetUnits = 0.0, fbFloorNetUnits = 0.0;
     const stageCounts = { ALL: 0, REGULAR: 0, BOWLS_CFP: 0, PLAYOFFS: 0 };
     const stageOverall = makeProdOverallSet();
 
@@ -5584,7 +5665,7 @@ function renderHistoricalLedger() {
         const entryStage = classifyFootballEntryStage(entry, entryLeague, weekLabel);
         const hasGraded = entry.spread_record && ["HIT", "MISS", "BLUE_BALLS", "PUSH"].includes(entry.spread_record.result_tip);
         const commMsArch = entry.commence_time ? Date.parse(entry.commence_time) : NaN;
-        const inActiveScopeEarly = matchesSelectedScope(weekLabel, entryStage);
+        const inActiveScopeEarly = matchesSelectedScope(weekLabel, entryStage, entry, entryLeague);
         if (!isFinal && !hasGraded) {
             // Render non-final archive entries (especially LIVE / IN_PLAY games that dropped off Odds API!) in Active Week table
             if (!inActiveScopeEarly) return;
@@ -5636,7 +5717,7 @@ function renderHistoricalLedger() {
         const isProdEra = (wkNum >= PROD_ENGINE_MIN_WEEK);
         stageCounts.ALL += 1;
         if (stageCounts[entryStage] !== undefined) stageCounts[entryStage] += 1;
-        const inActiveScope = matchesSelectedScope(weekLabel, entryStage);
+        const inActiveScope = matchesSelectedScope(weekLabel, entryStage, entry, entryLeague);
         const scoreDisplay = entry.final_score || (espnMatch ? espnMatch.scoreStr : "FINAL");
         const statusLabel = `<span style="color:var(--emerald); font-weight:700;">${scoreDisplay}</span>`;
 
@@ -5969,6 +6050,12 @@ function renderHistoricalLedger() {
                             tally("safe_floors", gradedFloor);
                             tally("ceilings", gradedCeiling);
                             if (gradedWong && gradedWong !== "PUSH") tally("wong_teasers", gradedWong);
+                            const tipOddsUse = (Math.abs(baseOdds) >= 100 && Math.abs(baseOdds) < 220) ? baseOdds : -110;
+                            const floorOddsUse = isSpread
+                                ? Number(rec.key_alt_odds || (keyAltFallback && keyAltFallback.altOdds) || parseAltOddsFromLabel(safeFloorLabel, -185))
+                                : Number(rec.safe_total_odds || parseAltOddsFromLabel(safeFloorLabel, -175));
+                            fbTipNetUnits += calcFlatUnitProfit(gradedTip, tipOddsUse);
+                            fbFloorNetUnits += calcFlatUnitProfit(gradedFloor, floorOddsUse);
                         }
                         vaultRows.tip_vs_bd.push(rowHTML);
                         vaultRows.floors_ceilings.push(buildFloorCeilingRow(
@@ -6115,7 +6202,14 @@ function renderHistoricalLedger() {
     const tipPct = buckets.tip_all.total > 0 ? ((buckets.tip_all.hits / buckets.tip_all.total) * 100) : 0;
     const floorPct = buckets.safe_floors.total > 0 ? ((buckets.safe_floors.hits / buckets.safe_floors.total) * 100) : 0;
     const execLift = Number((floorPct - tipPct).toFixed(1));
+    const tipRoiPct = buckets.tip_all.total > 0 ? Number(((fbTipNetUnits / buckets.tip_all.total) * 100).toFixed(1)) : 0.0;
+    const floorRoiPct = buckets.safe_floors.total > 0 ? Number(((fbFloorNetUnits / buckets.safe_floors.total) * 100).toFixed(1)) : 0.0;
+    const roiLift = Number((floorRoiPct - tipRoiPct).toFixed(1));
+    const roiLiftColor = (floorRoiPct >= 0 || (roiLift > 0 && floorRoiPct > -2.0)) ? "var(--emerald)" : (roiLift < 0 && floorRoiPct < -5.0 ? "var(--red)" : "var(--gold)");
     const nDodged = buckets.champagne_room.dodged || 0;
+    const nTrapsTotal = buckets.champagne_room.total || 0;
+    const dodgePct = nTrapsTotal > 0 ? Number(((nDodged / nTrapsTotal) * 100).toFixed(1)) : 0.0;
+    const dodgeColor = nTrapsTotal === 0 ? "var(--text-2)" : (dodgePct >= 52.4 ? "var(--emerald)" : (dodgePct >= 48.0 ? "var(--gold)" : "var(--red)"));
 
     // Active Vault Drawer
     let activeVaultHTML = "";
@@ -6340,6 +6434,7 @@ function renderHistoricalLedger() {
                 <select class="search-select" onchange="window.setLedgerWeekFilter(this.value)">
                     <option value="CURRENT" ${selectedScope === "CURRENT" ? "selected" : ""}>${activeWeekLabel} (Active Week)</option>
                     <option value="PROD_OVERALL" ${selectedScope === "PROD_OVERALL" ? "selected" : ""}>Production Engine Overall (W${PROD_ENGINE_MIN_WEEK}+)</option>
+                    <option value="CURRENT_ENGINE" ${selectedScope === "CURRENT_ENGINE" ? "selected" : ""}>Current Locked Engine Only (${activeEngTag})</option>
                     ${prodWeeks.map(wk => `<option value="${wk}" ${selectedScope === wk ? "selected" : ""}>${wk}</option>`).join("")}
                     <option value="LEGACY_BETA" ${selectedScope === "LEGACY_BETA" ? "selected" : ""}>Legacy Beta Archive (W10–W${PROD_ENGINE_MIN_WEEK - 1})</option>
                     <option value="ALL_TIME" ${selectedScope === "ALL_TIME" ? "selected" : ""}>All-Time (Incl. Beta)</option>
@@ -6396,8 +6491,8 @@ function renderHistoricalLedger() {
 
             <div class="vault-tile ${AppState.activeLedgerVault === "grenades_dodged" ? "active" : ""}" onclick="window.toggleLedgerVault('grenades_dodged', event)">
                 <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--red);">GRENADES DODGED (&le;-19% EV)</div>
-                <div class="mono" style="font-size:16px; font-weight:800; margin:7px 0 4px 0; color:var(--emerald);">${nDodged} Grenade${nDodged === 1 ? "" : "s"} Dodged</div>
-                <div style="font-size:11px; color:var(--text-2);">Public traps stamped PASS that failed to cover</div>
+                <div class="mono" style="font-size:15px; font-weight:800; margin:7px 0 4px 0; color:${dodgeColor};">${nDodged} / ${nTrapsTotal} Dodged (${dodgePct.toFixed(1)}%)</div>
+                <div style="font-size:11px; color:var(--text-2);">PASS traps (&le;-19% EV) that failed to cover</div>
             </div>
 
             <div class="vault-tile ${AppState.activeLedgerVault === "floors_ceilings" ? "active" : ""}" onclick="window.toggleLedgerVault('floors_ceilings', event)">
@@ -6416,10 +6511,10 @@ function renderHistoricalLedger() {
             <div class="vault-tile ${AppState.activeLedgerVault === "tip_vs_bd" ? "active" : ""}" onclick="window.toggleLedgerVault('tip_vs_bd', event)">
                 <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--emerald);">TIP RAW vs. BALLS DEEP LIFT</div>
                 ${showBallsDeep
-                    ? `<div class="mono" style="font-size:15px; font-weight:800; margin:7px 0 4px 0; color:var(--emerald);">${execLift >= 0 ? "+" : ""}${execLift}% Exec Lift</div>
+                    ? `<div class="mono" style="font-size:15px; font-weight:800; margin:7px 0 4px 0; color:${roiLiftColor};">${roiLift >= 0 ? "+" : ""}${roiLift.toFixed(1)}% Net ROI Lift</div>
                        <div style="font-size:11px; color:var(--text-2); line-height:1.45;">
-                           Tip Raw (-110): <strong>${fmtBucket("tip_all")}</strong><br>
-                           2-Key/Safe: <strong>${floorPct.toFixed(1)}%</strong> vs ${tipPct.toFixed(1)}%
+                           Tip Raw (-110): <strong>${fmtBucket("tip_all")}</strong> (${tipRoiPct >= 0 ? "+" : ""}${tipRoiPct.toFixed(1)}% ROI)<br>
+                           2-Key/Safe: <strong>${floorPct.toFixed(1)}%</strong> (${floorRoiPct >= 0 ? "+" : ""}${floorRoiPct.toFixed(1)}% ROI · ${execLift >= 0 ? "+" : ""}${execLift}% Win)
                        </div>`
                     : `<div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px 0;">${fmtBucket("tip_all")}</div>
                        <div style="font-size:11px; color:var(--gold);">Click to unlock Balls Deep Execution Lift</div>`
@@ -7682,12 +7777,12 @@ function recalculateHoopsAndRenderAll() {
             }
         }
         if (cands.length > 0) {
-            cands.sort((a, b) => (Number(b.convPriority || 0) - Number(a.convPriority || 0)) || (b.tipEvPct - a.tipEvPct));
+            cands.sort(compareHoopsFlagship);
             bestPerGame.push(cands[0]);
         }
     });
 
-    bestPerGame.sort((a, b) => (Number(b.convPriority || 0) - Number(a.convPriority || 0)) || (b.tipEvPct - a.tipEvPct));
+    bestPerGame.sort(compareHoopsFlagship);
     const picked6 = [];
     const usedG = new Set();
     let spCnt = 0, totCnt = 0;
@@ -8704,8 +8799,10 @@ function renderHoopsHistoricalLedger() {
     const selectedScope = HoopsState.ledgerDateFilter || "SEASON_OVERALL";
     const selectedStage = HoopsState.ledgerStageTab || "ALL";
     const matchesStage = (stageKey) => (selectedStage === "ALL" || stageKey === selectedStage);
+    const HOOPS_TIGHT_ERA_START = "2026-12-20";
     const matchesScope = (dtLabel, stageKey = "REGULAR") => {
         if (!matchesStage(stageKey)) return false;
+        if (selectedScope === "CURRENT_ENGINE") return String(dtLabel || "") >= HOOPS_TIGHT_ERA_START;
         if (selectedStage === "CONF_TOURNEY" || selectedStage === "MARCH_MADNESS") {
             if (selectedScope === "SEASON_OVERALL" || selectedScope === "ALL" || selectedScope === "LATEST") return true;
             return dtLabel === selectedScope;
@@ -8714,6 +8811,7 @@ function renderHoopsHistoricalLedger() {
         if (selectedScope === "LATEST") return dtLabel === latestDate;
         return dtLabel === selectedScope;
     };
+    let cbbTipNetUnits = 0.0, cbbFloorNetUnits = 0.0;
     const hoopsStageCounts = { ALL: 0, REGULAR: 0, CONF_TOURNEY: 0, MARCH_MADNESS: 0 };
     const hoopsStageOverall = {
         spread: makeB(), safeCushion: makeB(),
@@ -8912,6 +9010,9 @@ function renderHoopsHistoricalLedger() {
                     const trapRes = gradeSpreadPick(!isH, trapLine, parsedScores.homeScore, parsedScores.awayScore).outcome;
                     evaluated = true;
                     dodged = (trapRes !== "HIT");
+                } else if (!dodged && sr.result_tip && ["HIT", "MISS", "BLUE_BALLS", "PUSH"].includes(sr.result_tip)) {
+                    evaluated = true;
+                    dodged = (sr.result_tip === "HIT" || sr.result_tip === "PUSH");
                 }
                 if (evaluated) {
                     buckets.champagne_room.total += 1;
@@ -9082,7 +9183,16 @@ function renderHoopsHistoricalLedger() {
 
                 if (!["HIT", "MISS", "BLUE_BALLS", "PUSH"].includes(gradedTip)) return;
 
-                const clvVal = (rec.clv_pts !== undefined && rec.clv_pts !== null && !isNaN(Number(rec.clv_pts))) ? Number(rec.clv_pts) : null;
+                let clvVal = (rec.clv_pts !== undefined && rec.clv_pts !== null && !isNaN(Number(rec.clv_pts))) ? Number(rec.clv_pts) : null;
+                if (clvVal === null || Math.abs(clvVal) < 0.001) {
+                    const refLn = (rec.posted_line !== undefined && rec.posted_line !== null) ? Number(rec.posted_line) : ((rec.open_line !== undefined && rec.open_line !== null) ? Number(rec.open_line) : null);
+                    const clsLn = (rec.closing_line !== undefined && rec.closing_line !== null) ? Number(rec.closing_line) : (rec.vegas_line !== undefined && rec.vegas_line !== null ? Number(rec.vegas_line) : null);
+                    if (refLn !== null && clsLn !== null && !isNaN(refLn) && !isNaN(clsLn) && Math.abs(refLn - clsLn) >= 0.05) {
+                        clvVal = isSp
+                            ? Number((refLn - clsLn).toFixed(1))
+                            : Number((dirChar === "U" ? (refLn - clsLn) : (clsLn - refLn)).toFixed(1));
+                    }
+                }
                 const clvTag = (clvVal !== null)
                     ? `<br><small style="color:${clvVal > 0 ? "var(--emerald)" : (clvVal < 0 ? "var(--red)" : "var(--text-3)")}; font-weight:700;">${clvVal > 0 ? "+" : ""}${clvVal.toFixed(1)} CLV${rec.closing_line !== null && rec.closing_line !== undefined ? ` (Close ${isSp ? fmtSigned(rec.closing_line, 1) : rec.closing_line})` : ""}</small>`
                     : "";
@@ -9127,7 +9237,13 @@ function renderHoopsHistoricalLedger() {
                     if (gradedTip !== "PUSH") {
                         tallyObj(buckets.tip_all, gradedTip);
                         tallyObj(buckets.balls_deep_all, gradedBd);
-                        if (gradedFloor && gradedFloor !== "PUSH") tallyObj(buckets.safe_floors, gradedFloor);
+                        const cbbTipOddsUse = (Math.abs(baseOdds) >= 100 && Math.abs(baseOdds) < 220) ? baseOdds : -110;
+                        cbbTipNetUnits += calcFlatUnitProfit(gradedTip, cbbTipOddsUse);
+                        if (gradedFloor && gradedFloor !== "PUSH") {
+                            tallyObj(buckets.safe_floors, gradedFloor);
+                            const cbbFloorOddsUse = parseAltOddsFromLabel(safeFloorLabel, isSp ? -185 : -175);
+                            cbbFloorNetUnits += calcFlatUnitProfit(gradedFloor, cbbFloorOddsUse);
+                        }
                         if (gradedCeil && gradedCeil !== "PUSH") tallyObj(buckets.ceilings, gradedCeil);
                     }
                     vaultRows.tip_vs_bd.push(rowHTML);
@@ -9242,7 +9358,14 @@ function renderHoopsHistoricalLedger() {
     const tipPct = buckets.tip_all.total > 0 ? ((buckets.tip_all.hits / buckets.tip_all.total) * 100) : 0;
     const floorPct = buckets.safe_floors.total > 0 ? ((buckets.safe_floors.hits / buckets.safe_floors.total) * 100) : 0;
     const execLift = Number((floorPct - tipPct).toFixed(1));
+    const cbbTipRoiPct = buckets.tip_all.total > 0 ? Number(((cbbTipNetUnits / buckets.tip_all.total) * 100).toFixed(1)) : 0.0;
+    const cbbFloorRoiPct = buckets.safe_floors.total > 0 ? Number(((cbbFloorNetUnits / buckets.safe_floors.total) * 100).toFixed(1)) : 0.0;
+    const cbbRoiLift = Number((cbbFloorRoiPct - cbbTipRoiPct).toFixed(1));
+    const cbbRoiColor = (cbbFloorRoiPct >= 0 || (cbbRoiLift > 0 && cbbFloorRoiPct > -2.0)) ? "var(--emerald)" : (cbbRoiLift < 0 && cbbFloorRoiPct < -5.0 ? "var(--red)" : "var(--gold)");
     const nDodged = buckets.champagne_room.dodged || 0;
+    const nCbbTrapsTotal = buckets.champagne_room.total || 0;
+    const cbbDodgePct = nCbbTrapsTotal > 0 ? Number(((nDodged / nCbbTrapsTotal) * 100).toFixed(1)) : 0.0;
+    const cbbDodgeColor = nCbbTrapsTotal === 0 ? "var(--text-2)" : (cbbDodgePct >= 52.4 ? "var(--emerald)" : (cbbDodgePct >= 48.0 ? "var(--gold)" : "var(--red)"));
 
     // Filter helper matching Football's exact filter behavior
     const filterRowHTML = (rawStr) => {
@@ -9353,7 +9476,7 @@ function renderHoopsHistoricalLedger() {
 
     const activeOverall = (selectedStage === "ALL") ? seasonOverall : hoopsStageOverall;
     const overallClvPill = activeOverall.clvN > 0
-        ? `<span class="eos-pill"><span style="color:var(--text-3);">CLV</span> <strong style="color:${(activeOverall.clvSum / activeOverall.clvN) >= 0 ? "var(--emerald)" : "var(--red)"};">${(activeOverall.clvSum / activeOverall.clvN) >= 0 ? "+" : ""}${(activeOverall.clvSum / activeOverall.clvN).toFixed(2)}</strong></span>`
+        ? `<span class="eos-pill" title="Avg Posted/Open-to-Close CLV across ${activeOverall.clvN} receipts"><span style="color:var(--text-3);">CLV</span> <strong style="color:${(activeOverall.clvSum / activeOverall.clvN) >= 0 ? "var(--emerald)" : "var(--red)"};">${(activeOverall.clvSum / activeOverall.clvN) >= 0 ? "+" : ""}${(activeOverall.clvSum / activeOverall.clvN).toFixed(2)} (${activeOverall.clvN}g)</strong></span>`
         : "";
     const hoopsStageTitleMap = {
         ALL: "MEN'S CBB ENGINE OVERALL (v337.4 · TEASES OMITTED)",
@@ -9390,6 +9513,7 @@ function renderHoopsHistoricalLedger() {
             <div class="chip-group">
                 <select class="search-select" onchange="window.setHoopsLedgerDateFilter(this.value)">
                     <option value="SEASON_OVERALL" ${selectedScope === "SEASON_OVERALL" ? "selected" : ""}>Season Overall (All Dates)</option>
+                    <option value="CURRENT_ENGINE" ${selectedScope === "CURRENT_ENGINE" ? "selected" : ""}>Tightened Block 3 Era (Dec 20+)</option>
                     <option value="LATEST" ${selectedScope === "LATEST" ? "selected" : ""}>Latest Slate (${latestDate})</option>
                     ${sortedDates.map(d => `<option value="${d}" ${selectedScope === d ? "selected" : ""}>${d}</option>`).join("")}
                 </select>
@@ -9450,8 +9574,8 @@ function renderHoopsHistoricalLedger() {
 
             <div class="vault-tile ${HoopsState.activeLedgerVault === "grenades_dodged" ? "active" : ""}" onclick="window.toggleHoopsLedgerVault('grenades_dodged', event)">
                 <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--red);">GRENADES DODGED (&le;-19% EV)</div>
-                <div class="mono" style="font-size:16px; font-weight:800; margin:7px 0 4px 0; color:var(--emerald);">${nDodged} Grenade${nDodged === 1 ? "" : "s"} Dodged</div>
-                <div style="font-size:11px; color:var(--text-2);">Public traps stamped PASS that failed to cover</div>
+                <div class="mono" style="font-size:15px; font-weight:800; margin:7px 0 4px 0; color:${cbbDodgeColor};">${nDodged} / ${nCbbTrapsTotal} Dodged (${cbbDodgePct.toFixed(1)}%)</div>
+                <div style="font-size:11px; color:var(--text-2);">PASS traps (&le;-19% EV) that failed to cover</div>
             </div>
 
             <div class="vault-tile ${HoopsState.activeLedgerVault === "floors_ceilings" ? "active" : ""}" onclick="window.toggleHoopsLedgerVault('floors_ceilings', event)">
@@ -9469,10 +9593,10 @@ function renderHoopsHistoricalLedger() {
             <div class="vault-tile ${HoopsState.activeLedgerVault === "tip_vs_bd" ? "active" : ""}" onclick="window.toggleHoopsLedgerVault('tip_vs_bd', event)">
                 <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--emerald);">TIP RAW vs. BALLS DEEP LIFT</div>
                 ${showBd
-                    ? `<div class="mono" style="font-size:15px; font-weight:800; margin:7px 0 4px 0; color:var(--emerald);">${execLift >= 0 ? "+" : ""}${execLift}% Exec Lift</div>
+                    ? `<div class="mono" style="font-size:15px; font-weight:800; margin:7px 0 4px 0; color:${cbbRoiColor};">${cbbRoiLift >= 0 ? "+" : ""}${cbbRoiLift.toFixed(1)}% Net ROI Lift</div>
                        <div style="font-size:11px; color:var(--text-2); line-height:1.45;">
-                           Tip Raw (-110): <strong>${fmtBucket("tip_all")}</strong><br>
-                           Cushion: <strong>${floorPct.toFixed(1)}%</strong> vs ${tipPct.toFixed(1)}%
+                           Tip Raw (-110): <strong>${fmtBucket("tip_all")}</strong> (${cbbTipRoiPct >= 0 ? "+" : ""}${cbbTipRoiPct.toFixed(1)}% ROI)<br>
+                           Cushion: <strong>${floorPct.toFixed(1)}%</strong> (${cbbFloorRoiPct >= 0 ? "+" : ""}${cbbFloorRoiPct.toFixed(1)}% ROI · ${execLift >= 0 ? "+" : ""}${execLift}% Win)
                        </div>`
                     : `<div class="mono" style="font-size:14px; font-weight:800; margin:7px 0 4px 0;">${fmtBucket("tip_all")}</div>
                        <div style="font-size:11px; color:var(--gold);">Click to unlock Balls Deep Execution Lift</div>`

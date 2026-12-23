@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v337.3 — GWR/FLOI ALIASES + FEED-GHOST PURGE + ZERO-BLEED SPORT FIREWALL + AUTO ROSTER TRANSACTIONS/INCOMING RETURNS + UNIFIED 6-PACK + TIGHTENED BLOCK 3 + FIB NET-REPLACEMENT)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v337.4 — POSTED-TO-CLOSE CLV + SWEET-SPOT MENAGE CURATION + GWR/FLOI ALIASES + FEED-GHOST PURGE + ZERO-BLEED SPORT FIREWALL + AUTO ROSTER TRANSACTIONS/INCOMING RETURNS + UNIFIED 6-PACK + TIGHTENED BLOCK 3 + FIB NET-REPLACEMENT)
 100% Isolated from Football (NEVER reads or writes data.json, scraper.py, or v250_core_engine.py).
 Target Feed: ./hoops_data.json  |  Consumed by: js/app_controller.js (v268.7 HoopsState) & js/math_engine.js (v336.0)
 
@@ -1644,6 +1644,22 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
         sp_steam_for_pick = round(open_pick_line - sp_line, 1) if open_pick_line is not None else None
         tot_steam_for_pick = calc_total_clv(tot_dir, open_tot, tot_line) if open_tot is not None else None
 
+        # Preserve first-seen posted_line on the same side across pre-tip scrapes so CLV is NEVER wiped to 0.00 at tip-off!
+        prev_sr = (prev or {}).get("spread_record") or {}
+        prev_tr = (prev or {}).get("total_record") or {}
+        same_sp_side = bool(prev_sr and canon_hoops_code(prev_sr.get("pick_team", "")) == canon_hoops_code(sp_team))
+        sp_posted_line = (
+            prev_sr.get("posted_line") if (same_sp_side and prev_sr.get("posted_line") is not None)
+            else (prev_sr.get("vegas_line") if (same_sp_side and prev_sr.get("vegas_line") is not None)
+                  else (open_pick_line if open_pick_line is not None else sp_line))
+        )
+        same_tot_dir = bool(prev_tr and str(prev_tr.get("direction", "")).upper() == str(tot_dir).upper())
+        tot_posted_line = (
+            prev_tr.get("posted_line") if (same_tot_dir and prev_tr.get("posted_line") is not None)
+            else (prev_tr.get("vegas_line") if (same_tot_dir and prev_tr.get("vegas_line") is not None)
+                  else (open_tot if open_tot is not None else tot_line))
+        )
+
         ml_pick_home = vm["fair_home_sp"] <= 0.0
         ml_team = g["home_team"] if ml_pick_home else g["away_team"]
         ml_win_pct = round(ncaab.win_prob(abs(vm["fair_home_sp"]), ml_k) * 100.0, 1)
@@ -1709,7 +1725,7 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
             "spread_record": {
                 "pick_team": sp_team, "is_home": pick_home, "pick_label": sp_label,
                 "vegas_line": sp_line, "odds": -110,
-                "open_line": open_pick_line, "steam_pts": sp_steam_for_pick,
+                "open_line": open_pick_line, "posted_line": sp_posted_line, "steam_pts": sp_steam_for_pick,
                 "closing_line": None, "clv_pts": None,
                 "tip_proj": round(vm["pick_fair"], 2),
                 "tip_win_pct": round(vm["sp_win_prob"] * 100.0, 1),
@@ -1735,7 +1751,7 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
             "total_record": {
                 "direction": tot_dir, "pick_label": tot_label,
                 "vegas_line": tot_line, "odds": -110,
-                "open_line": open_tot, "steam_pts": tot_steam_for_pick,
+                "open_line": open_tot, "posted_line": tot_posted_line, "steam_pts": tot_steam_for_pick,
                 "closing_line": None, "clv_pts": None,
                 "tip_proj": vm["fair_tot"],
                 "tip_win_pct": round(vm["tot_win_prob"] * 100.0, 1),
@@ -1834,14 +1850,21 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
         sr = ent.get("spread_record")
         if sr:
             is_h = bool(sr.get("is_home", sr.get("pick_team") == ent.get("home_team")))
+            if ts_close and ts_close.get("open_home_sp") is not None and sr.get("open_line") is None:
+                o_home = float(ts_close["open_home_sp"])
+                sr["open_line"] = round(o_home if is_h else -o_home, 1)
+            c_pick = None
             if ts_close and ts_close.get("home_spread") is not None:
                 c_home = float(ts_close["home_spread"])
-                c_pick = c_home if is_h else -c_home
-                sr["closing_line"] = round(c_pick, 1)
-                sr["clv_pts"] = calc_spread_clv(sr.get("vegas_line"), c_pick)
-                if sr.get("open_line") is None and ts_close.get("open_home_sp") is not None:
-                    o_home = float(ts_close["open_home_sp"])
-                    sr["open_line"] = round(o_home if is_h else -o_home, 1)
+                c_pick = round(c_home if is_h else -c_home, 1)
+            elif sr.get("vegas_line") is not None:
+                c_pick = round(float(sr["vegas_line"]), 1)
+            if c_pick is not None:
+                sr["closing_line"] = c_pick
+                ref_sp = sr.get("posted_line")
+                if ref_sp is None:
+                    ref_sp = sr.get("open_line") if (sr.get("open_line") is not None and abs(float(sr.get("vegas_line", c_pick)) - c_pick) < 1e-6) else sr.get("vegas_line")
+                sr["clv_pts"] = calc_spread_clv(ref_sp, c_pick)
             res_t, miss_t = grade_spread(is_h, sr["vegas_line"], h_sc, a_sc)
             res_f, miss_f = grade_spread(is_h, sr.get("safe_floor_line", sr["vegas_line"] + 4.5), h_sc, a_sc)
             res_c, miss_c = grade_spread(is_h, sr.get("ceiling_line", sr["vegas_line"] - 3.5), h_sc, a_sc)
@@ -1884,12 +1907,15 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
         tr = ent.get("total_record")
         if tr:
             d_c = tr.get("direction", "O")
-            if ts_close and ts_close.get("total") is not None:
-                c_tot = float(ts_close["total"])
-                tr["closing_line"] = round(c_tot, 1)
-                tr["clv_pts"] = calc_total_clv(d_c, tr.get("vegas_line"), c_tot)
-                if tr.get("open_line") is None and ts_close.get("open_tot") is not None:
-                    tr["open_line"] = round(float(ts_close["open_tot"]), 1)
+            if ts_close and ts_close.get("open_tot") is not None and tr.get("open_line") is None:
+                tr["open_line"] = round(float(ts_close["open_tot"]), 1)
+            c_tot = round(float(ts_close["total"]), 1) if (ts_close and ts_close.get("total") is not None) else (round(float(tr["vegas_line"]), 1) if tr.get("vegas_line") is not None else None)
+            if c_tot is not None:
+                tr["closing_line"] = c_tot
+                ref_tot = tr.get("posted_line")
+                if ref_tot is None:
+                    ref_tot = tr.get("open_line") if (tr.get("open_line") is not None and abs(float(tr.get("vegas_line", c_tot)) - c_tot) < 1e-6) else tr.get("vegas_line")
+                tr["clv_pts"] = calc_total_clv(d_c, ref_tot, c_tot)
             rt, mt = grade_total(d_c, tr["vegas_line"], h_sc, a_sc)
             rf, mf = grade_total(d_c, tr.get("safe_floor_line", tr["vegas_line"]), h_sc, a_sc)
             rc, mc = grade_total(d_c, tr.get("ceiling_line", tr["vegas_line"]), h_sc, a_sc)
@@ -1908,6 +1934,30 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
             else:
                 winner = ent["home_team"] if h_sc > a_sc else ent["away_team"]
                 mr["result_tip"] = "HIT" if mr.get("pick_team") == winner else "MISS"
+
+    # 2b. Non-Destructive CLV Backfill on existing FINAL entries where clv_pts is None/0.0 but open_line != closing_line
+    clv_backfilled = 0
+    for _fgid, _fent in entries.items():
+        if _fent.get("status") != "FINAL":
+            continue
+        _fsr = _fent.get("spread_record")
+        if isinstance(_fsr, dict) and (_fsr.get("clv_pts") is None or abs(float(_fsr.get("clv_pts") or 0.0)) < 1e-6):
+            _f_ref = _fsr.get("posted_line") if _fsr.get("posted_line") is not None else _fsr.get("open_line")
+            _f_cls = _fsr.get("closing_line") if _fsr.get("closing_line") is not None else _fsr.get("vegas_line")
+            if _f_ref is not None and _f_cls is not None and abs(float(_f_ref) - float(_f_cls)) >= 0.1:
+                _fsr["closing_line"] = round(float(_f_cls), 1)
+                _fsr["clv_pts"] = calc_spread_clv(_f_ref, _f_cls)
+                clv_backfilled += 1
+        _ftr = _fent.get("total_record")
+        if isinstance(_ftr, dict) and (_ftr.get("clv_pts") is None or abs(float(_ftr.get("clv_pts") or 0.0)) < 1e-6):
+            _t_ref = _ftr.get("posted_line") if _ftr.get("posted_line") is not None else _ftr.get("open_line")
+            _t_cls = _ftr.get("closing_line") if _ftr.get("closing_line") is not None else _ftr.get("vegas_line")
+            if _t_ref is not None and _t_cls is not None and abs(float(_t_ref) - float(_t_cls)) >= 0.1:
+                _ftr["closing_line"] = round(float(_t_cls), 1)
+                _ftr["clv_pts"] = calc_total_clv(_ftr.get("direction", "O"), _t_ref, _t_cls)
+                clv_backfilled += 1
+    if clv_backfilled > 0:
+        print(f"[Hoops CLV Backfill v337.4] Populated real Open/Posted->Close CLV on {clv_backfilled} finalized receipt(s).", flush=True)
 
     # 3. Phantom Feed-Ghost Purge (e.g., mis-mapped 'CP @ PUR' when Purdue actually played 'CBU @ PUR' FINAL):
     #    Drop any >14h past-tipoff ungraded entry whose team already went FINAL in another game that same day,
@@ -2516,7 +2566,20 @@ def build_hoops_payload():
         sp_prio = float(vm.get("conv_priority", 0.0) or 0.0)
         tot_prio = float(vm.get("tot_priority", 0.0) or 0.0)
         if vm["sp_tier"] == "SMASH" and not vm.get("reverse_steam_veto") and sp_prio >= 100.0 and abs(vm["pick_line"]) <= BLOWOUT_SMASH_CAP:
-            cands.append((sp_prio, g["game_id"], "spread"))
+            _sp_gap = abs(float(vm["pick_line"]) - float(vm["pick_fair"]))
+            _sp_tier_bkt = int(sp_prio // 50) * 50
+            _sp_sweet = 1 if (1.5 <= _sp_gap <= 4.5) else 0
+            _sp_out_pen = 0 if _sp_gap <= 5.5 else -1
+            _sp_rank_key = (
+                1 if vm.get("is_apex_stack") else 0,
+                1 if vm.get("is_gold_mine") else 0,
+                _sp_tier_bkt,
+                _sp_out_pen,
+                _sp_sweet,
+                round(min(22.0, float(vm.get("sp_ev_pct", 0.0))), 2),
+                -round(abs(_sp_gap - 3.0), 2),
+            )
+            cands.append((_sp_rank_key, g["game_id"], "spread"))
             opp_prob = 1.0 - vm["sp_win_prob"]
             opp_ev = ncaab.calc_ev_and_kelly(opp_prob, -110)["ev_pct"]
             if opp_ev <= PASS_EV_CUTOFF or vm.get("conv_tier") in ("TIER_A_X7", "TIER_C_X1"):
@@ -2527,7 +2590,20 @@ def build_hoops_payload():
                     "trap_ev_pct": min(opp_ev, -19.5),
                 }
         if vm["tot_tier"] == "SMASH" and tot_prio >= 180.0:
-            cands.append((tot_prio, g["game_id"], "total"))
+            _t_gap = abs(float(vm["fair_tot"]) - float(vm["vegas_tot"]))
+            _t_tier_bkt = int(tot_prio // 50) * 50
+            _t_sweet = 1 if (2.5 <= _t_gap <= 5.5) else 0
+            _t_out_pen = 0 if _t_gap <= 6.5 else -1
+            _t_rank_key = (
+                1 if vm.get("tot_is_apex_stack") else 0,
+                1 if vm.get("tot_is_gold_mine") else 0,
+                _t_tier_bkt,
+                _t_out_pen,
+                _t_sweet,
+                round(min(22.0, float(vm.get("tot_ev_pct", 0.0))), 2),
+                -round(abs(_t_gap - 3.5), 2),
+            )
+            cands.append((_t_rank_key, g["game_id"], "total"))
 
     # Rank top-6 Porky's traps into 3-Pick Core (Day-Shift Trap #1-3) + 3-Pick Flex
     ranked_porkys = sorted(porkys_by_gid.items(), key=lambda kv: float(kv[1].get("trap_ev_pct", 0.0)))
@@ -2569,7 +2645,7 @@ def build_hoops_payload():
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v337.3_ncaab_isolated_gwr_floi_ghostpurge_txn_6pack",
+            "telemetry_version": "v337.4_ncaab_isolated_clv_menage_txn_6pack",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
             "key_1_credits_remaining": key_balances.get("key_1_remaining"),
