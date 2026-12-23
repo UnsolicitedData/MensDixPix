@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v273.6 — STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v273.7 — MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -728,13 +728,100 @@ const LIVE_STREAM_CACHE = {
     SCORE_POLL_LIVE_MS: 15000,
     SCORE_POLL_IDLE_MS: 60000,
     PBP_POLL_MS: 15000,
+    BOARD_SUMMARY_BATCH_SIZE: 6,
+    BOARD_SUMMARY_STAGGER_MS: 180,
+    BOARD_SUMMARY_MIN_AGE_MS: 14000,
     LIVE_ODDS_POLL_MS: 25000,
     lastLiveOddsSweepMs: 0,
+    boardCursor: 0,
+    boardSyncInFlight: false,
+    liveScoreByEventId: {},
     pbpByEventId: {},
     oddsByEventId: {},
     pbpCollapsed: false,
     loopStarted: false
 };
+
+function _parseClockRemSecLive(displayClock, shortDetail) {
+    const sd = String(shortDetail || "").toLowerCase();
+    if (sd.includes("end") || sd.includes("half") || sd.includes("final")) return 0;
+    const raw = String(displayClock || sd).trim();
+    const mmss = raw.match(/(\d{1,2}):(\d{2})/);
+    if (mmss) return (parseInt(mmss[1], 10) * 60) + parseInt(mmss[2], 10);
+    const secOnly = raw.match(/^(\d{1,2})(?:\.\d+)?$/);
+    if (secOnly) return parseInt(secOnly[1], 10);
+    return null;
+}
+
+function _liveProgressTuple(rec, isHoops) {
+    const stRank = rec.state === "post" ? 2 : (rec.state === "in" ? 1 : 0);
+    const sd = String(rec.shortDetail || "").toLowerCase();
+    let effPeriod = Number(rec.period || 1);
+    if (sd.includes("half")) effPeriod = isHoops ? 1.5 : 2.5;
+    const remSec = _parseClockRemSecLive(rec.displayClock, rec.shortDetail);
+    const elapsedInPeriod = (remSec !== null) ? (3600 - remSec) : 0;
+    const totPts = (Number(rec.espnHomeScore || 0) + Number(rec.espnAwayScore || 0));
+    const srcRank = rec.source === "summary" ? 2 : 1;
+    return [stRank, effPeriod, elapsedInPeriod, totPts, srcRank];
+}
+
+function _isFreshOrEqualLiveState(nextRec, prevRec, isHoops) {
+    if (!prevRec) return true;
+    const a = _liveProgressTuple(nextRec, isHoops);
+    const b = _liveProgressTuple(prevRec, isHoops);
+    for (let i = 0; i < a.length; i++) {
+        if (a[i] !== b[i]) return a[i] > b[i];
+    }
+    return true;
+}
+
+function _recordCanonicalLiveScore(eid, rec, isHoops) {
+    if (!eid || !rec) return false;
+    const key = String(eid);
+    const prev = LIVE_STREAM_CACHE.liveScoreByEventId[key];
+    if (!_isFreshOrEqualLiveState(rec, prev, isHoops)) return false;
+    const changed = !prev
+        || prev.state !== rec.state
+        || prev.espnHomeScore !== rec.espnHomeScore
+        || prev.espnAwayScore !== rec.espnAwayScore
+        || prev.shortDetail !== rec.shortDetail;
+    LIVE_STREAM_CACHE.liveScoreByEventId[key] = Object.assign({}, prev || {}, rec, { updatedAtMs: Date.now() });
+    return changed;
+}
+
+function _resolveFreshEspnMatch(espnMatch) {
+    if (!espnMatch || !espnMatch.eventId) return espnMatch;
+    const fresh = LIVE_STREAM_CACHE.liveScoreByEventId[String(espnMatch.eventId)];
+    if (!fresh) return espnMatch;
+    const lgUp = String(espnMatch.league || "").toUpperCase();
+    const isHoops = Boolean(espnMatch._homeVars || lgUp === "NCAAB" || lgUp === "CBB");
+    const curCanon = {
+        state: espnMatch.state,
+        period: espnMatch.period,
+        displayClock: espnMatch.displayClock,
+        shortDetail: espnMatch.shortDetail,
+        espnHomeScore: espnMatch.swapped ? espnMatch.awayScore : espnMatch.homeScore,
+        espnAwayScore: espnMatch.swapped ? espnMatch.homeScore : espnMatch.awayScore,
+        source: "scoreboard"
+    };
+    if (!_isFreshOrEqualLiveState(fresh, curCanon, isHoops)) return espnMatch;
+    const effH = espnMatch.swapped ? fresh.espnAwayScore : fresh.espnHomeScore;
+    const effA = espnMatch.swapped ? fresh.espnHomeScore : fresh.espnAwayScore;
+    const pbp = LIVE_STREAM_CACHE.pbpByEventId[String(espnMatch.eventId)];
+    return Object.assign({}, espnMatch, {
+        state: fresh.state || espnMatch.state,
+        homeScore: effH,
+        awayScore: effA,
+        scoreStr: `${espnMatch.awayCode} ${effA} - ${espnMatch.homeCode} ${effH}`,
+        shortDetail: fresh.shortDetail || espnMatch.shortDetail,
+        period: fresh.period || espnMatch.period,
+        displayClock: fresh.displayClock !== undefined ? fresh.displayClock : espnMatch.displayClock,
+        elapsedFrac: fresh.elapsedFrac !== undefined ? fresh.elapsedFrac : espnMatch.elapsedFrac,
+        lastPlayText: (pbp && pbp.lastPlayText) || espnMatch.lastPlayText,
+        downDistance: (pbp && pbp.downDistance) || espnMatch.downDistance,
+        isRedZone: Boolean((pbp && pbp.isRedZone) || espnMatch.isRedZone)
+    });
+}
 
 function _espnSportPathsForLeague(league) {
     const lg = String(league || "NFL").toUpperCase();
@@ -945,6 +1032,7 @@ function renderLiveOddsSubscriptHTML(p, espnMatch, isInspector = false) {
 }
 
 function renderCardLivePlayStripHTML(espnMatch) {
+    espnMatch = _resolveFreshEspnMatch(espnMatch);
     if (!espnMatch || espnMatch.state !== "in") return "";
     const pbp = espnMatch.eventId ? LIVE_STREAM_CACHE.pbpByEventId[String(espnMatch.eventId)] : null;
     const dd = (pbp && pbp.downDistance) || espnMatch.downDistance || "";
@@ -978,12 +1066,13 @@ async function _fetchEspnJsonFallback(urls) {
     return null;
 }
 
-async function syncLiveGamePbp(league, espnMatch, force = false) {
-    if (!espnMatch || espnMatch.state !== "in" || !espnMatch.eventId) return;
+async function syncLiveGamePbp(league, espnMatch, force = false, silentRender = false) {
+    espnMatch = _resolveFreshEspnMatch(espnMatch);
+    if (!espnMatch || espnMatch.state !== "in" || !espnMatch.eventId) return false;
     const eid = String(espnMatch.eventId);
     const now = Date.now();
     const prev = LIVE_STREAM_CACHE.pbpByEventId[eid];
-    if (!force && prev && (now - prev.lastFetchMs < LIVE_STREAM_CACHE.PBP_POLL_MS - 1000)) return;
+    if (!force && prev && (now - prev.lastFetchMs < LIVE_STREAM_CACHE.BOARD_SUMMARY_MIN_AGE_MS)) return false;
     LIVE_STREAM_CACHE.pbpByEventId[eid] = Object.assign({ lastFetchMs: now, plays: [] }, prev || {}, { lastFetchMs: now });
 
     const sp = _espnSportPathsForLeague(league);
@@ -991,7 +1080,7 @@ async function syncLiveGamePbp(league, espnMatch, force = false) {
         `https://site.api.espn.com/apis/site/v2/sports/${sp.sport}/${sp.league}/summary?event=${eid}`,
         `https://site.web.api.espn.com/apis/site/v2/sports/${sp.sport}/${sp.league}/summary?event=${eid}`
     ]);
-    if (!data || typeof data !== "object") return;
+    if (!data || typeof data !== "object") return false;
 
     const playsOut = [];
     let downDistance = espnMatch.downDistance || "";
@@ -1056,9 +1145,10 @@ async function syncLiveGamePbp(league, espnMatch, force = false) {
         }
     }
 
-    // Freshen score/clock directly from Summary header if ahead of scoreboard!
+    // Persist canonical live score/clock into LIVE_STREAM_CACHE so /scoreboard can NEVER rewind it
     const hdrComp = (data.header && Array.isArray(data.header.competitions) && data.header.competitions[0]) || null;
     let scoreChanged = false;
+    let wentFinal = false;
     if (hdrComp && Array.isArray(hdrComp.competitors)) {
         const hC = hdrComp.competitors.find(c => c.homeAway === "home");
         const aC = hdrComp.competitors.find(c => c.homeAway === "away");
@@ -1067,25 +1157,22 @@ async function syncLiveGamePbp(league, espnMatch, force = false) {
         const stH = hdrComp.status || {};
         const stType = stH.type || {};
         if (!isNaN(hS) && !isNaN(aS)) {
-            const effH = espnMatch.swapped ? aS : hS;
-            const effA = espnMatch.swapped ? hS : aS;
-            if (effH !== espnMatch.homeScore || effA !== espnMatch.awayScore) {
-                espnMatch.homeScore = effH;
-                espnMatch.awayScore = effA;
-                espnMatch.scoreStr = `${espnMatch.awayCode} ${effA} - ${espnMatch.homeCode} ${effH}`;
-                scoreChanged = true;
-            }
-        }
-        if (stType.shortDetail && stType.shortDetail !== espnMatch.shortDetail) {
-            espnMatch.shortDetail = stType.shortDetail;
-            espnMatch.period = Number(stH.period || espnMatch.period || 1);
-            espnMatch.displayClock = String(stH.displayClock || "");
-            espnMatch.elapsedFrac = parseLiveElapsedFrac(espnMatch.period, espnMatch.displayClock, espnMatch.shortDetail, sp.isHoops ? "ncaab" : "football");
-            scoreChanged = true;
-        }
-        if (stType.state === "post") {
-            espnMatch.state = "post";
-            scoreChanged = true;
+            const nextState = stType.state || espnMatch.state || "in";
+            const nextPeriod = Number(stH.period || espnMatch.period || 1);
+            const nextClock = String(stH.displayClock || "");
+            const nextDetail = String(stType.shortDetail || espnMatch.shortDetail || "");
+            const nextElapsed = parseLiveElapsedFrac(nextPeriod, nextClock, nextDetail, sp.isHoops ? "ncaab" : "football");
+            if (nextState === "post") wentFinal = true;
+            scoreChanged = _recordCanonicalLiveScore(eid, {
+                state: nextState,
+                espnHomeScore: hS,
+                espnAwayScore: aS,
+                period: nextPeriod,
+                displayClock: nextClock,
+                shortDetail: nextDetail,
+                elapsedFrac: nextElapsed,
+                source: "summary"
+            }, sp.isHoops);
         }
     }
 
@@ -1096,7 +1183,8 @@ async function syncLiveGamePbp(league, espnMatch, force = false) {
     }
 
     const lastPlayText = playsOut.length > 0 ? playsOut[0].text : (espnMatch.lastPlayText || "");
-    const sig = `${playsOut.length}:${playsOut[0] ? playsOut[0].id + playsOut[0].text : ""}:${homeWinPct}:${espnMatch.scoreStr}:${espnMatch.shortDetail}`;
+    const freshSnap = LIVE_STREAM_CACHE.liveScoreByEventId[eid];
+    const sig = `${playsOut.length}:${playsOut[0] ? playsOut[0].id + playsOut[0].text : ""}:${homeWinPct}:${freshSnap ? `${freshSnap.espnAwayScore}-${freshSnap.espnHomeScore}:${freshSnap.shortDetail}:${freshSnap.state}` : ""}`;
     const prevSig = prev ? prev.sig : "";
 
     LIVE_STREAM_CACHE.pbpByEventId[eid] = {
@@ -1110,24 +1198,21 @@ async function syncLiveGamePbp(league, espnMatch, force = false) {
         awayWinPct: homeWinPct !== null ? Number((100.0 - homeWinPct).toFixed(1)) : null
     };
 
-    if (sig !== prevSig || scoreChanged || force) {
+    const didChange = (sig !== prevSig || scoreChanged || force);
+    if (!silentRender && didChange) {
         if (sp.isHoops && AppState.activeSport === "ncaab") {
             renderHoopsPickInspector();
-            if (scoreChanged || (lastPlayText && lastPlayText !== espnMatch.lastPlayText)) {
-                espnMatch.lastPlayText = lastPlayText;
-                renderHoopsPicksFeed();
-                renderHoopsLiveBottomTicker();
-            }
+            renderHoopsPicksFeed();
+            renderHoopsLiveBottomTicker();
+            if (wentFinal) renderHoopsHistoricalLedger();
         } else if (!sp.isHoops && AppState.activeSport === "football") {
             renderPickInspector();
-            if (scoreChanged || (lastPlayText && lastPlayText !== espnMatch.lastPlayText)) {
-                espnMatch.lastPlayText = lastPlayText;
-                espnMatch.downDistance = downDistance;
-                renderPicksFeed();
-                renderLiveBottomTicker();
-            }
+            renderPicksFeed();
+            renderLiveBottomTicker();
+            if (wentFinal) renderHistoricalLedger();
         }
     }
+    return didChange;
 }
 
 async function syncLiveOddsForActiveSport(force = false) {
@@ -1227,6 +1312,89 @@ function hasLiveOrImminentGamesActiveSport() {
     });
 }
 
+async function syncAllLiveBoardScores(force = false) {
+    if (LIVE_STREAM_CACHE.boardSyncInFlight) return;
+    LIVE_STREAM_CACHE.boardSyncInFlight = true;
+    try {
+        const isHoops = (AppState.activeSport === "ncaab");
+        const liveTargets = [];
+        const seenIds = new Set();
+
+        let selectedEid = null;
+        if (isHoops) {
+            const selP = (HoopsState.processedProps || []).find(x => x.propKey === HoopsState.selectedPropKey);
+            if (selP && selP.gameRecord) {
+                const sm = getHoopsEspnMatch(selP.gameRecord.awayTeam, selP.gameRecord.homeTeam, selP.gameRecord.awayFullName, selP.gameRecord.homeFullName, selP.gameRecord.slateDate);
+                if (sm && sm.eventId) selectedEid = String(sm.eventId);
+            }
+            (HoopsState.processedGames || []).forEach(g => {
+                const m = getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName, g.slateDate);
+                if (m && m.state === "in" && m.eventId) {
+                    const eid = String(m.eventId);
+                    if (eid !== selectedEid && !seenIds.has(eid)) {
+                        seenIds.add(eid);
+                        liveTargets.push({ league: "NCAAB", match: m });
+                    }
+                }
+            });
+        } else {
+            const selP = (AppState.processedProps || []).find(x => x.propKey === AppState.selectedPropKey);
+            if (selP && selP.gameRecord) {
+                const sm = getEspnScoreMatch(selP.gameRecord.league, selP.gameRecord.matchup, selP.gameRecord.awayFullName, selP.gameRecord.homeFullName);
+                if (sm && sm.eventId) selectedEid = String(sm.eventId);
+            }
+            (AppState.processedGames || []).forEach(g => {
+                const m = getEspnScoreMatch(g.league, g.matchup, g.awayFullName, g.homeFullName);
+                if (m && m.state === "in" && m.eventId) {
+                    const eid = String(m.eventId);
+                    if (eid !== selectedEid && !seenIds.has(eid)) {
+                        seenIds.add(eid);
+                        liveTargets.push({ league: g.league || "NFL", match: m });
+                    }
+                }
+            });
+        }
+
+        if (liveTargets.length === 0) return;
+
+        const batchSize = Math.min(LIVE_STREAM_CACHE.BOARD_SUMMARY_BATCH_SIZE, liveTargets.length);
+        const startIdx = LIVE_STREAM_CACHE.boardCursor % liveTargets.length;
+        const batch = [];
+        for (let i = 0; i < batchSize; i++) {
+            batch.push(liveTargets[(startIdx + i) % liveTargets.length]);
+        }
+        LIVE_STREAM_CACHE.boardCursor = (startIdx + batchSize) % liveTargets.length;
+
+        let anyChanged = false;
+        let anyFinal = false;
+        await Promise.allSettled(batch.map((item, idx) => new Promise(resolve => {
+            setTimeout(async () => {
+                try {
+                    const changed = await syncLiveGamePbp(item.league, item.match, force, true);
+                    if (changed) anyChanged = true;
+                    const snap = LIVE_STREAM_CACHE.liveScoreByEventId[String(item.match.eventId)];
+                    if (snap && snap.state === "post") anyFinal = true;
+                } catch (e) {}
+                resolve();
+            }, idx * LIVE_STREAM_CACHE.BOARD_SUMMARY_STAGGER_MS);
+        })));
+
+        if (anyChanged || anyFinal) {
+            if (isHoops && AppState.activeSport === "ncaab") {
+                renderHoopsPicksFeed();
+                renderHoopsLiveBottomTicker();
+                if (anyFinal) renderHoopsHistoricalLedger();
+            } else if (!isHoops && AppState.activeSport === "football") {
+                renderPicksFeed();
+                renderLiveBottomTicker();
+                if (anyFinal) renderHistoricalLedger();
+            }
+        }
+    } finally {
+        LIVE_STREAM_CACHE.boardSyncInFlight = false;
+    }
+}
+
 function startAdaptiveLiveLoop() {
     if (LIVE_STREAM_CACHE.loopStarted) return;
     LIVE_STREAM_CACHE.loopStarted = true;
@@ -1237,6 +1405,7 @@ function startAdaptiveLiveLoop() {
             if (liveMode) {
                 syncEspnHoopsLiveScores(false, true);
                 syncSelectedLivePbp(false);
+                syncAllLiveBoardScores(false);
                 syncLiveOddsForActiveSport(false);
             } else {
                 syncEspnHoopsLiveScores(false, false);
@@ -1245,6 +1414,7 @@ function startAdaptiveLiveLoop() {
             if (liveMode) {
                 syncEspnLiveScores(false, true);
                 syncSelectedLivePbp(false);
+                syncAllLiveBoardScores(false);
                 syncLiveOddsForActiveSport(false);
             } else {
                 syncEspnLiveScores(false, false);
@@ -1257,11 +1427,11 @@ function getEspnScoreMatch(league, matchupKey, awayFull = "", homeFull = "") {
     const lg = String(league || "NFL").toUpperCase();
     if (matchupKey) {
         const direct = ESPN_SCORE_CACHE.gamesByMatchup[`${lg}_${matchupKey}`] || ESPN_SCORE_CACHE.gamesByMatchup[matchupKey];
-        if (direct) return direct;
+        if (direct) return _resolveFreshEspnMatch(direct);
     }
     if (awayFull && homeFull) {
         const nk = `${lg}:name:${normNameKey(awayFull)}__${normNameKey(homeFull)}`;
-        if (ESPN_SCORE_CACHE.gamesByMatchup[nk]) return ESPN_SCORE_CACHE.gamesByMatchup[nk];
+        if (ESPN_SCORE_CACHE.gamesByMatchup[nk]) return _resolveFreshEspnMatch(ESPN_SCORE_CACHE.gamesByMatchup[nk]);
     }
     return null;
 }
@@ -1294,6 +1464,7 @@ function parseLiveElapsedFrac(period, displayClock, shortDetail, sport = "footba
 }
 
 function evalLiveProjectionStatus(espnMatch, opts = {}) {
+    espnMatch = _resolveFreshEspnMatch(espnMatch);
     if (!espnMatch || isNaN(espnMatch.homeScore) || isNaN(espnMatch.awayScore)) {
         return {
             tier: "yellow", color: "var(--gold)", bg: "rgba(245,158,11,0.14)", border: "rgba(245,158,11,0.45)",
@@ -1381,6 +1552,7 @@ function pickToLiveOpts(p, sport = "football") {
 }
 
 function renderLiveScorePillHTML(espnMatch, opts, compact = false) {
+    espnMatch = _resolveFreshEspnMatch(espnMatch);
     if (!espnMatch) return "";
     const st = evalLiveProjectionStatus(espnMatch, opts);
     const clk = espnMatch.shortDetail || "LIVE";
@@ -1392,6 +1564,7 @@ function renderLiveScorePillHTML(espnMatch, opts, compact = false) {
 }
 
 function renderLiveInspectorBannerHTML(espnMatch, opts) {
+    espnMatch = _resolveFreshEspnMatch(espnMatch);
     if (!espnMatch || espnMatch.state !== "in") return "";
     const st = evalLiveProjectionStatus(espnMatch, opts);
     const clk = espnMatch.shortDetail || "LIVE";
@@ -2139,11 +2312,13 @@ document.addEventListener("DOMContentLoaded", () => {
             pollHoopsDataFeed();
             syncEspnHoopsLiveScores(true);
             syncSelectedLivePbp(true);
+            syncAllLiveBoardScores(true);
             syncLiveOddsForActiveSport(true);
         } else {
             pollDataFeed();
             syncEspnLiveScores(true);
             syncSelectedLivePbp(true);
+            syncAllLiveBoardScores(true);
             syncLiveOddsForActiveSport(true);
         }
     });
@@ -6029,6 +6204,10 @@ async function syncEspnLiveScores(force = false, fastLive = false) {
 
                 const key = `${awayCode} @ ${homeCode}`;
                 const revKey = `${homeCode} @ ${awayCode}`;
+                _recordCanonicalLiveScore(eid, {
+                    state, espnHomeScore: homeScore, espnAwayScore: awayScore,
+                    period, displayClock, shortDetail, elapsedFrac, source: "scoreboard"
+                }, false);
                 const scoreObj = {
                     eventId: eid,
                     league: ep.league, homeCode, awayCode, homeScore, awayScore,
@@ -6092,6 +6271,7 @@ async function syncEspnLiveScores(force = false, fastLive = false) {
     if (foundLiveFb && AppState.activeSport === "football") {
         syncLiveOddsForActiveSport(false);
         syncSelectedLivePbp(false);
+        syncAllLiveBoardScores(false);
     }
 }
 window.syncEspnLiveScores = syncEspnLiveScores;
@@ -7796,8 +7976,13 @@ async function syncEspnHoopsLiveScores(force = false, fastLive = false) {
 
             const sitCbb = comp.situation || {};
             const lastPlayText = String((sitCbb.lastPlay && sitCbb.lastPlay.text) || "").trim();
+            _recordCanonicalLiveScore(eid, {
+                state, espnHomeScore: homeScore, espnAwayScore: awayScore,
+                period, displayClock, shortDetail, elapsedFrac, source: "scoreboard"
+            }, true);
             const baseObj = {
                 eventId: eid,
+                league: "NCAAB",
                 dateIso,
                 homeCode, awayCode, homeScore, awayScore, state, shortDetail,
                 period, displayClock, elapsedFrac,
@@ -7894,6 +8079,7 @@ async function syncEspnHoopsLiveScores(force = false, fastLive = false) {
     if (hasLiveHoops && AppState.activeSport === "ncaab") {
         syncLiveOddsForActiveSport(false);
         syncSelectedLivePbp(false);
+        syncAllLiveBoardScores(false);
     }
 }
 
@@ -7913,14 +8099,14 @@ function getHoopsEspnMatch(awayCode, homeCode, awayFull = "", homeFull = "", dat
         for (const av of aVars) {
             for (const hv of hVars) {
                 const hit = cache[`${pref}|name:${av}__${hv}`];
-                if (hit) return hit;
+                if (hit) return _resolveFreshEspnMatch(hit);
             }
         }
         for (const ak of [ac, rawAc]) {
             for (const hk of [hc, rawHc]) {
                 if (!ak || !hk) continue;
                 const hit = cache[`${pref}|${ak}@${hk}`];
-                if (hit) return hit;
+                if (hit) return _resolveFreshEspnMatch(hit);
             }
         }
     }
@@ -7950,7 +8136,7 @@ function getHoopsEspnMatch(awayCode, homeCode, awayFull = "", homeFull = "", dat
             best = revObj;
         }
     }
-    return best;
+    return _resolveFreshEspnMatch(best);
 }
 
 function isHoopsGameFinal(g) {
@@ -11104,4 +11290,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v272.11) ===
+// === END OF APP_CONTROLLER.JS (v273.7) ===
