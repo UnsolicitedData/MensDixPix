@@ -2089,7 +2089,7 @@
         <div class="sched-left">
           <span class="sched-dot" aria-hidden="true"></span>
           <span class="sched-label">ODDS REFRESH</span>
-          <span class="sched-summary" id="sched-inline-summary">Football: Mon–Fri 3:02a/11:02a/7:02p (+Thu 9:02a Lock) | Sat 11:02a–8:02p | Sun 8:02a/12:02p/3:02p/7:02p EST</span>
+          <span class="sched-summary" id="sched-inline-summary">Football: Hourly Live Odds (:32, 8:32a–11:32p + 3:32a) | Consensus Locks (:02) &amp; 30m METAR Weather ET</span>
         </div>
         <div class="sched-right">
           <span class="sched-pill">Last Sync: <strong id="sched-last-sync">Syncing...</strong></span>
@@ -2103,24 +2103,28 @@
           <div class="sched-grid">
             <div class="sched-card active-sport-card" id="sched-card-football">
               <div class="sched-card-head">
-                <span>FOOTBALL SCRAPER (NFL &amp; NCAA)</span>
+                <span>FOOTBALL SCRAPER (NFL &amp; NCAA · SEP–FEB)</span>
                 <span class="badge b-cyan" id="sched-fb-updated">data.json</span>
               </div>
               <div class="sched-row">
-                <span class="sched-time">Mon–Fri: 3:02 AM, 11:02 AM, 7:02 PM EST</span>
-                <span class="sched-desc">8-hour pulse + post-inactives TNF/MNF lock (24 runs/wk)</span>
+                <span class="sched-time">Hourly (:32 · 8:32 AM–11:32 PM + 3:32 AM ET)</span>
+                <span class="sched-desc">Live spreads, totals, moneylines, weather &amp; grading</span>
               </div>
               <div class="sched-row">
-                <span class="sched-time">Thu 9:02 AM EST</span>
-                <span class="sched-desc">Weekly Flagship 6-Pack freezes for the week</span>
+                <span class="sched-time">Mon–Fri: 11:02 AM &amp; 7:02 PM ET (+Thu 9:02 AM)</span>
+                <span class="sched-desc">Multi-book consensus locks + Thu Weekly 6-Pack freeze</span>
               </div>
               <div class="sched-row">
-                <span class="sched-time">Sat: 11:02 AM, 2:02 PM, 5:02 PM, 8:02 PM EST</span>
+                <span class="sched-time">Sat: 11:02 AM, 2:02 PM, 5:02 PM, 8:02 PM ET</span>
                 <span class="sched-desc">Full NCAA Saturday kickoff locks &amp; live grading</span>
               </div>
               <div class="sched-row">
-                <span class="sched-time">Sun: 8:02 AM, 12:02 PM, 3:02 PM, 7:02 PM EST</span>
+                <span class="sched-time">Sun: 8:02 AM, 12:02 PM, 3:02 PM, 7:02 PM ET</span>
                 <span class="sched-desc">Morning board + post-inactives 1p, 4:25p &amp; SNF locks</span>
+              </div>
+              <div class="sched-row">
+                <span class="sched-time">Every 30 Min (:11 &amp; :41 · 11 AM–11 PM ET)</span>
+                <span class="sched-desc">NOAA METAR/SPECI &amp; NWS Alerts pre-kickoff weather check</span>
               </div>
             </div>
 
@@ -2130,20 +2134,16 @@
                 <span class="badge b-cbb" id="sched-cbb-updated">hoops_data.json</span>
               </div>
               <div class="sched-row">
-                <span class="sched-time">Daily 9:17 AM EST</span>
-                <span class="sched-desc">Morning slate odds + overnight final grading</span>
+                <span class="sched-time">Hourly (:15 · 9:15 AM–11:15 PM + 1:15 AM ET)</span>
+                <span class="sched-desc">Live spreads, totals, moneylines &amp; overnight grading</span>
               </div>
               <div class="sched-row">
-                <span class="sched-time">Daily 11:43 AM EST</span>
-                <span class="sched-desc">Early &amp; MTE midday tip-off line lock</span>
+                <span class="sched-time">Daily 8:45 AM &amp; 11:45 AM ET</span>
+                <span class="sched-desc">Morning board &amp; early / MTE midday tip-off locks</span>
               </div>
               <div class="sched-row">
-                <span class="sched-time">Daily 5:41 PM EST</span>
-                <span class="sched-desc">Primetime East &amp; Central evening lock</span>
-              </div>
-              <div class="sched-row">
-                <span class="sched-time">Daily 8:47 PM EST</span>
-                <span class="sched-desc">West Coast late lock + early East final grading</span>
+                <span class="sched-time">Daily 5:45 PM &amp; 8:45 PM ET</span>
+                <span class="sched-desc">Primetime East/Central &amp; West Coast late tip-off locks</span>
               </div>
               <div class="sched-row">
                 <span class="sched-time">Every 60 Seconds (In-Browser)</span>
@@ -2153,7 +2153,7 @@
           </div>
 
           <div class="sched-foot-note">
-            <span>All scheduled times run via GitHub Actions (allow ~2–5 minutes after each timestamp for odds sync and GitHub Pages publish).</span>
+            <span>Automated precision cloud triggers synced to America/New_York (allow ~2–4 minutes after each timestamp for sync &amp; publish).</span>
             <span>Pre-kickoff / pre-tip lines freeze automatically once a game starts so halftime odds never overwrite closing receipts.</span>
           </div>
         </div>
@@ -2506,49 +2506,87 @@
   <script src="./js/badge_tooltips.js?v=38"></script>
   <script src="./js/roi_time_machine.js?v=3"></script>
 
-  <!-- Self-Contained Odds Refresh Schedule & Live Last-Sync Controller -->
+  <!-- Self-Contained Odds Refresh Schedule & Live Last-Sync Controller (America/New_York DST-Aware) -->
   <script>
     (function () {
-      const FOOTBALL_CRONS_UTC = [
-        { h: 8,  m: 2, days: [1, 2, 3, 4, 5], label: "3:02 AM EST Pulse" },
-        { h: 14, m: 2, days: [4],             label: "Thu 9:02 AM 6-Pack Lock" },
-        { h: 16, m: 2, days: [1, 2, 3, 4, 5], label: "11:02 AM EST Pulse" },
-        { h: 0,  m: 2, days: [1, 2, 3, 4, 5, 6], label: "7:02 PM EST Pulse / Prime Lock" },
-        { h: 16, m: 2, days: [6],             label: "Sat 11:02 AM NCAA Lock" },
-        { h: 19, m: 2, days: [6],             label: "Sat 2:02 PM NCAA Lock" },
-        { h: 22, m: 2, days: [6],             label: "Sat 5:02 PM NCAA Lock" },
-        { h: 1,  m: 2, days: [0],             label: "Sat 8:02 PM NCAA Lock" },
-        { h: 13, m: 2, days: [0],             label: "Sun 8:02 AM NFL Board" },
-        { h: 17, m: 2, days: [0],             label: "Sun 12:02 PM NFL Early Lock" },
-        { h: 20, m: 2, days: [0],             label: "Sun 3:02 PM NFL Late Lock" }
+      // Mirrors live America/New_York schedule 1:1 (EST/EDT auto-tracked)
+      const FOOTBALL_CRONS_ET = [
+        { hours: [11, 19],          m: 2,  days: [1, 2, 3, 4, 5], months: null,                   label: "Mon–Fri Consensus Odds Lock" },
+        { hours: [9],               m: 2,  days: [4],             months: null,                   label: "Thu 9:02 AM 6-Pack Lock" },
+        { hours: [11, 14, 17, 20],  m: 2,  days: [6],             months: null,                   label: "Sat NCAA Consensus Lock" },
+        { hours: [8, 12, 15, 19],   m: 2,  days: [0],             months: null,                   label: "Sun NFL Consensus Lock" },
+        { hours: [3, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23], m: 32, days: null, months: [9, 10, 11, 12, 1, 2], label: "Hourly Live Odds & ML Pulse" }
       ];
-      const HOOPS_CRONS_UTC = [
-        { h: 14, m: 17, days: null, label: "Morning Slate" },
-        { h: 16, m: 43, days: null, label: "Midday Lock" },
-        { h: 22, m: 41, days: null, label: "East/Central Prime Lock" },
-        { h: 1, m: 47, days: null, label: "West Coast Late Lock" }
+      const HOOPS_CRONS_ET = [
+        { hours: [8, 11, 17, 20],   m: 45, days: null, months: [11, 12, 1, 2, 3, 4], label: "Tip-Off Consensus Lock" },
+        { hours: [1, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23], m: 15, days: null, months: [11, 12, 1, 2, 3, 4], label: "Hourly Live Odds & ML Pulse" }
       ];
       const syncCache = { football: null, ncaab: null };
+
+      const DOW_MAP = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+      const NY_FMT = (typeof Intl !== "undefined" && Intl.DateTimeFormat)
+        ? new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/New_York",
+            year: "numeric", month: "2-digit", day: "2-digit",
+            weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+          })
+        : null;
+
+      function getNyParts(dt) {
+        if (!NY_FMT) {
+          const est = new Date(dt.getTime() - 5 * 3600000);
+          return {
+            y: est.getUTCFullYear(), mo: est.getUTCMonth() + 1, d: est.getUTCDate(),
+            dow: est.getUTCDay(), h: est.getUTCHours(), mi: est.getUTCMinutes()
+          };
+        }
+        const out = {};
+        const parts = NY_FMT.formatToParts(dt);
+        for (let i = 0; i < parts.length; i++) out[parts[i].type] = parts[i].value;
+        return {
+          y: Number(out.year), mo: Number(out.month), d: Number(out.day),
+          dow: DOW_MAP[out.weekday] !== undefined ? DOW_MAP[out.weekday] : 0,
+          h: Number(out.hour) % 24, mi: Number(out.minute)
+        };
+      }
+
+      function nyWallClockToUtcMs(y, mo, d, h, mi) {
+        let guess = Date.UTC(y, mo - 1, d, h + 5, mi, 0);
+        for (let iter = 0; iter < 2; iter++) {
+          const p = getNyParts(new Date(guess));
+          const diff = Date.UTC(y, mo - 1, d, h, mi, 0) - Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, 0);
+          if (diff === 0) break;
+          guess += diff;
+        }
+        return guess;
+      }
 
       function getActiveSportSafe() {
         return (typeof AppState !== "undefined" && AppState.activeSport === "ncaab") ? "ncaab" : "football";
       }
 
-      function computeNextRunUtc(sport) {
-        const rules = (sport === "ncaab") ? HOOPS_CRONS_UTC : FOOTBALL_CRONS_UTC;
-        const now = new Date();
+      function computeNextRunUtc(sport, refNowMs) {
+        const rules = (sport === "ncaab") ? HOOPS_CRONS_ET : FOOTBALL_CRONS_ET;
+        const nowMs = (typeof refNowMs === "number") ? refNowMs : Date.now();
+        const nyStart = getNyParts(new Date(nowMs));
         let bestMs = Infinity;
         let bestLabel = "";
         for (let dayOff = 0; dayOff <= 7; dayOff++) {
-          const base = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + dayOff, 0, 0, 0));
-          const dow = base.getUTCDay();
+          const cal = new Date(Date.UTC(nyStart.y, nyStart.mo - 1, nyStart.d + dayOff, 12, 0, 0));
+          const cy = cal.getUTCFullYear();
+          const cmo = cal.getUTCMonth() + 1;
+          const cd = cal.getUTCDate();
+          const cdow = cal.getUTCDay();
           for (let i = 0; i < rules.length; i++) {
             const r = rules[i];
-            if (r.days && !r.days.includes(dow)) continue;
-            const candMs = Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate(), r.h, r.m, 0);
-            if (candMs > now.getTime() + 15000 && candMs < bestMs) {
-              bestMs = candMs;
-              bestLabel = r.label;
+            if (r.months && !r.months.includes(cmo)) continue;
+            if (r.days && !r.days.includes(cdow)) continue;
+            for (let j = 0; j < r.hours.length; j++) {
+              const candMs = nyWallClockToUtcMs(cy, cmo, cd, r.hours[j], r.m);
+              if (candMs > nowMs + 15000 && candMs < bestMs) {
+                bestMs = candMs;
+                bestLabel = r.label;
+              }
             }
           }
         }
@@ -2571,8 +2609,8 @@
         return fmtTimeLocal(dt.getTime()) + " (" + ago + ")";
       }
 
-      function fmtCountdown(targetMs) {
-        if (!isFinite(targetMs)) return "--";
+      function fmtCountdown(targetMs, sport) {
+        if (!isFinite(targetMs)) return (sport === "ncaab") ? "Off-Season (Nov–Apr)" : "--";
         const diffMin = Math.max(1, Math.round((targetMs - Date.now()) / 60000));
         const h = Math.floor(diffMin / 60);
         const m = diffMin % 60;
@@ -2600,8 +2638,8 @@
         const sumEl = document.getElementById("sched-inline-summary");
         if (sumEl) {
           sumEl.textContent = isCbb
-            ? "Men's CBB (4x Daily): 9:17 AM, 11:43 AM, 5:41 PM & 8:47 PM EST"
-            : "Football: Mon–Fri 3:02a/11:02a/7:02p (+Thu 9:02a Lock) | Sat 11:02a–8:02p | Sun 8:02a/12:02p/3:02p/7:02p EST";
+            ? "Men's CBB: Hourly Live Odds (:15, 9:15a–11:15p + 1:15a) | Tip-Off Locks: 8:45a, 11:45a, 5:45p & 8:45p ET"
+            : "Football: Hourly Live Odds (:32, 8:32a–11:32p + 3:32a) | Consensus Locks (:02) & 30m METAR Weather ET";
         }
 
         const fbCard = document.getElementById("sched-card-football");
@@ -2623,7 +2661,7 @@
         const nextEl = document.getElementById("sched-next-run");
         if (nextEl) {
           const nxt = computeNextRunUtc(sport);
-          nextEl.textContent = fmtCountdown(nxt.ms);
+          nextEl.textContent = fmtCountdown(nxt.ms, sport);
           nextEl.title = nxt.label;
         }
       }
