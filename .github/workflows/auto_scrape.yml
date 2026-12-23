@@ -4,12 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Run mode (full = odds + models + ledger | weather_only = $0 30-min METAR/NWS refresh)'
+        description: 'Run mode (full = Odds API + models | free_odds = $0 theScore+ESPN ML + models | weather_only = $0 30-min METAR/NWS)'
         required: false
         default: 'full'
         type: choice
         options:
           - full
+          - free_odds
           - weather_only
 
 permissions:
@@ -44,6 +45,8 @@ jobs:
         run: |
           if [ "${{ inputs.mode }}" = "weather_only" ]; then
             python -u scraper.py --weather-refresh
+          elif [ "${{ inputs.mode }}" = "free_odds" ]; then
+            python -u scraper.py --free-odds
           else
             python -u scraper.py --once
           fi
