@@ -1,0 +1,51 @@
+name: DixPix 30-Min Pre-Kickoff Local Weather Check ($0 Credits)
+
+on:
+  schedule:
+    # Runs every 30 minutes (:11 & :41) during game windows (11 AM - 11 PM EST = 16:00 - 04:00 UTC)
+    # Uses ZERO Odds API credits; exits in ~3 seconds with no commit if no outdoor game is within 3.5h of kickoff.
+    - cron: '11,41 16-23,0-4 * 9,10,11,12,1,2 *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dixpix-football-scraper
+  cancel-in-progress: false
+
+jobs:
+  weather-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install --quiet requests
+
+      - name: Run $0 30-Min NOAA METAR/SPECI & NWS Alerts Pre-Kickoff Check
+        env:
+          GITHUB_ACTIONS: "true"
+        run: python -u scraper.py --weather-refresh
+
+      - name: Commit & Push Updated data.json (only if imminent outdoor weather shifted)
+        run: |
+          git config user.name "DixPix Weather Bot"
+          git config user.email "actions@github.com"
+          git add data.json
+          if git diff --staged --quiet; then
+            echo "No imminent outdoor weather changes."
+            exit 0
+          fi
+          git commit -m "30m METAR/NWS pre-kickoff weather verification (data.json)"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push && break
+            sleep 5
+          done
