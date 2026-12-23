@@ -2747,10 +2747,179 @@ def build_hoops_payload(free_only=False):
             "props_board": props_board,
         })
 
-    # Assign Flagship 6-Pack & Porky's 6-Pack Fades by VERIFIED BLOCK 3 + AUTO POSTSEASON PRIORITY (v337.1)
+    # LIVE IN-PROGRESS CARRY-FORWARD (v337.6):
+    # Keep started / in-progress CBB games on hoops_data.json["games"] (with frozen pre-tip lines)
+    # even after theScore/Odds API drops them at tip-off, until ESPN/theScore marks them FINAL!
+    carried_live = 0
+    old_games_list = [og for og in (old_payload.get("games") or []) if isinstance(og, dict) and og.get("game_id")]
+
+    def _is_already_in_slate(g_id, a_c, h_c, a_f, h_f, c_dt):
+        if g_id and g_id in seen_gids:
+            return True
+        for sa_c, sh_c, sa_f, sh_f, s_dt in seen_active_items:
+            if _hoops_teams_match_unordered(a_c, h_c, a_f, h_f, sa_c, sh_c, sa_f, sh_f) and _hoops_within_window(c_dt, s_dt, 36):
+                return True
+        return False
+
+    def _is_game_finished(a_c, h_c, a_f, h_f, d_iso):
+        ev_c = lookup_espn_hoops_event(espn_lookup, a_c, h_c, a_f, h_f, date_iso=d_iso)
+        if ev_c and (ev_c.get("state") == "post" or ev_c.get("completed")):
+            return True, ev_c
+        ts_f = lookup_thescore_hoops_final(ts_lookup, d_iso, a_c, h_c, a_f, h_f)
+        if ts_f:
+            return True, ts_f
+        return False, ev_c
+
+    for og in old_games_list:
+        o_gid = og.get("game_id", "")
+        o_ac = canon_hoops_code(og.get("away_team", ""))
+        o_hc = canon_hoops_code(og.get("home_team", ""))
+        o_af = og.get("away_full_name") or o_ac
+        o_hf = og.get("home_full_name") or o_hc
+        o_comm = normalize_utc_iso(og.get("commence_time") or "")
+        o_dt = _parse_utc_iso(o_comm)
+        if not o_dt:
+            continue
+        if _is_already_in_slate(o_gid, o_ac, o_hc, o_af, o_hf, o_dt):
+            continue
+        hrs_since = (now_utc - o_dt).total_seconds() / 3600.0
+        d_iso_o = o_comm[:10]
+        is_fin, ev_o = _is_game_finished(o_ac, o_hc, o_af, o_hf, d_iso_o)
+        if is_fin:
+            continue
+        is_live_espn = bool(ev_o and ev_o.get("state") == "in")
+        if not (is_live_espn or (0.0 <= hrs_since <= 4.5)):
+            continue
+        games_slate.append(og)
+        seen_gids.add(o_gid)
+        seen_active_items.append((o_ac, o_hc, o_af, o_hf, o_dt))
+        carried_live += 1
+
+    # Self-heal fallback: if a live game was already dropped from old_games on an earlier run
+    # (only surviving in historical_ledger.entries with pre_tip_snapshot), restore it to games_slate until FINAL!
+    for l_gid, l_ent in (old_ledger_by_id or {}).items():
+        if not isinstance(l_ent, dict) or l_ent.get("status") == "FINAL":
+            continue
+        snap = l_ent.get("pre_tip_snapshot")
+        if not isinstance(snap, dict) or not snap.get("v250_model"):
+            continue
+        l_ac = canon_hoops_code(l_ent.get("away_team", ""))
+        l_hc = canon_hoops_code(l_ent.get("home_team", ""))
+        l_af = l_ent.get("away_full_name") or l_ac
+        l_hf = l_ent.get("home_full_name") or l_hc
+        l_comm = normalize_utc_iso(l_ent.get("commence_time") or "")
+        l_dt = _parse_utc_iso(l_comm)
+        if not l_dt:
+            continue
+        if _is_already_in_slate(l_gid, l_ac, l_hc, l_af, l_hf, l_dt):
+            continue
+        hrs_since = (now_utc - l_dt).total_seconds() / 3600.0
+        d_iso_l = l_comm[:10]
+        is_fin, ev_l = _is_game_finished(l_ac, l_hc, l_af, l_hf, d_iso_l)
+        if is_fin:
+            continue
+        is_live_espn = bool(ev_l and ev_l.get("state") == "in")
+        if not (is_live_espn or (0.0 <= hrs_since <= 4.5)):
+            continue
+        vm_l = dict(snap.get("v250_model") or {})
+        v_hsp = float(snap.get("vegas_home_sp") if snap.get("vegas_home_sp") is not None else vm_l.get("vegas_home_sp", 0.0))
+        v_tot = float(snap.get("vegas_tot") if snap.get("vegas_tot") is not None else vm_l.get("vegas_tot", 144.5))
+        o_hsp = snap.get("open_home_sp")
+        o_tot = snap.get("open_tot")
+        sr_l = l_ent.get("spread_record") or {}
+        tr_l = l_ent.get("total_record") or {}
+        mr_l = l_ent.get("ml_record") or {}
+        pick_h = bool(vm_l.get("pick_home", sr_l.get("is_home", True)))
+        sp_tier = str(sr_l.get("tier_badge") or vm_l.get("sp_tier") or "TOO_CLOSE")
+        tot_tier = str(tr_l.get("tier_badge") or vm_l.get("tot_tier") or "TOO_CLOSE")
+        sp_opp_b = "DIVERGENCE" if sp_tier == "DIVERGENCE" else "TOO_CLOSE"
+        re_props = [
+            {
+                "player": f"{l_hc} Spread ({v_hsp:+.1f})",
+                "team": l_hc, "market_type": "spread", "is_home_spread": True, "is_away_player": False,
+                "base_line": v_hsp, "open_line": o_hsp, "base_odds_over": -110, "base_odds_under": -110,
+                "tier_badge": sp_tier if pick_h else sp_opp_b,
+                "divergence_quarantined": (sp_tier == "DIVERGENCE"),
+                "conv_tier": vm_l.get("conv_tier", "") if pick_h else "",
+                "conv_label": vm_l.get("conv_label", "") if pick_h else "",
+                "conv_priority": vm_l.get("conv_priority", 0.0) if pick_h else 0.0,
+            },
+            {
+                "player": f"{l_ac} Spread ({-v_hsp:+.1f})",
+                "team": l_ac, "market_type": "spread", "is_home_spread": False, "is_away_player": True,
+                "base_line": -v_hsp, "open_line": (-float(o_hsp) if o_hsp is not None else None), "base_odds_over": -110, "base_odds_under": -110,
+                "tier_badge": sp_tier if (not pick_h) else sp_opp_b,
+                "divergence_quarantined": (sp_tier == "DIVERGENCE"),
+                "conv_tier": vm_l.get("conv_tier", "") if (not pick_h) else "",
+                "conv_label": vm_l.get("conv_label", "") if (not pick_h) else "",
+                "conv_priority": vm_l.get("conv_priority", 0.0) if (not pick_h) else 0.0,
+            },
+            {
+                "player": f"{l_ac}@{l_hc} Total ({vm_l.get('tot_dir', tr_l.get('direction', 'O'))} {v_tot})",
+                "team": l_hc, "market_type": "total", "is_away_player": False,
+                "base_line": v_tot, "open_line": o_tot, "base_odds_over": -110, "base_odds_under": -110,
+                "tier_badge": tot_tier,
+                "divergence_quarantined": (tot_tier == "DIVERGENCE"),
+                "conv_tier": "TOT_SMASH" if tot_tier == "SMASH" else "",
+                "conv_label": vm_l.get("tot_trigger_label", ""),
+                "conv_priority": vm_l.get("tot_priority", 0.0),
+            },
+        ]
+        ml_odds_l = mr_l.get("ml_odds")
+        if ml_odds_l is not None:
+            ml_tm = canon_hoops_code(mr_l.get("pick_team") or l_hc)
+            ml_is_h = (ml_tm == l_hc)
+            ml_px = int(round(float(ml_odds_l)))
+            re_props.append({
+                "player": f"{ml_tm} ML ({ml_px:+d})",
+                "team": ml_tm, "market_type": "moneyline", "is_away_player": (not ml_is_h),
+                "base_line": 0.0, "base_odds_over": ml_px, "base_odds_under": -110,
+                "is_underdog": (ml_px > 0),
+                "divergence_quarantined": (sp_tier == "DIVERGENCE"),
+                "tier_badge": "DIVERGENCE" if sp_tier == "DIVERGENCE" else "",
+            })
+        env_l = dict(snap.get("environmental_payload") or {})
+        tt_l = dict(snap.get("team_telemetry") or {})
+        games_slate.append({
+            "game_id": l_gid, "league": "NCAAB",
+            "away_team": l_ac, "home_team": l_hc,
+            "away_full_name": l_af, "home_full_name": l_hf,
+            "unrated_team_alert": False,
+            "commence_time": l_comm, "tipoff_local_hour": 19,
+            "neutral_site": bool(snap.get("neutral_site", l_ent.get("neutral_site", False))),
+            "postseason_regime": l_ent.get("postseason_regime", "REGULAR"),
+            "tournament_round": "",
+            "odds_source": snap.get("odds_source", "locked_receipt"),
+            "open_home_sp": o_hsp, "open_tot": o_tot,
+            "spread_steam_home": round(v_hsp - float(o_hsp), 1) if o_hsp is not None else 0.0,
+            "total_steam": round(v_tot - float(o_tot), 1) if o_tot is not None else 0.0,
+            "venue_name": snap.get("venue_name") or env_l.get("venue_name") or l_ent.get("venue_name", ""),
+            "venue_city": env_l.get("venue_city", ""), "venue_state": env_l.get("venue_state", ""),
+            "venue_elev_m": snap.get("venue_elev_m", env_l.get("elevation_m", 180)),
+            "sightline_type": snap.get("sightline_type", env_l.get("sightline_type", "campus")),
+            "is_top25": bool((tt_l.get("home") or {}).get("poll_rank") or (tt_l.get("away") or {}).get("poll_rank")),
+            "home_conf": (tt_l.get("home") or {}).get("conference", ""),
+            "away_conf": (tt_l.get("away") or {}).get("conference", ""),
+            "environmental_payload": env_l,
+            "circadian_payload": dict(snap.get("circadian_payload") or {}),
+            "team_telemetry": tt_l,
+            "v250_model": vm_l,
+            "props_board": re_props,
+        })
+        seen_gids.add(l_gid)
+        seen_active_items.append((l_ac, l_hc, l_af, l_hf, l_dt))
+        carried_live += 1
+
+    if carried_live:
+        print(f"[LIVE CARRY-FORWARD - NCAAB] Kept {carried_live} in-progress Men's CBB game(s) on Picks Board with frozen pre-tip lines.", flush=True)
+
+    # Assign Flagship 6-Pack & Porky's 6-Pack Fades by VERIFIED BLOCK 3 + AUTO POSTSEASON PRIORITY (v337.6 — pre-tip only)
     cands = []
     porkys_by_gid = {}
     for g in games_slate:
+        _g_dt = _parse_utc_iso(g.get("commence_time"))
+        if _g_dt and now_utc >= _g_dt:
+            continue
         vm = g["v250_model"]
         sp_prio = float(vm.get("conv_priority", 0.0) or 0.0)
         tot_prio = float(vm.get("tot_priority", 0.0) or 0.0)
@@ -2834,7 +3003,7 @@ def build_hoops_payload(free_only=False):
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v337.5_ncaab_isolated_free_ml_clv_menage_txn_6pack",
+            "telemetry_version": "v337.6_ncaab_live_carry_free_ml_clv_menage_txn_6pack",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
             "key_1_credits_remaining": key_balances.get("key_1_remaining"),

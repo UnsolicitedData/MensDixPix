@@ -1908,3 +1908,183 @@ body,
     font-size: 10.5px;
   }
 }
+
+/* ==========================================================================
+   v2.4 LIVE IN-GAME ODDS SUBSCRIPTS & PLAY-BY-PLAY STREAM (WIN98 DARK)
+========================================================================== */
+.mc-live-sub {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  margin-top: -2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.insp-live-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--gold);
+  margin-top: 3px;
+  letter-spacing: 0.02em;
+}
+
+.live-play-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px;
+  background: #121212;
+  border: 1px solid #000000;
+  border-left: 3px solid var(--gold);
+  box-shadow: var(--bevel-well);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  min-width: 0;
+  max-width: 100%;
+}
+.live-play-strip.is-rz {
+  border-left-color: var(--red);
+}
+.live-play-strip .lps-sit {
+  flex-shrink: 0;
+  font-weight: 800;
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+}
+.live-play-strip.is-rz .lps-sit {
+  color: var(--red);
+}
+.live-play-strip .lps-txt {
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.live-insp-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.live-pbp-box {
+  background: var(--w97-face);
+  border: 1px solid #000000;
+  box-shadow: var(--bevel-out);
+  overflow: hidden;
+}
+
+.live-pbp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 9px;
+  background: var(--w97-title-graphite);
+  border-bottom: 1px solid #000000;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  color: #ffffff;
+  cursor: pointer;
+  user-select: none;
+}
+
+.live-pbp-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.live-pbp-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--emerald);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.live-pbp-wp {
+  color: var(--cyan);
+  font-weight: 700;
+  font-size: 10px;
+}
+
+.live-pbp-tog {
+  color: var(--text-2);
+  font-size: 9.5px;
+}
+
+.live-pbp-list {
+  background: var(--w97-well);
+  box-shadow: var(--bevel-well);
+  max-height: 152px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.live-pbp-row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 7px;
+  padding: 5px 8px;
+  border-bottom: 1px solid #1d1d1d;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+.live-pbp-row:last-child {
+  border-bottom: none;
+}
+.live-pbp-row.is-score {
+  background: #142218;
+  border-left: 2px solid var(--emerald);
+}
+.live-pbp-clk {
+  color: var(--text-3);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.live-pbp-txt {
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.live-pbp-row.is-score .live-pbp-txt {
+  color: #d7f2df;
+  font-weight: 700;
+}
+.live-pbp-sc {
+  color: var(--gold);
+  font-weight: 800;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.live-pbp-empty {
+  padding: 8px 10px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-2);
+}
+
+@media (max-width: 768px) {
+  .live-pbp-row {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    font-size: 10px;
+    padding: 4px 6px;
+  }
+}

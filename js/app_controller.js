@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v273.2 — SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v273.5 — NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -720,6 +720,539 @@ const ESPN_SCORE_CACHE = {
     gamesByMatchup: {}
 };
 
+// ==========================================
+// LIVE PLAY-BY-PLAY + IN-GAME ODDS SUBSCRIPT ENGINE (v273.3 — READ-ONLY BROWSER OVERLAY)
+// Never mutates data.json, hoops_data.json, pre-game locked lines, or Ledger receipts.
+// ==========================================
+const LIVE_STREAM_CACHE = {
+    SCORE_POLL_LIVE_MS: 15000,
+    SCORE_POLL_IDLE_MS: 60000,
+    PBP_POLL_MS: 15000,
+    LIVE_ODDS_POLL_MS: 25000,
+    lastLiveOddsSweepMs: 0,
+    pbpByEventId: {},
+    oddsByEventId: {},
+    pbpCollapsed: false,
+    loopStarted: false
+};
+
+function _espnSportPathsForLeague(league) {
+    const lg = String(league || "NFL").toUpperCase();
+    if (lg === "NCAAB" || lg === "CBB") {
+        return { sport: "basketball", league: "mens-college-basketball", isHoops: true };
+    }
+    if (lg === "NCAA" || lg === "NCAAF") {
+        return { sport: "football", league: "college-football", isHoops: false };
+    }
+    return { sport: "football", league: "nfl", isHoops: false };
+}
+
+function _parseAmericanOddsLive(rawVal) {
+    if (rawVal === null || rawVal === undefined || rawVal === "") return null;
+    if (typeof rawVal === "string") {
+        const s = rawVal.trim().toUpperCase();
+        if (s === "EVEN" || s === "EV" || s === "PK") return 100;
+        const n = Math.round(parseFloat(s.replace("+", "")));
+        return (!isNaN(n) && Math.abs(n) >= 100 && Math.abs(n) <= 100000) ? n : null;
+    }
+    const n = Math.round(Number(rawVal));
+    return (!isNaN(n) && Math.abs(n) >= 100 && Math.abs(n) <= 100000) ? n : null;
+}
+
+function _parseFloatLive(rawVal) {
+    if (rawVal === null || rawVal === undefined || rawVal === "") return null;
+    if (typeof rawVal === "string") {
+        const s = rawVal.trim().toUpperCase();
+        if (s === "PK" || s === "EVEN" || s === "EV") return 0.0;
+        const n = parseFloat(s.replace(/^[OU]\s*/i, ""));
+        return (!isNaN(n) && isFinite(n)) ? n : null;
+    }
+    const n = Number(rawVal);
+    return (!isNaN(n) && isFinite(n)) ? n : null;
+}
+
+function _extractEspnLiveOddsFromList(oddsList, homeCode = "", awayCode = "", isHoops = false) {
+    if (!Array.isArray(oddsList) || oddsList.length === 0) return null;
+    const provRank = (od) => {
+        const prov = (od && od.provider) || {};
+        const nm = String(prov.name || prov.displayName || "").toLowerCase();
+        const pid = String(prov.id || "");
+        if (nm.includes("draftkings") || pid === "100") return 0;
+        if (nm.includes("espn") || pid === "58") return 1;
+        if (nm.includes("fanduel")) return 2;
+        if (nm.includes("betmgm") || nm.includes("mgm")) return 3;
+        if (nm.includes("caesars")) return 4;
+        return 20;
+    };
+
+    const sorted = oddsList.filter(x => x && typeof x === "object").sort((a, b) => provRank(a) - provRank(b));
+    const hc = String(homeCode || "").toUpperCase();
+    const ac = String(awayCode || "").toUpperCase();
+    const minTot = isHoops ? 80 : 14;
+    const maxTot = isHoops ? 260 : 120;
+
+    const readNestedLine = (blk, sideKey) => {
+        const s = (blk && blk[sideKey]) || {};
+        for (const k of ["live", "current", "close"]) {
+            if (s[k] && typeof s[k] === "object") {
+                const lv = _parseFloatLive(s[k].line !== undefined ? s[k].line : s[k].point);
+                const ov = _parseAmericanOddsLive(s[k].odds !== undefined ? s[k].odds : s[k].american);
+                if (lv !== null || ov !== null) return { line: lv, odds: ov };
+            }
+        }
+        return { line: _parseFloatLive(s.line), odds: _parseAmericanOddsLive(s.odds) };
+    };
+
+    for (let i = 0; i < sorted.length; i++) {
+        const od = sorted[i];
+        const hBlk = od.homeTeamOdds || {};
+        const aBlk = od.awayTeamOdds || {};
+        const curBlk = od.current || {};
+        const psBlk = od.pointSpread || {};
+        const totBlk = od.total || {};
+        const mlBlk = od.moneyline || {};
+
+        // 1. Live / Current Spread (home perspective)
+        let homeSpread = null;
+        let homeSpreadOdds = _parseAmericanOddsLive(hBlk.spreadOdds);
+        let awaySpreadOdds = _parseAmericanOddsLive(aBlk.spreadOdds);
+
+        const psH = readNestedLine(psBlk, "home");
+        const psA = readNestedLine(psBlk, "away");
+        if (psH.line !== null) homeSpread = psH.line;
+        else if (psA.line !== null) homeSpread = -psA.line;
+        if (homeSpreadOdds === null && psH.odds !== null) homeSpreadOdds = psH.odds;
+        if (awaySpreadOdds === null && psA.odds !== null) awaySpreadOdds = psA.odds;
+
+        if (homeSpread === null && curBlk.pointSpread && curBlk.pointSpread.alternateDisplayValue) {
+            homeSpread = _parseFloatLive(curBlk.pointSpread.alternateDisplayValue);
+        }
+        if (homeSpread === null && od.details) {
+            const det = String(od.details).trim().toUpperCase();
+            if (det === "EVEN" || det === "PK") {
+                homeSpread = 0.0;
+            } else {
+                const dm = det.match(/^([A-Z0-9&.\-\s]+?)\s+([+-]?\d+(?:\.\d+)?)$/);
+                if (dm) {
+                    const tok = dm[1].trim();
+                    const v = _parseFloatLive(dm[2]);
+                    if (v !== null) {
+                        if (hc && (tok === hc || cleanTeamCode(tok) === hc)) homeSpread = v;
+                        else if (ac && (tok === ac || cleanTeamCode(tok) === ac)) homeSpread = -v;
+                    }
+                }
+            }
+        }
+        if (homeSpread === null && od.spread !== undefined && od.spread !== null) {
+            const rawSp = _parseFloatLive(od.spread);
+            if (rawSp !== null) {
+                if (hBlk.favorite === true) homeSpread = -Math.abs(rawSp);
+                else if (aBlk.favorite === true) homeSpread = Math.abs(rawSp);
+                else homeSpread = rawSp;
+            }
+        }
+
+        // 2. Live / Current Total
+        let total = null;
+        let overOdds = _parseAmericanOddsLive(od.overOdds);
+        let underOdds = _parseAmericanOddsLive(od.underOdds);
+        const tO = readNestedLine(totBlk, "over");
+        const tU = readNestedLine(totBlk, "under");
+        if (tO.line !== null && tO.line >= minTot && tO.line <= maxTot) total = tO.line;
+        else if (tU.line !== null && tU.line >= minTot && tU.line <= maxTot) total = tU.line;
+        if (overOdds === null && tO.odds !== null) overOdds = tO.odds;
+        if (underOdds === null && tU.odds !== null) underOdds = tU.odds;
+        if (total === null && curBlk.total && curBlk.total.alternateDisplayValue) {
+            const ct = _parseFloatLive(curBlk.total.alternateDisplayValue);
+            if (ct !== null && ct >= minTot && ct <= maxTot) total = ct;
+        }
+        if (total === null && od.overUnder !== undefined && od.overUnder !== null) {
+            const ou = _parseFloatLive(od.overUnder);
+            if (ou !== null && ou >= minTot && ou <= maxTot) total = ou;
+        }
+
+        // 3. Live / Current Moneyline
+        let homeMl = _parseAmericanOddsLive(hBlk.moneyLine);
+        let awayMl = _parseAmericanOddsLive(aBlk.moneyLine);
+        const mlH = readNestedLine(mlBlk, "home");
+        const mlA = readNestedLine(mlBlk, "away");
+        if (homeMl === null && mlH.odds !== null) homeMl = mlH.odds;
+        if (awayMl === null && mlA.odds !== null) awayMl = mlA.odds;
+        if (homeMl === null && curBlk.home && curBlk.home.moneyLine) homeMl = _parseAmericanOddsLive(curBlk.home.moneyLine);
+        if (awayMl === null && curBlk.away && curBlk.away.moneyLine) awayMl = _parseAmericanOddsLive(curBlk.away.moneyLine);
+
+        if (homeSpread !== null || total !== null || (homeMl !== null && awayMl !== null)) {
+            return {
+                homeSpread: homeSpread !== null ? Number(homeSpread.toFixed(1)) : null,
+                homeSpreadOdds,
+                awaySpreadOdds,
+                total: total !== null ? Number(total.toFixed(1)) : null,
+                overOdds,
+                underOdds,
+                homeMl,
+                awayMl,
+                providerName: String((od.provider && (od.provider.name || od.provider.displayName)) || "ESPN Live")
+            };
+        }
+    }
+    return null;
+}
+
+function getLiveOddsForEspnMatch(espnMatch) {
+    if (!espnMatch || espnMatch.state !== "in" || !espnMatch.eventId) return null;
+    const raw = LIVE_STREAM_CACHE.oddsByEventId[String(espnMatch.eventId)];
+    if (!raw) return null;
+    if (!espnMatch.swapped) return raw;
+    return {
+        homeSpread: raw.homeSpread !== null ? Number((-raw.homeSpread).toFixed(1)) : null,
+        homeSpreadOdds: raw.awaySpreadOdds,
+        awaySpreadOdds: raw.homeSpreadOdds,
+        total: raw.total,
+        overOdds: raw.overOdds,
+        underOdds: raw.underOdds,
+        homeMl: raw.awayMl,
+        awayMl: raw.homeMl,
+        providerName: raw.providerName
+    };
+}
+
+function renderLiveOddsSubscriptHTML(p, espnMatch, isInspector = false) {
+    if (!p || !espnMatch || espnMatch.state !== "in") return "";
+    const lo = getLiveOddsForEspnMatch(espnMatch);
+    if (!lo) return "";
+    const g = p.gameRecord || {};
+    let txt = "";
+    if (p.marketType === "spread" && lo.homeSpread !== null) {
+        const isH = Boolean(p.isHomeSpread);
+        const sideSp = isH ? lo.homeSpread : Number((-lo.homeSpread).toFixed(1));
+        const sidePx = isH ? lo.homeSpreadOdds : lo.awaySpreadOdds;
+        const pxStr = sidePx !== null ? ` (${sidePx > 0 ? "+" : ""}${sidePx})` : "";
+        txt = `LIVE ${fmtSigned(sideSp, 1)}${pxStr}`;
+    } else if (p.marketType === "total" && lo.total !== null) {
+        const isU = Number(p.projectedMean !== undefined ? p.projectedMean : p.baseLine) < Number(p.baseLine || 0);
+        const px = isU ? lo.underOdds : lo.overOdds;
+        const pxStr = px !== null ? ` (${px > 0 ? "+" : ""}${px})` : "";
+        txt = `LIVE ${isU ? "U" : "O"} ${lo.total.toFixed(1)}${pxStr}`;
+    } else if (p.marketType === "moneyline" && lo.homeMl !== null && lo.awayMl !== null) {
+        const isH = (p.pickTeamCode === g.homeTeam);
+        const mlVal = isH ? lo.homeMl : lo.awayMl;
+        txt = `LIVE ${mlVal > 0 ? "+" : ""}${mlVal}`;
+    }
+    if (!txt) return "";
+    const cls = isInspector ? "insp-live-sub" : "mc-live-sub";
+    const provTitle = `Live in-game line (${lo.providerName}) — pre-game line stays locked for model & Ledger`.replace(/"/g, "&quot;");
+    return `<div class="${cls}" title="${provTitle}">${txt}</div>`;
+}
+
+function renderCardLivePlayStripHTML(espnMatch) {
+    if (!espnMatch || espnMatch.state !== "in") return "";
+    const pbp = espnMatch.eventId ? LIVE_STREAM_CACHE.pbpByEventId[String(espnMatch.eventId)] : null;
+    const dd = (pbp && pbp.downDistance) || espnMatch.downDistance || "";
+    const lp = (pbp && pbp.lastPlayText) || espnMatch.lastPlayText || "";
+    if (!dd && !lp) return "";
+    const cleanDd = String(dd).replace(/</g, "&lt;");
+    const cleanLp = String(lp).replace(/</g, "&lt;");
+    const isRz = Boolean((pbp && pbp.isRedZone) || espnMatch.isRedZone);
+    return `
+        <div class="live-play-strip${isRz ? " is-rz" : ""}">
+            ${cleanDd ? `<span class="lps-sit">${isRz ? "RZ · " : ""}${cleanDd}</span>` : `<span class="lps-sit">LAST PLAY</span>`}
+            <span class="lps-txt" title="${cleanLp.replace(/"/g, "&quot;")}">${cleanLp || cleanDd}</span>
+        </div>
+    `;
+}
+
+window.toggleLivePbpFeed = function(event) {
+    if (event) { event.preventDefault(); event.stopPropagation(); }
+    LIVE_STREAM_CACHE.pbpCollapsed = !LIVE_STREAM_CACHE.pbpCollapsed;
+    if (AppState.activeSport === "ncaab") renderHoopsPickInspector();
+    else renderPickInspector();
+};
+
+async function _fetchEspnJsonFallback(urls) {
+    for (let i = 0; i < urls.length; i++) {
+        try {
+            const res = await fetch(urls[i], { cache: "no-store" });
+            if (res.ok) return await res.json();
+        } catch (e) {}
+    }
+    return null;
+}
+
+async function syncLiveGamePbp(league, espnMatch, force = false) {
+    if (!espnMatch || espnMatch.state !== "in" || !espnMatch.eventId) return;
+    const eid = String(espnMatch.eventId);
+    const now = Date.now();
+    const prev = LIVE_STREAM_CACHE.pbpByEventId[eid];
+    if (!force && prev && (now - prev.lastFetchMs < LIVE_STREAM_CACHE.PBP_POLL_MS - 1000)) return;
+    LIVE_STREAM_CACHE.pbpByEventId[eid] = Object.assign({ lastFetchMs: now, plays: [] }, prev || {}, { lastFetchMs: now });
+
+    const sp = _espnSportPathsForLeague(league);
+    const data = await _fetchEspnJsonFallback([
+        `https://site.api.espn.com/apis/site/v2/sports/${sp.sport}/${sp.league}/summary?event=${eid}`,
+        `https://site.web.api.espn.com/apis/site/v2/sports/${sp.sport}/${sp.league}/summary?event=${eid}`
+    ]);
+    if (!data || typeof data !== "object") return;
+
+    const playsOut = [];
+    let downDistance = espnMatch.downDistance || "";
+    let isRedZone = Boolean(espnMatch.isRedZone);
+
+    if (sp.isHoops) {
+        const rawPlays = Array.isArray(data.plays) ? data.plays : [];
+        const recent = rawPlays.slice(-14).reverse();
+        recent.forEach(pl => {
+            if (!pl || !pl.text) return;
+            const pLbl = (pl.period && (pl.period.displayValue || `H${pl.period.number || 1}`)) || "";
+            const clk = (pl.clock && pl.clock.displayValue) || "";
+            playsOut.push({
+                id: String(pl.id || ""),
+                clock: clk,
+                period: pLbl,
+                text: String(pl.text || "").trim(),
+                awayScore: pl.awayScore !== undefined ? Number(pl.awayScore) : null,
+                homeScore: pl.homeScore !== undefined ? Number(pl.homeScore) : null,
+                scoringPlay: Boolean(pl.scoringPlay)
+            });
+        });
+    } else {
+        const drives = data.drives || {};
+        const curDrv = drives.current || null;
+        const prevDrvs = Array.isArray(drives.previous) ? drives.previous : [];
+        let combined = [];
+        if (prevDrvs.length > 0 && Array.isArray(prevDrvs[prevDrvs.length - 1].plays)) {
+            combined = combined.concat(prevDrvs[prevDrvs.length - 1].plays.slice(-5));
+        }
+        if (curDrv && Array.isArray(curDrv.plays)) {
+            combined = combined.concat(curDrv.plays);
+        }
+        if (combined.length === 0 && Array.isArray(data.plays)) {
+            combined = data.plays;
+        }
+        combined.slice(-12).reverse().forEach(pl => {
+            if (!pl || !pl.text) return;
+            const pNum = (pl.period && pl.period.number) || "";
+            const clk = (pl.clock && pl.clock.displayValue) || "";
+            const endDown = (pl.end && pl.end.shortDownDistanceText) || (pl.start && pl.start.shortDownDistanceText) || "";
+            if (!downDistance && endDown) downDistance = endDown;
+            if (pl.end && Number(pl.end.yardsToEndzone) > 0 && Number(pl.end.yardsToEndzone) <= 20) isRedZone = true;
+            playsOut.push({
+                id: String(pl.id || ""),
+                clock: clk,
+                period: pNum ? `Q${pNum}` : "",
+                text: String(pl.text || "").trim(),
+                awayScore: pl.awayScore !== undefined ? Number(pl.awayScore) : null,
+                homeScore: pl.homeScore !== undefined ? Number(pl.homeScore) : null,
+                scoringPlay: Boolean(pl.scoringPlay)
+            });
+        });
+    }
+
+    // Live Win Probability from ESPN Summary
+    let homeWinPct = null;
+    if (Array.isArray(data.winprobability) && data.winprobability.length > 0) {
+        const lastWp = data.winprobability[data.winprobability.length - 1];
+        if (lastWp && lastWp.homeWinPercentage !== undefined && lastWp.homeWinPercentage !== null) {
+            homeWinPct = Number((Number(lastWp.homeWinPercentage) * 100).toFixed(1));
+        }
+    }
+
+    // Freshen score/clock directly from Summary header if ahead of scoreboard!
+    const hdrComp = (data.header && Array.isArray(data.header.competitions) && data.header.competitions[0]) || null;
+    let scoreChanged = false;
+    if (hdrComp && Array.isArray(hdrComp.competitors)) {
+        const hC = hdrComp.competitors.find(c => c.homeAway === "home");
+        const aC = hdrComp.competitors.find(c => c.homeAway === "away");
+        const hS = hC && hC.score !== undefined ? parseFloat(hC.score) : NaN;
+        const aS = aC && aC.score !== undefined ? parseFloat(aC.score) : NaN;
+        const stH = hdrComp.status || {};
+        const stType = stH.type || {};
+        if (!isNaN(hS) && !isNaN(aS)) {
+            const effH = espnMatch.swapped ? aS : hS;
+            const effA = espnMatch.swapped ? hS : aS;
+            if (effH !== espnMatch.homeScore || effA !== espnMatch.awayScore) {
+                espnMatch.homeScore = effH;
+                espnMatch.awayScore = effA;
+                espnMatch.scoreStr = `${espnMatch.awayCode} ${effA} - ${espnMatch.homeCode} ${effH}`;
+                scoreChanged = true;
+            }
+        }
+        if (stType.shortDetail && stType.shortDetail !== espnMatch.shortDetail) {
+            espnMatch.shortDetail = stType.shortDetail;
+            espnMatch.period = Number(stH.period || espnMatch.period || 1);
+            espnMatch.displayClock = String(stH.displayClock || "");
+            espnMatch.elapsedFrac = parseLiveElapsedFrac(espnMatch.period, espnMatch.displayClock, espnMatch.shortDetail, sp.isHoops ? "ncaab" : "football");
+            scoreChanged = true;
+        }
+        if (stType.state === "post") {
+            espnMatch.state = "post";
+            scoreChanged = true;
+        }
+    }
+
+    // Opportunistically harvest live odds from Summary pickcenter if present
+    const sumOdds = _extractEspnLiveOddsFromList(data.pickcenter || data.odds, espnMatch.swapped ? espnMatch.awayCode : espnMatch.homeCode, espnMatch.swapped ? espnMatch.homeCode : espnMatch.awayCode, sp.isHoops);
+    if (sumOdds) {
+        LIVE_STREAM_CACHE.oddsByEventId[eid] = Object.assign({ lastFetchMs: now }, sumOdds);
+    }
+
+    const lastPlayText = playsOut.length > 0 ? playsOut[0].text : (espnMatch.lastPlayText || "");
+    const sig = `${playsOut.length}:${playsOut[0] ? playsOut[0].id + playsOut[0].text : ""}:${homeWinPct}:${espnMatch.scoreStr}:${espnMatch.shortDetail}`;
+    const prevSig = prev ? prev.sig : "";
+
+    LIVE_STREAM_CACHE.pbpByEventId[eid] = {
+        lastFetchMs: now,
+        sig,
+        plays: playsOut,
+        lastPlayText,
+        downDistance,
+        isRedZone,
+        homeWinPct,
+        awayWinPct: homeWinPct !== null ? Number((100.0 - homeWinPct).toFixed(1)) : null
+    };
+
+    if (sig !== prevSig || scoreChanged || force) {
+        if (sp.isHoops && AppState.activeSport === "ncaab") {
+            renderHoopsPickInspector();
+            if (scoreChanged || (lastPlayText && lastPlayText !== espnMatch.lastPlayText)) {
+                espnMatch.lastPlayText = lastPlayText;
+                renderHoopsPicksFeed();
+                renderHoopsLiveBottomTicker();
+            }
+        } else if (!sp.isHoops && AppState.activeSport === "football") {
+            renderPickInspector();
+            if (scoreChanged || (lastPlayText && lastPlayText !== espnMatch.lastPlayText)) {
+                espnMatch.lastPlayText = lastPlayText;
+                espnMatch.downDistance = downDistance;
+                renderPicksFeed();
+                renderLiveBottomTicker();
+            }
+        }
+    }
+}
+
+async function syncLiveOddsForActiveSport(force = false) {
+    const now = Date.now();
+    if (!force && (now - LIVE_STREAM_CACHE.lastLiveOddsSweepMs < LIVE_STREAM_CACHE.LIVE_ODDS_POLL_MS - 1000)) return;
+    LIVE_STREAM_CACHE.lastLiveOddsSweepMs = now;
+
+    const targets = [];
+    const seenIds = new Set();
+
+    if (AppState.activeSport === "ncaab") {
+        (HoopsState.processedGames || []).forEach(g => {
+            const m = getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName, g.slateDate);
+            if (m && m.state === "in" && m.eventId && !seenIds.has(String(m.eventId))) {
+                seenIds.add(String(m.eventId));
+                targets.push({ league: "NCAAB", eventId: String(m.eventId), homeCode: m.swapped ? m.awayCode : m.homeCode, awayCode: m.swapped ? m.homeCode : m.awayCode });
+            }
+        });
+    } else {
+        (AppState.processedGames || []).forEach(g => {
+            const m = getEspnScoreMatch(g.league, g.matchup, g.awayFullName, g.homeFullName);
+            if (m && m.state === "in" && m.eventId && !seenIds.has(String(m.eventId))) {
+                seenIds.add(String(m.eventId));
+                targets.push({ league: g.league || "NFL", eventId: String(m.eventId), homeCode: m.swapped ? m.awayCode : m.homeCode, awayCode: m.swapped ? m.homeCode : m.awayCode });
+            }
+        });
+    }
+
+    if (targets.length === 0) return;
+
+    let anyUpdated = false;
+    const batch = targets.slice(0, 14);
+    await Promise.allSettled(batch.map(async t => {
+        const sp = _espnSportPathsForLeague(t.league);
+        const url = `https://sports.core.api.espn.com/v2/sports/${sp.sport}/leagues/${sp.league}/events/${t.eventId}/competitions/${t.eventId}/odds`;
+        try {
+            const r = await fetch(url, { cache: "no-store" });
+            if (!r.ok) return;
+            const j = await r.json();
+            const items = Array.isArray(j.items) ? j.items : [];
+            const parsed = _extractEspnLiveOddsFromList(items, t.homeCode, t.awayCode, sp.isHoops);
+            if (!parsed) return;
+            const prev = LIVE_STREAM_CACHE.oddsByEventId[t.eventId];
+            const prevKey = prev ? `${prev.homeSpread}|${prev.total}|${prev.homeMl}|${prev.awayMl}` : "";
+            const nextKey = `${parsed.homeSpread}|${parsed.total}|${parsed.homeMl}|${parsed.awayMl}`;
+            LIVE_STREAM_CACHE.oddsByEventId[t.eventId] = Object.assign({ lastFetchMs: now }, parsed);
+            if (nextKey !== prevKey) anyUpdated = true;
+        } catch (e) {}
+    }));
+
+    if (anyUpdated) {
+        if (AppState.activeSport === "ncaab") {
+            renderHoopsPicksFeed();
+            renderHoopsPickInspector();
+        } else {
+            renderPicksFeed();
+            renderPickInspector();
+        }
+    }
+}
+
+function syncSelectedLivePbp(force = false) {
+    if (AppState.activeSport === "ncaab") {
+        const p = (HoopsState.processedProps || []).find(x => x.propKey === HoopsState.selectedPropKey)
+            || (HoopsState.flagshipFivePack && HoopsState.flagshipFivePack[0])
+            || (HoopsState.processedProps && HoopsState.processedProps[0]);
+        if (!p || !p.gameRecord) return;
+        const g = p.gameRecord;
+        const m = getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName, g.slateDate);
+        if (m && m.state === "in" && m.eventId) syncLiveGamePbp("NCAAB", m, force);
+    } else {
+        const p = (AppState.processedProps || []).find(x => x.propKey === AppState.selectedPropKey)
+            || (AppState.flagshipFivePack && AppState.flagshipFivePack[0])
+            || (AppState.processedProps && AppState.processedProps[0]);
+        if (!p || !p.gameRecord) return;
+        const g = p.gameRecord;
+        const m = getEspnScoreMatch(g.league, g.matchup, g.awayFullName, g.homeFullName);
+        if (m && m.state === "in" && m.eventId) syncLiveGamePbp(g.league, m, force);
+    }
+}
+
+function hasLiveOrImminentGamesActiveSport() {
+    const now = Date.now();
+    if (AppState.activeSport === "ncaab") {
+        const list = (HoopsState.espnScoreCache && HoopsState.espnScoreCache.eventsList) || [];
+        if (list.some(x => x && x.baseObj && x.baseObj.state === "in")) return true;
+        return (HoopsState.processedGames || []).some(g => {
+            const ms = g.commenceTime ? Date.parse(g.commenceTime) : NaN;
+            return !isNaN(ms) && ms <= now + 5 * 60000 && ms >= now - 3.5 * 3600000 && !isHoopsGameFinal(g);
+        });
+    }
+    const vals = Object.values(ESPN_SCORE_CACHE.gamesByMatchup || {});
+    if (vals.some(v => v && v.state === "in")) return true;
+    return (AppState.processedGames || []).some(g => {
+        const ms = g.commenceTime ? Date.parse(g.commenceTime) : NaN;
+        return !isNaN(ms) && ms <= now + 5 * 60000 && ms >= now - 4.5 * 3600000 && !isGameCompletedFinal(g);
+    });
+}
+
+function startAdaptiveLiveLoop() {
+    if (LIVE_STREAM_CACHE.loopStarted) return;
+    LIVE_STREAM_CACHE.loopStarted = true;
+    setInterval(() => {
+        if (document.hidden) return;
+        const liveMode = hasLiveOrImminentGamesActiveSport();
+        if (AppState.activeSport === "ncaab") {
+            if (liveMode) {
+                syncEspnHoopsLiveScores(false, true);
+                syncSelectedLivePbp(false);
+                syncLiveOddsForActiveSport(false);
+            } else {
+                syncEspnHoopsLiveScores(false, false);
+            }
+        } else {
+            if (liveMode) {
+                syncEspnLiveScores(false, true);
+                syncSelectedLivePbp(false);
+                syncLiveOddsForActiveSport(false);
+            } else {
+                syncEspnLiveScores(false, false);
+            }
+        }
+    }, LIVE_STREAM_CACHE.SCORE_POLL_LIVE_MS);
+}
+
 function getEspnScoreMatch(league, matchupKey, awayFull = "", homeFull = "") {
     const lg = String(league || "NFL").toUpperCase();
     if (matchupKey) {
@@ -862,10 +1395,55 @@ function renderLiveInspectorBannerHTML(espnMatch, opts) {
     if (!espnMatch || espnMatch.state !== "in") return "";
     const st = evalLiveProjectionStatus(espnMatch, opts);
     const clk = espnMatch.shortDetail || "LIVE";
+    const eid = espnMatch.eventId ? String(espnMatch.eventId) : "";
+    const pbp = eid ? LIVE_STREAM_CACHE.pbpByEventId[eid] : null;
+    const plays = (pbp && Array.isArray(pbp.plays)) ? pbp.plays : [];
+    const dd = (pbp && pbp.downDistance) || espnMatch.downDistance || "";
+    const isRz = Boolean((pbp && pbp.isRedZone) || espnMatch.isRedZone);
+    const wpHome = (pbp && pbp.homeWinPct !== null && pbp.homeWinPct !== undefined)
+        ? (espnMatch.swapped ? pbp.awayWinPct : pbp.homeWinPct)
+        : null;
+    const wpAway = wpHome !== null ? Number((100.0 - wpHome).toFixed(1)) : null;
+    const wpTag = wpHome !== null
+        ? `<span class="live-pbp-wp">ESPN Win%: ${espnMatch.awayCode} ${wpAway.toFixed(0)}% · ${espnMatch.homeCode} ${wpHome.toFixed(0)}%</span>`
+        : "";
+    const collapsed = Boolean(LIVE_STREAM_CACHE.pbpCollapsed);
+
+    const playsHTML = plays.length > 0
+        ? plays.slice(0, 10).map(pl => {
+            const scTag = (pl.awayScore !== null && pl.homeScore !== null)
+                ? `<span class="live-pbp-sc">${espnMatch.swapped ? `${pl.homeScore}-${pl.awayScore}` : `${pl.awayScore}-${pl.homeScore}`}</span>`
+                : "";
+            const txtSafe = String(pl.text || "").replace(/</g, "&lt;");
+            return `
+                <div class="live-pbp-row${pl.scoringPlay ? " is-score" : ""}">
+                    <span class="live-pbp-clk">${pl.period ? pl.period + " " : ""}${pl.clock || ""}</span>
+                    <span class="live-pbp-txt">${txtSafe}</span>
+                    ${scTag}
+                </div>
+            `;
+        }).join("")
+        : `<div class="live-pbp-empty">${espnMatch.lastPlayText ? String(espnMatch.lastPlayText).replace(/</g, "&lt;") : "Syncing live play-by-play stream (15s)..."}</div>`;
+
     return `
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:9px 12px; border-radius:var(--r-sm); background:${st.bg}; border:1px solid ${st.border}; font-family:var(--font-mono); font-size:11.5px;">
-            <span style="color:${st.color}; font-weight:800;">${st.dot} LIVE (${clk}) &middot; ${espnMatch.scoreStr}</span>
-            <span style="color:${st.color}; font-weight:700; font-size:11px;">${st.statusTag} &middot; ${st.detailTxt}</span>
+        <div class="live-insp-wrap">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:9px 12px; border-radius:var(--r-sm); background:${st.bg}; border:1px solid ${st.border}; font-family:var(--font-mono); font-size:11.5px;">
+                <span style="color:${st.color}; font-weight:800;">${st.dot} LIVE (${clk}) &middot; ${espnMatch.scoreStr}</span>
+                <span style="color:${st.color}; font-weight:700; font-size:11px;">${st.statusTag} &middot; ${st.detailTxt}</span>
+            </div>
+            <div class="live-pbp-box">
+                <div class="live-pbp-head" onclick="window.toggleLivePbpFeed(event)">
+                    <span class="live-pbp-title">
+                        <span class="live-pbp-dot"></span>
+                        LIVE PLAY-BY-PLAY (15s)${dd ? ` · <span style="color:${isRz ? "var(--red)" : "var(--gold)"};">${isRz ? "RED ZONE · " : ""}${String(dd).replace(/</g, "&lt;")}</span>` : ""}
+                    </span>
+                    <span style="display:inline-flex; align-items:center; gap:8px;">
+                        ${wpTag}
+                        <span class="live-pbp-tog">${collapsed ? "Show ▼" : "Hide ▲"}</span>
+                    </span>
+                </div>
+                ${collapsed ? "" : `<div class="live-pbp-list">${playsHTML}</div>`}
+            </div>
         </div>
     `;
 }
@@ -885,7 +1463,57 @@ function isGameCompletedFinal(game) {
     return Boolean(espnMatch && espnMatch.state === "post");
 }
 
-function computeWeatherImpact(envPayload, m7, elevObj) {
+function resolveFootballAltitudeAttribution(envPayload, circPayload, elevObj, awayTeam = "Away", homeTeam = "Home", isNeutral = false, venueName = "") {
+    const em = elevObj || { zoneNumber: 1, venueElevFeet: 0, direction: "ASCENT", deltaFeet: 0 };
+    const venueM = Number((envPayload && envPayload.elevation_m) || 0);
+    const venueFt = Math.round(em.venueElevFeet !== undefined && em.venueElevFeet !== null ? Number(em.venueElevFeet) : (venueM * 3.28084));
+    const awayM = Number((circPayload && circPayload.away_elev_m !== undefined) ? circPayload.away_elev_m : 150);
+    const homeM = Number((circPayload && circPayload.home_elev_m !== undefined) ? circPayload.home_elev_m : (isNeutral ? 150 : venueM));
+    const awayCampusFt = Math.round(awayM * 3.28084);
+    const homeCampusFt = Math.round(homeM * 3.28084);
+    const awayDeltaFt = Math.round(venueFt - awayCampusFt);
+    const homeDeltaFt = isNeutral ? Math.round(venueFt - homeCampusFt) : 0;
+    const isDesc = (em.direction === "DESCENT");
+
+    let primaryTeam = awayTeam;
+    let primaryDeltaFt = awayDeltaFt;
+    let primaryCampusFt = awayCampusFt;
+    let otherTeam = homeTeam;
+    let otherDeltaFt = homeDeltaFt;
+    let bothClimbing = false;
+
+    if (isNeutral) {
+        if (isDesc) {
+            if (homeDeltaFt < awayDeltaFt) {
+                primaryTeam = homeTeam; primaryDeltaFt = homeDeltaFt; primaryCampusFt = homeCampusFt;
+                otherTeam = awayTeam; otherDeltaFt = awayDeltaFt;
+            }
+        } else {
+            if (awayDeltaFt >= 1300 && homeDeltaFt >= 1300) bothClimbing = true;
+            if (homeDeltaFt > awayDeltaFt) {
+                primaryTeam = homeTeam; primaryDeltaFt = homeDeltaFt; primaryCampusFt = homeCampusFt;
+                otherTeam = awayTeam; otherDeltaFt = awayDeltaFt;
+            }
+        }
+    }
+
+    return {
+        isNeutral: Boolean(isNeutral),
+        venueName: String(venueName || "").trim(),
+        venueFt,
+        zone: Number(em.zoneNumber || 1),
+        direction: em.direction || "ASCENT",
+        isDesc,
+        awayTeam, homeTeam,
+        awayCampusFt, homeCampusFt,
+        awayDeltaFt, homeDeltaFt,
+        primaryTeam, primaryDeltaFt, primaryCampusFt,
+        otherTeam, otherDeltaFt,
+        bothClimbing
+    };
+}
+
+function computeWeatherImpact(envPayload, m7, elevObj, ctx = {}) {
     const isDome = Boolean(envPayload && envPayload.is_dome);
     const tempF = isDome ? 72 : Number(envPayload.temperature_f !== undefined ? envPayload.temperature_f : 58);
     const windMph = isDome ? 0 : Number(envPayload.wind_mph !== undefined ? envPayload.wind_mph : 5);
@@ -893,12 +1521,14 @@ function computeWeatherImpact(envPayload, m7, elevObj) {
     const fgShift = Number((m7 && m7.fgRangeShiftYards) || 0);
     const zone = Number((elevObj && elevObj.zoneNumber) || 1);
     const elevFt = Math.round(Number((envPayload && envPayload.elevation_m) || 0) * 3.28084);
+    const venueTag = ctx.venueName ? `${ctx.venueName} (${elevFt.toLocaleString()} ft)` : `${elevFt.toLocaleString()} ft`;
 
     if (isDome) {
+        const domePlace = ctx.venueName ? `${ctx.venueName} — ` : "";
         return {
             score: 3.5,
             isEdge: false,
-            summary: `Controlled 72°F dome air (ρ ${rho}) removes wind friction and adds +${Math.abs(fgShift).toFixed(1)} yds FG carry.`
+            summary: `${domePlace}Controlled 72°F dome air (ρ ${rho}) removes wind friction and adds +${Math.abs(fgShift).toFixed(1)} yds FG carry.`
         };
     }
 
@@ -921,11 +1551,24 @@ function computeWeatherImpact(envPayload, m7, elevObj) {
         if (tempF <= 32 && !badges.includes("FREEZE")) badges.push("FREEZE");
     }
     const isEdge = (zone >= 7 || windMph >= 12 || tempF <= 40 || Math.abs(fgShift) >= 2.2 || badges.includes("SNOW") || badges.includes("RAIN") || badges.includes("FREEZE"));
+    const alt = resolveFootballAltitudeAttribution(
+        envPayload, ctx.circPayload || {}, elevObj,
+        ctx.awayTeam || "Road team", ctx.homeTeam || "Home team",
+        Boolean(ctx.neutralSite || (envPayload && envPayload.neutral_site)),
+        ctx.venueName || ""
+    );
+
     let summary = "";
     if (zone >= 7 && isAscent) {
-        summary = `Zone ${zone} ASCENT (${elevFt.toLocaleString()} ft, Δ+${Math.abs(elevObj.deltaFeet || 0).toLocaleString()} ft) triggers mountain air & 4Q hypoxic stamina drag.`;
+        if (alt.bothClimbing) {
+            summary = `Zone ${zone} ASCENT at ${venueTag}: both ${alt.awayTeam} (+${alt.awayDeltaFt.toLocaleString()} ft) & ${alt.homeTeam} (+${alt.homeDeltaFt.toLocaleString()} ft) climb into thin mountain air — triggers 4Q hypoxic stamina drag.`;
+        } else {
+            const otherPart = alt.isNeutral ? ` (${alt.otherTeam} ${alt.otherDeltaFt >= 0 ? "+" : ""}${alt.otherDeltaFt.toLocaleString()} ft)` : "";
+            summary = `Zone ${zone} ASCENT at ${venueTag}: ${alt.primaryTeam} climbs +${Math.abs(alt.primaryDeltaFt).toLocaleString()} ft${otherPart} — triggers mountain air & 4Q hypoxic stamina drag on ${alt.primaryTeam}.`;
+        }
     } else if (zone >= 7 && !isAscent) {
-        summary = `Zone ${zone} DESCENT (Δ${(elevObj.deltaFeet || 0).toLocaleString()} ft down to ${elevFt.toLocaleString()} ft) gives the road team a 1Q oxygen burst — zero mountain hypoxia drag.`;
+        const otherPart = alt.isNeutral ? ` (${alt.otherTeam} ${alt.otherDeltaFt >= 0 ? "+" : ""}${alt.otherDeltaFt.toLocaleString()} ft)` : "";
+        summary = `Zone ${zone} DESCENT at ${venueTag}: ${alt.primaryTeam} drops ${Math.abs(alt.primaryDeltaFt).toLocaleString()} ft from ${alt.primaryCampusFt.toLocaleString()} ft${otherPart} — gives ${alt.primaryTeam} a 1Q oxygen burst with zero mountain hypoxia drag.`;
     } else if (windMph >= 12 && tempF <= 42) {
         summary = `Heavy ${windMph} mph wind + cold ${tempF}°F air (ρ ${rho}) drags kicks ${fmtSigned(fgShift)} yds and suppresses downfield passing.`;
     } else if (windMph >= 12) {
@@ -951,12 +1594,12 @@ function renderWeatherPillHTML(gameRecord) {
         : (Array.isArray(env.weather_badges) ? env.weather_badges : []);
 
     if (em.zoneNumber >= 7) {
+        const alt = resolveFootballAltitudeAttribution(env, gameRecord.circPayload || {}, em, gameRecord.awayTeam, gameRecord.homeTeam, gameRecord.neutralSite, gameRecord.venueName);
         if (em.direction === "DESCENT") {
-            const dFt = Number(em.deltaFeet || 0);
-            const dFtStr = dFt < 0 ? dFt.toLocaleString() : `-${Math.abs(dFt).toLocaleString()}`;
-            pills.push(`<span class="weather-pill">⬇${dFtStr}ft Z${em.zoneNumber}</span>`);
+            pills.push(`<span class="weather-pill">${alt.primaryTeam} ⬇-${Math.abs(alt.primaryDeltaFt).toLocaleString()}ft Z${em.zoneNumber}</span>`);
         } else {
-            pills.push(`<span class="weather-pill edge">${(em.venueElevFeet || 0).toLocaleString()}ft Z${em.zoneNumber}</span>`);
+            const climbTag = alt.isNeutral ? (alt.bothClimbing ? " (BOTH ↑)" : ` (${alt.primaryTeam} ↑)`) : "";
+            pills.push(`<span class="weather-pill edge">${alt.venueFt.toLocaleString()}ft Z${em.zoneNumber}${climbTag}</span>`);
         }
     }
     if (badges.includes("SNOW")) pills.push(`<span class="weather-pill snow">Snow</span>`);
@@ -1291,6 +1934,7 @@ function buildM7WeatherTipHTML(g) {
     const gusts = Number(env.wind_gusts_mph || 0);
     const wxDrag = Number((g.homeTel && g.homeTel.weather_total_drag !== undefined) ? g.homeTel.weather_total_drag : (env.smooth_wind_drag || 0));
     const rows = [
+        ...(g.venueName ? [_popRow(g.neutralSite ? "Neutral Stadium" : "Stadium", `${g.venueName} (${Math.round(Number(env.elevation_m || 0) * 3.28084).toLocaleString()} ft)`)] : []),
         _popRow("Kickoff Forecast", isDome ? "Indoor Dome (72°F · 0 mph)" : `${Math.round(env.temperature_f || 54)}°F · ${Math.round(env.wind_mph || 0)} mph${gusts > 0 ? ` (G${Math.round(gusts)})` : ""}`),
         _popRow("Effective Field Wind", isDome ? "0.0 mph" : `${effW.toFixed(1)} mph${sh < 0.99 ? ` (${Math.round(sh * 100)}% canopy shelter)` : ""}`),
         _popRow("Air Density (ρ)", `${m7.airDensityRho || 1.225} kg/m³ (sea lvl 1.225)`),
@@ -1350,23 +1994,35 @@ function buildM8TravelTipHTML(g) {
 
 function buildM11AltitudeTipHTML(g) {
     const em = g.elevActive || g.elevMatrix || { zoneNumber: 1, venueElevFeet: 0, direction: "ASCENT", deltaFeet: 0, psiElevPts: 0, qCurve: [0.382, 0.618, 1.618, 1.618] };
-    const isDesc = em.direction === "DESCENT";
-    const dFt = Number(em.deltaFeet || 0);
-    const whyTxt = em.zoneNumber >= 7
-        ? (isDesc
-            ? `<strong>${g.awayTeam}</strong> is dropping <strong>${Math.abs(dFt).toLocaleString()} ft</strong> down to sea-level air — gives the visitor a 1Q oxygen burst with <strong>zero</strong> mountain hypoxia drag.`
-            : `<strong>${g.awayTeam}</strong> is climbing <strong>+${Math.abs(dFt).toLocaleString()} ft</strong> into thin mountain air — triggers 4Q visitor hypoxia drag and overrides M13 underdog hype.`)
-        : `Lowland / modest elevation change (${dFt >= 0 ? "+" : ""}${dFt.toLocaleString()} ft) — stays inside neutral Zones 1–6 with minimal altitude fatigue.`;
+    const alt = resolveFootballAltitudeAttribution(g.envPayload || {}, g.circPayload || {}, em, g.awayTeam, g.homeTeam, g.neutralSite, g.venueName);
+    const fmtDeltaFt = (v) => `${v >= 0 ? "+" : ""}${Math.round(v).toLocaleString()} ft`;
+    let whyTxt = "";
+    if (alt.zone >= 7) {
+        if (alt.isDesc) {
+            const otherNote = alt.isNeutral ? ` (${alt.otherTeam}: ${fmtDeltaFt(alt.otherDeltaFt)})` : "";
+            whyTxt = `<strong>${alt.primaryTeam}</strong> is dropping <strong>${Math.abs(alt.primaryDeltaFt).toLocaleString()} ft</strong> (${alt.primaryCampusFt.toLocaleString()} ft → ${alt.venueFt.toLocaleString()} ft) down to low-altitude air — gives ${alt.primaryTeam} a 1Q oxygen burst with <strong>zero</strong> mountain hypoxia drag.${otherNote}`;
+        } else if (alt.bothClimbing) {
+            whyTxt = `Neutral mountain venue (${alt.venueFt.toLocaleString()} ft): both <strong>${alt.awayTeam}</strong> (${fmtDeltaFt(alt.awayDeltaFt)}) and <strong>${alt.homeTeam}</strong> (${fmtDeltaFt(alt.homeDeltaFt)}) climb into thin air — triggers 4Q hypoxic fatigue on both sides.`;
+        } else {
+            const otherNote = alt.isNeutral ? ` (${alt.otherTeam}: ${fmtDeltaFt(alt.otherDeltaFt)})` : "";
+            whyTxt = `<strong>${alt.primaryTeam}</strong> is climbing <strong>+${Math.abs(alt.primaryDeltaFt).toLocaleString()} ft</strong> (${alt.primaryCampusFt.toLocaleString()} ft → ${alt.venueFt.toLocaleString()} ft) into thin mountain air — triggers 4Q hypoxic stamina drag on ${alt.primaryTeam} and overrides M13 hype.${otherNote}`;
+        }
+    } else {
+        whyTxt = `Lowland / modest elevation change (${alt.primaryTeam} ${fmtDeltaFt(alt.primaryDeltaFt)}) — stays inside neutral Zones 1–6 with minimal altitude fatigue.`;
+    }
     const rows = [
-        _popRow("Venue Elevation", `${Math.round(em.venueElevFeet || 0).toLocaleString()} ft`),
-        _popRow("Elevation Swing (Δh)", `${dFt >= 0 ? "+" : ""}${dFt.toLocaleString()} ft (${em.direction})`),
+        _popRow(alt.isNeutral ? "Neutral Venue" : "Stadium Elevation", `${alt.venueName ? alt.venueName + " · " : ""}${alt.venueFt.toLocaleString()} ft`),
+        _popRow(`${g.awayTeam} Swing`, `${alt.awayCampusFt.toLocaleString()} ft → ${alt.venueFt.toLocaleString()} ft (${fmtDeltaFt(alt.awayDeltaFt)})`),
+        ...(alt.isNeutral
+            ? [_popRow(`${g.homeTeam} Swing`, `${alt.homeCampusFt.toLocaleString()} ft → ${alt.venueFt.toLocaleString()} ft (${fmtDeltaFt(alt.homeDeltaFt)})`)]
+            : [_popRow(`${g.homeTeam} Campus`, `${alt.homeCampusFt.toLocaleString()} ft (Home)`)]),
         _popRow("M11 Spread Impact (Ψ)", `${fmtSigned(em.psiElevPts || 0, 2)} pts`),
         _popRow("Q1–Q4 Stamina Curve", (em.qCurve || [0.382, 0.618, 1.618, 1.618]).join(" → "))
     ];
     return `
         <div class="dp-pop-head">
             <span>M11 10-ZONE ALTITUDE</span>
-            <span style="color:${em.zoneNumber >= 7 ? "var(--gold)" : "var(--text-1)"};">Zone ${em.zoneNumber} ${em.direction}</span>
+            <span style="color:${alt.zone >= 7 ? "var(--gold)" : "var(--text-1)"};">Zone ${alt.zone} ${alt.direction}</span>
         </div>
         <div class="dp-pop-why">${whyTxt}</div>
         <div class="dp-pop-rows">${rows.join("")}</div>
@@ -1470,21 +2126,23 @@ document.addEventListener("DOMContentLoaded", () => {
     bindUIControls();
     syncModeButtonsUI();
     pollDataFeed();
-    syncEspnLiveScores();
+    syncEspnLiveScores(true);
+    startAdaptiveLiveLoop();
     setInterval(() => {
         if (!document.hidden && AppState.activeSport === "football") pollDataFeed();
-    }, 60000);
-    setInterval(() => {
-        if (!document.hidden && AppState.activeSport === "football") syncEspnLiveScores();
     }, 60000);
     document.addEventListener("visibilitychange", () => {
         if (document.hidden) return;
         if (AppState.activeSport === "ncaab") {
             pollHoopsDataFeed();
-            syncEspnHoopsLiveScores();
+            syncEspnHoopsLiveScores(true);
+            syncSelectedLivePbp(true);
+            syncLiveOddsForActiveSport(true);
         } else {
             pollDataFeed();
-            syncEspnLiveScores();
+            syncEspnLiveScores(true);
+            syncSelectedLivePbp(true);
+            syncLiveOddsForActiveSport(true);
         }
     });
 });
@@ -1786,6 +2444,7 @@ window.selectPick = function(propKey, openMobileSheet = false) {
     AppState.selectedPropKey = propKey;
     renderPicksFeed();
     renderPickInspector();
+    syncSelectedLivePbp(false);
     if (openMobileSheet && window.innerWidth <= 960) {
         const wrap = document.getElementById("inspector-wrap");
         const bd = document.getElementById("drawer-backdrop");
@@ -2060,13 +2719,120 @@ function recalculateAndRenderAll(opts = {}) {
     const isActiveMomentumArc = (mode === "davinci" && sliderVal !== 0);
     const playScaler = (typeof GOLDEN_PLAY_SCALER !== "undefined") ? GOLDEN_PLAY_SCALER : 38.5145;
 
-    const eligibleGamesForCutoff = AppState.rawPayload.games.filter(g => shouldIncludeGame(g, defaultLeague));
+    // LIVE CARRY-FORWARD RECOVERY (Football): Resurrect any in-progress NFL/NCAAF game from historical_ledger.entries
+    // if an upstream feed dropped it at kickoff so live games stay pinned on the Main Picks board until FINAL!
+    const _fbRawGamesWithLive = (() => {
+        const list = [...AppState.rawPayload.games];
+        const seenFbPairs = new Set(list.map(gm => {
+            const lg = String(gm.league || defaultLeague).toUpperCase();
+            return `${lg}_${[cleanTeamCode(gm.away_team || ""), cleanTeamCode(gm.home_team || "")].sort().join("__")}`;
+        }));
+        const ledEnts = (AppState.rawPayload.historical_ledger && AppState.rawPayload.historical_ledger.entries) || {};
+        const nowMs = Date.now();
+        Object.keys(ledEnts).forEach(lid => {
+            const e = ledEnts[lid];
+            if (!e || e.status === "FINAL") return;
+            const snap = e.pre_kick_snapshot;
+            if (!snap || snap.vegas_home_spread === undefined || snap.vegas_home_spread === null) return;
+            const lg = String(e.league || (lid.startsWith("NCAA_") ? "NCAA" : "NFL")).toUpperCase();
+            if (lg !== "NFL" && lg !== "NCAA") return;
+            const ac = cleanTeamCode(e.away_team || "");
+            const hc = cleanTeamCode(e.home_team || "");
+            if (!ac || !hc) return;
+            const pairKey = `${lg}_${[ac, hc].sort().join("__")}`;
+            if (seenFbPairs.has(pairKey)) return;
+
+            const commMs = e.commence_time ? Date.parse(e.commence_time) : NaN;
+            const hrsSince = !isNaN(commMs) ? ((nowMs - commMs) / 3600000) : 99;
+            const espnM = getEspnScoreMatch(lg, `${ac} @ ${hc}`, e.away_full_name || "", e.home_full_name || "");
+            if (espnM && espnM.state === "post") return;
+            const isLiveNow = Boolean(espnM && espnM.state === "in");
+            if (!isLiveNow && !(hrsSince >= 0.0 && hrsSince <= 5.5)) return;
+
+            const vHsp = Number(snap.vegas_home_spread);
+            const vTot = Number(snap.vegas_total_line || 44.5);
+            const sr = e.spread_record || {};
+            const tr = e.total_record || {};
+            const mr = e.ml_record || {};
+            const spTeam = cleanTeamCode(sr.pick_team || hc);
+            const spIsH = (spTeam === hc);
+            const spTier = sr.tier_badge || "TOO_CLOSE";
+            const totTier = tr.tier_badge || "TOO_CLOSE";
+            const propsB = [
+                {
+                    player: `${hc} Spread (${fmtSigned(vHsp, 1)}) (${hc} vs ${ac})`,
+                    market_type: "spread", base_line: vHsp, base_odds_over: Number(sr.odds || -110), base_odds_under: -110,
+                    tier_badge: spIsH ? spTier : (spTier === "DIVERGENCE" ? "DIVERGENCE" : "TOO_CLOSE"),
+                    divergence_quarantined: (spTier === "DIVERGENCE"),
+                    is_diamond: Boolean(spIsH && sr.is_diamond),
+                    conv_tier: spIsH ? (sr.conv_tier || "") : "",
+                    conv_label: spIsH ? (sr.conv_label || "") : "",
+                    flagship_slot: spIsH ? (sr.flagship_slot || "") : ""
+                },
+                {
+                    player: `${ac} Spread (${fmtSigned(-vHsp, 1)}) (${ac} @ ${hc})`,
+                    market_type: "spread", base_line: -vHsp, base_odds_over: Number(sr.odds || -110), base_odds_under: -110,
+                    tier_badge: !spIsH ? spTier : (spTier === "DIVERGENCE" ? "DIVERGENCE" : "TOO_CLOSE"),
+                    divergence_quarantined: (spTier === "DIVERGENCE"),
+                    is_diamond: Boolean(!spIsH && sr.is_diamond),
+                    conv_tier: !spIsH ? (sr.conv_tier || "") : "",
+                    conv_label: !spIsH ? (sr.conv_label || "") : "",
+                    flagship_slot: !spIsH ? (sr.flagship_slot || "") : ""
+                },
+                {
+                    player: `${ac}@${hc} Total (${tr.tip_direction || "O"} ${vTot}) (${ac} @ ${hc})`,
+                    market_type: "total", base_line: vTot, base_odds_over: Number(tr.odds || -110), base_odds_under: -110,
+                    tier_badge: totTier, divergence_quarantined: (totTier === "DIVERGENCE"),
+                    is_diamond: Boolean(tr.is_diamond),
+                    conv_tier: tr.conv_tier || "", conv_label: tr.conv_label || "",
+                    flagship_slot: tr.flagship_slot || ""
+                }
+            ];
+            if (snap.home_ml_odds !== null && snap.home_ml_odds !== undefined && snap.away_ml_odds !== null && snap.away_ml_odds !== undefined) {
+                const hMl = Math.round(Number(snap.home_ml_odds));
+                const aMl = Math.round(Number(snap.away_ml_odds));
+                propsB.push({
+                    player: `${hc} ML (${hMl > 0 ? "+" : ""}${hMl}) (${hc} vs ${ac})`,
+                    team: hc, market_type: "moneyline", is_away_player: false, base_line: 0,
+                    base_odds_over: hMl, base_odds_under: aMl, is_underdog: (hMl > 0),
+                    tier_badge: (cleanTeamCode(mr.pick_team || "") === hc) ? (mr.tier_badge || "TOO_CLOSE") : "TOO_CLOSE"
+                });
+                propsB.push({
+                    player: `${ac} ML (${aMl > 0 ? "+" : ""}${aMl}) (${ac} @ ${hc})`,
+                    team: ac, market_type: "moneyline", is_away_player: true, base_line: 0,
+                    base_odds_over: aMl, base_odds_under: hMl, is_underdog: (aMl > 0),
+                    tier_badge: (cleanTeamCode(mr.pick_team || "") === ac) ? (mr.tier_badge || "TOO_CLOSE") : "TOO_CLOSE"
+                });
+            }
+            seenFbPairs.add(pairKey);
+            list.push({
+                game_id: e.game_id || lid, league: lg,
+                home_team: hc, away_team: ac,
+                home_full_name: e.home_full_name || hc, away_full_name: e.away_full_name || ac,
+                commence_time: e.commence_time || "",
+                kickoff_local_hour: snap.kickoff_local_hour || 13,
+                hfa_base: snap.hfa_base,
+                expected_plays: snap.expected_plays || 126,
+                spread_divergence_pts: snap.spread_divergence_pts,
+                divergence_alert: Boolean(snap.divergence_alert),
+                v250_model: snap.v250_model || null,
+                environmental_payload: snap.environmental_payload || {},
+                circadian_payload: snap.circadian_payload || {},
+                team_telemetry: snap.team_telemetry || { home: {}, away: {} },
+                props_board: propsB,
+                _restoredFromLedger: true
+            });
+        });
+        return list;
+    })();
+
+    const eligibleGamesForCutoff = _fbRawGamesWithLive.filter(g => shouldIncludeGame(g, defaultLeague));
     AppState.mnfCutoffMs = computeUpcomingMnfCutoffMs(eligibleGamesForCutoff);
 
     AppState.processedGames = [];
     AppState.processedProps = [];
 
-    AppState.rawPayload.games.forEach(game => {
+    _fbRawGamesWithLive.forEach(game => {
         try {
             const gameLeague = game.league || defaultLeague;
             if (!shouldIncludeGame(game, defaultLeague)) return;
@@ -2203,7 +2969,13 @@ function recalculateAndRenderAll(opts = {}) {
             };
 
             const thirdStringTeamClean = m9Base.thirdStringTeam ? cleanTeamCode(m9Base.thirdStringTeam) : null;
-            const weatherImpact = computeWeatherImpact(envPayload, m7, elevBd);
+            const weatherImpact = computeWeatherImpact(envPayload, m7, elevBd, {
+                circPayload,
+                awayTeam: cleanAway,
+                homeTeam: cleanHome,
+                neutralSite: Boolean(game.neutral_site || (envPayload && envPayload.neutral_site)),
+                venueName: game.venue_name || ""
+            });
 
             const gameRecord = {
                 gameId: game.game_id,
@@ -2986,7 +3758,7 @@ function sortFeedProps(list) {
     return arr;
 }
 
-function buildMarketCellHTML(p, labelTag) {
+function buildMarketCellHTML(p, labelTag, espnMatch = null) {
     if (!p) {
         return `<div class="market-cell" style="opacity:0.45; cursor:default;"><div class="mc-top"><span>${labelTag}</span></div><div class="mc-line" style="color:var(--text-3);">N/A</div><div class="mc-foot"><span style="color:var(--text-3);">--</span></div></div>`;
     }
@@ -3000,6 +3772,7 @@ function buildMarketCellHTML(p, labelTag) {
     const cellTitle = isMl
         ? `${p.pickTeamCode} ${p.baseOdds > 0 ? "+" : ""}${p.baseOdds}`
         : (p.marketType === "spread" ? p.shortTitle : p.lineDisplay);
+    const liveSubHTML = renderLiveOddsSubscriptHTML(p, espnMatch, false);
 
     return `
         <div class="market-cell ${isSel ? "selected" : ""}" data-tip-key="${registerTipHTML('mc_' + p.propKey, buildMarketCellTipHTML(p))}" onclick="window.selectPick('${p.propKey}', true)">
@@ -3008,6 +3781,7 @@ function buildMarketCellHTML(p, labelTag) {
                 ${renderTierBadgeHTML(p.tierBadge, p.isLean)}
             </div>
             <div class="mc-line">${cellTitle}</div>
+            ${liveSubHTML}
             <div class="mc-foot">
                 <span style="color:${col}; font-weight:700;">${projTxt} · ${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(0)}%</span>
                 <button type="button" class="mini-add-btn ${inSlip ? "in-slip" : ""}" title="${inSlip ? "Remove from Slip" : "Add to Slip"}" onclick="window.toggleParlayLeg('${p.propKey}', event)">${inSlip ? "✓" : "+"}</button>
@@ -3085,10 +3859,11 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
                     ${renderWeatherPillHTML(g)}
                 </div>
             </div>
+            ${isLive ? renderCardLivePlayStripHTML(espnMatch) : ""}
             <div class="market-strip">
-                ${buildMarketCellHTML(spreadProp, "SPREAD")}
-                ${buildMarketCellHTML(totalProp, "TOTAL")}
-                ${buildMarketCellHTML(mlProp, "MONEYLINE")}
+                ${buildMarketCellHTML(spreadProp, "SPREAD", espnMatch)}
+                ${buildMarketCellHTML(totalProp, "TOTAL", espnMatch)}
+                ${buildMarketCellHTML(mlProp, "MONEYLINE", espnMatch)}
             </div>
         </div>
     `;
@@ -3147,6 +3922,7 @@ function buildPickRowHTML(p) {
             <div class="pick-line-col">
                 <div class="line-main">${isMl ? projDisp : `Proj ${projDisp}`}</div>
                 <div class="line-sub">${isMl ? `Imp ${p.vigFreePct.toFixed(0)}%` : `Vegas ${p.lineDisplay}`}</div>
+                ${isLive ? renderLiveOddsSubscriptHTML(p, espnMatch, false) : ""}
             </div>
 
             <div class="prob-col">
@@ -3447,6 +4223,7 @@ function renderPickInspector() {
                 <div class="stat-box">
                     <div class="stat-k">${isMlPick ? "Vegas ML" : "Vegas Line"}</div>
                     <div class="stat-v">${p.lineDisplay}</div>
+                    ${renderLiveOddsSubscriptHTML(p, getEspnScoreMatch(p.league, p.matchup, g.awayFullName, g.homeFullName), true)}
                 </div>
                 <div class="stat-box has-tip" data-tip-key="${tipProjKey}" data-tip-tap="1">
                     <div class="stat-k">${isMlPick ? "DixPix Win %" : "DixPix Proj"}<span class="tip-hint">ⓘ</span></div>
@@ -3490,10 +4267,10 @@ function renderPickInspector() {
 
             <!-- DIXPIX WEATHER & BALLISTIC PHYSICS MOAT -->
             <div class="weather-edge-box">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
                     <span style="font-weight:800; font-size:12.5px; color:var(--cyan);">Weather &amp; Ballistic Edge</span>
                     <span class="mono" style="font-size:11px; color:var(--text-2);">
-                        ${env.is_dome ? "Dome 72°F" : `${env.temperature_f !== undefined ? Math.round(env.temperature_f) : "--"}°F · ${Math.round(g.windMph || 0)} mph`}
+                        ${g.venueName ? `${g.neutralSite ? "Neutral · " : ""}${g.venueName} · ` : (g.neutralSite ? "Neutral Site · " : "")}${env.is_dome ? "Dome 72°F" : `${env.temperature_f !== undefined ? Math.round(env.temperature_f) : "--"}°F · ${Math.round(g.windMph || 0)} mph`}
                     </span>
                 </div>
                 <p style="font-size:12px; color:var(--text-2); margin-top:6px;">${g.weatherImpact.summary}</p>
@@ -5206,9 +5983,10 @@ const PERMANENT_LEDGER_ARCHIVE = {
     }
 };
 
-async function syncEspnLiveScores(force = false) {
+async function syncEspnLiveScores(force = false, fastLive = false) {
     const now = Date.now();
-    if (!force && now - ESPN_SCORE_CACHE.lastFetchMs < 60000) return;
+    const minInterval = fastLive ? (LIVE_STREAM_CACHE.SCORE_POLL_LIVE_MS - 1000) : LIVE_STREAM_CACHE.SCORE_POLL_IDLE_MS;
+    if (!force && now - ESPN_SCORE_CACHE.lastFetchMs < minInterval) return;
     ESPN_SCORE_CACHE.lastFetchMs = now;
 
     const endpoints = [
@@ -5217,12 +5995,14 @@ async function syncEspnLiveScores(force = false) {
         { league: "NCAA", url: "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=200&seasontype=3" }
     ];
 
-    for (const ep of endpoints) {
+    let foundLiveFb = false;
+    await Promise.allSettled(endpoints.map(async ep => {
         try {
             const res = await fetch(ep.url, { cache: "no-store" });
-            if (!res.ok) continue;
+            if (!res.ok) return;
             const data = await res.json();
             (data.events || []).forEach(ev => {
+                const eid = String(ev.id || "");
                 const comp = (ev.competitions && ev.competitions[0]) || {};
                 const competitors = comp.competitors || [];
                 const homeObj = competitors.find(c => c.homeAway === "home");
@@ -5235,16 +6015,23 @@ async function syncEspnLiveScores(force = false) {
                 const awayScore = parseFloat(awayObj.score || "0");
                 const stObj = (comp.status && comp.status.type) ? comp.status : (ev.status || {});
                 const state = (stObj.type && stObj.type.state) || "pre";
+                if (state === "in") foundLiveFb = true;
                 const shortDetail = (stObj.type && stObj.type.shortDetail) || "";
                 const period = Number(stObj.period || 1);
                 const displayClock = String(stObj.displayClock || "");
                 const elapsedFrac = parseLiveElapsedFrac(period, displayClock, shortDetail, "football");
+                const sit = comp.situation || {};
+                const lastPlayText = String((sit.lastPlay && sit.lastPlay.text) || "").trim();
+                const downDistance = String(sit.shortDownDistanceText || sit.downDistanceText || "").trim();
+                const isRedZone = Boolean(sit.isRedZone);
 
                 const key = `${awayCode} @ ${homeCode}`;
                 const revKey = `${homeCode} @ ${awayCode}`;
                 const scoreObj = {
+                    eventId: eid,
                     league: ep.league, homeCode, awayCode, homeScore, awayScore,
                     state, shortDetail, period, displayClock, elapsedFrac,
+                    lastPlayText, downDistance, isRedZone,
                     scoreStr: `${awayCode} ${awayScore} - ${homeCode} ${homeScore}`,
                     swapped: false
                 };
@@ -5277,24 +6064,32 @@ async function syncEspnLiveScores(force = false) {
         } catch (e) {
             // Silent fallback
         }
-    }
+    }));
 
     const scoreSig = Object.keys(ESPN_SCORE_CACHE.gamesByMatchup)
         .filter(k => k.startsWith("NFL_") || k.startsWith("NCAA_"))
         .sort()
         .map(k => {
             const v = ESPN_SCORE_CACHE.gamesByMatchup[k];
-            return v ? `${k}:${v.state}:${v.scoreStr}:${v.shortDetail}` : "";
+            return v ? `${k}:${v.state}:${v.scoreStr}:${v.shortDetail}:${v.lastPlayText || ""}` : "";
         })
         .join("|");
     if (scoreSig !== ESPN_SCORE_CACHE.lastSig || force) {
         ESPN_SCORE_CACHE.lastSig = scoreSig;
         if (AppState.activeSport === "football") {
-            renderPicksFeed();
-            renderPickInspector();
-            renderHistoricalLedger();
-            renderLiveBottomTicker();
+            if (foundLiveFb && AppState.rawPayload) {
+                recalculateAndRenderAll({ isSliderDrag: false });
+            } else {
+                renderPicksFeed();
+                renderPickInspector();
+                renderHistoricalLedger();
+                renderLiveBottomTicker();
+            }
         }
+    }
+    if (foundLiveFb && AppState.activeSport === "football") {
+        syncLiveOddsForActiveSport(false);
+        syncSelectedLivePbp(false);
     }
 }
 window.syncEspnLiveScores = syncEspnLiveScores;
@@ -6937,16 +7732,22 @@ function _ymdShiftEst(dayDelta) {
     return `${yyyy}${mm}${dd}`;
 }
 
-async function syncEspnHoopsLiveScores(force = false) {
+async function syncEspnHoopsLiveScores(force = false, fastLive = false) {
     const now = Date.now();
-    if (!force && now - HoopsState.espnScoreCache.lastFetchMs < 60000) return;
+    const minInterval = fastLive ? (LIVE_STREAM_CACHE.SCORE_POLL_LIVE_MS - 1000) : LIVE_STREAM_CACHE.SCORE_POLL_IDLE_MS;
+    if (!force && now - HoopsState.espnScoreCache.lastFetchMs < minInterval) return;
     HoopsState.espnScoreCache.lastFetchMs = now;
 
-    // Fetch live scoreboard + yesterday & today (EST) concurrently so finished games grade immediately in browser
-    const urls = [
+    const needFullBackfill = Boolean(force || !fastLive || !HoopsState.espnScoreCache.lastFullBackfillMs || (now - HoopsState.espnScoreCache.lastFullBackfillMs >= 60000));
+    if (needFullBackfill) HoopsState.espnScoreCache.lastFullBackfillMs = now;
+
+    // Fast live 15s tick hits only the single live scoreboard URL; full 3-URL yesterday/today backfill runs every 60s
+    const urls = needFullBackfill ? [
         "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400",
         `https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates=${_ymdShiftEst(-1)}`,
         `https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates=${_ymdShiftEst(0)}`
+    ] : [
+        "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400"
     ];
 
     const seenEvIds = new Set();
@@ -6991,11 +7792,14 @@ async function syncEspnHoopsLiveScores(force = false) {
             const hVars = buildHoopsNameVariants(hTeam.displayName, hTeam.shortDisplayName, hTeam.location, hTeam.name);
             const aVars = buildHoopsNameVariants(aTeam.displayName, aTeam.shortDisplayName, aTeam.location, aTeam.name);
 
+            const sitCbb = comp.situation || {};
+            const lastPlayText = String((sitCbb.lastPlay && sitCbb.lastPlay.text) || "").trim();
             const baseObj = {
                 eventId: eid,
                 dateIso,
                 homeCode, awayCode, homeScore, awayScore, state, shortDetail,
                 period, displayClock, elapsedFrac,
+                lastPlayText,
                 scoreStr: `${awayCode} ${awayScore} - ${homeCode} ${homeScore}`,
                 neutralSite: Boolean(comp.neutralSite),
                 venueName: venue.fullName || "",
@@ -7059,20 +7863,35 @@ async function syncEspnHoopsLiveScores(force = false) {
     });
 
     if (freshEventsList.length > 0) {
-        HoopsState.espnScoreCache.eventsList = freshEventsList;
+        if (needFullBackfill) {
+            HoopsState.espnScoreCache.eventsList = freshEventsList;
+        } else {
+            const byEid = new Map((HoopsState.espnScoreCache.eventsList || []).map(x => [x.baseObj.eventId, x]));
+            freshEventsList.forEach(x => byEid.set(x.baseObj.eventId, x));
+            HoopsState.espnScoreCache.eventsList = Array.from(byEid.values());
+        }
     }
 
+    const hasLiveHoops = (HoopsState.espnScoreCache.eventsList || []).some(x => x && x.baseObj && x.baseObj.state === "in");
     const hoopsSig = (HoopsState.espnScoreCache.eventsList || [])
-        .map(x => x && x.baseObj ? `${x.baseObj.eventId}:${x.baseObj.state}:${x.baseObj.scoreStr}:${x.baseObj.shortDetail}` : "")
+        .map(x => x && x.baseObj ? `${x.baseObj.eventId}:${x.baseObj.state}:${x.baseObj.scoreStr}:${x.baseObj.shortDetail}:${x.baseObj.lastPlayText || ""}` : "")
         .join("|");
     if (hoopsSig !== HoopsState.espnScoreCache.lastSig || force) {
         HoopsState.espnScoreCache.lastSig = hoopsSig;
         if (AppState.activeSport === "ncaab") {
-            renderHoopsPicksFeed();
-            renderHoopsPickInspector();
-            renderHoopsHistoricalLedger();
-            renderHoopsLiveBottomTicker();
+            if (hasLiveHoops && HoopsState.rawPayload) {
+                recalculateHoopsAndRenderAll();
+            } else {
+                renderHoopsPicksFeed();
+                renderHoopsPickInspector();
+                renderHoopsHistoricalLedger();
+                renderHoopsLiveBottomTicker();
+            }
         }
+    }
+    if (hasLiveHoops && AppState.activeSport === "ncaab") {
+        syncLiveOddsForActiveSport(false);
+        syncSelectedLivePbp(false);
     }
 }
 
@@ -7178,12 +7997,10 @@ function startHoopsPollingIfNeeded() {
     if (HoopsState.pollingStarted) return;
     HoopsState.pollingStarted = true;
     pollHoopsDataFeed();
-    syncEspnHoopsLiveScores();
+    syncEspnHoopsLiveScores(true);
+    startAdaptiveLiveLoop();
     setInterval(() => {
         if (!document.hidden && AppState.activeSport === "ncaab") pollHoopsDataFeed();
-    }, 60000);
-    setInterval(() => {
-        if (!document.hidden && AppState.activeSport === "ncaab") syncEspnHoopsLiveScores();
     }, 60000);
 }
 
@@ -7314,6 +8131,124 @@ function recalculateHoopsAndRenderAll() {
             if (codeSig) seenPairs.add(codeSig);
             seenPairs.add(nameSig);
             kept.push(gm);
+        });
+
+        // LIVE CARRY-FORWARD RECOVERY: Resurrect any in-progress Men's CBB game that dropped out of rawPayload.games
+        // after tip-off but is still live/non-FINAL in historical_ledger.entries with a frozen pre_tip_snapshot!
+        const ledEnts = (HoopsState.rawPayload.historical_ledger && HoopsState.rawPayload.historical_ledger.entries) || {};
+        const nowMs = Date.now();
+        Object.keys(ledEnts).forEach(lid => {
+            const e = ledEnts[lid];
+            if (!e || e.status === "FINAL") return;
+            const snap = e.pre_tip_snapshot;
+            if (!snap || !snap.v250_model) return;
+            const ac = canonHoopsCode(e.away_team || "");
+            const hc = canonHoopsCode(e.home_team || "");
+            const af = e.away_full_name || ac;
+            const hf = e.home_full_name || hc;
+            const dtEst = _hoopsEntryEstDate(e);
+            const codeSig = (ac && hc) ? `${[ac, hc].sort().join("__")}_${dtEst}` : "";
+            const nameSig = `${[canonHoopsName(af) || ac.toLowerCase(), canonHoopsName(hf) || hc.toLowerCase()].sort().join("__")}_${dtEst}`;
+            if ((codeSig && seenPairs.has(codeSig)) || seenPairs.has(nameSig)) return;
+
+            const commMs = e.commence_time ? Date.parse(e.commence_time) : NaN;
+            const hrsSince = !isNaN(commMs) ? ((nowMs - commMs) / 3600000) : 99;
+            const espnM = getHoopsEspnMatch(ac, hc, af, hf, String(e.date_label || e.commence_time || "").slice(0, 10));
+            if (espnM && espnM.state === "post") return;
+            const isLiveNow = Boolean(espnM && espnM.state === "in");
+            if (!isLiveNow && !(hrsSince >= 0.0 && hrsSince <= 4.5)) return;
+
+            const vm = snap.v250_model || {};
+            const vHsp = Number(snap.vegas_home_sp !== undefined && snap.vegas_home_sp !== null ? snap.vegas_home_sp : (vm.vegas_home_sp || 0));
+            const vTot = Number(snap.vegas_tot !== undefined && snap.vegas_tot !== null ? snap.vegas_tot : (vm.vegas_tot || 144.5));
+            const oHsp = (snap.open_home_sp !== undefined) ? snap.open_home_sp : null;
+            const oTot = (snap.open_tot !== undefined) ? snap.open_tot : null;
+            const sr = e.spread_record || {};
+            const tr = e.total_record || {};
+            const mr = e.ml_record || {};
+            const pickHome = (vm.pick_home !== undefined) ? Boolean(vm.pick_home) : Boolean(sr.is_home);
+            const spTier = String(sr.tier_badge || vm.sp_tier || "TOO_CLOSE");
+            const totTier = String(tr.tier_badge || vm.tot_tier || "TOO_CLOSE");
+            const spOppB = spTier === "DIVERGENCE" ? "DIVERGENCE" : "TOO_CLOSE";
+
+            const propsB = [
+                {
+                    player: `${hc} Spread (${fmtSigned(vHsp, 1)})`,
+                    team: hc, market_type: "spread", is_home_spread: true, is_away_player: false,
+                    base_line: vHsp, open_line: oHsp, base_odds_over: -110, base_odds_under: -110,
+                    tier_badge: pickHome ? spTier : spOppB,
+                    divergence_quarantined: (spTier === "DIVERGENCE"),
+                    conv_tier: pickHome ? (vm.conv_tier || "") : "",
+                    conv_label: pickHome ? (vm.conv_label || "") : "",
+                    conv_priority: pickHome ? Number(vm.conv_priority || 0) : 0
+                },
+                {
+                    player: `${ac} Spread (${fmtSigned(-vHsp, 1)})`,
+                    team: ac, market_type: "spread", is_home_spread: false, is_away_player: true,
+                    base_line: -vHsp, open_line: (oHsp !== null ? -Number(oHsp) : null), base_odds_over: -110, base_odds_under: -110,
+                    tier_badge: !pickHome ? spTier : spOppB,
+                    divergence_quarantined: (spTier === "DIVERGENCE"),
+                    conv_tier: !pickHome ? (vm.conv_tier || "") : "",
+                    conv_label: !pickHome ? (vm.conv_label || "") : "",
+                    conv_priority: !pickHome ? Number(vm.conv_priority || 0) : 0
+                },
+                {
+                    player: `${ac}@${hc} Total (${vm.tot_dir || tr.direction || "O"} ${vTot})`,
+                    team: hc, market_type: "total", is_away_player: false,
+                    base_line: vTot, open_line: oTot, base_odds_over: -110, base_odds_under: -110,
+                    tier_badge: totTier,
+                    divergence_quarantined: (totTier === "DIVERGENCE"),
+                    conv_tier: totTier === "SMASH" ? "TOT_SMASH" : "",
+                    conv_label: vm.tot_trigger_label || "",
+                    conv_priority: Number(vm.tot_priority || 0)
+                }
+            ];
+            if (mr.ml_odds !== null && mr.ml_odds !== undefined) {
+                const mlTm = canonHoopsCode(mr.pick_team || hc);
+                const mlIsH = (mlTm === hc);
+                const mlPx = Math.round(Number(mr.ml_odds));
+                propsB.push({
+                    player: `${mlTm} ML (${mlPx > 0 ? "+" : ""}${mlPx})`,
+                    team: mlTm, market_type: "moneyline", is_away_player: !mlIsH,
+                    base_line: 0, base_odds_over: mlPx, base_odds_under: -110,
+                    is_underdog: (mlPx > 0),
+                    divergence_quarantined: (spTier === "DIVERGENCE"),
+                    tier_badge: spTier === "DIVERGENCE" ? "DIVERGENCE" : ""
+                });
+            }
+            const envL = snap.environmental_payload || {};
+            const ttL = snap.team_telemetry || {};
+            if (codeSig) seenPairs.add(codeSig);
+            seenPairs.add(nameSig);
+            kept.push({
+                game_id: e.game_id || lid,
+                league: "NCAAB",
+                away_team: ac, home_team: hc,
+                away_full_name: af, home_full_name: hf,
+                unrated_team_alert: false,
+                commence_time: e.commence_time || "",
+                tipoff_local_hour: 19,
+                neutral_site: Boolean(snap.neutral_site || e.neutral_site),
+                postseason_regime: e.postseason_regime || "REGULAR",
+                tournament_round: "",
+                odds_source: snap.odds_source || "locked_receipt",
+                open_home_sp: oHsp, open_tot: oTot,
+                spread_steam_home: oHsp !== null ? Number((vHsp - Number(oHsp)).toFixed(1)) : 0,
+                total_steam: oTot !== null ? Number((vTot - Number(oTot)).toFixed(1)) : 0,
+                venue_name: snap.venue_name || envL.venue_name || e.venue_name || "",
+                venue_city: envL.venue_city || "", venue_state: envL.venue_state || "",
+                venue_elev_m: snap.venue_elev_m !== undefined ? snap.venue_elev_m : envL.elevation_m,
+                sightline_type: snap.sightline_type || envL.sightline_type || "campus",
+                is_top25: Boolean((ttL.home && ttL.home.poll_rank) || (ttL.away && ttL.away.poll_rank)),
+                home_conf: (ttL.home && ttL.home.conference) || "",
+                away_conf: (ttL.away && ttL.away.conference) || "",
+                environmental_payload: envL,
+                circadian_payload: snap.circadian_payload || {},
+                team_telemetry: ttL,
+                v250_model: vm,
+                props_board: propsB,
+                _restoredFromLedger: true
+            });
         });
         return kept;
     })();
@@ -7897,7 +8832,7 @@ function renderHoopsEliteBadgeHTML(p) {
     return "";
 }
 
-function buildHoopsMarketCellHTML(p, labelTag) {
+function buildHoopsMarketCellHTML(p, labelTag, espnMatch = null) {
     if (!p) {
         return `<div class="market-cell" style="opacity:0.45; cursor:default;"><div class="mc-top"><span>${labelTag}</span></div><div class="mc-line" style="color:var(--text-3);">N/A</div><div class="mc-foot"><span style="color:var(--text-3);">--</span></div></div>`;
     }
@@ -7908,6 +8843,7 @@ function buildHoopsMarketCellHTML(p, labelTag) {
     const projTxt = isMl ? `${p.activeModelPct.toFixed(0)}% Win` : `Proj ${p.marketType === "spread" ? fmtSigned(p.projectedMean, 1) : Number(p.projectedMean).toFixed(1)}`;
     const cellTitle = isMl ? `${p.pickTeamCode} ${p.baseOdds > 0 ? "+" : ""}${p.baseOdds}` : (p.marketType === "spread" ? p.shortTitle : p.lineDisplay);
     const g = p.gameRecord;
+    const liveSubHTML = renderLiveOddsSubscriptHTML(p, espnMatch, false);
     const tipKey = registerTipHTML(`hmc_${p.propKey}`, `
         <div class="dp-pop-head"><span>WHY ${p.shortTitle}?</span><span>${p.tierBadge}</span></div>
         <div class="dp-pop-rows" style="border-top:none; padding-top:0;">
@@ -7925,6 +8861,7 @@ function buildHoopsMarketCellHTML(p, labelTag) {
                 ${renderTierBadgeHTML(p.tierBadge)}
             </div>
             <div class="mc-line">${cellTitle}</div>
+            ${liveSubHTML}
             <div class="mc-foot">
                 <span style="color:${col}; font-weight:700;">${projTxt} · ${p.divergenceQuarantined ? "BLIND SPOT" : `${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(0)}%`}</span>
                 <button type="button" class="mini-add-btn ${inSlip ? "in-slip" : ""}" onclick="window.toggleParlayLeg('${p.propKey}', event)">${inSlip ? "✓" : "+"}</button>
@@ -8033,10 +8970,11 @@ function renderHoopsPicksFeed() {
                             ${renderHoopsVenuePillHTML(g)}
                         </div>
                     </div>
+                    ${isLive ? renderCardLivePlayStripHTML(espnM) : ""}
                     <div class="market-strip">
-                        ${buildHoopsMarketCellHTML(spreadProp, "SPREAD")}
-                        ${buildHoopsMarketCellHTML(totalProp, "TOTAL")}
-                        ${buildHoopsMarketCellHTML(mlProp, "MONEYLINE")}
+                        ${buildHoopsMarketCellHTML(spreadProp, "SPREAD", espnM)}
+                        ${buildHoopsMarketCellHTML(totalProp, "TOTAL", espnM)}
+                        ${buildHoopsMarketCellHTML(mlProp, "MONEYLINE", espnM)}
                     </div>
                 </div>
             `;
@@ -8049,7 +8987,12 @@ function renderHoopsPicksFeed() {
     if (HoopsState.sortOrder === "prob") sorted.sort((a, b) => b.activeModelPct - a.activeModelPct);
     else if (HoopsState.sortOrder === "arena") sorted.sort((a, b) => (b.gameRecord.arenaImpact.score || 0) - (a.gameRecord.arenaImpact.score || 0));
     else if (HoopsState.sortOrder === "ev") sorted.sort((a, b) => getConfidenceScore(b) - getConfidenceScore(a));
-    else sorted.sort((a, b) => (a.commenceMs - b.commenceMs) || (getConfidenceScore(b) - getConfidenceScore(a)));
+    else sorted.sort((a, b) => {
+        const aLive = Boolean(getHoopsEspnMatch(a.gameRecord.awayTeam, a.gameRecord.homeTeam, a.gameRecord.awayFullName, a.gameRecord.homeFullName, a.gameRecord.slateDate)?.state === "in") ? 0 : 1;
+        const bLive = Boolean(getHoopsEspnMatch(b.gameRecord.awayTeam, b.gameRecord.homeTeam, b.gameRecord.awayFullName, b.gameRecord.homeFullName, b.gameRecord.slateDate)?.state === "in") ? 0 : 1;
+        if (aLive !== bLive) return aLive - bLive;
+        return (a.commenceMs - b.commenceMs) || (getConfidenceScore(b) - getConfidenceScore(a));
+    });
 
     container.innerHTML = sorted.map(p => {
         const g = p.gameRecord;
@@ -8081,6 +9024,7 @@ function renderHoopsPicksFeed() {
                 <div class="pick-line-col">
                     <div class="line-main">${isMl ? projDisp : `Proj ${projDisp}`}</div>
                     <div class="line-sub">${isMl ? `Imp ${p.vigFreePct.toFixed(0)}%` : `Vegas ${p.lineDisplay}`}</div>
+                    ${isLiveRow ? renderLiveOddsSubscriptHTML(p, espnMRow, false) : ""}
                 </div>
                 <div class="prob-col">
                     <div class="prob-nums">
@@ -8216,6 +9160,7 @@ function renderHoopsPickInspector() {
                 <div class="stat-box">
                     <div class="stat-k">${isMl ? "Vegas ML" : "Vegas Line"}</div>
                     <div class="stat-v">${p.lineDisplay}</div>
+                    ${renderLiveOddsSubscriptHTML(p, getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName, g.slateDate), true)}
                     ${(!isMl && p.openLine !== null) ? (() => {
                         const openStr = (p.marketType === "spread") ? fmtSigned(p.openLine, 1) : Number(p.openLine).toFixed(1);
                         const st = Number(p.steamForPick || 0);
@@ -9929,6 +10874,9 @@ window.setActiveSport = function(sportName) {
         startHoopsPollingIfNeeded();
         if (HoopsState.rawPayload) recalculateHoopsAndRenderAll();
         else renderAllHoopsViews();
+        syncEspnHoopsLiveScores(false, true);
+        syncSelectedLivePbp(false);
+        syncLiveOddsForActiveSport(false);
         return;
     }
 
@@ -9979,6 +10927,7 @@ window.setActiveSport = function(sportName) {
             HoopsState.selectedPropKey = propKey;
             renderHoopsPicksFeed();
             renderHoopsPickInspector();
+            syncSelectedLivePbp(false);
             if (openMobileSheet && window.innerWidth <= 960) {
                 const wrap = document.getElementById("inspector-wrap");
                 const bd = document.getElementById("drawer-backdrop");

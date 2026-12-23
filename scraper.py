@@ -7858,6 +7858,111 @@ def build_master_payload(free_only=False):
             games_slate.append(og)
             active_pairs_now.add(o_pair)
             carried += 1
+        # Self-heal fallback: if a live NFL/NCAAF game was already dropped from old_games on an earlier run
+        # (surviving in historical_ledger.entries with pre_kick_snapshot), restore it onto games_slate until FINAL!
+        old_led_for_carry = (old_payload.get("historical_ledger") or {}).get("entries") or {}
+        for l_gid, l_ent in old_led_for_carry.items():
+            if not isinstance(l_ent, dict) or l_ent.get("status") == "FINAL":
+                continue
+            l_snap = l_ent.get("pre_kick_snapshot")
+            if not isinstance(l_snap, dict) or l_snap.get("vegas_home_spread") is None:
+                continue
+            l_lg = str(l_ent.get("league") or ("NCAA" if str(l_gid).startswith("NCAA_") else "NFL")).upper()
+            if l_lg not in ("NFL", "NCAA"):
+                continue
+            l_a, l_h = _norm_fb_code(l_ent.get("away_team", "")), _norm_fb_code(l_ent.get("home_team", ""))
+            l_pair = (l_lg, tuple(sorted((l_a, l_h))))
+            if not l_a or not l_h or l_pair in active_pairs_now:
+                continue
+            l_dt = _parse_iso_dt_utc(l_ent.get("commence_time", ""))
+            if not l_dt:
+                continue
+            l_hrs = (now_utc - l_dt).total_seconds() / 3600.0
+            ev_l = lookup_espn_event(espn_scores, l_lg, l_a, l_h, l_ent.get("away_full_name", ""), l_ent.get("home_full_name", ""), commence_str=l_ent.get("commence_time", ""))
+            if ev_l and (ev_l.get("completed") or ev_l.get("state") == "post"):
+                continue
+            is_live_l = bool(ev_l and ev_l.get("state") == "in")
+            if not (is_live_l or (0.0 <= l_hrs <= 5.5)):
+                continue
+            v_hsp = float(l_snap["vegas_home_spread"])
+            v_tot = float(l_snap.get("vegas_total_line") or 44.5)
+            sr_l = l_ent.get("spread_record") or {}
+            tr_l = l_ent.get("total_record") or {}
+            mr_l = l_ent.get("ml_record") or {}
+            sp_tm = _norm_fb_code(sr_l.get("pick_team") or l_h)
+            sp_is_h = (sp_tm == l_h)
+            sp_tier = sr_l.get("tier_badge") or "TOO_CLOSE"
+            tot_tier = tr_l.get("tier_badge") or "TOO_CLOSE"
+            re_props = [
+                {
+                    "player": f"{l_h} Spread ({v_hsp:+.1f}) ({l_h} vs {l_a})",
+                    "market_type": "spread", "base_line": v_hsp,
+                    "base_odds_over": int(sr_l.get("odds") or -110), "base_odds_under": -110,
+                    "tier_badge": sp_tier if sp_is_h else ("DIVERGENCE" if sp_tier == "DIVERGENCE" else "TOO_CLOSE"),
+                    "divergence_quarantined": (sp_tier == "DIVERGENCE"),
+                    "is_diamond": bool(sp_is_h and sr_l.get("is_diamond")),
+                    "conv_tier": sr_l.get("conv_tier", "") if sp_is_h else "",
+                    "conv_label": sr_l.get("conv_label", "") if sp_is_h else "",
+                    "flagship_slot": sr_l.get("flagship_slot", "") if sp_is_h else "",
+                },
+                {
+                    "player": f"{l_a} Spread ({-v_hsp:+.1f}) ({l_a} @ {l_h})",
+                    "market_type": "spread", "base_line": -v_hsp,
+                    "base_odds_over": int(sr_l.get("odds") or -110), "base_odds_under": -110,
+                    "tier_badge": sp_tier if (not sp_is_h) else ("DIVERGENCE" if sp_tier == "DIVERGENCE" else "TOO_CLOSE"),
+                    "divergence_quarantined": (sp_tier == "DIVERGENCE"),
+                    "is_diamond": bool((not sp_is_h) and sr_l.get("is_diamond")),
+                    "conv_tier": sr_l.get("conv_tier", "") if (not sp_is_h) else "",
+                    "conv_label": sr_l.get("conv_label", "") if (not sp_is_h) else "",
+                    "flagship_slot": sr_l.get("flagship_slot", "") if (not sp_is_h) else "",
+                },
+                {
+                    "player": f"{l_a}@{l_h} Total ({tr_l.get('tip_direction', 'O')} {v_tot}) ({l_a} @ {l_h})",
+                    "market_type": "total", "base_line": v_tot,
+                    "base_odds_over": int(tr_l.get("odds") or -110), "base_odds_under": -110,
+                    "tier_badge": tot_tier, "divergence_quarantined": (tot_tier == "DIVERGENCE"),
+                    "is_diamond": bool(tr_l.get("is_diamond")),
+                    "conv_tier": tr_l.get("conv_tier", ""), "conv_label": tr_l.get("conv_label", ""),
+                    "flagship_slot": tr_l.get("flagship_slot", ""),
+                },
+            ]
+            if l_snap.get("home_ml_odds") is not None and l_snap.get("away_ml_odds") is not None:
+                h_ml_l, a_ml_l = int(round(float(l_snap["home_ml_odds"]))), int(round(float(l_snap["away_ml_odds"])))
+                re_props.append({
+                    "player": f"{l_h} ML ({h_ml_l:+d}) ({l_h} vs {l_a})",
+                    "team": l_h, "market_type": "moneyline", "is_away_player": False, "base_line": 0.0,
+                    "base_odds_over": h_ml_l, "base_odds_under": a_ml_l, "is_underdog": (h_ml_l > 0),
+                    "tier_badge": (mr_l.get("tier_badge") or "TOO_CLOSE") if (_norm_fb_code(mr_l.get("pick_team") or "") == l_h) else "TOO_CLOSE",
+                })
+                re_props.append({
+                    "player": f"{l_a} ML ({a_ml_l:+d}) ({l_a} @ {l_h})",
+                    "team": l_a, "market_type": "moneyline", "is_away_player": True, "base_line": 0.0,
+                    "base_odds_over": a_ml_l, "base_odds_under": h_ml_l, "is_underdog": (a_ml_l > 0),
+                    "tier_badge": (mr_l.get("tier_badge") or "TOO_CLOSE") if (_norm_fb_code(mr_l.get("pick_team") or "") == l_a) else "TOO_CLOSE",
+                })
+            env_l = dict(l_snap.get("environmental_payload") or {})
+            circ_l = dict(l_snap.get("circadian_payload") or {})
+            games_slate.append({
+                "game_id": l_ent.get("game_id") or l_gid, "league": l_lg,
+                "home_team": l_h, "away_team": l_a,
+                "home_full_name": l_ent.get("home_full_name") or l_h,
+                "away_full_name": l_ent.get("away_full_name") or l_a,
+                "commence_time": l_ent.get("commence_time") or "",
+                "kickoff_local_hour": l_snap.get("kickoff_local_hour", 13),
+                "hfa_base": l_snap.get("hfa_base", 0.0 if env_l.get("neutral_site") else (NCAA_HFA_BASE if l_lg == "NCAA" else PI_OVER_PHI_HFA)),
+                "expected_plays": l_snap.get("expected_plays", 126),
+                "neutral_site": bool(env_l.get("neutral_site") or circ_l.get("neutral_site")),
+                "venue_name": str((ev_l or {}).get("venue_name") or ""),
+                "spread_divergence_pts": l_snap.get("spread_divergence_pts"),
+                "divergence_alert": bool(l_snap.get("divergence_alert", False)),
+                "v250_model": l_snap.get("v250_model"),
+                "environmental_payload": env_l,
+                "circadian_payload": circ_l,
+                "team_telemetry": dict(l_snap.get("team_telemetry") or {"home": {}, "away": {}}),
+                "props_board": re_props,
+            })
+            active_pairs_now.add(l_pair)
+            carried += 1
         if carried:
             print(f"[LIVE CARRY-FORWARD] Kept {carried} in-progress Football game(s) on Picks Board with frozen pre-kick lines.")
 
