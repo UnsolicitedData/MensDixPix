@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NCAAB",
     "season": 2027,
-    "last_updated": "2026-12-23T17:29:30Z",
+    "last_updated": "2026-12-23T17:42:15Z",
     "telemetry_version": "v337.5_ncaab_isolated_free_ml_clv_menage_txn_6pack",
     "odds_api_key_slot": "THESCORE_FREE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -2294,25 +2294,25 @@
           "conv_priority": 0.0
         },
         {
-          "player": "HALL ML (+268)",
+          "player": "HALL ML (+278)",
           "team": "HALL",
           "market_type": "moneyline",
           "is_away_player": false,
           "base_line": 0.0,
-          "base_odds_over": 268,
-          "base_odds_under": -335,
+          "base_odds_over": 278,
+          "base_odds_under": -349,
           "is_underdog": true,
           "divergence_quarantined": true,
           "tier_badge": "DIVERGENCE"
         },
         {
-          "player": "SJU ML (-335)",
+          "player": "SJU ML (-349)",
           "team": "SJU",
           "market_type": "moneyline",
           "is_away_player": true,
           "base_line": 0.0,
-          "base_odds_over": -335,
-          "base_odds_under": 268,
+          "base_odds_over": -349,
+          "base_odds_under": 278,
           "is_underdog": false,
           "divergence_quarantined": true,
           "tier_badge": "DIVERGENCE"
@@ -71972,7 +71972,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-23T17:29:30Z",
+          "locked_at_utc": "2026-12-23T17:42:15Z",
           "vegas_home_sp": -12.5,
           "vegas_tot": 145.5,
           "open_home_sp": -13.5,
@@ -72230,7 +72230,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-23T17:29:30Z",
+          "locked_at_utc": "2026-12-23T17:42:15Z",
           "vegas_home_sp": -3.5,
           "vegas_tot": 163.5,
           "open_home_sp": -2.5,
@@ -72488,7 +72488,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-23T17:29:30Z",
+          "locked_at_utc": "2026-12-23T17:42:15Z",
           "vegas_home_sp": 8.5,
           "vegas_tot": 146.5,
           "open_home_sp": 6.5,
@@ -72746,7 +72746,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-23T17:29:30Z",
+          "locked_at_utc": "2026-12-23T17:42:15Z",
           "vegas_home_sp": -2.5,
           "vegas_tot": 167.5,
           "open_home_sp": -2.5,
@@ -72997,14 +72997,14 @@
         },
         "ml_record": {
           "pick_team": "SJU",
-          "ml_odds": -335,
+          "ml_odds": -349,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 56.9,
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-23T17:29:30Z",
+          "locked_at_utc": "2026-12-23T17:42:15Z",
           "vegas_home_sp": 8.5,
           "vegas_tot": 141.5,
           "open_home_sp": 6.5,
@@ -73262,7 +73262,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-23T17:29:30Z",
+          "locked_at_utc": "2026-12-23T17:42:15Z",
           "vegas_home_sp": -4.5,
           "vegas_tot": 130.5,
           "open_home_sp": -2.0,
@@ -73520,7 +73520,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-23T17:29:30Z",
+          "locked_at_utc": "2026-12-23T17:42:15Z",
           "vegas_home_sp": 6.5,
           "vegas_tot": 149.5,
           "open_home_sp": 6.0,
@@ -73778,7 +73778,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-23T17:29:30Z",
+          "locked_at_utc": "2026-12-23T17:42:15Z",
           "vegas_home_sp": -16.5,
           "vegas_tot": 142.5,
           "open_home_sp": -17.0,
@@ -74036,7 +74036,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-23T17:29:30Z",
+          "locked_at_utc": "2026-12-23T17:42:15Z",
           "vegas_home_sp": -21.5,
           "vegas_tot": 145.5,
           "open_home_sp": -22.0,
