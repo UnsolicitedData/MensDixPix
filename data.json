@@ -2,11 +2,11 @@
   "slate_info": {
     "league": "NFL_NCAA",
     "week": 17,
-    "last_updated": "2026-12-23T15:04:26Z",
+    "last_updated": "2026-12-23T15:13:32Z",
     "telemetry_version": "v253.4_metar30m_23mm_storm_nfl2532_ncaa115",
     "odds_api_key_slot": "KEY_1",
-    "odds_api_credits_remaining": "18",
-    "key_1_credits_remaining": "15",
+    "odds_api_credits_remaining": "9",
+    "key_1_credits_remaining": "9",
     "key_2_credits_remaining": "2",
     "weather_crosscheck_stats": {
       "nws_reconciled": 22,
@@ -56,7 +56,7 @@
     "is_locked": false,
     "status": "PREVIEW_LOCKS_THU_9AM_EST",
     "locked_at_utc": null,
-    "last_checked_utc": "2026-12-23T15:04:26Z",
+    "last_checked_utc": "2026-12-23T15:13:32Z",
     "picks": [
       {
         "slot": "M\u00c9NAGE \u00c0 TROIS #1",
@@ -1109,7 +1109,7 @@
           "alt_odds_over": 155
         },
         {
-          "player": "AFA ML (-400) (AFA vs UTSA)",
+          "player": "AFA ML (-365) (AFA vs UTSA)",
           "market_type": "moneyline",
           "team": "AFA",
           "is_away_player": false,
@@ -1126,17 +1126,17 @@
           "projected_mean_mu": -6.75,
           "balls_deep_proj": -5.84,
           "balls_deep_win_prob": 0.6141,
-          "ev_pct": -16.23,
-          "balls_deep_ev_pct": -23.23,
+          "ev_pct": -14.63,
+          "balls_deep_ev_pct": -21.76,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": -400,
-          "base_odds_under": 310
+          "base_odds_over": -365,
+          "base_odds_under": 285
         },
         {
-          "player": "UTSA ML (+310) (UTSA @ AFA)",
+          "player": "UTSA ML (+285) (UTSA @ AFA)",
           "market_type": "moneyline",
           "team": "UTSA",
           "is_away_player": true,
@@ -1153,14 +1153,14 @@
           "projected_mean_mu": 6.75,
           "balls_deep_proj": 5.84,
           "balls_deep_win_prob": 0.3859,
-          "ev_pct": 35.25,
-          "balls_deep_ev_pct": 58.2,
+          "ev_pct": 27.0,
+          "balls_deep_ev_pct": 48.56,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": 310,
-          "base_odds_under": -400
+          "base_odds_over": 285,
+          "base_odds_under": -365
         }
       ]
     },
@@ -2992,7 +2992,7 @@
       "steam_against_home_pts": 0.0,
       "is_non_cfp_bowl": false,
       "bowl_dog_guard_note": "",
-      "spread_divergence_pts": 1.05,
+      "spread_divergence_pts": 0.3,
       "divergence_alert": false,
       "top25_spread_quarantined": false,
       "neutral_site": false,
@@ -3019,15 +3019,15 @@
         "away": "HOU",
         "home": "PHI",
         "neutral": false,
-        "fair_home_sp": 8.05,
+        "fair_home_sp": 7.3,
         "fair_home_b0": 7.59,
-        "fair_home_c4": 8.05,
+        "fair_home_c4": 7.3,
         "vegas_home_sp": 7.0,
         "sp_pick": "HOU -7.0",
-        "pick_fair": -8.05,
-        "sp_gap": 1.05,
+        "pick_fair": -7.3,
+        "sp_gap": 0.3,
         "b0_gap": 0.59,
-        "c4_gap": 1.05,
+        "c4_gap": 0.3,
         "dual_core_agree": true,
         "sp_tier": "TOO_CLOSE",
         "sp_is_diamond": false,
@@ -3042,34 +3042,34 @@
         "sp_apex_layers": 0,
         "sp_conv_tier": "TEASE",
         "sp_conv_label": "",
-        "sp_win_prob": 0.52,
-        "sp_ev_pct": -0.73,
+        "sp_win_prob": 0.5057,
+        "sp_ev_pct": -3.45,
         "sp_eb_mean": 0.5232,
         "sp_eb_cap_mult": 1.0,
         "sp_platt_lambda": 0.592,
         "divergence_quarantined": false,
         "w17_18_rest_guard": false,
-        "fair_tot": 35.8,
+        "fair_tot": 35.6,
         "vegas_tot": 36.5,
         "tot_pick": "U 36.5",
-        "tot_tier": "TOO_CLOSE",
-        "tot_is_diamond": false,
+        "tot_tier": "SMASH",
+        "tot_is_diamond": true,
         "tot_is_apex_stack": false,
         "tot_apex_tier": "",
         "tot_apex_label": "",
         "tot_apex_meta": null,
         "tot_apex_layers": 0,
-        "tot_conv_tier": "TEASE",
-        "tot_conv_label": "",
-        "tot_win_prob": 0.512,
-        "tot_ev_pct": -2.26,
-        "tot_eb_mean": 0.5232,
-        "tot_eb_cap_mult": 1.0,
+        "tot_conv_tier": "X1_WIND_UNDER",
+        "tot_conv_label": "[DIAMOND] Gale Wind UNDER (13mph)",
+        "tot_win_prob": 0.5732,
+        "tot_ev_pct": 9.43,
+        "tot_eb_mean": 0.5732,
+        "tot_eb_cap_mult": 1.09,
         "tot_platt_lambda": 0.532,
         "tot_divergence_quarantined": false,
         "k_ml": 0.14,
-        "ml_home_prob": 0.2447,
-        "ml_away_prob": 0.7553,
+        "ml_home_prob": 0.2646,
+        "ml_away_prob": 0.7354,
         "layer2_alt_max_odds": {
           "onto_3": -137,
           "through_3": -162,
@@ -3082,9 +3082,9 @@
         "rest_diff": 1,
         "short_week_flag": 1,
         "lg_tot": 46.23,
-        "smooth_wind_drag": -2.52,
-        "heavy_storm": false,
-        "wx_tag": "55F/9mph",
+        "smooth_wind_drag": -4.92,
+        "heavy_storm": true,
+        "wx_tag": "55F/13mph",
         "unit_breakdown": {
           "nfl_regime": "R3_STRETCH",
           "wr_te_rb_vs_sec_pts": -0.39,
@@ -3103,12 +3103,12 @@
           "st_home_edge": -0.1,
           "te_rec_epa_edge": -0.09,
           "presnap_disc_pts": 0.09,
-          "dome_cold_edge_pts": 0.0,
-          "c4_v253_overlay_pts": -0.102,
+          "dome_cold_edge_pts": 0.75,
+          "c4_v253_overlay_pts": 0.648,
           "has_roster_cliff": false,
           "is_short_spread": false,
-          "sp_win_prob_raw": 0.5337,
-          "sp_win_prob_platt": 0.52,
+          "sp_win_prob_raw": 0.5097,
+          "sp_win_prob_platt": 0.5057,
           "sp_eb_mean": 0.5232,
           "sp_eb_cap_mult": 1.0,
           "phi_ol_tot": -0.271,
@@ -3121,11 +3121,11 @@
           "tot_div_res": 0.0,
           "tot_punt_res": -0.13,
           "tot_lb_res": 0.0,
-          "tot_pillars_aligned": 0,
-          "tot_win_prob_raw": 0.5225,
-          "tot_win_prob_platt": 0.512,
-          "tot_eb_mean": 0.5232,
-          "tot_eb_cap_mult": 1.0,
+          "tot_pillars_aligned": 1,
+          "tot_win_prob_raw": 0.5289,
+          "tot_win_prob_platt": 0.5154,
+          "tot_eb_mean": 0.5732,
+          "tot_eb_cap_mult": 1.09,
           "is_outdoor_turf": false,
           "div_game": false,
           "kicker_home_edge": 0.0,
@@ -3146,9 +3146,9 @@
           "away_txn_notes": [],
           "home_txn_alert": true,
           "away_txn_alert": false,
-          "net_home_edge": -1.05,
+          "net_home_edge": -0.3,
           "sp_is_diamond": false,
-          "tot_is_diamond": false,
+          "tot_is_diamond": true,
           "sp_is_gold_mine": false,
           "sp_gold_mine_tier": "",
           "sp_gold_mine_label": "",
@@ -3175,9 +3175,9 @@
           },
           "sp_conv_tier": "TEASE",
           "sp_conv_label": "",
-          "tot_conv_tier": "TEASE",
-          "tot_conv_label": "",
-          "heavy_storm_guard": false,
+          "tot_conv_tier": "X1_WIND_UNDER",
+          "tot_conv_label": "[DIAMOND] Gale Wind UNDER (13mph)",
+          "heavy_storm_guard": true,
           "backup_qb_guard": false
         }
       },
@@ -3192,36 +3192,37 @@
       "expected_plays": 123,
       "hfa_base": 1.9416110252,
       "environmental_payload": {
-        "temperature_f": 55.4,
-        "wind_mph": 9.3,
-        "wind_gusts_mph": 9.3,
-        "eff_wind_mph": 9.3,
+        "temperature_f": 55.3,
+        "wind_mph": 10.7,
+        "wind_gusts_mph": 21.1,
+        "eff_wind_mph": 12.8,
         "shelter_mult": 1.0,
-        "pressure_hpa": 1011.81,
-        "precipitation": 2.2,
-        "rain": 2.2,
+        "pressure_hpa": 1002.51,
+        "precipitation": 4.0,
+        "rain": 4.0,
         "snowfall": 0.0,
-        "weather_code": 63,
+        "weather_code": 65,
         "weather_badges": [
-          "RAIN"
+          "RAIN",
+          "WIND"
         ],
         "is_dome": false,
-        "heavy_storm": false,
+        "heavy_storm": true,
         "elevation_m": 12,
-        "smooth_wind_drag": -2.52,
+        "smooth_wind_drag": -4.92,
         "weather_source": "NWS+OpenMeteo (80/20)",
-        "heavy_storm_diamond_eligible": false,
+        "heavy_storm_diamond_eligible": true,
         "weather_crosscheck": {
           "primary": "NWS+OpenMeteo",
           "nws_weight_pct": 80,
           "nws_temp_f": 55.7,
-          "om_temp_f": 54.0,
+          "om_temp_f": 53.5,
           "nws_wind_mph": 10.0,
-          "om_wind_mph": 6.5,
+          "om_wind_mph": 13.3,
           "nws_pop_pct": 100,
           "nws_short": "Rain",
-          "temp_diff_f": 1.7,
-          "wind_diff_mph": 3.5,
+          "temp_diff_f": 2.2,
+          "wind_diff_mph": 3.3,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
         "neutral_site": false
@@ -3256,9 +3257,9 @@
           "adj_def_ppg": 25.91,
           "pace_pg": 60.4,
           "epa_scaled_62": true,
-          "weather_total_drag": -2.52,
-          "v250_fair_home_spread": 8.05,
-          "v250_fair_total": 35.8,
+          "weather_total_drag": -4.92,
+          "v250_fair_home_spread": 7.3,
+          "v250_fair_total": 35.6,
           "rating_100": 19.0,
           "power_pts": -6.522,
           "o_sr": -0.0517,
@@ -3339,24 +3340,24 @@
         {
           "player": "HOU Spread (-7.0) (HOU @ PHI)",
           "market_type": "spread",
-          "model_win_prob": 0.52,
-          "projected_mean_mu": -8.05,
-          "balls_deep_proj": -8.0,
-          "balls_deep_win_prob": 0.5321,
-          "ev_pct": -2.78,
-          "balls_deep_ev_pct": -0.51,
+          "model_win_prob": 0.5057,
+          "projected_mean_mu": -7.3,
+          "balls_deep_proj": -7.25,
+          "balls_deep_win_prob": 0.508,
+          "ev_pct": -5.46,
+          "balls_deep_ev_pct": -5.02,
           "key_alt_line": -2.5,
           "key_alt_odds": -210,
           "key_alt_label": "Alt -2.5 (-210)",
           "key_alt_note": "2-Key Buy (#7/#3 -> -2.5)",
-          "key_alt_mer": 1.53,
-          "key_alt_win_pct": 75.0,
-          "key_alt_ev_pct": 10.71,
+          "key_alt_mer": 1.55,
+          "key_alt_win_pct": 72.8,
+          "key_alt_ev_pct": 7.51,
           "bd_alt_label": "Alt -9.5 (+145)",
-          "bd_alt_ev_pct": 10.71,
+          "bd_alt_ev_pct": 4.88,
           "tier2_line": -1.0,
           "tier2_mode": "WONG_6PT",
-          "tier2_label": "[WONG TEASER] -1.0 (6-pt | 79.1% Win | +14.77% 2L EV)",
+          "tier2_label": "[WONG TEASER] -1.0 (6-pt | 77.1% Win | +8.98% 2L EV)",
           "tier2_approved": true,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
@@ -3375,25 +3376,25 @@
         {
           "player": "PHI Spread (+7.0) (PHI vs HOU)",
           "market_type": "spread",
-          "model_win_prob": 0.48,
-          "projected_mean_mu": 8.05,
-          "balls_deep_proj": 8.0,
-          "balls_deep_win_prob": 0.4679,
-          "ev_pct": -6.29,
-          "balls_deep_ev_pct": -8.66,
+          "model_win_prob": 0.4943,
+          "projected_mean_mu": 7.3,
+          "balls_deep_proj": 7.25,
+          "balls_deep_win_prob": 0.492,
+          "ev_pct": -3.49,
+          "balls_deep_ev_pct": -3.95,
           "key_alt_line": 10.5,
           "key_alt_odds": -185,
           "key_alt_label": "Alt +10.5 (-185)",
           "key_alt_note": "2-Key Buy (#7/#10 -> +10.5)",
-          "key_alt_mer": 1.26,
-          "key_alt_win_pct": 64.0,
-          "key_alt_ev_pct": -1.44,
+          "key_alt_mer": 1.25,
+          "key_alt_win_pct": 66.3,
+          "key_alt_ev_pct": 2.16,
           "bd_alt_label": "Alt +4.5 (+145)",
-          "bd_alt_ev_pct": -4.64,
+          "bd_alt_ev_pct": 1.04,
           "tier2_line": 13.0,
           "tier2_mode": "WONG_6PT",
-          "tier2_label": "[WONG TEASER] +13.0 (6-pt | 71.6% Win | -6.12% 2L EV)",
-          "tier2_approved": false,
+          "tier2_label": "[WONG TEASER] +13.0 (6-pt | 73.7% Win | -0.4% 2L EV)",
+          "tier2_approved": true,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "conv_tier": "",
@@ -3411,26 +3412,26 @@
         {
           "player": "HOU@PHI Total (U 36.5) (HOU @ PHI)",
           "market_type": "total",
-          "model_win_prob": 0.512,
-          "projected_mean_mu": 35.8,
-          "balls_deep_proj": 35.8,
-          "balls_deep_win_prob": 0.5225,
-          "ev_pct": -2.25,
-          "balls_deep_ev_pct": -0.25,
+          "model_win_prob": 0.5732,
+          "projected_mean_mu": 35.6,
+          "balls_deep_proj": 35.6,
+          "balls_deep_win_prob": 0.5289,
+          "ev_pct": 9.43,
+          "balls_deep_ev_pct": 0.98,
           "total_regime": "GRIND_SAFE_UNDER",
           "key_alt_line": 40.5,
           "key_alt_dir": "U",
           "key_alt_odds": -175,
           "key_alt_label": "Alt U 40.5 (-175)",
-          "key_alt_win_pct": 67.7,
-          "key_alt_ev_pct": 6.36,
+          "key_alt_win_pct": 68.3,
+          "key_alt_ev_pct": 7.28,
           "bd_alt_label": "Alt U 33.5 (+155)",
-          "bd_alt_ev_pct": 8.76,
-          "tier_badge": "TOO_CLOSE",
-          "is_diamond": false,
-          "conv_tier": "TEASE",
-          "conv_label": "",
-          "eb_stake_cap": 1.0,
+          "bd_alt_ev_pct": 10.37,
+          "tier_badge": "SMASH",
+          "is_diamond": true,
+          "conv_tier": "X1_WIND_UNDER",
+          "conv_label": "[DIAMOND] Gale Wind UNDER (13mph)",
+          "eb_stake_cap": 1.09,
           "divergence_quarantined": false,
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
@@ -3454,12 +3455,12 @@
           "anchor_vehicles": [],
           "conv_tier": "TEASE",
           "conv_label": "",
-          "model_win_prob": 0.2447,
-          "projected_mean_mu": 8.05,
-          "balls_deep_proj": 8.0,
-          "balls_deep_win_prob": 0.246,
-          "ev_pct": 0.33,
-          "balls_deep_ev_pct": 0.86,
+          "model_win_prob": 0.2646,
+          "projected_mean_mu": 7.3,
+          "balls_deep_proj": 7.25,
+          "balls_deep_win_prob": 0.266,
+          "ev_pct": 8.5,
+          "balls_deep_ev_pct": 9.06,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
@@ -3481,12 +3482,12 @@
           "anchor_vehicles": [],
           "conv_tier": "TEASE",
           "conv_label": "",
-          "model_win_prob": 0.7553,
-          "projected_mean_mu": -8.05,
-          "balls_deep_proj": -8.0,
-          "balls_deep_win_prob": 0.754,
-          "ev_pct": -5.11,
-          "balls_deep_ev_pct": -5.27,
+          "model_win_prob": 0.7354,
+          "projected_mean_mu": -7.3,
+          "balls_deep_proj": -7.25,
+          "balls_deep_win_prob": 0.734,
+          "ev_pct": -7.61,
+          "balls_deep_ev_pct": -7.78,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
@@ -3946,7 +3947,7 @@
           "alt_odds_over": 155
         },
         {
-          "player": "CHI ML (-184) (CHI vs GB)",
+          "player": "CHI ML (-178) (CHI vs GB)",
           "market_type": "moneyline",
           "team": "CHI",
           "is_away_player": false,
@@ -3963,17 +3964,17 @@
           "projected_mean_mu": -4.63,
           "balls_deep_proj": -4.36,
           "balls_deep_win_prob": 0.648,
-          "ev_pct": 1.35,
-          "balls_deep_ev_pct": 0.02,
+          "ev_pct": 2.55,
+          "balls_deep_ev_pct": 1.21,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": -184,
-          "base_odds_under": 154
+          "base_odds_over": -178,
+          "base_odds_under": 150
         },
         {
-          "player": "GB ML (+154) (GB @ CHI)",
+          "player": "GB ML (+150) (GB @ CHI)",
           "market_type": "moneyline",
           "team": "GB",
           "is_away_player": true,
@@ -3990,14 +3991,14 @@
           "projected_mean_mu": 4.63,
           "balls_deep_proj": 4.36,
           "balls_deep_win_prob": 0.352,
-          "ev_pct": -12.78,
-          "balls_deep_ev_pct": -10.6,
+          "ev_pct": -14.15,
+          "balls_deep_ev_pct": -12.01,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": 154,
-          "base_odds_under": -184
+          "base_odds_over": 150,
+          "base_odds_under": -178
         }
       ]
     },
@@ -9734,7 +9735,7 @@
           "alt_odds_over": 155
         },
         {
-          "player": "BAL ML (-146) (BAL vs CLE)",
+          "player": "BAL ML (-144) (BAL vs CLE)",
           "market_type": "moneyline",
           "team": "BAL",
           "is_away_player": false,
@@ -9751,13 +9752,13 @@
           "projected_mean_mu": -2.76,
           "balls_deep_proj": -2.83,
           "balls_deep_win_prob": 0.5978,
-          "ev_pct": 0.32,
-          "balls_deep_ev_pct": 0.72,
+          "ev_pct": 0.89,
+          "balls_deep_ev_pct": 1.29,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": -146,
+          "base_odds_over": -144,
           "base_odds_under": 124
         },
         {
@@ -9785,7 +9786,7 @@
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
           "base_odds_over": 124,
-          "base_odds_under": -146
+          "base_odds_under": -144
         }
       ]
     },
@@ -33735,7 +33736,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 120,
@@ -40192,7 +40193,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 15,
           "hfa_base": 1.9416110252,
           "expected_plays": 126,
@@ -59510,7 +59511,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 19,
           "hfa_base": 2.6180339887,
           "expected_plays": 128,
@@ -68049,7 +68050,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 13,
           "hfa_base": 0.0,
           "expected_plays": 126,
@@ -68395,7 +68396,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 127,
@@ -68753,7 +68754,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 17,
           "hfa_base": 0.0,
           "expected_plays": 139,
@@ -69117,7 +69118,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 20,
           "hfa_base": 0.0,
           "expected_plays": 136,
@@ -69465,7 +69466,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 11,
           "hfa_base": 0.0,
           "expected_plays": 135,
@@ -69826,7 +69827,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 126,
@@ -70191,7 +70192,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 17,
           "hfa_base": 0.0,
           "expected_plays": 135,
@@ -70537,7 +70538,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 130,
@@ -70894,7 +70895,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 11,
           "hfa_base": 0.0,
           "expected_plays": 127,
@@ -71480,7 +71481,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 16,
           "hfa_base": 0.0,
           "expected_plays": 126,
@@ -72301,7 +72302,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 17,
           "hfa_base": 0.0,
           "expected_plays": 131,
@@ -72661,7 +72662,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 124,
@@ -73015,7 +73016,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 18,
           "hfa_base": 0.0,
           "expected_plays": 135,
@@ -75338,15 +75339,15 @@
         },
         "engine_version": "v237_2key_rung_perpetuity",
         "ml_record": {
-          "pick_label": "AFA ML (-400) (AFA vs UTSA)",
+          "pick_label": "AFA ML (-365) (AFA vs UTSA)",
           "pick_team": "AFA",
-          "ml_odds": -400,
+          "ml_odds": -365,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 67.01,
-          "tip_ev_pct": -16.23,
+          "tip_ev_pct": -14.63,
           "balls_deep_win_pct": 61.41,
-          "balls_deep_ev_pct": -23.23,
+          "balls_deep_ev_pct": -21.76,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_fav_anchor": false,
@@ -75358,14 +75359,14 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 16,
           "hfa_base": 0.0,
           "expected_plays": 130,
           "vegas_home_spread": -9.5,
           "vegas_total_line": 53.5,
-          "home_ml_odds": -400,
-          "away_ml_odds": 310,
+          "home_ml_odds": -365,
+          "away_ml_odds": 285,
           "spread_divergence_pts": 2.75,
           "divergence_alert": false,
           "v250_model": {
@@ -75722,7 +75723,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 16,
           "hfa_base": 0.0,
           "expected_plays": 136,
@@ -76084,7 +76085,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 20,
           "hfa_base": 0.0,
           "expected_plays": 124,
@@ -76430,7 +76431,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 127,
@@ -76811,7 +76812,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 130,
@@ -77171,7 +77172,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 130,
@@ -77532,7 +77533,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 138,
@@ -77903,7 +77904,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 15,
           "hfa_base": 0.0,
           "expected_plays": 129,
@@ -78263,7 +78264,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 16,
           "hfa_base": 0.0,
           "expected_plays": 129,
@@ -78623,7 +78624,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 17,
           "hfa_base": 0.0,
           "expected_plays": 126,
@@ -78983,7 +78984,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 130,
@@ -79342,7 +79343,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 13,
           "hfa_base": 0.0,
           "expected_plays": 136,
@@ -79700,7 +79701,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 131,
@@ -80053,7 +80054,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 134,
@@ -80409,7 +80410,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 18,
           "hfa_base": 0.0,
           "expected_plays": 136,
@@ -80759,7 +80760,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 134,
@@ -81123,7 +81124,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 127,
@@ -86722,20 +86723,20 @@
           "pick_team": "HOU",
           "vegas_closing_line": -7.0,
           "odds": -115,
-          "tip_proj": -8.05,
-          "tip_win_pct": 52.0,
-          "tip_ev_pct": -2.78,
-          "balls_deep_proj": -8.0,
-          "balls_deep_win_pct": 53.21,
-          "balls_deep_ev_pct": -0.51,
+          "tip_proj": -7.3,
+          "tip_win_pct": 50.57,
+          "tip_ev_pct": -5.46,
+          "balls_deep_proj": -7.25,
+          "balls_deep_win_pct": 50.8,
+          "balls_deep_ev_pct": -5.02,
           "key_alt_line": -2.5,
           "key_alt_odds": -210,
           "key_alt_label": "Alt -2.5 (-210)",
-          "key_alt_mer": 1.53,
-          "key_alt_win_pct": 75.0,
-          "key_alt_ev_pct": 10.71,
+          "key_alt_mer": 1.55,
+          "key_alt_win_pct": 72.8,
+          "key_alt_ev_pct": 7.51,
           "bd_alt_label": "Alt -9.5 (+145)",
-          "bd_alt_ev_pct": 10.71,
+          "bd_alt_ev_pct": 4.88,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "conv_tier": "TEASE",
@@ -86749,27 +86750,27 @@
           "pick_label": "HOU@PHI Total (U 36.5) (HOU @ PHI)",
           "vegas_closing_line": 36.5,
           "odds": -110,
-          "tip_proj": 35.8,
+          "tip_proj": 35.6,
           "tip_direction": "U",
-          "tip_win_pct": 51.2,
-          "tip_ev_pct": -2.25,
-          "balls_deep_proj": 35.8,
+          "tip_win_pct": 57.32,
+          "tip_ev_pct": 9.43,
+          "balls_deep_proj": 35.6,
           "balls_deep_direction": "U",
-          "balls_deep_win_pct": 52.25,
-          "balls_deep_ev_pct": -0.25,
+          "balls_deep_win_pct": 52.89,
+          "balls_deep_ev_pct": 0.98,
           "total_regime": "GRIND_SAFE_UNDER",
           "safe_total_line": 40.5,
           "safe_total_dir": "U",
           "safe_total_odds": -175,
           "safe_total_label": "Alt U 40.5 (-175)",
-          "safe_total_win_pct": 64.7,
-          "safe_total_ev_pct": 1.65,
+          "safe_total_win_pct": 65.3,
+          "safe_total_ev_pct": 2.57,
           "bd_alt_label": "Alt U 33.5 (+155)",
-          "bd_alt_ev_pct": 8.76,
-          "tier_badge": "TOO_CLOSE",
-          "is_diamond": false,
-          "conv_tier": "TEASE",
-          "conv_label": "",
+          "bd_alt_ev_pct": 10.37,
+          "tier_badge": "SMASH",
+          "is_diamond": true,
+          "conv_tier": "X1_WIND_UNDER",
+          "conv_label": "[DIAMOND] Gale Wind UNDER (13mph)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_balls_deep": "PENDING",
@@ -86782,10 +86783,10 @@
           "ml_odds": -390,
           "is_underdog": false,
           "is_upset_pick": false,
-          "tip_win_pct": 75.53,
-          "tip_ev_pct": -5.11,
-          "balls_deep_win_pct": 75.4,
-          "balls_deep_ev_pct": -5.27,
+          "tip_win_pct": 73.54,
+          "tip_ev_pct": -7.61,
+          "balls_deep_win_pct": 73.4,
+          "balls_deep_ev_pct": -7.78,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_fav_anchor": false,
@@ -86797,7 +86798,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 20,
           "hfa_base": 1.9416110252,
           "expected_plays": 123,
@@ -86805,7 +86806,7 @@
           "vegas_total_line": 36.5,
           "home_ml_odds": 310,
           "away_ml_odds": -390,
-          "spread_divergence_pts": 1.05,
+          "spread_divergence_pts": 0.3,
           "divergence_alert": false,
           "v250_model": {
             "league": "NFL",
@@ -86816,15 +86817,15 @@
             "away": "HOU",
             "home": "PHI",
             "neutral": false,
-            "fair_home_sp": 8.05,
+            "fair_home_sp": 7.3,
             "fair_home_b0": 7.59,
-            "fair_home_c4": 8.05,
+            "fair_home_c4": 7.3,
             "vegas_home_sp": 7.0,
             "sp_pick": "HOU -7.0",
-            "pick_fair": -8.05,
-            "sp_gap": 1.05,
+            "pick_fair": -7.3,
+            "sp_gap": 0.3,
             "b0_gap": 0.59,
-            "c4_gap": 1.05,
+            "c4_gap": 0.3,
             "dual_core_agree": true,
             "sp_tier": "TOO_CLOSE",
             "sp_is_diamond": false,
@@ -86839,34 +86840,34 @@
             "sp_apex_layers": 0,
             "sp_conv_tier": "TEASE",
             "sp_conv_label": "",
-            "sp_win_prob": 0.52,
-            "sp_ev_pct": -0.73,
+            "sp_win_prob": 0.5057,
+            "sp_ev_pct": -3.45,
             "sp_eb_mean": 0.5232,
             "sp_eb_cap_mult": 1.0,
             "sp_platt_lambda": 0.592,
             "divergence_quarantined": false,
             "w17_18_rest_guard": false,
-            "fair_tot": 35.8,
+            "fair_tot": 35.6,
             "vegas_tot": 36.5,
             "tot_pick": "U 36.5",
-            "tot_tier": "TOO_CLOSE",
-            "tot_is_diamond": false,
+            "tot_tier": "SMASH",
+            "tot_is_diamond": true,
             "tot_is_apex_stack": false,
             "tot_apex_tier": "",
             "tot_apex_label": "",
             "tot_apex_meta": null,
             "tot_apex_layers": 0,
-            "tot_conv_tier": "TEASE",
-            "tot_conv_label": "",
-            "tot_win_prob": 0.512,
-            "tot_ev_pct": -2.26,
-            "tot_eb_mean": 0.5232,
-            "tot_eb_cap_mult": 1.0,
+            "tot_conv_tier": "X1_WIND_UNDER",
+            "tot_conv_label": "[DIAMOND] Gale Wind UNDER (13mph)",
+            "tot_win_prob": 0.5732,
+            "tot_ev_pct": 9.43,
+            "tot_eb_mean": 0.5732,
+            "tot_eb_cap_mult": 1.09,
             "tot_platt_lambda": 0.532,
             "tot_divergence_quarantined": false,
             "k_ml": 0.14,
-            "ml_home_prob": 0.2447,
-            "ml_away_prob": 0.7553,
+            "ml_home_prob": 0.2646,
+            "ml_away_prob": 0.7354,
             "layer2_alt_max_odds": {
               "onto_3": -137,
               "through_3": -162,
@@ -86879,9 +86880,9 @@
             "rest_diff": 1,
             "short_week_flag": 1,
             "lg_tot": 46.23,
-            "smooth_wind_drag": -2.52,
-            "heavy_storm": false,
-            "wx_tag": "55F/9mph",
+            "smooth_wind_drag": -4.92,
+            "heavy_storm": true,
+            "wx_tag": "55F/13mph",
             "unit_breakdown": {
               "nfl_regime": "R3_STRETCH",
               "wr_te_rb_vs_sec_pts": -0.39,
@@ -86900,12 +86901,12 @@
               "st_home_edge": -0.1,
               "te_rec_epa_edge": -0.09,
               "presnap_disc_pts": 0.09,
-              "dome_cold_edge_pts": 0.0,
-              "c4_v253_overlay_pts": -0.102,
+              "dome_cold_edge_pts": 0.75,
+              "c4_v253_overlay_pts": 0.648,
               "has_roster_cliff": false,
               "is_short_spread": false,
-              "sp_win_prob_raw": 0.5337,
-              "sp_win_prob_platt": 0.52,
+              "sp_win_prob_raw": 0.5097,
+              "sp_win_prob_platt": 0.5057,
               "sp_eb_mean": 0.5232,
               "sp_eb_cap_mult": 1.0,
               "phi_ol_tot": -0.271,
@@ -86918,11 +86919,11 @@
               "tot_div_res": 0.0,
               "tot_punt_res": -0.13,
               "tot_lb_res": 0.0,
-              "tot_pillars_aligned": 0,
-              "tot_win_prob_raw": 0.5225,
-              "tot_win_prob_platt": 0.512,
-              "tot_eb_mean": 0.5232,
-              "tot_eb_cap_mult": 1.0,
+              "tot_pillars_aligned": 1,
+              "tot_win_prob_raw": 0.5289,
+              "tot_win_prob_platt": 0.5154,
+              "tot_eb_mean": 0.5732,
+              "tot_eb_cap_mult": 1.09,
               "is_outdoor_turf": false,
               "div_game": false,
               "kicker_home_edge": 0.0,
@@ -86943,9 +86944,9 @@
               "away_txn_notes": [],
               "home_txn_alert": true,
               "away_txn_alert": false,
-              "net_home_edge": -1.05,
+              "net_home_edge": -0.3,
               "sp_is_diamond": false,
-              "tot_is_diamond": false,
+              "tot_is_diamond": true,
               "sp_is_gold_mine": false,
               "sp_gold_mine_tier": "",
               "sp_gold_mine_label": "",
@@ -86972,43 +86973,44 @@
               },
               "sp_conv_tier": "TEASE",
               "sp_conv_label": "",
-              "tot_conv_tier": "TEASE",
-              "tot_conv_label": "",
-              "heavy_storm_guard": false,
+              "tot_conv_tier": "X1_WIND_UNDER",
+              "tot_conv_label": "[DIAMOND] Gale Wind UNDER (13mph)",
+              "heavy_storm_guard": true,
               "backup_qb_guard": false
             }
           },
           "environmental_payload": {
-            "temperature_f": 55.4,
-            "wind_mph": 9.3,
-            "wind_gusts_mph": 9.3,
-            "eff_wind_mph": 9.3,
+            "temperature_f": 55.3,
+            "wind_mph": 10.7,
+            "wind_gusts_mph": 21.1,
+            "eff_wind_mph": 12.8,
             "shelter_mult": 1.0,
-            "pressure_hpa": 1011.81,
-            "precipitation": 2.2,
-            "rain": 2.2,
+            "pressure_hpa": 1002.51,
+            "precipitation": 4.0,
+            "rain": 4.0,
             "snowfall": 0.0,
-            "weather_code": 63,
+            "weather_code": 65,
             "weather_badges": [
-              "RAIN"
+              "RAIN",
+              "WIND"
             ],
             "is_dome": false,
-            "heavy_storm": false,
+            "heavy_storm": true,
             "elevation_m": 12,
-            "smooth_wind_drag": -2.52,
+            "smooth_wind_drag": -4.92,
             "weather_source": "NWS+OpenMeteo (80/20)",
-            "heavy_storm_diamond_eligible": false,
+            "heavy_storm_diamond_eligible": true,
             "weather_crosscheck": {
               "primary": "NWS+OpenMeteo",
               "nws_weight_pct": 80,
               "nws_temp_f": 55.7,
-              "om_temp_f": 54.0,
+              "om_temp_f": 53.5,
               "nws_wind_mph": 10.0,
-              "om_wind_mph": 6.5,
+              "om_wind_mph": 13.3,
               "nws_pop_pct": 100,
               "nws_short": "Rain",
-              "temp_diff_f": 1.7,
-              "wind_diff_mph": 3.5,
+              "temp_diff_f": 2.2,
+              "wind_diff_mph": 3.3,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
             "neutral_site": false
@@ -87030,9 +87032,9 @@
               "adj_off_ppg": 19.39,
               "adj_def_ppg": 25.91,
               "pace_pg": 60.4,
-              "weather_total_drag": -2.52,
-              "v250_fair_home_spread": 8.05,
-              "v250_fair_total": 35.8,
+              "weather_total_drag": -4.92,
+              "v250_fair_home_spread": 7.3,
+              "v250_fair_total": 35.6,
               "rating_100": 19.0,
               "power_pts": -6.522,
               "o_sr": -0.0517,
@@ -87190,15 +87192,15 @@
         },
         "engine_version": "v253.4_nfl_allpos3p_fib5_apex_stack_goldmine",
         "ml_record": {
-          "pick_label": "CHI ML (-184) (CHI vs GB)",
+          "pick_label": "CHI ML (-178) (CHI vs GB)",
           "pick_team": "CHI",
-          "ml_odds": -184,
+          "ml_odds": -178,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 65.66,
-          "tip_ev_pct": 1.35,
+          "tip_ev_pct": 2.55,
           "balls_deep_win_pct": 64.8,
-          "balls_deep_ev_pct": 0.02,
+          "balls_deep_ev_pct": 1.21,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_fav_anchor": false,
@@ -87210,14 +87212,14 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 12,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
           "vegas_home_spread": -3.5,
           "vegas_total_line": 48.5,
-          "home_ml_odds": -184,
-          "away_ml_odds": 154,
+          "home_ml_odds": -178,
+          "away_ml_odds": 150,
           "spread_divergence_pts": 1.13,
           "divergence_alert": false,
           "v250_model": {
@@ -87618,7 +87620,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 14,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -88020,7 +88022,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 17,
           "hfa_base": 1.9416110252,
           "expected_plays": 120,
@@ -88428,7 +88430,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 16,
           "hfa_base": 1.9416110252,
           "expected_plays": 121,
@@ -88827,7 +88829,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 19,
           "hfa_base": 1.9416110252,
           "expected_plays": 121,
@@ -89221,7 +89223,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 12,
           "hfa_base": 1.9416110252,
           "expected_plays": 126,
@@ -89629,7 +89631,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 122,
@@ -90002,15 +90004,15 @@
         },
         "engine_version": "v253.4_nfl_allpos3p_fib5_apex_stack_goldmine",
         "ml_record": {
-          "pick_label": "BAL ML (-146) (BAL vs CLE)",
+          "pick_label": "BAL ML (-144) (BAL vs CLE)",
           "pick_team": "BAL",
-          "ml_odds": -146,
+          "ml_odds": -144,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 59.54,
-          "tip_ev_pct": 0.32,
+          "tip_ev_pct": 0.89,
           "balls_deep_win_pct": 59.78,
-          "balls_deep_ev_pct": 0.72,
+          "balls_deep_ev_pct": 1.29,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_fav_anchor": false,
@@ -90022,13 +90024,13 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 122,
           "vegas_home_spread": -2.5,
           "vegas_total_line": 41.5,
-          "home_ml_odds": -146,
+          "home_ml_odds": -144,
           "away_ml_odds": 124,
           "spread_divergence_pts": 0.26,
           "divergence_alert": false,
@@ -90427,7 +90429,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 125,
@@ -90845,7 +90847,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -91235,7 +91237,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 119,
@@ -91642,7 +91644,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 122,
@@ -92054,7 +92056,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 15,
           "hfa_base": 1.9416110252,
           "expected_plays": 123,
@@ -92461,7 +92463,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 19,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -92863,7 +92865,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 20,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -93521,7 +93523,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 18,
           "hfa_base": 2.6180339887,
           "expected_plays": 130,
@@ -93879,7 +93881,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 19,
           "hfa_base": 2.6180339887,
           "expected_plays": 128,
@@ -94237,7 +94239,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 19,
           "hfa_base": 2.6180339887,
           "expected_plays": 126,
@@ -94593,7 +94595,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 19,
           "hfa_base": 2.6180339887,
           "expected_plays": 130,
@@ -94949,7 +94951,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 17,
           "hfa_base": 2.6180339887,
           "expected_plays": 130,
@@ -95305,7 +95307,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 19,
           "hfa_base": 2.6180339887,
           "expected_plays": 131,
@@ -95661,7 +95663,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 17,
           "hfa_base": 2.6180339887,
           "expected_plays": 131,
@@ -96013,7 +96015,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 20,
           "hfa_base": 1.9416110252,
           "expected_plays": 122,
@@ -96411,7 +96413,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 16,
           "hfa_base": 1.9416110252,
           "expected_plays": 122,
@@ -96815,7 +96817,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 17,
           "hfa_base": 1.9416110252,
           "expected_plays": 123,
@@ -97203,7 +97205,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 125,
@@ -97595,7 +97597,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 123,
@@ -97991,7 +97993,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 121,
@@ -98391,7 +98393,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 12,
           "hfa_base": 1.9416110252,
           "expected_plays": 123,
@@ -98779,7 +98781,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 123,
@@ -99175,7 +99177,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 121,
@@ -99571,7 +99573,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 12,
           "hfa_base": 1.9416110252,
           "expected_plays": 123,
@@ -99971,7 +99973,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 14,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -100359,7 +100361,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 121,
@@ -100755,7 +100757,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 20,
           "hfa_base": 1.9416110252,
           "expected_plays": 123,
@@ -101153,7 +101155,7 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-23T15:04:26Z",
+          "locked_at_utc": "2026-12-23T15:13:32Z",
           "kickoff_local_hour": 19,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
