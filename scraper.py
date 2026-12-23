@@ -4212,6 +4212,78 @@ def _normalize_espn_iso_utc(date_str):
         return s.split(".")[0] + "Z"
     return s
 
+def _extract_espn_ml_pair(odds_list):
+    """Extracts (home_ml, away_ml) American integers (|ML| >= 100) from ESPN scoreboard or Core API odds items.
+    Supports BOTH classic flat homeTeamOdds.moneyLine AND nested moneyline.home.close/current/open.odds schemas."""
+    if not odds_list or not isinstance(odds_list, list):
+        return None, None
+
+    def _prov_rank(od):
+        prov = od.get("provider") or {}
+        nm = str(prov.get("name") or prov.get("displayName") or "").lower()
+        pid = str(prov.get("id") or "")
+        if "draftkings" in nm or pid == "100":
+            return 0
+        if "espn" in nm or pid == "58":
+            return 1
+        if "fanduel" in nm:
+            return 2
+        if "betmgm" in nm or "mgm" in nm:
+            return 3
+        if "caesars" in nm:
+            return 4
+        return 20
+
+    def _valid_ml(raw_v):
+        v = _parse_espn_american_odds(raw_v, None) if raw_v not in (None, "") else None
+        if v is not None and 100 <= abs(int(v)) <= 100000:
+            return int(v)
+        return None
+
+    def _nested_ml(ml_blk, side_key):
+        s_obj = (ml_blk or {}).get(side_key) or {}
+        if not isinstance(s_obj, dict):
+            return None
+        for sub_k in ("close", "current", "open"):
+            sub = s_obj.get(sub_k)
+            if isinstance(sub, dict):
+                v = _valid_ml(sub.get("odds") or sub.get("american") or sub.get("line"))
+                if v is not None:
+                    return v
+        return _valid_ml(s_obj.get("odds") or s_obj.get("moneyLine"))
+
+    for od in sorted([x for x in odds_list if isinstance(x, dict)], key=_prov_rank):
+        h_blk = od.get("homeTeamOdds") or {}
+        a_blk = od.get("awayTeamOdds") or {}
+        h_ml = _valid_ml(h_blk.get("moneyLine"))
+        a_ml = _valid_ml(a_blk.get("moneyLine"))
+        if h_ml is None or a_ml is None:
+            ml_nested = od.get("moneyline") or {}
+            if h_ml is None:
+                h_ml = _nested_ml(ml_nested, "home")
+            if a_ml is None:
+                a_ml = _nested_ml(ml_nested, "away")
+        if h_ml is not None and a_ml is not None:
+            return h_ml, a_ml
+    return None, None
+
+
+def _fetch_espn_core_football_ml(league_label, event_id):
+    """Queries ESPN's $0 Core Odds API for a single NFL/NCAAF event's live moneyline pair."""
+    if not event_id:
+        return None, None
+    lg_slug = "nfl" if str(league_label or "NFL").upper() == "NFL" else "college-football"
+    url = f"https://sports.core.api.espn.com/v2/sports/football/leagues/{lg_slug}/events/{event_id}/competitions/{event_id}/odds"
+    try:
+        r = requests.get(url, headers=HEADERS, timeout=6)
+        if r.status_code == 200:
+            items = (r.json() or {}).get("items") or []
+            return _extract_espn_ml_pair(items)
+    except Exception:
+        pass
+    return None, None
+
+
 def fetch_espn_free_odds(league_label):
     """
     ZERO-CREDIT / $0 FALLBACK: Pulls real live sportsbook spreads & totals directly from ESPN's
@@ -4323,10 +4395,7 @@ def fetch_espn_free_odds(league_label):
                 a_sp_price = _parse_espn_american_odds(a_odds_blk.get("spreadOdds"), -110)
                 o_price = _parse_espn_american_odds(odds_obj.get("overOdds"), -110)
                 u_price = _parse_espn_american_odds(odds_obj.get("underOdds"), -110)
-                h_ml_raw = h_odds_blk.get("moneyLine")
-                a_ml_raw = a_odds_blk.get("moneyLine")
-                h_ml_price = _parse_espn_american_odds(h_ml_raw, None) if h_ml_raw not in (None, "") else None
-                a_ml_price = _parse_espn_american_odds(a_ml_raw, None) if a_ml_raw not in (None, "") else None
+                h_ml_price, a_ml_price = _extract_espn_ml_pair(odds_list)
 
                 markets = []
                 if home_sp is not None:
@@ -4361,6 +4430,9 @@ def fetch_espn_free_odds(league_label):
                     seen_ids.add(ev_id)
                 out_games.append({
                     "id": f"espn_{ev_id}",
+                    "_espn_event_id": ev_id,
+                    "_home_abbr": h_abbr,
+                    "_away_abbr": a_abbr,
                     "_league": league_label,
                     "_odds_source": "espn_free_fallback",
                     "commence_time": _normalize_espn_iso_utc(ev.get("date") or comp.get("date") or ""),
@@ -4778,42 +4850,151 @@ def cross_check_football_venue(league, away_code, home_code, away_full, home_ful
 
 
 def _backfill_missing_football_mls(games_list, league_label):
-    """Backfills missing h2h moneylines from theScore whenever Odds API or ESPN omits them."""
+    """3-Tier $0 Football Moneyline Backfill (theScore -> ESPN Scoreboard -> ESPN Core Odds API).
+    Ensures NFL & NCAAF Moneylines NEVER blank out to N/A during THESCORE_FREE failover or --free-odds runs."""
     if not games_list:
         return games_list
-    need_ml = any(
-        not any(m.get("key") == "h2h" for b in (g.get("bookmakers") or []) for m in (b.get("markets") or []))
-        for g in games_list
-    )
-    if not need_ml:
-        return games_list
-    ts_feed = fetch_thescore_football_feed(league_label)
-    ml_lk = ts_feed.get("ml_lookup") or {}
-    if not ml_lk:
-        return games_list
-    filled = 0
-    for g in games_list:
+
+    def _has_h2h(g):
+        return any(m.get("key") == "h2h" for b in (g.get("bookmakers") or []) for m in (b.get("markets") or []))
+
+    def _attach_h2h(g, h_ml, a_ml):
         bks = g.get("bookmakers") or []
-        if not bks or any(m.get("key") == "h2h" for b in bks for m in (b.get("markets") or [])):
-            continue
-        h_full, a_full = g.get("home_team", ""), g.get("away_team", "")
-        hit = ml_lk.get(f"{normalize_team_key(a_full)}__{normalize_team_key(h_full)}")
-        if hit:
-            bks[0].setdefault("markets", []).append({
-                "key": "h2h",
-                "outcomes": [
-                    {"name": h_full, "price": int(hit[0])},
-                    {"name": a_full, "price": int(hit[1])},
-                ]
-            })
-            filled += 1
-    if filled:
-        print(f"[theScore ML Backfill - {league_label}] Filled {filled} missing Moneyline(s) ($0 credits).", flush=True)
+        if not bks:
+            return False
+        bks[0].setdefault("markets", []).append({
+            "key": "h2h",
+            "outcomes": [
+                {"name": g.get("home_team", ""), "price": int(h_ml)},
+                {"name": g.get("away_team", ""), "price": int(a_ml)},
+            ]
+        })
+        return True
+
+    def _pair_codes(g):
+        reg = NFL_TEAM_REGISTRY if league_label == "NFL" else NCAA_TEAM_REGISTRY
+        hc = _norm_fb_code(g.get("_home_abbr") or (reg.get(g.get("home_team", "")) or {}).get("code", ""))
+        ac = _norm_fb_code(g.get("_away_abbr") or (reg.get(g.get("away_team", "")) or {}).get("code", ""))
+        return ac, hc
+
+    missing = [g for g in games_list if (g.get("bookmakers") and not _has_h2h(g))]
+    if not missing:
+        return games_list
+
+    filled_ts = 0
+    filled_espn_sb = 0
+    filled_espn_core = 0
+
+    # Pass 1: theScore ml_lookup (already cached at $0)
+    ts_feed = fetch_thescore_football_feed(league_label)
+    ml_lk = (ts_feed or {}).get("ml_lookup") or {}
+    if ml_lk:
+        for g in missing:
+            h_full, a_full = g.get("home_team", ""), g.get("away_team", "")
+            ac, hc = _pair_codes(g)
+            hit = (
+                ml_lk.get(f"{normalize_team_key(a_full)}__{normalize_team_key(h_full)}")
+                or (ml_lk.get(f"code:{ac}__{hc}") if (ac and hc) else None)
+            )
+            if hit and _attach_h2h(g, hit[0], hit[1]):
+                filled_ts += 1
+
+    # Pass 2: ESPN Scoreboard Free Odds ($0 — includes DraftKings / ESPN BET moneylines + event_ids)
+    still_missing = [g for g in missing if not _has_h2h(g)]
+    if still_missing:
+        espn_games = fetch_espn_free_odds(league_label)
+        espn_ml_lk = {}
+        espn_eid_lk = {}
+        for eg in (espn_games or []):
+            eh_full = eg.get("home_team", "")
+            ea_full = eg.get("away_team", "")
+            eh_nk, ea_nk = normalize_team_key(eh_full), normalize_team_key(ea_full)
+            ea_c, eh_c = _pair_codes(eg)
+            eid = str(eg.get("_espn_event_id") or "").strip()
+            if not eid and str(eg.get("id") or "").startswith("espn_"):
+                eid = str(eg["id"])[5:]
+
+            if eid:
+                if ea_nk and eh_nk:
+                    espn_eid_lk[f"{ea_nk}__{eh_nk}"] = (eid, False)
+                    espn_eid_lk.setdefault(f"{eh_nk}__{ea_nk}", (eid, True))
+                if ea_c and eh_c:
+                    espn_eid_lk[f"code:{ea_c}__{eh_c}"] = (eid, False)
+                    espn_eid_lk.setdefault(f"code:{eh_c}__{ea_c}", (eid, True))
+
+            h2h_m = next((m for b in (eg.get("bookmakers") or []) for m in (b.get("markets") or []) if m.get("key") == "h2h"), None)
+            if h2h_m:
+                outs = h2h_m.get("outcomes") or []
+                h_o = next((o for o in outs if o.get("name") == eh_full), None)
+                a_o = next((o for o in outs if o.get("name") == ea_full), None)
+                if h_o and a_o and h_o.get("price") is not None and a_o.get("price") is not None:
+                    h_px, a_px = int(h_o["price"]), int(a_o["price"])
+                    if ea_nk and eh_nk:
+                        espn_ml_lk[f"{ea_nk}__{eh_nk}"] = (h_px, a_px)
+                        espn_ml_lk.setdefault(f"{eh_nk}__{ea_nk}", (a_px, h_px))
+                    if ea_c and eh_c:
+                        espn_ml_lk[f"code:{ea_c}__{eh_c}"] = (h_px, a_px)
+                        espn_ml_lk.setdefault(f"code:{eh_c}__{ea_c}", (a_px, h_px))
+
+        for g in still_missing:
+            h_full, a_full = g.get("home_team", ""), g.get("away_team", "")
+            ac, hc = _pair_codes(g)
+            hit = (
+                espn_ml_lk.get(f"{normalize_team_key(a_full)}__{normalize_team_key(h_full)}")
+                or (espn_ml_lk.get(f"code:{ac}__{hc}") if (ac and hc) else None)
+            )
+            if hit and _attach_h2h(g, hit[0], hit[1]):
+                filled_espn_sb += 1
+
+        # Pass 3: ESPN Core Odds API ($0 concurrent fetch for any game whose scoreboard omitted moneyLine)
+        core_tasks = []
+        for g in still_missing:
+            if _has_h2h(g):
+                continue
+            eid = str(g.get("_espn_event_id") or "").strip()
+            swapped = False
+            if not eid:
+                h_full, a_full = g.get("home_team", ""), g.get("away_team", "")
+                ac, hc = _pair_codes(g)
+                eid_hit = (
+                    espn_eid_lk.get(f"{normalize_team_key(a_full)}__{normalize_team_key(h_full)}")
+                    or (espn_eid_lk.get(f"code:{ac}__{hc}") if (ac and hc) else None)
+                )
+                if eid_hit:
+                    eid, swapped = eid_hit
+            if eid:
+                core_tasks.append((g, eid, swapped))
+
+        if core_tasks:
+            core_tasks = core_tasks[:60]
+
+            def _pull_core(task):
+                g_obj, ev_id, is_sw = task
+                h_ml, a_ml = _fetch_espn_core_football_ml(league_label, ev_id)
+                if h_ml is not None and a_ml is not None:
+                    return g_obj, (a_ml, h_ml) if is_sw else (h_ml, a_ml)
+                return g_obj, None
+
+            with ThreadPoolExecutor(max_workers=8) as ml_pool:
+                for g_obj, ml_pair in ml_pool.map(_pull_core, core_tasks):
+                    if ml_pair and _attach_h2h(g_obj, ml_pair[0], ml_pair[1]):
+                        filled_espn_core += 1
+
+    tot_filled = filled_ts + filled_espn_sb + filled_espn_core
+    if tot_filled:
+        print(
+            f"[Free ML Backfill - {league_label}] Filled {tot_filled}/{len(missing)} missing Moneyline(s) "
+            f"(theScore={filled_ts}, ESPN-Board={filled_espn_sb}, ESPN-Core={filled_espn_core} | $0 credits).",
+            flush=True
+        )
     return games_list
 
 
-def fetch_live_odds_for_sport(sport_key, league_label):
-    if ODDS_API_KEYS:
+def fetch_live_odds_for_sport(sport_key, league_label, free_only=False):
+    use_free_only = bool(free_only) or (os.environ.get("DIXPIX_FREE_ODDS_ONLY", "").strip().lower() in ("1", "true", "yes"))
+    if use_free_only:
+        print(f"[Free-Odds Mode ($0) - {league_label}] Skipping The Odds API (0 credits used) -> theScore + ESPN ML.", flush=True)
+    elif ODDS_API_KEYS:
         for key_idx, api_key in enumerate(ODDS_API_KEYS, start=1):
             url = (
                 f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/"
@@ -4848,19 +5029,19 @@ def fetch_live_odds_for_sport(sport_key, league_label):
     else:
         print(f"[Notice] No ODDS_API_KEY set — engaging #1 $0 theScore Fallback for {league_label}.")
 
-    # Tier 2 (#1 $0 Backup): theScore Football Odds
+    # Tier 2 (#1 $0 Backup): theScore Football Odds + ESPN Scoreboard/Core Moneyline Backfill
     ts_feed = fetch_thescore_football_feed(league_label)
     ts_games = ts_feed.get("pregame_games") or []
     if ts_games:
         if not ODDS_API_STATUS.get("key_slot"):
-            ODDS_API_STATUS["key_slot"] = "THESCORE_FREE"
+            ODDS_API_STATUS["key_slot"] = "THESCORE_FREE_MODE" if use_free_only else "THESCORE_FREE"
             ODDS_API_STATUS["credits_remaining"] = "0 (Free)"
-        print(f"[theScore Free Odds Failover - {league_label}] Using {len(ts_games)} live matchups ($0 credits).")
-        return ts_games
+        print(f"[theScore Free Odds {'Mode' if use_free_only else 'Failover'} - {league_label}] Using {len(ts_games)} live matchups ($0 credits).")
+        return _backfill_missing_football_mls(ts_games, league_label)
 
-    # Tier 3 (#2 $0 Backup): ESPN Free Odds + theScore ML backfill
+    # Tier 3 (#2 $0 Backup): ESPN Free Odds + Core ML backfill
     if not ODDS_API_STATUS.get("key_slot"):
-        ODDS_API_STATUS["key_slot"] = "ESPN_FREE"
+        ODDS_API_STATUS["key_slot"] = "ESPN_FREE_MODE" if use_free_only else "ESPN_FREE"
         ODDS_API_STATUS["credits_remaining"] = "0 (Free)"
     return _backfill_missing_football_mls(fetch_espn_free_odds(league_label), league_label)
 
@@ -6261,7 +6442,7 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
 
     return {"entries": entries, "summary": summary_out}
 
-def build_master_payload():
+def build_master_payload(free_only=False):
     now_utc = datetime.now(timezone.utc)
     now_iso = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
     season_year = now_utc.year if now_utc.month >= 8 else (now_utc.year - 1)
@@ -6322,8 +6503,8 @@ def build_master_payload():
         f_cst = pool.submit(fetch_espn_standings, "NCAA")
         f_rk = pool.submit(fetch_espn_ncaa_rankings)
         f_sc = pool.submit(fetch_espn_scores)
-        f_nodd = pool.submit(fetch_live_odds_for_sport, "americanfootball_nfl", "NFL")
-        f_codd = pool.submit(fetch_live_odds_for_sport, "americanfootball_ncaaf", "NCAA")
+        f_nodd = pool.submit(fetch_live_odds_for_sport, "americanfootball_nfl", "NFL", free_only)
+        f_codd = pool.submit(fetch_live_odds_for_sport, "americanfootball_ncaaf", "NCAA", free_only)
 
         nflverse_epa = f_nv.result()
         nfl_v250_state = f_v250_nfl.result()
@@ -7718,7 +7899,7 @@ def build_master_payload():
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v253.4_metar30m_23mm_storm_nfl2532_ncaa115",
+            "telemetry_version": "v253.6_free_espn_ml_backfill_metar30m_nfl2532_ncaa115",
             "odds_api_key_slot": ODDS_API_STATUS.get("key_slot"),
             "odds_api_credits_remaining": ODDS_API_STATUS.get("credits_remaining"),
             "key_1_credits_remaining": ODDS_API_STATUS.get("key_1_remaining"),
@@ -7893,11 +8074,13 @@ def refresh_imminent_local_weather_only():
 if __name__ == "__main__":
     import sys as _sys
     _args = set(_sys.argv[1:])
+    _free_mode = ("--free-odds" in _args) or (os.environ.get("DIXPIX_FREE_ODDS_ONLY", "").strip().lower() in ("1", "true", "yes"))
     if "--weather-refresh" in _args:
         refresh_imminent_local_weather_only()
-    elif "--once" in _args or os.environ.get("GITHUB_ACTIONS") == "true":
-        payload = build_master_payload()
+    elif "--free-odds" in _args or "--once" in _args or os.environ.get("GITHUB_ACTIONS") == "true":
+        payload = build_master_payload(free_only=_free_mode)
         write_atomic_json(payload, DATA_FILE)
-        print(f"[Cloud Scraper] Successfully synced {len(payload['games'])} NFL + NCAA games to {DATA_FILE}")
+        _mode_lbl = "Free-Odds $0" if _free_mode else "Full"
+        print(f"[Cloud Scraper ({_mode_lbl})] Successfully synced {len(payload['games'])} NFL + NCAA games to {DATA_FILE}")
     else:
         run_daemon()

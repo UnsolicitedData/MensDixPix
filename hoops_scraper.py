@@ -812,12 +812,90 @@ def lookup_thescore_hoops_final(ts_lookup, date_iso, away_code, home_code, away_
 # ==============================================================================
 # 2. UNORDERED ESPN MBB SCOREBOARD, VENUE & SECONDARY FREE-ODDS FETCHERS
 # ==============================================================================
+def _parse_espn_american_ml(raw_val):
+    if raw_val is None or raw_val == "":
+        return None
+    try:
+        if isinstance(raw_val, str):
+            s = raw_val.strip().upper()
+            if s in ("EVEN", "EV", "PK"):
+                return 100
+            v = int(round(float(s.replace("+", ""))))
+        else:
+            v = int(round(float(raw_val)))
+        return v if (100 <= abs(v) <= 100000) else None
+    except Exception:
+        return None
+
+
+def _extract_espn_hoops_ml_pair(odds_list):
+    """Extracts (home_ml, away_ml) from ESPN MBB scoreboard or Core Odds API items
+    (supports flat homeTeamOdds.moneyLine AND nested moneyline.home.close/current/open.odds)."""
+    if not odds_list or not isinstance(odds_list, list):
+        return None, None
+
+    def _prov_rank(od):
+        prov = od.get("provider") or {}
+        nm = str(prov.get("name") or prov.get("displayName") or "").lower()
+        pid = str(prov.get("id") or "")
+        if "draftkings" in nm or pid == "100":
+            return 0
+        if "espn" in nm or pid == "58":
+            return 1
+        if "fanduel" in nm:
+            return 2
+        if "betmgm" in nm or "mgm" in nm:
+            return 3
+        return 20
+
+    def _nested_ml(ml_blk, side_key):
+        s_obj = (ml_blk or {}).get(side_key) or {}
+        if not isinstance(s_obj, dict):
+            return None
+        for sub_k in ("close", "current", "open"):
+            sub = s_obj.get(sub_k)
+            if isinstance(sub, dict):
+                v = _parse_espn_american_ml(sub.get("odds") or sub.get("american") or sub.get("line"))
+                if v is not None:
+                    return v
+        return _parse_espn_american_ml(s_obj.get("odds") or s_obj.get("moneyLine"))
+
+    for od in sorted([x for x in odds_list if isinstance(x, dict)], key=_prov_rank):
+        h_ml = _parse_espn_american_ml((od.get("homeTeamOdds") or {}).get("moneyLine"))
+        a_ml = _parse_espn_american_ml((od.get("awayTeamOdds") or {}).get("moneyLine"))
+        if h_ml is None or a_ml is None:
+            ml_nested = od.get("moneyline") or {}
+            if h_ml is None:
+                h_ml = _nested_ml(ml_nested, "home")
+            if a_ml is None:
+                a_ml = _nested_ml(ml_nested, "away")
+        if h_ml is not None and a_ml is not None:
+            return h_ml, a_ml
+    return None, None
+
+
+def _fetch_espn_core_hoops_ml(event_id):
+    """Queries ESPN's $0 Core Odds API for a single Men's CBB event's live moneyline pair."""
+    if not event_id:
+        return None, None
+    url = f"https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/{event_id}/competitions/{event_id}/odds"
+    try:
+        r = requests.get(url, headers=THESCORE_HEADERS, timeout=6)
+        if r.status_code == 200:
+            items = (r.json() or {}).get("items") or []
+            return _extract_espn_hoops_ml_pair(items)
+    except Exception:
+        pass
+    return None, None
+
+
 def _parse_espn_odds_list(odds_list, home_code, away_code):
     """Extracts home_spread, total, home_ml, away_ml from ESPN pickcenter/odds."""
     if not odds_list or not isinstance(odds_list, list):
         return None
     hc = canon_hoops_code(home_code)
     ac = canon_hoops_code(away_code)
+    ml_h_best, ml_a_best = _extract_espn_hoops_ml_pair(odds_list)
     for od in odds_list:
         if not isinstance(od, dict):
             continue
@@ -843,14 +921,14 @@ def _parse_espn_odds_list(odds_list, home_code, away_code):
             if raw_sp is not None:
                 sp = -abs(raw_sp) if h_fav is True else (abs(raw_sp) if a_fav is True else raw_sp)
 
-        h_ml = ncaab.fval(od.get("homeTeamOdds") or {}, "moneyLine")
-        a_ml = ncaab.fval(od.get("awayTeamOdds") or {}, "moneyLine")
-        if sp is not None or ou is not None:
+        h_ml = _parse_espn_american_ml((od.get("homeTeamOdds") or {}).get("moneyLine")) or ml_h_best
+        a_ml = _parse_espn_american_ml((od.get("awayTeamOdds") or {}).get("moneyLine")) or ml_a_best
+        if sp is not None or ou is not None or (h_ml is not None and a_ml is not None):
             return {
                 "home_spread": float(sp) if sp is not None else 0.0,
                 "total": float(ou) if ou is not None else 144.5,
-                "home_ml": int(round(h_ml)) if h_ml is not None else None,
-                "away_ml": int(round(a_ml)) if a_ml is not None else None,
+                "home_ml": int(h_ml) if h_ml is not None else None,
+                "away_ml": int(a_ml) if a_ml is not None else None,
             }
     return None
 
@@ -1126,18 +1204,126 @@ def check_hoops_odds_api_balances():
     return out
 
 
-def fetch_live_hoops_odds(thescore_fallback, espn_fallback):
+def backfill_hoops_moneylines_from_espn(games_list, espn_free_odds, espn_lookup):
+    """$0 Men's CBB Moneyline Backfill (ESPN Scoreboard -> ESPN Core Odds API).
+    Ensures Men's CBB Moneylines stay populated on THESCORE_FREE failover and --free-odds runs."""
+    if not games_list:
+        return games_list
+
+    def _has_h2h(g):
+        return any(m.get("key") == "h2h" for b in (g.get("bookmakers") or []) for m in (b.get("markets") or []))
+
+    def _attach_h2h(g, h_ml, a_ml):
+        bks = g.get("bookmakers") or []
+        if not bks:
+            return False
+        bks[0].setdefault("markets", []).append({
+            "key": "h2h",
+            "outcomes": [
+                {"name": g.get("home_team", ""), "price": int(h_ml)},
+                {"name": g.get("away_team", ""), "price": int(a_ml)},
+            ],
+        })
+        return True
+
+    missing = [g for g in games_list if (g.get("bookmakers") and not _has_h2h(g))]
+    if not missing:
+        return games_list
+
+    # Pass 1: Index moneylines already pulled from ESPN Scoreboard ($0)
+    espn_ml_lk = {}
+    for eg in (espn_free_odds or []):
+        eh_full, ea_full = eg.get("home_team", ""), eg.get("away_team", "")
+        h2h_m = next((m for b in (eg.get("bookmakers") or []) for m in (b.get("markets") or []) if m.get("key") == "h2h"), None)
+        if not h2h_m:
+            continue
+        outs = h2h_m.get("outcomes") or []
+        h_o = next((o for o in outs if o.get("name") == eh_full), None)
+        a_o = next((o for o in outs if o.get("name") == ea_full), None)
+        if not (h_o and a_o and h_o.get("price") is not None and a_o.get("price") is not None):
+            continue
+        h_px, a_px = int(h_o["price"]), int(a_o["price"])
+        eh_c = canon_hoops_code(eg.get("home_code_hint", ""))
+        ea_c = canon_hoops_code(eg.get("away_code_hint", ""))
+        if ea_c and eh_c:
+            espn_ml_lk[f"code:{ea_c}__{eh_c}"] = (h_px, a_px)
+            espn_ml_lk.setdefault(f"code:{eh_c}__{ea_c}", (a_px, h_px))
+        for av in _team_name_variants(ea_full):
+            for hv in _team_name_variants(eh_full):
+                espn_ml_lk[f"name:{av}__{hv}"] = (h_px, a_px)
+                espn_ml_lk.setdefault(f"name:{hv}__{av}", (a_px, h_px))
+
+    filled_sb = 0
+    for g in missing:
+        h_full, a_full = g.get("home_team", ""), g.get("away_team", "")
+        hc = canon_hoops_code(g.get("home_code_hint", ""))
+        ac = canon_hoops_code(g.get("away_code_hint", ""))
+        hit = espn_ml_lk.get(f"code:{ac}__{hc}") if (ac and hc) else None
+        if not hit:
+            for av in _team_name_variants(a_full):
+                for hv in _team_name_variants(h_full):
+                    hit = espn_ml_lk.get(f"name:{av}__{hv}")
+                    if hit:
+                        break
+                if hit:
+                    break
+        if hit and _attach_h2h(g, hit[0], hit[1]):
+            filled_sb += 1
+
+    # Pass 2: ESPN Core Odds API ($0 concurrent fetch for any remaining games missing h2h)
+    core_tasks = []
+    for g in missing:
+        if _has_h2h(g):
+            continue
+        h_full, a_full = g.get("home_team", ""), g.get("away_team", "")
+        hc = canon_hoops_code(g.get("home_code_hint") or make_fallback_code(h_full))
+        ac = canon_hoops_code(g.get("away_code_hint") or make_fallback_code(a_full))
+        dt_iso = normalize_utc_iso(g.get("commence_time") or "")[:10]
+        ev = lookup_espn_hoops_event(espn_lookup, ac, hc, a_full, h_full, date_iso=dt_iso)
+        if ev and ev.get("event_id") and ev.get("state") == "pre":
+            core_tasks.append((g, ev["event_id"], bool(ev.get("swapped"))))
+
+    filled_core = 0
+    if core_tasks:
+        core_tasks = core_tasks[:60]
+
+        def _pull_core(task):
+            g_obj, eid, is_sw = task
+            h_ml, a_ml = _fetch_espn_core_hoops_ml(eid)
+            if h_ml is not None and a_ml is not None:
+                return g_obj, (a_ml, h_ml) if is_sw else (h_ml, a_ml)
+            return g_obj, None
+
+        with ThreadPoolExecutor(max_workers=8) as ml_pool:
+            for g_obj, ml_pair in ml_pool.map(_pull_core, core_tasks):
+                if ml_pair and _attach_h2h(g_obj, ml_pair[0], ml_pair[1]):
+                    filled_core += 1
+
+    if filled_sb + filled_core > 0:
+        print(
+            f"[Free ML Backfill - NCAAB] Filled {filled_sb + filled_core}/{len(missing)} missing Moneyline(s) "
+            f"(ESPN-Board={filled_sb}, ESPN-Core={filled_core} | $0 credits).",
+            flush=True,
+        )
+    return games_list
+
+
+def fetch_live_hoops_odds(thescore_fallback, espn_fallback, free_only=False):
     """
-    3-Tier Live Odds Failover:
+    3-Tier Live Odds Failover (+ --free-odds $0 Mode):
       1. The Odds API (KEY_1 -> KEY_2) + appends any D-I pre-game matchups only on theScore.
       2. theScore (`THESCORE_FREE` — #1 $0 backup with full D-I coverage & open/current lines).
       3. ESPN (`ESPN_FREE` — #2 $0 backup).
     """
+    use_free_only = bool(free_only) or (os.environ.get("DIXPIX_FREE_ODDS_ONLY", "").strip().lower() in ("1", "true", "yes"))
     credits_rem = "N/A"
     primary_games = None
     key_slot_used = "ESPN_FREE"
 
-    for slot_lbl, api_key in ODDS_API_KEYS:
+    if use_free_only:
+        print("[Free-Odds Mode ($0) - NCAAB] Skipping The Odds API (0 credits used) -> theScore + ESPN ML.", flush=True)
+
+    for slot_lbl, api_key in ([] if use_free_only else ODDS_API_KEYS):
         if not api_key or api_key == "PASTE_YOUR_API_KEY_HERE":
             continue
         url = (
@@ -1211,11 +1397,13 @@ def fetch_live_hoops_odds(thescore_fallback, espn_fallback):
         return primary_games, f"{key_slot_used}+THESCORE", credits_rem
 
     if thescore_fallback and len(thescore_fallback) > 0:
-        print(f"[theScore Free Odds Failover - NCAAB] Using {len(thescore_fallback)} live matchups ($0 credits).", flush=True)
-        return thescore_fallback, "THESCORE_FREE", "0 (Free)"
+        slot_tag = "THESCORE_FREE_MODE" if use_free_only else "THESCORE_FREE"
+        print(f"[theScore Free Odds {'Mode' if use_free_only else 'Failover'} - NCAAB] Using {len(thescore_fallback)} live matchups ($0 credits).", flush=True)
+        return thescore_fallback, slot_tag, "0 (Free)"
 
-    print(f"[ESPN Free Odds Fallback - NCAAB] Using {len(espn_fallback)} live matchups ($0 credits).", flush=True)
-    return espn_fallback, "ESPN_FREE", "0 (Free)"
+    slot_tag = "ESPN_FREE_MODE" if use_free_only else "ESPN_FREE"
+    print(f"[ESPN Free Odds {'Mode' if use_free_only else 'Fallback'} - NCAAB] Using {len(espn_fallback)} live matchups ($0 credits).", flush=True)
+    return espn_fallback, slot_tag, "0 (Free)"
 
 
 # ==============================================================================
@@ -2115,7 +2303,7 @@ def fetch_auto_hoops_roster_transactions(now_utc=None):
     return cleaned
 
 
-def build_hoops_payload():
+def build_hoops_payload(free_only=False):
     now_utc = datetime.now(timezone.utc)
     now_iso = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
     season_yr = ncaab.current_cbb_season(now_utc)
@@ -2179,7 +2367,8 @@ def build_hoops_payload():
         espn_lookup, espn_free_odds = f_espn.result()
         ts_lookup, ts_free_odds, ts_stats = f_ts.result()
     print(f"[2/4] Core + ESPN + theScore synced in {time.time() - t0:.1f}s | Fetching basketball_ncaab odds...", flush=True)
-    odds_games, key_slot, credits_rem = fetch_live_hoops_odds(ts_free_odds, espn_free_odds)
+    odds_games, key_slot, credits_rem = fetch_live_hoops_odds(ts_free_odds, espn_free_odds, free_only=free_only)
+    odds_games = backfill_hoops_moneylines_from_espn(odds_games, espn_free_odds, espn_lookup)
     key_balances = check_hoops_odds_api_balances()
 
     # Pre-geocode ONLY active-slate cities concurrently (10-40 cities in ~2s instead of 364 sequentially!)
@@ -2645,7 +2834,7 @@ def build_hoops_payload():
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v337.4_ncaab_isolated_clv_menage_txn_6pack",
+            "telemetry_version": "v337.5_ncaab_isolated_free_ml_clv_menage_txn_6pack",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
             "key_1_credits_remaining": key_balances.get("key_1_remaining"),
@@ -2671,19 +2860,21 @@ def write_atomic_json(payload, filepath=HOOPS_DATA_FILE):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v337.0 — theScore + Postseason)")
+    parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v337.5 — theScore + ESPN ML + Free-Odds Mode)")
     parser.add_argument("--once", action="store_true", help="Run a single scrape/grade pass and exit (default for GitHub Actions).")
+    parser.add_argument("--free-odds", action="store_true", help="Skip The Odds API ($0 credits) and run on theScore + ESPN Moneylines.")
     parser.add_argument("--daemon", action="store_true", help="Run continuously every 4 hours.")
     args = parser.parse_args()
+    free_mode = bool(args.free_odds) or (os.environ.get("DIXPIX_FREE_ODDS_ONLY", "").strip().lower() in ("1", "true", "yes"))
 
     if args.daemon:
         print("=========================================================")
-        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v336.8)")
-        print(f" Target Feed: ./{HOOPS_DATA_FILE} | Cadence: {POLL_INTERVAL_SECONDS}s")
+        print(" DIXPIX MEN'S CBB ENGINE — ISOLATED HOOPS DAEMON (v337.5)")
+        print(f" Target Feed: ./{HOOPS_DATA_FILE} | Cadence: {POLL_INTERVAL_SECONDS}s | Free-Odds: {free_mode}")
         print("=========================================================")
         while True:
             try:
-                payload = build_hoops_payload()
+                payload = build_hoops_payload(free_only=free_mode)
                 write_atomic_json(payload)
                 si = payload["slate_info"]
                 print(f"[SUCCESS] Wrote {HOOPS_DATA_FILE}: {si['games_active']} active games | {si['teams_rated']} D-I teams | Key: {si['odds_api_key_slot']} ({si['odds_api_credits_remaining']}) | theScore: {si['thescore_events_synced']}g ({si['thescore_open_close_matched']} w/steam)")
@@ -2691,7 +2882,7 @@ def main():
                 print(f"[ERROR] Hoops daemon pass failed: {e}")
             time.sleep(POLL_INTERVAL_SECONDS)
     else:
-        payload = build_hoops_payload()
+        payload = build_hoops_payload(free_only=free_mode)
         write_atomic_json(payload)
         si = payload["slate_info"]
         print(f"[SUCCESS] Wrote {HOOPS_DATA_FILE}: {si['games_active']} active games | {si['teams_rated']} D-I teams | Key: {si['odds_api_key_slot']} ({si['odds_api_credits_remaining']}) | theScore: {si['thescore_events_synced']}g ({si['thescore_open_close_matched']} w/steam)")
