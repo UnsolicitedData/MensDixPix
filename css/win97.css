@@ -2206,3 +2206,39 @@ body,
   overflow-wrap: anywhere;
   word-break: break-word;
 }
+/* Multi-bullet Plain-English WHY list inside Win97 Card Popups */
+.dp-popover,
+#dp-badge-popover {
+  max-width: min(395px, calc(100vw - 24px));
+}
+.dp-pop-why-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 8px 0;
+}
+.dp-pop-why-item {
+  font-size: 11.2px;
+  line-height: 1.4;
+  color: #dcdcdc;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #262626;
+  overflow-wrap: anywhere;
+}
+.dp-pop-why-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+.dp-pop-why-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-right: 3px;
+}
+.dp-pop-why-tag.t-em { color: var(--emerald); }
+.dp-pop-why-tag.t-cy { color: var(--cyan); }
+.dp-pop-why-tag.t-gd { color: var(--gold); }
+.dp-pop-why-tag.t-rd { color: var(--red); }
+.dp-pop-why-tag.t-nt { color: var(--text-1); }

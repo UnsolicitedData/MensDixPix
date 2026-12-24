@@ -538,11 +538,15 @@
     let why = "";
     const rows = [];
 
-    // Prefer live zero-weight WHY receipt when present; fallback to concise classification reason
+    // Prefer live zero-weight WHY receipts (all 2-3 plain-English bullets incl. "How they stack up") when present
+    let whyListHTML = "";
     const whyMap = (g && g.whyBullets) || (raw && raw.why_bullets) || null;
-    const whyBlk = whyMap && whyMap[mk] && Array.isArray(whyMap[mk].bullets) && whyMap[mk].bullets.length ? whyMap[mk].bullets[0] : null;
-    if (whyBlk && whyBlk.text && !(p && Array.isArray(p.gatekeeperFlags) && p.gatekeeperFlags.length)) {
-      why = `${whyBlk.tag ? whyBlk.tag + ": " : ""}${whyBlk.text}`;
+    const whyBlks = whyMap && whyMap[mk] && Array.isArray(whyMap[mk].bullets) ? whyMap[mk].bullets.slice(0, 3) : [];
+    if (whyBlks.length && !(p && Array.isArray(p.gatekeeperFlags) && p.gatekeeperFlags.length)) {
+      whyListHTML = `<div class="dp-pop-why-list">${whyBlks.map((b) => {
+        const tc = b.tone === "emerald" ? "t-em" : (b.tone === "cyan" ? "t-cy" : (b.tone === "gold" ? "t-gd" : (b.tone === "red" ? "t-rd" : "t-nt")));
+        return `<div class="dp-pop-why-item"><span class="dp-pop-why-tag ${tc}">${esc(b.tag || "Key Read")}:</span> ${esc(b.text || "")}</div>`;
+      }).join("")}</div>`;
     } else if (p && Array.isArray(p.gatekeeperFlags) && p.gatekeeperFlags.length) {
       why = p.gatekeeperFlags[0];
     } else if (tierTag === "DIVERGENCE") {
@@ -643,7 +647,7 @@
 
     return `
       <div class="dp-pop-head"><span>${esc(head)}</span><span>${esc(tierTag)}</span></div>
-      <div class="dp-pop-why">${esc(why)}</div>
+      ${whyListHTML || `<div class="dp-pop-why">${esc(why)}</div>`}
       ${rows.length ? `<div class="dp-pop-rows">${rows.join("")}</div>` : ""}
     `;
   }

@@ -2512,6 +2512,15 @@ function renderWhyPickBoxHTML(p, sport = "football") {
     `;
 }
 
+function renderWhyPopupBulletsHTML(payload) {
+    if (!payload || !Array.isArray(payload.bullets) || !payload.bullets.length) return "";
+    const items = payload.bullets.slice(0, 3).map(b => {
+        const tc = b.tone === "emerald" ? "t-em" : (b.tone === "cyan" ? "t-cy" : (b.tone === "gold" ? "t-gd" : (b.tone === "red" ? "t-rd" : "t-nt")));
+        return `<div class="dp-pop-why-item"><span class="dp-pop-why-tag ${tc}">${_escWhyHtml(b.tag || "Key Read")}:</span> ${_escWhyHtml(b.text || "")}</div>`;
+    }).join("");
+    return `<div class="dp-pop-why-list">${items}</div>`;
+}
+
 function buildMarketCellTipHTML(p) {
     const g = p.gameRecord;
     const vm = g.v250Model || {};
@@ -2548,9 +2557,7 @@ function buildMarketCellTipHTML(p) {
     }
     rows.push(_popRow("Win% · EV%", `${p.activeModelPct.toFixed(1)}% · ${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(1)}%`, getTierColor(p.tierBadge, p.isLean)));
     const _whyTop = buildClientWhyPayload(p, "football");
-    const _whyLeadHTML = (_whyTop && _whyTop.bullets && _whyTop.bullets[0])
-        ? `<div class="dp-pop-why"><strong>${_escWhyHtml(_whyTop.bullets[0].tag)}:</strong> ${_escWhyHtml(_whyTop.bullets[0].text)}</div>`
-        : "";
+    const _whyLeadHTML = renderWhyPopupBulletsHTML(_whyTop);
     return `
         <div class="dp-pop-head"><span>WHY ${p.shortTitle}?</span><span>${p.isLean ? "LEAN" : p.tierBadge}</span></div>
         ${_whyLeadHTML}
@@ -4454,8 +4461,9 @@ function buildPickRowHTML(p) {
         ? `<span class="badge b-gold" title="${g.portalOptouts.join(" | ").replace(/"/g, "&quot;")}">OPT-OUT/PORTAL</span>`
         : "";
 
+    const _prTipKey = registerTipHTML(`pr_${p.propKey}`, buildMarketCellTipHTML(p));
     return `
-        <div class="pick-row ${isSelected ? "selected" : ""} ${isLive ? "is-live" : ""}" onclick="window.selectPick('${p.propKey}', true)">
+        <div class="pick-row ${isSelected ? "selected" : ""} ${isLive ? "is-live" : ""}" data-tip-key="${_prTipKey}" onclick="window.selectPick('${p.propKey}', true)">
             <div class="pick-id-col">
                 <div class="pick-top-meta">
                     <span class="mono" style="font-weight:700; color:var(--text-2);">${p.league}</span>
@@ -6367,14 +6375,16 @@ window.openModuleDossier = function(kind, id, event) {
         if (!g) return;
         if (titleEl) titleEl.textContent = `${g.matchup} — 13-Module Dossier`;
         if (subEl) subEl.textContent = `${g.league} · ${g.kickoffShort} · HOME-TEAM P_AGG FRAME`;
-        bodyEl.innerHTML = build13ModuleDossierFromInputs({
+        const topSpread = AppState.processedProps.find(p => p.gameId === g.gameId && p.marketType === "spread")
+            || AppState.processedProps.find(p => p.gameId === g.gameId);
+        const _dossWhyHTML = topSpread ? `<div style="margin-bottom:10px;">${renderWhyPickBoxHTML(topSpread, "football")}</div>` : "";
+        bodyEl.innerHTML = _dossWhyHTML + build13ModuleDossierFromInputs({
             league: g.league, homeTeam: g.homeTeam, awayTeam: g.awayTeam,
             vegasHomeSpread: g.vegasHomeSpread, vegasTotalLine: g.vegasTotalLine,
             kickoffLocalHour: 13, hfaBase: g.league === "NCAA" ? 2.6180339887 : 1.9416110252,
             envPayload: g.envPayload, circPayload: g.circPayload,
             homeTel: g.homeTel, awayTel: g.awayTel
         });
-        const topSpread = AppState.processedProps.find(p => p.gameId === g.gameId && p.marketType === "spread");
         if (footEl) {
             footEl.innerHTML = `
                 <div style="display:flex; gap:8px;">
@@ -9468,9 +9478,12 @@ function buildHoopsMarketCellHTML(p, labelTag, espnMatch = null) {
     const cellTitle = isMl ? `${p.pickTeamCode} ${p.baseOdds > 0 ? "+" : ""}${p.baseOdds}` : (p.marketType === "spread" ? p.shortTitle : p.lineDisplay);
     const g = p.gameRecord;
     const liveSubHTML = renderLiveOddsSubscriptHTML(p, espnMatch, false);
+    const _cbbWhyTop = buildClientWhyPayload(p, "ncaab");
+    const _cbbWhyLeadHTML = renderWhyPopupBulletsHTML(_cbbWhyTop);
     const tipKey = registerTipHTML(`hmc_${p.propKey}`, `
         <div class="dp-pop-head"><span>WHY ${p.shortTitle}?</span><span>${p.tierBadge}</span></div>
-        <div class="dp-pop-rows" style="border-top:none; padding-top:0;">
+        ${_cbbWhyLeadHTML}
+        <div class="dp-pop-rows" style="${_cbbWhyLeadHTML ? "" : "border-top:none; padding-top:0;"}">
             ${_popRow("Arena", g.venueLabel)}
             ${_popRow("M12 Steals / Blocks / FT", `${g.awayTeam} ${g.m12.awayStlPct}%/${g.m12.awayBlkPct}%/${g.m12.awayFtPct}% | ${g.homeTeam} ${g.m12.homeStlPct}%/${g.m12.homeBlkPct}%/${g.m12.homeFtPct}%`)}
             ${_popRow("M13 OReb% / DReb%", `${g.awayTeam} ${g.m13Details.awayOrebPct}%/${g.m13Details.awayDrebPct}% | ${g.homeTeam} ${g.m13Details.homeOrebPct}%/${g.m13Details.homeDrebPct}%`)}
@@ -10166,7 +10179,11 @@ function openHoopsModuleDossier(kind, id) {
         const m7 = g.m7, m8 = g.m8, m11 = g.m11, m12 = g.m12, m13 = g.m13Details;
         if (titleEl) titleEl.textContent = `${g.matchup} — 13-Module Hardwood Dossier`;
         if (subEl) subEl.textContent = `NCAAB · ${m7.venueLabel} · HOME-TEAM ATS FRAME`;
+        const _hoopsTopSp = (HoopsState.processedProps || []).find(p => p.gameId === g.gameId && p.marketType === "spread")
+            || (HoopsState.processedProps || []).find(p => p.gameId === g.gameId);
+        const _hoopsDossWhyHTML = _hoopsTopSp ? `<div style="margin-bottom:10px;">${renderWhyPickBoxHTML(_hoopsTopSp, "ncaab")}</div>` : "";
         bodyEl.innerHTML = `
+            ${_hoopsDossWhyHTML}
             <div class="stat-trio">
                 <div class="stat-box"><div class="stat-k">Home Fair (Tip)</div><div class="stat-v">${g.homeTeam} ${fmtSigned(g.m9Base.fairHomeSpread, 1)}</div></div>
                 <div class="stat-box"><div class="stat-k">Home Fair (BD)</div><div class="stat-v" style="color:${locked ? "var(--gold)" : "var(--cyan)"};">${locked ? renderLockSpanHTML("LOCKED BD") : `${g.homeTeam} ${fmtSigned(g.m9Bd.fairHomeSpread, 1)}`}</div></div>
