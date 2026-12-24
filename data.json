@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NFL_NCAA",
     "week": 16,
-    "last_updated": "2026-12-24T18:11:08Z",
+    "last_updated": "2026-12-24T18:11:43Z",
     "telemetry_version": "v253.8_human_why_bowl_guard_wk16_6pack_slotfix_nfl2532_ncaa115",
     "odds_api_key_slot": "THESCORE_FREE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -48,7 +48,8 @@
       "Auburn Tigers",
       "Kentucky Wildcats",
       "Wisconsin Badgers"
-    ]
+    ],
+    "last_weather_verified": "2026-12-24T18:11:43Z"
   },
   "weekly_6pack_lock": {
     "week_key": "2026_W16",
