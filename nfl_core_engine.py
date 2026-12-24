@@ -297,10 +297,31 @@ def is_divisional_matchup(away_code, home_code):
     return bool(da and dh and da == dh)
 
 
+_PLAYER_FIRST_ALIASES = {
+    "mike": "michael", "matt": "matthew", "josh": "joshua", "zach": "zachary", "zack": "zachary",
+    "nick": "nicholas", "chris": "christopher", "dan": "daniel", "danny": "daniel", "dave": "david",
+    "will": "william", "bill": "william", "billy": "william", "rob": "robert", "bob": "robert",
+    "bobby": "robert", "joe": "joseph", "joey": "joseph", "ben": "benjamin", "sam": "samuel",
+    "alex": "alexander", "jake": "jacob", "nate": "nathan", "tony": "anthony", "jim": "james",
+    "jimmy": "james", "tom": "thomas", "tommy": "thomas", "jon": "jonathan", "greg": "gregory",
+    "ken": "kenneth", "kenny": "kenneth", "cam": "cameron", "gabe": "gabriel", "drew": "andrew",
+    "andy": "andrew", "pat": "patrick", "tim": "timothy", "timmy": "timothy", "steve": "steven",
+    "mitch": "mitchell", "charlie": "charles", "chuck": "charles", "ted": "theodore", "teddy": "theodore",
+    "rick": "richard", "ricky": "richard", "rich": "richard", "ed": "edward", "eddie": "edward",
+    "al": "albert", "cj": "c j", "dj": "d j", "aj": "a j", "tj": "t j", "jj": "j j", "kj": "k j", "jk": "j k",
+}
+
+
 def norm_name(name):
     if not name:
         return ""
-    return re.sub(r"\s+", " ", str(name).lower().replace("é", "e").replace("'", "").replace("’", "").replace(".", "").replace("-", " ")).strip()
+    s = re.sub(r"\s+", " ", str(name).lower().replace("é", "e").replace("'", "").replace("’", "").replace(".", "").replace("-", " ")).strip()
+    s = re.sub(r"\s+(?:jr|sr|ii|iii|iv|v)$", "", s).strip()
+    parts = s.split()
+    if len(parts) >= 2 and parts[0] in _PLAYER_FIRST_ALIASES:
+        parts[0] = _PLAYER_FIRST_ALIASES[parts[0]]
+        s = " ".join(parts)
+    return s
 
 
 def fval(row, *keys, default=None):
@@ -404,8 +425,12 @@ def classify_def_role(pos_raw, player_key="", olb_is_edge_map=None):
     if p in POS_DEF_LB_PURE:
         return "LB"
     if p in POS_DEF_OLB:
-        if olb_is_edge_map and player_key in olb_is_edge_map:
-            return "EDGE" if olb_is_edge_map[player_key] else "LB"
+        if olb_is_edge_map:
+            _pk = norm_name(player_key)
+            if _pk in olb_is_edge_map:
+                return "EDGE" if olb_is_edge_map[_pk] else "LB"
+            if player_key in olb_is_edge_map:
+                return "EDGE" if olb_is_edge_map[player_key] else "LB"
         return "EDGE"
     if p in POS_DEF_DB:
         return "DB"
@@ -2272,7 +2297,8 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
         fair_tot = t3_phi
         r4_gap = abs(t3_phi - vegas_tot)
         if (not is_dome) and (eff_w >= 15.0 or heavy_storm):
-            under_triggers.append(("X1_WIND_UNDER", f"Wind/Storm UNDER ({eff_w:.0f}mph)", eff_w >= 18.0 or heavy_storm))
+            _r4_wlbl = f"Heavy Storm UNDER ({eff_w:.0f}mph)" if (heavy_storm and eff_w < 12.0) else f"Wind/Storm UNDER ({eff_w:.0f}mph)"
+            under_triggers.append(("X1_WIND_UNDER", _r4_wlbl, eff_w >= 18.0 or heavy_storm))
         if ol_k_clean_tot <= -0.35:
             under_triggers.append(("X13_OL_K_UNDER", f"OL+K UNDER ({ol_k_clean_tot:+.2f})", ol_k_clean_tot <= -0.65))
         if r4_gap >= 1.5:
@@ -2294,7 +2320,15 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
             under_triggers.append(("D_DOUBLE_UNDER", f"[DIAMOND] Wind+OL/K Double-Under ({eff_w:.0f}mph/{ol_k_clean_tot:+.2f})", True))
         if (not is_dome) and (eff_w >= 15.0 or heavy_storm):
             is_gale = (eff_w >= 18.0 or heavy_storm)
-            under_triggers.append(("X1_WIND_UNDER", f"{'[DIAMOND] Gale' if is_gale else '[SNIPESHOT]'} Wind UNDER ({eff_w:.0f}mph)", is_gale))
+            if eff_w >= 18.0:
+                _w_lbl = f"[DIAMOND] Gale Wind UNDER ({eff_w:.0f}mph)"
+            elif heavy_storm and eff_w >= 12.0:
+                _w_lbl = f"[DIAMOND] Storm + Wind UNDER ({eff_w:.0f}mph)"
+            elif heavy_storm:
+                _w_lbl = "[DIAMOND] Heavy Storm UNDER"
+            else:
+                _w_lbl = f"[SNIPESHOT] Wind UNDER ({eff_w:.0f}mph)"
+            under_triggers.append(("X1_WIND_UNDER", _w_lbl, is_gale))
         if ol_k_clean_tot <= -0.35:
             is_hv_olk = (ol_k_clean_tot <= -0.65)
             under_triggers.append(("X13_OL_K_UNDER", f"{'[DIAMOND] Heavy' if is_hv_olk else '[SNIPESHOT]'} OL+K UNDER ({ol_k_clean_tot:+.2f})", is_hv_olk))
@@ -2508,25 +2542,25 @@ def _run_offline_self_test():
         },
         "kicker_p3_map": {"justin tucker": {"name": "Justin Tucker", "p3": 9.0, "recent_weeks": [13, 14, 15]}},
         "qb_gm_epa_map": {"lamar jackson": 6.5},
-        "qb_vet_last3_map": {"joe flacco": {"starts": 12, "last3_epa": 1.2}},
-        "draft_by_name": {"will howard": {"pick": 185, "round": 6, "pos": "QB"}},
-        "qb_recent_weeks": {"lamar jackson": [13, 14, 15]},
-        "skill_p3_map": {"amon ra st brown": 4.2, "jameson williams": 1.4},
-        "def_p3_map": {"tj watt": 5.2, "alex highsmith": 0.8},
-        "olb_is_edge_map": {"tj watt": True, "matt milano": False},
-        "team_skill_by_wk": {"DET": {15: [("amon ra st brown", "WR", 10.0, 4.2), ("jameson williams", "WR", 5.0, 1.4)]}},
-        "team_def_by_wk": {"GB": {15: [("tj watt", "DL", 5.2), ("alex highsmith", "DL", 0.8)]}},
+        "qb_vet_last3_map": {norm_name("Joe Flacco"): {"starts": 12, "last3_epa": 1.2}},
+        "draft_by_name": {norm_name("Will Howard"): {"pick": 185, "round": 6, "pos": "QB"}},
+        "qb_recent_weeks": {norm_name("Lamar Jackson"): [13, 14, 15]},
+        "skill_p3_map": {norm_name("Amon-Ra St. Brown"): 4.2, norm_name("Jameson Williams"): 1.4},
+        "def_p3_map": {norm_name("TJ Watt"): 5.2, norm_name("Alex Highsmith"): 0.8},
+        "olb_is_edge_map": {norm_name("TJ Watt"): True, norm_name("Matt Milano"): False},
+        "team_skill_by_wk": {"DET": {15: [(norm_name("Amon-Ra St. Brown"), "WR", 10.0, 4.2), (norm_name("Jameson Williams"), "WR", 5.0, 1.4)]}},
+        "team_def_by_wk": {"GB": {15: [(norm_name("TJ Watt"), "DL", 5.2), (norm_name("Alex Highsmith"), "DL", 0.8)]}},
         "ol_snaps_by_tm_player": {
-            ("DET", "penei sewell"): [(13, 0.98, "RT"), (14, 0.99, "RT"), (15, 0.95, "RT")],
-            ("DET", "taylor decker"): [(13, 0.96, "LT"), (14, 0.97, "LT"), (15, 0.94, "LT")],
+            ("DET", norm_name("Penei Sewell")): [(13, 0.98, "RT"), (14, 0.99, "RT"), (15, 0.95, "RT")],
+            ("DET", norm_name("Taylor Decker")): [(13, 0.96, "LT"), (14, 0.97, "LT"), (15, 0.94, "LT")],
         },
-        "ol_active_by_tm_wk": {"DET": {15: ["penei sewell", "taylor decker"]}},
+        "ol_active_by_tm_wk": {"DET": {15: [norm_name("Penei Sewell"), norm_name("Taylor Decker")]}},
         "def_snaps_by_tm_player": {
-            ("GB", "quay walker"): [(13, 0.92, "LB"), (14, 0.95, "LB"), (15, 0.91, "LB")],
-            ("GB", "matt milano"): [(13, 0.88, "LB"), (14, 0.86, "LB"), (15, 0.90, "LB")],
-            ("GB", "tj watt"):     [(13, 0.89, "EDGE"), (14, 0.90, "EDGE"), (15, 0.88, "EDGE")],
+            ("GB", norm_name("Quay Walker")): [(13, 0.92, "LB"), (14, 0.95, "LB"), (15, 0.91, "LB")],
+            ("GB", norm_name("Matt Milano")): [(13, 0.88, "LB"), (14, 0.86, "LB"), (15, 0.90, "LB")],
+            ("GB", norm_name("TJ Watt")):     [(13, 0.89, "EDGE"), (14, 0.90, "EDGE"), (15, 0.88, "EDGE")],
         },
-        "def_active_by_tm_wk": {"GB": {15: ["quay walker", "matt milano", "tj watt"]}},
+        "def_active_by_tm_wk": {"GB": {15: [norm_name("Quay Walker"), norm_name("Matt Milano"), norm_name("TJ Watt")]}},
     }
 
     # Test 1: Zero-Compression R3_STRETCH & Wind Spread Compression RETIRED at 15 mph

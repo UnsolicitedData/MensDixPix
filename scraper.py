@@ -56,6 +56,14 @@ except Exception as _ncaa_core_err:
     HAS_NCAA_CORE = False
     print(f"[v1.0 NCAA Core Notice] ncaa_core_engine unavailable ({_ncaa_core_err}); falling back to v250 NCAA.")
 
+try:
+    import why_engine as why_eng
+    HAS_WHY_ENGINE = True
+except Exception as _why_err:
+    why_eng = None
+    HAS_WHY_ENGINE = False
+    print(f"[WHY Engine Notice] why_engine unavailable ({_why_err}); client fallback remains active.")
+
 DATA_FILE = "data.json"
 POLL_INTERVAL_SECONDS = 14400  # 4 hours
 
@@ -1677,7 +1685,7 @@ def fetch_nfl_roster_transactions_and_depth(active_nfl_codes, now_utc=None):
     return out
 
 
-def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026, now_utc=None):
+def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026, now_utc=None, espn_scores=None):
     """
     v253.1 100% AUTOMATED BOWL OPT-OUT, TRANSFER PORTAL & COACHING-CHANGE SCRAPER ($0, ZERO MANUAL EDITING).
     Upgrades over v250.7:
@@ -1900,25 +1908,37 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
         "expected to start", "expected to play", "expected back", "will play", "will start",
         "plans to play", "planning to play", "intends to play", "set to play", "available to play",
         "returning for bowl", "active for bowl", "reinstated", "eligible to play",
-        "denied the ncaa", "injunction granted",
+        "denied the ncaa", "injunction granted", "plans to return", "will return", "coming back",
+        "staying at", "not entering the portal", "not opting out", "will not opt out",
     )
     WATCH_KWS = (
         "undecided", "questionable", "uncertain", "game-time decision", "game time decision",
         "day-to-day", "day to day", "50/50", "50-50", "monitoring", "status unclear",
         "yet to decide", "has not decided", "hasn't decided", "tbd", "to be determined",
+        "could enter", "might enter", "weighing", "considering", "evaluating", "decision looms",
+        "draft stock", "draft projection", "mock draft", "draft buzz", "after the season",
+        "next season", "if he enters", "rumored", "speculation", "potential portal", "potential opt",
+        "2027 nfl draft", "2028 nfl draft", "expected to return", "trending toward playing",
     )
     DOUBTFUL_KWS = (
         "doubtful", "unlikely to play", "not expected to play", "leaning toward sitting",
         "leaning toward opting out", "long shot to play",
     )
     OPT_OUT_KWS = (
-        "opt out", "opted out", "opting out", "opt-out", "opts out",
-        "transfer portal", "entered the portal", "enter the portal", "entering the portal",
-        "into the portal", "in the portal", "hits the portal", "hit the portal",
-        "declare for the nfl", "declared for the nfl", "declaring for the nfl",
-        "nfl draft", "skip bowl", "skipping bowl", "skip the bowl", "sit out the bowl",
-        "sit out", "sitting out", "will not play", "won't play", "ruled out", "will miss",
-        "season-ending", "season ending", "surgery", "torn acl", "suspended", "dismissed",
+        "opted out", "opting out", "opts out", "has opted out", "decided to opt out",
+        "entered the transfer portal", "entered the portal", "entering the transfer portal",
+        "entering the portal", "into the portal", "in the transfer portal", "in the portal",
+        "hits the portal", "hit the portal", "plans to enter the portal", "intends to enter the portal",
+        "declared for the nfl draft", "declaring for the nfl draft", "declared for the draft",
+        "skip bowl", "skipping bowl", "skip the bowl", "skipping the bowl", "sit out the bowl",
+        "sitting out the bowl", "sitting out", "will not play", "won't play", "ruled out",
+        "out for the bowl", "out for bowl", "out for the season", "will miss the bowl", "will miss",
+        "season-ending", "season ending", "undergoing surgery", "had surgery", "torn acl",
+        "suspended for", "suspended indefinitely", "dismissed from",
+    )
+    INJURY_OUT_KWS = (
+        "ruled out", "season-ending", "season ending", "undergoing surgery", "had surgery",
+        "torn acl", "suspended for", "suspended indefinitely", "dismissed from", "out for the season",
     )
     HC_CHANGE_KWS = (
         "fired head coach", "fires head coach", "part ways with head coach", "parted ways with",
@@ -1936,15 +1956,39 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
         "CB": "CB", "DB": "DB", "S": "S", "FS": "S", "SS": "S",
     }
 
-    def _classify_bowl_status(text_low):
-        """4-tier classifier: CLEARED (0.0 ignore) -> WATCH (0.0 alert) -> DOUBTFUL (0.618) -> OUT (1.0)."""
+    # Identify CFP / Playoff teams so non-injury portal/draft chatter NEVER penalizes active CFP starters
+    cfp_exempt_teams = set()
+    _CFP_BOWL_KWS = ("college football playoff", "cfp", "rose bowl", "sugar bowl", "orange bowl", "cotton bowl", "fiesta bowl", "peach bowl", "quarterfinal", "semifinal", "national championship")
+    if isinstance(espn_scores, dict):
+        for _g_cfp in ncaa_odds:
+            _h_f = str(_g_cfp.get("home_team") or "")
+            _a_f = str(_g_cfp.get("away_team") or "")
+            _h_c = alias_to_code.get(normalize_team_key(_h_f), "")
+            _a_c = alias_to_code.get(normalize_team_key(_a_f), "")
+            if not (_h_c and _a_c):
+                continue
+            _ev_cfp = lookup_espn_event(espn_scores, "NCAA", _a_c, _h_c, _a_f, _h_f, commence_str=str(_g_cfp.get("commence_time") or ""))
+            _hl_cfp = str((_ev_cfp or {}).get("bowl_headline") or (_ev_cfp or {}).get("event_name") or "").lower()
+            if any(kw in _hl_cfp for kw in _CFP_BOWL_KWS):
+                cfp_exempt_teams.add(_h_c)
+                cfp_exempt_teams.add(_a_c)
+
+    def _classify_bowl_status(text_low, is_cfp_team=False):
+        """4-tier classifier: CLEARED (0.0 ignore) -> WATCH (0.0 alert) -> DOUBTFUL (0.618) -> OUT (1.0).
+        Blocks bare 'draft'/'portal'/'out' speculation false positives and exempts CFP teams from non-injury portal chatter."""
         if any(ckw in text_low for ckw in CLEARED_KWS):
             return "CLEARED", 0.0
         if any(wkw in text_low for wkw in WATCH_KWS) or bool(re.search(r"\bgtd\b", text_low)):
             return "WATCH", 0.0
         if any(dkw in text_low for dkw in DOUBTFUL_KWS):
             return "DOUBTFUL", 0.618
-        if any(okw in text_low for okw in OPT_OUT_KWS) or bool(re.search(r"\b(portal|opt[- ]?out|draft|out)\b", text_low)):
+        if is_cfp_team:
+            if any(ikw in text_low for ikw in INJURY_OUT_KWS):
+                return "OUT", 1.0
+            if any(okw in text_low for okw in OPT_OUT_KWS):
+                return "WATCH", 0.0
+            return "NONE", 0.0
+        if any(okw in text_low for okw in OPT_OUT_KWS):
             return "OUT", 1.0
         if re.search(r"\b(injured|injury|ankle|knee|shoulder|hamstring|concussion)\b", text_low):
             return "WATCH", 0.0
@@ -2191,7 +2235,7 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
             txt_full = f"{hl}. {desc}"
             txt_low = txt_full.lower()
 
-            s_tier, s_wt = _classify_bowl_status(txt_low)
+            s_tier, s_wt = _classify_bowl_status(txt_low, is_cfp_team=False)
             has_opt = s_tier in ("OUT", "DOUBTFUL", "WATCH")
             has_hc = any(kw in txt_low for kw in HC_CHANGE_KWS)
             if not (has_opt or has_hc):
@@ -2211,17 +2255,21 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
                         matched_codes.add(tc_k)
 
             for tc in matched_codes:
+                if tc in cfp_exempt_teams:
+                    s_tier_tc, s_wt_tc = _classify_bowl_status(txt_low, is_cfp_team=True)
+                else:
+                    s_tier_tc, s_wt_tc = s_tier, s_wt
                 if has_hc:
                     team_intel[tc]["hc_changed"] = True
                     team_intel[tc]["hc_reason"] = "HC change"
                     team_intel[tc]["sources"].add("ESPN-News")
-                if has_opt:
+                if has_opt and s_tier_tc in ("OUT", "DOUBTFUL", "WATCH"):
                     if _matches_qb1(tc, txt_low) or re.search(r"\b(starting\s+qb|starting\s+quarterback|qb1)\b", txt_low):
-                        _record_player(tc, scheduled_teams[tc]["qb_starter"] or "QB1", "QB", "ESPN-News", is_qb_flag=True, status_tier=s_tier, status_weight=s_wt)
-                    elif s_tier in ("OUT", "DOUBTFUL"):
+                        _record_player(tc, scheduled_teams[tc]["qb_starter"] or "QB1", "QB", "ESPN-News", is_qb_flag=True, status_tier=s_tier_tc, status_weight=s_wt_tc)
+                    elif s_tier_tc in ("OUT", "DOUBTFUL"):
                         pos_hits = re.findall(r"\b(QB|RB|WR|TE|OT|OL|DE|EDGE|DT|DL|LB|CB|DB|S)\s+([A-Z][a-z'’-]+\s+[A-Z][a-z'’-]+)", txt_full)
                         for p_pos, p_nm in pos_hits:
-                            _record_player(tc, p_nm, p_pos, "ESPN-News", is_qb_flag=(p_pos == "QB"), status_tier=s_tier, status_weight=s_wt)
+                            _record_player(tc, p_nm, p_pos, "ESPN-News", is_qb_flag=(p_pos == "QB"), status_tier=s_tier_tc, status_weight=s_wt_tc)
 
     # Source 3: Public Bowl Opt-Out & Transfer Portal Trackers (v253.1 Section-Inherited Scoping)
     def _section_status_from_header(hdr_low):
@@ -2349,12 +2397,16 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
                 team_intel[line_tc]["hc_reason"] = "HC departed/interim"
                 team_intel[line_tc]["sources"].add(tag)
 
-            s_tier, s_wt = _classify_bowl_status(body_low)
+            _is_cfp_line = (line_tc in cfp_exempt_teams)
+            s_tier, s_wt = _classify_bowl_status(body_low, is_cfp_team=_is_cfp_line)
             if s_tier == "CLEARED":
                 continue
             if s_tier == "NONE":
                 if active_sec_tier in ("OUT", "DOUBTFUL", "WATCH"):
-                    s_tier, s_wt = active_sec_tier, active_sec_wt
+                    if _is_cfp_line and active_sec_tier == "OUT":
+                        s_tier, s_wt = "WATCH", 0.0
+                    else:
+                        s_tier, s_wt = active_sec_tier, active_sec_wt
                 else:
                     continue
 
@@ -6549,7 +6601,7 @@ def build_master_payload(free_only=False):
     # v250.7 100% AUTOMATED BOWL OPT-OUT / TRANSFER PORTAL / COACHING-CHANGE WIRE (zero manual editing!)
     if ncaa_odds and HAS_V250_CORE and ncaa_v250_state:
         try:
-            auto_bowl_ov = fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=ncaa_v250_state, season_year=season_year, now_utc=now_utc)
+            auto_bowl_ov = fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=ncaa_v250_state, season_year=season_year, now_utc=now_utc, espn_scores=espn_scores)
             merged_ncaa_ov = dict(auto_bowl_ov.get("NCAA") or {})
             if isinstance(roster_overrides_data.get("NCAA"), dict):
                 for _mk, _mv in roster_overrides_data["NCAA"].items():
@@ -7553,8 +7605,19 @@ def build_master_payload(free_only=False):
         flush=True
     )
 
-    week1_start_utc_early = datetime(season_year, 9, 2, tzinfo=timezone.utc)
-    dynamic_week_cur = max(1, min(22, ((now_utc - week1_start_utc_early).days // 7) + 1))
+    # Anchor dynamic_week directly to the live NFL schedule week (nfl_v250_state.max_week + 1 when active),
+    # with fallback anchored to Tue after Labor Day (2026-09-08 -> Dec 23-28 = NFL Week 16, zero off-by-one!)
+    week1_start_utc_early = datetime(season_year, 9, 8, tzinfo=timezone.utc)
+    _cal_wk = max(1, min(22, ((now_utc - week1_start_utc_early).days // 7) + 1))
+    _nfl_state_wk = None
+    if isinstance(nfl_v250_state, dict) and nfl_v250_state.get("max_week"):
+        try:
+            _mw_i = int(nfl_v250_state["max_week"])
+            if 1 <= _mw_i <= 21:
+                _nfl_state_wk = min(22, _mw_i + 1)
+        except Exception:
+            _nfl_state_wk = None
+    dynamic_week_cur = _nfl_state_wk if (_nfl_state_wk is not None and abs(_nfl_state_wk - _cal_wk) <= 1) else _cal_wk
     cur_week_key = f"{season_year}_W{dynamic_week_cur}"
     now_est_dt = now_utc - timedelta(hours=5)
     # Lock opens Thursday 9:00 AM EST each week (Mon=0, Tue=1, Wed=2, Thu=3, Fri=4, Sat=5, Sun=6)
@@ -7756,23 +7819,26 @@ def build_master_payload(free_only=False):
                 lk_item["live_tier_badge"] = matched_p.get("tier_badge")
         print(f"[Thursday 6-Pack Lock] Preserved {len(weekly_6pack_lock.get('picks', []))} frozen picks for {cur_week_key} (Late Weather Shifts: {shift_cnt}).", flush=True)
     else:
-        # Check current-week locked/final ledger entries so early-week bowls never create duplicate slot numbers
+        # Only reserve already-used slot numbers from entries inside the ACTIVE Thu-Mon lock window
+        # (so Mon/Tue/Wed early bowls like STAN@ORST never steal Slot #4 from Thursday's fresh 6-Pack preview!)
         _used_slot_nums = set()
+        _days_since_thu = (now_est_dt.weekday() - 3) % 7
+        _active_thu_utc = (now_est_dt - timedelta(days=_days_since_thu)).replace(hour=9, minute=0, second=0, microsecond=0) + timedelta(hours=5)
+        if not is_past_thu_lock_window:
+            _active_thu_utc = _active_thu_utc + timedelta(days=7)
         _existing_led_e = (old_payload.get("historical_ledger") or {}).get("entries") or {}
-        for _le in _existing_led_e.values():
-            if not isinstance(_le, dict) or not (_le.get("is_locked") or _le.get("status") == "FINAL"):
-                continue
-            _ldt = _parse_iso_dt_utc(_le.get("commence_time", ""))
-            if not _ldt:
-                continue
-            _lwk = max(1, min(22, ((_ldt - week1_start_utc_early).days // 7) + 1))
-            if _lwk != dynamic_week_cur:
-                continue
-            for _rk in ("spread_record", "total_record"):
-                _sl = str(((_le.get(_rk) or {}).get("flagship_slot") or ""))
-                _m_sl = re.search(r"#(\d+)", _sl)
-                if _m_sl:
-                    _used_slot_nums.add(int(_m_sl.group(1)))
+        if is_past_thu_lock_window:
+            for _le in _existing_led_e.values():
+                if not isinstance(_le, dict) or not (_le.get("is_locked") or _le.get("status") == "FINAL"):
+                    continue
+                _ldt = _parse_iso_dt_utc(_le.get("commence_time", ""))
+                if not _ldt or _ldt < _active_thu_utc:
+                    continue
+                for _rk in ("spread_record", "total_record"):
+                    _sl = str(((_le.get(_rk) or {}).get("flagship_slot") or ""))
+                    _m_sl = re.search(r"#(\d+)", _sl)
+                    if _m_sl:
+                        _used_slot_nums.add(int(_m_sl.group(1)))
         _open_slots = [n for n in range(1, 7) if n not in _used_slot_nums]
         locked_picks_list = []
         for idx, (gid, g_obj, p) in zip(_open_slots, selected_six):
@@ -8033,18 +8099,22 @@ def build_master_payload(free_only=False):
             if isinstance(t_blk, dict):
                 t_blk["qb_replacement_delta"] = get_verified_qb_delta(t_blk)
 
+    # Zero-weight WHY THE PICK receipts (strictly read-only attribution; zero effect on fair lines)
+    if HAS_WHY_ENGINE:
+        _why_cnt = why_eng.attach_football_why_bullets(games_slate)
+        print(f"[WHY Engine] Attached deterministic WHY receipts to {_why_cnt} NFL/NCAA game(s) ($0).")
+
     existing_ledger = old_payload.get("historical_ledger") if isinstance(old_payload.get("historical_ledger"), dict) else {"entries": {}, "summary": {}}
     updated_ledger = update_and_grade_ledger(existing_ledger, games_slate, espn_scores, now_utc, porkys_by_gid, old_games=old_games)
 
-    week1_start_utc = datetime(season_year, 9, 2, tzinfo=timezone.utc)
-    dynamic_week = max(1, min(22, ((now_utc - week1_start_utc).days // 7) + 1))
+    dynamic_week = dynamic_week_cur
 
     return {
         "slate_info": {
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v253.6_free_espn_ml_backfill_metar30m_nfl2532_ncaa115",
+            "telemetry_version": "v253.8_human_why_bowl_guard_wk16_6pack_slotfix_nfl2532_ncaa115",
             "odds_api_key_slot": ODDS_API_STATUS.get("key_slot"),
             "odds_api_credits_remaining": ODDS_API_STATUS.get("credits_remaining"),
             "key_1_credits_remaining": ODDS_API_STATUS.get("key_1_remaining"),
@@ -8198,6 +8268,8 @@ def refresh_imminent_local_weather_only():
             snap = le.get("pre_kick_snapshot")
             if isinstance(snap, dict):
                 snap["environmental_payload"] = dict(new_wx)
+        if HAS_WHY_ENGINE:
+            why_eng.attach_football_why_bullets([g])
         updated_count += 1
         _cc = new_wx.get("weather_crosscheck") or {}
         print(

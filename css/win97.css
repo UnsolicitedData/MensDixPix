@@ -2125,3 +2125,84 @@ body,
     font-size: 9.5px;
   }
 }
+
+/* ==========================================================================
+   v2.5 ZERO-WEIGHT "WHY THE PICK" RECEIPT MODULE (WIN98 DARK)
+========================================================================== */
+.why-pick-box {
+  background: #141414;
+  border: 1px solid #000000;
+  border-left: 3px solid var(--emerald);
+  box-shadow: var(--bevel-well);
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+}
+.why-pick-box.is-warn {
+  border-left-color: var(--gold);
+}
+.why-pick-box.is-pass {
+  border-left-color: var(--red);
+}
+.why-pick-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #2c2c2c;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--emerald);
+}
+.why-pick-box.is-warn .why-pick-head {
+  color: var(--gold);
+}
+.why-pick-box.is-pass .why-pick-head {
+  color: var(--red);
+}
+.why-pick-sub {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+.why-pick-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.why-pick-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: var(--text-1);
+  min-width: 0;
+}
+.why-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.why-tag.t-em { color: var(--emerald); }
+.why-tag.t-cy { color: var(--cyan); }
+.why-tag.t-gd { color: var(--gold); }
+.why-tag.t-rd { color: var(--red); }
+.why-tag.t-nt { color: var(--text-2); }
+.why-txt {
+  color: #dcdcdc;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}

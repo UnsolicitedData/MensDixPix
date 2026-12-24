@@ -35,6 +35,14 @@ import requests
 
 import ncaab_core_engine as ncaab
 
+try:
+    import why_engine as why_eng
+    HAS_WHY_ENGINE = True
+except Exception as _why_err:
+    why_eng = None
+    HAS_WHY_ENGINE = False
+    print(f"[WHY Engine Notice] why_engine unavailable ({_why_err}); client fallback remains active.")
+
 HOOPS_DATA_FILE = "hoops_data.json"
 ROSTER_OVERRIDES_FILE = "hoops_roster_overrides.json"
 POLL_INTERVAL_SECONDS = 14400  # 4 hours in --daemon mode
@@ -2790,7 +2798,7 @@ def build_hoops_payload(free_only=False):
                 "sp_tier": ev["sp_tier"], "conv_tier": ev["conv_tier"], "conv_label": ev["conv_label"],
                 "conv_priority": ev["conv_priority"], "hot_streak_veto": ev["hot_streak_veto"],
                 "reverse_steam_veto": ev.get("reverse_steam_veto", False), "steam_for_pick": ev.get("steam_for_pick", 0.0),
-                "pz_edge_home": ev["pz_edge_home"], "is_mature": ev["is_mature"], "min_gp": ev["min_gp"],
+                "pz_edge_home": ev["pz_edge_home"], "is_mature": ev["is_mature"], "min_gp": ev["min_gp"], "is_conf_play": ev.get("is_conf_play", False),
                 "tot_dir": ev["tot_dir"], "tot_win_prob": ev["tot_win_prob"],
                 "tot_ev_pct": ev["tot_ev_pct"], "tot_tier": ev["tot_tier"],
                 "tot_trigger_label": ev["tot_trigger_label"], "tot_priority": ev["tot_priority"],
@@ -3049,6 +3057,10 @@ def build_hoops_payload(free_only=False):
         if mk == "spread": sp_n += 1
         else: tot_n += 1
 
+    if HAS_WHY_ENGINE:
+        _why_cbb_cnt = why_eng.attach_hoops_why_bullets(games_slate)
+        print(f"[WHY Engine - NCAAB] Attached deterministic WHY receipts to {_why_cbb_cnt} Men's CBB game(s) ($0).", flush=True)
+
     updated_ledger = update_and_grade_hoops_ledger(
         old_payload.get("historical_ledger"), games_slate, espn_lookup, ts_lookup, now_utc, flagship_slots, porkys_by_gid
     )
@@ -3059,7 +3071,7 @@ def build_hoops_payload(free_only=False):
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v337.7_ncaab_t3m_lock_live_carry_free_ml_clv_menage_txn_6pack",
+            "telemetry_version": "v337.9_ncaab_human_why_tight_nonconf_t3m_lock_live_carry_free_ml_clv_6pack",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
             "key_1_credits_remaining": key_balances.get("key_1_remaining"),

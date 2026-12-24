@@ -964,6 +964,9 @@ def evaluate_ncaa_ml_side(fair_home_c8, fair_home_c4, vegas_home_sp, is_away, ml
             ml_anchor_vehicles = ["RR", "PATENT", "YANKEE", "LUCKY_15", "LUCKY_31", "HEINZ"]
         if ev >= SMASH_EV_CUTOFF and p_c8 >= 0.55 and sp_edge >= 1.50:
             ml_tier = "SMASH"
+            if ml_conv_tier == "TEASE":
+                ml_conv_tier = "ML_FAV_SMASH"
+                ml_conv_label = "[SMASH] ML Favorite Value"
         elif ev <= PASS_EV_CUTOFF:
             ml_tier = "PASS"
 

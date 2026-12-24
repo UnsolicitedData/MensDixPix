@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v273.8 — T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v273.9 — ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -693,7 +693,7 @@ function inferFootballWeekLabel(entryOrGame, fallbackLabel = "Week 11") {
     if (timeStr) {
         const ms = new Date(timeStr).getTime();
         if (!isNaN(ms)) {
-            const week1StartMs = new Date("2026-09-02T00:00:00Z").getTime();
+            const week1StartMs = new Date("2026-09-08T00:00:00Z").getTime();
             const diffDays = Math.floor((ms - week1StartMs) / (1000 * 60 * 60 * 24));
             const weekNum = Math.max(1, Math.min(22, Math.floor(diffDays / 7) + 1));
             if (weekNum === 19) return "Wild Card";
@@ -2288,6 +2288,230 @@ function buildEvTipHTML(p) {
     `;
 }
 
+
+// ==========================================
+// ZERO-WEIGHT "WHY THE PICK" RECEIPT RENDERER (v1.0 — NFL / NCAAF / MEN'S CBB)
+// Consumes server-generated game.why_bullets with 1:1 client fallback & live DaVinci support.
+// ==========================================
+function _escWhyHtml(s) {
+    return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+const _WHY_NFL_SHORT_JS = {
+    ARI: "Arizona", ATL: "Atlanta", BAL: "Baltimore", BUF: "Buffalo", CAR: "Carolina", CHI: "Chicago",
+    CIN: "Cincinnati", CLE: "Cleveland", DAL: "Dallas", DEN: "Denver", DET: "Detroit", GB: "Green Bay",
+    HOU: "Houston", IND: "Indianapolis", JAX: "Jacksonville", KC: "Kansas City", LV: "Las Vegas",
+    LAC: "the Chargers", LAR: "the Rams", MIA: "Miami", MIN: "Minnesota", NE: "New England",
+    NO: "New Orleans", NYG: "the Giants", NYJ: "the Jets", PHI: "Philadelphia", PIT: "Pittsburgh",
+    SF: "San Francisco", SEA: "Seattle", TB: "Tampa Bay", TEN: "Tennessee", WAS: "Washington"
+};
+
+function _whyTeamLabelJs(fullName, code, sport = "football") {
+    const c = String(code || "").trim().toUpperCase();
+    if (sport === "football" && _WHY_NFL_SHORT_JS[c]) return _WHY_NFL_SHORT_JS[c];
+    const raw = String(fullName || "").trim();
+    if (!raw || raw.toUpperCase() === c) return c || "This team";
+    const parts = raw.split(/\s+/);
+    const school = (parts.length >= 2) ? parts.slice(0, -1).join(" ") : raw;
+    if (/[A-Z]/.test(school) && /[a-z]/.test(school)) return school;
+    return school.replace(/\b\w/g, ch => ch.toUpperCase());
+}
+
+function _whyCapJs(s) {
+    const str = String(s || "").trim();
+    return str ? (str[0].toUpperCase() + str.slice(1)) : "";
+}
+
+function _whyPossJs(name) {
+    const s = String(name || "").trim();
+    if (!s) return "their";
+    return s.toLowerCase().endsWith("s") ? `${s}'` : `${s}'s`;
+}
+
+function buildClientWhyPayload(p, sport = "football") {
+    if (!p || !p.gameRecord) return null;
+    const g = p.gameRecord;
+    const mk = String(p.marketType || "spread").toLowerCase();
+    const isCustomDv = Boolean(AppState.activeMode === "davinci" && g.daVinciScript && g.daVinciScript.isCustom);
+
+    // 1. Prefer server-generated human why_bullets when available and not overridden by custom DaVinci sliders
+    const srvMap = g.whyBullets || null;
+    if (!isCustomDv && srvMap && srvMap[mk] && Array.isArray(srvMap[mk].bullets) && srvMap[mk].bullets.length > 0) {
+        return srvMap[mk];
+    }
+
+    // 2. Plain-English client fallback (matches why_engine.py v1.1 & reacts live to DaVinci sliders)
+    const bullets = [];
+    const ht = g.homeTel || {};
+    const at = g.awayTel || {};
+    const vm = g.v250Model || {};
+    const env = g.envPayload || {};
+    const tier = String(p.tierBadge || p.tipBadge || "TOO_CLOSE").toUpperCase();
+    const hLbl = _whyTeamLabelJs(g.homeFullName, g.homeTeam, sport);
+    const aLbl = _whyTeamLabelJs(g.awayFullName, g.awayTeam, sport);
+    const isHomePick = (mk === "spread") ? Boolean(p.isHomeSpread) : (p.pickTeamCode === g.homeTeam);
+    const pickLbl = isHomePick ? hLbl : aLbl;
+    const oppLbl = isHomePick ? aLbl : hLbl;
+    const pTel = isHomePick ? ht : at;
+    const oTel = isHomePick ? at : ht;
+    const vLine = Number(p.baseLine || 0);
+    const projVal = Number(p.projectedMean !== undefined ? p.projectedMean : vLine);
+    const dirWord = (projVal < vLine) ? "Under" : "Over";
+
+    let mode = "pick";
+    let headline = `Our read on ${p.shortTitle}`;
+
+    if (tier === "DIVERGENCE" || p.divergenceQuarantined) {
+        mode = "warn";
+        headline = (mk === "total") ? `Hold off on the ${dirWord} ${vLine.toFixed(1)} for now` : `Hold off on ${pickLbl} ${fmtSigned(vLine, 1)} for now`;
+        const gapTxt = (mk === "moneyline") ? "" : ` (${Math.abs(vLine - projVal).toFixed(1)} pts off Vegas)`;
+        bullets.push({
+            tag: "Check the news first",
+            text: `Our number disagrees sharply with the sportsbooks${gapTxt}. Double-check late injury, QB, or lineup news before jumping in.`,
+            tone: "gold"
+        });
+    } else if (tier === "PASS" || p.gatekeeperBlocked) {
+        mode = "pass";
+        headline = (mk === "total") ? `Why we're skipping the ${dirWord} ${vLine.toFixed(1)}` : `Why we're passing on ${pickLbl} ${fmtSigned(vLine, 1)}`;
+    } else if (isCustomDv) {
+        headline = `Your DaVinci script: ${p.shortTitle}`;
+    } else if (tier === "SMASH") {
+        headline = (mk === "total") ? `Why we like the ${dirWord} ${vLine.toFixed(1)}` : `Why we like ${pickLbl} ${fmtSigned(vLine, 1)}`;
+    } else {
+        headline = (mk === "total") ? `Slight lean to the ${dirWord} ${vLine.toFixed(1)}` : `Slight lean to ${pickLbl} ${fmtSigned(vLine, 1)}`;
+    }
+
+    if (sport === "ncaab") {
+        if (mk === "total") {
+            const gap = Math.abs(projVal - vLine).toFixed(1);
+            const poss = Number((g.m9Base && g.m9Base.projectedPossessions) || vm.proj_poss || 68.0);
+            const feel = poss <= 66.0 ? "deliberate, half-court" : (poss >= 71.5 ? "fast, up-and-down" : "moderate");
+            bullets.push({
+                tag: "Pace of play",
+                text: `We see this finishing closer to ${projVal.toFixed(1)} than the ${vLine.toFixed(1)} on the board (${gap} pts ${projVal < vLine ? "lower" : "higher"}). Expect a ${feel} game (~${poss.toFixed(0)} possessions).`,
+                tone: tier === "SMASH" ? "emerald" : "cyan"
+            });
+            if (at.ftr !== undefined && ht.ftr !== undefined) {
+                const avgFtr = (Number(at.ftr) + Number(ht.ftr)) / 2;
+                const whistle = avgFtr <= 31 ? "don't get to the foul line much" : (avgFtr >= 36.5 ? "live at the free-throw line" : "draw an average number of fouls");
+                bullets.push({
+                    tag: "Whistles & defense",
+                    text: `These teams ${whistle} (${avgFtr.toFixed(0)}% free-throw rate), while allowing ${Number(at.adj_d || 104).toFixed(0)} (${aLbl}) and ${Number(ht.adj_d || 104).toFixed(0)} (${hLbl}) per 100 trips.`,
+                    tone: "neutral"
+                });
+            }
+            if (g.arenaImpact && g.arenaImpact.summary) {
+                bullets.push({ tag: "Gym & travel", text: g.arenaImpact.summary, tone: g.arenaImpact.isEdge ? "gold" : "neutral" });
+            }
+        } else {
+            if (pTel.adj_o !== undefined && oTel.adj_o !== undefined) {
+                const pNet = Number(pTel.net_rtg || 0);
+                const oNet = Number(oTel.net_rtg || 0);
+                const stkTxt = (vLine > 0 && pNet < oNet)
+                    ? `${_whyCapJs(oppLbl)} is the stronger team on paper, just not by ${vLine.toFixed(1)} points — ${pickLbl} plays well enough on both ends (${fmtSigned(pNet, 1)} vs. ${fmtSigned(oNet, 1)} per 100 trips) to stay inside this number.`
+                    : `${_whyCapJs(pickLbl)}${pTel.power_rank ? ` (#${pTel.power_rank} nationally)` : ""} has been the better two-way team — outscoring opponents by ${fmtSigned(pNet, 1)} per 100 trips vs. ${oppLbl} at ${fmtSigned(oNet, 1)}.`;
+                bullets.push({ tag: "How they stack up", text: stkTxt, tone: tier === "SMASH" ? "emerald" : "cyan" });
+            }
+            const pCft = Number(pTel.clutch_ft_pct || pTel.ft_pct || 0);
+            const oCft = Number(oTel.clutch_ft_pct || oTel.ft_pct || 0);
+            if (pCft > 0 && oCft > 0) {
+                bullets.push({
+                    tag: "Free throws down the stretch",
+                    text: `If this comes down to the final minutes, ${pickLbl} shoots ${pCft.toFixed(0)}% at the free-throw line compared to ${oCft.toFixed(0)}% for ${oppLbl}.`,
+                    tone: (pCft - oCft >= 2.5) ? "emerald" : "neutral"
+                });
+            }
+            if (g.arenaImpact && g.arenaImpact.isEdge && g.arenaImpact.summary) {
+                bullets.push({ tag: "Spot to know", text: g.arenaImpact.summary, tone: "gold" });
+            }
+        }
+    } else {
+        const signM = isHomePick ? 1 : -1;
+        if (mk === "total") {
+            if (ht.adj_off_ppg !== undefined && at.adj_off_ppg !== undefined) {
+                const paceTxt = (ht.pace_pg && at.pace_pg) ? ` at ~${((Number(ht.pace_pg) + Number(at.pace_pg)) / 2).toFixed(0)} plays each` : "";
+                bullets.push({
+                    tag: "How this game scores",
+                    text: `We see this finishing closer to ${projVal.toFixed(1)} than the ${vLine.toFixed(1)} on the board. ${aLbl} (${Number(at.adj_off_ppg).toFixed(1)} PPG) and ${hLbl} (${Number(ht.adj_off_ppg).toFixed(1)} PPG) face defenses allowing ${Number(at.adj_def_ppg).toFixed(1)} and ${Number(ht.adj_def_ppg).toFixed(1)}${paceTxt}.`,
+                    tone: tier === "SMASH" ? "emerald" : "cyan"
+                });
+            }
+            if (g.weatherImpact && g.weatherImpact.summary) {
+                bullets.push({ tag: env.is_dome ? "Fast track indoors" : "Weather at kickoff", text: g.weatherImpact.summary, tone: g.weatherImpact.isEdge ? "cyan" : "neutral" });
+            }
+        } else {
+            if (g.league === "NFL" && vm.unit_breakdown) {
+                const ub = vm.unit_breakdown;
+                const cands = [
+                    [Number(ub.wr_te_rb_vs_sec_pts || 0) * signM, "Mismatch through the air", `${_whyCapJs(_whyPossJs(pickLbl))} receivers have a real edge against ${_whyPossJs(oppLbl)} secondary`],
+                    [Number(ub.run_trench_fit_pts || 0) * signM, "Winning the ground game", `${_whyCapJs(pickLbl)} has the stronger run-blocking matchup up front`],
+                    [Number(ub.pass_trench_linear_pts || 0) * signM, "Protection up front", `${_whyCapJs(_whyPossJs(pickLbl))} offensive line should keep the pocket clean`],
+                    [Number(ub.dome_cold_edge_pts || 0) * signM, "Dome team in the cold", `${_whyCapJs(oppLbl)} is an indoor team traveling into cold, windy football`],
+                    [Number(ub.td_conv_fade_pts || 0) * signM, "Luck due to cool off", `${_whyCapJs(oppLbl)} has been riding unsustainable 3rd-down luck`],
+                    [Number(ub.flip_1sc_havoc_pts || 0) * signM, "Fluky bounces fading", `${_whyCapJs(_whyPossJs(oppLbl))} recent record is propped up by turnovers that rarely repeat`],
+                    [Number(ub.qb_home_edge || 0) * signM, "Advantage at quarterback", `${_whyCapJs(pickLbl)} brings the steadier quarterback play into this spot`]
+                ].filter(x => x[0] >= 0.35).sort((a, b) => b[0] - a[0]);
+                if (cands.length > 0) {
+                    bullets.push({
+                        tag: cands[0][1],
+                        text: `${cands[0][2]} — worth about +${cands[0][0].toFixed(1)} points on the spread.`,
+                        tone: "emerald"
+                    });
+                }
+            }
+            if (pTel.adj_off_ppg !== undefined && oTel.adj_off_ppg !== undefined) {
+                bullets.push({
+                    tag: "How they stack up",
+                    text: `Adjusted for who they've played, ${pickLbl} scores ${Number(pTel.adj_off_ppg).toFixed(1)} a game and gives up ${Number(pTel.adj_def_ppg).toFixed(1)}, while ${oppLbl} sits at ${Number(oTel.adj_off_ppg).toFixed(1)} for and ${Number(oTel.adj_def_ppg).toFixed(1)} allowed.`,
+                    tone: "cyan"
+                });
+            }
+            if (Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0) {
+                const cleanP = String(g.portalOptouts[0] || "").replace(/^([A-Z0-9&]{2,5}:\s*)?Auto:\s*/i, "").replace(/\s*\[[^\]]+\]/g, "").trim();
+                bullets.push({ tag: "Bowl roster watch", text: `${cleanP} — already baked into our number.`, tone: "gold" });
+            } else if (pTel.qb_starter && oTel.qb_starter && pTel.qb_starter !== "Unknown" && oTel.qb_starter !== "Unknown") {
+                const pQb = `${pTel.qb_starter}${pTel.qb_rank ? ` (#${pTel.qb_rank})` : ""}`;
+                const oQb = `${oTel.qb_starter}${oTel.qb_rank ? ` (#${oTel.qb_rank})` : ""}`;
+                bullets.push({ tag: "Under center", text: `You're backing ${pQb} against ${oQb}.`, tone: "neutral" });
+            } else if (g.neutralSite) {
+                bullets.push({ tag: "Neutral field", text: `With this game on a neutral field${g.venueName ? ` at ${g.venueName}` : ""}, neither side gets a true home-crowd boost.`, tone: "neutral" });
+            }
+        }
+    }
+
+    if (bullets.length === 0) return null;
+    return { headline, mode, bullets: bullets.slice(0, 3) };
+}
+
+function renderWhyPickBoxHTML(p, sport = "football") {
+    const payload = buildClientWhyPayload(p, sport);
+    if (!payload || !Array.isArray(payload.bullets) || payload.bullets.length === 0) return "";
+    const modeCls = payload.mode === "warn" ? "is-warn" : (payload.mode === "pass" ? "is-pass" : "is-pick");
+    const itemsHTML = payload.bullets.slice(0, 3).map(b => {
+        const tone = String(b.tone || "neutral");
+        const tagCls = tone === "emerald" ? "t-em" : (tone === "cyan" ? "t-cy" : (tone === "gold" ? "t-gd" : (tone === "red" ? "t-rd" : "t-nt")));
+        return `
+            <li class="why-pick-item">
+                <span class="why-tag ${tagCls}">${_escWhyHtml(b.tag || "Why")}</span>
+                <span class="why-txt">${_escWhyHtml(b.text || "")}</span>
+            </li>
+        `;
+    }).join("");
+    return `
+        <div class="why-pick-box ${modeCls}">
+            <div class="why-pick-head">
+                <span>${_escWhyHtml(payload.headline || "Why we like this spot")}</span>
+                <span class="why-pick-sub">PLAIN ENGLISH</span>
+            </div>
+            <ul class="why-pick-list">${itemsHTML}</ul>
+        </div>
+    `;
+}
+
 function buildMarketCellTipHTML(p) {
     const g = p.gameRecord;
     const vm = g.v250Model || {};
@@ -2323,9 +2547,14 @@ function buildMarketCellTipHTML(p) {
         if (p.isFavAnchor) rows.push(_popRow("Parlay Anchor", formatAnchorVehiclesFull(p.anchorVehicles), "var(--cyan)"));
     }
     rows.push(_popRow("Win% · EV%", `${p.activeModelPct.toFixed(1)}% · ${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(1)}%`, getTierColor(p.tierBadge, p.isLean)));
+    const _whyTop = buildClientWhyPayload(p, "football");
+    const _whyLeadHTML = (_whyTop && _whyTop.bullets && _whyTop.bullets[0])
+        ? `<div class="dp-pop-why"><strong>${_escWhyHtml(_whyTop.bullets[0].tag)}:</strong> ${_escWhyHtml(_whyTop.bullets[0].text)}</div>`
+        : "";
     return `
         <div class="dp-pop-head"><span>WHY ${p.shortTitle}?</span><span>${p.isLean ? "LEAN" : p.tierBadge}</span></div>
-        <div class="dp-pop-rows" style="border-top:none; padding-top:0;">${rows.join("")}</div>
+        ${_whyLeadHTML}
+        <div class="dp-pop-rows" style="${_whyLeadHTML ? "" : "border-top:none; padding-top:0;"}">${rows.join("")}</div>
         <div class="mono" style="font-size:9.5px; color:var(--text-3); margin-top:7px;">Click card for full Research Inspector breakdown →</div>
     `;
 }
@@ -3339,6 +3568,7 @@ function recalculateAndRenderAll(opts = {}) {
                 lateWeatherShiftNote: String(game.late_weather_shift_note || ""),
                 homeTel,
                 awayTel,
+                whyBullets: game.why_bullets || null,
                 daVinciScript: (() => {
                     const rawSc = (mode === "davinci" && AppState.daVinciScripts[game.game_id]) || { spreadDelta: 0, totalDelta: 0 };
                     const baseSp = m9Bd.fairHomeSpread;
@@ -4584,6 +4814,9 @@ function renderPickInspector() {
                     </div>
                 `;
             })()}
+
+            <!-- ZERO-WEIGHT WHY THE PICK RECEIPTS -->
+            ${renderWhyPickBoxHTML(p, "football")}
 
             <!-- DIXPIX WEATHER & BALLISTIC PHYSICS MOAT -->
             <div class="weather-edge-box">
@@ -8674,9 +8907,25 @@ function recalculateHoopsAndRenderAll() {
             const m9Base = eng.fairMargin(gameWithNeutral, m7, m8, m11Tip, m12Tip, "tip", vegasHomeSpread, 0.0);
             const m9Bd = eng.fairMargin(gameWithNeutral, m7, m8, m11Bd, m12Bd, "balls_deep", vegasHomeSpread, 0.0);
             const m9 = (mode === "tip") ? m9Base : m9Bd;
-            const b3 = (typeof eng.block3Convergence === "function")
+            const b3Local = (typeof eng.block3Convergence === "function")
                 ? eng.block3Convergence(gameWithNeutral, vegasHomeSpread, m9Base.fairHomeSpread, vegasTotalLine, m9Base.pureTipTotal, m8, m11Bd, m12Bd)
                 : { spTier: "TOO_CLOSE", convTier: "TEASE", convLabel: "", convPriority: 0, hotStreakVeto: false, isDivQ: false, pzEdgeHome: 0, isMature: false, minGp: 0, totTier: "TOO_CLOSE", totDivQ: false, totTriggerLabel: "", totPriority: 0 };
+            const _vmCbb = (game && game.v250_model && typeof game.v250_model === "object") ? game.v250_model : null;
+            const b3 = (_vmCbb && _vmCbb.sp_tier) ? Object.assign({}, b3Local, {
+                spTier: String(_vmCbb.sp_tier || b3Local.spTier || "TOO_CLOSE"),
+                convTier: String(_vmCbb.conv_tier !== undefined ? _vmCbb.conv_tier : (b3Local.convTier || "TEASE")),
+                convLabel: String(_vmCbb.conv_label !== undefined ? _vmCbb.conv_label : (b3Local.convLabel || "")),
+                convPriority: Number(_vmCbb.conv_priority !== undefined ? _vmCbb.conv_priority : (b3Local.convPriority || 0)),
+                hotStreakVeto: Boolean(_vmCbb.hot_streak_veto !== undefined ? _vmCbb.hot_streak_veto : b3Local.hotStreakVeto),
+                reverseSteamVeto: Boolean(_vmCbb.reverse_steam_veto !== undefined ? _vmCbb.reverse_steam_veto : b3Local.reverseSteamVeto),
+                pzEdgeHome: Number(_vmCbb.pz_edge_home !== undefined ? _vmCbb.pz_edge_home : (b3Local.pzEdgeHome || 0)),
+                isMature: Boolean(_vmCbb.is_mature !== undefined ? _vmCbb.is_mature : b3Local.isMature),
+                minGp: Number(_vmCbb.min_gp !== undefined ? _vmCbb.min_gp : (b3Local.minGp || 0)),
+                totTier: String(_vmCbb.tot_tier || b3Local.totTier || "TOO_CLOSE"),
+                totTriggerLabel: String(_vmCbb.tot_trigger_label !== undefined ? _vmCbb.tot_trigger_label : (b3Local.totTriggerLabel || "")),
+                totPriority: Number(_vmCbb.tot_priority !== undefined ? _vmCbb.tot_priority : (b3Local.totPriority || 0)),
+                postseasonRegime: String(_vmCbb.postseason_regime || b3Local.postseasonRegime || "REGULAR")
+            }) : b3Local;
 
             const rawSc = (mode === "davinci" && HoopsState.daVinciScripts[game.game_id]) || { spreadDelta: 0.0, totalDelta: 0.0 };
             const dvScript = eng.daVinciScript(m9Bd.fairHomeSpread, m9Base.pureTipTotal, rawSc.spreadDelta, rawSc.totalDelta);
@@ -8739,6 +8988,7 @@ function recalculateHoopsAndRenderAll() {
                 spreadDivergencePts: spreadDivPts,
                 spreadQuarantined,
                 unratedTeam,
+                whyBullets: game.why_bullets || null,
                 daVinciScript: dvScript,
                 v250Model: game.v250_model || null,
                 block3: b3,
@@ -9560,6 +9810,9 @@ function renderHoopsPickInspector() {
                 <span id="insp-ml-winner-txt">Outright Winner: <strong style="color:var(--text-1);">${g.mlWinnerTeam}</strong> (${g.mlWinnerProbPct}%) · Poss ${g.m9Base.projectedPossessions}</span>
                 ${g.mlIsUpset ? (locked ? renderLockSpanHTML("Raw Dog [LOCKED]") : `<span class="badge b-gold">RAW DOG</span>`) : `<span style="color:var(--text-3); font-size:10.5px;">HFA ${g.m9Base.hfaApplied}</span>`}
             </div>
+
+            <!-- ZERO-WEIGHT WHY THE PICK RECEIPTS -->
+            ${renderWhyPickBoxHTML(p, "ncaab")}
 
             <!-- LOCATION-SYNCED ARENA, SIGHTLINE & ALTITUDE MOAT -->
             <div class="weather-edge-box">

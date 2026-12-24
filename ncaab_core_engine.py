@@ -2090,7 +2090,11 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
     is_blowout = abs(pick_line) > NCAAB_BLOWOUT_CAP
 
     min_gp = min(int(home_tel.get("games_played", 0) or 0), int(away_tel.get("games_played", 0) or 0))
-    is_mature = (min_gp >= 10)
+    is_mature = (min_gp >= 11)
+    _hc_nm = str(home_tel.get("conference") or "").strip().lower()
+    _ac_nm = str(away_tel.get("conference") or "").strip().lower()
+    is_conf_play = bool((_hc_nm and _ac_nm and _hc_nm == _ac_nm) or is_ct or is_mm)
+    non_conf_line_cap = (not is_conf_play) and (abs(pick_line) > 14.5)
 
     hs = int(home_tel.get("signed_streak", home_tel.get("active_win_streak", 0)) or 0)
     as_ = int(away_tel.get("signed_streak", away_tel.get("active_win_streak", 0)) or 0)
@@ -2143,12 +2147,15 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
     elif is_blowout:
         sp_tier = "TOO_CLOSE"
         conv_tier = "BLOWOUT_CAP"
+    elif non_conf_line_cap:
+        sp_tier = "TOO_CLOSE"
+        conv_tier = "NON_CONF_LINE_CAP"
     elif agree_hot:
         sp_tier = "TOO_CLOSE"
         conv_tier = "HOT_STREAK_VETO"
         conv_label = "🛑 HOT-STREAK VETO (3+W Chalk)"
         hot_veto = True
-    elif fight_hot and agree_cft and min_gp >= 8 and sp_gap >= 1.5 and abs(vegas_home_sp) <= 12.5:
+    elif fight_hot and agree_cft and min_gp >= 9 and sp_gap >= 1.5 and abs(vegas_home_sp) <= 12.5:
         sp_tier = "SMASH"
         conv_tier = "TIER_A_X7"
         if is_ct:
@@ -2157,7 +2164,7 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
         else:
             conv_label = "🎯 X7 FADE HOT + CLUTCH FT"
             conv_priority = round(500.0 + sp_gap, 2)
-    elif is_mature and sp_gap >= 1.5 and abs(vegas_home_sp) <= 6.5 and agree_cfull and agree_pz_strict:
+    elif is_conf_play and is_mature and sp_gap >= 1.5 and abs(vegas_home_sp) <= 6.5 and agree_cfull and agree_pz_strict:
         if is_ct:
             sp_tier = "TOO_CLOSE"
             conv_tier = "CT_SPREAD_GUARD"
@@ -2167,7 +2174,7 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
             conv_tier = "TIER_B_X10"
             conv_label = "🛡️ X10 TIGHT CLOSER + PRESS/ZONE"
             conv_priority = round(400.0 + sp_gap, 2)
-    elif fight_hot and is_mature and sp_gap >= 2.0:
+    elif is_conf_play and fight_hot and is_mature and sp_gap >= 2.0:
         if is_ct:
             sp_tier = "TOO_CLOSE"
             conv_tier = "CT_SPREAD_GUARD"
@@ -2177,7 +2184,7 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
             conv_tier = "TIER_C_X1"
             conv_label = "🔥 X1 FADE HOT STREAK"
             conv_priority = round(300.0 + sp_gap, 2)
-    elif phys_ok and sp_gap >= 2.0:
+    elif is_conf_play and phys_ok and is_mature and sp_gap >= 2.0:
         if is_mm or is_ct:
             sp_tier = "TOO_CLOSE"
             conv_tier = "POST_REST_GUARD"
@@ -2187,8 +2194,8 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
             conv_tier = "TIER_D_X2"
             conv_label = "🏔️ X2 B2B / ALTITUDE EDGE"
             conv_priority = round(200.0 + sp_gap, 2)
-    elif agree_pz and is_mature and sp_gap >= 1.25:
-        # X5 Press/Zone Style Edge KEPT AS-IS per user spec
+    elif agree_pz and is_mature and sp_gap >= 1.50:
+        # X5 Press/Zone Style Edge KEPT ACTIVE (tightened to min_gp>=11 & >=1.50 pt gap)
         if is_mm or is_ct:
             sp_tier = "TOO_CLOSE"
             conv_tier = "POST_STYLE_GUARD"
@@ -2236,11 +2243,11 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
         tot_tier = "SMASH"
         tot_trigger_label = "🏟️ DOME SIGHTLINE UNDER (80% 5Yr)"
         tot_priority = round((460.0 if is_ct else (340.0 if is_mm else 235.0)) + tot_gap, 2)
-    elif is_mature and tot_dir == "U" and slow_pace <= 65.0 and avg_pace <= 68.5 and avg_ftr <= 35.0 and tot_gap >= 3.0:
+    elif is_conf_play and is_mature and tot_dir == "U" and slow_pace <= 65.0 and avg_pace <= 68.5 and avg_ftr <= 35.0 and tot_gap >= 3.0:
         tot_tier = "SMASH"
         tot_trigger_label = "🐢 SLOW-GRIND UNDER (<=65.0)"
         tot_priority = round((450.0 if is_ct else (320.0 if is_mm else 185.0)) + tot_gap, 2)
-    elif is_mature and tot_dir == "U" and is_z7 and tot_gap >= 2.5:
+    elif is_mature and tot_dir == "U" and is_z7 and tot_gap >= (2.5 if is_conf_play else 4.5):
         tot_tier = "SMASH"
         tot_trigger_label = "🏔️ ZONE-7 MOUNTAIN UNDER"
         tot_priority = round(210.0 + tot_gap, 2)
@@ -2300,6 +2307,7 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
         "phys_ok": phys_ok,
         "is_mature": is_mature,
         "min_gp": min_gp,
+        "is_conf_play": is_conf_play,
         "tot_dir": tot_dir,
         "tot_gap": tot_gap,
         "tot_tier": tot_tier,
@@ -2430,7 +2438,7 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
         "conv_tier": b3["conv_tier"], "conv_label": b3["conv_label"],
         "conv_priority": b3["conv_priority"], "hot_streak_veto": b3["hot_streak_veto"],
         "reverse_steam_veto": b3["reverse_steam_veto"], "steam_for_pick": b3["steam_for_pick"],
-        "pz_edge_home": b3["pz_edge_home"], "is_mature": b3["is_mature"], "min_gp": b3["min_gp"],
+        "pz_edge_home": b3["pz_edge_home"], "is_mature": b3["is_mature"], "min_gp": b3["min_gp"], "is_conf_play": b3.get("is_conf_play", False),
         "fair_tot": fair_tot_tip, "fair_tot_bd": fair_tot_bd, "vegas_tot": vegas_tot,
         "tot_dir": b3["tot_dir"], "tot_gap": b3["tot_gap"], "tot_win_prob": round(tot_prob, 4), "tot_ev_pct": tot_ev,
         "tot_tier": b3["tot_tier"], "tot_divergence_quarantined": b3["tot_divergence_quarantined"],

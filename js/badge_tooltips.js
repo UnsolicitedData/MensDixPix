@@ -1,5 +1,5 @@
 /**
- * DIXPIX — UNIVERSAL CARD & BADGE EXPLAINER POPOVERS (v3.8 — LIVE DIAMOND/STORM/WIDE-GAP PROOF + NON-CFP BOWL GUARD FIX + DESKTOP CLICK-TO-EXPLAIN + BACKTEST % + AUTO-COMPUTED LIVE SEASON % ACROSS NFL v253.2 / NCAA v1.1 LCD 61-71% / CBB v337.2 + ZERO-EMOJI WIN97 + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ + ZERO-EMOJI WIN97 SKIN LOCK + ROSTER TXN TOOLTIPS + UNIFIED 6-PACK + KICKER P3 & ST TOOLTIPS + SHARED DATA STORE + TEAM_TELEMETRY FIX + v337 CBB BADGES)
+ * DIXPIX — UNIVERSAL CARD & BADGE EXPLAINER POPOVERS (v3.9 — WHY THE PICK RECEIPT BRIDGE + LIVE DIAMOND/STORM/WIDE-GAP PROOF + NON-CFP BOWL GUARD FIX + DESKTOP CLICK-TO-EXPLAIN + BACKTEST % + AUTO-COMPUTED LIVE SEASON % ACROSS NFL v253.2 / NCAA v1.1 LCD 61-71% / CBB v337.2 + ZERO-EMOJI WIN97 + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ + ZERO-EMOJI WIN97 SKIN LOCK + ROSTER TXN TOOLTIPS + UNIFIED 6-PACK + KICKER P3 & ST TOOLTIPS + SHARED DATA STORE + TEAM_TELEMETRY FIX + v337 CBB BADGES)
  * Drop-in companion module for NFL, NCAA FBS, and Men's CBB (NCAAB).
  *  - Adds CBB-style "WHY [PICK]?" Win97 hover popups to Football market cells & pick rows.
  *  - Explains WHY every badge & weather/venue pill fired across Football + CBB with live metrics.
@@ -538,20 +538,24 @@
     let why = "";
     const rows = [];
 
-    // Concise plain-English classification reason
-    if (p && Array.isArray(p.gatekeeperFlags) && p.gatekeeperFlags.length) {
+    // Prefer live zero-weight WHY receipt when present; fallback to concise classification reason
+    const whyMap = (g && g.whyBullets) || (raw && raw.why_bullets) || null;
+    const whyBlk = whyMap && whyMap[mk] && Array.isArray(whyMap[mk].bullets) && whyMap[mk].bullets.length ? whyMap[mk].bullets[0] : null;
+    if (whyBlk && whyBlk.text && !(p && Array.isArray(p.gatekeeperFlags) && p.gatekeeperFlags.length)) {
+      why = `${whyBlk.tag ? whyBlk.tag + ": " : ""}${whyBlk.text}`;
+    } else if (p && Array.isArray(p.gatekeeperFlags) && p.gatekeeperFlags.length) {
       why = p.gatekeeperFlags[0];
     } else if (tierTag === "DIVERGENCE") {
-      why = `Quarantined outlier: DixPix's fair line exceeds our ${footballDivergenceCapLabel(league, mk, g && g.top25SpreadQuarantined)} cap. Verify QB, injury, or portal news before betting.`;
+      why = `Hold off for now — our fair line is way off Vegas (past our ${footballDivergenceCapLabel(league, mk, g && g.top25SpreadQuarantined)} limit). Double-check late QB, injury, or portal news before touching it.`;
     } else if (tierTag === "SMASH") {
       why =
         league === "NFL"
-          ? "High-conviction NFL mispricing: position-unit EPA, trenches, QB 1–100 rating & M7 weather clear the ≥ +10.0% EV SMASH gate inside divergence caps."
-          : "High-conviction NCAA FBS mispricing: 15-pass Ridge SOS, pace & stadium physics clear the ≥ +10.0% EV SMASH gate inside divergence caps.";
+          ? "Strong spot on the board — the matchup in the trenches, quarterback play, and kickoff weather all line up clearly better than what Vegas is charging."
+          : "Strong spot on the board — schedule-adjusted scoring, pace, and stadium conditions all point to real value at this number.";
     } else if (tierTag === "PASS") {
-      why = "Hard fade / public trap: negative expected value (≤ -19.0% EV) or guardrail-blocked spot. Avoid straight or look to Porky's Safe Floor Fade on the opposite side.";
+      why = "Stay away from this side — you're getting a bad price on a public trap. Skip it straight or look at Porky's Fade on the other side.";
     } else {
-      why = "All Tease, No Squeeze: real directional lean, but the edge sits below our +10.0% SMASH threshold (or ML credibility floor). Skipped from core Ledger win rates.";
+      why = "Slight lean only — not enough cushion to beat standard sportsbook juice, so we keep it off the official action card.";
     }
 
     // Row 1: Vegas vs. DixPix Projection + Gap

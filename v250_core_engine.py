@@ -175,10 +175,30 @@ def map_code(raw):
     return ESPN_CODE_MAP.get(c, c)
 
 
+_PLAYER_FIRST_ALIASES_V250 = {
+    "mike": "michael", "matt": "matthew", "josh": "joshua", "zach": "zachary", "zack": "zachary",
+    "nick": "nicholas", "chris": "christopher", "dan": "daniel", "danny": "daniel", "dave": "david",
+    "will": "william", "bill": "william", "billy": "william", "rob": "robert", "bob": "robert",
+    "bobby": "robert", "joe": "joseph", "joey": "joseph", "ben": "benjamin", "sam": "samuel",
+    "alex": "alexander", "jake": "jacob", "nate": "nathan", "tony": "anthony", "jim": "james",
+    "jimmy": "james", "tom": "thomas", "tommy": "thomas", "jon": "jonathan", "greg": "gregory",
+    "ken": "kenneth", "kenny": "kenneth", "cam": "cameron", "gabe": "gabriel", "drew": "andrew",
+    "andy": "andrew", "pat": "patrick", "tim": "timothy", "timmy": "timothy", "steve": "steven",
+    "mitch": "mitchell", "charlie": "charles", "chuck": "charles", "rick": "richard", "ed": "edward",
+}
+
+
 def norm_name(name):
     if not name:
         return ""
     s = re.sub(r"\s+", " ", str(name).lower().replace("é", "e").replace("'", "").replace("’", "").replace(".", "").replace("-", " ")).strip()
+    if s in TEAM_NAME_ALIASES:
+        return TEAM_NAME_ALIASES[s]
+    s = re.sub(r"\s+(?:jr|sr|ii|iii|iv|v)$", "", s).strip()
+    parts = s.split()
+    if len(parts) >= 2 and parts[0] in _PLAYER_FIRST_ALIASES_V250:
+        parts[0] = _PLAYER_FIRST_ALIASES_V250[parts[0]]
+        s = " ".join(parts)
     return TEAM_NAME_ALIASES.get(s, s)
 
 
