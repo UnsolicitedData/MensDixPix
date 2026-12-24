@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE -- DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v253.6 -- T-3M PRE-KICKOFF CARD & LEDGER LOCK FIREWALL + PRESERVED PRE-KICK LOCK TIMESTAMPS + TIER-FIRST SWEET-SPOT 6-PACK & ZERO-DUP SLOT LOCK +  30-MIN NOAA METAR/SPECI & NWS ALERTS LOCAL WEATHER VERIFY + 2.3MM/HR STORM RULE + --WEATHER-REFRESH | FAIL-CLOSED ESPN-ROSTER BOWL WIRE + STALE GHOST PURGE + ZERO-BLEED FOOTBALL FIREWALL | 25-YR EB CLIFFS + CALIBRATED DIAMOND DOG ML + COMBINATORIC ANCHOR + k_ML=0.140 | NCAAF v253.1 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
+DIXPIX QUANTITATIVE ENGINE -- DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v253.8 -- TRI-ENGINE BREAD-AND-BUTTER SMASH + TOL@GASO BADGE-SIDE LOCK + APEX/GM PROPS FORWARD + T-3M PRE-KICKOFF CARD & LEDGER LOCK FIREWALL + PRESERVED PRE-KICK LOCK TIMESTAMPS + TIER-FIRST SWEET-SPOT 6-PACK & ZERO-DUP SLOT LOCK +  30-MIN NOAA METAR/SPECI & NWS ALERTS LOCAL WEATHER VERIFY + 2.3MM/HR STORM RULE + --WEATHER-REFRESH | FAIL-CLOSED ESPN-ROSTER BOWL WIRE + STALE GHOST PURGE + ZERO-BLEED FOOTBALL FIREWALL | 25-YR EB CLIFFS + CALIBRATED DIAMOND DOG ML + COMBINATORIC ANCHOR + k_ML=0.140 | NCAAF v253.1 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -7050,12 +7050,17 @@ def build_master_payload(free_only=False):
                     ev_bd = calc_ev_pct(win_prob_bd, price)
                     key_alt = lg_eng.key_alt(point, model_bd_spread, price)
                     sp_div_quarantined = bool(v250_res and v250_res.get("divergence_quarantined"))
-                    _sp_conv_tier_out = (v250_res.get("sp_conv_tier", "") if (v250_res and tip_edge_pts >= 0.0) else "")
-                    _sp_conv_lbl_out = (v250_res.get("sp_conv_label", "") if (v250_res and tip_edge_pts >= 0.0) else "")
+                    # v253.8 TOL@GASO BADGE-SIDE LOCK: Lock ALL Spread badges strictly to v250_res["pick_home"]
+                    # so a 0.0 tie or rounding boundary can NEVER bleed a badge onto the opposing side!
+                    if v250_res and ("pick_home" in v250_res):
+                        is_model_side = (bool(v250_res["pick_home"]) == (not is_away))
+                    else:
+                        is_model_side = (tip_edge_pts > 0.0) or (tip_edge_pts == 0.0 and not is_away)
+                    _sp_conv_tier_out = (v250_res.get("sp_conv_tier", "") if (v250_res and is_model_side) else "")
+                    _sp_conv_lbl_out = (v250_res.get("sp_conv_label", "") if (v250_res and is_model_side) else "")
                     if sp_div_quarantined:
                         badge = "DIVERGENCE"
                     elif v250_res:
-                        is_model_side = (tip_edge_pts >= 0.0)
                         if is_model_side and v250_res["sp_tier"] == "SMASH":
                             badge = "SMASH"
                         elif (not is_model_side) and ev_tip <= -19.0:
@@ -7065,7 +7070,9 @@ def build_master_payload(free_only=False):
                     else:
                         badge = "SMASH" if ev_tip >= SMASH_EV_THRESHOLD else ("PASS" if ev_tip <= -19.0 else "TOO_CLOSE")
 
-                    _sp_is_dia_out = bool(v250_res and (tip_edge_pts >= 0.0) and v250_res.get("sp_is_diamond"))
+                    _sp_is_dia_out = bool(v250_res and is_model_side and v250_res.get("sp_is_diamond"))
+                    _sp_is_gm_out = bool(v250_res and is_model_side and v250_res.get("sp_is_gold_mine"))
+                    _sp_is_ax_out = bool(v250_res and is_model_side and v250_res.get("sp_is_apex_stack"))
                     # v253.1 NON-CFP BOWL UNDERDOG SPREAD SMASH GUARDRAIL
                     if game_league == "NCAA" and _is_non_cfp_bowl_g and badge == "SMASH" and point > 0.0:
                         _side_stm = _steam_against_away if is_away else _steam_against_home
@@ -7077,6 +7084,8 @@ def build_master_payload(free_only=False):
                         if _v_sp_g:
                             badge = "TOO_CLOSE"
                             _sp_is_dia_out = False
+                            _sp_is_gm_out = False
+                            _sp_is_ax_out = False
                             _sp_conv_tier_out = _g_code
                             _sp_conv_lbl_out = _g_lbl
                             _bowl_guard_alert_note = _g_lbl
@@ -7105,9 +7114,18 @@ def build_master_payload(free_only=False):
                         "tier2_approved": key_alt["tier2_approved"],
                         "tier_badge": badge,
                         "is_diamond": _sp_is_dia_out,
+                        "is_gold_mine": _sp_is_gm_out,
+                        "gold_mine_tier": (v250_res.get("sp_gold_mine_tier", "") if _sp_is_gm_out else ""),
+                        "gold_mine_label": (v250_res.get("sp_gold_mine_label", "") if _sp_is_gm_out else ""),
+                        "gold_mine_meta": (v250_res.get("sp_gold_mine_meta") if _sp_is_gm_out else None),
+                        "is_apex_stack": _sp_is_ax_out,
+                        "apex_tier": (v250_res.get("sp_apex_tier", "") if _sp_is_ax_out else ""),
+                        "apex_label": (v250_res.get("sp_apex_label", "") if _sp_is_ax_out else ""),
+                        "apex_meta": (v250_res.get("sp_apex_meta") if _sp_is_ax_out else None),
+                        "apex_layers": (int(v250_res.get("sp_apex_layers", 0) or 0) if _sp_is_ax_out else 0),
                         "conv_tier": _sp_conv_tier_out,
                         "conv_label": _sp_conv_lbl_out,
-                        "eb_stake_cap": (v250_res.get("sp_eb_cap_mult", 1.0) if (v250_res and tip_edge_pts >= 0.0) else 1.0),
+                        "eb_stake_cap": (v250_res.get("sp_eb_cap_mult", 1.0) if (v250_res and is_model_side) else 1.0),
                         "divergence_quarantined": sp_div_quarantined,
                         "flagship_slot": "",
                         "projected_variance_sigma2": 0,
@@ -7177,6 +7195,15 @@ def build_master_payload(free_only=False):
                         "bd_alt_ev_pct": calc_ev_pct(lg_tot_eng.total_win_prob((((math.floor(t_point - 3.0) + 0.5) - proj_total_bd) if reg_tot['safe_dir'] == 'U' else (proj_total_bd - (math.floor(t_point + 3.0) + 0.5)))), 155),
                         "tier_badge": badge,
                         "is_diamond": bool(v250_res and v250_res.get("tot_is_diamond")),
+                        "is_gold_mine": bool(v250_res and v250_res.get("tot_is_gold_mine")),
+                        "gold_mine_tier": (v250_res.get("tot_gold_mine_tier", "") if (v250_res and v250_res.get("tot_is_gold_mine")) else ""),
+                        "gold_mine_label": (v250_res.get("tot_gold_mine_label", "") if (v250_res and v250_res.get("tot_is_gold_mine")) else ""),
+                        "gold_mine_meta": (v250_res.get("tot_gold_mine_meta") if (v250_res and v250_res.get("tot_is_gold_mine")) else None),
+                        "is_apex_stack": bool(v250_res and v250_res.get("tot_is_apex_stack")),
+                        "apex_tier": (v250_res.get("tot_apex_tier", "") if (v250_res and v250_res.get("tot_is_apex_stack")) else ""),
+                        "apex_label": (v250_res.get("tot_apex_label", "") if (v250_res and v250_res.get("tot_is_apex_stack")) else ""),
+                        "apex_meta": (v250_res.get("tot_apex_meta") if (v250_res and v250_res.get("tot_is_apex_stack")) else None),
+                        "apex_layers": (int(v250_res.get("tot_apex_layers", 0) or 0) if (v250_res and v250_res.get("tot_is_apex_stack")) else 0),
                         "conv_tier": (v250_res.get("tot_conv_tier", "") if v250_res else ""),
                         "conv_label": (v250_res.get("tot_conv_label", "") if v250_res else ""),
                         "eb_stake_cap": (v250_res.get("tot_eb_cap_mult", 1.0) if v250_res else 1.0),

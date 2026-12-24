@@ -1,5 +1,5 @@
 /**
- * DIXPIX — UNIVERSAL CARD & BADGE EXPLAINER POPOVERS (v3.9 — WHY THE PICK RECEIPT BRIDGE + LIVE DIAMOND/STORM/WIDE-GAP PROOF + NON-CFP BOWL GUARD FIX + DESKTOP CLICK-TO-EXPLAIN + BACKTEST % + AUTO-COMPUTED LIVE SEASON % ACROSS NFL v253.2 / NCAA v1.1 LCD 61-71% / CBB v337.2 + ZERO-EMOJI WIN97 + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ + ZERO-EMOJI WIN97 SKIN LOCK + ROSTER TXN TOOLTIPS + UNIFIED 6-PACK + KICKER P3 & ST TOOLTIPS + SHARED DATA STORE + TEAM_TELEMETRY FIX + v337 CBB BADGES)
+ * DIXPIX — UNIVERSAL CARD & BADGE EXPLAINER POPOVERS (v4.0 — WHY LOCKED IN BALLS DEEP + TRI-ENGINE v253.5/v1.2.0/v338.0 VERIFIED STATS + WHY THE PICK RECEIPT BRIDGE + LIVE DIAMOND/STORM/WIDE-GAP PROOF + NON-CFP BOWL GUARD FIX + DESKTOP CLICK-TO-EXPLAIN + BACKTEST % + AUTO-COMPUTED LIVE SEASON % ACROSS NFL v253.2 / NCAA v1.1 LCD 61-71% / CBB v337.2 + ZERO-EMOJI WIN97 + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ + ZERO-EMOJI WIN97 SKIN LOCK + ROSTER TXN TOOLTIPS + UNIFIED 6-PACK + KICKER P3 & ST TOOLTIPS + SHARED DATA STORE + TEAM_TELEMETRY FIX + v337 CBB BADGES)
  * Drop-in companion module for NFL, NCAA FBS, and Men's CBB (NCAAB).
  *  - Adds CBB-style "WHY [PICK]?" Win97 hover popups to Football market cells & pick rows.
  *  - Explains WHY every badge & weather/venue pill fired across Football + CBB with live metrics.
@@ -156,7 +156,7 @@
     "NFL:SNIPESHOT_TOTAL":    { bt: "57.9% Raw (56.9% EB) · 69.6% +4 Safe", alt: "256-186 Snap / 56.4% 20-Yr" },
     "NFL:RAW_DOG_ML":         { bt: "65.4% High-Conf (+49.9% ROI) · 55.0% R4", alt: "Clean Portfolio: 58.3% (+12.9% ROI)" },
     "NFL:ANCHOR":             { bt: "74.9% Snap (149-50) · 74.2% 20-Yr", alt: "Avg -255 (+4.8% ROI · Parlay Anchor)" },
-    "NFL:SMASH":              { bt: "58.3% Combined Snap · 56.0% 20-Yr", alt: "Spread 60.8% / Total 57.9%" },
+    "NFL:SMASH":              { bt: "57.2% Full · 57.0% Snap · 55.3% HO", alt: "v253.5 Pruned (+125.7u Full / +13.6u HO)" },
     "NFL:MENAGE":             { bt: "Top-3 Weekly EV Core (Thu Lock)", alt: "Spread 60.8% / Total 57.9% Pool" },
     "NFL:FLEX":               { bt: "6-Pack Flex #4-#6 (Thu Lock)", alt: "Balanced Spread + Total Pool" },
     "NFL:TEASE":              { bt: "Coin-Flip Buffer (~50-52% Raw)", alt: "Skipped (Below -110 52.4% BE)" },
@@ -179,7 +179,7 @@
     "NCAA:WIDE_GAP_TOTAL":           { bt: "55.1% Raw (+5.2% ROI) · 65.7% +4 Safe", alt: "320-264 Excl-55.5" },
     "NCAA:SNIPESHOT_TOTAL":          { bt: "54.1% Over / 54.0% Z7+ Under", alt: "64.4% +4.0 Safe Settlement" },
     "NCAA:ANCHOR":                   { bt: "Non-NY6 Calibrated Fav (-350..-181)", alt: "k_ML=0.105 · Parlay Anchor Leg" },
-    "NCAA:SMASH":                    { bt: "61.2%-70.4% LCD Spreads · 55-60% Tot", alt: "75%-81% +6 Alt / 65%-73% +4 Safe" },
+    "NCAA:SMASH":                    { bt: "58.4% Full · 59.5% Post-NIL · 59.4% HO", alt: "v1.2.0 Pruned (65.0% Spread / 57.4% Tot)" },
     "NCAA:NY6_CFP_GUARD":            { bt: "40.9% Historical Trap (-22.0% ROI)", alt: "38-55 Reason for Quarantine" },
     "NCAA:BOWL_DOG_GUARD":           { bt: "37.9% SU Trap (33-54 Non-CFP)", alt: "Portal / HC / QB1 Attrition Guard" },
     "NCAA:TEASE":                    { bt: "Non-LCD Spot (Below 61% Gate)", alt: "Skipped from Core SMASH" },
@@ -200,7 +200,7 @@
     "NCAAB:MENAGE":           { bt: "56.0% Reg · 57.0% March · 70.1% Alt", alt: "Top-3 Daily Convergence Core" },
     "NCAAB:FLEX":             { bt: "57.6% 6-Pack Reg · 56.0% March", alt: "67.8% Reg / 68.1% March Cushion" },
     "NCAAB:RAW_DOG_ML":       { bt: "Calibrated k_ML=0.140 (>=58.7% SMASH)", alt: "70.3% ML Winners (2,420g OOS)" },
-    "NCAAB:SMASH":            { bt: "57.6% 6-Pack · 61.4% P1 · 55-66% Unders", alt: "67.8%-74.8% Balls Deep Cushion" },
+    "NCAAB:SMASH":            { bt: "57.5% Full · 58.7% Conf Mature (3/3m)", alt: "v338.0 Pruned (65.4% X7 / 60.0% Totals)" },
     "NCAAB:HOT_STREAK_VETO":  { bt: "48.8% Reg / 46.8% March (Blocked)", alt: "Hard Anti-Chalk Protection" },
     "NCAAB:REVERSE_STEAM":    { bt: "Blind-Spot Guard (>=-2.0pt Move)", alt: "Protects Unreported Scratches" },
     "NCAAB:TEASE":            { bt: "52.5% Coin-Flip Buffer (Skipped)", alt: "Below Block 3 SMASH Gates" },
@@ -538,11 +538,13 @@
     let why = "";
     const rows = [];
 
-    // Prefer live zero-weight WHY receipts (all 2-3 plain-English bullets incl. "How they stack up") when present
+    // v4.0: WHY THE PICK plain-English receipts are strictly locked inside Balls Deep / DaVinci!
     let whyListHTML = "";
     const whyMap = (g && g.whyBullets) || (raw && raw.why_bullets) || null;
-    const whyBlks = whyMap && whyMap[mk] && Array.isArray(whyMap[mk].bullets) ? whyMap[mk].bullets.slice(0, 3) : [];
-    if (whyBlks.length && !(p && Array.isArray(p.gatekeeperFlags) && p.gatekeeperFlags.length)) {
+    const whyBlks = isUnlocked && whyMap && whyMap[mk] && Array.isArray(whyMap[mk].bullets) ? whyMap[mk].bullets.slice(0, 3) : [];
+    if (!isUnlocked) {
+      why = "WHY THE PICK [LOCKED] — Switch to Balls Deep to unlock the plain-English matchup breakdown, trench/pace edges & injury receipts.";
+    } else if (whyBlks.length && !(p && Array.isArray(p.gatekeeperFlags) && p.gatekeeperFlags.length)) {
       whyListHTML = `<div class="dp-pop-why-list">${whyBlks.map((b) => {
         const tc = b.tone === "emerald" ? "t-em" : (b.tone === "cyan" ? "t-cy" : (b.tone === "gold" ? "t-gd" : (b.tone === "red" ? "t-rd" : "t-nt")));
         return `<div class="dp-pop-why-item"><span class="dp-pop-why-tag ${tc}">${esc(b.tag || "Key Read")}:</span> ${esc(b.text || "")}</div>`;

@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — 13-MODULE MASTER COMPENDIUM ENGINE (v337.3 — NFL v252.0 k_ML=0.140 PARITY + BAROMETRIC STATION PRESSURE GUARD + SYMMETRIC NEUTRAL-SITE M11 ELEVATION + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA + ISOLATED MEN'S CBB [NCAAB] BLOCK 3 PBP CONVERGENCE ENGINE | M12 STEALS+BLOCKS+FT & M13 OREB/DREB GLASS + SYNCED VENUE/NEUTRAL ELEVATION | HEAVY-STORM PRECIP/WMO PARITY + LOCKED PURE-FOOTBALL CORE: NFL POSITION-UNIT MATCHUPS + T3 SR/PACE/DAMPED-SHELTERED-WIND TOTALS + NCAA ZERO-TIER RIDGE)
+ * DIXPIX QUANTITATIVE ENGINE — 13-MODULE MASTER COMPENDIUM ENGINE (v338.0 — TRI-ENGINE BREAD-AND-BUTTER SMASH + CBB v338.0 BLOCK 3 PARITY + NFL v252.0 k_ML=0.140 PARITY + BAROMETRIC STATION PRESSURE GUARD + SYMMETRIC NEUTRAL-SITE M11 ELEVATION + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA + ISOLATED MEN'S CBB [NCAAB] BLOCK 3 PBP CONVERGENCE ENGINE | M12 STEALS+BLOCKS+FT & M13 OREB/DREB GLASS + SYNCED VENUE/NEUTRAL ELEVATION | HEAVY-STORM PRECIP/WMO PARITY + LOCKED PURE-FOOTBALL CORE: NFL POSITION-UNIT MATCHUPS + T3 SR/PACE/DAMPED-SHELTERED-WIND TOTALS + NCAA ZERO-TIER RIDGE)
  * Synced 1:1 with scraper.py & v250_core_engine.py (v250.14 — 322-game 2-Year NFL + 133-game NCAA validated core)
  *  - v332 Storm Parity: Concave precip/snow curve (-min(5.0, 1.10*effP^0.65)) + WMO storm floors (-3.2/-1.8) +
  *    wet-wind synergy + warm-rain heavyGrindEnv & heavy-storm Over gatekeeper (0% change on dry/windy games)
@@ -2039,7 +2039,8 @@ function calcNcaabBlock3Convergence(gameData = {}, vegasHomeSpread = 0, fairHome
     const isBlowout = Math.abs(pickLine) > NCAAB_BLOWOUT_CAP;
 
     const minGp = Math.min(Number(home.games_played || 0), Number(away.games_played || 0));
-    const isMature = (vm.is_mature !== undefined) ? Boolean(vm.is_mature) : (minGp >= 10);
+    const isMature = (vm.is_mature !== undefined) ? Boolean(vm.is_mature) : (minGp >= 11);
+    const isConfPlay = (vm.is_conf_play !== undefined) ? Boolean(vm.is_conf_play) : Boolean(home.conference && away.conference && String(home.conference) === String(away.conference));
 
     const hs = Number(home.signed_streak !== undefined ? home.signed_streak : (home.active_win_streak || 0));
     const as_ = Number(away.signed_streak !== undefined ? away.signed_streak : (away.active_win_streak || 0));
@@ -2092,54 +2093,31 @@ function calcNcaabBlock3Convergence(gameData = {}, vegasHomeSpread = 0, fairHome
         convTier = "HOT_STREAK_VETO";
         convLabel = "🛑 HOT-STREAK VETO (3+W Chalk)";
         hotStreakVeto = true;
-    } else if (fightHot && agreeCft && minGp >= 8 && spGap >= 1.5 && Math.abs(Number(vegasHomeSpread)) <= 12.5) {
+    } else if (fightHot && agreeCft && (isMature || isMm || isCt) && minGp >= 9 && spGap >= 1.5 && Math.abs(Number(vegasHomeSpread)) <= 12.5) {
         spTier = "SMASH";
         convTier = "TIER_A_X7";
-        convLabel = isCt ? "🎯 X7 FADE HOT + CFT (ALT +4.5)" : "🎯 X7 FADE HOT + CLUTCH FT";
+        convLabel = isCt ? "X7 FADE HOT + CFT (ALT +4.5)" : "X7 FADE HOT + CLUTCH FT (65.4% Conf)";
         convPriority = Number(((isCt ? 350.0 : 500.0) + spGap).toFixed(2));
-    } else if (isMature && spGap >= 1.5 && Math.abs(Number(vegasHomeSpread)) <= 6.5 && agreeCfull && agreePzStrict) {
+    } else if (isConfPlay && isMature && spGap >= 1.5 && Math.abs(Number(vegasHomeSpread)) <= 6.5 && agreeCfull && agreePzStrict) {
         if (isCt) {
             spTier = "TOO_CLOSE";
             convTier = "CT_SPREAD_GUARD";
-            convLabel = "🏆 CONF TOURNEY SPREAD GUARD";
+            convLabel = "CONF TOURNEY SPREAD GUARD";
         } else {
             spTier = "SMASH";
             convTier = "TIER_B_X10";
-            convLabel = "🛡️ X10 TIGHT CLOSER + PRESS/ZONE";
+            convLabel = "X10 TIGHT CLOSER + PRESS/ZONE";
             convPriority = Number((400.0 + spGap).toFixed(2));
         }
-    } else if (fightHot && isMature && spGap >= 2.0) {
-        if (isCt) {
-            spTier = "TOO_CLOSE";
-            convTier = "CT_SPREAD_GUARD";
-            convLabel = "🏆 CONF TOURNEY SPREAD GUARD";
-        } else {
-            spTier = "SMASH";
-            convTier = "TIER_C_X1";
-            convLabel = "🔥 X1 FADE HOT STREAK";
-            convPriority = Number((300.0 + spGap).toFixed(2));
-        }
-    } else if (physOk && spGap >= 2.0) {
-        if (isMm || isCt) {
-            spTier = "TOO_CLOSE";
-            convTier = "POST_REST_GUARD";
-            convLabel = "🏆 TOURNEY REST GUARD (X2 OFF)";
-        } else {
-            spTier = "SMASH";
-            convTier = "TIER_D_X2";
-            convLabel = "🏔️ X2 B2B / ALTITUDE EDGE";
-            convPriority = Number((200.0 + spGap).toFixed(2));
-        }
-    } else if (agreePz && isMature && spGap >= 1.25) {
-        // X5 Press/Zone Style Edge KEPT AS-IS per user spec
+    } else if (isConfPlay && isMature && agreePz && (Math.abs(pzEdgeHome) >= 0.45) && spGap >= 1.75 && !((cftEdge * (pickHome ? 1.0 : -1.0)) <= -0.35)) {
         if (isMm || isCt) {
             spTier = "TOO_CLOSE";
             convTier = "POST_STYLE_GUARD";
-            convLabel = "🏆 TOURNEY STYLE GUARD (X5 OFF)";
+            convLabel = "TOURNEY STYLE GUARD (X5 OFF)";
         } else {
             spTier = "SMASH";
             convTier = "TIER_E_X5";
-            convLabel = "⚡ X5 PRESS/ZONE STYLE EDGE";
+            convLabel = "X5 PRESS/ZONE STYLE EDGE (CONF MATURE)";
             convPriority = Number((100.0 + spGap).toFixed(2));
         }
     }
@@ -2168,15 +2146,19 @@ function calcNcaabBlock3Convergence(gameData = {}, vegasHomeSpread = 0, fairHome
         totTriggerLabel = `⚠️ TOTAL DIVERGENCE (${totGap.toFixed(1)} pts)`;
     } else if (isMature && totDir === "U" && isDome && totGap >= 2.5) {
         totTier = "SMASH";
-        totTriggerLabel = "🏟️ DOME SIGHTLINE UNDER (80% 5Yr)";
+        totTriggerLabel = "DOME SIGHTLINE UNDER (80% 5Yr)";
         totPriority = Number(((isCt ? 460.0 : (isMm ? 340.0 : 235.0)) + totGap).toFixed(2));
-    } else if (isMature && totDir === "U" && slowPace <= 65.0 && avgPace <= 68.5 && avgFtr <= 35.0 && totGap >= 3.0) {
+    } else if (isConfPlay && isMature && totDir === "U" && slowPace <= 65.0 && avgPace <= 68.5 && avgFtr <= 35.0 && totGap >= 3.0) {
         totTier = "SMASH";
-        totTriggerLabel = "🐢 SLOW-GRIND UNDER (<=65.0)";
+        totTriggerLabel = "SLOW-GRIND UNDER (<=65.0)";
         totPriority = Number(((isCt ? 450.0 : (isMm ? 320.0 : 185.0)) + totGap).toFixed(2));
-    } else if (isMature && totDir === "U" && isZ7 && totGap >= 2.5) {
+    } else if ((isConfPlay || isMm || isCt) && isMature && totDir === "U" && avgPace >= 71.5 && Number(vegasTotal) >= 152.5 && totGap >= 2.5) {
         totTier = "SMASH";
-        totTriggerLabel = "🏔️ ZONE-7 MOUNTAIN UNDER";
+        totTriggerLabel = "FAST-TEMPO FADE UNDER (60% OOS)";
+        totPriority = Number((((isMm || isCt) ? 310.0 : 220.0) + totGap).toFixed(2));
+    } else if (isMature && totDir === "U" && isZ7 && avgPace <= 71.0 && totGap >= (isConfPlay ? 2.5 : 4.5)) {
+        totTier = "SMASH";
+        totTriggerLabel = "ZONE-7 MOUNTAIN UNDER";
         totPriority = Number((210.0 + totGap).toFixed(2));
     }
 
@@ -2450,4 +2432,4 @@ const DixPixNcaabEngine = {
     }
 };
 
-// === END OF MATH_ENGINE.JS (v337.3) ===
+// === END OF MATH_ENGINE.JS (v338.0) ===

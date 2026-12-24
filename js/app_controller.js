@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v273.9 — ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v274.2 — TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -2488,6 +2488,17 @@ function buildClientWhyPayload(p, sport = "football") {
 }
 
 function renderWhyPickBoxHTML(p, sport = "football") {
+    if (AppState.activeMode === "tip") {
+        return `
+            <div class="bd-panel locked" style="padding:13px 14px; text-align:left; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                <div style="min-width:200px; flex:1;">
+                    <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--gold); letter-spacing:0.04em; margin-bottom:3px;">WHY THE PICK [LOCKED — BALLS DEEP]</div>
+                    <div style="font-size:11.5px; color:var(--text-2); line-height:1.45;">Unlock Balls Deep to see the plain-English matchup breakdown, trench/pace drivers &amp; injury receipts behind this pick.</div>
+                </div>
+                <button type="button" class="primary-btn gold" style="width:auto; padding:7px 12px; font-size:11.5px; white-space:nowrap;" onclick="window.unlockBallsDeepMode(event)">Unlock Balls Deep</button>
+            </div>
+        `;
+    }
     const payload = buildClientWhyPayload(p, sport);
     if (!payload || !Array.isArray(payload.bullets) || payload.bullets.length === 0) return "";
     const modeCls = payload.mode === "warn" ? "is-warn" : (payload.mode === "pass" ? "is-pass" : "is-pick");
@@ -2556,8 +2567,11 @@ function buildMarketCellTipHTML(p) {
         if (p.isFavAnchor) rows.push(_popRow("Parlay Anchor", formatAnchorVehiclesFull(p.anchorVehicles), "var(--cyan)"));
     }
     rows.push(_popRow("Win% · EV%", `${p.activeModelPct.toFixed(1)}% · ${p.evPct > 0 ? "+" : ""}${p.evPct.toFixed(1)}%`, getTierColor(p.tierBadge, p.isLean)));
-    const _whyTop = buildClientWhyPayload(p, "football");
-    const _whyLeadHTML = renderWhyPopupBulletsHTML(_whyTop);
+    const _whyUnlockedFb = (AppState.activeMode !== "tip");
+    const _whyTop = _whyUnlockedFb ? buildClientWhyPayload(p, "football") : null;
+    const _whyLeadHTML = _whyUnlockedFb
+        ? renderWhyPopupBulletsHTML(_whyTop)
+        : `<div class="dp-pop-why" style="color:var(--gold); font-family:var(--font-mono); font-size:10.5px; margin-bottom:6px;">WHY THE PICK: Balls Deep [LOCKED] — switch to Balls Deep for the full plain-English read.</div>`;
     return `
         <div class="dp-pop-head"><span>WHY ${p.shortTitle}?</span><span>${p.isLean ? "LEAN" : p.tierBadge}</span></div>
         ${_whyLeadHTML}
@@ -3446,13 +3460,12 @@ function recalculateAndRenderAll(opts = {}) {
             const m9Bd = calcFullGameFairMargin(
                 gameWithLeague, m8.phiCircadianPenalty, psiCoupledBd, "balls_deep", vegasHomeSpread, elevBd.psiElevPts, elevBd, 0.0
             );
-            const m9 = (mode === "tip")
-                ? m9Base
-                : ((mode === "balls_deep")
-                    ? m9Bd
-                    : calcFullGameFairMargin(
-                        gameWithLeague, m8.phiCircadianPenalty, psiCoupledActive, "davinci", vegasHomeSpread, elevActive.psiElevPts, elevActive, sliderVal
-                    ));
+            // v274.2 UNIFIED PROJECTION LOCK: Wire Balls Deep's full projection right into Tip so Tip & Balls Deep never disagree!
+            const m9 = (mode === "davinci")
+                ? calcFullGameFairMargin(
+                    gameWithLeague, m8.phiCircadianPenalty, psiCoupledActive, "davinci", vegasHomeSpread, elevActive.psiElevPts, elevActive, sliderVal
+                )
+                : m9Bd;
 
             const _vmAuth = game.v250_model || null;
             const _vmVer = String((_vmAuth && _vmAuth.engine_version) || "");
@@ -3472,11 +3485,11 @@ function recalculateAndRenderAll(opts = {}) {
                         if (baseDiff < 0 && nextDiff >= 0) return Number((vegasHomeSpread + 0.10).toFixed(2));
                         return Number(rawNext.toFixed(2));
                     };
-                    m9Base.fairHomeSpread = _baseSp;
-                    m9Bd.fairHomeSpread = _clampNoFlip(_baseSp + _spDeltaBd);
-                    if (mode === "tip") m9.fairHomeSpread = m9Base.fairHomeSpread;
-                    else if (mode === "balls_deep") m9.fairHomeSpread = m9Bd.fairHomeSpread;
-                    else m9.fairHomeSpread = Number((_baseSp + _spDeltaAct).toFixed(2));
+                    const _unifiedSp = _clampNoFlip(_baseSp + _spDeltaBd);
+                    m9Base.fairHomeSpread = _unifiedSp;
+                    m9Bd.fairHomeSpread = _unifiedSp;
+                    if (mode === "davinci") m9.fairHomeSpread = Number((_baseSp + _spDeltaAct).toFixed(2));
+                    else m9.fairHomeSpread = _unifiedSp;
                 }
             } else if (gameLeague === "NCAA") {
                 // Fallback safety: bake portal_optout_pts directly into JS fairHomeSpread so ghost pre-opt-out lines can NEVER render
@@ -3654,22 +3667,20 @@ function recalculateAndRenderAll(opts = {}) {
                     const hasBackupQb = Boolean(getVerifiedQbDeltaSafe(homeTel) < 0 || getVerifiedQbDeltaSafe(awayTel) < 0);
 
                     if (prop.market_type === "spread") {
-                        baseProjectedLine = isHomeSpread ? m9Base.fairHomeSpread : Number((-m9Base.fairHomeSpread).toFixed(2));
                         bdProjectedLine = isHomeSpread ? m9Bd.fairHomeSpread : Number((-m9Bd.fairHomeSpread).toFixed(2));
+                        baseProjectedLine = bdProjectedLine;
                         const dvSpDelta = (mode === "davinci" && gameRecord.daVinciScript && gameRecord.daVinciScript.isCustom)
                             ? (isHomeSpread ? gameRecord.daVinciScript.spreadDelta : -gameRecord.daVinciScript.spreadDelta)
                             : 0.0;
-                        finalCalculatedLine = (mode === "balls_deep")
-                            ? bdProjectedLine
-                            : ((mode === "davinci")
-                                ? Number((bdProjectedLine + dvSpDelta).toFixed(2))
-                                : baseProjectedLine);
+                        finalCalculatedLine = (mode === "davinci")
+                            ? Number((bdProjectedLine + dvSpDelta).toFixed(2))
+                            : bdProjectedLine;
 
                         const lgEng = (typeof getLeagueEngine === "function") ? getLeagueEngine(gameLeague) : null;
                         const probFn = (gap) => (lgEng && gameLeague === "NCAA") ? lgEng.winProb(gap) : calcPointGapWinProb(gap);
-                        tipModelProb = probFn(vegasLine - baseProjectedLine);
                         bdModelProb = probFn(vegasLine - bdProjectedLine);
-                        activeModelProb = (mode === "balls_deep") ? bdModelProb : ((mode === "davinci") ? probFn(vegasLine - finalCalculatedLine) : tipModelProb);
+                        tipModelProb = bdModelProb;
+                        activeModelProb = (mode === "davinci") ? probFn(vegasLine - finalCalculatedLine) : bdModelProb;
 
                         const keyAltObj = (lgEng && gameLeague === "NCAA")
                             ? lgEng.keyAlt(vegasLine, bdProjectedLine, prop.base_odds_over || -110)
@@ -3721,16 +3732,15 @@ function recalculateAndRenderAll(opts = {}) {
 
                         const bdDirSign = (bdTotObj.safeDir === "U") ? -1 : 1;
                         const totalArc = isActiveMomentumArc ? calcMomentumArc(sliderVal, 1.15) : 0.0;
-                        if (mode === "balls_deep") {
-                            finalCalculatedLine = bdProjectedLine;
-                            activeModelProb = bdModelProb;
-                        } else if (mode === "davinci") {
+                        baseProjectedLine = bdProjectedLine;
+                        tipModelProb = bdModelProb;
+                        if (mode === "davinci") {
                             const dvTotDelta = (gameRecord.daVinciScript && gameRecord.daVinciScript.isCustom) ? gameRecord.daVinciScript.totalDelta : 0.0;
                             finalCalculatedLine = Number(Math.max(17.5, Math.min(99.5, bdProjectedLine + dvTotDelta)).toFixed(1));
                             activeModelProb = Math.max(0.50, totProbFn(Math.abs(finalCalculatedLine - vegasLine)));
                         } else {
-                            finalCalculatedLine = baseProjectedLine;
-                            activeModelProb = tipModelProb;
+                            finalCalculatedLine = bdProjectedLine;
+                            activeModelProb = bdModelProb;
                         }
 
                         const isUnderActive = (mode === "tip") ? (finalCalculatedLine < vegasLine) : (bdTotObj.safeDir === "U");
@@ -3767,22 +3777,20 @@ function recalculateAndRenderAll(opts = {}) {
 
                     } else if (prop.market_type === "moneyline") {
                         const isHomeMl = !isAwayPlayer;
-                        baseProjectedLine = isHomeMl ? m9Base.fairHomeSpread : Number((-m9Base.fairHomeSpread).toFixed(2));
                         bdProjectedLine = isHomeMl ? m9Bd.fairHomeSpread : Number((-m9Bd.fairHomeSpread).toFixed(2));
+                        baseProjectedLine = bdProjectedLine;
                         const dvMlDelta = (mode === "davinci" && gameRecord.daVinciScript && gameRecord.daVinciScript.isCustom)
                             ? (isHomeMl ? gameRecord.daVinciScript.spreadDelta : -gameRecord.daVinciScript.spreadDelta)
                             : 0.0;
-                        finalCalculatedLine = (mode === "balls_deep")
-                            ? bdProjectedLine
-                            : ((mode === "davinci")
-                                ? Number((bdProjectedLine + dvMlDelta).toFixed(2))
-                                : baseProjectedLine);
+                        finalCalculatedLine = (mode === "davinci")
+                            ? Number((bdProjectedLine + dvMlDelta).toFixed(2))
+                            : bdProjectedLine;
 
                         const lgMlEng = (typeof getLeagueEngine === "function") ? getLeagueEngine(gameLeague) : null;
                         const mlProbFn = (gap) => (lgMlEng && typeof lgMlEng.mlWinProb === "function") ? lgMlEng.mlWinProb(gap) : ((lgMlEng && gameLeague === "NCAA") ? lgMlEng.winProb(gap) : calcPointGapWinProb(gap));
-                        tipModelProb = mlProbFn(0.0 - baseProjectedLine);
                         bdModelProb = mlProbFn(0.0 - bdProjectedLine);
-                        activeModelProb = (mode === "balls_deep") ? bdModelProb : ((mode === "davinci") ? mlProbFn(0.0 - finalCalculatedLine) : tipModelProb);
+                        tipModelProb = bdModelProb;
+                        activeModelProb = (mode === "davinci") ? mlProbFn(0.0 - finalCalculatedLine) : bdModelProb;
 
                         const mlPx = Number(prop.base_odds_over || -110);
                         const mlPxStr = `${mlPx > 0 ? "+" : ""}${mlPx}`;
@@ -3999,21 +4007,24 @@ function recalculateAndRenderAll(opts = {}) {
                         divergenceQuarantined: isDivQuarantine,
                         isUnderdogMl,
                         isUpsetMlPick,
-                        isDiamond: Boolean(prop.is_diamond && !_propGuardVetoed),
+                        // v274.2 TOL@GASO BADGE-SIDE LOCK: Spread badges strictly lock to the favored model side (never bleed across sides!)
                         ...(() => {
                             const _vmG = game.v250_model || {};
                             const _ubG = _vmG.unit_breakdown || {};
                             const _nflReg = String(_vmG.nfl_regime || _ubG.nfl_regime || "").toUpperCase();
                             const _ncaaReg = String(_vmG.ncaa_regime || (_vmG.ncaa_breakdown && _vmG.ncaa_breakdown.ncaa_regime) || "").toUpperCase();
-                            let gmTier = String(prop.gold_mine_tier || "");
-                            let gmLabel = stripUiEmojis(prop.gold_mine_label || "");
-                            let gmMeta = prop.gold_mine_meta || null;
-                            let isGm = Boolean(prop.is_gold_mine && !_propGuardVetoed && !isDivQuarantine);
-                            if (!isGm && !_propGuardVetoed && !isDivQuarantine) {
-                                if (gameLeague === "NFL" && prop.market_type === "spread" && activeBadge === "SMASH" && !isHomeSpread && vegasLine > 0 && Math.abs(vegasLine - baseProjectedLine) >= 1.25 && !_vmG.w17_18_rest_guard) {
-                                    isGm = true;
-                                    gmTier = "GOLD_MINE_ROAD_DOG";
-                                } else if (gameLeague === "NFL" && prop.market_type === "moneyline" && _nflReg === "R4_PLAYOFFS" && (prop.conv_tier === "DIAMOND_R4_RAW_DOG" || prop.conv_tier === "GOLD_MINE_PLAYOFF_RAW_DOG" || (isUpsetMlPick && activeBadge === "SMASH"))) {
+                            const _onModelSpSide = (prop.market_type !== "spread")
+                                ? true
+                                : ((_vmG.pick_home !== undefined && _vmG.pick_home !== null)
+                                    ? (Boolean(_vmG.pick_home) === Boolean(isHomeSpread))
+                                    : ((vegasLine - finalCalculatedLine) >= 0.0));
+                            let gmTier = _onModelSpSide ? String(prop.gold_mine_tier || "") : "";
+                            let gmLabel = _onModelSpSide ? stripUiEmojis(prop.gold_mine_label || "") : "";
+                            let gmMeta = _onModelSpSide ? (prop.gold_mine_meta || null) : null;
+                            let isGm = Boolean(_onModelSpSide && prop.is_gold_mine && !_propGuardVetoed && !isDivQuarantine);
+                            if (!isGm && _onModelSpSide && !_propGuardVetoed && !isDivQuarantine) {
+                                // v253.5: Retired blind GOLD_MINE_ROAD_DOG client fallback (49.2% Snap / 34.6% HO bleed).
+                                if (gameLeague === "NFL" && prop.market_type === "moneyline" && _nflReg === "R4_PLAYOFFS" && (prop.conv_tier === "DIAMOND_R4_RAW_DOG" || prop.conv_tier === "GOLD_MINE_PLAYOFF_RAW_DOG" || (isUpsetMlPick && activeBadge === "SMASH"))) {
                                     isGm = true;
                                     gmTier = "GOLD_MINE_PLAYOFF_RAW_DOG";
                                 } else if (gameLeague === "NCAA" && prop.market_type === "spread" && _ncaaReg === "CONF_CHAMP" && activeBadge === "SMASH" && Math.abs(vegasLine - baseProjectedLine) >= 3.5) {
@@ -4027,12 +4038,12 @@ function recalculateAndRenderAll(opts = {}) {
                             if (isGm && gmTier && !gmMeta) {
                                 gmMeta = resolveGoldMineMeta(gmTier, null);
                             }
-                            let axTier = String(prop.apex_tier || "");
-                            let axLabel = stripUiEmojis(prop.apex_label || "");
-                            let axMeta = prop.apex_meta || null;
-                            let axLayers = Number(prop.apex_layers || 0);
-                            let isAx = Boolean(prop.is_apex_stack && !_propGuardVetoed && !isDivQuarantine);
-                            if (!isAx && !_propGuardVetoed && !isDivQuarantine) {
+                            let axTier = _onModelSpSide ? String(prop.apex_tier || "") : "";
+                            let axLabel = _onModelSpSide ? stripUiEmojis(prop.apex_label || "") : "";
+                            let axMeta = _onModelSpSide ? (prop.apex_meta || null) : null;
+                            let axLayers = _onModelSpSide ? Number(prop.apex_layers || 0) : 0;
+                            let isAx = Boolean(_onModelSpSide && prop.is_apex_stack && !_propGuardVetoed && !isDivQuarantine);
+                            if (!isAx && _onModelSpSide && !_propGuardVetoed && !isDivQuarantine) {
                                 if (prop.market_type === "spread" && _vmG.sp_is_apex_stack && activeBadge === "SMASH") {
                                     isAx = true;
                                     axTier = String(_vmG.sp_apex_tier || "");
@@ -4060,6 +4071,9 @@ function recalculateAndRenderAll(opts = {}) {
                                 axLayers = Number(axMeta.layers || 0);
                             }
                             return {
+                                isDiamond: Boolean(_onModelSpSide && prop.is_diamond && !_propGuardVetoed),
+                                convTier: _onModelSpSide ? (prop.conv_tier || "") : "",
+                                convLabel: _onModelSpSide ? stripUiEmojis(prop.conv_label || "") : "",
                                 isGoldMine: isGm,
                                 goldMineTier: gmTier,
                                 goldMineLabel: gmLabel,
@@ -4074,8 +4088,6 @@ function recalculateAndRenderAll(opts = {}) {
                         isFavAnchor: Boolean(prop.is_fav_anchor),
                         isRrAnchor: Boolean(prop.is_rr_anchor || prop.is_fav_anchor),
                         anchorVehicles: Array.isArray(prop.anchor_vehicles) ? prop.anchor_vehicles : (prop.is_fav_anchor ? ["RR", "PATENT", "YANKEE", "LUCKY_15", "LUCKY_31", "HEINZ"] : []),
-                        convTier: prop.conv_tier || "",
-                        convLabel: stripUiEmojis(prop.conv_label || ""),
                         flagshipSlot: prop.flagship_slot || "",
                         porkysSlot: prop.porkys_slot || "",
                         lockedThursdayLine: (prop.locked_thursday_line !== undefined && prop.locked_thursday_line !== null) ? Number(prop.locked_thursday_line) : null,
@@ -8916,7 +8928,8 @@ function recalculateHoopsAndRenderAll() {
             const gameWithNeutral = Object.assign({}, game, { neutral_site: isNeutral });
             const m9Base = eng.fairMargin(gameWithNeutral, m7, m8, m11Tip, m12Tip, "tip", vegasHomeSpread, 0.0);
             const m9Bd = eng.fairMargin(gameWithNeutral, m7, m8, m11Bd, m12Bd, "balls_deep", vegasHomeSpread, 0.0);
-            const m9 = (mode === "tip") ? m9Base : m9Bd;
+            // v274.2 UNIFIED PROJECTION LOCK: Wire Balls Deep projection directly into Tip for Men's CBB too!
+            const m9 = m9Bd;
             const b3Local = (typeof eng.block3Convergence === "function")
                 ? eng.block3Convergence(gameWithNeutral, vegasHomeSpread, m9Base.fairHomeSpread, vegasTotalLine, m9Base.pureTipTotal, m8, m11Bd, m12Bd)
                 : { spTier: "TOO_CLOSE", convTier: "TEASE", convLabel: "", convPriority: 0, hotStreakVeto: false, isDivQ: false, pzEdgeHome: 0, isMature: false, minGp: 0, totTier: "TOO_CLOSE", totDivQ: false, totTriggerLabel: "", totPriority: 0 };
@@ -9022,10 +9035,10 @@ function recalculateHoopsAndRenderAll() {
                     let bdAltLabel = "", bdLongerOdds = 145, bdReachProb = 0.50, totalRegime = "";
 
                     if (prop.market_type === "spread") {
-                        tipProj = isHomeSpread ? m9Base.fairHomeSpread : Number((-m9Base.fairHomeSpread).toFixed(2));
                         bdProj = isHomeSpread ? m9Bd.fairHomeSpread : Number((-m9Bd.fairHomeSpread).toFixed(2));
+                        tipProj = bdProj;
                         const dvDelta = (mode === "davinci" && dvScript.isCustom) ? (isHomeSpread ? dvScript.spreadDelta : -dvScript.spreadDelta) : 0.0;
-                        activeProj = (mode === "tip") ? tipProj : Number((bdProj + dvDelta).toFixed(2));
+                        activeProj = Number((bdProj + dvDelta).toFixed(2));
                         tipProb = eng.winProb(vegasLine - tipProj);
                         bdProb = eng.winProb(vegasLine - bdProj);
                         activeProb = eng.winProb(vegasLine - activeProj);
@@ -9043,12 +9056,12 @@ function recalculateHoopsAndRenderAll() {
                         bdLongerOdds = 145;
                         bdReachProb = eng.winProb(ceilHook - activeProj);
                     } else if (prop.market_type === "total") {
-                        tipProj = m9Base.pureTipTotal;
-                        const totObj = eng.safeTotal(vegasLine, tipProj, m7, m8, m11Bd);
+                        const totObj = eng.safeTotal(vegasLine, m9Base.pureTipTotal, m7, m8, m11Bd);
                         bdProj = totObj.ballsDeepTotal;
+                        tipProj = bdProj;
                         totalRegime = totObj.regime;
                         const dvTotDelta = (mode === "davinci" && dvScript.isCustom) ? dvScript.totalDelta : 0.0;
-                        activeProj = (mode === "tip") ? tipProj : Number(Math.max(98.5, Math.min(210.5, bdProj + dvTotDelta)).toFixed(1));
+                        activeProj = Number(Math.max(98.5, Math.min(210.5, bdProj + dvTotDelta)).toFixed(1));
                         tipProb = Math.max(0.50, eng.totalWinProb(Math.abs(tipProj - vegasLine)));
                         bdProb = Math.max(0.50, eng.totalWinProb(Math.abs(bdProj - vegasLine)));
                         activeProb = Math.max(0.50, eng.totalWinProb(Math.abs(activeProj - vegasLine)));
@@ -9067,10 +9080,10 @@ function recalculateHoopsAndRenderAll() {
                         bdReachProb = eng.totalWinProb(isU ? (ceilHook - activeProj) : (activeProj - ceilHook));
                     } else if (prop.market_type === "moneyline") {
                         const isHomeMl = !isAwaySide;
-                        tipProj = isHomeMl ? m9Base.fairHomeSpread : Number((-m9Base.fairHomeSpread).toFixed(2));
                         bdProj = isHomeMl ? m9Bd.fairHomeSpread : Number((-m9Bd.fairHomeSpread).toFixed(2));
+                        tipProj = bdProj;
                         const dvDelta = (mode === "davinci" && dvScript.isCustom) ? (isHomeMl ? dvScript.spreadDelta : -dvScript.spreadDelta) : 0.0;
-                        activeProj = (mode === "tip") ? tipProj : Number((bdProj + dvDelta).toFixed(2));
+                        activeProj = Number((bdProj + dvDelta).toFixed(2));
                         const mlFn = (typeof eng.mlWinProb === "function") ? (g) => eng.mlWinProb(g) : (g) => eng.winProb(g);
                         tipProb = mlFn(0.0 - tipProj);
                         bdProb = mlFn(0.0 - bdProj);
@@ -9478,8 +9491,11 @@ function buildHoopsMarketCellHTML(p, labelTag, espnMatch = null) {
     const cellTitle = isMl ? `${p.pickTeamCode} ${p.baseOdds > 0 ? "+" : ""}${p.baseOdds}` : (p.marketType === "spread" ? p.shortTitle : p.lineDisplay);
     const g = p.gameRecord;
     const liveSubHTML = renderLiveOddsSubscriptHTML(p, espnMatch, false);
-    const _cbbWhyTop = buildClientWhyPayload(p, "ncaab");
-    const _cbbWhyLeadHTML = renderWhyPopupBulletsHTML(_cbbWhyTop);
+    const _whyUnlockedCbb = (AppState.activeMode !== "tip");
+    const _cbbWhyTop = _whyUnlockedCbb ? buildClientWhyPayload(p, "ncaab") : null;
+    const _cbbWhyLeadHTML = _whyUnlockedCbb
+        ? renderWhyPopupBulletsHTML(_cbbWhyTop)
+        : `<div class="dp-pop-why" style="color:var(--gold); font-family:var(--font-mono); font-size:10.5px; margin-bottom:6px;">WHY THE PICK: Balls Deep [LOCKED] — switch to Balls Deep for the full plain-English read.</div>`;
     const tipKey = registerTipHTML(`hmc_${p.propKey}`, `
         <div class="dp-pop-head"><span>WHY ${p.shortTitle}?</span><span>${p.tierBadge}</span></div>
         ${_cbbWhyLeadHTML}
@@ -9530,7 +9546,35 @@ function renderHoopsPicksFeed() {
 
     const visible = getVisibleHoopsProps();
     if (visible.length === 0) {
-        container.innerHTML = `<div class="empty-state">No active Men's CBB picks match the current filters.</div>`;
+        const activeNonFinalCbb = (HoopsState.processedGames || []).filter(g => !isHoopsGameFinal(g));
+        if (activeNonFinalCbb.length === 0) {
+            const si = (HoopsState.rawPayload && HoopsState.rawPayload.slate_info) || {};
+            const teamsRated = Number(si.teams_rated || 364);
+            const lastUpd = si.last_updated ? new Date(si.last_updated).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "Synced";
+            const ledEntries = (HoopsState.rawPayload && HoopsState.rawPayload.historical_ledger && HoopsState.rawPayload.historical_ledger.entries) || {};
+            const gradedCnt = Object.values(ledEntries).filter(e => e && e.status === "FINAL").length;
+            container.innerHTML = `
+                <div class="empty-state" style="text-align:left; padding:22px 20px; border-color:var(--gold-bd);">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+                            <span class="badge b-cbb">MEN'S CBB OFF-DAY / HOLIDAY BREAK</span>
+                            <span class="badge b-cyan">${teamsRated} D-I TEAMS RATED</span>
+                        </div>
+                        <span class="mono" style="font-size:10.5px; color:var(--text-3);">Last Sync: ${lastUpd}</span>
+                    </div>
+                    <div style="font-size:15px; font-weight:800; color:var(--text-1); margin-bottom:6px;">No Men's D-I Games Scheduled on Today's Slate</div>
+                    <div style="color:var(--text-2); line-height:1.55; margin-bottom:14px;">
+                        Men's College Basketball is on a scheduled off-day / holiday break — zero active D-I lines are posted in the current window. The board will auto-populate on the next scheduled tip-off refresh as soon as books hang fresh lines.
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <button type="button" class="primary-btn cyan" style="width:auto; padding:8px 14px; font-size:12px;" onclick="window.setAppView('ledger')">Open Men's CBB Ledger (${gradedCnt} Graded Finals) &rarr;</button>
+                        <button type="button" class="chip" style="padding:7px 12px; font-size:11.5px;" onclick="window.setActiveSport('nfl')">Switch to NFL / NCAAF Board</button>
+                    </div>
+                </div>
+            `;
+        } else {
+            container.innerHTML = `<div class="empty-state">No active Men's CBB picks match the current filters (${activeNonFinalCbb.length} games hidden by active filter chips).</div>`;
+        }
         return;
     }
 

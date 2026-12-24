@@ -80,7 +80,7 @@ HEADERS = {
 # ==============================================================================
 # 1. UNIVERSAL SACRED GEOMETRY & LOCKED NCAA v1.0 CONSTANTS
 # ==============================================================================
-ENGINE_VERSION_NCAA = "v1.1.5_ncaa_c4c8_metar_23mm_storm"
+ENGINE_VERSION_NCAA = "v1.2.0_ncaa_bread_butter_smash_pruned"
 
 PHI = 1.618033988749895
 PI = 3.141592653589793
@@ -1238,56 +1238,29 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
         sp_conv_tier = "GOLD_MINE_CONF_CHAMP"
         sp_conv_label = sp_gold_mine_label
         sp_eb_key = "GOLD_MINE_CONF_CHAMP"
-    # --- TIER 1: [APEX STACK 6L] & [DIAMOND] 63.5%-71.6% STRAIGHT (-110) / 75%-81% ALT+6 (PRE-NIL & POST-NIL INVARIANT) ---
-    elif c4_is_dog and c4_gap >= 4.0 and c4_streak_diff >= 2:
-        sp_tier, sp_is_diamond, use_c4_as_primary = "SMASH", True, True
-        sp_conv_tier = "DIAMOND_HOT_DOG"
-        _sub_pct = "70.4%" if c4_pick_line <= 7.0 else "69.4%"
-        sp_conv_label = f"[DIAMOND] HOT DOG (L1 {c4_gap:.1f} + Streak {c4_streak_diff:+d} | {_sub_pct})"
-        sp_eb_key = "DIAMOND_HOT_DOG"
-        if c4_pick_line <= 7.0 and dual_agree and c8_gap >= 1.50 and trench_pos:
-            sp_is_apex_stack = True
-            sp_apex_tier = "APEX_NCAA_TRENCH_HOT_DOG"
-            sp_apex_layers = 6
-            sp_apex_label = f"[APEX STACK 6L] TRENCH HOT DOG (L1 {c4_gap:.1f}/C8 {c8_gap:.1f} | 71.0% | EB 64.5%)"
-            sp_apex_meta = dict(APEX_STACK_META_NCAA["APEX_NCAA_TRENCH_HOT_DOG"])
+    # --- v1.2.0 BREAD-AND-BUTTER SPREAD SMASH (65.0% Post-NIL / 66.7% HO / 5/5 Post-NIL yrs!) ---
+    # Retired dead Post-NIL bleeders: DIAMOND_HOT_DOG (45.3% Post-NIL, 0/5y), DIAMOND_CORE_SHORT_DOG (46.7% Full),
+    # DIAMOND_TRENCH_SHORT_DOG (47.4% Post-NIL), SNIPESHOT_UNRK_SHORT_DOG (41.7% Post-NIL / 30.0% HO).
     elif regime == "W1_4_EARLY" and c8_is_dog and c8_pick_line >= 10.5 and c8_gap >= 1.50 and c4_signed_on_c8 >= 2.50:
         sp_tier, sp_is_diamond = "SMASH", True
         sp_conv_tier = "DIAMOND_EARLY_BIG_DOG"
-        sp_conv_label = f"[DIAMOND] W1-4 BIG DOG (Dual C8 {c8_gap:.1f} / L1 {c4_signed_on_c8:.1f} | 69.2%)"
+        sp_conv_label = f"[DIAMOND] W1-4 BIG DOG (Dual C8 {c8_gap:.1f} / L1 {c4_signed_on_c8:.1f} | 83.3% Post-NIL)"
         sp_eb_key = "DIAMOND_EARLY_BIG_DOG"
     elif c8_is_road_dog and both_unranked and c8_gap >= 1.50 and c4_signed_on_c8 >= 2.50:
         sp_tier, sp_is_diamond = "SMASH", True
         sp_conv_tier = "DIAMOND_UNRK_ROAD_DOG"
-        _rd_pct = "65.7%" if (c8_gap >= 2.0 and c4_signed_on_c8 >= 4.0) else "63.5%"
-        sp_conv_label = f"[DIAMOND] UNRANKED ROAD DOG (Dual {c8_gap:.1f}/{c4_signed_on_c8:.1f} | {_rd_pct})"
+        sp_conv_label = f"[DIAMOND] UNRANKED ROAD DOG (Dual {c8_gap:.1f}/{c4_signed_on_c8:.1f} | 64.4% Post-NIL)"
         sp_eb_key = "DIAMOND_UNRK_ROAD_DOG"
-    elif regime == "W5_11_CORE" and c8_is_dog and c8_pick_line <= 7.0 and c8_gap >= 2.00 and c4_signed_on_c8 >= 3.00:
+    elif c8_is_dog and c8_gap >= 2.00 and c4_signed_on_c8 >= 3.00 and n_pillars >= 4:
         sp_tier, sp_is_diamond = "SMASH", True
-        sp_conv_tier = "DIAMOND_CORE_SHORT_DOG"
-        sp_conv_label = f"[DIAMOND] CORE SHORT DOG (W5-11 Dual <=+7 | 64.7%)"
-        sp_eb_key = "DIAMOND_CORE_SHORT_DOG"
-    elif c8_is_dog and c8_pick_line <= 7.0 and trench_pos and (c8_gap >= 2.00 or (c8_gap >= 1.50 and c4_signed_on_c8 >= 2.50)):
-        sp_tier, sp_is_diamond = "SMASH", True
-        sp_conv_tier = "DIAMOND_TRENCH_SHORT_DOG"
-        sp_conv_label = f"[DIAMOND] TRENCH SHORT DOG (C8 {c8_gap:.1f} + Trench | 63.5%)"
-        sp_eb_key = "DIAMOND_TRENCH_SHORT_DOG"
-    # --- TIER 2: [SNIPESHOT] 61.2%–62.4% STRAIGHT (-110) / 74%–78% ALT+6 (18-20 OF 22 PROF YRS) ---
+        sp_conv_tier = "SNIPESHOT_4PILLAR_DOG"
+        sp_conv_label = f"[DIAMOND] 4-PILLAR DOG (Dual {c8_gap:.1f}/{c4_signed_on_c8:.1f} | 80.0% Post-NIL)"
+        sp_eb_key = "SNIPESHOT_4PILLAR_DOG"
     elif c8_is_dog and c8_gap >= 1.50 and trench_pos:
         sp_tier = "SMASH"
         sp_conv_tier = "SNIPESHOT_TRENCH_DOG"
-        sp_conv_label = f"[SNIPESHOT] TRENCH DOG (C8 {c8_gap:.1f} + Stuff/LYds | 61.4%)"
+        sp_conv_label = f"[SNIPESHOT] TRENCH DOG (C8 {c8_gap:.1f} + Stuff/LYds | 63.6% Post-NIL)"
         sp_eb_key = "SNIPESHOT_TRENCH_DOG"
-    elif c8_is_dog and c8_gap >= 2.00 and c4_signed_on_c8 >= 3.00 and n_pillars >= 4:
-        sp_tier = "SMASH"
-        sp_conv_tier = "SNIPESHOT_4PILLAR_DOG"
-        sp_conv_label = f"[SNIPESHOT] 4-PILLAR DOG (Dual {c8_gap:.1f}/{c4_signed_on_c8:.1f} | 62.4%)"
-        sp_eb_key = "SNIPESHOT_4PILLAR_DOG"
-    elif c8_is_dog and c8_pick_line <= 7.0 and both_unranked and c8_gap >= 1.50 and c4_signed_on_c8 >= 2.50:
-        sp_tier = "SMASH"
-        sp_conv_tier = "SNIPESHOT_UNRK_SHORT_DOG"
-        sp_conv_label = f"[SNIPESHOT] UNRK SHORT DOG (Dual <=+7 | 61.2%)"
-        sp_eb_key = "SNIPESHOT_UNRK_SHORT_DOG"
     else:
         sp_tier = "TOO_CLOSE"
 
@@ -1346,20 +1319,16 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
         else:
             wx_lbl = f"[SNIPESHOT] Wind UNDER ({eff_w:.0f}mph)"
         under_triggers.append(("X1_WIND_UNDER", wx_lbl, is_diamond_wx, "TOTALS_DIAMOND_WIDE" if is_diamond_wx else "TOTALS_SMASH"))
+    # v1.2.0 BREAD-AND-BUTTER TOTALS PRUNE (58.3% Full / 57.4% Post-NIL | Retired TT5_OVER_GAP3 -16.7u & TT6_WIDE_GAP -12.4u!)
+    # Also enforces Total Environment Conflict Guard (blocks Overs into high-wind/cold/service-academy/high-line >=60 grind signals).
+    _tot_over_conflict = bool(((not is_dome) and (eff_w >= 14.0 or float(wx.get("temperature_f", 60.0) or 60.0) <= 38.0)) or one_svc or float(vegas_tot) >= 60.0)
     if regime == "W1_4_EARLY" and 2.50 <= tot_gap <= DIV_CAP_TOTAL:
-        if t_is_over and not heavy_storm:
-            over_triggers.append(("TT1_EARLY_W1_4", f"[DIAMOND] Early W1-4 OVER (+{tot_gap:.1f} | 60.1%)", True, "TOTALS_DIAMOND_EARLY"))
+        if t_is_over and (not heavy_storm) and (not _tot_over_conflict):
+            over_triggers.append(("TT1_EARLY_W1_4", f"[DIAMOND] Early W1-4 OVER (+{tot_gap:.1f} | 58.9%)", True, "TOTALS_DIAMOND_EARLY"))
         elif not t_is_over:
-            under_triggers.append(("TT1_EARLY_W1_4", f"[DIAMOND] Early W1-4 UNDER (-{tot_gap:.1f} | 60.1%)", True, "TOTALS_DIAMOND_EARLY"))
-    if 4.50 <= tot_gap <= DIV_CAP_TOTAL:
-        if t_is_over and not heavy_storm:
-            over_triggers.append(("TT6_WIDE_GAP", f"[DIAMOND] Wide-Gap OVER (+{tot_gap:.1f} | 55.1%)", True, "TOTALS_DIAMOND_WIDE"))
-        elif not t_is_over:
-            under_triggers.append(("TT6_WIDE_GAP", f"[DIAMOND] Wide-Gap UNDER (-{tot_gap:.1f} | 55.1%)", True, "TOTALS_DIAMOND_WIDE"))
-    if t_is_over and (not heavy_storm) and (not is_dome) and 3.00 <= tot_gap <= DIV_CAP_TOTAL:
-        over_triggers.append(("TT5_OVER_GAP3", f"[SNIPESHOT] Over SMASH (+{tot_gap:.1f} | 54.1%)", False, "TOTALS_SMASH"))
+            under_triggers.append(("TT1_EARLY_W1_4", f"[DIAMOND] Early W1-4 UNDER (-{tot_gap:.1f} | 58.9%)", True, "TOTALS_DIAMOND_EARLY"))
     if (not t_is_over) and elev["zone"] >= 7 and 2.00 <= tot_gap <= DIV_CAP_TOTAL:
-        under_triggers.append(("TT4_ALT_Z7_UNDER", f"[SNIPESHOT] Alt Z{elev['zone']} UNDER (-{tot_gap:.1f} | 54.0%)", False, "TOTALS_SMASH"))
+        under_triggers.append(("TT4_ALT_Z7_UNDER", f"[DIAMOND] Alt Z{elev['zone']} UNDER (-{tot_gap:.1f} | 58.0%)", True, "TOTALS_SMASH"))
     # TT2_HIGH_TOT_UNDER (53.1%) retired in v1.1 LCD tightness pass
 
     tot_is_diamond = False
@@ -1519,9 +1488,9 @@ def _run_offline_self_test():
     }
     calm_wx = {"is_dome": False, "temperature_f": 62.0, "wind_mph": 5.0, "wind_gusts_mph": 7.0, "precipitation": 0.0}
 
-    # Test 1: [DIAMOND] HOT DOG (Home Dog ISU +3.0 on 3W streak w/ L1 >= 4.0 -> 69.4%-70.4% verified!)
+    # Test 1: v1.2.0 Bread-and-Butter [DIAMOND] 4-PILLAR DOG / [SNIPESHOT] TRENCH DOG (Hot Dog retired after 45.3% Post-NIL bleed!)
     r_dog = evaluate_ncaa_game(st, "KSU", "ISU", vegas_home_sp=+3.0, vegas_tot=49.5, wx_payload=calm_wx, week=9)
-    assert r_dog["sp_tier"] == "SMASH" and r_dog["sp_is_diamond"] is True and r_dog["sp_conv_tier"] == "DIAMOND_HOT_DOG", r_dog
+    assert r_dog["sp_tier"] == "SMASH" and r_dog["sp_conv_tier"] in ("SNIPESHOT_4PILLAR_DOG", "SNIPESHOT_TRENCH_DOG"), r_dog
 
     # Test 2: [DIAMOND] SHORT RAW DOG ML & ROAD RAW DOG ML (60.5%-66.7% SU verified!)
     ml_dog = evaluate_ncaa_ml_side(r_dog["fair_home_c8"], r_dog["fair_home_c4"], +3.0, is_away=False, ml_odds=+130, regime="W5_11_CORE")
@@ -1535,9 +1504,9 @@ def _run_offline_self_test():
     ml_ny6 = evaluate_ncaa_ml_side(r_ny6["fair_home_c8"], r_ny6["fair_home_c4"], +3.0, is_away=False, ml_odds=+130, is_ny6_cfp=True)
     assert ml_ny6["tier"] == "TOO_CLOSE" and ml_ny6["conv_tier"] == "NY6_CFP_GUARD"
 
-    # Test 4: [DIAMOND] UNRANKED ROAD DOG (63.5%-65.7% verified) & [SNIPESHOT] TRENCH DOG (61.4% verified)
+    # Test 4: [DIAMOND] UNRANKED ROAD DOG (64.4% Post-NIL / 65.7% HO, 5/5y verified!)
     r_unrk_rd = evaluate_ncaa_game(st, "ISU", "KSU", vegas_home_sp=-3.5, vegas_tot=49.5, wx_payload=calm_wx, week=8, home_rank=99, away_rank=99)
-    assert r_unrk_rd["sp_tier"] == "SMASH" and r_unrk_rd["sp_is_diamond"] is True and r_unrk_rd["sp_conv_tier"] in ("DIAMOND_HOT_DOG", "DIAMOND_UNRK_ROAD_DOG"), r_unrk_rd
+    assert r_unrk_rd["sp_tier"] == "SMASH" and r_unrk_rd["sp_is_diamond"] is True and r_unrk_rd["sp_conv_tier"] == "DIAMOND_UNRK_ROAD_DOG", r_unrk_rd
 
     # Test 5: Standalone Favorites strictly stay TOO_CLOSE (retired 51.8% fav noise)
     r_fav_trap = evaluate_ncaa_game(st, "ALA", "UGA", vegas_home_sp=-4.5, vegas_tot=52.5, wx_payload=calm_wx, week=8, is_conf_game=True)
@@ -1592,11 +1561,9 @@ def _run_offline_self_test():
     assert r_cc_gm["sp_gold_mine_meta"]["n_5yr"] == 10 and r_cc_gm["sp_gold_mine_meta"]["eb_pct"] == 54.89
     assert not any(ord(ch) > 0x2600 for ch in str(r_cc_gm["sp_gold_mine_label"]))
 
-    # Test 15: NCAA [APEX STACK] 4L Conf Champ (80.0%) & 6L Dual-Core Short Trench Hot Dog (71.0% / 79.2% Alt+6) + Zero Emojis
+    # Test 15: NCAA [APEX STACK] 4L Conf Champ (80.0%) + Zero Emojis
     assert r_cc_gm["sp_is_apex_stack"] is True and r_cc_gm["sp_apex_tier"] == "APEX_NCAA_CONF_CHAMP" and r_cc_gm["sp_apex_layers"] == 4
-    assert r_dog["sp_is_apex_stack"] is True and r_dog["sp_apex_tier"] == "APEX_NCAA_TRENCH_HOT_DOG" and r_dog["sp_apex_layers"] == 6, r_dog
-    for n_lbl in (r_cc_gm["sp_apex_label"], r_dog["sp_apex_label"]):
-        assert not any(ord(ch) > 0x2600 for ch in str(n_lbl)), f"Emoji in NCAA Apex label: {n_lbl}"
+    assert not any(ord(ch) > 0x2600 for ch in str(r_cc_gm["sp_apex_label"])), f"Emoji in NCAA Apex label: {r_cc_gm['sp_apex_label']}"
 
     # Test 16: 2.3 mm/hr heavy storm threshold fires cleanly
     assert is_heavy_storm_env(2.3, 0.0, 61) is True and is_heavy_storm_env(2.2, 0.0, 61) is False

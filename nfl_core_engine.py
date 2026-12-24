@@ -58,7 +58,7 @@ HEADERS = {
 # ==============================================================================
 # 1. UNIVERSAL SACRED GEOMETRY & LOCKED v253.0 NFL CONSTANTS
 # ==============================================================================
-ENGINE_VERSION_NFL = "v253.4_nfl_allpos3p_fib5_apex_stack_goldmine"
+ENGINE_VERSION_NFL = "v253.5_nfl_bread_butter_smash_pruned"
 
 PHI = 1.618033988749895
 PI = 3.141592653589793
@@ -2150,42 +2150,30 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
         sp_conv_tier = "APEX_NFL_7L_ROAD_TRENCH"
         sp_conv_label = sp_apex_label
         sp_eb_key = "APEX_NFL_7L_ROAD_TRENCH"
-    elif c4_gap >= 1.25 and c4_is_road_dog:
-        sp_tier = "SMASH"
-        sp_is_diamond = True
-        sp_is_gold_mine = True
-        sp_gold_mine_tier = "GOLD_MINE_ROAD_DOG"
-        sp_gold_mine_label = "[GOLD MINE] ROAD DOG (86.2% HO | EB 59.5%)"
-        sp_gold_mine_meta = dict(GOLD_MINE_META_NFL["GOLD_MINE_ROAD_DOG"])
-        sp_conv_tier = "GOLD_MINE_ROAD_DOG"
-        sp_conv_label = sp_gold_mine_label
-        sp_eb_key = "GOLD_MINE_ROAD_DOG"
-    elif c4_gap >= 1.50 and c4_is_dog:
-        sp_tier = "SMASH"
-        sp_is_diamond = True
-        sp_conv_tier = "DIAMOND_BLUE_MOON_DOG"
-        sp_conv_label = "[DIAMOND] BLUE MOON DOG (v253 >=1.5 | EB 58.3%)"
-        sp_eb_key = "DIAMOND_BLUE_MOON_DOG"
+    # v253.5 BREAD-AND-BUTTER SMASH PRUNE:
+    # Retired blind GOLD_MINE_ROAD_DOG (49.2% Snap / 34.6% HO) & loose SNIPESHOT_SMASH (49.0% Full).
+    # Keep ONLY proven multi-era winners: APEX 10L/8L/7L, DIAMOND_SHORT_CLIFF (55.9% Full / 58.3% HO),
+    # DIAMOND_BLUE_MOON_DOG (>=1.50, 59.3% HO / 88.9% Alt), DIAMOND_BLUE_MOON (72.7% Full), SNIPESHOT_TIER_A.
     elif c4_gap >= 1.75 and is_short_spread and c4_has_roster_cliff:
         sp_tier = "SMASH"
         sp_is_diamond = True
         sp_conv_tier = "DIAMOND_SHORT_CLIFF"
-        sp_conv_label = "[DIAMOND] SHORT CLIFF (<=6.5 + Roster Cliff >=1.75 | EB 58.7%)"
+        sp_conv_label = "[DIAMOND] SHORT CLIFF (<=6.5 + Roster Cliff >=1.75 | 58.3% HO)"
         sp_eb_key = "DIAMOND_SHORT_CLIFF"
+    elif c4_gap >= 1.50 and c4_is_dog:
+        sp_tier = "SMASH"
+        sp_is_diamond = True
+        sp_conv_tier = "DIAMOND_BLUE_MOON_DOG"
+        sp_conv_label = "[DIAMOND] BLUE MOON DOG (v253 >=1.5 | 59.3% HO)"
+        sp_eb_key = "DIAMOND_BLUE_MOON_DOG"
     elif b0_gap >= 3.00 and (b0_is_dog or b0_dome_cold_align or regime == "R4_PLAYOFFS"):
         sp_tier = "SMASH"
         sp_is_diamond = True
         use_b0_as_primary = True
         why_d = "Playoffs" if regime == "R4_PLAYOFFS" else ("Dome-Cold" if b0_dome_cold_align else "Underdog")
         sp_conv_tier = "DIAMOND_BLUE_MOON"
-        sp_conv_label = f"[DIAMOND] BLUE MOON ({why_d} Core >=3.0)"
+        sp_conv_label = f"[DIAMOND] BLUE MOON ({why_d} Core >=3.0 | 72.7%)"
         sp_eb_key = "DIAMOND_BLUE_MOON"
-    elif (c4_gap >= 1.25 and c4_is_dog) or (c4_gap >= 1.25 and is_short_spread and c4_has_roster_cliff):
-        sp_tier = "SMASH"
-        sp_conv_tier = "SNIPESHOT_SMASH"
-        why_s = "Dog >=1.25" if c4_is_dog else "Short<=6.5 + Cliff"
-        sp_conv_label = f"[SNIPESHOT] ({why_s} | EB 58.8%)"
-        sp_eb_key = "SNIPESHOT_SMASH"
     elif b0_gap >= 3.00 and is_short_spread:
         sp_tier = "SMASH"
         use_b0_as_primary = True
@@ -2308,14 +2296,12 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
                 over_triggers.append(("X17_PLAYOFFS_T3", f"Playoffs T3+Phi OVER (+{r4_gap:.1f})", r4_gap >= 2.5))
     else:
         fair_tot = tm2_v253
-        if apex_6l_grind_u:
-            under_triggers.append(("APEX_NFL_6L_GRIND_UNDER", "[APEX STACK 6L] GRIND UNDER (27-7 | 79.4% | EB 59.2%)", True))
+        # v253.5 BREAD-AND-BUTTER TOTALS PRUNE:
+        # Retired APEX_NFL_6L_GRIND_UNDER (43.5% OOS) & APEX_NFL_8L_DOME_REBOUND_OVER (35.7% OOS).
         if apex_8l_div_high_u:
             under_triggers.append(("APEX_NFL_8L_DIV_HIGH_UNDER", "[APEX STACK 8L] DIV HIGH-LINE UNDER (27-8 | 77.1% | EB 58.8%)", True))
-        if apex_8l_dome_rebound_o and (not heavy_storm):
-            over_triggers.append(("APEX_NFL_8L_DOME_REBOUND_OVER", "[APEX STACK 8L] DOME REBOUND OVER (12-0 | 100.0% | EB 57.5%)", True))
         if apex_5l_clean_air_o and (not heavy_storm):
-            over_triggers.append(("APEX_NFL_5L_CLEAN_AIR_OVER", "[APEX STACK 5L] CLEAN AIR OVER (26-7 | 78.8% | EB 58.9%)", True))
+            over_triggers.append(("APEX_NFL_5L_CLEAN_AIR_OVER", "[APEX STACK 5L] CLEAN AIR OVER (63.5% Full / 65.0% HO)", True))
         if (not is_dome) and (eff_w >= 12.0) and (ol_k_clean_tot <= -0.35):
             under_triggers.append(("D_DOUBLE_UNDER", f"[DIAMOND] Wind+OL/K Double-Under ({eff_w:.0f}mph/{ol_k_clean_tot:+.2f})", True))
         if (not is_dome) and (eff_w >= 15.0 or heavy_storm):
@@ -2338,8 +2324,7 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
             is_tot_dm = (tm2_gap_abs >= 2.00)
             if not tm2_is_over:
                 under_triggers.append(("V253_2PILLAR_UNDER", f"{'[DIAMOND]' if is_tot_dm else '[SNIPESHOT]'} {tot_pillars_aligned}-Pillar UNDER (-{tm2_gap_abs:.1f})", is_tot_dm))
-            elif not heavy_storm:
-                over_triggers.append(("V253_2PILLAR_OVER", f"{'[DIAMOND]' if is_tot_dm else '[SNIPESHOT]'} {tot_pillars_aligned}-Pillar OVER (+{tm2_gap_abs:.1f})", is_tot_dm))
+            # v253.5: Retired V253_2PILLAR_OVER (33.3% Full / 0-2 HO bleed); Overs route strictly through APEX_NFL_5L_CLEAN_AIR_OVER & R4 Playoffs.
 
     tot_conv_tier, tot_conv_label = "TEASE", ""
     if under_triggers and not over_triggers:
@@ -2687,14 +2672,12 @@ def _run_offline_self_test():
     k_g6 = calc_kicker_net_replacement_delta(9.0, 4.5, k_prior=5)
     assert k_g1["spread_delta"] < k_g2["spread_delta"] < 0.0 and k_g6["spread_delta"] == 0.0
 
-    # Test 13: NFL Gold Mine Identifiers (Road Dog >= 1.25 + R4 Playoff Dual-Core Raw Dog ML + Zero Emojis)
-    assert r_2lb["sp_is_gold_mine"] is True and r_2lb["sp_gold_mine_tier"] == "GOLD_MINE_ROAD_DOG"
-    assert r_2lb["sp_gold_mine_meta"]["eb_pct"] == 59.47 and r_2lb["sp_gold_mine_meta"]["n_5yr"] == 29
+    # Test 13: v253.5 Bread-and-Butter Prune (Blind Road Dog retired; Short Cliff / Blue Moon Dog & R4 Playoff Raw Dog Gold Mine stay live!)
+    assert r_2lb["sp_tier"] == "SMASH" and r_2lb["sp_conv_tier"] in ("DIAMOND_SHORT_CLIFF", "DIAMOND_BLUE_MOON_DOG"), r_2lb
     ml_r4_gm = evaluate_nfl_ml_side(fair_home_c4=1.2, fair_home_b0=1.0, is_away=True, ml_odds=+145, regime="R4_PLAYOFFS")
     assert ml_r4_gm["is_gold_mine"] is True and ml_r4_gm["gold_mine_tier"] == "GOLD_MINE_PLAYOFF_RAW_DOG"
     assert ml_r4_gm["gold_mine_meta"]["n_5yr"] == 9 and ml_r4_gm["gold_mine_meta"]["hit_5yr_pct"] == 88.9
-    for gm_lbl in (r_2lb["sp_gold_mine_label"], ml_r4_gm["gold_mine_label"]):
-        assert not any(ord(ch) > 0x2600 for ch in str(gm_lbl)), f"Emoji in Gold Mine label: {gm_lbl}"
+    assert not any(ord(ch) > 0x2600 for ch in str(ml_r4_gm["gold_mine_label"]))
 
     # Test 14: NFL Spread [APEX STACK] 10-Layer Max Apex Div Road Dog (15-1 / 93.8%) & 8-Layer Div Road Dog (31-8 / 79.5%)
     st_ax = dict(st)
@@ -2713,23 +2696,15 @@ def _run_offline_self_test():
     assert r_ax8["sp_tier"] == "SMASH" and r_ax8["sp_is_apex_stack"] is True and r_ax8["sp_apex_tier"] == "APEX_NFL_8L_DIV_ROAD_DOG", r_ax8
     assert r_ax8["sp_apex_layers"] == 8 and r_ax8["sp_apex_meta"]["hit_25yr_pct"] == 79.5
 
-    # Test 15: NFL Totals [APEX STACK] 6-Layer Grind Under (27-7 / 79.4%) & 8-Layer Dome Rebound Over (12-0 / 100.0%) + Zero Emojis
-    st_ax["teams"]["BAL"] = _mk_u(2.0, 9, pass_epa=-1.0, rush_epa=0.5, def_sacks=3.0, to3=2.0, act_tot=41.0, tot_err=-2.0)
-    st_ax["teams"]["CLE"] = _mk_u(-1.0, 6, pass_epa=-0.5, rush_epa=-0.5, def_sacks=2.8, to3=1.8, act_tot=41.0, tot_err=-2.0)
-    st_ax["teams_fast"]["BAL"] = st_ax["teams"]["BAL"]; st_ax["teams_fast"]["CLE"] = st_ax["teams"]["CLE"]
-    st_ax["upcoming_rest"][("BAL", "CLE")] = {"rest_diff": 0, "week": 14, "game_type": "REG", "div_game": 1, "surface": "grass", "short_week_flag": 0}
-    r_ax_u6 = evaluate_nfl_game(st_ax, "BAL", "CLE", +3.5, 44.5, {"is_dome": False, "temperature_f": 40.0, "wind_mph": 6.0, "eff_wind_mph": 6.0})
-    assert r_ax_u6["tot_tier"] == "SMASH" and r_ax_u6["tot_is_apex_stack"] is True and r_ax_u6["tot_apex_tier"] == "APEX_NFL_6L_GRIND_UNDER", r_ax_u6
-    assert r_ax_u6["tot_pick"].startswith("U ") and r_ax_u6["tot_apex_layers"] == 6
-
-    st_ax["teams"]["NO"] = _mk_u(1.0, 7, pass_epa=0.5, def_sacks=1.8, to3=0.8, act_tot=40.0, tot_err=-2.5)
-    st_ax["teams"]["MIA"] = _mk_u(1.0, 7, pass_epa=0.5, def_sacks=1.8, to3=0.9, act_tot=40.0, tot_err=-2.5)
+    # Test 15: v253.5 NFL Totals Prune (6L Grind U & 8L Dome Rebound O retired; 5L Clean Air Over 63.5%/65.0% HO active + Zero Emojis)
+    st_ax["teams"]["NO"] = _mk_u(1.0, 7, pass_epa=2.0, def_sacks=1.8, to3=0.8, act_tot=44.0, tot_err=-1.0)
+    st_ax["teams"]["MIA"] = _mk_u(1.0, 7, pass_epa=2.0, def_sacks=1.8, to3=0.9, act_tot=44.0, tot_err=-1.0)
     st_ax["teams_fast"]["NO"] = st_ax["teams"]["NO"]; st_ax["teams_fast"]["MIA"] = st_ax["teams"]["MIA"]
     st_ax["upcoming_rest"][("MIA", "NO")] = {"rest_diff": 0, "week": 10, "game_type": "REG", "div_game": 0, "surface": "fieldturf", "short_week_flag": 0}
-    r_ax_o8 = evaluate_nfl_game(st_ax, "MIA", "NO", -2.5, 44.5, {"is_dome": True, "temperature_f": 72.0, "wind_mph": 0.0, "eff_wind_mph": 0.0})
-    assert r_ax_o8["tot_tier"] == "SMASH" and r_ax_o8["tot_is_apex_stack"] is True and r_ax_o8["tot_apex_tier"] == "APEX_NFL_8L_DOME_REBOUND_OVER", r_ax_o8
-    assert r_ax_o8["tot_pick"].startswith("O ") and r_ax_o8["tot_apex_layers"] == 8
-    for ax_lbl in (r_ax10["sp_apex_label"], r_ax8["sp_apex_label"], r_ax_u6["tot_apex_label"], r_ax_o8["tot_apex_label"]):
+    r_ax_o5 = evaluate_nfl_game(st_ax, "MIA", "NO", -2.5, 44.5, {"is_dome": True, "temperature_f": 72.0, "wind_mph": 0.0, "eff_wind_mph": 0.0})
+    assert r_ax_o5["tot_tier"] == "SMASH" and r_ax_o5["tot_is_apex_stack"] is True and r_ax_o5["tot_apex_tier"] == "APEX_NFL_5L_CLEAN_AIR_OVER", r_ax_o5
+    assert r_ax_o5["tot_pick"].startswith("O ") and r_ax_o5["tot_apex_layers"] == 5
+    for ax_lbl in (r_ax10["sp_apex_label"], r_ax8["sp_apex_label"], r_ax_o5["tot_apex_label"]):
         assert not any(ord(ch) > 0x2600 for ch in str(ax_lbl)), f"Emoji in Apex label: {ax_lbl}"
 
     print(

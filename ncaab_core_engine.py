@@ -62,7 +62,7 @@ NCAAB_DIV_CAP_UNRANKED_SP = 8.5
 NCAAB_DIV_CAP_TOTAL = 8.0
 NCAAB_BLOWOUT_CAP = 22.5
 
-ENGINE_VERSION_NCAAB = "v337.4_ncaab_block3_apex_stack_goldmine"
+ENGINE_VERSION_NCAAB = "v338.0_ncaab_bread_butter_smash_pruned"
 
 APEX_STACK_META_NCAAB = {
     "APEX_CBB_MARCH_R1_R2_P1": {
@@ -2155,55 +2155,36 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
         conv_tier = "HOT_STREAK_VETO"
         conv_label = "🛑 HOT-STREAK VETO (3+W Chalk)"
         hot_veto = True
-    elif fight_hot and agree_cft and min_gp >= 9 and sp_gap >= 1.5 and abs(vegas_home_sp) <= 12.5:
+    # v338.0 BREAD-AND-BUTTER CBB SPREAD SMASH (58.1% Conf Mature / 65.4% TIER_A_X7):
+    # Retired standalone TIER_C_X1 (33.3%) & TIER_D_X2; tightened TIER_E_X5 to Conf Mature (>=11 GP, gap>=1.75, |pz|>=0.45, no opposing Clutch FT).
+    elif fight_hot and agree_cft and (is_mature or is_mm or is_ct) and min_gp >= 9 and sp_gap >= 1.5 and abs(vegas_home_sp) <= 12.5:
         sp_tier = "SMASH"
         conv_tier = "TIER_A_X7"
         if is_ct:
-            conv_label = "🎯 X7 FADE HOT + CFT (ALT +4.5)"
+            conv_label = "X7 FADE HOT + CFT (ALT +4.5)"
             conv_priority = round(350.0 + sp_gap, 2)
         else:
-            conv_label = "🎯 X7 FADE HOT + CLUTCH FT"
+            conv_label = "X7 FADE HOT + CLUTCH FT (65.4% Conf)"
             conv_priority = round(500.0 + sp_gap, 2)
     elif is_conf_play and is_mature and sp_gap >= 1.5 and abs(vegas_home_sp) <= 6.5 and agree_cfull and agree_pz_strict:
         if is_ct:
             sp_tier = "TOO_CLOSE"
             conv_tier = "CT_SPREAD_GUARD"
-            conv_label = "🏆 CONF TOURNEY SPREAD GUARD"
+            conv_label = "CONF TOURNEY SPREAD GUARD"
         else:
             sp_tier = "SMASH"
             conv_tier = "TIER_B_X10"
-            conv_label = "🛡️ X10 TIGHT CLOSER + PRESS/ZONE"
+            conv_label = "X10 TIGHT CLOSER + PRESS/ZONE"
             conv_priority = round(400.0 + sp_gap, 2)
-    elif is_conf_play and fight_hot and is_mature and sp_gap >= 2.0:
-        if is_ct:
-            sp_tier = "TOO_CLOSE"
-            conv_tier = "CT_SPREAD_GUARD"
-            conv_label = "🏆 CONF TOURNEY SPREAD GUARD"
-        else:
-            sp_tier = "SMASH"
-            conv_tier = "TIER_C_X1"
-            conv_label = "🔥 X1 FADE HOT STREAK"
-            conv_priority = round(300.0 + sp_gap, 2)
-    elif is_conf_play and phys_ok and is_mature and sp_gap >= 2.0:
-        if is_mm or is_ct:
-            sp_tier = "TOO_CLOSE"
-            conv_tier = "POST_REST_GUARD"
-            conv_label = "🏆 TOURNEY REST GUARD (X2 OFF)"
-        else:
-            sp_tier = "SMASH"
-            conv_tier = "TIER_D_X2"
-            conv_label = "🏔️ X2 B2B / ALTITUDE EDGE"
-            conv_priority = round(200.0 + sp_gap, 2)
-    elif agree_pz and is_mature and sp_gap >= 1.50:
-        # X5 Press/Zone Style Edge KEPT ACTIVE (tightened to min_gp>=11 & >=1.50 pt gap)
+    elif is_conf_play and is_mature and agree_pz and (abs(pz_edge_home) >= 0.45) and sp_gap >= 1.75 and (not ((cft_edge * (1.0 if pick_home else -1.0)) <= -0.35)):
         if is_mm or is_ct:
             sp_tier = "TOO_CLOSE"
             conv_tier = "POST_STYLE_GUARD"
-            conv_label = "🏆 TOURNEY STYLE GUARD (X5 OFF)"
+            conv_label = "TOURNEY STYLE GUARD (X5 OFF)"
         else:
             sp_tier = "SMASH"
             conv_tier = "TIER_E_X5"
-            conv_label = "⚡ X5 PRESS/ZONE STYLE EDGE"
+            conv_label = "X5 PRESS/ZONE STYLE EDGE (CONF MATURE)"
             conv_priority = round(100.0 + sp_gap, 2)
 
     if sp_tier == "SMASH" and rev_steam_sp_veto:
@@ -2241,15 +2222,19 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
         tot_trigger_label = f"⚠️ TOTAL DIVERGENCE ({tot_gap:.1f} pts)"
     elif is_mature and tot_dir == "U" and is_dome and tot_gap >= 2.5:
         tot_tier = "SMASH"
-        tot_trigger_label = "🏟️ DOME SIGHTLINE UNDER (80% 5Yr)"
+        tot_trigger_label = "DOME SIGHTLINE UNDER (80% 5Yr)"
         tot_priority = round((460.0 if is_ct else (340.0 if is_mm else 235.0)) + tot_gap, 2)
     elif is_conf_play and is_mature and tot_dir == "U" and slow_pace <= 65.0 and avg_pace <= 68.5 and avg_ftr <= 35.0 and tot_gap >= 3.0:
         tot_tier = "SMASH"
-        tot_trigger_label = "🐢 SLOW-GRIND UNDER (<=65.0)"
+        tot_trigger_label = "SLOW-GRIND UNDER (<=65.0)"
         tot_priority = round((450.0 if is_ct else (320.0 if is_mm else 185.0)) + tot_gap, 2)
-    elif is_mature and tot_dir == "U" and is_z7 and tot_gap >= (2.5 if is_conf_play else 4.5):
+    elif (is_conf_play or is_mm or is_ct) and is_mature and tot_dir == "U" and avg_pace >= 71.5 and float(vegas_tot) >= 152.5 and tot_gap >= 2.5:
         tot_tier = "SMASH"
-        tot_trigger_label = "🏔️ ZONE-7 MOUNTAIN UNDER"
+        tot_trigger_label = "FAST-TEMPO FADE UNDER (60% OOS)"
+        tot_priority = round((310.0 if (is_mm or is_ct) else 220.0) + tot_gap, 2)
+    elif is_mature and tot_dir == "U" and is_z7 and avg_pace <= 71.0 and tot_gap >= (2.5 if is_conf_play else 4.5):
+        tot_tier = "SMASH"
+        tot_trigger_label = "ZONE-7 MOUNTAIN UNDER"
         tot_priority = round(210.0 + tot_gap, 2)
 
     if tot_tier == "SMASH" and rev_steam_tot_veto:

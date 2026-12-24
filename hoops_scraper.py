@@ -2647,9 +2647,15 @@ def build_hoops_payload(free_only=False):
         ml_quarantined = bool(unrated_team_alert or ev.get("divergence_quarantined"))
 
         # Build props_board matching app_controller.js HoopsState v268.7 1:1 (Block 3 + Auto Postseason + Steam + ML Quarantine)
-        sp_opp_badge = "DIVERGENCE" if ev.get("divergence_quarantined") else ("PASS" if (ev["sp_tier"] == "SMASH" and ev["conv_tier"] in ("TIER_A_X7", "TIER_B_X10", "TIER_C_X1")) else "TOO_CLOSE")
+        sp_opp_badge = "DIVERGENCE" if ev.get("divergence_quarantined") else ("PASS" if (ev["sp_tier"] == "SMASH" and ev["conv_tier"] in ("TIER_A_X7", "TIER_B_X10", "TIER_E_X5")) else "TOO_CLOSE")
         open_home_sp = mkt.get("open_home_sp")
         open_tot = mkt.get("open_tot")
+        _sp_gm_h = bool(ev.get("sp_is_gold_mine") and ev["pick_home"])
+        _sp_ax_h = bool(ev.get("sp_is_apex_stack") and ev["pick_home"])
+        _sp_gm_a = bool(ev.get("sp_is_gold_mine") and (not ev["pick_home"]))
+        _sp_ax_a = bool(ev.get("sp_is_apex_stack") and (not ev["pick_home"]))
+        _tot_gm = bool(ev.get("tot_is_gold_mine"))
+        _tot_ax = bool(ev.get("tot_is_apex_stack"))
         props_board = [
             {
                 "player": f"{home_code} Spread ({mkt['home_spread']:+.1f})",
@@ -2658,6 +2664,11 @@ def build_hoops_payload(free_only=False):
                 "base_odds_over": mkt["home_spread_odds"], "base_odds_under": mkt["away_spread_odds"],
                 "tier_badge": ev["sp_tier"] if ev["pick_home"] else sp_opp_badge,
                 "divergence_quarantined": ev["divergence_quarantined"],
+                "is_gold_mine": _sp_gm_h, "gold_mine_tier": ev.get("sp_gold_mine_tier", "") if _sp_gm_h else "",
+                "gold_mine_label": ev.get("sp_gold_mine_label", "") if _sp_gm_h else "", "gold_mine_meta": ev.get("sp_gold_mine_meta") if _sp_gm_h else None,
+                "is_apex_stack": _sp_ax_h, "apex_tier": ev.get("sp_apex_tier", "") if _sp_ax_h else "",
+                "apex_label": ev.get("sp_apex_label", "") if _sp_ax_h else "", "apex_meta": ev.get("sp_apex_meta") if _sp_ax_h else None,
+                "apex_layers": int(ev.get("sp_apex_layers", 0) or 0) if _sp_ax_h else 0,
                 "conv_tier": ev["conv_tier"] if ev["pick_home"] else "",
                 "conv_label": ev["conv_label"] if ev["pick_home"] else "",
                 "conv_priority": ev["conv_priority"] if ev["pick_home"] else 0.0,
@@ -2671,6 +2682,11 @@ def build_hoops_payload(free_only=False):
                 "base_odds_over": mkt["away_spread_odds"], "base_odds_under": mkt["home_spread_odds"],
                 "tier_badge": ev["sp_tier"] if (not ev["pick_home"]) else sp_opp_badge,
                 "divergence_quarantined": ev["divergence_quarantined"],
+                "is_gold_mine": _sp_gm_a, "gold_mine_tier": ev.get("sp_gold_mine_tier", "") if _sp_gm_a else "",
+                "gold_mine_label": ev.get("sp_gold_mine_label", "") if _sp_gm_a else "", "gold_mine_meta": ev.get("sp_gold_mine_meta") if _sp_gm_a else None,
+                "is_apex_stack": _sp_ax_a, "apex_tier": ev.get("sp_apex_tier", "") if _sp_ax_a else "",
+                "apex_label": ev.get("sp_apex_label", "") if _sp_ax_a else "", "apex_meta": ev.get("sp_apex_meta") if _sp_ax_a else None,
+                "apex_layers": int(ev.get("sp_apex_layers", 0) or 0) if _sp_ax_a else 0,
                 "conv_tier": ev["conv_tier"] if (not ev["pick_home"]) else "",
                 "conv_label": ev["conv_label"] if (not ev["pick_home"]) else "",
                 "conv_priority": ev["conv_priority"] if (not ev["pick_home"]) else 0.0,
@@ -2684,6 +2700,11 @@ def build_hoops_payload(free_only=False):
                 "base_odds_over": mkt["over_odds"], "base_odds_under": mkt["under_odds"],
                 "tier_badge": ev["tot_tier"],
                 "divergence_quarantined": ev["tot_divergence_quarantined"],
+                "is_gold_mine": _tot_gm, "gold_mine_tier": ev.get("tot_gold_mine_tier", "") if _tot_gm else "",
+                "gold_mine_label": ev.get("tot_gold_mine_label", "") if _tot_gm else "", "gold_mine_meta": ev.get("tot_gold_mine_meta") if _tot_gm else None,
+                "is_apex_stack": _tot_ax, "apex_tier": ev.get("tot_apex_tier", "") if _tot_ax else "",
+                "apex_label": ev.get("tot_apex_label", "") if _tot_ax else "", "apex_meta": ev.get("tot_apex_meta") if _tot_ax else None,
+                "apex_layers": int(ev.get("tot_apex_layers", 0) or 0) if _tot_ax else 0,
                 "conv_tier": "TOT_SMASH" if ev["tot_tier"] == "SMASH" else "",
                 "conv_label": ev["tot_trigger_label"],
                 "conv_priority": ev["tot_priority"],
@@ -2802,6 +2823,8 @@ def build_hoops_payload(free_only=False):
                 "tot_dir": ev["tot_dir"], "tot_win_prob": ev["tot_win_prob"],
                 "tot_ev_pct": ev["tot_ev_pct"], "tot_tier": ev["tot_tier"],
                 "tot_trigger_label": ev["tot_trigger_label"], "tot_priority": ev["tot_priority"],
+                "is_gold_mine": bool(ev.get("sp_is_gold_mine")), "is_apex_stack": bool(ev.get("sp_is_apex_stack")),
+                "tot_is_gold_mine": bool(ev.get("tot_is_gold_mine")), "tot_is_apex_stack": bool(ev.get("tot_is_apex_stack")),
                 "safe_cushion": ev["safe_cushion"],
             },
             "props_board": props_board,
@@ -3071,7 +3094,7 @@ def build_hoops_payload(free_only=False):
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v337.9_ncaab_human_why_tight_nonconf_t3m_lock_live_carry_free_ml_clv_6pack",
+            "telemetry_version": "v338.0_ncaab_bread_butter_smash_unified_proj_apex_gm_6pack",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
             "key_1_credits_remaining": key_balances.get("key_1_remaining"),
