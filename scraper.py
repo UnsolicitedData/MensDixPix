@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE -- DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v254.0 -- ALL-3-LEAGUE BREAKING WIRE (NFL + NCAAF PER-TEAM ESPN NEWS + GOOGLE NEWS RSS + ACTIVE CLEARED OVERRIDE + MARKET-SANITY QB GUARD) (PER-TEAM ESPN NEWS + GOOGLE NEWS RSS + ACTIVE CLEARED OVERRIDE + MARKET-SANITY QB GUARD) + TRADE-WIND/SHOWER WEATHER FIX + TRI-ENGINE BREAD-AND-BUTTER SMASH + TOL@GASO BADGE-SIDE LOCK + APEX/GM PROPS FORWARD + T-3M PRE-KICKOFF CARD & LEDGER LOCK FIREWALL + PRESERVED PRE-KICK LOCK TIMESTAMPS + TIER-FIRST SWEET-SPOT 6-PACK & ZERO-DUP SLOT LOCK +  30-MIN NOAA METAR/SPECI & NWS ALERTS LOCAL WEATHER VERIFY + 2.3MM/HR STORM RULE + --WEATHER-REFRESH | FAIL-CLOSED ESPN-ROSTER BOWL WIRE + STALE GHOST PURGE + ZERO-BLEED FOOTBALL FIREWALL | 25-YR EB CLIFFS + CALIBRATED DIAMOND DOG ML + COMBINATORIC ANCHOR + k_ML=0.140 | NCAAF v253.1 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
+DIXPIX QUANTITATIVE ENGINE -- DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v254.1 -- IMMUTABLE THURSDAY 6-PACK LOCK + SMASH-ONLY VAULT GUARD + SELF-HEALING 6-PACK AUDIT + ALL-3-LEAGUE BREAKING WIRE (NFL + NCAAF PER-TEAM ESPN NEWS + GOOGLE NEWS RSS + ACTIVE CLEARED OVERRIDE + MARKET-SANITY QB GUARD) (PER-TEAM ESPN NEWS + GOOGLE NEWS RSS + ACTIVE CLEARED OVERRIDE + MARKET-SANITY QB GUARD) + TRADE-WIND/SHOWER WEATHER FIX + TRI-ENGINE BREAD-AND-BUTTER SMASH + TOL@GASO BADGE-SIDE LOCK + APEX/GM PROPS FORWARD + T-3M PRE-KICKOFF CARD & LEDGER LOCK FIREWALL + PRESERVED PRE-KICK LOCK TIMESTAMPS + TIER-FIRST SWEET-SPOT 6-PACK & ZERO-DUP SLOT LOCK +  30-MIN NOAA METAR/SPECI & NWS ALERTS LOCAL WEATHER VERIFY + 2.3MM/HR STORM RULE + --WEATHER-REFRESH | FAIL-CLOSED ESPN-ROSTER BOWL WIRE + STALE GHOST PURGE + ZERO-BLEED FOOTBALL FIREWALL | 25-YR EB CLIFFS + CALIBRATED DIAMOND DOG ML + COMBINATORIC ANCHOR + k_ML=0.140 | NCAAF v253.1 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -5860,9 +5860,40 @@ def _build_pre_kick_snapshot(g, locked_at_iso):
         }
     }
 
-def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by_gid=None, old_games=None):
+def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by_gid=None, old_games=None, weekly_6pack_lock=None):
     entries = scrub_live_poisoned_entries(deduplicate_ledger_entries(ledger.get("entries", {})), now_utc)
     porkys_by_gid = porkys_by_gid or {}
+    locked_6pack_by_key = {}
+    locked_6pack_by_pair = {}
+    if isinstance(weekly_6pack_lock, dict) and weekly_6pack_lock.get("is_locked"):
+        for _lkp in (weekly_6pack_lock.get("picks") or []):
+            if not isinstance(_lkp, dict):
+                continue
+            if str(_lkp.get("locked_tier_badge") or "").upper() != "SMASH":
+                continue
+            _lk_gid = str(_lkp.get("game_id") or "").strip()
+            _lk_mkt = str(_lkp.get("market_type") or "").strip().lower()
+            if _lk_gid and _lk_mkt in ("spread", "total"):
+                locked_6pack_by_key[(_lk_gid, _lk_mkt)] = _lkp
+                _lk_lg = str(_lkp.get("league") or ("NCAA" if _lk_gid.startswith("NCAA_") else "NFL")).upper()
+                _m_parts = [p.strip() for p in str(_lkp.get("matchup") or "").split("@")]
+                if len(_m_parts) == 2 and _m_parts[0] and _m_parts[1]:
+                    _lk_pair = (_lk_lg, tuple(sorted((_norm_fb_code(_m_parts[0]), _norm_fb_code(_m_parts[1])))), _lk_mkt)
+                    locked_6pack_by_pair[_lk_pair] = _lkp
+
+    def _lookup_locked_6pack(gid_q, lg_q, away_q, home_q, mkt_q, comm_q=""):
+        hit = locked_6pack_by_key.get((gid_q, mkt_q))
+        if hit:
+            return hit
+        pk = (str(lg_q or "NFL").upper(), tuple(sorted((_norm_fb_code(away_q), _norm_fb_code(home_q)))), mkt_q)
+        cand = locked_6pack_by_pair.get(pk)
+        if not cand:
+            return None
+        c_dt = _parse_iso_dt_utc(comm_q)
+        l_dt = _parse_iso_dt_utc(cand.get("commence_time", ""))
+        if c_dt and l_dt and abs((c_dt - l_dt).total_seconds()) > 48 * 3600:
+            return None
+        return cand
     game_lookup_by_gid = {}
     for og in (old_games or []):
         if isinstance(og, dict) and og.get("game_id"):
@@ -5895,6 +5926,85 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
             key=lambda x: (1 if float(x.get("model_win_prob", 0.0)) >= 0.50 else 0, float(x.get("model_win_prob", 0.0)), float(x.get("ev_pct", -100.0)))
         )
         best_total = total_props[0] if total_props else None
+
+        # v254.1 IMMUTABLE THURSDAY 6-PACK LOCK GUARD:
+        # If this game's spread/total was frozen as a Thursday SMASH 6-Pack pick, NEVER let a late injury
+        # wire or line move silently flip the team or degrade the locked SMASH receipt into a TEASE in the Vault!
+        _lk_sp = _lookup_locked_6pack(gid, g.get("league", "NFL"), g.get("away_team", ""), g.get("home_team", ""), "spread", commence_str)
+        if _lk_sp:
+            _lk_sp_tm = _norm_fb_code(_lk_sp.get("pick_team", ""))
+            _live_sp_side_tm = _norm_fb_code(g["home_team"] if best_spread["player"].startswith(f"{g['home_team']} ") else g["away_team"])
+            _lk_prop = next((p for p in spread_props if _norm_fb_code(g["home_team"] if p["player"].startswith(f"{g['home_team']} ") else g["away_team"]) == _lk_sp_tm), None)
+            _base_sp = dict(_lk_prop) if _lk_prop else dict(best_spread)
+            _lk_line = float(_lk_sp.get("locked_line", _base_sp.get("base_line", 0.0)))
+            _lk_odds = int(_lk_sp.get("locked_odds", _base_sp.get("base_odds_over", -110)) or -110)
+            _lk_proj = float(_lk_sp.get("locked_proj", _base_sp.get("projected_mean_mu", _lk_line)))
+            _lk_wp = max(0.50, min(0.99, float(_lk_sp.get("locked_win_pct", _base_sp.get("model_win_prob", 0.5) * 100.0)) / 100.0))
+            _lk_ev = float(_lk_sp.get("locked_ev_pct", _base_sp.get("ev_pct", 0.0)))
+            _sp_flipped = (_live_sp_side_tm != _lk_sp_tm) or bool(_base_sp.get("late_side_flip", False))
+            _live_close_ln = float(_base_sp.get("base_line", _lk_line))
+            _live_close_proj = float(_base_sp.get("projected_mean_mu", _lk_proj))
+            _live_close_tier = str(_base_sp.get("tier_badge", ""))
+            _lk_opp = g["away_team"] if _lk_sp_tm == _norm_fb_code(g["home_team"]) else g["home_team"]
+            _lk_pfx = "vs" if _lk_sp_tm == _norm_fb_code(g["home_team"]) else "@"
+            _lk_ka = get_dedicated_engine(g.get("league", "NFL")).key_alt(_lk_line, _lk_proj, _lk_odds)
+            _base_sp.update({
+                "player": _lk_sp.get("pick_label") or f"{_lk_sp_tm} Spread ({'+' if _lk_line > 0 else ''}{_lk_line}) ({_lk_sp_tm} {_lk_pfx} {_lk_opp})",
+                "base_line": _lk_line,
+                "base_odds_over": _lk_odds,
+                "projected_mean_mu": _lk_proj,
+                "model_win_prob": round(_lk_wp, 4),
+                "ev_pct": _lk_ev,
+                "tier_badge": "SMASH",
+                "flagship_slot": _lk_sp.get("slot", ""),
+                "key_alt_line": _lk_ka["alt_line"],
+                "key_alt_odds": _lk_ka["alt_odds"],
+                "key_alt_label": _lk_ka["alt_str"],
+                "key_alt_mer": _lk_ka["mer"],
+                "key_alt_win_pct": _lk_ka["alt_win_pct"],
+                "key_alt_ev_pct": _lk_ka["alt_ev_pct"],
+                "late_side_flip": _sp_flipped,
+                "live_closing_line": _live_close_ln,
+                "live_closing_proj": _live_close_proj,
+                "live_closing_tier": _live_close_tier,
+            })
+            if _sp_flipped or float(_base_sp.get("balls_deep_proj", _lk_proj)) > _lk_line:
+                _base_sp["balls_deep_proj"] = _lk_proj
+                _base_sp["balls_deep_win_prob"] = round(_lk_wp, 4)
+                _base_sp["balls_deep_ev_pct"] = _lk_ev
+            best_spread = _base_sp
+
+        _lk_tot = _lookup_locked_6pack(gid, g.get("league", "NFL"), g.get("away_team", ""), g.get("home_team", ""), "total", commence_str)
+        if _lk_tot and best_total:
+            _bt = dict(best_total)
+            _lkt_line = float(_lk_tot.get("locked_line", _bt.get("base_line", 45.0)))
+            _lkt_odds = int(_lk_tot.get("locked_odds", _bt.get("base_odds_over", -110)) or -110)
+            _lkt_proj = float(_lk_tot.get("locked_proj", _bt.get("projected_mean_mu", _lkt_line)))
+            _lkt_wp = max(0.50, min(0.99, float(_lk_tot.get("locked_win_pct", _bt.get("model_win_prob", 0.5) * 100.0)) / 100.0))
+            _lkt_ev = float(_lk_tot.get("locked_ev_pct", _bt.get("ev_pct", 0.0)))
+            _lkt_dir = "U" if _lkt_proj < _lkt_line else "O"
+            _live_t_dir = "U" if float(_bt.get("projected_mean_mu", _lkt_proj)) < float(_bt.get("base_line", _lkt_line)) else "O"
+            _tot_flipped = (_live_t_dir != _lkt_dir) or bool(_bt.get("late_side_flip", False))
+            _bt.update({
+                "player": _lk_tot.get("pick_label") or f"{g['away_team']}@{g['home_team']} Total ({_lkt_dir} {_lkt_line}) ({g['away_team']} @ {g['home_team']})",
+                "base_line": _lkt_line,
+                "base_odds_over": _lkt_odds,
+                "projected_mean_mu": _lkt_proj,
+                "model_win_prob": round(_lkt_wp, 4),
+                "ev_pct": _lkt_ev,
+                "tier_badge": "SMASH",
+                "flagship_slot": _lk_tot.get("slot", ""),
+                "late_side_flip": _tot_flipped,
+                "live_closing_line": float(_bt.get("base_line", _lkt_line)),
+                "live_closing_proj": float(_bt.get("projected_mean_mu", _lkt_proj)),
+                "live_closing_tier": str(_bt.get("tier_badge", "")),
+            })
+            if _tot_flipped:
+                _bt["balls_deep_proj"] = _lkt_proj
+                _bt["balls_deep_win_prob"] = round(_lkt_wp, 4)
+                _bt["balls_deep_ev_pct"] = _lkt_ev
+                _bt["key_alt_dir"] = _lkt_dir
+            best_total = _bt
         # v250.2 NO-FLIP ML LOCK: Always lock the model's actual >50% outright winner!
         # Every >50% outright Vegas underdog (NFL & NCAA) is a Raw Dog (is_upset_pick=True); 58.7% gates underdog ML SMASH for both leagues.
         best_ml = max(ml_props, key=lambda x: float(x.get("model_win_prob", 0.0))) if ml_props else None
@@ -5985,7 +6095,9 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 "is_diamond": bool(best_spread.get("is_diamond", False)),
                 "conv_tier": best_spread.get("conv_tier", ""),
                 "conv_label": best_spread.get("conv_label", ""),
-                "flagship_slot": "" if (best_spread.get("tier_badge") == "DIVERGENCE" or best_spread.get("divergence_quarantined") or best_spread.get("conv_tier") in ("BOWL_DOG_GUARD", "NY6_CFP_GUARD")) else best_spread.get("flagship_slot", ""),
+                "flagship_slot": "" if (best_spread.get("tier_badge") != "SMASH" or best_spread.get("divergence_quarantined") or best_spread.get("conv_tier") in ("BOWL_DOG_GUARD", "NY6_CFP_GUARD")) else best_spread.get("flagship_slot", ""),
+                "late_side_flip": bool(best_spread.get("late_side_flip", False)),
+                "live_closing_line": best_spread.get("live_closing_line"),
                 "result_tip": "PENDING",
                 "result_balls_deep": "PENDING",
                 "result_key_alt": "PENDING"
@@ -6018,7 +6130,9 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                     "is_diamond": bool(best_total.get("is_diamond", False)),
                     "conv_tier": best_total.get("conv_tier", ""),
                     "conv_label": best_total.get("conv_label", ""),
-                    "flagship_slot": "" if (best_total.get("tier_badge") == "DIVERGENCE" or best_total.get("divergence_quarantined")) else best_total.get("flagship_slot", ""),
+                    "flagship_slot": "" if (best_total.get("tier_badge") != "SMASH" or best_total.get("divergence_quarantined")) else best_total.get("flagship_slot", ""),
+                    "late_side_flip": bool(best_total.get("late_side_flip", False)),
+                    "live_closing_line": best_total.get("live_closing_line"),
                     "result_tip": "PENDING",
                     "result_balls_deep": "PENDING",
                     "result_safe_total": "PENDING"
@@ -6570,6 +6684,140 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
         c_sp = math.floor(s_line - 3.0) + 0.5
         s_rec["bd_alt_label"] = f"Alt {'+' if c_sp > 0 else ''}{c_sp:.1f} (+145)"
         s_rec["bd_alt_ev_pct"] = calc_ev_pct(lg_eng_s.win_prob(c_sp - bd_sp), 145)
+
+    # v254.1 SELF-HEALING 6-PACK VAULT INTEGRITY AUDIT:
+    # 1) Never allow a non-SMASH (TEASE / PASS / DIVERGENCE) record to sit inside the Flagship 6-Pack Vault.
+    # 2) If weekly_6pack_lock holds an immutable Thursday SMASH pick for that game (e.g. WYO@TULN flipped or degraded
+    #    before kickoff), restore the exact Thursday SMASH receipt & trigger clean re-grading against final_score;
+    #    otherwise strip the bogus flagship_slot so negative-EV TEASE rows never pollute the 6-Pack record!
+    _healed_6pack_cnt = 0
+    for _hgid, _hent in entries.items():
+        if not isinstance(_hent, dict) or _hgid == "nfl_mnf_lac_bal_2026_w10":
+            continue
+        _h_lg = str(_hent.get("league") or ("NCAA" if str(_hgid).startswith("NCAA_") else "NFL")).upper()
+        _h_away = _norm_fb_code(_hent.get("away_team", ""))
+        _h_home = _norm_fb_code(_hent.get("home_team", ""))
+        _h_comm = str(_hent.get("commence_time") or "")
+        _h_eng = get_dedicated_engine(_h_lg)
+
+        # Spread 6-Pack Audit
+        _hsr = _hent.get("spread_record")
+        if isinstance(_hsr, dict):
+            _lk_sp_h = _lookup_locked_6pack(_hgid, _h_lg, _h_away, _h_home, "spread", _h_comm)
+            _cur_slot_s = str(_hsr.get("flagship_slot") or "").strip()
+            _cur_tier_s = str(_hsr.get("tier_badge") or "").upper()
+            _cur_tm_s = _norm_fb_code(_hsr.get("pick_team") or "")
+            _lk_tm_s = _norm_fb_code(_lk_sp_h.get("pick_team") or "") if _lk_sp_h else ""
+            _needs_sp_restore = bool(
+                _lk_sp_h and _lk_tm_s and (
+                    (_cur_tm_s != _lk_tm_s)
+                    or (_cur_tier_s != "SMASH")
+                    or (not _cur_slot_s)
+                )
+            )
+            if _needs_sp_restore:
+                _r_ln = float(_lk_sp_h.get("locked_line", _hsr.get("vegas_closing_line", 0.0)))
+                _r_od = int(_lk_sp_h.get("locked_odds", _hsr.get("odds", -110)) or -110)
+                _r_pr = float(_lk_sp_h.get("locked_proj", _r_ln))
+                _r_wp = max(50.0, min(99.0, float(_lk_sp_h.get("locked_win_pct", 57.62))))
+                _r_ev = float(_lk_sp_h.get("locked_ev_pct", 10.0))
+                _r_opp = _h_away if _lk_tm_s == _h_home else _h_home
+                _r_pfx = "vs" if _lk_tm_s == _h_home else "@"
+                _r_ka = _h_eng.key_alt(_r_ln, _r_pr, _r_od)
+                _r_csp = math.floor(_r_ln - 3.0) + 0.5
+                _hsr.update({
+                    "pick_label": _lk_sp_h.get("pick_label") or f"{_lk_tm_s} Spread ({'+' if _r_ln > 0 else ''}{_r_ln}) ({_lk_tm_s} {_r_pfx} {_r_opp})",
+                    "pick_team": _lk_tm_s,
+                    "vegas_closing_line": _r_ln,
+                    "odds": _r_od,
+                    "tip_proj": _r_pr,
+                    "tip_win_pct": round(_r_wp, 2),
+                    "tip_ev_pct": _r_ev,
+                    "balls_deep_proj": _r_pr,
+                    "balls_deep_win_pct": round(_r_wp, 2),
+                    "balls_deep_ev_pct": _r_ev,
+                    "key_alt_line": _r_ka["alt_line"],
+                    "key_alt_odds": _r_ka["alt_odds"],
+                    "key_alt_label": _r_ka["alt_str"],
+                    "key_alt_mer": _r_ka["mer"],
+                    "key_alt_win_pct": _r_ka["alt_win_pct"],
+                    "key_alt_ev_pct": _r_ka["alt_ev_pct"],
+                    "bd_alt_label": f"Alt {'+' if _r_csp > 0 else ''}{_r_csp:.1f} (+145)",
+                    "bd_alt_ev_pct": calc_ev_pct(_h_eng.win_prob(_r_csp - _r_pr), 145),
+                    "tier_badge": "SMASH",
+                    "flagship_slot": _lk_sp_h.get("slot", _cur_slot_s),
+                    "late_side_flip": (_cur_tm_s != _lk_tm_s),
+                    "result_tip": "PENDING",
+                    "result_balls_deep": "PENDING",
+                    "result_key_alt": "PENDING",
+                    "miss_by_pts": None,
+                })
+                _healed_6pack_cnt += 1
+                print(f"[6-PACK VAULT SELF-HEAL] Restored locked Thu SMASH on {_hgid}: {_cur_tm_s} ({_cur_tier_s}) -> {_lk_tm_s} ({_r_ln:+.1f} SMASH, {_hsr['flagship_slot']})")
+            elif _cur_slot_s and _cur_tier_s != "SMASH":
+                print(f"[6-PACK VAULT SELF-HEAL] Stripped illegal non-SMASH slot '{_cur_slot_s}' from {_hgid} ({_cur_tm_s} {_cur_tier_s}, EV={_hsr.get('tip_ev_pct')}%)")
+                _hsr["flagship_slot"] = ""
+                _healed_6pack_cnt += 1
+
+        # Total 6-Pack Audit
+        _htr = _hent.get("total_record")
+        if isinstance(_htr, dict):
+            _lk_tot_h = _lookup_locked_6pack(_hgid, _h_lg, _h_away, _h_home, "total", _h_comm)
+            _cur_slot_t = str(_htr.get("flagship_slot") or "").strip()
+            _cur_tier_t = str(_htr.get("tier_badge") or "").upper()
+            _cur_dir_t = str(_htr.get("tip_direction") or "").upper()
+            _lk_dir_t = ("U" if float(_lk_tot_h.get("locked_proj", 0.0)) < float(_lk_tot_h.get("locked_line", 0.0)) else "O") if _lk_tot_h else ""
+            _needs_tot_restore = bool(
+                _lk_tot_h and (
+                    (_cur_dir_t != _lk_dir_t)
+                    or (_cur_tier_t != "SMASH")
+                    or (not _cur_slot_t)
+                )
+            )
+            if _needs_tot_restore:
+                _rt_ln = float(_lk_tot_h.get("locked_line", _htr.get("vegas_closing_line", 45.0)))
+                _rt_od = int(_lk_tot_h.get("locked_odds", _htr.get("odds", -110)) or -110)
+                _rt_pr = float(_lk_tot_h.get("locked_proj", _rt_ln))
+                _rt_wp = max(50.0, min(99.0, float(_lk_tot_h.get("locked_win_pct", 57.62))))
+                _rt_ev = float(_lk_tot_h.get("locked_ev_pct", 10.0))
+                _s_ln_r = (math.floor(_rt_ln + 4.0) + 0.5) if _lk_dir_t == "U" else (math.floor(_rt_ln - 4.0) + 0.5)
+                _s_ed_r = (_s_ln_r - _rt_pr) if _lk_dir_t == "U" else (_rt_pr - _s_ln_r)
+                _s_pr_r = min(0.94, max(0.55, _h_eng.total_win_prob(_s_ed_r)))
+                _htr.update({
+                    "pick_label": _lk_tot_h.get("pick_label") or f"{_h_away}@{_h_home} Total ({_lk_dir_t} {_rt_ln}) ({_h_away} @ {_h_home})",
+                    "vegas_closing_line": _rt_ln,
+                    "odds": _rt_od,
+                    "tip_proj": _rt_pr,
+                    "tip_direction": _lk_dir_t,
+                    "tip_win_pct": round(_rt_wp, 2),
+                    "tip_ev_pct": _rt_ev,
+                    "balls_deep_proj": _rt_pr,
+                    "balls_deep_direction": _lk_dir_t,
+                    "balls_deep_win_pct": round(_rt_wp, 2),
+                    "balls_deep_ev_pct": _rt_ev,
+                    "safe_total_line": _s_ln_r,
+                    "safe_total_dir": _lk_dir_t,
+                    "safe_total_odds": -175,
+                    "safe_total_label": f"Alt {_lk_dir_t} {_s_ln_r:.1f} (-175)",
+                    "safe_total_win_pct": round(_s_pr_r * 100.0, 1),
+                    "safe_total_ev_pct": calc_ev_pct(_s_pr_r, -175),
+                    "tier_badge": "SMASH",
+                    "flagship_slot": _lk_tot_h.get("slot", _cur_slot_t),
+                    "late_side_flip": (_cur_dir_t != _lk_dir_t),
+                    "result_tip": "PENDING",
+                    "result_balls_deep": "PENDING",
+                    "result_safe_total": "PENDING",
+                    "miss_by_pts": None,
+                })
+                _healed_6pack_cnt += 1
+                print(f"[6-PACK VAULT SELF-HEAL] Restored locked Thu Total SMASH on {_hgid}: {_cur_dir_t} ({_cur_tier_t}) -> {_lk_dir_t} {_rt_ln} SMASH")
+            elif _cur_slot_t and _cur_tier_t != "SMASH":
+                print(f"[6-PACK VAULT SELF-HEAL] Stripped illegal non-SMASH Total slot '{_cur_slot_t}' from {_hgid} ({_cur_tier_t})")
+                _htr["flagship_slot"] = ""
+                _healed_6pack_cnt += 1
+
+    if _healed_6pack_cnt:
+        print(f"[6-PACK VAULT SELF-HEAL] Repaired {_healed_6pack_cnt} Flagship 6-Pack ledger integrity issue(s).")
 
     for gid, entry in entries.items():
         e_lg = entry.get("league") or ("NCAA" if gid.startswith("NCAA_") else "NFL")
@@ -8173,8 +8421,11 @@ def build_master_payload(free_only=False):
         weekly_6pack_lock = json.loads(json.dumps(prev_lock))
         weekly_6pack_lock["last_checked_utc"] = now_iso
         shift_cnt = 0
-        # Re-stamp locked slots onto live games & evaluate Late Weather Shift + CLV without dropping picks!
+        flip_cnt = 0
+        # Re-stamp locked SMASH slots onto live games & evaluate Late Weather Shift + Late Side Flip without ever flipping teams!
         for lk_item in weekly_6pack_lock.get("picks", []):
+            if str(lk_item.get("locked_tier_badge") or "").upper() != "SMASH":
+                continue
             lgid = lk_item.get("game_id")
             live_g = games_by_gid_live.get(lgid)
             if not live_g:
@@ -8186,31 +8437,49 @@ def build_master_payload(free_only=False):
                 shift_cnt += 1
                 live_g["late_weather_shift"] = True
                 live_g["late_weather_shift_note"] = shift_note
-            # Match locked market prop on live game & re-attach frozen Thursday slot
+            # Match locked market prop on live game & re-attach frozen Thursday slot strictly to locked side
             mk_t = lk_item.get("market_type")
-            lk_tm = lk_item.get("pick_team")
+            lk_tm = _norm_fb_code(lk_item.get("pick_team") or "")
             matched_p = None
             for lp in (live_g.get("props_board") or []):
                 if lp.get("market_type") != mk_t:
                     continue
+                lp["flagship_slot"] = ""
                 if mk_t == "total":
                     matched_p = lp
-                    break
-                if mk_t == "spread" and lk_tm and str(lp.get("player", "")).startswith(f"{lk_tm} "):
-                    matched_p = lp
-                    break
+                elif mk_t == "spread" and lk_tm:
+                    _lp_tm = _norm_fb_code(live_g["home_team"] if str(lp.get("player", "")).startswith(f"{live_g['home_team']} ") else live_g["away_team"])
+                    if _lp_tm == lk_tm:
+                        matched_p = lp
             if matched_p and matched_p.get("tier_badge") != "DIVERGENCE" and not matched_p.get("divergence_quarantined") and matched_p.get("conv_tier") not in ("BOWL_DOG_GUARD", "NY6_CFP_GUARD"):
+                late_flip = bool(
+                    (mk_t == "spread" and float(matched_p.get("model_win_prob", 0.5)) < 0.50)
+                    or (mk_t == "total" and (
+                        (float(lk_item.get("locked_proj", 0.0)) < float(lk_item.get("locked_line", 0.0)))
+                        != (float(matched_p.get("projected_mean_mu", 0.0)) < float(matched_p.get("base_line", 0.0)))
+                    ))
+                )
+                flip_note = f"Late Side Flip since Thu Lock (Locked {lk_item.get('pick_team')} {lk_item.get('locked_line')})" if late_flip else ""
+                if late_flip:
+                    flip_cnt += 1
+                    live_g["late_side_flip"] = True
+                    live_g["late_side_flip_note"] = flip_note
                 matched_p["flagship_slot"] = lk_item.get("slot", "")
                 matched_p["locked_thursday_line"] = lk_item.get("locked_line")
                 matched_p["locked_thursday_proj"] = lk_item.get("locked_proj")
                 matched_p["locked_thursday_ev_pct"] = lk_item.get("locked_ev_pct")
+                matched_p["locked_thursday_tier"] = "SMASH"
+                matched_p["late_side_flip"] = late_flip
+                matched_p["late_side_flip_note"] = flip_note
                 matched_p["late_weather_shift"] = shifted
                 matched_p["late_weather_shift_note"] = shift_note
                 lk_item["live_line"] = matched_p.get("base_line")
                 lk_item["live_proj"] = matched_p.get("projected_mean_mu")
                 lk_item["live_ev_pct"] = matched_p.get("ev_pct")
                 lk_item["live_tier_badge"] = matched_p.get("tier_badge")
-        print(f"[Thursday 6-Pack Lock] Preserved {len(weekly_6pack_lock.get('picks', []))} frozen picks for {cur_week_key} (Late Weather Shifts: {shift_cnt}).", flush=True)
+                lk_item["late_side_flip"] = late_flip
+                lk_item["late_side_flip_note"] = flip_note
+        print(f"[Thursday 6-Pack Lock] Preserved {len(weekly_6pack_lock.get('picks', []))} frozen picks for {cur_week_key} (Late Weather Shifts: {shift_cnt} | Late Side Flips: {flip_cnt}).", flush=True)
     else:
         # Only reserve already-used slot numbers from entries inside the ACTIVE Thu-Mon lock window
         # (so Mon/Tue/Wed early bowls like STAN@ORST never steal Slot #4 from Thursday's fresh 6-Pack preview!)
@@ -8233,8 +8502,12 @@ def build_master_payload(free_only=False):
                     if _m_sl:
                         _used_slot_nums.add(int(_m_sl.group(1)))
         _open_slots = [n for n in range(1, 7) if n not in _used_slot_nums]
+        selected_six_smash = [
+            (gid, g_obj, p) for (gid, g_obj, p) in selected_six
+            if p.get("tier_badge") == "SMASH" and not p.get("divergence_quarantined")
+        ]
         locked_picks_list = []
-        for idx, (gid, g_obj, p) in zip(_open_slots, selected_six):
+        for idx, (gid, g_obj, p) in zip(_open_slots, selected_six_smash):
             slot_lbl = f"MÉNAGE À TROIS #{idx}" if idx <= 3 else f"6-PACK FLEX #{idx}"
             p["flagship_slot"] = slot_lbl
             p_team = g_obj["home_team"] if (p["market_type"] == "spread" and str(p.get("player", "")).startswith(f"{g_obj['home_team']} ")) else (g_obj["away_team"] if p["market_type"] == "spread" else f"{g_obj['away_team']}/{g_obj['home_team']}")
@@ -8498,7 +8771,7 @@ def build_master_payload(free_only=False):
         print(f"[WHY Engine] Attached deterministic WHY receipts to {_why_cnt} NFL/NCAA game(s) ($0).")
 
     existing_ledger = old_payload.get("historical_ledger") if isinstance(old_payload.get("historical_ledger"), dict) else {"entries": {}, "summary": {}}
-    updated_ledger = update_and_grade_ledger(existing_ledger, games_slate, espn_scores, now_utc, porkys_by_gid, old_games=old_games)
+    updated_ledger = update_and_grade_ledger(existing_ledger, games_slate, espn_scores, now_utc, porkys_by_gid, old_games=old_games, weekly_6pack_lock=weekly_6pack_lock)
 
     dynamic_week = dynamic_week_cur
 
@@ -8507,7 +8780,7 @@ def build_master_payload(free_only=False):
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v253.8_human_why_bowl_guard_wk16_6pack_slotfix_nfl2532_ncaa115",
+            "telemetry_version": "v254.1_immutable_6pack_lock_smash_vault_guard_nfl2535_ncaa121",
             "odds_api_key_slot": ODDS_API_STATUS.get("key_slot"),
             "odds_api_credits_remaining": ODDS_API_STATUS.get("credits_remaining"),
             "key_1_credits_remaining": ODDS_API_STATUS.get("key_1_remaining"),
