@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NFL_NCAA",
     "week": 16,
-    "last_updated": "2026-12-24T22:41:18Z",
+    "last_updated": "2026-12-24T23:11:20Z",
     "telemetry_version": "v253.8_human_why_bowl_guard_wk16_6pack_slotfix_nfl2532_ncaa115",
     "odds_api_key_slot": "THESCORE_FREE_MODE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -49,7 +49,7 @@
       "Kentucky Wildcats",
       "Wisconsin Badgers"
     ],
-    "last_weather_verified": "2026-12-24T22:41:18Z"
+    "last_weather_verified": "2026-12-24T23:11:20Z"
   },
   "weekly_6pack_lock": {
     "week_key": "2026_W16",
@@ -916,7 +916,7 @@
         "lg_tot": 46.23,
         "smooth_wind_drag": -5.18,
         "heavy_storm": true,
-        "wx_tag": "55F/13mph",
+        "wx_tag": "57F/13mph",
         "unit_breakdown": {
           "nfl_regime": "R3_STRETCH",
           "wr_te_rb_vs_sec_pts": -0.39,
@@ -1030,7 +1030,7 @@
       "expected_plays": 123,
       "hfa_base": 1.9416110252,
       "environmental_payload": {
-        "temperature_f": 55.0,
+        "temperature_f": 57.4,
         "wind_mph": 12.5,
         "wind_gusts_mph": 16.0,
         "eff_wind_mph": 13.2,
@@ -1054,13 +1054,13 @@
         "weather_crosscheck": {
           "primary": "NWS+OpenMeteo",
           "nws_weight_pct": 80,
-          "nws_temp_f": 53.7,
+          "nws_temp_f": 56.7,
           "om_temp_f": 60.0,
           "nws_wind_mph": 13.0,
           "om_wind_mph": 10.6,
           "nws_pop_pct": 99,
           "nws_short": "Rain",
-          "temp_diff_f": 6.3,
+          "temp_diff_f": 3.3,
           "wind_diff_mph": 2.4,
           "metar_status": "CONFIRMED_ALERT",
           "metar_station": "",
@@ -1409,7 +1409,7 @@
           "bullets": [
             {
               "tag": "Rough weather at kickoff",
-              "text": "Expect messy football outside \u2014 55\u00b0F, 13 mph winds, heavy rain moving through. That kind of weather kills deep passes and long field goals, knocking roughly 5.2 points off the scoring.",
+              "text": "Expect messy football outside \u2014 57\u00b0F, 13 mph winds, heavy rain moving through. That kind of weather kills deep passes and long field goals, knocking roughly 5.2 points off the scoring.",
               "tone": "cyan"
             },
             {
@@ -77493,7 +77493,7 @@
             }
           },
           "environmental_payload": {
-            "temperature_f": 55.0,
+            "temperature_f": 57.4,
             "wind_mph": 12.5,
             "wind_gusts_mph": 16.0,
             "eff_wind_mph": 13.2,
@@ -77517,13 +77517,13 @@
             "weather_crosscheck": {
               "primary": "NWS+OpenMeteo",
               "nws_weight_pct": 80,
-              "nws_temp_f": 53.7,
+              "nws_temp_f": 56.7,
               "om_temp_f": 60.0,
               "nws_wind_mph": 13.0,
               "om_wind_mph": 10.6,
               "nws_pop_pct": 99,
               "nws_short": "Rain",
-              "temp_diff_f": 6.3,
+              "temp_diff_f": 3.3,
               "wind_diff_mph": 2.4,
               "metar_status": "CONFIRMED_ALERT",
               "metar_station": "",
