@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v273.7 — MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v273.8 — T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -724,6 +724,8 @@ const ESPN_SCORE_CACHE = {
 // LIVE PLAY-BY-PLAY + IN-GAME ODDS SUBSCRIPT ENGINE (v273.3 — READ-ONLY BROWSER OVERLAY)
 // Never mutates data.json, hoops_data.json, pre-game locked lines, or Ledger receipts.
 // ==========================================
+const CARD_LOCK_LEAD_MS = 3 * 60 * 1000; // Freeze pre-game card lines 3 min before kickoff/tip-off
+
 const LIVE_STREAM_CACHE = {
     SCORE_POLL_LIVE_MS: 15000,
     SCORE_POLL_IDLE_MS: 60000,
@@ -736,11 +738,48 @@ const LIVE_STREAM_CACHE = {
     boardCursor: 0,
     boardSyncInFlight: false,
     liveScoreByEventId: {},
+    frozenCardByKey: {},
     pbpByEventId: {},
     oddsByEventId: {},
     pbpCollapsed: false,
     loopStarted: false
 };
+
+function isCardLockedWindow(commenceTimeStr, espnMatch = null, rawGame = null) {
+    if (rawGame && rawGame.is_card_locked) return true;
+    const m = _resolveFreshEspnMatch(espnMatch);
+    if (m && (m.state === "in" || m.state === "post")) return true;
+    const ms = commenceTimeStr ? Date.parse(commenceTimeStr) : NaN;
+    if (!isNaN(ms) && Date.now() >= (ms - CARD_LOCK_LEAD_MS)) return true;
+    return false;
+}
+
+function _applyBrowserCardFreeze(cacheKey, rawGame, espnMatch = null, ledgerFallbackGame = null) {
+    if (!cacheKey || !rawGame) return rawGame;
+    const lockedNow = isCardLockedWindow(rawGame.commence_time, espnMatch, rawGame);
+    const cached = LIVE_STREAM_CACHE.frozenCardByKey[cacheKey];
+    if (!lockedNow) {
+        LIVE_STREAM_CACHE.frozenCardByKey[cacheKey] = rawGame;
+        return rawGame;
+    }
+    if (cached) {
+        return Object.assign({}, cached, { is_card_locked: true });
+    }
+    let chosen = rawGame;
+    if (ledgerFallbackGame) {
+        const startMs = rawGame.commence_time ? Date.parse(rawGame.commence_time) : NaN;
+        const rawLockMs = rawGame.locked_at_utc ? Date.parse(rawGame.locked_at_utc) : NaN;
+        const ledLockMs = ledgerFallbackGame.locked_at_utc ? Date.parse(ledgerFallbackGame.locked_at_utc) : NaN;
+        const rawLooksPostStart = !rawGame.is_card_locked && !isNaN(startMs) && (isNaN(rawLockMs) || rawLockMs > (startMs - 2 * 60000));
+        const ledLooksPreStart = !isNaN(startMs) && !isNaN(ledLockMs) && ledLockMs <= (startMs - 2 * 60000);
+        if (rawLooksPostStart && ledLooksPreStart) {
+            chosen = ledgerFallbackGame;
+        }
+    }
+    const frozen = Object.assign({}, chosen, { is_card_locked: true });
+    LIVE_STREAM_CACHE.frozenCardByKey[cacheKey] = frozen;
+    return frozen;
+}
 
 function _parseClockRemSecLive(displayClock, shortDetail) {
     const sd = String(shortDetail || "").toLowerCase();
@@ -2899,12 +2938,111 @@ function recalculateAndRenderAll(opts = {}) {
     // LIVE CARRY-FORWARD RECOVERY (Football): Resurrect any in-progress NFL/NCAAF game from historical_ledger.entries
     // if an upstream feed dropped it at kickoff so live games stay pinned on the Main Picks board until FINAL!
     const _fbRawGamesWithLive = (() => {
-        const list = [...AppState.rawPayload.games];
+        const ledEnts = (AppState.rawPayload.historical_ledger && AppState.rawPayload.historical_ledger.entries) || {};
+        const _buildFbLedgerFallback = (e, lid) => {
+            if (!e || e.status === "FINAL") return null;
+            const snap = e.pre_kick_snapshot;
+            if (!snap || snap.vegas_home_spread === undefined || snap.vegas_home_spread === null) return null;
+            const lg = String(e.league || (lid.startsWith("NCAA_") ? "NCAA" : "NFL")).toUpperCase();
+            if (lg !== "NFL" && lg !== "NCAA") return null;
+            const ac = cleanTeamCode(e.away_team || "");
+            const hc = cleanTeamCode(e.home_team || "");
+            if (!ac || !hc) return null;
+            const vHsp = Number(snap.vegas_home_spread);
+            const vTot = Number(snap.vegas_total_line || 44.5);
+            const sr = e.spread_record || {};
+            const tr = e.total_record || {};
+            const mr = e.ml_record || {};
+            const spTeam = cleanTeamCode(sr.pick_team || hc);
+            const spIsH = (spTeam === hc);
+            const spTier = sr.tier_badge || "TOO_CLOSE";
+            const totTier = tr.tier_badge || "TOO_CLOSE";
+            const propsB = [
+                {
+                    player: `${hc} Spread (${fmtSigned(vHsp, 1)}) (${hc} vs ${ac})`,
+                    market_type: "spread", base_line: vHsp, base_odds_over: Number(sr.odds || -110), base_odds_under: -110,
+                    tier_badge: spIsH ? spTier : (spTier === "DIVERGENCE" ? "DIVERGENCE" : "TOO_CLOSE"),
+                    divergence_quarantined: (spTier === "DIVERGENCE"),
+                    is_diamond: Boolean(spIsH && sr.is_diamond),
+                    conv_tier: spIsH ? (sr.conv_tier || "") : "",
+                    conv_label: spIsH ? (sr.conv_label || "") : "",
+                    flagship_slot: spIsH ? (sr.flagship_slot || "") : ""
+                },
+                {
+                    player: `${ac} Spread (${fmtSigned(-vHsp, 1)}) (${ac} @ ${hc})`,
+                    market_type: "spread", base_line: -vHsp, base_odds_over: Number(sr.odds || -110), base_odds_under: -110,
+                    tier_badge: !spIsH ? spTier : (spTier === "DIVERGENCE" ? "DIVERGENCE" : "TOO_CLOSE"),
+                    divergence_quarantined: (spTier === "DIVERGENCE"),
+                    is_diamond: Boolean(!spIsH && sr.is_diamond),
+                    conv_tier: !spIsH ? (sr.conv_tier || "") : "",
+                    conv_label: !spIsH ? (sr.conv_label || "") : "",
+                    flagship_slot: !spIsH ? (sr.flagship_slot || "") : ""
+                },
+                {
+                    player: `${ac}@${hc} Total (${tr.tip_direction || "O"} ${vTot}) (${ac} @ ${hc})`,
+                    market_type: "total", base_line: vTot, base_odds_over: Number(tr.odds || -110), base_odds_under: -110,
+                    tier_badge: totTier, divergence_quarantined: (totTier === "DIVERGENCE"),
+                    is_diamond: Boolean(tr.is_diamond),
+                    conv_tier: tr.conv_tier || "", conv_label: tr.conv_label || "",
+                    flagship_slot: tr.flagship_slot || ""
+                }
+            ];
+            if (snap.home_ml_odds !== null && snap.home_ml_odds !== undefined && snap.away_ml_odds !== null && snap.away_ml_odds !== undefined) {
+                const hMl = Math.round(Number(snap.home_ml_odds));
+                const aMl = Math.round(Number(snap.away_ml_odds));
+                propsB.push({
+                    player: `${hc} ML (${hMl > 0 ? "+" : ""}${hMl}) (${hc} vs ${ac})`,
+                    team: hc, market_type: "moneyline", is_away_player: false, base_line: 0,
+                    base_odds_over: hMl, base_odds_under: aMl, is_underdog: (hMl > 0),
+                    tier_badge: (cleanTeamCode(mr.pick_team || "") === hc) ? (mr.tier_badge || "TOO_CLOSE") : "TOO_CLOSE"
+                });
+                propsB.push({
+                    player: `${ac} ML (${aMl > 0 ? "+" : ""}${aMl}) (${ac} @ ${hc})`,
+                    team: ac, market_type: "moneyline", is_away_player: true, base_line: 0,
+                    base_odds_over: aMl, base_odds_under: hMl, is_underdog: (aMl > 0),
+                    tier_badge: (cleanTeamCode(mr.pick_team || "") === ac) ? (mr.tier_badge || "TOO_CLOSE") : "TOO_CLOSE"
+                });
+            }
+            return {
+                game_id: e.game_id || lid, league: lg,
+                is_card_locked: true, locked_at_utc: snap.locked_at_utc || "",
+                home_team: hc, away_team: ac,
+                home_full_name: e.home_full_name || hc, away_full_name: e.away_full_name || ac,
+                commence_time: e.commence_time || "",
+                kickoff_local_hour: snap.kickoff_local_hour || 13,
+                hfa_base: snap.hfa_base, expected_plays: snap.expected_plays || 126,
+                spread_divergence_pts: snap.spread_divergence_pts,
+                divergence_alert: Boolean(snap.divergence_alert),
+                v250_model: snap.v250_model || null,
+                environmental_payload: snap.environmental_payload || {},
+                circadian_payload: snap.circadian_payload || {},
+                team_telemetry: snap.team_telemetry || { home: {}, away: {} },
+                props_board: propsB, _restoredFromLedger: true
+            };
+        };
+        const fbLedByPair = {};
+        Object.keys(ledEnts).forEach(lid => {
+            const e = ledEnts[lid];
+            if (!e || e.status === "FINAL" || !e.pre_kick_snapshot) return;
+            const lg = String(e.league || (lid.startsWith("NCAA_") ? "NCAA" : "NFL")).toUpperCase();
+            const pk = `${lg}_${[cleanTeamCode(e.away_team || ""), cleanTeamCode(e.home_team || "")].sort().join("__")}`;
+            if (!fbLedByPair[pk]) fbLedByPair[pk] = { e, lid };
+        });
+        const list = AppState.rawPayload.games.map(gm => {
+            const lg = String(gm.league || defaultLeague).toUpperCase();
+            const ac = cleanTeamCode(gm.away_team || "");
+            const hc = cleanTeamCode(gm.home_team || "");
+            const pairKey = `${lg}_${[ac, hc].sort().join("__")}`;
+            const dtKey = String(gm.commence_time || "").slice(0, 10);
+            const espnM = getEspnScoreMatch(lg, `${ac} @ ${hc}`, gm.away_full_name || "", gm.home_full_name || "");
+            const ledHit = fbLedByPair[pairKey];
+            const fbFallback = ledHit ? _buildFbLedgerFallback(ledHit.e, ledHit.lid) : null;
+            return _applyBrowserCardFreeze(`FB:${pairKey}:${dtKey}`, gm, espnM, fbFallback);
+        });
         const seenFbPairs = new Set(list.map(gm => {
             const lg = String(gm.league || defaultLeague).toUpperCase();
             return `${lg}_${[cleanTeamCode(gm.away_team || ""), cleanTeamCode(gm.home_team || "")].sort().join("__")}`;
         }));
-        const ledEnts = (AppState.rawPayload.historical_ledger && AppState.rawPayload.historical_ledger.entries) || {};
         const nowMs = Date.now();
         Object.keys(ledEnts).forEach(lid => {
             const e = ledEnts[lid];
@@ -2924,7 +3062,7 @@ function recalculateAndRenderAll(opts = {}) {
             const espnM = getEspnScoreMatch(lg, `${ac} @ ${hc}`, e.away_full_name || "", e.home_full_name || "");
             if (espnM && espnM.state === "post") return;
             const isLiveNow = Boolean(espnM && espnM.state === "in");
-            if (!isLiveNow && !(hrsSince >= 0.0 && hrsSince <= 5.5)) return;
+            if (!isLiveNow && !(hrsSince >= -0.05 && hrsSince <= 5.5)) return;
 
             const vHsp = Number(snap.vegas_home_spread);
             const vTot = Number(snap.vegas_total_line || 44.5);
@@ -3157,6 +3295,8 @@ function recalculateAndRenderAll(opts = {}) {
             const gameRecord = {
                 gameId: game.game_id,
                 league: gameLeague,
+                isCardLocked: Boolean(game.is_card_locked),
+                lockedAtUtc: game.locked_at_utc || "", 
                 isCurrentWeek,
                 weekLabel: inferFootballWeekLabel(game, "Week 11"),
                 matchup: `${cleanAway} @ ${cleanHome}`,
@@ -3719,9 +3859,10 @@ function recalculateAndRenderAll(opts = {}) {
     // Lock Main Stage Flagship 6-Pack & Porky's 5-Pack to pre-kickoff current-week games
     const nowMs = Date.now();
     const isPreKickoffGame = (g) => {
+        if (g.isCardLocked) return false;
         if (!g.commenceTime) return true;
         const kickMs = new Date(g.commenceTime).getTime();
-        return isNaN(kickMs) || kickMs > nowMs;
+        return isNaN(kickMs) || kickMs > (nowMs + CARD_LOCK_LEAD_MS);
     };
     const currentWeekGames = AppState.processedGames.filter(g => g.isCurrentWeek && isPreKickoffGame(g));
     const activeWeekPool = currentWeekGames.length > 0 ? currentWeekGames : AppState.processedGames.filter(isPreKickoffGame);
@@ -3971,6 +4112,8 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
     const { g, spreadProp, totalProp, mlProp } = gameBundle;
     const espnMatch = getEspnScoreMatch(g.league, g.matchup, g.awayFullName, g.homeFullName);
     const isLive = Boolean(espnMatch && espnMatch.state === "in");
+    const isLockedPre = Boolean(!isLive && isCardLockedWindow(g.commenceTime, espnMatch, { is_card_locked: g.isCardLocked }));
+    const preLockBadge = isLockedPre ? `<span class="badge b-muted" title="Card pre-game lines locked 3 min before kickoff">LOCKED</span>` : "";
     const hasSelected = [spreadProp, totalProp, mlProp].some(p => p && p.propKey === AppState.selectedPropKey);
     const slotProp = [spreadProp, totalProp].find(p => p && p.flagshipSlot);
     const slotBadge = slotProp
@@ -4030,7 +4173,7 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
                     <span class="mono" style="font-size:11px; color:var(--text-2); font-weight:600;">
                         ${isLive ? renderLiveScorePillHTML(espnMatch, pickToLiveOpts([spreadProp, totalProp, mlProp].find(x => x && x.propKey === AppState.selectedPropKey) || spreadProp || totalProp || mlProp, "football")) : g.kickoffShort}
                     </span>
-                    ${v252Badge}${slotBadge}${upsetBadge}${favAnchorBadge}${backupKBadge}${txnCardBadge}${optoutBadge}${lateWxBadge}${venueWarnBadge}${customBadge}
+                    ${preLockBadge}${v252Badge}${slotBadge}${upsetBadge}${favAnchorBadge}${backupKBadge}${txnCardBadge}${optoutBadge}${lateWxBadge}${venueWarnBadge}${customBadge}
                 </div>
                 <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                     ${renderWeatherPillHTML(g)}
@@ -8318,7 +8461,48 @@ function recalculateHoopsAndRenderAll() {
             if ((codeSig && seenPairs.has(codeSig)) || seenPairs.has(nameSig)) return;
             if (codeSig) seenPairs.add(codeSig);
             seenPairs.add(nameSig);
-            kept.push(gm);
+            const _espnChk = getHoopsEspnMatch(ac, hc, gm.away_full_name || ac, gm.home_full_name || hc, dtEst);
+            const _freezeKey = `CBB:${codeSig || nameSig}`;
+            const _ledAll = (HoopsState.rawPayload.historical_ledger && HoopsState.rawPayload.historical_ledger.entries) || {};
+            let _ledFallback = null;
+            if (isCardLockedWindow(gm.commence_time, _espnChk, gm) && !LIVE_STREAM_CACHE.frozenCardByKey[_freezeKey]) {
+                const _lEntry = Object.values(_ledAll).find(le => {
+                    if (!le || le.status === "FINAL" || !le.pre_tip_snapshot || !le.pre_tip_snapshot.v250_model) return false;
+                    const lac = canonHoopsCode(le.away_team || "");
+                    const lhc = canonHoopsCode(le.home_team || "");
+                    const ldt = _hoopsEntryEstDate(le);
+                    const lcs = (lac && lhc) ? `${[lac, lhc].sort().join("__")}_${ldt}` : "";
+                    return (codeSig && lcs === codeSig);
+                });
+                if (_lEntry && _lEntry.pre_tip_snapshot) {
+                    const _sn = _lEntry.pre_tip_snapshot;
+                    const _vm = _sn.v250_model || {};
+                    const _vHsp = Number(_sn.vegas_home_sp !== undefined && _sn.vegas_home_sp !== null ? _sn.vegas_home_sp : (_vm.vegas_home_sp || 0));
+                    const _vTot = Number(_sn.vegas_tot !== undefined && _sn.vegas_tot !== null ? _sn.vegas_tot : (_vm.vegas_tot || 144.5));
+                    const _sr = _lEntry.spread_record || {};
+                    const _tr = _lEntry.total_record || {};
+                    const _mr = _lEntry.ml_record || {};
+                    const _pH = (_vm.pick_home !== undefined) ? Boolean(_vm.pick_home) : Boolean(_sr.is_home);
+                    const _spT = String(_sr.tier_badge || _vm.sp_tier || "TOO_CLOSE");
+                    const _totT = String(_tr.tier_badge || _vm.tot_tier || "TOO_CLOSE");
+                    const _spOpp = _spT === "DIVERGENCE" ? "DIVERGENCE" : "TOO_CLOSE";
+                    const _fProps = [
+                        { player: `${hc} Spread (${fmtSigned(_vHsp, 1)})`, team: hc, market_type: "spread", is_home_spread: true, is_away_player: false, base_line: _vHsp, open_line: _sn.open_home_sp ?? null, base_odds_over: -110, base_odds_under: -110, tier_badge: _pH ? _spT : _spOpp, divergence_quarantined: (_spT === "DIVERGENCE"), conv_tier: _pH ? (_vm.conv_tier || "") : "", conv_label: _pH ? (_vm.conv_label || "") : "", conv_priority: _pH ? Number(_vm.conv_priority || 0) : 0 },
+                        { player: `${ac} Spread (${fmtSigned(-_vHsp, 1)})`, team: ac, market_type: "spread", is_home_spread: false, is_away_player: true, base_line: -_vHsp, open_line: (_sn.open_home_sp != null ? -Number(_sn.open_home_sp) : null), base_odds_over: -110, base_odds_under: -110, tier_badge: !_pH ? _spT : _spOpp, divergence_quarantined: (_spT === "DIVERGENCE"), conv_tier: !_pH ? (_vm.conv_tier || "") : "", conv_label: !_pH ? (_vm.conv_label || "") : "", conv_priority: !_pH ? Number(_vm.conv_priority || 0) : 0 },
+                        { player: `${ac}@${hc} Total (${_vm.tot_dir || _tr.direction || "O"} ${_vTot})`, team: hc, market_type: "total", is_away_player: false, base_line: _vTot, open_line: _sn.open_tot ?? null, base_odds_over: -110, base_odds_under: -110, tier_badge: _totT, divergence_quarantined: (_totT === "DIVERGENCE"), conv_tier: _totT === "SMASH" ? "TOT_SMASH" : "", conv_label: _vm.tot_trigger_label || "", conv_priority: Number(_vm.tot_priority || 0) }
+                    ];
+                    if (_mr.ml_odds !== null && _mr.ml_odds !== undefined) {
+                        const _mlTm = canonHoopsCode(_mr.pick_team || hc);
+                        const _mlPx = Math.round(Number(_mr.ml_odds));
+                        _fProps.push({ player: `${_mlTm} ML (${_mlPx > 0 ? "+" : ""}${_mlPx})`, team: _mlTm, market_type: "moneyline", is_away_player: (_mlTm !== hc), base_line: 0, base_odds_over: _mlPx, base_odds_under: -110, is_underdog: (_mlPx > 0), divergence_quarantined: (_spT === "DIVERGENCE"), tier_badge: _spT === "DIVERGENCE" ? "DIVERGENCE" : "" });
+                    }
+                    _ledFallback = Object.assign({}, gm, {
+                        is_card_locked: true, locked_at_utc: _sn.locked_at_utc || "",
+                        v250_model: _vm, props_board: _fProps
+                    });
+                }
+            }
+            kept.push(_applyBrowserCardFreeze(_freezeKey, gm, _espnChk, _ledFallback));
         });
 
         // LIVE CARRY-FORWARD RECOVERY: Resurrect any in-progress Men's CBB game that dropped out of rawPayload.games
@@ -8344,7 +8528,7 @@ function recalculateHoopsAndRenderAll() {
             const espnM = getHoopsEspnMatch(ac, hc, af, hf, String(e.date_label || e.commence_time || "").slice(0, 10));
             if (espnM && espnM.state === "post") return;
             const isLiveNow = Boolean(espnM && espnM.state === "in");
-            if (!isLiveNow && !(hrsSince >= 0.0 && hrsSince <= 4.5)) return;
+            if (!isLiveNow && !(hrsSince >= -0.05 && hrsSince <= 4.5)) return;
 
             const vm = snap.v250_model || {};
             const vHsp = Number(snap.vegas_home_sp !== undefined && snap.vegas_home_sp !== null ? snap.vegas_home_sp : (vm.vegas_home_sp || 0));
@@ -8517,6 +8701,8 @@ function recalculateHoopsAndRenderAll() {
             const gameRecord = {
                 gameId: game.game_id,
                 league: "NCAAB",
+                isCardLocked: Boolean(game.is_card_locked),
+                lockedAtUtc: game.locked_at_utc || "", 
                 slateDate,
                 matchup: `${awayCode} @ ${homeCode}`,
                 awayTeam: awayCode,
@@ -9114,6 +9300,8 @@ function renderHoopsPicksFeed() {
         container.innerHTML = bundles.map(({ g, spreadProp, totalProp, mlProp }) => {
             const espnM = getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName);
             const isLive = Boolean(espnM && espnM.state === "in");
+            const isLockedPre = Boolean(!isLive && isCardLockedWindow(g.commenceTime, espnM, { is_card_locked: g.isCardLocked }));
+            const preLockBadge = isLockedPre ? `<span class="badge b-muted" title="Card pre-game lines locked 3 min before tip-off">LOCKED</span>` : "";
             const hasSel = [spreadProp, totalProp, mlProp].some(p => p && p.propKey === HoopsState.selectedPropKey);
             const slotProp = [spreadProp, totalProp].find(p => p && p.flagshipSlot);
             const aRk = g.awayRank ? `#${g.awayRank} ` : "";
@@ -9152,7 +9340,7 @@ function renderHoopsPicksFeed() {
                             <span class="mono" style="font-size:11px; color:var(--text-2); font-weight:600;">
                                 ${isLive ? renderLiveScorePillHTML(espnM, pickToLiveOpts([spreadProp, totalProp, mlProp].find(x => x && x.propKey === HoopsState.selectedPropKey) || spreadProp || totalProp || mlProp, "ncaab")) : g.tipoffShort}
                             </span>
-                            ${hoopsGmBadge}${eliteBadge}${slotBadge}${convBadge}${rawDogBadge}${cbbTxnBadge}${customBadge}
+                            ${preLockBadge}${hoopsGmBadge}${eliteBadge}${slotBadge}${convBadge}${rawDogBadge}${cbbTxnBadge}${customBadge}
                         </div>
                         <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                             ${renderHoopsVenuePillHTML(g)}
@@ -11290,4 +11478,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v273.7) ===
+// === END OF APP_CONTROLLER.JS (v273.8) ===

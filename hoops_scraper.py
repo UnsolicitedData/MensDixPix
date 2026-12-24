@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v337.4 — POSTED-TO-CLOSE CLV + SWEET-SPOT MENAGE CURATION + GWR/FLOI ALIASES + FEED-GHOST PURGE + ZERO-BLEED SPORT FIREWALL + AUTO ROSTER TRANSACTIONS/INCOMING RETURNS + UNIFIED 6-PACK + TIGHTENED BLOCK 3 + FIB NET-REPLACEMENT)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v337.7 — T-3M PRE-TIP CARD & LEDGER LOCK FIREWALL + PRESERVED PRE-TIP LOCK TIMESTAMPS + POSTED-TO-CLOSE CLV + SWEET-SPOT MENAGE CURATION + GWR/FLOI ALIASES + FEED-GHOST PURGE + ZERO-BLEED SPORT FIREWALL + AUTO ROSTER TRANSACTIONS/INCOMING RETURNS + UNIFIED 6-PACK + TIGHTENED BLOCK 3 + FIB NET-REPLACEMENT)
 100% Isolated from Football (NEVER reads or writes data.json, scraper.py, or v250_core_engine.py).
 Target Feed: ./hoops_data.json  |  Consumed by: js/app_controller.js (v268.7 HoopsState) & js/math_engine.js (v336.0)
 
@@ -59,6 +59,17 @@ SMASH_EV_CUTOFF = 10.0
 PASS_EV_CUTOFF = -19.0
 ML_DOG_SMASH_FLOOR = 0.587
 BLOWOUT_SMASH_CAP = 22.5
+PRE_TIP_LOCK_LEAD_MINUTES = 3  # Freeze cards & ledger receipts 3 min before scheduled tip-off
+
+
+def _is_inside_tip_lock_window(comm_dt, ref_utc=None):
+    """True once live UTC wall-clock reaches T - PRE_TIP_LOCK_LEAD_MINUTES before tip-off."""
+    if not comm_dt:
+        return False
+    now_chk = datetime.now(timezone.utc)
+    if ref_utc and ref_utc > now_chk:
+        now_chk = ref_utc
+    return now_chk >= (comm_dt - timedelta(minutes=PRE_TIP_LOCK_LEAD_MINUTES))
 
 # Comprehensive fallback/legacy code aliases -> canonical ESPN MBB abbreviations
 HOOPS_SCRAPER_CODE_ALIASES = {
@@ -1795,13 +1806,25 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
             g["away_full_name"], g["home_full_name"], date_iso=dt_s,
         )
         comm_dt = _parse_utc_iso(g.get("commence_time"))
-        started = bool((comm_dt and now_utc >= comm_dt) or (espn_m and espn_m["state"] in ("in", "post")))
+        started = bool(
+            _is_inside_tip_lock_window(comm_dt, now_utc)
+            or (espn_m and espn_m["state"] in ("in", "post"))
+            or g.get("is_card_locked")
+        )
 
         prev_gid, prev = _find_matching_hoops_entry(
             entries, gid, g["away_team"], g["home_team"],
             g["away_full_name"], g["home_full_name"], comm_dt
         )
         if prev and (prev.get("is_locked") or prev.get("status") == "FINAL"):
+            continue
+        # T-3M PRE-TIP LOCK FIREWALL: Once inside T-3 min (or live), seal the existing pre-tip receipt
+        # WITHOUT overwriting its lines, projections, or original pre-tip locked_at_utc timestamp!
+        if prev and started:
+            prev["is_locked"] = True
+            if prev.get("status") != "FINAL":
+                prev["status"] = "LOCKED"
+            entries[prev_gid] = prev
             continue
 
         vm = g["v250_model"]
@@ -1964,7 +1987,7 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
                 "tip_win_pct": ml_win_pct, "result_tip": "PENDING",
             },
             "pre_tip_snapshot": {
-                "locked_at_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "locked_at_utc": g.get("locked_at_utc") or now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "vegas_home_sp": vm["vegas_home_sp"], "vegas_tot": vm["vegas_tot"],
                 "open_home_sp": open_home_sp, "open_tot": open_tot,
                 "odds_source": g.get("odds_source", ""),
@@ -1990,8 +2013,8 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
         dt_s = ent.get("date_label") or str(ent.get("commence_time") or "")[:10]
         comm_dt = _parse_utc_iso(ent.get("commence_time"))
 
-        # Clock-based PRE-TIP LOCK FIREWALL: even if dropped from Odds API, lock once tip-off passes!
-        if comm_dt and now_utc >= comm_dt and not ent.get("is_locked"):
+        # Clock-based T-3M PRE-TIP LOCK FIREWALL: even if dropped from Odds API, lock 3 min before tip-off!
+        if comm_dt and _is_inside_tip_lock_window(comm_dt, now_utc) and not ent.get("is_locked"):
             ent["is_locked"] = True
             ent["status"] = "LOCKED"
             locked_cnt += 1
@@ -2459,24 +2482,51 @@ def build_hoops_payload(free_only=False):
 
         ts_od = lookup_thescore_hoops_odds(ts_lookup, date_iso, away_code, home_code, away_full, home_full)
 
-        # PRE-TIP LOCK FIREWALL: Never overwrite live/started games with halftime odds!
-        # If a game started between 4-hour cron runs and has NO frozen snapshot yet, use theScore's
-        # pre-tip/closing receipt so the ledger still captures & grades the closing line cleanly.
-        is_started = bool((comm_dt and now_utc >= comm_dt) or (espn_ev and espn_ev["state"] in ("in", "post")))
+        # T-3M PRE-TIP LOCK FIREWALL: Freeze cards 3 min before tip-off (live wall-clock check) so
+        # mid-scrape straddles & halftime odds NEVER overwrite pre-tip lines!
+        is_started = bool(_is_inside_tip_lock_window(comm_dt, now_utc) or (espn_ev and espn_ev["state"] in ("in", "post")))
         if is_started:
             preserved = old_games_by_id.get(game_id)
+            if not preserved:
+                for _cand_og in (old_payload.get("games") or []):
+                    if not isinstance(_cand_og, dict):
+                        continue
+                    _c_dt_og = _parse_utc_iso(_cand_og.get("commence_time") or "")
+                    if _hoops_teams_match_unordered(
+                        away_code, home_code, eval_away_name, eval_home_name,
+                        _cand_og.get("away_team", ""), _cand_og.get("home_team", ""),
+                        _cand_og.get("away_full_name", ""), _cand_og.get("home_full_name", ""),
+                    ) and _hoops_within_window(comm_dt, _c_dt_og, 36):
+                        preserved = _cand_og
+                        break
             if preserved:
+                preserved = dict(preserved)
+                preserved["is_card_locked"] = True
+                if not preserved.get("locked_at_utc"):
+                    _pl_gid, _pl_ent = _find_matching_hoops_entry(
+                        old_ledger_by_id, game_id, away_code, home_code, eval_away_name, eval_home_name, comm_dt
+                    )
+                    preserved["locked_at_utc"] = ((_pl_ent or {}).get("pre_tip_snapshot") or {}).get("locked_at_utc") or now_iso
                 games_slate.append(preserved)
-                print(f"[PRE-TIP LOCK] Preserved frozen pre-tip lines for live/final {game_id}")
+                print(f"[PRE-TIP LOCK T-3m] Preserved frozen pre-tip lines for live/imminent {game_id}")
                 continue
-            elif not (ts_od and ts_od.get("closing_home_sp") is not None):
+            # If we already have a frozen pre-tip receipt in historical_ledger, let LIVE CARRY-FORWARD restore it cleanly!
+            _ex_lgid, _ex_lent = _find_matching_hoops_entry(
+                old_ledger_by_id, game_id, away_code, home_code, eval_away_name, eval_home_name, comm_dt
+            )
+            if _ex_lent and isinstance(_ex_lent.get("pre_tip_snapshot"), dict) and _ex_lent["pre_tip_snapshot"].get("v250_model"):
+                seen_gids.discard(game_id)
+                if seen_active_items:
+                    seen_active_items.pop()
+                print(f"[PRE-TIP LOCK T-3m] Deferring {game_id} to frozen ledger snapshot carry-forward")
                 continue
-            else:
-                # Backfill missed-window started game from theScore's frozen closing receipt ONLY
-                mkt = extract_consensus_markets([], home_full, away_full, ts_odds=ts_od)
-                if not mkt:
-                    continue
-                print(f"[theScore Closing Backfill] Captured missed-window closing receipt for {game_id}")
+            if not (ts_od and ts_od.get("closing_home_sp") is not None):
+                continue
+            # Backfill missed-window started game from theScore's frozen closing receipt ONLY
+            mkt = extract_consensus_markets([], home_full, away_full, ts_odds=ts_od)
+            if not mkt:
+                continue
+            print(f"[theScore Closing Backfill] Captured missed-window closing receipt for {game_id}")
         else:
             mkt = extract_consensus_markets(og.get("bookmakers"), home_full, away_full, ts_odds=ts_od)
             if not mkt:
@@ -2653,6 +2703,8 @@ def build_hoops_payload(free_only=False):
         games_slate.append({
             "game_id": game_id,
             "league": "NCAAB",
+            "is_card_locked": bool(is_started),
+            "locked_at_utc": now_iso,
             "away_team": away_code, "home_team": home_code,
             "away_full_name": eval_away_name, "home_full_name": eval_home_name,
             "unrated_team_alert": unrated_team_alert,
@@ -2788,8 +2840,10 @@ def build_hoops_payload(free_only=False):
         if is_fin:
             continue
         is_live_espn = bool(ev_o and ev_o.get("state") == "in")
-        if not (is_live_espn or (0.0 <= hrs_since <= 4.5)):
+        if not (is_live_espn or (-(PRE_TIP_LOCK_LEAD_MINUTES / 60.0) <= hrs_since <= 4.5)):
             continue
+        og = dict(og)
+        og["is_card_locked"] = True
         games_slate.append(og)
         seen_gids.add(o_gid)
         seen_active_items.append((o_ac, o_hc, o_af, o_hf, o_dt))
@@ -2819,7 +2873,7 @@ def build_hoops_payload(free_only=False):
         if is_fin:
             continue
         is_live_espn = bool(ev_l and ev_l.get("state") == "in")
-        if not (is_live_espn or (0.0 <= hrs_since <= 4.5)):
+        if not (is_live_espn or (-(PRE_TIP_LOCK_LEAD_MINUTES / 60.0) <= hrs_since <= 4.5)):
             continue
         vm_l = dict(snap.get("v250_model") or {})
         v_hsp = float(snap.get("vegas_home_sp") if snap.get("vegas_home_sp") is not None else vm_l.get("vegas_home_sp", 0.0))
@@ -2882,6 +2936,8 @@ def build_hoops_payload(free_only=False):
         tt_l = dict(snap.get("team_telemetry") or {})
         games_slate.append({
             "game_id": l_gid, "league": "NCAAB",
+            "is_card_locked": True,
+            "locked_at_utc": snap.get("locked_at_utc") or now_iso,
             "away_team": l_ac, "home_team": l_hc,
             "away_full_name": l_af, "home_full_name": l_hf,
             "unrated_team_alert": False,
@@ -2918,7 +2974,7 @@ def build_hoops_payload(free_only=False):
     porkys_by_gid = {}
     for g in games_slate:
         _g_dt = _parse_utc_iso(g.get("commence_time"))
-        if _g_dt and now_utc >= _g_dt:
+        if (_g_dt and _is_inside_tip_lock_window(_g_dt, now_utc)) or g.get("is_card_locked"):
             continue
         vm = g["v250_model"]
         sp_prio = float(vm.get("conv_priority", 0.0) or 0.0)
@@ -3003,7 +3059,7 @@ def build_hoops_payload(free_only=False):
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v337.6_ncaab_live_carry_free_ml_clv_menage_txn_6pack",
+            "telemetry_version": "v337.7_ncaab_t3m_lock_live_carry_free_ml_clv_menage_txn_6pack",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
             "key_1_credits_remaining": key_balances.get("key_1_remaining"),

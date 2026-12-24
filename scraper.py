@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE -- DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v253.5 -- TIER-FIRST SWEET-SPOT 6-PACK & ZERO-DUP SLOT LOCK +  30-MIN NOAA METAR/SPECI & NWS ALERTS LOCAL WEATHER VERIFY + 2.3MM/HR STORM RULE + --WEATHER-REFRESH | FAIL-CLOSED ESPN-ROSTER BOWL WIRE + STALE GHOST PURGE + ZERO-BLEED FOOTBALL FIREWALL | 25-YR EB CLIFFS + CALIBRATED DIAMOND DOG ML + COMBINATORIC ANCHOR + k_ML=0.140 | NCAAF v253.1 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
+DIXPIX QUANTITATIVE ENGINE -- DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v253.6 -- T-3M PRE-KICKOFF CARD & LEDGER LOCK FIREWALL + PRESERVED PRE-KICK LOCK TIMESTAMPS + TIER-FIRST SWEET-SPOT 6-PACK & ZERO-DUP SLOT LOCK +  30-MIN NOAA METAR/SPECI & NWS ALERTS LOCAL WEATHER VERIFY + 2.3MM/HR STORM RULE + --WEATHER-REFRESH | FAIL-CLOSED ESPN-ROSTER BOWL WIRE + STALE GHOST PURGE + ZERO-BLEED FOOTBALL FIREWALL | 25-YR EB CLIFFS + CALIBRATED DIAMOND DOG ML + COMBINATORIC ANCHOR + k_ML=0.140 | NCAAF v253.1 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -103,6 +103,17 @@ NCAA_HFA_BASE = 2.6180339887  # Phi + 1.0 for College Campus Hostile Environment
 LOGISTIC_K_TIGHT = GOLDEN_RATIO_PHI / (4.0 * math.pi)  # ~0.12875903
 SMASH_EV_THRESHOLD = 10.0  # +10.0% EV cutoff (~57.62% Win Prob at -110)
 ML_DOG_SMASH_FLOOR = 0.587  # 58.7% minimum win prob for NFL & NCAA underdog ML SMASH badge ONLY (every >50% dog in both leagues is a Raw Dog)
+PRE_KICK_LOCK_LEAD_MINUTES = 3  # Freeze cards, weather-refresh & ledger receipts 3 min before kickoff
+
+
+def _is_inside_kick_lock_window(dt_kick, ref_utc=None):
+    """True once live UTC wall-clock reaches T - PRE_KICK_LOCK_LEAD_MINUTES before kickoff."""
+    if not dt_kick:
+        return False
+    now_chk = datetime.now(timezone.utc)
+    if ref_utc and ref_utc > now_chk:
+        now_chk = ref_utc
+    return now_chk >= (dt_kick - timedelta(minutes=PRE_KICK_LOCK_LEAD_MINUTES))
 
 # ==============================================================================
 # 1. MASTER 32-TEAM NFL STADIUM & BASELINE FALLBACK REGISTRY
@@ -5493,11 +5504,12 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
     for g in games_slate:
         gid = g["game_id"]
         commence_str = g.get("commence_time", "")
-        is_past_kickoff = False
+        is_past_kickoff = bool(g.get("is_card_locked", False))
         if commence_str:
             try:
                 dt_kick = datetime.strptime(commence_str, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-                is_past_kickoff = (now_utc >= dt_kick)
+                if _is_inside_kick_lock_window(dt_kick, now_utc):
+                    is_past_kickoff = True
             except Exception:
                 pass
 
@@ -5562,7 +5574,7 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 if existing.get("status") == "PRE_GAME":
                     existing["status"] = "IN_PLAY"
                 if same_orient_ex and not existing.get("pre_kick_snapshot"):
-                    existing["pre_kick_snapshot"] = _build_pre_kick_snapshot(g, now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"))
+                    existing["pre_kick_snapshot"] = _build_pre_kick_snapshot(g, g.get("locked_at_utc") or now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"))
                 entries[store_gid] = existing
                 continue
             # If still unlocked PRE_GAME and neutral-site orientation flipped, migrate cleanly under the new gid
@@ -5665,7 +5677,7 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 }
 
         if not existing.get("is_locked", False):
-            existing["pre_kick_snapshot"] = _build_pre_kick_snapshot(g, now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"))
+            existing["pre_kick_snapshot"] = _build_pre_kick_snapshot(g, g.get("locked_at_utc") or now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"))
             if gid in porkys_by_gid:
                 existing["porkys_record"] = porkys_by_gid[gid]
             elif "porkys_record" in existing:
@@ -6204,6 +6216,13 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
         is_final_game = False
         h_pts = a_pts = None
 
+        if not already_final and not entry.get("is_locked"):
+            _e_dt_lk = _parse_iso_dt_utc(entry.get("commence_time", ""))
+            if _e_dt_lk and _is_inside_kick_lock_window(_e_dt_lk, now_utc):
+                entry["is_locked"] = True
+                if entry.get("status") == "PRE_GAME":
+                    entry["status"] = "IN_PLAY"
+
         if already_final:
             parsed_pair = _parse_final_score_str(entry.get("final_score"))
             if parsed_pair:
@@ -6697,7 +6716,7 @@ def build_master_payload(free_only=False):
                 dst_offset = 1 if (is_us_dst_utc(dt_utc) and venue_tz not in (-10, -4) and not is_az_venue and home_code not in ("ARI", "ARIZ", "ASU")) else 0
                 dt_local = dt_utc + timedelta(hours=venue_tz + dst_offset)
                 kickoff_local_hour = dt_local.hour
-                is_game_started = (now_utc >= dt_utc)
+                is_game_started = _is_inside_kick_lock_window(dt_utc, now_utc)
                 is_upcoming_soon = (-timedelta(hours=4) <= (dt_utc - now_utc) <= timedelta(days=8))
             except Exception:
                 pass
@@ -6706,14 +6725,29 @@ def build_master_payload(free_only=False):
         if espn_live_chk and (espn_live_chk.get("state") in ("in", "post") or espn_live_chk.get("completed")):
             is_game_started = True
 
-        # LIVE IN-GAME ODDS FIREWALL: Never overwrite a started/live game with halftime odds (e.g. LAC +3.5 / JAX +7.5)!
+        # T-3M PRE-GAME LOCK FIREWALL: Freeze cards 3 min before kickoff so mid-scrape straddles & halftime odds
+        # NEVER overwrite pre-kickoff lines (with unordered old_games fallback)!
         if is_game_started:
             preserved_g = old_games_by_id.get(game_id) or old_games_by_id.get(f"{game_league}_{home_code}_{away_code}_{season_year}")
+            if not preserved_g:
+                _t_pair = (game_league, tuple(sorted((_norm_fb_code(away_code), _norm_fb_code(home_code)))))
+                for _cand_og in old_games:
+                    if not isinstance(_cand_og, dict):
+                        continue
+                    _c_pair = (_cand_og.get("league", "NFL"), tuple(sorted((_norm_fb_code(_cand_og.get("away_team", "")), _norm_fb_code(_cand_og.get("home_team", ""))))))
+                    if _c_pair == _t_pair:
+                        preserved_g = _cand_og
+                        break
             if preserved_g:
+                preserved_g = dict(preserved_g)
+                preserved_g["is_card_locked"] = True
+                if not preserved_g.get("locked_at_utc"):
+                    _lk_gid, _lk_ent = _find_matching_ledger_entry(old_led_entries, game_league, away_code, home_code, commence_str, game_id)
+                    preserved_g["locked_at_utc"] = ((_lk_ent or {}).get("pre_kick_snapshot") or {}).get("locked_at_utc") or now_iso
                 games_slate.append(preserved_g)
-                print(f"[PRE-GAME LOCK] Preserved locked pre-kickoff lines for live/final game {game_id}")
+                print(f"[PRE-GAME LOCK T-3m] Preserved locked pre-kickoff lines for live/imminent game {game_id}")
             else:
-                print(f"[LIVE ODDS BLOCKED] Skipped un-locked in-progress game {game_id} to prevent halftime spread poisoning")
+                print(f"[LIVE ODDS BLOCKED T-3m] Skipped un-locked in-progress/imminent game {game_id} to prevent live spread poisoning")
             continue
 
         # Pull live NFL & NCAA injury reports for upcoming week's games via ESPN event summary
@@ -7430,6 +7464,8 @@ def build_master_payload(free_only=False):
             "v250_model": v250_res,
             "game_id": game_id,
             "league": game_league,
+            "is_card_locked": False,
+            "locked_at_utc": now_iso,
             "home_team": home_code,
             "away_team": away_code,
             "home_full_name": home_full,
@@ -7480,8 +7516,8 @@ def build_master_payload(free_only=False):
         if c_str:
             try:
                 dt_g = datetime.strptime(c_str, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-                if dt_g <= now_utc:
-                    return False  # Exclude already-started / live in-game lines!
+                if _is_inside_kick_lock_window(dt_g, now_utc) or g.get("is_card_locked"):
+                    return False  # Exclude inside T-3m / already-started / live in-game lines!
             except Exception:
                 pass
         return True
@@ -7850,11 +7886,13 @@ def build_master_payload(free_only=False):
             if not o_dt:
                 continue
             hrs_since = (now_utc - o_dt).total_seconds() / 3600.0
-            if not (0.0 <= hrs_since <= 5.5):
+            if not (-(PRE_KICK_LOCK_LEAD_MINUTES / 60.0) <= hrs_since <= 5.5):
                 continue
             ev_chk = lookup_espn_event(espn_scores, o_lg, o_a, o_h, og.get("away_full_name", ""), og.get("home_full_name", ""), commence_str=og.get("commence_time", ""))
             if ev_chk and (ev_chk.get("completed") or ev_chk.get("state") == "post"):
                 continue
+            og = dict(og)
+            og["is_card_locked"] = True
             games_slate.append(og)
             active_pairs_now.add(o_pair)
             carried += 1
@@ -7882,7 +7920,7 @@ def build_master_payload(free_only=False):
             if ev_l and (ev_l.get("completed") or ev_l.get("state") == "post"):
                 continue
             is_live_l = bool(ev_l and ev_l.get("state") == "in")
-            if not (is_live_l or (0.0 <= l_hrs <= 5.5)):
+            if not (is_live_l or (-(PRE_KICK_LOCK_LEAD_MINUTES / 60.0) <= l_hrs <= 5.5)):
                 continue
             v_hsp = float(l_snap["vegas_home_spread"])
             v_tot = float(l_snap.get("vegas_total_line") or 44.5)
@@ -7944,6 +7982,8 @@ def build_master_payload(free_only=False):
             circ_l = dict(l_snap.get("circadian_payload") or {})
             games_slate.append({
                 "game_id": l_ent.get("game_id") or l_gid, "league": l_lg,
+                "is_card_locked": True,
+                "locked_at_utc": l_snap.get("locked_at_utc") or now_iso,
                 "home_team": l_h, "away_team": l_a,
                 "home_full_name": l_ent.get("home_full_name") or l_h,
                 "away_full_name": l_ent.get("away_full_name") or l_a,
@@ -8073,7 +8113,7 @@ def refresh_imminent_local_weather_only():
         if not dt_kick:
             continue
         hrs_ahead = (dt_kick - now_utc).total_seconds() / 3600.0
-        if hrs_ahead <= 0.0 or hrs_ahead > 3.5:
+        if g.get("is_card_locked") or hrs_ahead <= (PRE_KICK_LOCK_LEAD_MINUTES / 60.0) or hrs_ahead > 3.5:
             continue
 
         v_lat = g.get("venue_lat")
