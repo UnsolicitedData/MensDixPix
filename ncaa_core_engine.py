@@ -80,7 +80,7 @@ HEADERS = {
 # ==============================================================================
 # 1. UNIVERSAL SACRED GEOMETRY & LOCKED NCAA v1.0 CONSTANTS
 # ==============================================================================
-ENGINE_VERSION_NCAA = "v1.2.0_ncaa_bread_butter_smash_pruned"
+ENGINE_VERSION_NCAA = "v1.2.1_ncaa_bread_butter_breaking_wire_cleared"
 
 PHI = 1.618033988749895
 PI = 3.141592653589793
@@ -472,14 +472,8 @@ def _download_sdv_table(tag, season, filenames, timeout=30):
 
 
 def parse_ncaa_roster_overrides(roster_overrides=None, ref_date=None):
-    if _v250_shared and hasattr(_v250_shared, "parse_ncaa_roster_overrides"):
-        base_ov = dict(_v250_shared.parse_ncaa_roster_overrides(roster_overrides=roster_overrides, ref_date=ref_date) or {})
-        for k, v in list(base_ov.items()):
-            if k.startswith("name:"):
-                raw_n = k[5:]
-                base_ov.setdefault(f"name:{norm_name(raw_n)}", v)
-                base_ov.setdefault(f"name:{norm_name_spaced(raw_n)}", v)
-        return base_ov
+    # v1.2.1: Always parse directly in ncaa_core_engine so qb_cleared, non_qb_optout_count,
+    # watch_notes & qb_verified_recent are NEVER stripped by legacy v250_core_engine!
     if not isinstance(roster_overrides, dict):
         return {}
     raw_ncaa = roster_overrides.get("NCAA")
@@ -496,6 +490,8 @@ def parse_ncaa_roster_overrides(roster_overrides=None, ref_date=None):
         clean_ov = {
             "raw_key": str(raw_k).strip(),
             "qb_delta_pts": round(clamp(float(entry.get("qb_delta_pts", 0.0) or 0.0), -7.5, 2.0), 2),
+            "qb_cleared": bool(entry.get("qb_cleared", False)),
+            "qb_verified_recent": bool(entry.get("qb_verified_recent", False)),
             "roster_optout_pts": round(clamp(float(entry.get("roster_optout_pts", 0.0) or 0.0), -8.0, 0.0), 2),
             "non_qb_optout_count": int(entry.get("non_qb_optout_count", 0) or 0),
             "total_delta_pts": round(clamp(float(entry["total_delta_pts"]), -6.5, 2.5), 2) if entry.get("total_delta_pts") not in (None, "") else None,
@@ -1043,10 +1039,12 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
     a_fade = calc_fib5_fade_weight(a_ov.get("k_prior", 0))
     h_qb_ov = round(float(h_ov.get("qb_delta_pts", 0.0) or 0.0) * h_fade, 2)
     a_qb_ov = round(float(a_ov.get("qb_delta_pts", 0.0) or 0.0) * a_fade, 2)
-    h_qb_espn = float(espn_home_qb_delta or 0.0)
-    a_qb_espn = float(espn_away_qb_delta or 0.0)
-    eff_home_qb = min(h_qb_espn, h_qb_ov) if h_qb_ov < 0 else (h_qb_ov if h_qb_ov > 0 else h_qb_espn)
-    eff_away_qb = min(a_qb_espn, a_qb_ov) if a_qb_ov < 0 else (a_qb_ov if a_qb_ov > 0 else a_qb_espn)
+    # v1.2.1 ACTIVE QB CLEARANCE OVERRIDE: If breaking news confirms QB1 is expected to play (qb_cleared=True),
+    # zero out stale ESPN game-summary injury shock so old "Out" flags never ghost-dock a returning starter!
+    h_qb_espn = 0.0 if bool(h_ov.get("qb_cleared")) else float(espn_home_qb_delta or 0.0)
+    a_qb_espn = 0.0 if bool(a_ov.get("qb_cleared")) else float(espn_away_qb_delta or 0.0)
+    eff_home_qb = 0.0 if (bool(h_ov.get("qb_cleared")) and h_qb_ov == 0.0) else (min(h_qb_espn, h_qb_ov) if h_qb_ov < 0 else (h_qb_ov if h_qb_ov > 0 else h_qb_espn))
+    eff_away_qb = 0.0 if (bool(a_ov.get("qb_cleared")) and a_qb_ov == 0.0) else (min(a_qb_espn, a_qb_ov) if a_qb_ov < 0 else (a_qb_ov if a_qb_ov > 0 else a_qb_espn))
     qb_inj_home_edge = round(eff_home_qb - eff_away_qb, 2)  # positive favors HOME
 
     h_optout_pts = round(float(h_ov.get("roster_optout_pts", 0.0) or 0.0) * h_fade, 2)

@@ -62,7 +62,7 @@ NCAAB_DIV_CAP_UNRANKED_SP = 8.5
 NCAAB_DIV_CAP_TOTAL = 8.0
 NCAAB_BLOWOUT_CAP = 22.5
 
-ENGINE_VERSION_NCAAB = "v338.0_ncaab_bread_butter_smash_pruned"
+ENGINE_VERSION_NCAAB = "v338.1_ncaab_bread_butter_breaking_wire_cleared"
 
 APEX_STACK_META_NCAAB = {
     "APEX_CBB_MARCH_R1_R2_P1": {
@@ -743,7 +743,7 @@ def _player_p3_over15(games_list, min_threshold=15.0):
     return round(sum(last3) / len(last3), 2)
 
 
-def calc_ncaab_net_replacement_delta(team_pbox=None, out_players=None, returning_players=None, explicit_delta=0.0):
+def calc_ncaab_net_replacement_delta(team_pbox=None, out_players=None, returning_players=None, explicit_delta=0.0, cleared_players=None):
     """
     Net-Replacement Injury & Return Engine (v337.0):
       - Pulls P_{3,>15} (avg pts over last 3 games with >15 min played) for missing/returning player AND next man up.
@@ -759,7 +759,14 @@ def calc_ncaab_net_replacement_delta(team_pbox=None, out_players=None, returning
     last2_team_dates = set(team_dates[-2:]) if len(team_dates) >= 2 else set(team_dates)
     players_map = pbox.get("players") or {}
 
-    out_list = list(out_players or [])
+    cleared_keys = {_norm_player_key(c.get("name", "") if isinstance(c, dict) else str(c)) for c in (cleared_players or []) if c}
+    cleared_keys.discard("")
+    out_list = []
+    for _oi in (out_players or []):
+        _onm = _oi.get("name", "") if isinstance(_oi, dict) else str(_oi)
+        if _onm and _norm_player_key(_onm) in cleared_keys:
+            continue
+        out_list.append(_oi)
     ret_list = list(returning_players or [])
     out_keys = set()
     for item in out_list:
@@ -1606,7 +1613,16 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
         pressure_defs = {nk for nk in valid if press_score[nk] >= p_th}
         zone_defs     = {nk for nk in valid if zone_score[nk] >= z_th and nk not in pressure_defs}
 
-    ov_cbb = (roster_overrides or {}).get("NCAAB", {}) if isinstance(roster_overrides, dict) else {}
+    raw_ov_cbb = (roster_overrides or {}).get("NCAAB", {}) if isinstance(roster_overrides, dict) else {}
+    ov_cbb = {}
+    for _ok, _ov in (raw_ov_cbb.items() if isinstance(raw_ov_cbb, dict) else []):
+        if not _ok or str(_ok).startswith("_") or not isinstance(_ov, dict) or _ov.get("enabled") is False:
+            continue
+        ov_cbb[_ok] = _ov
+        _ok_c = map_hoops_code(_ok)
+        _ok_n = norm_hoops_name(_ok)
+        if _ok_c: ov_cbb[_ok_c] = _ov
+        if _ok_n: ov_cbb[_ok_n] = _ov
     by_code, by_name, ranked = {}, {}, []
 
     for nk in valid:
@@ -1683,13 +1699,14 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
                 if geo:
                     home_meta.update({"home_lat": geo["lat"], "home_lon": geo["lon"], "home_elev_m": geo["elev_m"], "home_tz": geo["tz"]})
 
-        ov = ov_cbb.get(ab) or ov_cbb.get(nk) or {}
+        ov = ov_cbb.get(ab) or ov_cbb.get(nk) or ov_cbb.get(norm_hoops_name(disp)) or {}
         team_pbox = player_box_map.get(ab) or player_box_map.get(nk)
         inj_res = calc_ncaab_net_replacement_delta(
             team_pbox=team_pbox,
-            out_players=ov.get("out_players"),
-            returning_players=ov.get("returning_players"),
+            out_players=(ov.get("out_players") if ov.get("out_players") is not None else ov.get("out")),
+            returning_players=(ov.get("returning_players") if ov.get("returning_players") is not None else ov.get("returning")),
             explicit_delta=float(ov.get("star_injury_delta", 0.0) or 0.0),
+            cleared_players=(ov.get("cleared_players") if ov.get("cleared_players") is not None else ov.get("cleared")),
         )
         star_inj_delta = inj_res["spread_delta"]
         star_inj_tot_delta = inj_res["total_delta"]
@@ -1715,6 +1732,9 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
             "star_injury_delta": star_inj_delta,
             "star_injury_total_delta": star_inj_tot_delta,
             "star_injury_note": star_inj_note,
+            "star_verified_recent": bool(ov.get("star_verified_recent", False)),
+            "star_cleared": bool(ov.get("star_cleared", False)),
+            "watch_notes": list(ov.get("watch_notes") or []),
             "hc_changed": bool(ov.get("hc_changed", False)),
             "star_out_lock": bool(ov.get("star_out_lock", False)),
             "recent_play_dates": sorted(set([g["dt"] for g in gl if g["dt"]]) | (team_play_dates.get(ab) or team_play_dates.get(nk) or set())),
@@ -1733,6 +1753,7 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
     if ranked:
         print(f"[NCAAB v337.0 Core] Rated {len(ranked)} D-I teams ({yr}) | #1 {ranked[0]['display_name']} ({ranked[0]['net_rtg']:+.1f}) | Lg PPP100 {lg_ppp100} | Lg Pace {lg_pace} | PBP {len(pbp_map)}g", flush=True)
     return {
+        "engine_version": ENGINE_VERSION_NCAAB,
         "season": yr,
         "lg_ppp100": lg_ppp100,
         "lg_pace": lg_pace,
@@ -1743,7 +1764,55 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
         "by_name": by_name,
         "ranked": ranked,
         "ranked_names": ranked_names,
+        "player_box_map": player_box_map,
     }
+
+
+def apply_ncaab_overrides_to_state(ncaab_state, roster_overrides=None):
+    """v338.1: Attaches post-slate auto-scraped 4-source Breaking Wire + manual NCAAB overrides cleanly onto ncaab_state."""
+    if not isinstance(ncaab_state, dict) or not isinstance(roster_overrides, dict):
+        return ncaab_state
+    raw_ov = roster_overrides.get("NCAAB") if isinstance(roster_overrides.get("NCAAB"), dict) else {}
+    if not raw_ov:
+        return ncaab_state
+    ov_idx = {}
+    for _ok, _ov in raw_ov.items():
+        if not _ok or str(_ok).startswith("_") or not isinstance(_ov, dict) or _ov.get("enabled") is False:
+            continue
+        ov_idx[_ok] = _ov
+        _c = map_hoops_code(_ok)
+        _n = norm_hoops_name(_ok)
+        if _c: ov_idx[_c] = _ov
+        if _n: ov_idx[_n] = _ov
+    pbox_map = ncaab_state.get("player_box_map") or {}
+    applied = 0
+    for rec in (ncaab_state.get("ranked") or []):
+        ab = rec.get("code", "")
+        nk = rec.get("name", "")
+        dn = norm_hoops_name(rec.get("display_name", ""))
+        ov = ov_idx.get(ab) or ov_idx.get(nk) or (ov_idx.get(dn) if dn else None)
+        if not ov:
+            continue
+        team_pbox = pbox_map.get(ab) or pbox_map.get(nk)
+        inj_res = calc_ncaab_net_replacement_delta(
+            team_pbox=team_pbox,
+            out_players=(ov.get("out_players") if ov.get("out_players") is not None else ov.get("out")),
+            returning_players=(ov.get("returning_players") if ov.get("returning_players") is not None else ov.get("returning")),
+            explicit_delta=float(ov.get("star_injury_delta", 0.0) or 0.0),
+            cleared_players=(ov.get("cleared_players") if ov.get("cleared_players") is not None else ov.get("cleared")),
+        )
+        rec["star_injury_delta"] = inj_res["spread_delta"]
+        rec["star_injury_total_delta"] = inj_res["total_delta"]
+        rec["star_injury_note"] = ov.get("note") or inj_res["note"]
+        rec["star_verified_recent"] = bool(ov.get("star_verified_recent", False))
+        rec["star_cleared"] = bool(ov.get("star_cleared", False))
+        rec["watch_notes"] = list(ov.get("watch_notes") or [])
+        rec["hc_changed"] = bool(ov.get("hc_changed", rec.get("hc_changed", False)))
+        rec["star_out_lock"] = bool(ov.get("star_out_lock", rec.get("star_out_lock", False)))
+        applied += 1
+    if applied:
+        print(f"[ncaab_core_engine v338.1 Breaking Wire] Applied live roster/clearance overrides to {applied} D-I team(s).", flush=True)
+    return ncaab_state
 
 
 # ==============================================================================

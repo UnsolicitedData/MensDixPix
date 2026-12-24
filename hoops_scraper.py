@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v337.7 — T-3M PRE-TIP CARD & LEDGER LOCK FIREWALL + PRESERVED PRE-TIP LOCK TIMESTAMPS + POSTED-TO-CLOSE CLV + SWEET-SPOT MENAGE CURATION + GWR/FLOI ALIASES + FEED-GHOST PURGE + ZERO-BLEED SPORT FIREWALL + AUTO ROSTER TRANSACTIONS/INCOMING RETURNS + UNIFIED 6-PACK + TIGHTENED BLOCK 3 + FIB NET-REPLACEMENT)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v338.1 — 4-SOURCE MEN'S CBB BREAKING WIRE (ESPN INJ + PER-TEAM NEWS + GOOGLE NEWS RSS + ACTIVE CLEARED + MARKET-SANITY STAR GUARD) + T-3M PRE-TIP CARD & LEDGER LOCK FIREWALL + PRESERVED PRE-TIP LOCK TIMESTAMPS + POSTED-TO-CLOSE CLV + SWEET-SPOT MENAGE CURATION + GWR/FLOI ALIASES + FEED-GHOST PURGE + ZERO-BLEED SPORT FIREWALL + AUTO ROSTER TRANSACTIONS/INCOMING RETURNS + UNIFIED 6-PACK + TIGHTENED BLOCK 3 + FIB NET-REPLACEMENT)
 100% Isolated from Football (NEVER reads or writes data.json, scraper.py, or v250_core_engine.py).
 Target Feed: ./hoops_data.json  |  Consumed by: js/app_controller.js (v268.7 HoopsState) & js/math_engine.js (v336.0)
 
@@ -23,6 +23,7 @@ Pipeline:
 """
 
 import argparse
+import html
 import json
 import math
 import os
@@ -2233,104 +2234,276 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
 # ==============================================================================
 
 
-def fetch_auto_hoops_roster_transactions(now_utc=None):
+def fetch_auto_hoops_roster_transactions(now_utc=None, active_teams=None):
     """
-    v337.2 $0 MEN'S CBB AUTOMATED ROSTER TRANSACTION & INCOMING-RETURN WIRE:
-      Scans ESPN Men's CBB live news (14-day window) for non-injury roster changes:
-        - OUTGOING: suspended, dismissed, left team, leave of absence, ruled ineligible, transfer portal.
-        - INCOMING: reinstated, cleared to play, waiver/TRO granted, returns from suspension, mid-year debut.
-      Returns {team_key: {"out": [...], "returning": [...], "txn_note": str}} ready to merge beneath
-      manual hoops_roster_overrides.json (manual overrides always win Priority 1) so outgoing & incoming
-      players price identically through ncaab_core_engine's P3>15 Fibonacci Net-Replacement engine (k=0.2391 / 0.618x rust).
+    v338.1 $0 MEN'S CBB 4-SOURCE LIVE BREAKING ROSTER & CLEARANCE WIRE:
+      1. ESPN MBB League Injuries JSON (official Out / Doubtful / Questionable feed)
+      2. ESPN MBB General News (14-day window)
+      3. ESPN MBB Per-Team News (targeted for active-slate teams)
+      4. Google News RSS Beat-Writer Breaking Wire (4-day window for active-slate teams)
     """
     ref_dt = now_utc or datetime.now(timezone.utc)
     cutoff_dt = ref_dt - timedelta(days=14)
-    out_map = {}
+    recent_48h_ts = (ref_dt - timedelta(hours=48)).timestamp()
 
+    CLEARED_KWS = (
+        "reinstated", "cleared to play", "expected to play", "expected to start", "expected to return",
+        "expected back", "likely to play", "probable to play", "trending toward playing", "will play",
+        "will start", "plans to play", "set to play", "set to return", "available to play", "full go",
+        "good to go", "waiver granted", "granted waiver", "tro granted", "restraining order",
+        "injunction granted", "returns from suspension", "returning from suspension",
+        "eligible immediately", "made eligible", "cleared for debut", "back in the lineup",
+    )
     OUT_KWS = (
-        "suspended", "suspension", "dismissed", "left the team", "leave of absence",
-        "stepped away", "stepping away", "ruled ineligible", "academically ineligible",
-        "entered the transfer portal", "transfer portal", "out indefinitely", "done for the season",
+        "ruled out", "will not play", "won't play", "out for tonight", "out for today",
+        "out for the season", "out indefinitely", "done for the season", "season-ending",
+        "season ending", "undergoing surgery", "torn acl", "suspended", "suspension",
+        "dismissed", "left the team", "leave of absence", "stepped away", "stepping away",
+        "ruled ineligible", "academically ineligible", "entered the transfer portal",
     )
-    IN_KWS = (
-        "reinstated", "cleared to play", "waiver granted", "granted waiver", "tro granted",
-        "restraining order", "injunction granted", "returns from suspension", "returning from suspension",
-        "eligible immediately", "made eligible", "cleared for debut", "expected to return",
+    WATCH_KWS = (
+        "questionable", "game-time decision", "game time decision", "uncertain", "undecided", "day-to-day", "day to day",
     )
 
-    try:
-        r = requests.get(
-            "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/news?limit=100",
-            headers=HEADERS, timeout=10,
-        )
-        if r.status_code != 200:
-            return out_map
-        articles = r.json().get("articles") or []
-    except Exception:
-        return out_map
+    active_list = list(active_teams or [])
+    active_by_norm = {}
+    for _at in active_list:
+        _nm = str(_at.get("name") or "").strip()
+        _cd = str(_at.get("code") or "").strip().upper()
+        if _nm:
+            active_by_norm[canon_hoops_name(_nm)] = (_nm, _cd)
+        if _cd:
+            active_by_norm[f"code:{_cd}"] = (_nm or _cd, _cd)
 
-    for art in articles:
-        if not isinstance(art, dict):
-            continue
-        pub_s = str(art.get("published") or "")[:19]
-        if pub_s:
+    team_id_pairs = []
+    if active_list:
+        try:
+            rt = requests.get("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams?limit=400", headers=HEADERS, timeout=8)
+            if rt.status_code == 200:
+                seen_tids = set()
+                for sp in (rt.json().get("sports") or []):
+                    for lg in (sp.get("leagues") or []):
+                        for tw in (lg.get("teams") or []):
+                            t = tw.get("team") or {}
+                            tid = str(t.get("id") or "").strip()
+                            if not tid or tid in seen_tids:
+                                continue
+                            ab = canon_hoops_code(t.get("abbreviation") or "")
+                            dn = canon_hoops_name(t.get("displayName") or t.get("name") or "")
+                            loc = canon_hoops_name(t.get("location") or "")
+                            hit = active_by_norm.get(dn) or active_by_norm.get(loc) or (active_by_norm.get(f"code:{ab}") if ab else None)
+                            if hit:
+                                seen_tids.add(tid)
+                                team_id_pairs.append((hit[0], tid))
+        except Exception:
+            pass
+
+    def _pull_espn_inj():
+        try:
+            r = requests.get("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/injuries", headers=HEADERS, timeout=9)
+            return r.json() if r.status_code == 200 else None
+        except Exception:
+            return None
+
+    def _pull_espn_gen_news():
+        try:
+            r = requests.get("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/news?limit=100", headers=HEADERS, timeout=9)
+            return (r.json().get("articles") or []) if r.status_code == 200 else []
+        except Exception:
+            return []
+
+    def _pull_espn_team_news(pair):
+        t_nm, tid = pair
+        res = []
+        try:
+            r = requests.get(f"https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/news?team={tid}&limit=8", headers=HEADERS, timeout=6)
+            if r.status_code == 200:
+                for a in (r.json().get("articles") or []):
+                    if isinstance(a, dict):
+                        ac = dict(a); ac["_forced_team"] = t_nm; ac["_src"] = "ESPN-TeamNews"
+                        res.append(ac)
+        except Exception:
+            pass
+        return res
+
+    def _pull_cbb_rss(t_nm):
+        res = []
+        q_str = f'"{t_nm}" basketball ("expected to play" OR "cleared" OR "will play" OR "ruled out" OR "suspended" OR "injury") when:4d'
+        try:
+            url_r = f"https://news.google.com/rss/search?q={requests.utils.quote(q_str)}&hl=en-US&gl=US&ceid=US:en"
+            rr = requests.get(url_r, headers={"User-Agent": "Mozilla/5.0 (compatible; DixPixNewsBot/1.0)"}, timeout=6)
+            if rr.status_code != 200 or "<item>" not in rr.text:
+                return res
+            for m_item in re.findall(r"(?is)<item>(.*?)</item>", rr.text)[:6]:
+                m_t = re.search(r"(?is)<title>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</title>", m_item)
+                m_d = re.search(r"(?is)<description>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</description>", m_item)
+                m_p = re.search(r"(?is)<pubDate>(.*?)</pubDate>", m_item)
+                hl_r = html.unescape(re.sub(r"<[^>]+>", " ", m_t.group(1) if m_t else "")).strip()
+                ds_r = html.unescape(re.sub(r"<[^>]+>", " ", m_d.group(1) if m_d else "")).strip()
+                pub_ts = 0.0
+                if m_p:
+                    try:
+                        pdt = parsedate_to_datetime(m_p.group(1).strip())
+                        pdt = pdt.replace(tzinfo=timezone.utc) if pdt.tzinfo is None else pdt.astimezone(timezone.utc)
+                        pub_ts = pdt.timestamp()
+                    except Exception:
+                        pass
+                if hl_r:
+                    res.append({"headline": hl_r, "description": ds_r, "_pub_ts": pub_ts, "_forced_team": t_nm, "_src": "BreakingRSS"})
+        except Exception:
+            pass
+        return res
+
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        f_inj = pool.submit(_pull_espn_inj)
+        f_gen = pool.submit(_pull_espn_gen_news)
+        f_tn = [pool.submit(_pull_espn_team_news, p) for p in team_id_pairs[:48]]
+        rss_teams = [t["name"] for t in active_list if t.get("name")][:32]
+        f_rs = [pool.submit(_pull_cbb_rss, tn) for tn in rss_teams]
+        espn_inj_json = f_inj.result()
+        all_articles = list(f_gen.result() or [])
+        for fx in f_tn + f_rs:
             try:
-                p_dt = datetime.strptime(pub_s, "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
-                if p_dt < cutoff_dt:
-                    continue
+                all_articles.extend(fx.result() or [])
             except Exception:
                 pass
+
+    out_map = {}
+    def _ensure_rec(tk):
+        return out_map.setdefault(tk, {
+            "out_by_key": {}, "out_ts": {}, "ret_by_key": {}, "clr_by_key": {}, "clr_ts": {},
+            "watch_notes": [], "notes": [],
+        })
+
+    if isinstance(espn_inj_json, dict):
+        for blk in (espn_inj_json.get("injuries") or []):
+            t_disp = str(blk.get("displayName") or (blk.get("team") or {}).get("displayName") or "").strip()
+            t_ab = canon_hoops_code((blk.get("team") or {}).get("abbreviation") or "")
+            if active_by_norm:
+                hit_a = active_by_norm.get(canon_hoops_name(t_disp)) or (active_by_norm.get(f"code:{t_ab}") if t_ab else None)
+                if not hit_a:
+                    continue
+                t_disp = hit_a[0]
+            if not t_disp:
+                continue
+            for inj in (blk.get("injuries") or []):
+                st_low = str(inj.get("status") or "").strip().lower()
+                det = inj.get("details") or {}
+                blob_i = " ".join([
+                    st_low, str(inj.get("shortComment") or ""), str(inj.get("longComment") or ""),
+                    str(det.get("type") or ""), str(det.get("detail") or ""),
+                ]).lower()
+                ath = inj.get("athlete") or {}
+                pnm = str(ath.get("displayName") or ath.get("shortName") or "").strip()
+                if not pnm:
+                    continue
+                pk = re.sub(r"[^a-z0-9 ]", "", pnm.lower()).strip()
+                rec = _ensure_rec(t_disp)
+                if any(k in blob_i for k in CLEARED_KWS):
+                    rec["clr_by_key"][pk] = pnm
+                    rec["out_by_key"].pop(pk, None)
+                elif st_low in ("out", "suspended") or any(k in blob_i for k in OUT_KWS):
+                    rec["out_by_key"][pk] = pnm
+                    rec["notes"].append(f"INJ OUT: {pnm} [ESPN-Inj]")
+                elif st_low in ("doubtful", "questionable") or any(k in blob_i for k in WATCH_KWS):
+                    wn = f"{pnm} ({st_low or 'questionable'}) [ESPN-Inj]"
+                    if wn not in rec["watch_notes"]:
+                        rec["watch_notes"].append(wn)
+
+    timed = []
+    for art in all_articles:
+        if not isinstance(art, dict):
+            continue
+        pts = float(art.get("_pub_ts") or 0.0)
+        if pts <= 0.0:
+            pub_s = str(art.get("published") or "")[:19]
+            if pub_s:
+                try:
+                    pts = datetime.strptime(pub_s, "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
+                except Exception:
+                    pts = 0.0
+        if pts > 0.0 and pts < cutoff_dt.timestamp():
+            continue
+        timed.append((pts, art))
+    timed.sort(key=lambda x: x[0])
+
+    _BAD_PN = {"college basketball", "transfer portal", "head coach", "ncaa tournament", "march madness", "big ten", "big east", "sec tournament"}
+    for pts, art in timed:
+        src_l = str(art.get("_src") or "ESPN-News")
         hl = str(art.get("headline") or "").strip()
         desc = str(art.get("description") or "").strip()
         blob = f"{hl}. {desc}"
         low = blob.lower()
-        is_in = any(k in low for k in IN_KWS)
-        is_out = (not is_in) and any(k in low for k in OUT_KWS)
-        if not (is_in or is_out):
+        is_clr = any(k in low for k in CLEARED_KWS)
+        is_out = (not is_clr) and any(k in low for k in OUT_KWS)
+        is_wat = (not is_clr) and (not is_out) and any(k in low for k in WATCH_KWS)
+        if not (is_clr or is_out or is_wat):
             continue
-
         team_keys = set()
-        for cat in (art.get("categories") or []):
-            t_cat = cat.get("team") or {}
-            t_nm = str(t_cat.get("description") or cat.get("description") or "").strip()
-            if t_nm and len(t_nm) >= 3:
-                team_keys.add(t_nm)
+        if art.get("_forced_team"):
+            team_keys.add(str(art["_forced_team"]))
+        else:
+            for cat in (art.get("categories") or []):
+                t_cat = cat.get("team") or {}
+                t_nm = str(t_cat.get("description") or cat.get("description") or "").strip()
+                if t_nm and len(t_nm) >= 3:
+                    team_keys.add(t_nm)
         if not team_keys:
             continue
-
-        # Extract player names from headline/description (e.g., "G John Doe", "Forward Jane Smith", or "John Doe suspended")
         p_names = []
         for m in re.findall(r"\b(?:G|F|C|PG|SG|SF|PF|Guard|Forward|Center|Star)\s+([A-Z][a-zA-Z'’-]+\s+[A-Z][a-zA-Z'’-]+)", blob):
-            p_names.append(m.strip())
+            if m.strip().lower() not in _BAD_PN:
+                p_names.append(m.strip())
         if not p_names:
-            for m in re.findall(r"\b([A-Z][a-z'’-]+\s+[A-Z][a-z'’-]+)\s+(?:suspended|dismissed|reinstated|cleared|eligible|returns|returning|leaving|ineligible)", blob):
-                if m.lower() not in ("college basketball", "transfer portal", "head coach", "ncaa tournament"):
+            for m in re.findall(r"\b([A-Z][a-z'’-]+\s+[A-Z][a-z'’-]+)\s+(?:expected|cleared|will play|will start|ruled out|suspended|dismissed|reinstated|eligible|returns|returning|questionable|leaving|ineligible)", blob):
+                if m.strip().lower() not in _BAD_PN:
                     p_names.append(m.strip())
         if not p_names:
             continue
-
         for tk in team_keys:
-            rec = out_map.setdefault(tk, {"out": [], "returning": [], "notes": []})
+            rec = _ensure_rec(tk)
             for pn in p_names[:2]:
-                if is_in:
-                    if pn not in rec["returning"]:
-                        rec["returning"].append(pn)
-                    rec["notes"].append(f"IN/RET: {pn} ({hl[:60]})")
-                else:
-                    if pn not in rec["out"]:
-                        rec["out"].append(pn)
-                    rec["notes"].append(f"TXN OUT: {pn} ({hl[:60]})")
+                pk = re.sub(r"[^a-z0-9 ]", "", pn.lower()).strip()
+                if not pk:
+                    continue
+                if is_clr:
+                    if pts == 0.0 or pts >= rec["out_ts"].get(pk, 0.0):
+                        rec["clr_by_key"][pk] = pn
+                        rec["clr_ts"][pk] = max(pts, rec["clr_ts"].get(pk, 0.0))
+                        rec["out_by_key"].pop(pk, None)
+                        rec["ret_by_key"][pk] = pn
+                        rec["watch_notes"] = [w for w in rec["watch_notes"] if pk not in re.sub(r"[^a-z0-9 ]", "", w.lower())]
+                        rec["notes"].append(f"CLEARED/RET: {pn} [{src_l}]")
+                elif is_out:
+                    if pts == 0.0 or pts > rec["clr_ts"].get(pk, 0.0):
+                        rec["out_by_key"][pk] = pn
+                        rec["out_ts"][pk] = max(pts, rec["out_ts"].get(pk, 0.0))
+                        rec["clr_by_key"].pop(pk, None)
+                        rec["notes"].append(f"OUT: {pn} [{src_l}]")
+                elif is_wat and pk not in rec["clr_by_key"] and pk not in rec["out_by_key"]:
+                    wn = f"{pn} questionable/GTD [{src_l}]"
+                    if wn not in rec["watch_notes"]:
+                        rec["watch_notes"].append(wn)
 
     cleaned = {}
     for tk, rec in out_map.items():
-        if rec["out"] or rec["returning"]:
+        outs = list(rec["out_by_key"].values())
+        rets = list(rec["ret_by_key"].values())
+        clrs = list(rec["clr_by_key"].values())
+        wats = list(rec["watch_notes"])
+        if outs or rets or clrs or wats:
+            max_out_ts = max(rec["out_ts"].values(), default=0.0)
             cleaned[tk] = {
-                "out": rec["out"],
-                "returning": rec["returning"],
-                "txn_note": " | ".join(rec["notes"][:2]),
+                "out_players": outs,
+                "returning_players": rets,
+                "cleared_players": clrs,
+                "star_cleared": bool(clrs and not outs),
+                "star_verified_recent": bool(outs and max_out_ts >= recent_48h_ts),
+                "watch_notes": wats[:3],
+                "txn_note": " | ".join(dict.fromkeys(rec["notes"]))[:160],
             }
     if cleaned:
-        print(f"[Hoops Roster Txn Wire v337.2] Auto-detected {len(cleaned)} non-injury CBB roster move(s) ($0).", flush=True)
+        print(f"[Hoops 4-Source Breaking Wire v338.1] Synced live roster/clearance intel for {len(cleaned)} D-I team(s) ($0).", flush=True)
     return cleaned
 
 
@@ -2360,23 +2533,7 @@ def build_hoops_payload(free_only=False):
         except Exception:
             roster_ov = {}
 
-    # v337.2 Auto Roster Transaction & Incoming-Return Overlay (manual hoops_roster_overrides.json always wins Priority 1)
-    auto_hoops_txns = fetch_auto_hoops_roster_transactions(now_utc)
     hoops_txn_notes_by_key = {}
-    if auto_hoops_txns:
-        merged_ov = dict(roster_ov) if isinstance(roster_ov, dict) else {}
-        nc_blk = dict(merged_ov.get("NCAAB") or {}) if isinstance(merged_ov.get("NCAAB"), dict) else {}
-        for _tk, _tv in auto_hoops_txns.items():
-            _cn = canon_hoops_name(_tk)
-            hoops_txn_notes_by_key[_cn] = _tv["txn_note"]
-            if _tk not in nc_blk and _cn not in {canon_hoops_name(k) for k in nc_blk}:
-                nc_blk[_tk] = {
-                    "out": _tv["out"],
-                    "returning": _tv["returning"],
-                    "note": _tv["txn_note"],
-                }
-        merged_ov["NCAAB"] = nc_blk
-        roster_ov = merged_ov
 
     extra_espn_ymds = set()
     for _ent in old_ledger_by_id.values():
@@ -2401,6 +2558,40 @@ def build_hoops_payload(free_only=False):
     odds_games, key_slot, credits_rem = fetch_live_hoops_odds(ts_free_odds, espn_free_odds, free_only=free_only)
     odds_games = backfill_hoops_moneylines_from_espn(odds_games, espn_free_odds, espn_lookup)
     key_balances = check_hoops_odds_api_balances()
+
+    # v338.1 Post-Slate 4-Source Men's CBB Breaking Wire (manual hoops_roster_overrides.json always wins Priority 1)
+    _active_cbb_teams = []
+    _seen_act_cbb = set()
+    for _og_w in odds_games:
+        for _fk_w, _ck_w in (("home_team", "home_code_hint"), ("away_team", "away_code_hint")):
+            _tn_w = str(_og_w.get(_fk_w) or "").strip()
+            _tc_w = canon_hoops_code(_og_w.get(_ck_w) or "")
+            _k_w = canon_hoops_name(_tn_w)
+            if _k_w and _k_w not in _seen_act_cbb:
+                _seen_act_cbb.add(_k_w)
+                _active_cbb_teams.append({"name": _tn_w, "code": _tc_w})
+    auto_hoops_txns = fetch_auto_hoops_roster_transactions(now_utc, active_teams=_active_cbb_teams)
+    if auto_hoops_txns:
+        merged_ov = dict(roster_ov) if isinstance(roster_ov, dict) else {}
+        nc_blk = dict(merged_ov.get("NCAAB") or {}) if isinstance(merged_ov.get("NCAAB"), dict) else {}
+        manual_norm_keys = {canon_hoops_name(k) for k in nc_blk}
+        for _tk, _tv in auto_hoops_txns.items():
+            _cn = canon_hoops_name(_tk)
+            hoops_txn_notes_by_key[_cn] = _tv["txn_note"]
+            if _tk not in nc_blk and _cn not in manual_norm_keys:
+                nc_blk[_tk] = {
+                    "out_players": _tv["out_players"],
+                    "returning_players": _tv["returning_players"],
+                    "cleared_players": _tv["cleared_players"],
+                    "star_cleared": _tv["star_cleared"],
+                    "star_verified_recent": _tv["star_verified_recent"],
+                    "watch_notes": _tv["watch_notes"],
+                    "note": _tv["txn_note"],
+                }
+        merged_ov["NCAAB"] = nc_blk
+        roster_ov = merged_ov
+        if hasattr(ncaab, "apply_ncaab_overrides_to_state"):
+            ncaab.apply_ncaab_overrides_to_state(ncaab_state, roster_ov)
 
     # Pre-geocode ONLY active-slate cities concurrently (10-40 cities in ~2s instead of 364 sequentially!)
     active_geo_tasks = []
@@ -2617,6 +2808,17 @@ def build_hoops_payload(free_only=False):
             "home_games_in_4_days": h_g4,
             "rest_differential_days": rest_diff,
         }
+
+        # v338.1 MARKET-SANITY STALE-STAR GUARD: If an unverified auto-wire star OUT dock (<= -2.0 pts)
+        # contradicts >= 1.5 pts of sharp Vegas steam TOWARD that team, clear the stale dock!
+        _st_home_cbb = float(mkt.get("spread_steam_home", 0.0) or 0.0)
+        for _tm_rec_c, _st_tw_c in ((hm_state, -_st_home_cbb), (am_state, _st_home_cbb)):
+            if isinstance(_tm_rec_c, dict) and float(_tm_rec_c.get("star_injury_delta", 0.0) or 0.0) <= -2.0 and (not _tm_rec_c.get("star_verified_recent")) and _st_tw_c >= 1.5:
+                _tm_rec_c["star_injury_delta"] = 0.0
+                _tm_rec_c["star_injury_total_delta"] = 0.0
+                _tm_rec_c["star_cleared"] = True
+                _tm_rec_c["star_injury_note"] = f"{_tm_rec_c.get('star_injury_note', '')} | MKT-SANITY: stale star dock cleared (Vegas steamed {_st_tw_c:+.1f})".strip(" |")
+                print(f"[Hoops Market-Sanity Guard] Cleared stale star dock on {_tm_rec_c.get('display_name', '')} (Vegas moved {_st_tw_c:+.1f} pts toward team)")
 
         post_regime = (espn_ev or {}).get("postseason_regime") or ncaab.classify_hoops_postseason("", 2, date_iso)[0]
         post_round = (espn_ev or {}).get("tournament_round") or ""

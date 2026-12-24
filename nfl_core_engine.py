@@ -58,7 +58,7 @@ HEADERS = {
 # ==============================================================================
 # 1. UNIVERSAL SACRED GEOMETRY & LOCKED v253.0 NFL CONSTANTS
 # ==============================================================================
-ENGINE_VERSION_NFL = "v253.5_nfl_bread_butter_smash_pruned"
+ENGINE_VERSION_NFL = "v253.6_nfl_bread_butter_breaking_wire_cleared"
 
 PHI = 1.618033988749895
 PI = 3.141592653589793
@@ -1561,7 +1561,8 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
 def _eval_sacred_phi_non_qb_k(nfl_state, tc, tu, espn_inj, txn_info):
     ek = espn_inj if isinstance(espn_inj, dict) else {}
     tx = txn_info if isinstance(txn_info, dict) else {}
-    all_outs = ek.get("all_player_outs") or []
+    _clr_set = {norm_name(cn) for cn in (tx.get("cleared_players") or []) if cn}
+    all_outs = [x for x in (ek.get("all_player_outs") or []) if (not _clr_set) or (norm_name(x.get("name")) not in _clr_set)]
     last3_wks = tu.get("last3_team_weeks") or []
     last5_wks = tu.get("last5_team_weeks") or last3_wks
 
@@ -1815,10 +1816,13 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
         wx_payload.get("eff_wind_mph", compute_effective_wind(wx_payload.get("wind_mph", 0.0), wx_payload.get("wind_gusts_mph", 0.0), shelter_mult=sh_mult)) or 0.0
     )
     outdoor_wind_cold = (not is_dome) and (eff_w >= 10.0 or temp_f <= 42.0)
-    heavy_storm = (not is_dome) and (
-        bool(wx_payload.get("heavy_storm", False))
-        or is_heavy_storm_env(wx_payload.get("precipitation", 0.0), wx_payload.get("snowfall", 0.0), wx_payload.get("weather_code", 0))
-    )
+    if wx_payload.get("heavy_storm_verified") is not None:
+        heavy_storm = (not is_dome) and bool(wx_payload.get("heavy_storm", False))
+    else:
+        heavy_storm = (not is_dome) and (
+            bool(wx_payload.get("heavy_storm", False))
+            or is_heavy_storm_env(wx_payload.get("precipitation", 0.0), wx_payload.get("snowfall", 0.0), wx_payload.get("weather_code", 0))
+        )
 
     # v253.0 RETIREMENT: Wind spread compression retired below 18.0 mph gale force
     w_comp_away = 0.0
@@ -1849,7 +1853,11 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
         repl_qb = str(ek.get("qb_repl_name") or tx.get("qb_active") or "").strip()
         repl_key = norm_name(repl_qb)
         is_qb_ret = bool(tx.get("qb_is_return", False))
-        espn_d = float(espn_qb_d or 0.0)
+        espn_d = 0.0 if bool(tx.get("qb_cleared")) else float(espn_qb_d or 0.0)
+        if bool(tx.get("qb_cleared")):
+            clr_lbl = str(tx.get("qb_cleared_note") or f"QB1 {base_starter} CLEARED/expected to play")
+            if clr_lbl not in notes_out:
+                notes_out.append(clr_lbl)
 
         qb_outs_list = ek.get("qb_outs") or []
         if espn_d <= -2.0 and qb_outs_list and base_key and base_key != "unknown":
@@ -1911,6 +1919,9 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
 
         out_nm = str(ek.get("kicker_out_name") or "").strip()
         out_st = str(ek.get("kicker_out_status") or "").strip().lower()
+        k_clr_set = {norm_name(cn) for cn in (tx.get("cleared_players") or []) if cn}
+        if out_nm and k_clr_set and norm_name(out_nm) in k_clr_set:
+            out_nm = ""
         if out_nm and out_st in ("out", "doubtful", "injured reserve", "ir", "suspended"):
             out_key = norm_name(out_nm)
             out_rec = k_p3_map.get(out_key) or {}
