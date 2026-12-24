@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NFL_NCAA",
     "week": 16,
-    "last_updated": "2026-12-24T18:32:21Z",
+    "last_updated": "2026-12-24T18:41:19Z",
     "telemetry_version": "v253.8_human_why_bowl_guard_wk16_6pack_slotfix_nfl2532_ncaa115",
     "odds_api_key_slot": "THESCORE_FREE_MODE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -48,7 +48,8 @@
       "Auburn Tigers",
       "Kentucky Wildcats",
       "Wisconsin Badgers"
-    ]
+    ],
+    "last_weather_verified": "2026-12-24T18:41:19Z"
   },
   "weekly_6pack_lock": {
     "week_key": "2026_W16",
@@ -354,7 +355,7 @@
         "lg_tot": 52.12,
         "smooth_wind_drag": -0.55,
         "heavy_storm": false,
-        "wx_tag": "38F/10mph",
+        "wx_tag": "36F/10mph",
         "elev_1q_signal": "Z9 NEUTRAL HOME ASCENT (Net -5092ft): 2H Hypoxia Edge",
         "optout_baked_in": true,
         "bowl_overrides": {
@@ -432,7 +433,7 @@
       "expected_plays": 127,
       "hfa_base": 0.0,
       "environmental_payload": {
-        "temperature_f": 37.5,
+        "temperature_f": 36.5,
         "wind_mph": 9.5,
         "wind_gusts_mph": 14.1,
         "eff_wind_mph": 10.4,
@@ -452,13 +453,13 @@
         "weather_crosscheck": {
           "primary": "NWS+OpenMeteo",
           "nws_weight_pct": 80,
-          "nws_temp_f": 37.5,
+          "nws_temp_f": 36.2,
           "om_temp_f": 37.7,
           "nws_wind_mph": 10.0,
           "om_wind_mph": 7.5,
           "nws_pop_pct": 0,
           "nws_short": "Sunny",
-          "temp_diff_f": 0.2,
+          "temp_diff_f": 1.5,
           "wind_diff_mph": 2.5,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
@@ -790,7 +791,7 @@
             },
             {
               "tag": "Chilly & breezy outside",
-              "text": "At 38\u00b0F with 10 mph wind, the heavier air slows down deep throws and trims kicking range (about 0.6 points of weather drag).",
+              "text": "At 36\u00b0F with 10 mph wind, the heavier air slows down deep throws and trims kicking range (about 0.6 points of weather drag).",
               "tone": "cyan"
             }
           ]
@@ -67041,7 +67042,7 @@
             }
           },
           "environmental_payload": {
-            "temperature_f": 37.5,
+            "temperature_f": 36.5,
             "wind_mph": 9.5,
             "wind_gusts_mph": 14.1,
             "eff_wind_mph": 10.4,
@@ -67061,13 +67062,13 @@
             "weather_crosscheck": {
               "primary": "NWS+OpenMeteo",
               "nws_weight_pct": 80,
-              "nws_temp_f": 37.5,
+              "nws_temp_f": 36.2,
               "om_temp_f": 37.7,
               "nws_wind_mph": 10.0,
               "om_wind_mph": 7.5,
               "nws_pop_pct": 0,
               "nws_short": "Sunny",
-              "temp_diff_f": 0.2,
+              "temp_diff_f": 1.5,
               "wind_diff_mph": 2.5,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
