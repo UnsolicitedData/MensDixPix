@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NFL_NCAA",
     "week": 17,
-    "last_updated": "2026-12-25T16:41:19Z",
+    "last_updated": "2026-12-25T17:11:22Z",
     "telemetry_version": "v254.1_immutable_6pack_lock_smash_vault_guard_nfl2535_ncaa121",
     "odds_api_key_slot": "THESCORE_FREE_MODE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -49,7 +49,7 @@
       "Kentucky Wildcats",
       "Wisconsin Badgers"
     ],
-    "last_weather_verified": "2026-12-25T16:41:19Z"
+    "last_weather_verified": "2026-12-25T17:11:22Z"
   },
   "weekly_6pack_lock": {
     "week_key": "2026_W17",
@@ -201,7 +201,7 @@
         "sp_platt_lambda": 0.592,
         "divergence_quarantined": false,
         "w17_18_rest_guard": false,
-        "fair_tot": 43.4,
+        "fair_tot": 44.4,
         "vegas_tot": 47.5,
         "tot_pick": "U 47.5",
         "tot_tier": "SMASH",
@@ -234,9 +234,9 @@
         "rest_diff": 1,
         "short_week_flag": 1,
         "lg_tot": 46.16,
-        "smooth_wind_drag": -3.99,
+        "smooth_wind_drag": -2.97,
         "heavy_storm": false,
-        "wx_tag": "32F/21mph",
+        "wx_tag": "33F/18mph",
         "unit_breakdown": {
           "nfl_regime": "R3_STRETCH",
           "wr_te_rb_vs_sec_pts": -0.07,
@@ -346,10 +346,10 @@
       "expected_plays": 124,
       "hfa_base": 1.9416110252,
       "environmental_payload": {
-        "temperature_f": 31.9,
-        "wind_mph": 19.1,
-        "wind_gusts_mph": 28.0,
-        "eff_wind_mph": 20.9,
+        "temperature_f": 32.6,
+        "wind_mph": 16.7,
+        "wind_gusts_mph": 25.6,
+        "eff_wind_mph": 18.5,
         "shelter_mult": 1.0,
         "pressure_hpa": 991.65,
         "precipitation": 0.0,
@@ -357,26 +357,25 @@
         "snowfall": 0.0,
         "weather_code": 0,
         "weather_badges": [
-          "WIND",
-          "FREEZE"
+          "WIND"
         ],
         "is_dome": false,
         "heavy_storm": false,
         "elevation_m": 181,
-        "smooth_wind_drag": -3.99,
+        "smooth_wind_drag": -2.97,
         "weather_source": "NWS+OpenMeteo (80/20)",
         "heavy_storm_diamond_eligible": false,
         "weather_crosscheck": {
           "primary": "NWS+OpenMeteo",
           "nws_weight_pct": 80,
-          "nws_temp_f": 31.7,
+          "nws_temp_f": 32.5,
           "om_temp_f": 32.8,
-          "nws_wind_mph": 20.0,
+          "nws_wind_mph": 17.0,
           "om_wind_mph": 15.3,
           "nws_pop_pct": 0,
           "nws_short": "Sunny",
-          "temp_diff_f": 1.1,
-          "wind_diff_mph": 4.7,
+          "temp_diff_f": 0.3,
+          "wind_diff_mph": 1.7,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
         "neutral_site": false
@@ -413,9 +412,9 @@
           "adj_def_ppg": 21.9,
           "pace_pg": 63.1,
           "epa_scaled_62": true,
-          "weather_total_drag": -3.99,
+          "weather_total_drag": -2.97,
           "v250_fair_home_spread": -3.69,
-          "v250_fair_total": 43.4,
+          "v250_fair_total": 44.4,
           "rating_100": 76.5,
           "power_pts": 5.274,
           "o_sr": 0.0116,
@@ -587,11 +586,11 @@
         {
           "player": "GB@CHI Total (U 47.5) (GB @ CHI)",
           "market_type": "total",
-          "model_win_prob": 0.5732,
-          "projected_mean_mu": 43.4,
-          "balls_deep_proj": 43.4,
+          "model_win_prob": 0.5985,
+          "projected_mean_mu": 44.4,
+          "balls_deep_proj": 44.4,
           "balls_deep_win_prob": 0.629,
-          "ev_pct": 9.43,
+          "ev_pct": 14.26,
           "balls_deep_ev_pct": 20.08,
           "total_regime": "GRIND_SAFE_UNDER",
           "key_alt_line": 51.5,
@@ -716,12 +715,12 @@
           "bullets": [
             {
               "tag": "Rough weather at kickoff",
-              "text": "Expect messy football outside \u2014 32\u00b0F, 21 mph winds (gusting to 28). That kind of weather kills deep passes and long field goals, knocking roughly 4.0 points off the scoring.",
+              "text": "Expect messy football outside \u2014 33\u00b0F, 18 mph winds (gusting to 26). That kind of weather kills deep passes and long field goals, knocking roughly 3.0 points off the scoring.",
               "tone": "cyan"
             },
             {
               "tag": "How this game scores",
-              "text": "We see this finishing closer to 43.4 than the 47.5 on the board. Green Bay (24.8 PPG) and Chicago (27.2 PPG) face defenses allowing 22.3 and 21.9 at a steady pace (~62 plays each).",
+              "text": "We see this finishing closer to 44.4 than the 47.5 on the board. Green Bay (24.8 PPG) and Chicago (27.2 PPG) face defenses allowing 22.3 and 21.9 at a steady pace (~62 plays each).",
               "tone": "emerald"
             },
             {
@@ -76375,10 +76374,10 @@
             }
           },
           "environmental_payload": {
-            "temperature_f": 31.9,
-            "wind_mph": 19.1,
-            "wind_gusts_mph": 28.0,
-            "eff_wind_mph": 20.9,
+            "temperature_f": 32.6,
+            "wind_mph": 16.7,
+            "wind_gusts_mph": 25.6,
+            "eff_wind_mph": 18.5,
             "shelter_mult": 1.0,
             "pressure_hpa": 991.65,
             "precipitation": 0.0,
@@ -76386,26 +76385,25 @@
             "snowfall": 0.0,
             "weather_code": 0,
             "weather_badges": [
-              "WIND",
-              "FREEZE"
+              "WIND"
             ],
             "is_dome": false,
             "heavy_storm": false,
             "elevation_m": 181,
-            "smooth_wind_drag": -3.99,
+            "smooth_wind_drag": -2.97,
             "weather_source": "NWS+OpenMeteo (80/20)",
             "heavy_storm_diamond_eligible": false,
             "weather_crosscheck": {
               "primary": "NWS+OpenMeteo",
               "nws_weight_pct": 80,
-              "nws_temp_f": 31.7,
+              "nws_temp_f": 32.5,
               "om_temp_f": 32.8,
-              "nws_wind_mph": 20.0,
+              "nws_wind_mph": 17.0,
               "om_wind_mph": 15.3,
               "nws_pop_pct": 0,
               "nws_short": "Sunny",
-              "temp_diff_f": 1.1,
-              "wind_diff_mph": 4.7,
+              "temp_diff_f": 0.3,
+              "wind_diff_mph": 1.7,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
             "neutral_site": false
