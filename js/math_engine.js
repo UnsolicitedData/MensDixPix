@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — 13-MODULE MASTER COMPENDIUM ENGINE (v338.0 — TRI-ENGINE BREAD-AND-BUTTER SMASH + CBB v338.0 BLOCK 3 PARITY + NFL v252.0 k_ML=0.140 PARITY + BAROMETRIC STATION PRESSURE GUARD + SYMMETRIC NEUTRAL-SITE M11 ELEVATION + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA + ISOLATED MEN'S CBB [NCAAB] BLOCK 3 PBP CONVERGENCE ENGINE | M12 STEALS+BLOCKS+FT & M13 OREB/DREB GLASS + SYNCED VENUE/NEUTRAL ELEVATION | HEAVY-STORM PRECIP/WMO PARITY + LOCKED PURE-FOOTBALL CORE: NFL POSITION-UNIT MATCHUPS + T3 SR/PACE/DAMPED-SHELTERED-WIND TOTALS + NCAA ZERO-TIER RIDGE)
+ * DIXPIX QUANTITATIVE ENGINE — 13-MODULE MASTER COMPENDIUM ENGINE (v338.1 — NCAA v1.3.0 ML SLOPE (0.105) + 2.3MM/HR STORM + DIRECTIONAL KICKER RUST PARITY + TRI-ENGINE BREAD-AND-BUTTER SMASH + CBB v338.0 BLOCK 3 PARITY + NFL v252.0 k_ML=0.140 PARITY + BAROMETRIC STATION PRESSURE GUARD + SYMMETRIC NEUTRAL-SITE M11 ELEVATION + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA + ISOLATED MEN'S CBB [NCAAB] BLOCK 3 PBP CONVERGENCE ENGINE | M12 STEALS+BLOCKS+FT & M13 OREB/DREB GLASS + SYNCED VENUE/NEUTRAL ELEVATION | HEAVY-STORM PRECIP/WMO PARITY + LOCKED PURE-FOOTBALL CORE: NFL POSITION-UNIT MATCHUPS + T3 SR/PACE/DAMPED-SHELTERED-WIND TOTALS + NCAA ZERO-TIER RIDGE)
  * Synced 1:1 with scraper.py & v250_core_engine.py (v250.14 — 322-game 2-Year NFL + 133-game NCAA validated core)
  *  - v332 Storm Parity: Concave precip/snow curve (-min(5.0, 1.10*effP^0.65)) + WMO storm floors (-3.2/-1.8) +
  *    wet-wind synergy + warm-rain heavyGrindEnv & heavy-storm Over gatekeeper (0% change on dry/windy games)
@@ -38,7 +38,7 @@ function calcFootballKickerNetDelta(p3Baseline, p3Active, isReturn = false, alre
     if (alreadyBaked) return { spreadDelta: 0.0, totalDelta: 0.0, dp: 0.0 };
     const dp = Number(p3Active || 0) - Number(p3Baseline || 0);
     let mult = FOOTBALL_INJ_K_FIB * Number(statusMult || 1.0);
-    if (isReturn) mult *= FOOTBALL_INJ_RUST_MULT;
+    if (isReturn && dp > 0.0) mult *= FOOTBALL_INJ_RUST_MULT;
     const spreadDelta = Number((dp * mult).toFixed(2));
     const wxMult = (outdoorWindCold && spreadDelta < 0.0) ? 1.15 : 1.0;
     const totalDelta = Number((spreadDelta * wxMult).toFixed(2));
@@ -75,7 +75,7 @@ function isHeavyStormEnv(envPayload = {}) {
     const precip = Math.max(0.0, Number(env.precipitation || env.rain || 0.0));
     const snow = Math.max(0.0, Number(env.snowfall || 0.0));
     const wc = parseInt(env.weather_code || 0, 10);
-    return (precip >= 3.0 || snow >= 1.5 || HEAVY_STORM_WMO.has(wc));
+    return (precip >= 2.3 || snow >= 1.5 || HEAVY_STORM_WMO.has(wc));
 }
 
 function getStadiumShelterMult(envPayload = {}, homeCode = "") {
@@ -1080,7 +1080,7 @@ function calcReportCalibratedTotal(vegasTotal, ogTipTotal, envPayload = {}, circ
     const precipMm = isDome ? 0.0 : Math.max(0.0, Number(envPayload.precipitation || envPayload.rain || 0.0));
     const snowCm = isDome ? 0.0 : Math.max(0.0, Number(envPayload.snowfall || 0.0));
     const wCode = isDome ? 0 : parseInt(envPayload.weather_code || 0, 10);
-    const heavyPrecip = (!isDome) && (precipMm >= 2.5 || snowCm >= 1.0 || HEAVY_STORM_WMO.has(wCode) || Boolean(envPayload.heavy_storm));
+    const heavyPrecip = (!isDome) && (precipMm >= 2.3 || snowCm >= 1.0 || HEAVY_STORM_WMO.has(wCode) || Boolean(envPayload.heavy_storm));
     const heavyGrindEnv = (!isDome && (tempF <= 42.0 || effWind >= 12.0 || rho >= 1.250 || elevZone >= 7 || heavyPrecip)) || Boolean(hasBackupQb);
 
     let regime = "TIP_ALIGNED_SAFE";
@@ -1487,7 +1487,7 @@ const DixPixNcaaEngine = {
     hfaBase: 2.6180339887,
     totalIntercept: 51.450,
     logisticK: Number((LOGISTIC_K_TIGHT * (1.0 / GOLDEN_RATIO_PHI)).toFixed(6)),
-    mlLogisticK: Number((LOGISTIC_K_TIGHT * (1.0 / GOLDEN_RATIO_PHI)).toFixed(6)),
+    mlLogisticK: 0.105, // 1:1 parity with ncaa_core_engine.py K_NCAA_ML = 0.105
     totalLogisticK: Number((LOGISTIC_K_TIGHT * 0.786).toFixed(6)),
     playScaler: GOLDEN_PLAY_SCALER,
     winProb(pointGap) {
@@ -2432,4 +2432,4 @@ const DixPixNcaabEngine = {
     }
 };
 
-// === END OF MATH_ENGINE.JS (v338.0) ===
+// === END OF MATH_ENGINE.JS (v338.1) ===

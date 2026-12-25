@@ -80,7 +80,7 @@ HEADERS = {
 # ==============================================================================
 # 1. UNIVERSAL SACRED GEOMETRY & LOCKED NCAA v1.0 CONSTANTS
 # ==============================================================================
-ENGINE_VERSION_NCAA = "v1.2.1_ncaa_bread_butter_breaking_wire_cleared"
+ENGINE_VERSION_NCAA = "v1.3.0_ncaa_l4form_pace_comp_bowl_ml_guard"
 
 PHI = 1.618033988749895
 PI = 3.141592653589793
@@ -821,6 +821,27 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
         tid = name_to_tid.get(k, "")
         l3 = gl[-3:]
         surge = round((sum(x["pf"] - x["pa"] for x in l3) / len(l3)) - (sum(x["pf"] - x["pa"] for x in gl) / gp), 2)
+        # v1.3.0 Opponent-Adjusted L4 Team Form (margin & EPA vs converged Ridge opponent ratings)
+        l4 = gl[-4:]
+        l4_adj_margins = [
+            ((x["pf"] - lg_ppg) - (adp.get(x["opp"], 0.0) if x["ofbs"] else 13.5))
+            - ((x["pa"] - lg_ppg) - (aop.get(x["opp"], 0.0) if x["ofbs"] else -11.5))
+            for x in l4
+        ]
+        l4_raw_pwr = sum(l4_adj_margins) / max(1, len(l4_adj_margins))
+        # Shrink L4 slightly toward season power_pts so a 1-game outlier never blows up the rating
+        l4_w_shrunk = len(l4_adj_margins) / (len(l4_adj_margins) + 1.5)
+        l4_power_pts = round(l4_w_shrunk * l4_raw_pwr + (1.0 - l4_w_shrunk) * power_pts, 3)
+        l4_epa_vals = [
+            ((x["off_epa"] - lg_e) - ade.get(x["opp"], 0.0)) - ((x["def_epa"] - lg_e) - aoe.get(x["opp"], 0.0))
+            for x in l4 if (k in has_epa_tms and x.get("off_epa") is not None and x.get("def_epa") is not None)
+        ] if len(has_epa_tms) >= 20 else []
+        season_net_epa = (aoe[k] - ade[k]) if k in has_epa_tms else None
+        if l4_epa_vals and season_net_epa is not None:
+            l4_e_shrunk = len(l4_epa_vals) / (len(l4_epa_vals) + 1.5)
+            l4_adj_net_epa = round(l4_e_shrunk * (sum(l4_epa_vals) / len(l4_epa_vals)) + (1.0 - l4_e_shrunk) * season_net_epa, 4)
+        else:
+            l4_adj_net_epa = round(season_net_epa, 4) if season_net_epa is not None else None
         signed_streak = 0
         for gx in reversed(gl):
             won = float(gx.get("raw_pf", 0)) > float(gx.get("raw_pa", 0))
@@ -870,6 +891,8 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
             "rush_epa_net": _wavg_opt(gl, "net_rush_epa") or 0.0,
             "st_epa_pg": _wavg_opt(gl, "net_st_epa") or 0.0,
             "recent_surge": surge,
+            "l4_power_pts": l4_power_pts,
+            "l4_adj_net_epa": l4_adj_net_epa,
             "signed_streak": int(signed_streak),
             "talent_composite": float(tal_rec["talent_composite"]),
             "blue_chip_ratio": float(tal_rec["blue_chip_ratio"]),
@@ -907,7 +930,8 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
 def evaluate_ncaa_ml_side(fair_home_c8, fair_home_c4, vegas_home_sp, is_away, ml_odds,
                           regime="W5_11_CORE", is_div_quar=False, is_ny6_cfp=False,
                           is_ranked_dog_only=False, trench_st_side=0.0,
-                          bowl_dog_veto=False, is_conf_game=False):
+                          bowl_dog_veto=False, is_conf_game=False,
+                          opp_streak=None, pick_streak=None):
     """
     23-Year LCD-Calibrated NCAA Moneyline Evaluator (v1.1 -- Zero Box-Score Leakage):
       - [DIAMOND] ROAD RAW DOG ML  : Road Dog <= +3.5 (<= +185), Dual-Core (C8 & C4) flips outright fav
@@ -940,8 +964,19 @@ def evaluate_ncaa_ml_side(fair_home_c8, fair_home_c4, vegas_home_sp, is_away, ml
     elif is_ny6_cfp:
         ml_tier, ml_conv_tier, ml_conv_label = "TOO_CLOSE", "NY6_CFP_GUARD", "[GUARD] NY6/CFP ML Quarantine"
     elif is_dog:
+        _is_bowl_ml_reg = str(regime or "").upper() in ("NON_CFP_BOWL", "NY6_CFP_BOWL")
+        _ml_fight_hot = (
+            (not _is_bowl_ml_reg)
+            and str(regime or "").upper() != "CONF_CHAMP"
+            and opp_streak is not None and pick_streak is not None
+            and int(opp_streak) >= 3 and int(pick_streak) <= 1
+        )
         if bowl_dog_veto:
             ml_tier, ml_conv_tier, ml_conv_label = "TOO_CLOSE", "BOWL_DOG_GUARD", "[GUARD] Non-CFP Bowl Portal/HC Veto"
+        elif _is_bowl_ml_reg:
+            ml_tier, ml_conv_tier, ml_conv_label = "TOO_CLOSE", "BOWL_ML_GUARD", "[GUARD] Bowl Raw Dog ML Veto (37.9% SU Hist)"
+        elif _ml_fight_hot:
+            ml_tier, ml_conv_tier, ml_conv_label = "TOO_CLOSE", "FIGHT_HOT_VETO", f"[GUARD] Fight-Hot Streak Veto (Opp {int(opp_streak)}W)"
         elif is_away and m_c8 > 0.0 and m_c4 > 0.0 and side_line <= 3.5 and odds <= 185 and c4_edge >= 2.0:
             ml_tier, ml_is_diamond = "SMASH", True
             ml_conv_tier = "DIAMOND_ROAD_DOG_ML_FLIP"
@@ -1081,11 +1116,50 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
     kicker_tot_delta = round(hk_tot + ak_tot, 2)
 
     # ==========================================================================
-    # LAYER 1: PURE SPORT PHYSICS CORE (C4 -- 100% ZERO VEGAS ODDS/VIG!)
+    # LAYER 1A: PURE SPORT PHYSICS TOTAL BASE (COMPUTED FIRST -- 100% VEGAS-FREE!)
     # ==========================================================================
-    ridge_home_margin = (float(hm["power_pts"]) - float(am["power_pts"])) + hfa + tz_home_pts - elev["psi_elev"]
+    lg_tot = float(ncaa_state.get("lg_tot") or 51.5)
+    bt = lg_tot / 2.0
+    sc_dev = (hm["adj_off_ppg"] - bt) + (am["adj_def_ppg"] - bt) + (am["adj_off_ppg"] - bt) + (hm["adj_def_ppg"] - bt)
+    avg_matchup_pace = clamp((float(hm.get("pace_pg", 68.5) or 68.5) + float(am.get("pace_pg", 68.5) or 68.5)) / 2.0, 56.0, 82.0)
+    pace_adj = clamp((avg_matchup_pace / 68.5 - 1.0) * lg_tot * 0.30, -3.5, 3.5)
+    both_svc = (hc in SERVICE_ACADEMY_CODES and ac in SERVICE_ACADEMY_CODES)
+    one_svc = (hc in SERVICE_ACADEMY_CODES or ac in SERVICE_ACADEMY_CODES)
+    # T1 Fix: Trimmed Service Academy over-tax (-9.5 -> -5.5 both, -3.5 -> -1.5 one) + Dome Under trap removed (+1.40 dome floor)
+    run_bleed = -5.5 if both_svc else (-1.5 if one_svc else 0.0)
+    wx_drag = float(wx.get("smooth_wind_drag", smooth_wind_drag(is_dome, wx.get("wind_mph", eff_w), wx.get("wind_gusts_mph", eff_w), wx.get("precipitation", 0.0), sh_mult, wx.get("weather_code", 0), wx.get("snowfall", 0.0))))
+    has_backup_qb = (eff_home_qb <= -2.0) or (eff_away_qb <= -2.0)
+    if is_dome:
+        wx_drag = 0.0 if has_backup_qb else max(1.40, wx_drag)
+    qb_tot_drag = 0.65 * (min(0.0, eff_home_qb) + min(0.0, eff_away_qb)) + 0.30 * (max(0.0, eff_home_qb) + max(0.0, eff_away_qb))
+    h_tot_ov = float(h_ov["total_delta_pts"]) if (h_ov.get("total_delta_pts") is not None) else (0.30 * min(0.0, h_optout_pts))
+    a_tot_ov = float(a_ov["total_delta_pts"]) if (a_ov.get("total_delta_pts") is not None) else (0.30 * min(0.0, a_optout_pts))
+    optout_tot_drag = round(clamp(h_tot_ov + a_tot_ov, -8.0, 4.0), 2)
+    fair_tot = round(clamp(lg_tot + 0.72 * sc_dev + pace_adj + run_bleed + wx_drag + elev["tot_drag"] + qb_tot_drag + optout_tot_drag, 30.0, 78.0) + kicker_tot_delta, 1)
+
+    # ==========================================================================
+    # LAYER 1B: PURE SPORT PHYSICS SPREAD CORE (C4 -- 100% ZERO VEGAS ODDS/VIG!)
+    #   v1.3.0: Opponent-adjusted L4 team form (22% tilt for gp >= 6, capped +/-4.5 pts)
+    #           + live matchup pace EPA scaling + pure-L1 low-total margin compression
+    # ==========================================================================
+    h_gp = int(hm.get("gp", 0) or 0)
+    a_gp = int(am.get("gp", 0) or 0)
+    h_pwr_base = float(hm["power_pts"])
+    a_pwr_base = float(am["power_pts"])
+    h_pwr_l4 = float(hm["l4_power_pts"]) if (h_gp >= 6 and hm.get("l4_power_pts") is not None) else h_pwr_base
+    a_pwr_l4 = float(am["l4_power_pts"]) if (a_gp >= 6 and am.get("l4_power_pts") is not None) else a_pwr_base
+    l4_form_home_pts = round(clamp(0.22 * ((h_pwr_l4 - h_pwr_base) - (a_pwr_l4 - a_pwr_base)), -4.5, 4.5), 2)
+
+    ridge_home_margin = (h_pwr_base - a_pwr_base) + l4_form_home_pts + hfa + tz_home_pts - elev["psi_elev"]
     has_epa = (hm.get("adj_net_epa") is not None and am.get("adj_net_epa") is not None)
-    epa_home_margin = ((float(hm["adj_net_epa"]) - float(am["adj_net_epa"])) * 65.0 + hfa + tz_home_pts - elev["psi_elev"]) if has_epa else ridge_home_margin
+    if has_epa:
+        h_epa_base = float(hm["adj_net_epa"])
+        a_epa_base = float(am["adj_net_epa"])
+        h_epa_eff = (0.78 * h_epa_base + 0.22 * float(hm["l4_adj_net_epa"])) if (h_gp >= 6 and hm.get("l4_adj_net_epa") is not None) else h_epa_base
+        a_epa_eff = (0.78 * a_epa_base + 0.22 * float(am["l4_adj_net_epa"])) if (a_gp >= 6 and am.get("l4_adj_net_epa") is not None) else a_epa_base
+        epa_home_margin = (h_epa_eff - a_epa_eff) * avg_matchup_pace + hfa + tz_home_pts - elev["psi_elev"]
+    else:
+        epa_home_margin = ridge_home_margin
     c2_home_margin = (0.55 * ridge_home_margin + 0.45 * epa_home_margin) if has_epa else ridge_home_margin
 
     # Trench + Special Teams Core (23-Yr & Post-NIL Era-Invariant Signals)
@@ -1110,8 +1184,11 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
     ret_prior_pts = round(clamp(ret_diff * 3.5, -2.0, 2.0) * 0.35 * wk_prior_w, 2)
 
     # Full Pure Layer-1 C4 Margin & Fair Home Spread (Pre-Roster & Post-Roster explicitly tracked!)
+    # v1.3.0 Pure-L1 Low-Total Compression: in slow, elite-defense rock fights (fair_tot < lg_tot),
+    # scoring volume scales down raw margins proportionally without ever touching Vegas odds!
+    low_tot_comp_mult = round(clamp(fair_tot / max(38.0, lg_tot), 0.82, 1.00), 4) if fair_tot < lg_tot else 1.0
     verified_roster_home = round(qb_inj_home_edge + optout_home_edge + kicker_home_edge, 2)
-    pre_roster_c4_margin = c2_home_margin + trench_st_home + talent_prior_pts + ret_prior_pts
+    pre_roster_c4_margin = (c2_home_margin + trench_st_home + talent_prior_pts + ret_prior_pts) * low_tot_comp_mult
     pre_roster_fair_home_c4 = round(-pre_roster_c4_margin, 2)
     c4_home_margin = pre_roster_c4_margin + verified_roster_home
     fair_home_c4 = round(-c4_home_margin, 2)
@@ -1221,6 +1298,11 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
     elif bowl_dog_guard:
         sp_tier = "TOO_CLOSE"
         sp_conv_tier, sp_conv_label = "BOWL_DOG_GUARD", "[GUARD] Non-CFP Bowl Portal/HC Veto"
+    elif (not is_bowl) and (not is_conf_champ) and ((a_stk if c8_pick_home else h_stk) >= 3) and ((h_stk if c8_pick_home else a_stk) <= 1):
+        sp_tier = "TOO_CLOSE"
+        _opp_hot_stk = a_stk if c8_pick_home else h_stk
+        _pick_cold_stk = h_stk if c8_pick_home else a_stk
+        sp_conv_tier, sp_conv_label = "FIGHT_HOT_VETO", f"[GUARD] Fight-Hot Streak Veto (Opp {_opp_hot_stk}W vs {_pick_cold_stk:+d})"
     # --- TIER 0: [APEX STACK] + [GOLD MINE] CONFERENCE CHAMPIONSHIP CONVERGED SMASH (8-2 / 80.0% STRAIGHT | n=10 | EB 54.9%) ---
     elif regime == "CONF_CHAMP" and c4_gap >= 3.50:
         sp_tier, sp_is_diamond, sp_is_gold_mine, use_c4_as_primary = "SMASH", True, True, True
@@ -1277,26 +1359,8 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
     sp_ev = ev_pct(sp_prob, -110)
 
     # ==========================================================================
-    # TOTALS CORE (T1 CLEAN v250 + LOCKED 5-TRIGGER BLOCK-3 WATERFALL)
+    # TOTALS BLOCK-3 WATERFALL (Uses Layer-1A Pure fair_tot Computed Above)
     # ==========================================================================
-    lg_tot = float(ncaa_state.get("lg_tot") or 51.5)
-    bt = lg_tot / 2.0
-    sc_dev = (hm["adj_off_ppg"] - bt) + (am["adj_def_ppg"] - bt) + (am["adj_off_ppg"] - bt) + (hm["adj_def_ppg"] - bt)
-    pace_adj = clamp((((hm["pace_pg"] + am["pace_pg"]) / 2.0) / 68.5 - 1.0) * lg_tot * 0.30, -3.5, 3.5)
-    both_svc = (hc in SERVICE_ACADEMY_CODES and ac in SERVICE_ACADEMY_CODES)
-    one_svc = (hc in SERVICE_ACADEMY_CODES or ac in SERVICE_ACADEMY_CODES)
-    # T1 Fix: Trimmed Service Academy over-tax (-9.5 -> -5.5 both, -3.5 -> -1.5 one) + Dome Under trap removed (+1.40 dome floor)
-    run_bleed = -5.5 if both_svc else (-1.5 if one_svc else 0.0)
-    wx_drag = float(wx.get("smooth_wind_drag", smooth_wind_drag(is_dome, wx.get("wind_mph", eff_w), wx.get("wind_gusts_mph", eff_w), wx.get("precipitation", 0.0), sh_mult, wx.get("weather_code", 0), wx.get("snowfall", 0.0))))
-    has_backup_qb = (eff_home_qb <= -2.0) or (eff_away_qb <= -2.0)
-    if is_dome:
-        wx_drag = 0.0 if has_backup_qb else max(1.40, wx_drag)
-    qb_tot_drag = 0.65 * (min(0.0, eff_home_qb) + min(0.0, eff_away_qb)) + 0.30 * (max(0.0, eff_home_qb) + max(0.0, eff_away_qb))
-    h_tot_ov = float(h_ov["total_delta_pts"]) if (h_ov.get("total_delta_pts") is not None) else (0.30 * min(0.0, h_optout_pts))
-    a_tot_ov = float(a_ov["total_delta_pts"]) if (a_ov.get("total_delta_pts") is not None) else (0.30 * min(0.0, a_optout_pts))
-    optout_tot_drag = round(clamp(h_tot_ov + a_tot_ov, -8.0, 4.0), 2)
-
-    fair_tot = round(clamp(lg_tot + 0.72 * sc_dev + pace_adj + run_bleed + wx_drag + elev["tot_drag"] + qb_tot_drag + optout_tot_drag, 30.0, 78.0) + kicker_tot_delta, 1)
     tot_edge_over = round(fair_tot - float(vegas_tot), 2)
     tot_gap = round(abs(tot_edge_over), 2)
     t_is_over = tot_edge_over >= 0.0
@@ -1362,7 +1426,8 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
     tot_eb_prof = NCAA_EB_PROFILES.get(tot_eb_key, NCAA_EB_PROFILES["FULL_BOARD"])
     tot_prob = max(tot_prob_cal, tot_eb_prof["eb_mean"]) if raw_tot_smash else tot_prob_cal
     tot_ev = ev_pct(tot_prob, -110)
-    tot_tier = "DIVERGENCE" if tot_gap > DIV_CAP_TOTAL else ("SMASH" if raw_tot_smash else "TOO_CLOSE")
+    _eff_tot_div_cap = 10.5 if (raw_tot_smash and tot_conv_tier == "X1_WIND_UNDER") else DIV_CAP_TOTAL
+    tot_tier = "DIVERGENCE" if tot_gap > _eff_tot_div_cap else ("SMASH" if raw_tot_smash else "TOO_CLOSE")
 
     h_qb, a_qb = hm.get("qb") or {}, am.get("qb") or {}
     home_ranked_dog = bool(int(home_rank or 99) <= 25 and int(away_rank or 99) > 25 and float(vegas_home_sp) > 0.0)
@@ -1386,7 +1451,7 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
         "sp_eb_mean": sp_eb_prof["eb_mean"], "sp_eb_cap_mult": sp_eb_prof["cap_mult"],
         "sp_platt_lambda": LAMBDA_OOS_NCAA_SP,
         "divergence_quarantined": is_div, "top25_spread_quarantined": bool(is_top25 and is_div),
-        "ny6_cfp_guard": is_ny6_cfp, "bowl_dog_guard": bowl_dog_guard,
+        "ny6_cfp_guard": is_ny6_cfp, "bowl_dog_guard": bowl_dog_guard, "fight_hot_veto": (sp_conv_tier == "FIGHT_HOT_VETO"),
         "home_ranked_dog_only": home_ranked_dog, "away_ranked_dog_only": away_ranked_dog,
         "trench_st_home": trench_st_home,
         "fair_tot": fair_tot, "vegas_tot": float(vegas_tot),
@@ -1420,6 +1485,9 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
             "ncaa_regime": regime,
             "c4_pure_fair_home": fair_home_c4,
             "c8_residual_fair_home": fair_home_c8,
+            "l4_form_home_pts": l4_form_home_pts,
+            "low_tot_comp_mult": low_tot_comp_mult,
+            "avg_matchup_pace": round(avg_matchup_pace, 1),
             "trench_st_home_pts": trench_st_home,
             "trench_pos": trench_pos,
             "n_pillars": n_pillars,
@@ -1578,7 +1646,41 @@ def _run_offline_self_test():
     r_sw_wet = evaluate_ncaa_game(st, "ALA", "UGA", vegas_home_sp=-4.5, vegas_tot=49.5, wx_payload=sw_wet_wx, week=10)
     assert r_sw_wet["tot_tier"] == "SMASH" and r_sw_wet["tot_is_diamond"] is True and "METAR" in r_sw_wet["tot_conv_label"], r_sw_wet
 
-    print(f"[SELF-TEST PASS 17/17] ncaa_core_engine.py ({ENGINE_VERSION_NCAA}) -- 2.3mm/hr + METAR SW Verify + APEX STACK + GOLD MINE + C4/C8 + All-Pos 3-Path + Fib5 Fade VERIFIED!")
+    # Test 18: v1.3.0 Bowl Raw-Dog ML Hard Veto (blocks NON_CFP_BOWL & NY6_CFP_BOWL Raw Dog ML flips)
+    ml_bowl_dog = evaluate_ncaa_ml_side(fair_home_c8=+1.5, fair_home_c4=+2.5, vegas_home_sp=-2.0, is_away=True, ml_odds=+115, regime="NON_CFP_BOWL")
+    assert ml_bowl_dog["tier"] == "TOO_CLOSE" and ml_bowl_dog["is_diamond"] is False and ml_bowl_dog["conv_tier"] == "BOWL_ML_GUARD", ml_bowl_dog
+
+    # Test 19: v1.3.0 Opponent-Adjusted L4 Team Form lifts peaking late-season teams cleanly
+    st_l4 = json.loads(json.dumps(st))
+    st_l4["by_code"]["ISU"]["l4_power_pts"] = 14.5  # +10 pts L4 surge -> +2.20 pts home L4 tilt
+    st_l4["by_name"]["iowastate"] = st_l4["by_code"]["ISU"]
+    r_l4_base = evaluate_ncaa_game(st, "KSU", "ISU", vegas_home_sp=+3.0, vegas_tot=49.5, wx_payload=calm_wx, week=12)
+    r_l4_hot = evaluate_ncaa_game(st_l4, "KSU", "ISU", vegas_home_sp=+3.0, vegas_tot=49.5, wx_payload=calm_wx, week=12)
+    assert r_l4_hot["fair_home_c4"] < r_l4_base["fair_home_c4"] - 0.8 and r_l4_hot["ncaa_breakdown"]["l4_form_home_pts"] > 1.5, (r_l4_base["fair_home_c4"], r_l4_hot["fair_home_c4"])
+
+    # Test 20: v1.3.0 Pure-L1 Low-Total Spread Compression (rock fights compress raw margins without Vegas leakage)
+    st_grind = json.loads(json.dumps(st))
+    st_grind["by_code"]["IOWA"] = _mk_tm("IOWA", "Iowa", 8.0, 0.08, off_p=21.0, def_p=12.0, pace=61.0, streak=6)
+    st_grind["by_code"]["ND"] = _mk_tm("ND", "Notre Dame", 21.0, 0.24, off_p=34.0, def_p=14.0, pace=65.0, streak=5)
+    st_grind["by_name"]["iowa"] = st_grind["by_code"]["IOWA"]
+    st_grind["by_name"]["notredame"] = st_grind["by_code"]["ND"]
+    r_grind = evaluate_ncaa_game(st_grind, "IOWA", "ND", vegas_home_sp=-9.5, vegas_tot=43.5, wx_payload={"is_dome": True}, is_bowl=True, is_ny6_cfp=True, neutral=True, week=17)
+    assert r_grind["ncaa_breakdown"]["low_tot_comp_mult"] < 0.95 and r_grind["fair_home_c4"] > -13.0, r_grind
+
+    # Test 21: v1.3.0 Regular-Season FIGHT_HOT Veto blocks stepping in front of a 3+W opponent
+    st_fh = json.loads(json.dumps(st))
+    st_fh["by_code"]["KSU"]["signed_streak"] = 4
+    st_fh["by_code"]["ISU"]["signed_streak"] = 0
+    st_fh["by_name"]["kansasstate"] = st_fh["by_code"]["KSU"]
+    st_fh["by_name"]["iowastate"] = st_fh["by_code"]["ISU"]
+    r_fh = evaluate_ncaa_game(st_fh, "KSU", "ISU", vegas_home_sp=+3.0, vegas_tot=49.5, wx_payload=calm_wx, week=10)
+    assert r_fh["sp_tier"] == "TOO_CLOSE" and r_fh["sp_conv_tier"] == "FIGHT_HOT_VETO" and r_fh["fight_hot_veto"] is True, r_fh
+
+    # Test 22: v1.3.0 Verified Gale/Storm X1_WIND_UNDER exempt from 7.5-pt divergence cap (up to 10.5 pts)
+    r_storm_gap = evaluate_ncaa_game(st, "ALA", "UGA", vegas_home_sp=-4.5, vegas_tot=52.5, wx_payload=gale_wx, week=10)
+    assert r_storm_gap["tot_tier"] == "SMASH" and r_storm_gap["tot_conv_tier"] == "X1_WIND_UNDER", r_storm_gap
+
+    print(f"[SELF-TEST PASS 22/22] ncaa_core_engine.py ({ENGINE_VERSION_NCAA}) -- L4 Opp-Adj Form + Live Pace + Low-Tot Comp + Bowl ML Veto + Fight-Hot Veto + Storm Cap Exempt VERIFIED!")
 
 
 if __name__ == "__main__":

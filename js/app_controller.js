@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v274.2 — TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v274.3 — NCAA v1.3.0 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + BOWL_ML/FIGHT_HOT GUARD UI + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -2097,6 +2097,12 @@ function buildM9WhyTipHTML(p) {
             const hRk = ht.epa_rank ? ` #${ht.epa_rank}` : "";
             rows.push(_popRow("15-Pass Ridge Power", `${g.awayTeam}${aRk} (${fmtSigned(at.power_pts, 1)}) vs ${g.homeTeam}${hRk} (${fmtSigned(ht.power_pts, 1)})`));
         }
+        if (nb.l4_form_home_pts !== undefined && Math.abs(nb.l4_form_home_pts) >= 0.15) {
+            rows.push(_popRow("L4 Opp-Adj Team Form", `${g.homeTeam} ${fmtSigned(nb.l4_form_home_pts, 2)} pts`, "var(--cyan)"));
+        }
+        if (nb.low_tot_comp_mult !== undefined && Number(nb.low_tot_comp_mult) < 0.99) {
+            rows.push(_popRow("Low-Total Compression", `${Number(nb.low_tot_comp_mult).toFixed(2)}x (${nb.avg_matchup_pace || "--"} pace)`, "var(--gold)"));
+        }
         if (nb.trench_st_home_pts !== undefined && Math.abs(nb.trench_st_home_pts) >= 0.05) {
             rows.push(_popRow("Trench + ST EPA", `${g.homeTeam} ${fmtSigned(nb.trench_st_home_pts, 2)} pts`, "var(--emerald)"));
         }
@@ -3475,21 +3481,14 @@ function recalculateAndRenderAll(opts = {}) {
                     ? Number(_vmAuth.fair_home_sp)
                     : ((_vmAuth.c4_fair_sp !== undefined && _vmAuth.c4_fair_sp !== null) ? Number(_vmAuth.c4_fair_sp) : null);
                 if (_authSp !== null && !isNaN(_authSp)) {
-                    const _spDeltaBd = Number((m9Bd.fairHomeSpread - m9Base.fairHomeSpread).toFixed(2));
-                    const _spDeltaAct = Number((m9.fairHomeSpread - m9Base.fairHomeSpread).toFixed(2));
+                    // v274.3 ZERO-DOUBLE-COUNT AUTH LOCK: v253.x NFL & v1.x NCAA Python engines already bake M11
+                    // and intentionally retire noisy M12/M13 spread overlays; keep Tip & Balls Deep 1:1 with Python!
                     const _baseSp = Number(_authSp.toFixed(2));
-                    const _clampNoFlip = (rawNext) => {
-                        const baseDiff = vegasHomeSpread - _baseSp;
-                        const nextDiff = vegasHomeSpread - rawNext;
-                        if (baseDiff > 0 && nextDiff <= 0) return Number((vegasHomeSpread - 0.10).toFixed(2));
-                        if (baseDiff < 0 && nextDiff >= 0) return Number((vegasHomeSpread + 0.10).toFixed(2));
-                        return Number(rawNext.toFixed(2));
-                    };
-                    const _unifiedSp = _clampNoFlip(_baseSp + _spDeltaBd);
-                    m9Base.fairHomeSpread = _unifiedSp;
-                    m9Bd.fairHomeSpread = _unifiedSp;
-                    if (mode === "davinci") m9.fairHomeSpread = Number((_baseSp + _spDeltaAct).toFixed(2));
-                    else m9.fairHomeSpread = _unifiedSp;
+                    const _dvOnlyDelta = Number((m9.fairHomeSpread - m9Bd.fairHomeSpread).toFixed(2));
+                    m9Base.fairHomeSpread = _baseSp;
+                    m9Bd.fairHomeSpread = _baseSp;
+                    if (mode === "davinci") m9.fairHomeSpread = Number((_baseSp + _dvOnlyDelta).toFixed(2));
+                    else m9.fairHomeSpread = _baseSp;
                 }
             } else if (gameLeague === "NCAA") {
                 // Fallback safety: bake portal_optout_pts directly into JS fairHomeSpread so ghost pre-opt-out lines can NEVER render
@@ -3608,7 +3607,7 @@ function recalculateAndRenderAll(opts = {}) {
                     const isDog = Boolean((pickHome && vegasHomeSpread > 0) || (!pickHome && vegasHomeSpread < 0));
                     const _mlVetoed = Boolean(
                         (game.v250_model && (game.v250_model.bowl_dog_guard || game.v250_model.ny6_cfp_guard)) ||
-                        (Array.isArray(game.props_board) && game.props_board.some(x => x.conv_tier === "BOWL_DOG_GUARD" || x.conv_tier === "NY6_CFP_GUARD"))
+                        (Array.isArray(game.props_board) && game.props_board.some(x => x.conv_tier === "BOWL_DOG_GUARD" || x.conv_tier === "BOWL_ML_GUARD" || x.conv_tier === "NY6_CFP_GUARD" || x.conv_tier === "FIGHT_HOT_VETO"))
                     );
                     return {
                         mlWinnerTeam: pickHome ? cleanHome : cleanAway,
@@ -3866,7 +3865,7 @@ function recalculateAndRenderAll(opts = {}) {
                     const isUnderdogMl = Boolean(prop.market_type === "moneyline" && (prop.is_underdog || mlOddsVal > 0));
                     const mlCredFloor = isUnderdogMl ? ML_DOG_SMASH_FLOOR : 0.48;
                     const mlCredible = Boolean(prop.market_type !== "moneyline" || (_isIsolatedV253OrV1 && prop.tier_badge === "SMASH") || (activeModelProb >= mlCredFloor && mlOddsVal <= 300));
-                    const _propGuardVetoed = Boolean(prop.conv_tier === "BOWL_DOG_GUARD" || prop.conv_tier === "NY6_CFP_GUARD");
+                    const _propGuardVetoed = Boolean(prop.conv_tier === "BOWL_DOG_GUARD" || prop.conv_tier === "BOWL_ML_GUARD" || prop.conv_tier === "NY6_CFP_GUARD" || prop.conv_tier === "FIGHT_HOT_VETO");
                     const isUpsetMlPick = _propGuardVetoed
                         ? false
                         : ((_isIsolatedV253OrV1 && !_isCustomDvEarly && prop.market_type === "moneyline" && prop.is_upset_pick !== undefined)
@@ -4122,7 +4121,7 @@ function recalculateAndRenderAll(opts = {}) {
     activeWeekPool.forEach(g => {
         const isExtremeNcaaOutlier = Boolean(g.divergenceAlert || g.top25SpreadQuarantined || (g.league === "NCAA" && Number(g.spreadDivergencePts || 0) >= 14.0));
         const gameSpreads = isExtremeNcaaOutlier ? [] : AppState.processedProps.filter(
-            p => p.gameId === g.gameId && p.marketType === "spread" && !p.divergenceQuarantined && p.tipBadge !== "DIVERGENCE" && p.convTier !== "BOWL_DOG_GUARD" && p.convTier !== "NY6_CFP_GUARD" && Math.abs(p.baseLine) <= BLOWOUT_SMASH_CAP && Math.abs(p.baseOdds || -110) < 220
+            p => p.gameId === g.gameId && p.marketType === "spread" && !p.divergenceQuarantined && p.tipBadge !== "DIVERGENCE" && p.convTier !== "BOWL_DOG_GUARD" && p.convTier !== "BOWL_ML_GUARD" && p.convTier !== "NY6_CFP_GUARD" && p.convTier !== "FIGHT_HOT_VETO" && Math.abs(p.baseLine) <= BLOWOUT_SMASH_CAP && Math.abs(p.baseOdds || -110) < 220
         );
         const gameTotals = AppState.processedProps.filter(
             p => p.gameId === g.gameId && p.marketType === "total" && !p.gatekeeperBlocked && !p.divergenceQuarantined && p.tipBadge !== "DIVERGENCE" && Math.abs(p.baseOdds || -110) < 220
@@ -4158,7 +4157,7 @@ function recalculateAndRenderAll(opts = {}) {
                 p.marketType === lk.market_type &&
                 (lk.market_type === "total" || p.pickTeamCode === cleanTeamCode(lk.pick_team || ""))
             );
-            if (foundP && foundP.tipBadge !== "DIVERGENCE" && !foundP.divergenceQuarantined && foundP.convTier !== "BOWL_DOG_GUARD" && foundP.convTier !== "NY6_CFP_GUARD") {
+            if (foundP && foundP.tipBadge !== "DIVERGENCE" && !foundP.divergenceQuarantined && foundP.convTier !== "BOWL_DOG_GUARD" && foundP.convTier !== "BOWL_ML_GUARD" && foundP.convTier !== "NY6_CFP_GUARD" && foundP.convTier !== "FIGHT_HOT_VETO") {
                 foundP.flagshipSlot = lk.slot || foundP.flagshipSlot;
                 foundP.lockedThursdayLine = (lk.locked_line !== undefined && lk.locked_line !== null) ? Number(lk.locked_line) : foundP.baseLine;
                 foundP.lockedThursdayProj = (lk.locked_proj !== undefined && lk.locked_proj !== null) ? Number(lk.locked_proj) : foundP.tipProjectedMean;
@@ -4393,7 +4392,7 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
     const txnCardBadge = (txnCardNotes.length > 0 || (g.homeTel && g.homeTel.txn_alert) || (g.awayTel && g.awayTel.txn_alert))
         ? `<span class="badge b-cyan" title="${txnCardNotes.join(" | ").replace(/"/g, "&quot;")}">TXN</span>`
         : "";
-    const _isGuardLbl = (p) => Boolean(p && (p.convTier === "BOWL_DOG_GUARD" || p.convTier === "NY6_CFP_GUARD" || /\[(?:BOWL )?GUARD\]|VETO/i.test(String(p.convLabel || ""))));
+    const _isGuardLbl = (p) => Boolean(p && (p.convTier === "BOWL_DOG_GUARD" || p.convTier === "BOWL_ML_GUARD" || p.convTier === "NY6_CFP_GUARD" || p.convTier === "FIGHT_HOT_VETO" || /\[(?:BOWL )?GUARD\]|VETO/i.test(String(p.convLabel || ""))));
     const guardProp = [spreadProp, totalProp, mlProp].find(_isGuardLbl);
     const apexProp = [spreadProp, totalProp, mlProp].find(p => p && p.isApexStack && !_isGuardLbl(p));
     const goldMineProp = [spreadProp, totalProp, mlProp].find(p => p && p.isGoldMine && !_isGuardLbl(p));
@@ -4711,7 +4710,7 @@ function renderPickInspector() {
                 if (!activeP || (!activeP.isApexStack && !activeP.isGoldMine && !activeP.convLabel)) return "";
                 const ct = String(activeP.apexTier || activeP.goldMineTier || activeP.convTier || "").toUpperCase();
                 const lbl = String(activeP.apexLabel || activeP.goldMineLabel || activeP.convLabel || "");
-                const isGuard = (ct === "BOWL_DOG_GUARD" || ct === "NY6_CFP_GUARD" || /\[(?:BOWL )?GUARD\]|VETO/i.test(lbl));
+                const isGuard = (ct === "BOWL_DOG_GUARD" || ct === "BOWL_ML_GUARD" || ct === "NY6_CFP_GUARD" || ct === "FIGHT_HOT_VETO" || /\[(?:BOWL )?GUARD\]|VETO/i.test(lbl));
                 const isAx = Boolean(activeP.isApexStack && !isGuard);
                 const isGm = Boolean(activeP.isGoldMine && !isGuard && !isAx);
                 const isDia = Boolean(activeP.isDiamond && !isGuard && !isAx && !isGm);
@@ -4724,6 +4723,10 @@ function renderPickInspector() {
                 } else if (isGm) {
                     ruleTxt = "Ultra-selective situational tier reserved for rare, historically dominant straight-line spots.";
                     proofParts.push("Overall Hit Rate: 83.3% Straight");
+                } else if (ct === "BOWL_ML_GUARD") {
+                    ruleTxt = "NCAA v1.3.0 Bowl Raw Dog ML Guardrail: hard-blocks outright Bowl underdog ML DIAMOND flips (37.9% SU / -27.6% ROI across 23 seasons of non-CFP bowls).";
+                } else if (ct === "FIGHT_HOT_VETO") {
+                    ruleTxt = "NCAA v1.3.0 Regular-Season Fight-Hot Veto: blocks SMASH & Raw Dog status when fading a 3+W hot opponent with a <=1W team.";
                 } else if (ct === "BOWL_DOG_GUARD" || /NON-CFP BOWL|PORTAL\/HC VETO/i.test(lbl)) {
                     ruleTxt = "Non-CFP Bowl Underdog Guardrail: vetoes SMASH & Raw Dog status when the bowl underdog has >= 2 portal/opt-outs (<= -1.5 pts), QB1 out/watch, HC departed, or >= 2.0 pts sharp reverse steam.";
                     if (Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0) proofParts.push(g.portalOptouts.join(" | "));
