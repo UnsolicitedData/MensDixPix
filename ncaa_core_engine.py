@@ -80,7 +80,7 @@ HEADERS = {
 # ==============================================================================
 # 1. UNIVERSAL SACRED GEOMETRY & LOCKED NCAA v1.0 CONSTANTS
 # ==============================================================================
-ENGINE_VERSION_NCAA = "v1.3.0_ncaa_l4form_pace_comp_bowl_ml_guard"
+ENGINE_VERSION_NCAA = "v1.3.1_ncaa_l4form_pace_comp_fibpi_optout_z7guard"
 
 PHI = 1.618033988749895
 PI = 3.141592653589793
@@ -296,6 +296,79 @@ def calc_fib5_fade_weight(k_prior):
     """
     k = max(0, int(k_prior or 0))
     return FIB5_FADE_WEIGHTS[k] if k < len(FIB5_FADE_WEIGHTS) else 0.0
+
+
+# v1.3.1 Tiered Fibonacci-of-Pi Per-Starter Injury / Opt-Out Ladder (Signed Offense vs. Defense)
+# Base unit per starter tier: T1 = phi/pi (0.5150), T2 = 1/pi (0.3183), T3 = 1/(phi*pi) (0.1967)
+# Additional starters on the same unit taper cleanly by golden-ratio decay phi^(-k) [1.000, 0.618, 0.382, 0.236, 0.146...]
+NCAA_OPT_TIER_FIB_PI = {
+    1: PHI / PI,           # 0.515036 (Tier 1: OL/OT/OG/C, WR, RB, EDGE/DE)
+    2: 1.0 / PI,           # 0.318310 (Tier 2: TE, CB, DL/DT, LB)
+    3: 1.0 / (PHI * PI),   # 0.196726 (Tier 3: S, DB, generic starter)
+}
+NCAA_OFF_POS_TIER = {"OL": 1, "OT": 1, "OG": 1, "C": 1, "WR": 1, "RB": 1, "TE": 2}
+NCAA_DEF_POS_TIER = {"EDGE": 1, "DE": 1, "DL": 2, "DT": 2, "LB": 2, "CB": 2, "S": 3, "DB": 3}
+
+
+def calc_tiered_fib_pi_starter_sum(n_starters, tier_weights=None, fade_mult=1.0):
+    """Sums tiered Fib-of-Pi impact across n injured/opted-out starters: sum_{k=0}^{n-1} base_k * phi^(-k)."""
+    n = max(0, int(n_starters or 0))
+    if n == 0 or float(fade_mult or 0.0) <= 0.0:
+        return 0.0
+    ws = sorted((tier_weights or [NCAA_OPT_TIER_FIB_PI[2]] * n), reverse=True)
+    if len(ws) < n:
+        avg_w = sum(ws) / len(ws)
+        ws = ws + [avg_w] * (n - len(ws))
+    ws = ws[:n]
+    raw_sum = sum(ws[k] * (PHI ** (-k)) for k in range(n))
+    return round(raw_sum * float(fade_mult), 2)
+
+
+def calc_ncaa_optout_fib_pi_total(ov_dict, fallback_optout_pts=0.0, fade_mult=1.0):
+    """
+    Signed Tiered Fibonacci-of-Pi Totals Impact for injured / opted-out non-QB starters:
+      - Explicit manual total_delta_pts always wins Priority 1.
+      - Offensive starters out (WR/RB/TE/OL) push Total DOWN (-).
+      - Defensive starters out (EDGE/DE/DL/DT/LB/CB/S/DB) push Total UP (+).
+      - Each additional starter tapers by phi^(-k), converging naturally without zeroing out or blowing up.
+    """
+    if not isinstance(ov_dict, dict):
+        return 0.0
+    if ov_dict.get("total_delta_pts") is not None:
+        return round(float(ov_dict["total_delta_pts"]) * float(fade_mult), 2)
+    n_out = int(ov_dict.get("non_qb_optout_count", 0) or 0)
+    note = str(ov_dict.get("note") or "")
+    pos_tokens = []
+    for grp in re.findall(r"\(([A-Z0-9/,\s]+)\)", note.upper()):
+        for tok in re.split(r"[/,\s]+", grp.strip()):
+            if tok in NCAA_OFF_POS_TIER or tok in NCAA_DEF_POS_TIER:
+                pos_tokens.append(tok)
+    if n_out <= 0:
+        m_cnt = re.search(r"\b(\d+)\s+opt[- ]?out", note.lower())
+        if m_cnt:
+            n_out = int(m_cnt.group(1))
+        elif abs(float(fallback_optout_pts or 0.0)) >= 0.1:
+            n_out = max(1, int(round(abs(float(fallback_optout_pts)) / 0.75)))
+    if n_out <= 0:
+        return 0.0
+
+    off_toks = [t for t in pos_tokens if t in NCAA_OFF_POS_TIER]
+    def_toks = [t for t in pos_tokens if t in NCAA_DEF_POS_TIER]
+    if off_toks or def_toks:
+        tot_t = len(off_toks) + len(def_toks)
+        n_off = int(round(n_out * (len(off_toks) / tot_t)))
+        n_def = max(0, n_out - n_off)
+        if off_toks and n_off == 0:
+            n_off, n_def = 1, max(0, n_out - 1)
+        if def_toks and n_def == 0:
+            n_def, n_off = 1, max(0, n_out - 1)
+        off_ws = [NCAA_OPT_TIER_FIB_PI[NCAA_OFF_POS_TIER[off_toks[i % len(off_toks)]]] for i in range(n_off)]
+        def_ws = [NCAA_OPT_TIER_FIB_PI[NCAA_DEF_POS_TIER[def_toks[i % len(def_toks)]]] for i in range(n_def)]
+        off_drag = -calc_tiered_fib_pi_starter_sum(n_off, off_ws, fade_mult=fade_mult)
+        def_lift = +calc_tiered_fib_pi_starter_sum(n_def, def_ws, fade_mult=fade_mult)
+        return round(clamp(off_drag + def_lift, -3.5, 3.5), 2)
+    # Untagged generic opt-outs: gentle damped Tier-3 Fib-of-Pi net drag (never blunt 0.30 * optout_pts)
+    return round(-calc_tiered_fib_pi_starter_sum(n_out, [NCAA_OPT_TIER_FIB_PI[3]] * n_out, fade_mult=0.50 * float(fade_mult)), 2)
 
 
 def calc_universal_ncaa_3path_sacred_phi(pos_group, baseline_val, active_player_name,
@@ -829,7 +902,6 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
             for x in l4
         ]
         l4_raw_pwr = sum(l4_adj_margins) / max(1, len(l4_adj_margins))
-        # Shrink L4 slightly toward season power_pts so a 1-game outlier never blows up the rating
         l4_w_shrunk = len(l4_adj_margins) / (len(l4_adj_margins) + 1.5)
         l4_power_pts = round(l4_w_shrunk * l4_raw_pwr + (1.0 - l4_w_shrunk) * power_pts, 3)
         l4_epa_vals = [
@@ -1117,6 +1189,7 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
 
     # ==========================================================================
     # LAYER 1A: PURE SPORT PHYSICS TOTAL BASE (COMPUTED FIRST -- 100% VEGAS-FREE!)
+    #   v1.3.1: Tiered Fibonacci-of-Pi per-starter opt-out/injury totals (Offense -, Defense +)
     # ==========================================================================
     lg_tot = float(ncaa_state.get("lg_tot") or 51.5)
     bt = lg_tot / 2.0
@@ -1125,16 +1198,15 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
     pace_adj = clamp((avg_matchup_pace / 68.5 - 1.0) * lg_tot * 0.30, -3.5, 3.5)
     both_svc = (hc in SERVICE_ACADEMY_CODES and ac in SERVICE_ACADEMY_CODES)
     one_svc = (hc in SERVICE_ACADEMY_CODES or ac in SERVICE_ACADEMY_CODES)
-    # T1 Fix: Trimmed Service Academy over-tax (-9.5 -> -5.5 both, -3.5 -> -1.5 one) + Dome Under trap removed (+1.40 dome floor)
     run_bleed = -5.5 if both_svc else (-1.5 if one_svc else 0.0)
     wx_drag = float(wx.get("smooth_wind_drag", smooth_wind_drag(is_dome, wx.get("wind_mph", eff_w), wx.get("wind_gusts_mph", eff_w), wx.get("precipitation", 0.0), sh_mult, wx.get("weather_code", 0), wx.get("snowfall", 0.0))))
     has_backup_qb = (eff_home_qb <= -2.0) or (eff_away_qb <= -2.0)
     if is_dome:
         wx_drag = 0.0 if has_backup_qb else max(1.40, wx_drag)
     qb_tot_drag = 0.65 * (min(0.0, eff_home_qb) + min(0.0, eff_away_qb)) + 0.30 * (max(0.0, eff_home_qb) + max(0.0, eff_away_qb))
-    h_tot_ov = float(h_ov["total_delta_pts"]) if (h_ov.get("total_delta_pts") is not None) else (0.30 * min(0.0, h_optout_pts))
-    a_tot_ov = float(a_ov["total_delta_pts"]) if (a_ov.get("total_delta_pts") is not None) else (0.30 * min(0.0, a_optout_pts))
-    optout_tot_drag = round(clamp(h_tot_ov + a_tot_ov, -8.0, 4.0), 2)
+    h_tot_ov = calc_ncaa_optout_fib_pi_total(h_ov, fallback_optout_pts=h_optout_pts, fade_mult=h_fade)
+    a_tot_ov = calc_ncaa_optout_fib_pi_total(a_ov, fallback_optout_pts=a_optout_pts, fade_mult=a_fade)
+    optout_tot_drag = round(clamp(h_tot_ov + a_tot_ov, -6.5, 6.5), 2)
     fair_tot = round(clamp(lg_tot + 0.72 * sc_dev + pace_adj + run_bleed + wx_drag + elev["tot_drag"] + qb_tot_drag + optout_tot_drag, 30.0, 78.0) + kicker_tot_delta, 1)
 
     # ==========================================================================
@@ -1184,8 +1256,6 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
     ret_prior_pts = round(clamp(ret_diff * 3.5, -2.0, 2.0) * 0.35 * wk_prior_w, 2)
 
     # Full Pure Layer-1 C4 Margin & Fair Home Spread (Pre-Roster & Post-Roster explicitly tracked!)
-    # v1.3.0 Pure-L1 Low-Total Compression: in slow, elite-defense rock fights (fair_tot < lg_tot),
-    # scoring volume scales down raw margins proportionally without ever touching Vegas odds!
     low_tot_comp_mult = round(clamp(fair_tot / max(38.0, lg_tot), 0.82, 1.00), 4) if fair_tot < lg_tot else 1.0
     verified_roster_home = round(qb_inj_home_edge + optout_home_edge + kicker_home_edge, 2)
     pre_roster_c4_margin = (c2_home_margin + trench_st_home + talent_prior_pts + ret_prior_pts) * low_tot_comp_mult
@@ -1389,7 +1459,7 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
             over_triggers.append(("TT1_EARLY_W1_4", f"[DIAMOND] Early W1-4 OVER (+{tot_gap:.1f} | 58.9%)", True, "TOTALS_DIAMOND_EARLY"))
         elif not t_is_over:
             under_triggers.append(("TT1_EARLY_W1_4", f"[DIAMOND] Early W1-4 UNDER (-{tot_gap:.1f} | 58.9%)", True, "TOTALS_DIAMOND_EARLY"))
-    if (not t_is_over) and elev["zone"] >= 7 and 2.00 <= tot_gap <= DIV_CAP_TOTAL:
+    if (not t_is_over) and elev["zone"] >= 7 and float(elev.get("tot_drag", 0.0) or 0.0) < 0.0 and 2.00 <= tot_gap <= DIV_CAP_TOTAL:
         under_triggers.append(("TT4_ALT_Z7_UNDER", f"[DIAMOND] Alt Z{elev['zone']} UNDER (-{tot_gap:.1f} | 58.0%)", True, "TOTALS_SMASH"))
     # TT2_HIGH_TOT_UNDER (53.1%) retired in v1.1 LCD tightness pass
 
@@ -1488,6 +1558,7 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
             "l4_form_home_pts": l4_form_home_pts,
             "low_tot_comp_mult": low_tot_comp_mult,
             "avg_matchup_pace": round(avg_matchup_pace, 1),
+            "optout_tot_fib_pi": optout_tot_drag,
             "trench_st_home_pts": trench_st_home,
             "trench_pos": trench_pos,
             "n_pillars": n_pillars,
@@ -1646,19 +1717,19 @@ def _run_offline_self_test():
     r_sw_wet = evaluate_ncaa_game(st, "ALA", "UGA", vegas_home_sp=-4.5, vegas_tot=49.5, wx_payload=sw_wet_wx, week=10)
     assert r_sw_wet["tot_tier"] == "SMASH" and r_sw_wet["tot_is_diamond"] is True and "METAR" in r_sw_wet["tot_conv_label"], r_sw_wet
 
-    # Test 18: v1.3.0 Bowl Raw-Dog ML Hard Veto (blocks NON_CFP_BOWL & NY6_CFP_BOWL Raw Dog ML flips)
+    # Test 18: v1.3.0 Bowl Raw-Dog ML Hard Veto
     ml_bowl_dog = evaluate_ncaa_ml_side(fair_home_c8=+1.5, fair_home_c4=+2.5, vegas_home_sp=-2.0, is_away=True, ml_odds=+115, regime="NON_CFP_BOWL")
     assert ml_bowl_dog["tier"] == "TOO_CLOSE" and ml_bowl_dog["is_diamond"] is False and ml_bowl_dog["conv_tier"] == "BOWL_ML_GUARD", ml_bowl_dog
 
-    # Test 19: v1.3.0 Opponent-Adjusted L4 Team Form lifts peaking late-season teams cleanly
+    # Test 19: v1.3.0 Opponent-Adjusted L4 Team Form
     st_l4 = json.loads(json.dumps(st))
-    st_l4["by_code"]["ISU"]["l4_power_pts"] = 14.5  # +10 pts L4 surge -> +2.20 pts home L4 tilt
+    st_l4["by_code"]["ISU"]["l4_power_pts"] = 14.5
     st_l4["by_name"]["iowastate"] = st_l4["by_code"]["ISU"]
     r_l4_base = evaluate_ncaa_game(st, "KSU", "ISU", vegas_home_sp=+3.0, vegas_tot=49.5, wx_payload=calm_wx, week=12)
     r_l4_hot = evaluate_ncaa_game(st_l4, "KSU", "ISU", vegas_home_sp=+3.0, vegas_tot=49.5, wx_payload=calm_wx, week=12)
-    assert r_l4_hot["fair_home_c4"] < r_l4_base["fair_home_c4"] - 0.8 and r_l4_hot["ncaa_breakdown"]["l4_form_home_pts"] > 1.5, (r_l4_base["fair_home_c4"], r_l4_hot["fair_home_c4"])
+    assert r_l4_hot["fair_home_c4"] < r_l4_base["fair_home_c4"] - 0.8 and r_l4_hot["ncaa_breakdown"]["l4_form_home_pts"] > 1.5
 
-    # Test 20: v1.3.0 Pure-L1 Low-Total Spread Compression (rock fights compress raw margins without Vegas leakage)
+    # Test 20: v1.3.0 Pure-L1 Low-Total Spread Compression
     st_grind = json.loads(json.dumps(st))
     st_grind["by_code"]["IOWA"] = _mk_tm("IOWA", "Iowa", 8.0, 0.08, off_p=21.0, def_p=12.0, pace=61.0, streak=6)
     st_grind["by_code"]["ND"] = _mk_tm("ND", "Notre Dame", 21.0, 0.24, off_p=34.0, def_p=14.0, pace=65.0, streak=5)
@@ -1667,7 +1738,7 @@ def _run_offline_self_test():
     r_grind = evaluate_ncaa_game(st_grind, "IOWA", "ND", vegas_home_sp=-9.5, vegas_tot=43.5, wx_payload={"is_dome": True}, is_bowl=True, is_ny6_cfp=True, neutral=True, week=17)
     assert r_grind["ncaa_breakdown"]["low_tot_comp_mult"] < 0.95 and r_grind["fair_home_c4"] > -13.0, r_grind
 
-    # Test 21: v1.3.0 Regular-Season FIGHT_HOT Veto blocks stepping in front of a 3+W opponent
+    # Test 21: v1.3.0 Regular-Season FIGHT_HOT Veto
     st_fh = json.loads(json.dumps(st))
     st_fh["by_code"]["KSU"]["signed_streak"] = 4
     st_fh["by_code"]["ISU"]["signed_streak"] = 0
@@ -1676,11 +1747,30 @@ def _run_offline_self_test():
     r_fh = evaluate_ncaa_game(st_fh, "KSU", "ISU", vegas_home_sp=+3.0, vegas_tot=49.5, wx_payload=calm_wx, week=10)
     assert r_fh["sp_tier"] == "TOO_CLOSE" and r_fh["sp_conv_tier"] == "FIGHT_HOT_VETO" and r_fh["fight_hot_veto"] is True, r_fh
 
-    # Test 22: v1.3.0 Verified Gale/Storm X1_WIND_UNDER exempt from 7.5-pt divergence cap (up to 10.5 pts)
+    # Test 22: v1.3.0 Verified Storm X1_WIND_UNDER Divergence Exemption (up to 10.5 pts)
     r_storm_gap = evaluate_ncaa_game(st, "ALA", "UGA", vegas_home_sp=-4.5, vegas_tot=52.5, wx_payload=gale_wx, week=10)
     assert r_storm_gap["tot_tier"] == "SMASH" and r_storm_gap["tot_conv_tier"] == "X1_WIND_UNDER", r_storm_gap
 
-    print(f"[SELF-TEST PASS 22/22] ncaa_core_engine.py ({ENGINE_VERSION_NCAA}) -- L4 Opp-Adj Form + Live Pace + Low-Tot Comp + Bowl ML Veto + Fight-Hot Veto + Storm Cap Exempt VERIFIED!")
+    # Test 23: v1.3.1 Sea-Level Z7 Descent Guard (blocks false Alt Z7 UNDER in Honolulu sea-level bowls!)
+    honolulu_wx = {"is_dome": False, "temperature_f": 79.0, "wind_mph": 10.0, "wind_gusts_mph": 14.0, "precipitation": 0.0, "elevation_m": 12}
+    r_hon = evaluate_ncaa_game(st, "SJSU", "WYO", vegas_home_sp=-5.0, vegas_tot=45.5, wx_payload=honolulu_wx, neutral=True, is_bowl=True, home_elev_m=610, away_elev_m=30, week=17)
+    assert r_hon["tot_conv_tier"] != "TT4_ALT_Z7_UNDER" and r_hon["tot_tier"] == "TOO_CLOSE", r_hon
+
+    # Test 24: v1.3.1 Tiered Fib-of-Pi Opt-Out Totals (Def opt-outs LIFT total, Off opt-outs DRAG total)
+    def_lift = calc_ncaa_optout_fib_pi_total({"non_qb_optout_count": 4, "note": "Auto: 4 opt-out/portal (DL/EDGE/S) [ActionNet]"})
+    off_drag = calc_ncaa_optout_fib_pi_total({"non_qb_optout_count": 2, "note": "Auto: 2 opt-out/portal (WR/RB) [ActionNet]"})
+    assert def_lift > 0.70 and off_drag < -0.70, (def_lift, off_drag)
+
+    # Test 25: v1.3.1 Mixed Hawaii Bowl Opt-Outs (UNLV 4 DEF + SDSU 8 CB/S/TE/WR) -> Slight Upward Net Shift (NOT -2.9 drag!)
+    st_haw = json.loads(json.dumps(st))
+    st_haw["bowl_overrides"] = {
+        "code:WYO": {"roster_optout_pts": -3.6, "non_qb_optout_count": 4, "note": "Auto: 4 opt-out/portal (DL/EDGE/S)"},
+        "code:SJSU": {"roster_optout_pts": -6.0, "non_qb_optout_count": 8, "note": "Auto: 8 opt-out/portal (CB/S/TE/WR)"},
+    }
+    r_haw = evaluate_ncaa_game(st_haw, "SJSU", "WYO", vegas_home_sp=-5.0, vegas_tot=45.5, wx_payload=honolulu_wx, neutral=True, is_bowl=True, home_elev_m=610, away_elev_m=30, week=17)
+    assert r_haw["bowl_overrides"]["optout_tot_drag"] > 0.0 and r_haw["tot_tier"] == "TOO_CLOSE", r_haw["bowl_overrides"]
+
+    print(f"[SELF-TEST PASS 25/25] ncaa_core_engine.py ({ENGINE_VERSION_NCAA}) -- L4 Form + Low-Tot Comp + Tiered Fib-of-Pi Opt-Outs + Sea-Level Z7 Guard + Bowl ML & Fight-Hot Vetoes VERIFIED!")
 
 
 if __name__ == "__main__":

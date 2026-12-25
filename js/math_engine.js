@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — 13-MODULE MASTER COMPENDIUM ENGINE (v338.1 — NCAA v1.3.0 ML SLOPE (0.105) + 2.3MM/HR STORM + DIRECTIONAL KICKER RUST PARITY + TRI-ENGINE BREAD-AND-BUTTER SMASH + CBB v338.0 BLOCK 3 PARITY + NFL v252.0 k_ML=0.140 PARITY + BAROMETRIC STATION PRESSURE GUARD + SYMMETRIC NEUTRAL-SITE M11 ELEVATION + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA + ISOLATED MEN'S CBB [NCAAB] BLOCK 3 PBP CONVERGENCE ENGINE | M12 STEALS+BLOCKS+FT & M13 OREB/DREB GLASS + SYNCED VENUE/NEUTRAL ELEVATION | HEAVY-STORM PRECIP/WMO PARITY + LOCKED PURE-FOOTBALL CORE: NFL POSITION-UNIT MATCHUPS + T3 SR/PACE/DAMPED-SHELTERED-WIND TOTALS + NCAA ZERO-TIER RIDGE)
+ * DIXPIX QUANTITATIVE ENGINE — 13-MODULE MASTER COMPENDIUM ENGINE (v338.2 — SYMMETRIC SHORT-WEEK CSI + NCAA v1.3.1 ML SLOPE (0.105) + 2.3MM/HR STORM + DIRECTIONAL KICKER RUST + TRI-ENGINE BREAD-AND-BUTTER SMASH + CBB v338.0 BLOCK 3 PARITY + NFL v252.0 k_ML=0.140 PARITY + BAROMETRIC STATION PRESSURE GUARD + SYMMETRIC NEUTRAL-SITE M11 ELEVATION + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA + ISOLATED MEN'S CBB [NCAAB] BLOCK 3 PBP CONVERGENCE ENGINE | M12 STEALS+BLOCKS+FT & M13 OREB/DREB GLASS + SYNCED VENUE/NEUTRAL ELEVATION | HEAVY-STORM PRECIP/WMO PARITY + LOCKED PURE-FOOTBALL CORE: NFL POSITION-UNIT MATCHUPS + T3 SR/PACE/DAMPED-SHELTERED-WIND TOTALS + NCAA ZERO-TIER RIDGE)
  * Synced 1:1 with scraper.py & v250_core_engine.py (v250.14 — 322-game 2-Year NFL + 133-game NCAA validated core)
  *  - v332 Storm Parity: Concave precip/snow curve (-min(5.0, 1.10*effP^0.65)) + WMO storm floors (-3.2/-1.8) +
  *    wet-wind synergy + warm-rain heavyGrindEnv & heavy-storm Over gatekeeper (0% change on dry/windy games)
@@ -385,7 +385,7 @@ function calcCircadianStrain(circPayload, kickoffLocalHour) {
     const omegaDir = tzShift > 0 ? 1.35 : (tzShift < 0 ? 0.85 : 1.0);
     const travelMiles = circPayload.away_travel_miles || 0;
     const restDelta = circPayload.rest_differential_days || 0;
-    const mnfShortFlag = circPayload.short_week_flag ? 1.0 : 0.0;
+    const mnfShortFlag = circPayload.short_week_flag ? (restDelta > 0 ? 0.50 : 0.25) : 0.0;
     const dAccl = circPayload.acclimation_days || 1;
 
     const bodyClockKickoff = (kickoffLocalHour || 13) - tzShift;
@@ -2432,4 +2432,4 @@ const DixPixNcaabEngine = {
     }
 };
 
-// === END OF MATH_ENGINE.JS (v338.1) ===
+// === END OF MATH_ENGINE.JS (v338.2) ===

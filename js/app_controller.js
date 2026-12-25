@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v274.3 — NCAA v1.3.0 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + BOWL_ML/FIGHT_HOT GUARD UI + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v274.4 — M7 RAIN/DRAG SCORE + M8 CSI BAR SCALE + NCAA v1.3.1 FIB-PI/Z7 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -1746,10 +1746,33 @@ function computeWeatherImpact(envPayload, m7, elevObj, ctx = {}) {
         };
     }
 
+    const effWind = (envPayload && envPayload.eff_wind_mph !== undefined && envPayload.eff_wind_mph !== null)
+        ? Number(envPayload.eff_wind_mph)
+        : windMph;
+    const precipMm = Math.max(0, Number((envPayload && (envPayload.precipitation || envPayload.rain)) || 0));
+    const snowCm = Math.max(0, Number((envPayload && envPayload.snowfall) || 0));
+    const effPrecip = precipMm + (1.5 * snowCm);
+    const rawWxBadges = Array.isArray(envPayload && envPayload.weather_badges) ? envPayload.weather_badges : [];
+    const isHeavyStorm = Boolean(envPayload && envPayload.heavy_storm) || effPrecip >= 2.3;
+    const smoothDragAbs = Math.abs(Number((envPayload && envPayload.smooth_wind_drag) || 0));
+
     let score = 0;
-    score += Math.min(4.8, Math.max(0, (windMph - 6) * 0.38));
+    score += Math.min(4.8, Math.max(0, (effWind - 6) * 0.38));
     score += Math.min(2.6, Math.max(0, (46 - tempF) * 0.14));
     score += Math.min(2.4, Math.abs(rho - 1.225) * 35.0);
+    if (effPrecip > 0.05) {
+        score += Math.min(4.2, 1.5 + 1.15 * Math.pow(effPrecip, 0.65));
+    } else if (rawWxBadges.includes("SNOW")) {
+        score += 3.0;
+    } else if (rawWxBadges.includes("RAIN")) {
+        score += 2.2;
+    }
+    if (isHeavyStorm) {
+        score = Math.max(score, 7.8);
+    }
+    if (smoothDragAbs >= 1.0) {
+        score = Math.max(score, Math.min(9.6, smoothDragAbs * 2.0));
+    }
     const isAscent = !elevObj || elevObj.direction !== "DESCENT";
     if (zone >= 7 && isAscent) {
         score = Math.max(score, 8.2 + (zone - 7) * 0.55);
@@ -3481,7 +3504,7 @@ function recalculateAndRenderAll(opts = {}) {
                     ? Number(_vmAuth.fair_home_sp)
                     : ((_vmAuth.c4_fair_sp !== undefined && _vmAuth.c4_fair_sp !== null) ? Number(_vmAuth.c4_fair_sp) : null);
                 if (_authSp !== null && !isNaN(_authSp)) {
-                    // v274.3 ZERO-DOUBLE-COUNT AUTH LOCK: v253.x NFL & v1.x NCAA Python engines already bake M11
+                    // v274.3+ ZERO-DOUBLE-COUNT AUTH LOCK: v253.x NFL & v1.x NCAA Python engines already bake M11
                     // and intentionally retire noisy M12/M13 spread overlays; keep Tip & Balls Deep 1:1 with Python!
                     const _baseSp = Number(_authSp.toFixed(2));
                     const _dvOnlyDelta = Number((m9.fairHomeSpread - m9Bd.fairHomeSpread).toFixed(2));
@@ -4669,7 +4692,7 @@ function renderPickInspector() {
     const signalBars = [
         { label: "M9 EPA Edge", val: Math.min(96, Math.max(15, p.tipModelPct)), txt: `${p.tipModelPct.toFixed(1)}%`, color: getTierColor(p.tipBadge), tipKey: tipM9Key },
         { label: "M7 Weather", val: Math.min(96, Math.max(12, wScore * 10)), txt: `${wScore.toFixed(1)}/10`, color: g.weatherImpact.isEdge ? "var(--cyan)" : "var(--text-2)", tipKey: tipM7Key },
-        { label: "M8 Travel CSI", val: Math.min(96, Math.max(10, Math.abs(csiVal) * 65)), txt: `CSI ${csiVal.toFixed(2)}`, color: csiVal > 0.8 ? "var(--red)" : "var(--text-2)", tipKey: tipM8Key },
+        { label: "M8 Travel CSI", val: Math.min(96, Math.max(10, Math.abs(csiVal) * 40)), txt: `CSI ${csiVal.toFixed(2)}`, color: csiVal > 1.25 ? "var(--red)" : (csiVal > 0.8 ? "var(--gold)" : "var(--text-2)"), tipKey: tipM8Key },
         { label: "M11 Altitude", val: Math.min(96, Math.max(10, em.zoneNumber * 10)), txt: `Zone ${em.zoneNumber}`, color: em.zoneNumber >= 7 ? "var(--gold)" : "var(--text-2)", tipKey: tipM11Key }
     ];
 
@@ -4724,9 +4747,9 @@ function renderPickInspector() {
                     ruleTxt = "Ultra-selective situational tier reserved for rare, historically dominant straight-line spots.";
                     proofParts.push("Overall Hit Rate: 83.3% Straight");
                 } else if (ct === "BOWL_ML_GUARD") {
-                    ruleTxt = "NCAA v1.3.0 Bowl Raw Dog ML Guardrail: hard-blocks outright Bowl underdog ML DIAMOND flips (37.9% SU / -27.6% ROI across 23 seasons of non-CFP bowls).";
+                    ruleTxt = "NCAA v1.3.1 Bowl Raw Dog ML Guardrail: hard-blocks outright Bowl underdog ML DIAMOND flips (37.9% SU / -27.6% ROI across 23 seasons of non-CFP bowls).";
                 } else if (ct === "FIGHT_HOT_VETO") {
-                    ruleTxt = "NCAA v1.3.0 Regular-Season Fight-Hot Veto: blocks SMASH & Raw Dog status when fading a 3+W hot opponent with a <=1W team.";
+                    ruleTxt = "NCAA v1.3.1 Regular-Season Fight-Hot Veto: blocks SMASH & Raw Dog status when fading a 3+W hot opponent with a <=1W team.";
                 } else if (ct === "BOWL_DOG_GUARD" || /NON-CFP BOWL|PORTAL\/HC VETO/i.test(lbl)) {
                     ruleTxt = "Non-CFP Bowl Underdog Guardrail: vetoes SMASH & Raw Dog status when the bowl underdog has >= 2 portal/opt-outs (<= -1.5 pts), QB1 out/watch, HC departed, or >= 2.0 pts sharp reverse steam.";
                     if (Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0) proofParts.push(g.portalOptouts.join(" | "));
@@ -4744,7 +4767,7 @@ function renderPickInspector() {
                     const effW = Number((g.envPayload && g.envPayload.eff_wind_mph) || g.windMph || 0);
                     const precip = Number((g.envPayload && g.envPayload.precipitation) || 0);
                     const totGap = Math.abs(Number(activeP.projectedMean) - Number(activeP.baseLine)).toFixed(1);
-                    ruleTxt = "Outdoor Gale/Heavy Storm Under: triggers [DIAMOND] when outdoor effective wind >= 18 mph OR heavy rain/snow storm (>= 3.5mm/hr or storm WMO code) aligns with DixPix's Under projection.";
+                    ruleTxt = "Outdoor Gale/Heavy Storm Under: triggers [DIAMOND] when outdoor effective wind >= 18 mph OR heavy rain/snow storm (>= 2.3mm/hr or storm WMO code) aligns with DixPix's Under projection.";
                     proofParts.push(`Eff Wind ${effW.toFixed(0)} mph${precip > 0 ? ` · Precip ${precip.toFixed(1)} mm/hr` : ""}`);
                     proofParts.push(`Fair ${Number(activeP.projectedMean).toFixed(1)} vs Vegas ${activeP.baseLine} (-${totGap} pts)`);
                 } else if (ct === "TT1_EARLY_W1_4" || /EARLY W1-4/i.test(lbl)) {
