@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NFL_NCAA",
     "week": 17,
-    "last_updated": "2026-12-26T18:32:23Z",
+    "last_updated": "2026-12-26T18:41:17Z",
     "telemetry_version": "v254.1_immutable_6pack_lock_smash_vault_guard_nfl2535_ncaa121",
     "odds_api_key_slot": "THESCORE_FREE_MODE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -48,7 +48,8 @@
       "Auburn Tigers",
       "Kentucky Wildcats",
       "Wisconsin Badgers"
-    ]
+    ],
+    "last_weather_verified": "2026-12-26T18:41:17Z"
   },
   "weekly_6pack_lock": {
     "week_key": "2026_W17",
@@ -208,7 +209,7 @@
         "home_ranked_dog_only": false,
         "away_ranked_dog_only": false,
         "trench_st_home": 1.18,
-        "fair_tot": 56.1,
+        "fair_tot": 56.0,
         "vegas_tot": 48.5,
         "tot_pick": "O 48.5",
         "tot_tier": "DIVERGENCE",
@@ -225,7 +226,7 @@
         "ml_home_prob": 0.2889,
         "ml_away_prob": 0.7111,
         "lg_tot": 52.16,
-        "smooth_wind_drag": -0.47,
+        "smooth_wind_drag": -0.53,
         "heavy_storm": false,
         "wx_tag": "43F/10mph",
         "elev_1q_signal": "",
@@ -309,10 +310,10 @@
       "expected_plays": 138,
       "hfa_base": 0.0,
       "environmental_payload": {
-        "temperature_f": 43.2,
-        "wind_mph": 9.2,
-        "wind_gusts_mph": 13.2,
-        "eff_wind_mph": 10.0,
+        "temperature_f": 43.4,
+        "wind_mph": 9.5,
+        "wind_gusts_mph": 13.5,
+        "eff_wind_mph": 10.3,
         "shelter_mult": 1.0,
         "pressure_hpa": 1023.03,
         "precipitation": 0.0,
@@ -323,20 +324,20 @@
         "is_dome": false,
         "heavy_storm": false,
         "elevation_m": 6,
-        "smooth_wind_drag": -0.47,
+        "smooth_wind_drag": -0.53,
         "weather_source": "NWS+OpenMeteo (80/20)",
         "heavy_storm_diamond_eligible": false,
         "weather_crosscheck": {
           "primary": "NWS+OpenMeteo",
           "nws_weight_pct": 80,
-          "nws_temp_f": 43.8,
+          "nws_temp_f": 44.0,
           "om_temp_f": 41.0,
-          "nws_wind_mph": 9.4,
+          "nws_wind_mph": 9.8,
           "om_wind_mph": 8.5,
-          "nws_pop_pct": 2,
+          "nws_pop_pct": 1,
           "nws_short": "Sunny",
-          "temp_diff_f": 2.8,
-          "wind_diff_mph": 0.9,
+          "temp_diff_f": 3.0,
+          "wind_diff_mph": 1.3,
           "metar_status": "OBS_MATCHED_DRY",
           "metar_station": "",
           "metar_type": "",
@@ -348,6 +349,7 @@
           "metar_wx": "DRY/CLR",
           "metar_precip_mm": 0.0,
           "nws_alerts": [
+            "Coastal Flood Watch",
             "High Wind Watch",
             "Flood Watch"
           ]
@@ -382,9 +384,9 @@
           "adj_def_ppg": 26.58,
           "pace_pg": 67.8,
           "epa_scaled_62": true,
-          "weather_total_drag": -0.47,
+          "weather_total_drag": -0.53,
           "v250_fair_home_spread": 8.58,
-          "v250_fair_total": 56.1,
+          "v250_fair_total": 56.0,
           "rating_100": 38.5,
           "power_pts": -5.37,
           "h1_to_epa": 0.0,
@@ -544,11 +546,11 @@
         {
           "player": "JMU@PITT Total (O 48.5) (JMU @ PITT)",
           "market_type": "total",
-          "model_win_prob": 0.606,
-          "projected_mean_mu": 56.1,
-          "balls_deep_proj": 56.1,
+          "model_win_prob": 0.6811,
+          "projected_mean_mu": 56.0,
+          "balls_deep_proj": 56.0,
           "balls_deep_win_prob": 0.6833,
-          "ev_pct": 15.69,
+          "ev_pct": 30.04,
           "balls_deep_ev_pct": 30.46,
           "total_regime": "TIP_ALIGNED_SAFE",
           "key_alt_line": 44.5,
@@ -665,12 +667,12 @@
           "bullets": [
             {
               "tag": "Check news & weather",
-              "text": "We have this closer to 56.1 \u2014 7.6 points off Vegas (48.5). Check opt-outs and kickoff weather before playing it.",
+              "text": "We have this closer to 56.0 \u2014 7.5 points off Vegas (48.5). Check opt-outs and kickoff weather before playing it.",
               "tone": "gold"
             },
             {
               "tag": "How this game scores",
-              "text": "We project around 56.1 total points vs. the posted 48.5. James Madison averages 35.1 pts (27.1 allowed) and Pittsburgh averages 22.0 (26.6 allowed) at a balanced pace (~69 plays/gm).",
+              "text": "We project around 56.0 total points vs. the posted 48.5. James Madison averages 35.1 pts (27.1 allowed) and Pittsburgh averages 22.0 (26.6 allowed) at a balanced pace (~69 plays/gm).",
               "tone": "cyan"
             },
             {
@@ -64861,10 +64863,10 @@
             }
           },
           "environmental_payload": {
-            "temperature_f": 43.2,
-            "wind_mph": 9.2,
-            "wind_gusts_mph": 13.2,
-            "eff_wind_mph": 10.0,
+            "temperature_f": 43.4,
+            "wind_mph": 9.5,
+            "wind_gusts_mph": 13.5,
+            "eff_wind_mph": 10.3,
             "shelter_mult": 1.0,
             "pressure_hpa": 1023.03,
             "precipitation": 0.0,
@@ -64875,20 +64877,20 @@
             "is_dome": false,
             "heavy_storm": false,
             "elevation_m": 6,
-            "smooth_wind_drag": -0.47,
+            "smooth_wind_drag": -0.53,
             "weather_source": "NWS+OpenMeteo (80/20)",
             "heavy_storm_diamond_eligible": false,
             "weather_crosscheck": {
               "primary": "NWS+OpenMeteo",
               "nws_weight_pct": 80,
-              "nws_temp_f": 43.8,
+              "nws_temp_f": 44.0,
               "om_temp_f": 41.0,
-              "nws_wind_mph": 9.4,
+              "nws_wind_mph": 9.8,
               "om_wind_mph": 8.5,
-              "nws_pop_pct": 2,
+              "nws_pop_pct": 1,
               "nws_short": "Sunny",
-              "temp_diff_f": 2.8,
-              "wind_diff_mph": 0.9,
+              "temp_diff_f": 3.0,
+              "wind_diff_mph": 1.3,
               "metar_status": "OBS_MATCHED_DRY",
               "metar_station": "",
               "metar_type": "",
@@ -64900,6 +64902,7 @@
               "metar_wx": "DRY/CLR",
               "metar_precip_mm": 0.0,
               "nws_alerts": [
+                "Coastal Flood Watch",
                 "High Wind Watch",
                 "Flood Watch"
               ]
