@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NFL_NCAA",
     "week": 17,
-    "last_updated": "2026-12-26T22:02:20Z",
+    "last_updated": "2026-12-26T22:11:21Z",
     "telemetry_version": "v254.1_immutable_6pack_lock_smash_vault_guard_nfl2535_ncaa121",
     "odds_api_key_slot": "THESCORE_FREE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -48,7 +48,8 @@
       "Auburn Tigers",
       "Kentucky Wildcats",
       "Wisconsin Badgers"
-    ]
+    ],
+    "last_weather_verified": "2026-12-26T22:11:21Z"
   },
   "weekly_6pack_lock": {
     "week_key": "2026_W17",
@@ -779,7 +780,7 @@
         "lg_tot": 52.13,
         "smooth_wind_drag": 0.0,
         "heavy_storm": false,
-        "wx_tag": "58F/2mph",
+        "wx_tag": "59F/1mph",
         "elev_1q_signal": "",
         "optout_baked_in": true,
         "bowl_overrides": {
@@ -861,12 +862,12 @@
       "expected_plays": 126,
       "hfa_base": 0.0,
       "environmental_payload": {
-        "temperature_f": 58.5,
-        "wind_mph": 2.0,
-        "wind_gusts_mph": 2.0,
-        "eff_wind_mph": 2.0,
+        "temperature_f": 59.3,
+        "wind_mph": 1.0,
+        "wind_gusts_mph": 1.7,
+        "eff_wind_mph": 1.1,
         "shelter_mult": 1.0,
-        "pressure_hpa": 971.32,
+        "pressure_hpa": 980.55,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
@@ -876,19 +877,19 @@
         "heavy_storm": false,
         "elevation_m": 355,
         "smooth_wind_drag": 0.0,
-        "weather_source": "NWS+OpenMeteo (70/30)",
+        "weather_source": "NWS+OpenMeteo (80/20)",
         "heavy_storm_diamond_eligible": false,
         "weather_crosscheck": {
           "primary": "NWS+OpenMeteo",
-          "nws_weight_pct": 70,
+          "nws_weight_pct": 80,
           "nws_temp_f": 60.5,
-          "om_temp_f": 54.0,
+          "om_temp_f": 54.5,
           "nws_wind_mph": 0.0,
-          "om_wind_mph": 6.5,
+          "om_wind_mph": 5.1,
           "nws_pop_pct": 0,
           "nws_short": "Sunny",
-          "temp_diff_f": 6.5,
-          "wind_diff_mph": 6.5,
+          "temp_diff_f": 6.0,
+          "wind_diff_mph": 5.1,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
         "neutral_site": true
@@ -1211,7 +1212,7 @@
             },
             {
               "tag": "Clean weather",
-              "text": "Mild weather at kickoff (58\u00b0F, 2 mph wind), so the teams \u2014 not the elements \u2014 will decide this total.",
+              "text": "Mild weather at kickoff (59\u00b0F, 1 mph wind), so the teams \u2014 not the elements \u2014 will decide this total.",
               "tone": "neutral"
             }
           ]
@@ -65427,12 +65428,12 @@
             }
           },
           "environmental_payload": {
-            "temperature_f": 58.5,
-            "wind_mph": 2.0,
-            "wind_gusts_mph": 2.0,
-            "eff_wind_mph": 2.0,
+            "temperature_f": 59.3,
+            "wind_mph": 1.0,
+            "wind_gusts_mph": 1.7,
+            "eff_wind_mph": 1.1,
             "shelter_mult": 1.0,
-            "pressure_hpa": 971.32,
+            "pressure_hpa": 980.55,
             "precipitation": 0.0,
             "rain": 0.0,
             "snowfall": 0.0,
@@ -65442,19 +65443,19 @@
             "heavy_storm": false,
             "elevation_m": 355,
             "smooth_wind_drag": 0.0,
-            "weather_source": "NWS+OpenMeteo (70/30)",
+            "weather_source": "NWS+OpenMeteo (80/20)",
             "heavy_storm_diamond_eligible": false,
             "weather_crosscheck": {
               "primary": "NWS+OpenMeteo",
-              "nws_weight_pct": 70,
+              "nws_weight_pct": 80,
               "nws_temp_f": 60.5,
-              "om_temp_f": 54.0,
+              "om_temp_f": 54.5,
               "nws_wind_mph": 0.0,
-              "om_wind_mph": 6.5,
+              "om_wind_mph": 5.1,
               "nws_pop_pct": 0,
               "nws_short": "Sunny",
-              "temp_diff_f": 6.5,
-              "wind_diff_mph": 6.5,
+              "temp_diff_f": 6.0,
+              "wind_diff_mph": 5.1,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
             "neutral_site": true
