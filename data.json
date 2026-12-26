@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NFL_NCAA",
     "week": 17,
-    "last_updated": "2026-12-26T19:41:21Z",
+    "last_updated": "2026-12-26T20:11:32Z",
     "telemetry_version": "v254.1_immutable_6pack_lock_smash_vault_guard_nfl2535_ncaa121",
     "odds_api_key_slot": "THESCORE_FREE_MODE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -49,7 +49,7 @@
       "Kentucky Wildcats",
       "Wisconsin Badgers"
     ],
-    "last_weather_verified": "2026-12-26T19:41:21Z"
+    "last_weather_verified": "2026-12-26T20:11:32Z"
   },
   "weekly_6pack_lock": {
     "week_key": "2026_W17",
@@ -315,7 +315,7 @@
         "wind_gusts_mph": 5.0,
         "eff_wind_mph": 4.4,
         "shelter_mult": 1.0,
-        "pressure_hpa": 1001.01,
+        "pressure_hpa": 1000.92,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
@@ -1447,7 +1447,7 @@
         "wind_gusts_mph": 9.5,
         "eff_wind_mph": 7.5,
         "shelter_mult": 1.0,
-        "pressure_hpa": 1020.02,
+        "pressure_hpa": 1020.51,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
@@ -65241,7 +65241,7 @@
             "wind_gusts_mph": 5.0,
             "eff_wind_mph": 4.4,
             "shelter_mult": 1.0,
-            "pressure_hpa": 1001.01,
+            "pressure_hpa": 1000.92,
             "precipitation": 0.0,
             "rain": 0.0,
             "snowfall": 0.0,
@@ -65610,7 +65610,7 @@
             "wind_gusts_mph": 9.5,
             "eff_wind_mph": 7.5,
             "shelter_mult": 1.0,
-            "pressure_hpa": 1020.02,
+            "pressure_hpa": 1020.51,
             "precipitation": 0.0,
             "rain": 0.0,
             "snowfall": 0.0,
