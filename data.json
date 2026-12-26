@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NFL_NCAA",
     "week": 17,
-    "last_updated": "2026-12-26T19:02:19Z",
+    "last_updated": "2026-12-26T19:11:21Z",
     "telemetry_version": "v254.1_immutable_6pack_lock_smash_vault_guard_nfl2535_ncaa121",
     "odds_api_key_slot": "THESCORE_FREE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -48,7 +48,8 @@
       "Auburn Tigers",
       "Kentucky Wildcats",
       "Wisconsin Badgers"
-    ]
+    ],
+    "last_weather_verified": "2026-12-26T19:11:21Z"
   },
   "weekly_6pack_lock": {
     "week_key": "2026_W17",
@@ -794,7 +795,7 @@
         "lg_tot": 52.16,
         "smooth_wind_drag": 0.0,
         "heavy_storm": false,
-        "wx_tag": "48F/4mph",
+        "wx_tag": "49F/3mph",
         "elev_1q_signal": "",
         "optout_baked_in": true,
         "bowl_overrides": {
@@ -876,10 +877,10 @@
       "expected_plays": 129,
       "hfa_base": 0.0,
       "environmental_payload": {
-        "temperature_f": 48.3,
-        "wind_mph": 4.0,
-        "wind_gusts_mph": 4.5,
-        "eff_wind_mph": 4.1,
+        "temperature_f": 49.1,
+        "wind_mph": 2.9,
+        "wind_gusts_mph": 3.4,
+        "eff_wind_mph": 3.0,
         "shelter_mult": 1.0,
         "pressure_hpa": 1000.96,
         "precipitation": 0.0,
@@ -896,14 +897,14 @@
         "weather_crosscheck": {
           "primary": "NWS+OpenMeteo",
           "nws_weight_pct": 80,
-          "nws_temp_f": 48.8,
+          "nws_temp_f": 49.9,
           "om_temp_f": 46.1,
-          "nws_wind_mph": 4.2,
+          "nws_wind_mph": 2.8,
           "om_wind_mph": 3.2,
           "nws_pop_pct": 0,
           "nws_short": "Sunny",
-          "temp_diff_f": 2.7,
-          "wind_diff_mph": 1.0,
+          "temp_diff_f": 3.8,
+          "wind_diff_mph": 0.4,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
         "neutral_site": true
@@ -1226,7 +1227,7 @@
             },
             {
               "tag": "Clean weather",
-              "text": "Mild weather at kickoff (48\u00b0F, 4 mph wind), so the teams \u2014 not the elements \u2014 will decide this total.",
+              "text": "Mild weather at kickoff (49\u00b0F, 3 mph wind), so the teams \u2014 not the elements \u2014 will decide this total.",
               "tone": "neutral"
             },
             {
@@ -1907,7 +1908,7 @@
         "home_ranked_dog_only": false,
         "away_ranked_dog_only": false,
         "trench_st_home": -0.57,
-        "fair_tot": 41.4,
+        "fair_tot": 41.5,
         "vegas_tot": 42.5,
         "tot_pick": "U 42.5",
         "tot_tier": "TOO_CLOSE",
@@ -1924,9 +1925,9 @@
         "ml_home_prob": 0.3903,
         "ml_away_prob": 0.6097,
         "lg_tot": 52.16,
-        "smooth_wind_drag": -0.19,
+        "smooth_wind_drag": -0.06,
         "heavy_storm": false,
-        "wx_tag": "48F/8mph",
+        "wx_tag": "54F/8mph",
         "elev_1q_signal": "",
         "optout_baked_in": true,
         "bowl_overrides": {
@@ -2008,29 +2009,35 @@
       "expected_plays": 129,
       "hfa_base": 0.0,
       "environmental_payload": {
-        "temperature_f": 47.9,
-        "wind_mph": 6.9,
-        "wind_gusts_mph": 14.6,
-        "eff_wind_mph": 8.4,
+        "temperature_f": 53.6,
+        "wind_mph": 7.0,
+        "wind_gusts_mph": 9.7,
+        "eff_wind_mph": 7.5,
         "shelter_mult": 1.0,
         "pressure_hpa": 1020.02,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
-        "weather_code": 3,
+        "weather_code": 0,
         "weather_badges": [],
         "is_dome": false,
         "heavy_storm": false,
         "elevation_m": 45,
-        "smooth_wind_drag": -0.19,
-        "weather_source": "open_meteo_3h_window_2026-12-26T23:00",
+        "smooth_wind_drag": -0.06,
+        "weather_source": "NWS+OpenMeteo (80/20)",
         "heavy_storm_diamond_eligible": false,
         "weather_crosscheck": {
-          "primary": "OpenMeteo_Only",
+          "primary": "NWS+OpenMeteo",
+          "nws_weight_pct": 80,
+          "nws_temp_f": 55.0,
           "om_temp_f": 47.9,
+          "nws_wind_mph": 7.0,
           "om_wind_mph": 6.9,
-          "metar_status": "OUTSIDE_3H_WINDOW",
-          "note": "Outside NWS 7-day/US window \u2014 Open-Meteo 3h kickoff forecast active"
+          "nws_pop_pct": 2,
+          "nws_short": "Partly Sunny",
+          "temp_diff_f": 7.1,
+          "wind_diff_mph": 0.1,
+          "metar_status": "OUTSIDE_3H_WINDOW"
         },
         "neutral_site": true
       },
@@ -2064,9 +2071,9 @@
           "adj_def_ppg": 24.68,
           "pace_pg": 61.8,
           "epa_scaled_62": true,
-          "weather_total_drag": -0.19,
+          "weather_total_drag": -0.06,
           "v250_fair_home_spread": 4.25,
-          "v250_fair_total": 41.4,
+          "v250_fair_total": 41.5,
           "rating_100": 38.3,
           "power_pts": -5.48,
           "h1_to_epa": 0.0,
@@ -2224,11 +2231,11 @@
         {
           "player": "MRSH@CMU Total (U 42.5) (MRSH @ CMU)",
           "market_type": "total",
-          "model_win_prob": 0.5156,
-          "projected_mean_mu": 41.4,
-          "balls_deep_proj": 41.4,
+          "model_win_prob": 0.5253,
+          "projected_mean_mu": 41.5,
+          "balls_deep_proj": 41.5,
           "balls_deep_win_prob": 0.5278,
-          "ev_pct": -1.57,
+          "ev_pct": 0.28,
           "balls_deep_ev_pct": 0.76,
           "total_regime": "GRIND_SAFE_UNDER",
           "key_alt_line": 46.5,
@@ -2345,12 +2352,12 @@
           "bullets": [
             {
               "tag": "How this game scores",
-              "text": "We project around 41.4 total points vs. the posted 42.5. Marshall averages 21.4 pts (29.4 allowed) and Central Michigan averages 20.0 (24.7 allowed) at a balanced pace (~65 plays/gm).",
+              "text": "We project around 41.5 total points vs. the posted 42.5. Marshall averages 21.4 pts (29.4 allowed) and Central Michigan averages 20.0 (24.7 allowed) at a balanced pace (~65 plays/gm).",
               "tone": "cyan"
             },
             {
               "tag": "Clean weather",
-              "text": "Mild weather at kickoff (48\u00b0F, 8 mph wind), so the teams \u2014 not the elements \u2014 will decide this total.",
+              "text": "Mild weather at kickoff (54\u00b0F, 8 mph wind), so the teams \u2014 not the elements \u2014 will decide this total.",
               "tone": "neutral"
             },
             {
@@ -65233,10 +65240,10 @@
             }
           },
           "environmental_payload": {
-            "temperature_f": 48.3,
-            "wind_mph": 4.0,
-            "wind_gusts_mph": 4.5,
-            "eff_wind_mph": 4.1,
+            "temperature_f": 49.1,
+            "wind_mph": 2.9,
+            "wind_gusts_mph": 3.4,
+            "eff_wind_mph": 3.0,
             "shelter_mult": 1.0,
             "pressure_hpa": 1000.96,
             "precipitation": 0.0,
@@ -65253,14 +65260,14 @@
             "weather_crosscheck": {
               "primary": "NWS+OpenMeteo",
               "nws_weight_pct": 80,
-              "nws_temp_f": 48.8,
+              "nws_temp_f": 49.9,
               "om_temp_f": 46.1,
-              "nws_wind_mph": 4.2,
+              "nws_wind_mph": 2.8,
               "om_wind_mph": 3.2,
               "nws_pop_pct": 0,
               "nws_short": "Sunny",
-              "temp_diff_f": 2.7,
-              "wind_diff_mph": 1.0,
+              "temp_diff_f": 3.8,
+              "wind_diff_mph": 0.4,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
             "neutral_site": true
@@ -65602,29 +65609,35 @@
             }
           },
           "environmental_payload": {
-            "temperature_f": 47.9,
-            "wind_mph": 6.9,
-            "wind_gusts_mph": 14.6,
-            "eff_wind_mph": 8.4,
+            "temperature_f": 53.6,
+            "wind_mph": 7.0,
+            "wind_gusts_mph": 9.7,
+            "eff_wind_mph": 7.5,
             "shelter_mult": 1.0,
             "pressure_hpa": 1020.02,
             "precipitation": 0.0,
             "rain": 0.0,
             "snowfall": 0.0,
-            "weather_code": 3,
+            "weather_code": 0,
             "weather_badges": [],
             "is_dome": false,
             "heavy_storm": false,
             "elevation_m": 45,
-            "smooth_wind_drag": -0.19,
-            "weather_source": "open_meteo_3h_window_2026-12-26T23:00",
+            "smooth_wind_drag": -0.06,
+            "weather_source": "NWS+OpenMeteo (80/20)",
             "heavy_storm_diamond_eligible": false,
             "weather_crosscheck": {
-              "primary": "OpenMeteo_Only",
+              "primary": "NWS+OpenMeteo",
+              "nws_weight_pct": 80,
+              "nws_temp_f": 55.0,
               "om_temp_f": 47.9,
+              "nws_wind_mph": 7.0,
               "om_wind_mph": 6.9,
-              "metar_status": "OUTSIDE_3H_WINDOW",
-              "note": "Outside NWS 7-day/US window \u2014 Open-Meteo 3h kickoff forecast active"
+              "nws_pop_pct": 2,
+              "nws_short": "Partly Sunny",
+              "temp_diff_f": 7.1,
+              "wind_diff_mph": 0.1,
+              "metar_status": "OUTSIDE_3H_WINDOW"
             },
             "neutral_site": true
           },
