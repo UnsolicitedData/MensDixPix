@@ -2234,7 +2234,58 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
 # ==============================================================================
 
 
-def fetch_auto_hoops_roster_transactions(now_utc=None, active_teams=None):
+def fetch_rotowire_cbb_rss(now_utc=None, max_age_days=7, limit=100):
+    """Isolated RotoWire Men's CBB RSS adapter (swappable to commercial wire in 1 function)."""
+    ref_now = now_utc or datetime.now(timezone.utc)
+    cutoff_ts = (ref_now - timedelta(days=max_age_days)).timestamp()
+    out = []
+    try:
+        rr = requests.get(
+            "https://www.rotowire.com/rss/news.php?sport=CBB",
+            headers={"User-Agent": "Mozilla/5.0 (compatible; DixPixNewsBot/1.0)"},
+            timeout=7,
+        )
+        if rr.status_code != 200 or "<item>" not in rr.text:
+            return out
+        for m_item in re.findall(r"(?is)<item>(.*?)</item>", rr.text)[:limit]:
+            m_t = re.search(r"(?is)<title>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</title>", m_item)
+            m_d = re.search(r"(?is)<description>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</description>", m_item)
+            m_p = re.search(r"(?is)<pubDate>(.*?)</pubDate>", m_item)
+            hl = html.unescape(re.sub(r"<[^>]+>", " ", m_t.group(1) if m_t else "")).strip()
+            ds = html.unescape(re.sub(r"<[^>]+>", " ", m_d.group(1) if m_d else "")).strip()
+            if not hl:
+                continue
+            pub_ts = 0.0
+            pub_iso = ""
+            if m_p:
+                try:
+                    pdt = parsedate_to_datetime(m_p.group(1).strip())
+                    pdt = pdt.replace(tzinfo=timezone.utc) if pdt.tzinfo is None else pdt.astimezone(timezone.utc)
+                    pub_ts = pdt.timestamp()
+                    pub_iso = pdt.strftime("%Y-%m-%dT%H:%M:%SZ")
+                except Exception:
+                    pass
+            if pub_ts > 0.0 and pub_ts < cutoff_ts:
+                continue
+            p_nm = ""
+            if ":" in hl:
+                left_p = re.sub(r"\s*\([^)]*\)\s*$", "", hl.split(":", 1)[0]).strip()
+                if 2 <= len(left_p.split()) <= 4 and re.match(r"^[A-Z][a-zA-Z'’-]+(?:\s+[A-Za-z'’.-]+){1,3}$", left_p):
+                    p_nm = left_p
+            out.append({
+                "player": p_nm,
+                "headline": hl,
+                "description": ds,
+                "published": pub_iso,
+                "_pub_ts": pub_ts,
+                "_src": "RotoWire",
+            })
+    except Exception:
+        pass
+    return out
+
+
+def fetch_auto_hoops_roster_transactions(now_utc=None, active_teams=None, player_box_map=None):
     """
     v338.1 $0 MEN'S CBB 4-SOURCE LIVE BREAKING ROSTER & CLEARANCE WIRE:
       1. ESPN MBB League Injuries JSON (official Out / Doubtful / Questionable feed)
@@ -2354,9 +2405,21 @@ def fetch_auto_hoops_roster_transactions(now_utc=None, active_teams=None):
             pass
         return res
 
-    with ThreadPoolExecutor(max_workers=10) as pool:
+    # Build active-slate CBB player -> team_name index from player_box_map for exact RotoWire attribution
+    cbb_player_to_team = {}
+    if isinstance(player_box_map, dict) and active_list:
+        for _at_p in active_list:
+            _nm_p = str(_at_p.get("name") or "").strip()
+            _cd_p = str(_at_p.get("code") or "").strip().upper()
+            _pb_p = player_box_map.get(_cd_p) or player_box_map.get(canon_hoops_name(_nm_p)) or {}
+            for _pk_p in (_pb_p.get("players") or {}).keys():
+                if _pk_p:
+                    cbb_player_to_team.setdefault(_pk_p, set()).add(_nm_p)
+
+    with ThreadPoolExecutor(max_workers=11) as pool:
         f_inj = pool.submit(_pull_espn_inj)
         f_gen = pool.submit(_pull_espn_gen_news)
+        f_rw_cbb = pool.submit(fetch_rotowire_cbb_rss, ref_dt, 7, 100)
         f_tn = [pool.submit(_pull_espn_team_news, p) for p in team_id_pairs[:48]]
         rss_teams = [t["name"] for t in active_list if t.get("name")][:32]
         f_rs = [pool.submit(_pull_cbb_rss, tn) for tn in rss_teams]
@@ -2367,12 +2430,34 @@ def fetch_auto_hoops_roster_transactions(now_utc=None, active_teams=None):
                 all_articles.extend(fx.result() or [])
             except Exception:
                 pass
+        rw_cbb_raw = []
+        try:
+            rw_cbb_raw = f_rw_cbb.result() or []
+        except Exception:
+            rw_cbb_raw = []
+
+    for _rwc in rw_cbb_raw:
+        _rwc_copy = dict(_rwc)
+        _p_k = re.sub(r"[^a-z0-9 ]", "", str(_rwc_copy.get("player") or "").lower()).strip()
+        _matched_tm = ""
+        if _p_k and _p_k in cbb_player_to_team and len(cbb_player_to_team[_p_k]) == 1:
+            _matched_tm = next(iter(cbb_player_to_team[_p_k]))
+        if not _matched_tm and active_list:
+            _bl_low = f"{_rwc_copy.get('headline', '')} {_rwc_copy.get('description', '')}".lower()
+            for _at_m in active_list:
+                _tn_m = str(_at_m.get("name") or "").strip()
+                if len(_tn_m) >= 5 and re.search(rf"\b{re.escape(_tn_m.lower())}\b", _bl_low):
+                    _matched_tm = _tn_m
+                    break
+        if _matched_tm:
+            _rwc_copy["_forced_team"] = _matched_tm
+            all_articles.append(_rwc_copy)
 
     out_map = {}
     def _ensure_rec(tk):
         return out_map.setdefault(tk, {
             "out_by_key": {}, "out_ts": {}, "ret_by_key": {}, "clr_by_key": {}, "clr_ts": {},
-            "watch_notes": [], "notes": [],
+            "watch_notes": [], "rotowire_wire": [], "notes": [],
         })
 
     if isinstance(espn_inj_json, dict):
@@ -2451,8 +2536,12 @@ def fetch_auto_hoops_roster_transactions(now_utc=None, active_teams=None):
         if not team_keys:
             continue
         p_names = []
+        if src_l == "RotoWire" and art.get("player"):
+            _rwp = str(art["player"]).strip()
+            if _rwp and _rwp.lower() not in _BAD_PN:
+                p_names.append(_rwp)
         for m in re.findall(r"\b(?:G|F|C|PG|SG|SF|PF|Guard|Forward|Center|Star)\s+([A-Z][a-zA-Z'’-]+\s+[A-Z][a-zA-Z'’-]+)", blob):
-            if m.strip().lower() not in _BAD_PN:
+            if m.strip().lower() not in _BAD_PN and m.strip() not in p_names:
                 p_names.append(m.strip())
         if not p_names:
             for m in re.findall(r"\b([A-Z][a-z'’-]+\s+[A-Z][a-z'’-]+)\s+(?:expected|cleared|will play|will start|ruled out|suspended|dismissed|reinstated|eligible|returns|returning|questionable|leaving|ineligible)", blob):
@@ -2462,6 +2551,18 @@ def fetch_auto_hoops_roster_transactions(now_utc=None, active_teams=None):
             continue
         for tk in team_keys:
             rec = _ensure_rec(tk)
+            if src_l == "RotoWire":
+                rw_st_c = "CLEARED" if is_clr else ("OUT" if is_out else "WATCH")
+                rw_ent_h = {
+                    "player": p_names[0] if p_names else str(art.get("player") or "").strip(),
+                    "headline": hl[:120],
+                    "status": rw_st_c,
+                    "pub_utc": str(art.get("published") or ""),
+                    "source": "RotoWire",
+                }
+                if not any(x.get("headline") == rw_ent_h["headline"] for x in rec["rotowire_wire"]):
+                    rec["rotowire_wire"].append(rw_ent_h)
+                    rec["rotowire_wire"] = rec["rotowire_wire"][-4:]
             for pn in p_names[:2]:
                 pk = re.sub(r"[^a-z0-9 ]", "", pn.lower()).strip()
                 if not pk:
@@ -2491,7 +2592,8 @@ def fetch_auto_hoops_roster_transactions(now_utc=None, active_teams=None):
         rets = list(rec["ret_by_key"].values())
         clrs = list(rec["clr_by_key"].values())
         wats = list(rec["watch_notes"])
-        if outs or rets or clrs or wats:
+        rws = list(rec["rotowire_wire"])
+        if outs or rets or clrs or wats or rws:
             max_out_ts = max(rec["out_ts"].values(), default=0.0)
             cleaned[tk] = {
                 "out_players": outs,
@@ -2500,6 +2602,7 @@ def fetch_auto_hoops_roster_transactions(now_utc=None, active_teams=None):
                 "star_cleared": bool(clrs and not outs),
                 "star_verified_recent": bool(outs and max_out_ts >= recent_48h_ts),
                 "watch_notes": wats[:3],
+                "rotowire_wire": rws,
                 "txn_note": " | ".join(dict.fromkeys(rec["notes"]))[:160],
             }
     if cleaned:
@@ -2534,6 +2637,7 @@ def build_hoops_payload(free_only=False):
             roster_ov = {}
 
     hoops_txn_notes_by_key = {}
+    hoops_rw_by_key = {}
 
     extra_espn_ymds = set()
     for _ent in old_ledger_by_id.values():
@@ -2570,7 +2674,7 @@ def build_hoops_payload(free_only=False):
             if _k_w and _k_w not in _seen_act_cbb:
                 _seen_act_cbb.add(_k_w)
                 _active_cbb_teams.append({"name": _tn_w, "code": _tc_w})
-    auto_hoops_txns = fetch_auto_hoops_roster_transactions(now_utc, active_teams=_active_cbb_teams)
+    auto_hoops_txns = fetch_auto_hoops_roster_transactions(now_utc, active_teams=_active_cbb_teams, player_box_map=ncaab_state.get("player_box_map"))
     if auto_hoops_txns:
         merged_ov = dict(roster_ov) if isinstance(roster_ov, dict) else {}
         nc_blk = dict(merged_ov.get("NCAAB") or {}) if isinstance(merged_ov.get("NCAAB"), dict) else {}
@@ -2578,6 +2682,8 @@ def build_hoops_payload(free_only=False):
         for _tk, _tv in auto_hoops_txns.items():
             _cn = canon_hoops_name(_tk)
             hoops_txn_notes_by_key[_cn] = _tv["txn_note"]
+            if _tv.get("rotowire_wire"):
+                hoops_rw_by_key[_cn] = list(_tv["rotowire_wire"])
             if _tk not in nc_blk and _cn not in manual_norm_keys:
                 nc_blk[_tk] = {
                     "out_players": _tv["out_players"],
@@ -2986,6 +3092,7 @@ def build_hoops_payload(free_only=False):
                     "hc_changed": ht.get("hc_changed", False), "star_out_lock": ht.get("star_out_lock", False),
                     "starting_lineup": list(ht.get("starting_lineup") or []),
                     "forensic_lineup": ht.get("forensic_lineup") or {"source": "sdv_player_box", "starters": [], "bench": []},
+                    "rotowire_wire": list(hoops_rw_by_key.get(canon_hoops_name(eval_home_name)) or []),
                 },
                 "away": {
                     "games_played": at.get("games_played", 0),
@@ -3011,6 +3118,7 @@ def build_hoops_payload(free_only=False):
                     "hc_changed": at.get("hc_changed", False), "star_out_lock": at.get("star_out_lock", False),
                     "starting_lineup": list(at.get("starting_lineup") or []),
                     "forensic_lineup": at.get("forensic_lineup") or {"source": "sdv_player_box", "starters": [], "bench": []},
+                    "rotowire_wire": list(hoops_rw_by_key.get(canon_hoops_name(eval_away_name)) or []),
                 },
             },
             "v250_model": {

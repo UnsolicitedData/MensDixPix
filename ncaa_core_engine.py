@@ -580,6 +580,7 @@ def parse_ncaa_roster_overrides(roster_overrides=None, ref_date=None):
             "k_prior": int(entry.get("k_prior", 0) or 0),
             "txn_notes": list(entry.get("txn_notes") or []),
             "watch_notes": list(entry.get("watch_notes") or []),
+            "rotowire_wire": list(entry.get("rotowire_wire") or []),
             "note": str(entry.get("note") or "").strip(),
         }
         ck, nk, nks = map_code(raw_k), norm_name(raw_k), norm_name_spaced(raw_k)

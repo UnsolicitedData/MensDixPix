@@ -1473,6 +1473,67 @@ def fetch_espn_game_injuries(event_id, league="NFL"):
 
 
 
+def fetch_rotowire_rss_items(sport_codes, now_utc=None, max_age_days=7, limit=60):
+    """
+    Isolated RotoWire RSS Breaking-Wire adapter (NFL / CFB / CBB).
+    Kept as one self-contained function so switching to a licensed commercial wire later is a 1-function swap.
+    Returns list of dicts: {player, headline, description, status_hint, published, _pub_ts, _src, _src_tag}.
+    """
+    ref_now = now_utc or datetime.now(timezone.utc)
+    cutoff_ts = (ref_now - timedelta(days=max_age_days)).timestamp()
+    codes = [sport_codes] if isinstance(sport_codes, str) else list(sport_codes or [])
+    items_out = []
+    for sp_code in codes:
+        url = f"https://www.rotowire.com/rss/news.php?sport={requests.utils.quote(str(sp_code))}"
+        try:
+            rr = requests.get(url, headers={"User-Agent": "Mozilla/5.0 (compatible; DixPixNewsBot/1.0)"}, timeout=7)
+            if rr.status_code != 200 or "<item>" not in rr.text:
+                continue
+            for m_item in re.findall(r"(?is)<item>(.*?)</item>", rr.text)[:limit]:
+                m_t = re.search(r"(?is)<title>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</title>", m_item)
+                m_d = re.search(r"(?is)<description>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</description>", m_item)
+                m_p = re.search(r"(?is)<pubDate>(.*?)</pubDate>", m_item)
+                hl = html.unescape(re.sub(r"<[^>]+>", " ", m_t.group(1) if m_t else "")).strip()
+                ds = html.unescape(re.sub(r"<[^>]+>", " ", m_d.group(1) if m_d else "")).strip()
+                if not hl:
+                    continue
+                pub_ts = 0.0
+                pub_iso = ""
+                if m_p:
+                    try:
+                        pdt = parsedate_to_datetime(m_p.group(1).strip())
+                        pdt = pdt.replace(tzinfo=timezone.utc) if pdt.tzinfo is None else pdt.astimezone(timezone.utc)
+                        pub_ts = pdt.timestamp()
+                        pub_iso = pdt.strftime("%Y-%m-%dT%H:%M:%SZ")
+                    except Exception:
+                        pass
+                if pub_ts > 0.0 and pub_ts < cutoff_ts:
+                    continue
+                p_name = ""
+                action_txt = hl
+                if ":" in hl:
+                    left_p, right_p = hl.split(":", 1)
+                    cand_p = re.sub(r"\s*\([^)]*\)\s*$", "", left_p).strip()
+                    if 2 <= len(cand_p.split()) <= 4 and re.match(r"^[A-Z][a-zA-Z'’-]+(?:\s+[A-Za-z'’.-]+){1,3}$", cand_p):
+                        p_name = cand_p
+                        action_txt = right_p.strip()
+                items_out.append({
+                    "player": p_name,
+                    "headline": hl,
+                    "action": action_txt,
+                    "description": ds,
+                    "published": pub_iso,
+                    "_pub_ts": pub_ts,
+                    "_src": "RotoWire",
+                    "_src_tag": "RotoWire",
+                })
+            if items_out:
+                break
+        except Exception:
+            continue
+    return items_out
+
+
 def fetch_nfl_roster_transactions_and_depth(active_nfl_codes, now_utc=None):
     """
     v250.13 $0 NFL LIVE DEPTH CHARTS + 7-DAY TRANSACTION WIRE ENGINE:
@@ -1500,6 +1561,7 @@ def fetch_nfl_roster_transactions_and_depth(active_nfl_codes, now_utc=None):
             "cleared_players": [], "watch_notes": [],
             "ol_txn_out": False, "ol_txn_in": False, "ol_txn_note": "",
             "depth_units": {"off": [], "ol": [], "def": [], "st": []},
+            "rotowire_wire": [],
             "txn_notes": [],
         }
         for c in codes_wanted
@@ -1719,14 +1781,18 @@ def fetch_nfl_roster_transactions_and_depth(active_nfl_codes, now_utc=None):
         "set to play", "will play", "will start", "plans to play", "full participant", "no injury designation",
         "removed from injury report", "off the injury report", "good to go", "full go", "active for",
         "activated off ir", "activated from ir", "reinstated", "cleared concussion protocol",
+        "locked in for", "set to move into starting", "expected to draw", "expected to return to practice",
     )
     _NFL_OUT_KWS = (
         "ruled out", "will not play", "won't play", "placed on injured reserve", "placed on ir",
         "season-ending", "season ending", "out for the season", "out for sunday", "out for monday",
         "out for thursday", "out for saturday", "out for week", "benched", "inactive", "suspended",
+        "remaining out", "out 'multiple weeks'", "out multiple weeks", "may not return from ir",
+        "ceding starting gig", "won't play", "will miss",
     )
     _NFL_WATCH_KWS = (
         "questionable", "game-time decision", "game time decision", "uncertain", "undecided", "50/50", "monitoring",
+        "day-to-day", "day to day", "concussion protocol", "status tbd", "status unclear",
     )
     _code_to_full_nfl = {m["code"]: nm for nm, m in NFL_TEAM_REGISTRY.items()}
 
@@ -1777,8 +1843,24 @@ def fetch_nfl_roster_transactions_and_depth(active_nfl_codes, now_utc=None):
             pass
         return res
 
+    # Build active NFL player -> team lookup from live depth charts for exact RotoWire attribution
+    nfl_player_to_tc = {}
+    for _tc_p, _rec_p in out.items():
+        for _k_p in ("qb_depth1", "qb_depth2", "kicker_depth1", "kicker_depth2"):
+            _nk_p = normalize_team_key(_rec_p.get(_k_p) or "")
+            if _nk_p and len(_nk_p) >= 4:
+                nfl_player_to_tc[_nk_p] = _tc_p
+        _du_p = _rec_p.get("depth_units") or {}
+        for _sec_p in ("off", "ol", "def", "st"):
+            for _sl_p in (_du_p.get(_sec_p) or []):
+                for _nm_p in (_sl_p.get("names") or []):
+                    _nk_p = normalize_team_key(_nm_p)
+                    if _nk_p and len(_nk_p) >= 4:
+                        nfl_player_to_tc.setdefault(_nk_p, _tc_p)
+
     nfl_news_all = []
-    with ThreadPoolExecutor(max_workers=10) as npool:
+    with ThreadPoolExecutor(max_workers=11) as npool:
+        f_rw = npool.submit(fetch_rotowire_rss_items, "NFL", ref_now, 7, 80)
         f_tn = [npool.submit(_pull_nfl_tnews, it) for it in depth_tasks]
         f_rs = [npool.submit(_pull_nfl_rss, c) for c in sorted(codes_wanted)]
         for f_x in f_tn + f_rs:
@@ -1786,6 +1868,27 @@ def fetch_nfl_roster_transactions_and_depth(active_nfl_codes, now_utc=None):
                 nfl_news_all.extend(f_x.result() or [])
             except Exception:
                 pass
+        rw_nfl_raw = []
+        try:
+            rw_nfl_raw = f_rw.result() or []
+        except Exception:
+            rw_nfl_raw = []
+
+    rw_nfl_matched = 0
+    for rw_it in rw_nfl_raw:
+        p_rw = rw_it.get("player") or ""
+        tc_hit = nfl_player_to_tc.get(normalize_team_key(p_rw)) if p_rw else None
+        if not tc_hit:
+            blob_rw_low = f"{rw_it.get('headline', '')} {rw_it.get('description', '')}".lower()
+            for nv_k, ab_v in sorted(name_to_code.items(), key=lambda kv: len(kv[0]), reverse=True):
+                if ab_v in out and len(nv_k) >= 4 and re.search(rf"\b{re.escape(nv_k)}\b", blob_rw_low):
+                    tc_hit = ab_v
+                    break
+        if tc_hit and tc_hit in out:
+            rw_copy = dict(rw_it)
+            rw_copy["_tc"] = tc_hit
+            nfl_news_all.append(rw_copy)
+            rw_nfl_matched += 1
 
     recent_48h_ts = (ref_now - timedelta(hours=48)).timestamp()
     nfl_timed = []
@@ -1849,13 +1952,30 @@ def fetch_nfl_roster_transactions_and_depth(active_nfl_codes, now_utc=None):
                 if wn_s not in rec["watch_notes"]:
                     rec["watch_notes"].append(wn_s)
         if is_clr:
+            if src_a == "RotoWire" and art.get("player"):
+                pc_rw = str(art["player"]).strip()
+                if pc_rw and pc_rw not in rec["cleared_players"]:
+                    rec["cleared_players"].append(pc_rw)
+                    nfl_clr_hits += 1
             for _, p_hit in re.findall(r"\b(QB|WR|RB|TE|OT|LT|RT|OG|OL|DE|EDGE|DT|LB|ILB|OLB|CB|S|K|PK)\s+([A-Z][a-zA-Z'’-]+\s+[A-Z][a-zA-Z'’-]+)", txt_a):
                 pc = p_hit.strip().rstrip(".,;")
                 if pc and pc not in rec["cleared_players"]:
                     rec["cleared_players"].append(pc)
                     nfl_clr_hits += 1
+        if src_a == "RotoWire":
+            rw_st = "CLEARED" if is_clr else ("OUT" if is_out else "WATCH")
+            rw_entry = {
+                "player": str(art.get("player") or "").strip(),
+                "headline": hl_a[:120],
+                "status": rw_st,
+                "pub_utc": str(art.get("published") or ""),
+                "source": "RotoWire",
+            }
+            if not any(x.get("headline") == rw_entry["headline"] for x in rec["rotowire_wire"]):
+                rec["rotowire_wire"].append(rw_entry)
+                rec["rotowire_wire"] = rec["rotowire_wire"][-4:]
 
-    print(f"[NFL Depth & Breaking Wire v254.0] Synced {depth_loaded}/{len(codes_wanted)} depth charts + {txn_hits} txn(s) + {nfl_clr_hits} breaking CLEARED hit(s) ($0).", flush=True)
+    print(f"[NFL Depth & Breaking Wire v254.2] Synced {depth_loaded}/{len(codes_wanted)} depth charts + {txn_hits} txn(s) + {rw_nfl_matched} RotoWire + {nfl_clr_hits} CLEARED ($0).", flush=True)
     return out
 
 
@@ -2070,6 +2190,7 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
             "kicker_ret_names": set(),
             "txn_notes": [],
             "watch_notes": [],
+            "rotowire_wire": [],
             "non_qb_optouts": {},
             "non_qb_cleared": set(),
             "ol_out": False,
@@ -2473,11 +2594,12 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
                 items_out.extend(chunk)
         return items_out
 
-    with ThreadPoolExecutor(max_workers=10) as pool:
+    with ThreadPoolExecutor(max_workers=11) as pool:
         f_rosters = pool.submit(_fetch_espn_scheduled_rosters)
         f_inj = pool.submit(_fetch_espn_league_injuries)
         f_news = pool.submit(_fetch_espn_cfb_news)
         f_rss = pool.submit(_fetch_google_news_rss_breaking)
+        f_rw_cfb = pool.submit(fetch_rotowire_rss_items, ["CFB", "NCAAF", "CFOOT"], now_dt, 14, 100)
         f_trackers = [pool.submit(_fetch_tracker_page, tag, u) for tag, u in tracker_urls]
 
         espn_roster_owners, verified_roster_teams, espn_code_to_tid = f_rosters.result()
@@ -2487,6 +2609,7 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
         espn_inj_json = f_inj.result()
         espn_news_json = f_news.result()
         breaking_rss_list = f_rss.result()
+        rw_cfb_raw = f_rw_cfb.result() or []
         tracker_pages = [ft.result() for ft in f_trackers]
 
     # Source 1: ESPN League-Wide CFB Injuries JSON
@@ -2533,6 +2656,14 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
                 all_news_articles.append(ac)
     all_news_articles.extend(espn_team_news_list or [])
     all_news_articles.extend(breaking_rss_list or [])
+    for _rwi in (rw_cfb_raw or []):
+        _rwi_c = dict(_rwi)
+        _p_rw_n = re.sub(r"[^a-z0-9 ]", "", str(_rwi_c.get("player") or "").lower()).strip()
+        if _p_rw_n and _p_rw_n in player_owner_map:
+            _sched_own = sorted(o for o in player_owner_map[_p_rw_n] if o in scheduled_teams)
+            if len(_sched_own) == 1:
+                _rwi_c["_forced_tc"] = _sched_own[0]
+        all_news_articles.append(_rwi_c)
 
     cutoff_news_dt = now_dt - timedelta(days=21)
     timed_articles = []
@@ -2592,6 +2723,18 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
                 team_intel[tc]["hc_reason"] = "HC change"
                 team_intel[tc]["sources"].add(src_lbl)
             if has_sig and s_tier_tc in ("CLEARED", "OUT", "DOUBTFUL", "WATCH"):
+                if src_lbl == "RotoWire":
+                    rw_ent_c = {
+                        "player": str(art.get("player") or "").strip(),
+                        "headline": hl[:120],
+                        "status": s_tier_tc,
+                        "pub_utc": str(art.get("published") or ""),
+                        "source": "RotoWire",
+                    }
+                    if not any(x.get("headline") == rw_ent_c["headline"] for x in team_intel[tc]["rotowire_wire"]):
+                        team_intel[tc]["rotowire_wire"].append(rw_ent_c)
+                        team_intel[tc]["rotowire_wire"] = team_intel[tc]["rotowire_wire"][-4:]
+                        team_intel[tc]["sources"].add("RotoWire")
                 if _matches_qb1(tc, txt_low) or re.search(r"\b(starting\s+qb|starting\s+quarterback|qb1)\b", txt_low):
                     _record_player(tc, scheduled_teams[tc]["qb_starter"] or "QB1", "QB", src_lbl, is_qb_flag=True, status_tier=s_tier_tc, status_weight=s_wt_tc, event_ts=pub_ts)
                 if s_tier_tc in ("CLEARED", "OUT", "DOUBTFUL"):
@@ -2766,7 +2909,8 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
         has_k_ret = bool(intel["kicker_ret_names"])
         n_non_qb = len(intel["non_qb_optouts"])
         has_hc = bool(intel["hc_changed"])
-        if not (has_qb1 or has_qb_cleared or has_qb_watch or has_k_out or has_k_ret or n_non_qb > 0 or has_hc):
+        has_rw_wire = bool(intel["rotowire_wire"])
+        if not (has_qb1 or has_qb_cleared or has_qb_watch or has_k_out or has_k_ret or n_non_qb > 0 or has_hc or has_rw_wire):
             continue
 
         qb_100 = scheduled_teams[tc]["qb_100"]
@@ -2815,7 +2959,8 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
             "txn_notes": list(intel["txn_notes"]) + ([f"Auto K OUT: {next(iter(intel['kicker_out_names']))}"] if has_k_out else []),
             "non_qb_optout_count": int(n_non_qb),
             "watch_notes": list(intel["watch_notes"]),
-            "note": f"Auto: {' + '.join(note_parts)} [{src_tag}]",
+            "rotowire_wire": list(intel["rotowire_wire"]),
+            "note": (f"Auto: {' + '.join(note_parts)} [{src_tag}]" if note_parts else ""),
         }
 
     if auto_ncaa:
@@ -5947,7 +6092,7 @@ def _build_pre_kick_snapshot(g, locked_at_iso):
             "active_win_streak", "opp_rz_dvoa", "lt_or_rb_pass_pro_out",
             "is_third_string_qb", "injuries_summary", "hc_changed", "coach_roster_verified",
             "portal_optout_note", "portal_optout_pts", "kicker_starter", "kicker_p3", "kicker_delta_pts", "kicker_note", "backup_kicker_alert", "st_epa_pg", "txn_alert", "txn_notes", "epa_rank", "poll_rank",
-            "forensic_lineup", "fbs_tier", "fbs_tier_label", "is_fcs", "epa_scaled_62", "telemetry_source"
+            "forensic_lineup", "rotowire_wire", "fbs_tier", "fbs_tier_label", "is_fcs", "epa_scaled_62", "telemetry_source"
         )
         return {k: t[k] for k in keep if k in t and t[k] is not None}
 
@@ -8167,6 +8312,8 @@ def build_master_payload(free_only=False):
                             injuries_summary=_tobj.get("injuries_summary"),
                             active_qb=str(_tobj.get("qb_starter") or ""),
                         )
+                        if isinstance(_side_tx, dict) and _side_tx.get("rotowire_wire"):
+                            _tobj["rotowire_wire"] = list(_side_tx["rotowire_wire"])
                         _tobj["telemetry_source"] = str(nfl_v250_state.get("engine_version") or "v253.2_nfl_allpos3p_fib5_sniper_diamond")
             elif game_league == "NCAA" and ncaa_v250_state:
                 for _tobj, _tc, _tn in ((home_tel_obj, home_code, home_full), (away_tel_obj, away_code, away_full)):
@@ -8248,14 +8395,18 @@ def build_master_payload(free_only=False):
                     _w_notes = list(_ov.get("watch_notes") or [])
                     if _w_notes:
                         _tobj["portal_watch_notes"] = _w_notes
+                    _rw_list = list(_ov.get("rotowire_wire") or [])
+                    if _rw_list:
+                        _tobj["rotowire_wire"] = _rw_list
                     if _note:
                         _tobj["portal_optout_note"] = _note
                     _tot_imp = round(_qb_d + _ro_d, 1)
                     _baked_tag = " · BAKED IN" if (_tot_imp != 0.0 and _optout_baked_flag) else ""
                     _pts_str = f" ({_tot_imp:+.1f} pts{_baked_tag})" if _tot_imp != 0.0 else ""
                     _hc_str = " [HC CHANGED]" if _hc_c else ""
-                    _lbl = _note if _note else ("Portal / Opt-Outs" if _tot_imp != 0.0 else "Coaching Change")
-                    portal_optout_summary.append(f"{_tc}: {_lbl}{_pts_str}{_hc_str}")
+                    if _note or _tot_imp != 0.0 or _hc_c:
+                        _lbl = _note if _note else ("Portal / Opt-Outs" if _tot_imp != 0.0 else "Coaching Change")
+                        portal_optout_summary.append(f"{_tc}: {_lbl}{_pts_str}{_hc_str}")
 
         sp_div_pts = round(abs(fair_home_tip - vegas_home_sp), 2) if (book and vegas_home_sp is not None) else 0.0
         div_alert = bool(v250_res.get("divergence_quarantined")) if v250_res else bool(game_league == "NCAA" and sp_div_pts >= 12.0)
