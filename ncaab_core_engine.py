@@ -1048,7 +1048,7 @@ def build_ncaab_forensic_lineup(team_pbox, out_players=None, cleared_players=Non
         rows.append((rec_active, st_ratio >= 0.45, float(pv.get("starter_games", 0)), mpg, ppg, pv.get("pos") or "G/F", pv.get("display") or pk.title(), meta_s))
     rows.sort(key=lambda x: (x[0], x[1], x[2], x[3], x[4]), reverse=True)
     starters_objs = [{"pos": r[5], "name": r[6], "meta": r[7]} for r in rows[:5]]
-    bench_objs = [{"pos": f"{idx}M", "name": r[6], "meta": r[7]} for idx, r in enumerate(rows[5:8], 6)]
+    bench_objs = [{"pos": f"{idx}M", "name": r[6], "meta": r[7]} for idx, r in enumerate(rows[5:10], 6)]
     starter_names = [s["name"] for s in starters_objs]
     return starter_names, {"source": "sdv_player_box", "starters": starters_objs, "bench": bench_objs}
 
