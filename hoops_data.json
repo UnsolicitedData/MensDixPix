@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NCAAB",
     "season": 2027,
-    "last_updated": "2026-12-27T19:15:20Z",
+    "last_updated": "2026-12-27T20:15:23Z",
     "telemetry_version": "v338.0_ncaab_bread_butter_smash_unified_proj_apex_gm_6pack",
     "odds_api_key_slot": "THESCORE_FREE_MODE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -46,7 +46,7 @@
       "game_id": "NCAAB_CHSO_ODU_20261228",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T19:15:20Z",
+      "locked_at_utc": "2026-12-27T20:15:23Z",
       "away_team": "CHSO",
       "home_team": "ODU",
       "away_full_name": "charleston southern buccaneers",
@@ -383,7 +383,7 @@
       "game_id": "NCAAB_GWEB_UK_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T19:15:20Z",
+      "locked_at_utc": "2026-12-27T20:15:23Z",
       "away_team": "GWEB",
       "home_team": "UK",
       "away_full_name": "gardner webb runnin bulldogs",
@@ -696,7 +696,7 @@
       "game_id": "NCAAB_JKST_MISS_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T19:15:20Z",
+      "locked_at_utc": "2026-12-27T20:15:23Z",
       "away_team": "JKST",
       "home_team": "MISS",
       "away_full_name": "jackson state tigers",
@@ -1009,7 +1009,7 @@
       "game_id": "NCAAB_MVSU_TTU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T19:15:20Z",
+      "locked_at_utc": "2026-12-27T20:15:23Z",
       "away_team": "MVSU",
       "home_team": "TTU",
       "away_full_name": "mississippi valley state delta devils",
@@ -1023,7 +1023,7 @@
       "odds_source": "thescore",
       "open_home_sp": -36.5,
       "open_tot": 135.5,
-      "spread_steam_home": 0.0,
+      "spread_steam_home": 1.0,
       "total_steam": 0.0,
       "venue_name": "United Supermarkets Arena",
       "venue_city": "Lubbock",
@@ -1142,7 +1142,7 @@
         "postseason_regime": "REGULAR",
         "fair_home_sp": -26.92,
         "fair_home_bd": -29.67,
-        "vegas_home_sp": -36.5,
+        "vegas_home_sp": -35.5,
         "fair_tot": 124.2,
         "fair_tot_bd": 124.2,
         "vegas_tot": 135.5,
@@ -1154,17 +1154,17 @@
         "slow_pace": 65.7,
         "pick_home": false,
         "pick_team": "MVSU",
-        "pick_line": 36.5,
+        "pick_line": 35.5,
         "pick_fair": 26.92,
-        "sp_win_prob": 0.6991,
-        "sp_ev_pct": 33.47,
+        "sp_win_prob": 0.6803,
+        "sp_ev_pct": 29.87,
         "sp_tier": "DIVERGENCE",
         "conv_tier": "DIVERGENCE",
-        "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (9.6 pts)",
+        "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (8.6 pts)",
         "conv_priority": 0.0,
         "hot_streak_veto": false,
         "reverse_steam_veto": false,
-        "steam_for_pick": 0.0,
+        "steam_for_pick": 1.0,
         "pz_edge_home": -0.083,
         "is_mature": true,
         "min_gp": 12,
@@ -1180,21 +1180,21 @@
         "tot_is_gold_mine": false,
         "tot_is_apex_stack": false,
         "safe_cushion": {
-          "alt_line": 40.5,
+          "alt_line": 39.5,
           "alt_odds": -185,
-          "alt_prob_pct": 72.2,
-          "alt_ev_pct": 11.18,
-          "alt_label": "Alt +40.5 (-185)"
+          "alt_prob_pct": 70.4,
+          "alt_ev_pct": 8.41,
+          "alt_label": "Alt +39.5 (-185)"
         }
       },
       "props_board": [
         {
-          "player": "TTU Spread (-36.5)",
+          "player": "TTU Spread (-35.5)",
           "team": "TTU",
           "market_type": "spread",
           "is_home_spread": true,
           "is_away_player": false,
-          "base_line": -36.5,
+          "base_line": -35.5,
           "open_line": -36.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -1216,12 +1216,12 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "MVSU Spread (+36.5)",
+          "player": "MVSU Spread (+35.5)",
           "team": "MVSU",
           "market_type": "spread",
           "is_home_spread": false,
           "is_away_player": true,
-          "base_line": 36.5,
+          "base_line": 35.5,
           "open_line": 36.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -1237,7 +1237,7 @@
           "apex_meta": null,
           "apex_layers": 0,
           "conv_tier": "DIVERGENCE",
-          "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (9.6 pts)",
+          "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (8.6 pts)",
           "conv_priority": 0.0,
           "hot_streak_veto": false,
           "reverse_steam_veto": false
@@ -1269,17 +1269,17 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Hold off on Mississippi Valley State Delta +36.5 for now",
+          "headline": "Hold off on Mississippi Valley State Delta +35.5 for now",
           "mode": "warn",
           "bullets": [
             {
               "tag": "Check the lineup first",
-              "text": "Our fair line has Mississippi Valley State Delta at +26.9, which is 9.6 points off Vegas (+36.5). Check late injury news before touching it.",
+              "text": "Our fair line has Mississippi Valley State Delta at +26.9, which is 8.6 points off Vegas (+35.5). Check late injury news before touching it.",
               "tone": "gold"
             },
             {
               "tag": "How they stack up",
-              "text": "Texas Tech (#30) is the stronger team on paper, just not by 36.5 points \u2014 Mississippi Valley State Delta (#341 nationally) plays well enough on both ends (-16.2 vs. +20.8 per 100 trips) to stay inside this number.",
+              "text": "Texas Tech (#30) is the stronger team on paper, just not by 35.5 points \u2014 Mississippi Valley State Delta (#341 nationally) plays well enough on both ends (-16.2 vs. +20.8 per 100 trips) to stay inside this number.",
               "tone": "cyan"
             },
             {
@@ -1316,7 +1316,7 @@
             },
             {
               "tag": "Check the lineup first",
-              "text": "Our fair line has Mississippi Valley State Delta at +26.9, which is 9.6 points off Vegas (+36.5). Check late injury news before touching it.",
+              "text": "Our fair line has Mississippi Valley State Delta at +26.9, which is 8.6 points off Vegas (+35.5). Check late injury news before touching it.",
               "tone": "gold"
             }
           ]
@@ -1327,7 +1327,7 @@
       "game_id": "NCAAB_CAM_MSST_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T19:15:20Z",
+      "locked_at_utc": "2026-12-27T20:15:23Z",
       "away_team": "CAM",
       "home_team": "MSST",
       "away_full_name": "campbell fighting camels",
@@ -1664,7 +1664,7 @@
       "game_id": "NCAAB_STET_CARK_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T19:15:20Z",
+      "locked_at_utc": "2026-12-27T20:15:23Z",
       "away_team": "STET",
       "home_team": "CARK",
       "away_full_name": "stetson hatters",
@@ -2006,7 +2006,7 @@
       "game_id": "NCAAB_WSU_LSU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T19:15:20Z",
+      "locked_at_utc": "2026-12-27T20:15:23Z",
       "away_team": "WSU",
       "home_team": "LSU",
       "away_full_name": "washington state cougars",
@@ -2343,7 +2343,7 @@
       "game_id": "NCAAB_ULM_OU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T19:15:20Z",
+      "locked_at_utc": "2026-12-27T20:15:23Z",
       "away_team": "ULM",
       "home_team": "OU",
       "away_full_name": "ul monroe warhawks",
@@ -2661,7 +2661,7 @@
       "game_id": "NCAAB_UWF_TAR_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T19:15:20Z",
+      "locked_at_utc": "2026-12-27T20:15:23Z",
       "away_team": "UWF",
       "home_team": "TAR",
       "away_full_name": "west florida argonauts",
@@ -2974,7 +2974,7 @@
       "game_id": "NCAAB_UIW_ARIZ_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T19:15:20Z",
+      "locked_at_utc": "2026-12-27T20:15:23Z",
       "away_team": "UIW",
       "home_team": "ARIZ",
       "away_full_name": "incarnate word cardinals",
@@ -3287,7 +3287,7 @@
       "game_id": "NCAAB_COR_WASH_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T19:15:20Z",
+      "locked_at_utc": "2026-12-27T20:15:23Z",
       "away_team": "COR",
       "home_team": "WASH",
       "away_full_name": "cornell big red",
@@ -3624,7 +3624,7 @@
       "game_id": "NCAAB_UVA_CLEM_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T19:15:20Z",
+      "locked_at_utc": "2026-12-27T20:15:23Z",
       "away_team": "UVA",
       "home_team": "CLEM",
       "away_full_name": "virginia cavaliers",
@@ -3942,7 +3942,7 @@
       "game_id": "NCAAB_SYR_FSU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T19:15:20Z",
+      "locked_at_utc": "2026-12-27T20:15:23Z",
       "away_team": "SYR",
       "home_team": "FSU",
       "away_full_name": "syracuse orange",
@@ -4284,7 +4284,7 @@
       "game_id": "NCAAB_NCST_MIA_20261230",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T19:15:20Z",
+      "locked_at_utc": "2026-12-27T20:15:23Z",
       "away_team": "NCST",
       "home_team": "MIA",
       "away_full_name": "north carolina state wolfpack",
@@ -4621,7 +4621,7 @@
       "game_id": "NCAAB_SDSU_UCLA_20261230",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T19:15:20Z",
+      "locked_at_utc": "2026-12-27T20:15:23Z",
       "away_team": "SDSU",
       "home_team": "UCLA",
       "away_full_name": "san diego state aztecs",
@@ -77185,7 +77185,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T19:15:20Z",
+          "locked_at_utc": "2026-12-27T20:15:23Z",
           "vegas_home_sp": 10.5,
           "vegas_tot": 139.5,
           "open_home_sp": 10.5,
@@ -77448,7 +77448,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T19:15:20Z",
+          "locked_at_utc": "2026-12-27T20:15:23Z",
           "vegas_home_sp": -21.5,
           "vegas_tot": 152.5,
           "open_home_sp": -19.5,
@@ -77711,7 +77711,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T19:15:20Z",
+          "locked_at_utc": "2026-12-27T20:15:23Z",
           "vegas_home_sp": -14.5,
           "vegas_tot": 158.5,
           "open_home_sp": -12.5,
@@ -77974,7 +77974,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T19:15:20Z",
+          "locked_at_utc": "2026-12-27T20:15:23Z",
           "vegas_home_sp": -17.5,
           "vegas_tot": 153.5,
           "open_home_sp": -16.5,
@@ -78237,7 +78237,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T19:15:20Z",
+          "locked_at_utc": "2026-12-27T20:15:23Z",
           "vegas_home_sp": -26.5,
           "vegas_tot": 143.5,
           "open_home_sp": -24.5,
@@ -78500,7 +78500,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T19:15:20Z",
+          "locked_at_utc": "2026-12-27T20:15:23Z",
           "vegas_home_sp": 1.5,
           "vegas_tot": 159.5,
           "open_home_sp": -1.5,
@@ -78763,7 +78763,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T19:15:20Z",
+          "locked_at_utc": "2026-12-27T20:15:23Z",
           "vegas_home_sp": -13.5,
           "vegas_tot": 144.5,
           "open_home_sp": -16.5,
@@ -79026,7 +79026,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T19:15:20Z",
+          "locked_at_utc": "2026-12-27T20:15:23Z",
           "vegas_home_sp": -34.5,
           "vegas_tot": 142.5,
           "open_home_sp": -33.5,
@@ -79289,7 +79289,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T19:15:20Z",
+          "locked_at_utc": "2026-12-27T20:15:23Z",
           "vegas_home_sp": -30.5,
           "vegas_tot": 147.5,
           "open_home_sp": -32.5,
@@ -79552,7 +79552,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T19:15:20Z",
+          "locked_at_utc": "2026-12-27T20:15:23Z",
           "vegas_home_sp": -7.5,
           "vegas_tot": 143.5,
           "open_home_sp": -8.5,
@@ -79815,7 +79815,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T19:15:20Z",
+          "locked_at_utc": "2026-12-27T20:15:23Z",
           "vegas_home_sp": -36.5,
           "vegas_tot": 150.5,
           "open_home_sp": -38.5,
@@ -80078,7 +80078,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T19:15:20Z",
+          "locked_at_utc": "2026-12-27T20:15:23Z",
           "vegas_home_sp": -10.5,
           "vegas_tot": 155.5,
           "open_home_sp": -10.5,
@@ -80266,31 +80266,31 @@
         "spread_record": {
           "pick_team": "MVSU",
           "is_home": false,
-          "pick_label": "MVSU +36.5",
-          "vegas_line": 36.5,
+          "pick_label": "MVSU +35.5",
+          "vegas_line": 35.5,
           "odds": -110,
           "open_line": 36.5,
           "posted_line": 36.5,
-          "steam_pts": 0.0,
+          "steam_pts": 1.0,
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": 26.92,
-          "tip_win_pct": 69.9,
-          "tip_ev_pct": 33.47,
+          "tip_win_pct": 68.0,
+          "tip_ev_pct": 29.87,
           "bd_proj": 29.67,
-          "bd_win_pct": 64.6,
-          "bd_ev_pct": 23.31,
+          "bd_win_pct": 62.6,
+          "bd_ev_pct": 19.42,
           "tier_badge": "DIVERGENCE",
           "conv_tier": "DIVERGENCE",
-          "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (9.6 pts)",
+          "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (8.6 pts)",
           "is_tier_a": false,
           "is_p1_elite": false,
           "is_x5": false,
-          "safe_floor_line": 40.5,
-          "safe_floor_label": "Alt +40.5 (-185)",
-          "safe_floor_win_pct": 72.2,
-          "ceiling_line": 33.5,
-          "bd_alt_label": "Alt +33.5 (+145)",
+          "safe_floor_line": 39.5,
+          "safe_floor_label": "Alt +39.5 (-185)",
+          "safe_floor_win_pct": 70.4,
+          "ceiling_line": 32.5,
+          "bd_alt_label": "Alt +32.5 (+145)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -80341,8 +80341,8 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T19:15:20Z",
-          "vegas_home_sp": -36.5,
+          "locked_at_utc": "2026-12-27T20:15:23Z",
+          "vegas_home_sp": -35.5,
           "vegas_tot": 135.5,
           "open_home_sp": -36.5,
           "open_tot": 135.5,
@@ -80458,7 +80458,7 @@
             "postseason_regime": "REGULAR",
             "fair_home_sp": -26.92,
             "fair_home_bd": -29.67,
-            "vegas_home_sp": -36.5,
+            "vegas_home_sp": -35.5,
             "fair_tot": 124.2,
             "fair_tot_bd": 124.2,
             "vegas_tot": 135.5,
@@ -80470,17 +80470,17 @@
             "slow_pace": 65.7,
             "pick_home": false,
             "pick_team": "MVSU",
-            "pick_line": 36.5,
+            "pick_line": 35.5,
             "pick_fair": 26.92,
-            "sp_win_prob": 0.6991,
-            "sp_ev_pct": 33.47,
+            "sp_win_prob": 0.6803,
+            "sp_ev_pct": 29.87,
             "sp_tier": "DIVERGENCE",
             "conv_tier": "DIVERGENCE",
-            "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (9.6 pts)",
+            "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (8.6 pts)",
             "conv_priority": 0.0,
             "hot_streak_veto": false,
             "reverse_steam_veto": false,
-            "steam_for_pick": 0.0,
+            "steam_for_pick": 1.0,
             "pz_edge_home": -0.083,
             "is_mature": true,
             "min_gp": 12,
@@ -80496,11 +80496,11 @@
             "tot_is_gold_mine": false,
             "tot_is_apex_stack": false,
             "safe_cushion": {
-              "alt_line": 40.5,
+              "alt_line": 39.5,
               "alt_odds": -185,
-              "alt_prob_pct": 72.2,
-              "alt_ev_pct": 11.18,
-              "alt_label": "Alt +40.5 (-185)"
+              "alt_prob_pct": 70.4,
+              "alt_ev_pct": 8.41,
+              "alt_label": "Alt +39.5 (-185)"
             }
           }
         }
@@ -80604,7 +80604,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T19:15:20Z",
+          "locked_at_utc": "2026-12-27T20:15:23Z",
           "vegas_home_sp": -9.5,
           "vegas_tot": 148.5,
           "open_home_sp": -9.5,
@@ -80867,7 +80867,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T19:15:20Z",
+          "locked_at_utc": "2026-12-27T20:15:23Z",
           "vegas_home_sp": -14.5,
           "vegas_tot": 156.5,
           "open_home_sp": -13.5,
