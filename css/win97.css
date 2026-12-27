@@ -2243,16 +2243,43 @@ body,
 .dp-pop-why-tag.t-rd { color: var(--red); }
 .dp-pop-why-tag.t-nt { color: var(--text-1); }
 /* ==========================================================================
-   v2.6 INTERACTIVE BADGE LIVE LINEUP & ROSTER WIRE POPUP (WIN98 DARK)
+   v2.7 BALLS-DEEP-LOCKED FORENSIC LINEUP & ROSTER WIRE POPUP (WIN98 DARK)
 ========================================================================== */
 .dp-badge-click-popup.has-lineup-grid {
-  width: min(460px, calc(100vw - 20px)) !important;
-  max-width: min(460px, calc(100vw - 20px)) !important;
+  width: min(540px, calc(100vw - 20px)) !important;
+  max-width: min(540px, calc(100vw - 20px)) !important;
 }
 .dp-badge-click-popup .dp-bcp-body {
-  max-height: min(68vh, 500px);
+  max-height: min(70vh, 540px);
   overflow-y: auto;
   overflow-x: hidden;
+}
+.bcp-lock-box {
+  margin: 8px 0 9px 0;
+  padding: 10px 11px;
+  background: #1a1813;
+  border: 1px solid #473c1f;
+  border-left: 3px solid var(--gold);
+  box-shadow: var(--bevel-well);
+}
+.bcp-lock-head {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+  margin-bottom: 5px;
+}
+.bcp-lock-txt {
+  font-size: 11px;
+  line-height: 1.42;
+  color: var(--text-2);
+  margin-bottom: 8px;
+}
+.bcp-lock-btn {
+  width: auto !important;
+  padding: 5px 12px !important;
+  font-size: 11px !important;
 }
 .bcp-roster-wrap {
   margin: 8px 0 9px 0;
@@ -2306,6 +2333,54 @@ body,
 .bcp-pill-gold { background: var(--gold-bg); border-color: var(--gold-bd); color: var(--gold); }
 .bcp-pill-cyan { background: var(--cyan-bg); border-color: var(--cyan-bd); color: var(--cyan); }
 
+.bcp-unit-box {
+  margin-bottom: 7px;
+  padding: 6px 7px;
+  background: #0d0d0d;
+  border: 1px solid #2c2c2c;
+  border-left: 3px solid var(--cyan-bd);
+  box-shadow: var(--bevel-well);
+}
+.bcp-unit-hdr {
+  font-family: var(--font-mono);
+  font-size: 9.2px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+  margin-bottom: 5px;
+}
+.bcp-unit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+}
+.bcp-unit-cell {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 9.8px;
+  border-bottom: 1px solid #1d1d1d;
+  padding-bottom: 2px;
+  min-width: 0;
+}
+.bcp-unit-cell.is-full {
+  grid-column: 1 / -1;
+}
+.bcp-unit-k {
+  color: var(--text-3);
+  font-size: 9px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.bcp-unit-v {
+  color: var(--text-1);
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
 .bcp-roster-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2338,6 +2413,15 @@ body,
   font-weight: 700;
   color: var(--text-2);
 }
+.bcp-unit-mini {
+  font-size: 9.3px;
+  color: var(--text-2);
+  background: #141414;
+  border: 1px solid #242424;
+  padding: 3px 5px;
+  margin: 4px 0;
+  line-height: 1.32;
+}
 .bcp-slot-row,
 .bcp-espn-row {
   display: flex;
@@ -2348,8 +2432,8 @@ body,
 }
 .bcp-pos {
   flex-shrink: 0;
-  min-width: 26px;
-  font-size: 9.5px;
+  min-width: 30px;
+  font-size: 9.2px;
   font-weight: 800;
   color: var(--text-3);
 }
@@ -2358,6 +2442,11 @@ body,
   overflow-wrap: anywhere;
   word-break: break-word;
   min-width: 0;
+}
+.bcp-stat-pill {
+  color: var(--gold);
+  font-size: 9.2px;
+  font-weight: 700;
 }
 .bcp-meta {
   color: var(--text-3);
@@ -2388,6 +2477,24 @@ body,
   font-size: 9.2px;
   font-weight: 800;
   letter-spacing: 0.03em;
+}
+.bcp-grp-lbl {
+  margin-top: 4px;
+  margin-bottom: 2px;
+  font-size: 8.8px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--text-3);
+}
+.bcp-ol-line {
+  font-size: 9.6px;
+  line-height: 1.42;
+  color: var(--text-2);
+  margin-bottom: 3px;
+}
+.bcp-ol-line b {
+  color: var(--text-3);
+  font-weight: 800;
 }
 .bcp-txt-cyan { color: var(--cyan); }
 .bcp-txt-gold { color: var(--gold); }
@@ -2459,8 +2566,9 @@ body,
   color: var(--gold);
   font-weight: 800;
 }
-@media (max-width: 520px) {
-  .bcp-roster-grid {
+@media (max-width: 560px) {
+  .bcp-roster-grid,
+  .bcp-unit-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
