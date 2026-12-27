@@ -918,6 +918,9 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
 
     team_te_wk_epa = defaultdict(lambda: defaultdict(float))
     wr_season_agg = defaultdict(lambda: defaultdict(lambda: {"name": "", "gp": 0, "yds": 0.0, "tgts": 0.0}))
+    skill_lineup_agg = defaultdict(lambda: defaultdict(lambda: {"name": "", "pos": "", "gp": 0, "yds": 0.0, "touches": 0.0, "last_wk": 0}))
+    def_lineup_agg = defaultdict(lambda: defaultdict(lambda: {"name": "", "pos": "", "gp": 0, "havoc": 0.0, "sacks": 0.0, "tkl": 0.0, "ints": 0.0, "last_wk": 0}))
+    snap_disp_name = {}
     team_tot_tgts = defaultdict(float)
     team_db_by_wk = defaultdict(lambda: defaultdict(float))
     olb_rush_stats = defaultdict(lambda: {"rush": 0.0, "solo": 0.0})
@@ -995,6 +998,16 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
                     skill_logs[nk].append((yr, wk, tgt + car, sk_epa, t, pg))
                     if yr == season:
                         team_skill_by_wk[t][wk].append((nk, pg, tgt + car, sk_epa))
+                if yr == season and nk and t and disp and (tgt + car) >= 1.0:
+                    rush_yds = fval(r, "rushing_yards", default=0.0) or 0.0
+                    sla = skill_lineup_agg[t][nk]
+                    sla["name"] = disp
+                    sla["pos"] = pg
+                    sla["gp"] += 1
+                    sla["yds"] += (rec_yds + rush_yds)
+                    sla["touches"] += (tgt + car)
+                    if wk > sla["last_wk"]:
+                        sla["last_wk"] = wk
 
             fg_att = fval(r, "fg_att", default=0.0) or 0.0
             pat_att = fval(r, "pat_att", default=0.0) or 0.0
@@ -1030,6 +1043,17 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
                     def_logs[nk].append((yr, wk, havoc_pts, t, dgrp))
                     if yr == season:
                         team_def_by_wk[t][wk].append((nk, dgrp, havoc_pts))
+                if yr == season and disp:
+                    dla = def_lineup_agg[t][nk]
+                    dla["name"] = disp
+                    dla["pos"] = pos
+                    dla["gp"] += 1
+                    dla["havoc"] += havoc_pts
+                    dla["sacks"] += d_sacks
+                    dla["tkl"] += d_solo
+                    dla["ints"] += (fval(r, "def_interceptions", default=0.0) or 0.0)
+                    if wk > dla["last_wk"]:
+                        dla["last_wk"] = wk
 
     olb_is_edge_map = {
         nk: ((st["rush"] / max(1.0, st["solo"])) >= 0.25)
@@ -1079,9 +1103,12 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
                 continue
             pos = (r.get("position") or "").strip().upper()
             tm = map_code(r.get("team"))
-            nk = norm_name(r.get("player"))
+            raw_p_disp = (r.get("player") or "").strip()
+            nk = norm_name(raw_p_disp)
             if not tm or not nk:
                 continue
+            if raw_p_disp:
+                snap_disp_name[(tm, nk)] = raw_p_disp
             if pos in POS_OL:
                 op = fval(r, "offense_pct", default=0.0) or 0.0
                 if op >= 0.20:
@@ -1368,6 +1395,56 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
                     if fval(r, "yards_gained", default=1.0) <= 0 or is_tfl:
                         u["stuffed"] += 1
 
+    def _build_nfl_team_forensic_lineup(tm, qb_m, k_m, sk_map, df_map, ol_smap, df_smap, disp_map, olb_edge):
+        off_list, ol_list, def_list, st_list = [], [], [], []
+        if qb_m and qb_m.get("starter") and qb_m.get("starter") != "Unknown":
+            rk_s = f"#{qb_m['starter_rank']}/{qb_m.get('pool_size', 32)}" if qb_m.get("starter_rank") else ""
+            sc_s = f"({qb_m.get('starter_100', 50):.0f})"
+            off_list.append({"pos": "QB1", "name": qb_m["starter"], "meta": f"{rk_s} {sc_s}".strip()})
+        sk_vals = list((sk_map or {}).values())
+        for pos_want, lim in (("RB", 2), ("WR", 3), ("TE", 1)):
+            cands = [x for x in sk_vals if x["pos"] == pos_want]
+            cands.sort(key=lambda x: (x["last_wk"] >= max(1, eff_max_wk - 2), x["touches"], x["yds"]), reverse=True)
+            for idx_p, item in enumerate(cands[:lim], 1):
+                ypg = item["yds"] / max(1, item["gp"])
+                off_list.append({"pos": f"{pos_want}{idx_p}", "name": item["name"], "meta": f"{ypg:.0f} ypg"})
+        # O-Line top 5 starters by recent snap share
+        ol_cands = []
+        for (otm, onk), sh in (ol_smap or {}).items():
+            if otm != tm or not sh:
+                continue
+            l3_s = sorted(sh, key=lambda x: x[0])[-3:]
+            avg_pct = sum(x[1] for x in l3_s) / len(l3_s)
+            ol_cands.append((l3_s[-1][0] >= max(1, eff_max_wk - 2), avg_pct, l3_s[-1][2], disp_map.get((tm, onk), onk.title())))
+        ol_cands.sort(key=lambda x: (x[0], x[1]), reverse=True)
+        for _, pct, opos, oname in ol_cands[:5]:
+            ol_list.append({"pos": opos, "name": oname, "meta": f"{int(round(pct * 100))}%"})
+        # Defense top 8 playmakers balanced across EDGE/DL, LB, CB/S
+        def_by_role = defaultdict(list)
+        df_vals = df_map or {}
+        for dnk, drec in df_vals.items():
+            role = classify_def_role(drec["pos"], dnk, olb_edge) or "DEF"
+            grp = "DL" if role in ("EDGE", "IDL") else ("LB" if role == "LB" else "DB")
+            lbl = role if role in ("EDGE", "LB") else drec["pos"]
+            sck_s = f"{drec['sacks']:.1f}sck" if drec["sacks"] >= 1.0 else (f"{int(drec['ints'])}INT" if drec["ints"] >= 1 else f"{int(drec['tkl'])}tkl")
+            def_by_role[grp].append((drec["last_wk"] >= max(1, eff_max_wk - 2), drec["havoc"] + 0.35 * drec["tkl"], lbl, drec["name"], sck_s))
+        # Supplement from defensive snap counts if stats are sparse
+        for (dtm, dnk), sh in (df_smap or {}).items():
+            if dtm != tm or not sh or dnk in df_vals:
+                continue
+            l3_s = sorted(sh, key=lambda x: x[0])[-3:]
+            avg_pct = sum(x[1] for x in l3_s) / len(l3_s)
+            role = l3_s[-1][2] or "DEF"
+            grp = "DL" if role in ("EDGE", "IDL") else ("LB" if role == "LB" else "DB")
+            def_by_role[grp].append((l3_s[-1][0] >= max(1, eff_max_wk - 2), avg_pct, role, disp_map.get((tm, dnk), dnk.title()), f"{int(round(avg_pct * 100))}%"))
+        for grp_k, lim in (("DL", 3), ("LB", 2), ("DB", 3)):
+            arr = sorted(def_by_role.get(grp_k, []), key=lambda x: (x[0], x[1]), reverse=True)
+            for _, _, dlbl, dnm, dmeta in arr[:lim]:
+                def_list.append({"pos": dlbl, "name": dnm, "meta": dmeta})
+        if k_m and k_m.get("starter"):
+            st_list.append({"pos": "K1", "name": k_m["starter"], "meta": f"P3 {float(k_m.get('p3', 7.8)):.1f}"})
+        return {"source": "nflverse", "off": off_list, "ol": ol_list, "def": def_list, "st": st_list}
+
     def _build_decay_profile(decay_val):
         logs, all_pts = {}, []
         for g in completed_games:
@@ -1513,6 +1590,12 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
                 ),
                 "kicker": team_kicker_info.get(t, {"starter": "Starter K", "starter_key": "", "p3": NFL_KICKER_STARTER_BASE_P3, "last3_team_weeks": [], "override_delta": 0.0, "override_tot_delta": 0.0, "override_note": "", "override_backup": False}),
                 "qb": team_qb_info.get(t, {"starter": "Unknown", "starter_100": 50.0, "starter_rank": 16, "pool_size": nfl_qb_pool_size, "starter_gm_epa": 0.0, "baseline_gm_epa": 0.0, "qb_delta_pts": 0.0, "qb_tot_delta_pts": 0.0, "source": "fallback"}),
+                "forensic_lineup": _build_nfl_team_forensic_lineup(
+                    t, team_qb_info.get(t), team_kicker_info.get(t),
+                    skill_lineup_agg.get(t), def_lineup_agg.get(t),
+                    ol_snaps_by_tm_player, def_snaps_by_tm_player,
+                    snap_disp_name, olb_is_edge_map
+                ),
             })
             teams_out[t] = rec
         return teams_out, lg_sh, lg_tot, ds_phi

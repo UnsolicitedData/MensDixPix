@@ -748,8 +748,11 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
         if tid and rv is not None:
             ret_by_tid[tid] = rv
 
-    # Parse player_box for QB adjQBR/1-100, Kicker P3, and exact player_owner_map (zero team bleed for Bowl Wire!)
+    # Parse player_box for QB adjQBR/1-100, Kicker P3, RB/WR/DEF forensic lineup, and exact player_owner_map (zero team bleed for Bowl Wire!)
     qb_agg = defaultdict(lambda: defaultdict(lambda: {"name": "", "att": 0.0, "yds": 0.0, "tds": 0.0, "ints": 0.0, "qbr_s": 0.0, "qbr_n": 0, "gids": set()}))
+    rb_agg = defaultdict(lambda: defaultdict(lambda: {"name": "", "car": 0.0, "yds": 0.0, "tds": 0.0, "gids": set()}))
+    rec_agg = defaultdict(lambda: defaultdict(lambda: {"name": "", "rec": 0.0, "yds": 0.0, "tds": 0.0, "pos": "WR", "gids": set()}))
+    def_agg = defaultdict(lambda: defaultdict(lambda: {"name": "", "tkl": 0.0, "sacks": 0.0, "tfl": 0.0, "ints": 0.0, "pd": 0.0, "pos": "DEF", "gids": set()}))
     k_logs = defaultdict(lambda: defaultdict(list))
     player_owner_map = {}
     for r in pbox_rows:
@@ -788,6 +791,43 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
             if kpts is None:
                 kpts = 3.0 * fg_m + xp_m
             k_logs[tid][nk_p].append((gid, kpts, anm))
+        raw_pos_p = str(r.get("athletepositionabbreviation") or r.get("position") or "").strip().upper()
+        car_v = fval(r, "rushingattempts", "carries", default=0.0) or 0.0
+        r_yds = fval(r, "rushingyards", default=0.0) or 0.0
+        if (car_v >= 1.0 or cat == "rushing") and raw_pos_p != "QB":
+            rb_e = rb_agg[tid][nk_p]
+            rb_e["name"] = anm
+            rb_e["car"] += car_v
+            rb_e["yds"] += r_yds
+            rb_e["tds"] += (fval(r, "rushingtouchdowns", default=0.0) or 0.0)
+            if gid: rb_e["gids"].add(gid)
+        rec_v = fval(r, "receptions", default=0.0) or 0.0
+        rec_y = fval(r, "receivingyards", default=0.0) or 0.0
+        if rec_v >= 1.0 or cat == "receiving":
+            re_e = rec_agg[tid][nk_p]
+            re_e["name"] = anm
+            re_e["rec"] += rec_v
+            re_e["yds"] += rec_y
+            re_e["tds"] += (fval(r, "receivingtouchdowns", default=0.0) or 0.0)
+            if raw_pos_p in ("WR", "TE", "RB"):
+                re_e["pos"] = raw_pos_p
+            if gid: re_e["gids"].add(gid)
+        tkl_v = fval(r, "totaltackles", "tackles", "solotackles", default=0.0) or 0.0
+        sck_v = fval(r, "sacks", "defensivesacks", default=0.0) or 0.0
+        tfl_v = fval(r, "tacklesforloss", default=0.0) or 0.0
+        dint_v = fval(r, "interceptions", default=0.0) or 0.0 if cat in ("defensive", "interceptions") else 0.0
+        pd_v = fval(r, "passesdefended", "passdeflections", default=0.0) or 0.0
+        if cat in ("defensive", "interceptions") or tkl_v >= 1.0 or sck_v >= 0.5 or tfl_v >= 0.5 or pd_v >= 1.0:
+            df_e = def_agg[tid][nk_p]
+            df_e["name"] = anm
+            df_e["tkl"] += tkl_v
+            df_e["sacks"] += sck_v
+            df_e["tfl"] += tfl_v
+            df_e["ints"] += dint_v
+            df_e["pd"] += pd_v
+            if raw_pos_p in ("DE", "EDGE", "DT", "DL", "NT", "LB", "ILB", "OLB", "MLB", "CB", "DB", "S", "FS", "SS"):
+                df_e["pos"] = raw_pos_p
+            if gid: df_e["gids"].add(gid)
 
     def _is_fbs(nk, ab):
         return (not any(kw in nk for kw in ELITE_FCS_KEYWORDS)) and ((nk in fbs_names) or (ab in fbs_codes))
@@ -884,6 +924,49 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
         pts = [(g["w"], g[key]) for g in gl if g.get(key) is not None]
         return round(sum(w * v for w, v in pts) / max(1e-9, sum(w for w, _ in pts)), 4) if pts else None
 
+    def _build_ncaa_forensic_lineup(qb_m, k_m, rbs, recs, defs):
+        off_l, def_l, st_l = [], [], []
+        if qb_m and qb_m.get("starter") and qb_m.get("starter") != "Unknown":
+            off_l.append({"pos": "QB1", "name": qb_m["starter"], "meta": f"({qb_m.get('starter_100', 50):.0f})"})
+        rb_sorted = sorted((rbs or {}).values(), key=lambda x: (x["yds"], x["car"]), reverse=True)
+        qb_nm_low = str((qb_m or {}).get("starter") or "").lower()
+        rb_added = 0
+        for item in rb_sorted:
+            if rb_added >= 2: break
+            if item["name"].lower() == qb_nm_low: continue
+            rb_added += 1
+            ypg = item["yds"] / max(1, len(item["gids"]))
+            off_l.append({"pos": f"RB{rb_added}", "name": item["name"], "meta": f"{ypg:.0f} ypg"})
+        rec_sorted = sorted((recs or {}).values(), key=lambda x: (x["yds"], x["rec"]), reverse=True)
+        wr_n = 0
+        te_added = False
+        for item in rec_sorted:
+            if item["pos"] == "TE" and not te_added:
+                te_added = True
+                ypg = item["yds"] / max(1, len(item["gids"]))
+                off_l.append({"pos": "TE1", "name": item["name"], "meta": f"{ypg:.0f} ypg"})
+            elif item["pos"] != "RB" and wr_n < 3:
+                wr_n += 1
+                ypg = item["yds"] / max(1, len(item["gids"]))
+                off_l.append({"pos": f"WR{wr_n}", "name": item["name"], "meta": f"{ypg:.0f} ypg"})
+            if wr_n >= 3 and te_added:
+                break
+        def_sorted = sorted(
+            (defs or {}).values(),
+            key=lambda x: (x["tkl"] + 3.5 * x["sacks"] + 2.0 * x["tfl"] + 4.0 * x["ints"] + 1.5 * x["pd"]),
+            reverse=True,
+        )
+        for item in def_sorted[:6]:
+            bits = []
+            if item["tkl"] >= 1: bits.append(f"{int(round(item['tkl']))}tkl")
+            if item["sacks"] >= 1.0: bits.append(f"{item['sacks']:.1f}sck")
+            elif item["ints"] >= 1.0: bits.append(f"{int(round(item['ints']))}INT")
+            elif item["tfl"] >= 1.5: bits.append(f"{item['tfl']:.1f}TFL")
+            def_l.append({"pos": item["pos"] or "DEF", "name": item["name"], "meta": " ".join(bits)})
+        if k_m and k_m.get("starter") and k_m.get("starter") != "Starter K":
+            st_l.append({"pos": "K1", "name": k_m["starter"], "meta": f"P3 {float(k_m.get('p3', 7.2)):.1f}"})
+        return {"source": "sdv_player_box", "off": off_l, "ol": [], "def": def_l, "st": st_l}
+
     teams_by_code, teams_by_name, uniq = {}, {}, []
     qb_pool_for_rank = []
     for k in vf:
@@ -970,6 +1053,7 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
             "blue_chip_ratio": float(tal_rec["blue_chip_ratio"]),
             "returning_all": float(ret_val),
             "qb": qb_obj, "kicker": k_obj,
+            "forensic_lineup": _build_ncaa_forensic_lineup(qb_obj, k_obj, rb_agg.get(tid), rec_agg.get(tid), def_agg.get(tid)),
         }
         uniq.append(rec)
         teams_by_name[k] = rec

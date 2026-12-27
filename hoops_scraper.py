@@ -2984,6 +2984,8 @@ def build_hoops_payload(free_only=False):
                     "txn_note": hoops_txn_notes_by_key.get(canon_hoops_name(eval_home_name), ""),
                     "txn_alert": bool(hoops_txn_notes_by_key.get(canon_hoops_name(eval_home_name))),
                     "hc_changed": ht.get("hc_changed", False), "star_out_lock": ht.get("star_out_lock", False),
+                    "starting_lineup": list(ht.get("starting_lineup") or []),
+                    "forensic_lineup": ht.get("forensic_lineup") or {"source": "sdv_player_box", "starters": [], "bench": []},
                 },
                 "away": {
                     "games_played": at.get("games_played", 0),
@@ -3007,6 +3009,8 @@ def build_hoops_payload(free_only=False):
                     "txn_note": hoops_txn_notes_by_key.get(canon_hoops_name(eval_away_name), ""),
                     "txn_alert": bool(hoops_txn_notes_by_key.get(canon_hoops_name(eval_away_name))),
                     "hc_changed": at.get("hc_changed", False), "star_out_lock": at.get("star_out_lock", False),
+                    "starting_lineup": list(at.get("starting_lineup") or []),
+                    "forensic_lineup": at.get("forensic_lineup") or {"source": "sdv_player_box", "starters": [], "bench": []},
                 },
             },
             "v250_model": {

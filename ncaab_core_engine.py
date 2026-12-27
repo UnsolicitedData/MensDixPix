@@ -928,6 +928,9 @@ def _build_player_box_maps(season):
     col = {re.sub(r"[^a-z0-9]", "", (h or "").lower()): i for i, h in enumerate(hdr)}
     i_min = col.get("minutes", col.get("min", -1))
     i_pts = col.get("points", col.get("pts", -1))
+    i_reb = col.get("rebounds", col.get("reb", -1))
+    i_ast = col.get("assists", col.get("ast", -1))
+    i_pos = col.get("athletepositionabbreviation", col.get("position", -1))
     i_nm = col.get("athletedisplayname", col.get("playerdisplayname", col.get("playername", -1)))
     i_dt = col.get("gamedate", col.get("gamedatetime", -1))
     i_ab = col.get("teamabbreviation", col.get("abbreviation", -1))
@@ -958,6 +961,15 @@ def _build_player_box_maps(season):
                 pts = float(row[i_pts])
             except ValueError:
                 pts = 0.0
+        reb = 0.0
+        if 0 <= i_reb < len(row) and row[i_reb] not in ("", "NA"):
+            try: reb = float(row[i_reb])
+            except ValueError: reb = 0.0
+        ast = 0.0
+        if 0 <= i_ast < len(row) and row[i_ast] not in ("", "NA"):
+            try: ast = float(row[i_ast])
+            except ValueError: ast = 0.0
+        p_pos = row[i_pos].strip().upper() if (0 <= i_pos < len(row) and row[i_pos] not in ("", "NA")) else ""
         dt_str = str(row[i_dt])[:10] if (0 <= i_dt < len(row)) else ""
         p_disp = row[i_nm].strip() if (0 <= i_nm < len(row)) else ""
         p_key = _norm_player_key(p_disp) if p_disp else ""
@@ -980,10 +992,14 @@ def _build_player_box_maps(season):
                     tb["team_dates"].add(dt_str)
                 pr = tb["players"].get(p_key)
                 if pr is None:
-                    pr = {"display": p_disp, "starter_games": 0, "games": []}
+                    pr = {"display": p_disp, "pos": p_pos or "G/F", "starter_games": 0, "tot_reb": 0.0, "tot_ast": 0.0, "games": []}
                     tb["players"][p_key] = pr
+                elif p_pos and pr.get("pos") in ("", "G/F"):
+                    pr["pos"] = p_pos
                 if is_starter:
                     pr["starter_games"] += 1
+                pr["tot_reb"] += reb
+                pr["tot_ast"] += ast
                 pr["games"].append((dt_str, mins, pts))
     bench_map = {k: round(clamp((v[1] / v[0]) * 100.0, 12.0, 52.0), 1) for k, v in agg.items() if v[0] >= 200.0}
     for tb in pbox.values():
@@ -995,6 +1011,46 @@ def _build_bench_minutes_map(season):
     """Backwards-compatible wrapper returning only bench_min_pct."""
     bench_map, _ = _build_player_box_maps(season)
     return bench_map
+
+
+def build_ncaab_forensic_lineup(team_pbox, out_players=None, cleared_players=None):
+    """Builds frozen Starting 5 + Key Bench Rotation (with PPG/RPG/APG/MPG) excluding confirmed OUT players."""
+    pbox = team_pbox or {}
+    pmap = pbox.get("players") or {}
+    if not pmap:
+        return [], {"source": "sdv_player_box", "starters": [], "bench": []}
+    clr_keys = {_norm_player_key(c.get("name", "") if isinstance(c, dict) else str(c)) for c in (cleared_players or []) if c}
+    out_keys = set()
+    for o in (out_players or []):
+        nm = o.get("name", "") if isinstance(o, dict) else str(o)
+        ok = _norm_player_key(nm)
+        if ok and ok not in clr_keys:
+            out_keys.add(ok)
+    tdates = sorted(set(pbox.get("team_dates") or []))
+    recent3 = set(tdates[-3:]) if tdates else set()
+    rows = []
+    for pk, pv in pmap.items():
+        if pk in out_keys:
+            continue
+        gl = pv.get("games") or []
+        if not gl:
+            continue
+        gp = len(gl)
+        tot_m = sum(x[1] for x in gl)
+        tot_p = sum(x[2] for x in gl)
+        mpg = tot_m / gp
+        ppg = tot_p / gp
+        rpg = float(pv.get("tot_reb", 0.0) or 0.0) / gp
+        apg = float(pv.get("tot_ast", 0.0) or 0.0) / gp
+        st_ratio = float(pv.get("starter_games", 0)) / gp
+        rec_active = 1 if (not recent3 or any(x[0] in recent3 for x in gl)) else 0
+        meta_s = f"{ppg:.1f}p/{rpg:.1f}r/{apg:.1f}a · {mpg:.0f}m"
+        rows.append((rec_active, st_ratio >= 0.45, float(pv.get("starter_games", 0)), mpg, ppg, pv.get("pos") or "G/F", pv.get("display") or pk.title(), meta_s))
+    rows.sort(key=lambda x: (x[0], x[1], x[2], x[3], x[4]), reverse=True)
+    starters_objs = [{"pos": r[5], "name": r[6], "meta": r[7]} for r in rows[:5]]
+    bench_objs = [{"pos": f"{idx}M", "name": r[6], "meta": r[7]} for idx, r in enumerate(rows[5:8], 6)]
+    starter_names = [s["name"] for s in starters_objs]
+    return starter_names, {"source": "sdv_player_box", "starters": starters_objs, "bench": bench_objs}
 
 
 def _fetch_recent_espn_schedule_dates(now_utc=None, days_back=6):
@@ -1713,6 +1769,11 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
         star_inj_note = ov.get("note") or inj_res["note"]
 
         def_style = "PRESSURE" if (nk in pressure_defs) else ("ZONE_SHELL" if (nk in zone_defs) else "BALANCED")
+        st_names, f_lineup = build_ncaab_forensic_lineup(
+            team_pbox,
+            out_players=(ov.get("out_players") if ov.get("out_players") is not None else ov.get("out")),
+            cleared_players=(ov.get("cleared_players") if ov.get("cleared_players") is not None else ov.get("cleared")),
+        )
 
         rec = {
             "name": nk, "display_name": disp, "code": ab, "conference": conf,
@@ -1737,6 +1798,8 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
             "watch_notes": list(ov.get("watch_notes") or []),
             "hc_changed": bool(ov.get("hc_changed", False)),
             "star_out_lock": bool(ov.get("star_out_lock", False)),
+            "starting_lineup": st_names,
+            "forensic_lineup": f_lineup,
             "recent_play_dates": sorted(set([g["dt"] for g in gl if g["dt"]]) | (team_play_dates.get(ab) or team_play_dates.get(nk) or set())),
             **home_meta,
         }
@@ -1809,6 +1872,14 @@ def apply_ncaab_overrides_to_state(ncaab_state, roster_overrides=None):
         rec["watch_notes"] = list(ov.get("watch_notes") or [])
         rec["hc_changed"] = bool(ov.get("hc_changed", rec.get("hc_changed", False)))
         rec["star_out_lock"] = bool(ov.get("star_out_lock", rec.get("star_out_lock", False)))
+        _st_n, _fl_u = build_ncaab_forensic_lineup(
+            team_pbox,
+            out_players=(ov.get("out_players") if ov.get("out_players") is not None else ov.get("out")),
+            cleared_players=(ov.get("cleared_players") if ov.get("cleared_players") is not None else ov.get("cleared")),
+        )
+        if _st_n:
+            rec["starting_lineup"] = _st_n
+            rec["forensic_lineup"] = _fl_u
         applied += 1
     if applied:
         print(f"[ncaab_core_engine v338.1 Breaking Wire] Applied live roster/clearance overrides to {applied} D-I team(s).", flush=True)

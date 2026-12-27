@@ -1499,6 +1499,7 @@ def fetch_nfl_roster_transactions_and_depth(active_nfl_codes, now_utc=None):
             "qb_cleared": False, "qb_cleared_note": "", "qb_verified_recent": False,
             "cleared_players": [], "watch_notes": [],
             "ol_txn_out": False, "ol_txn_in": False, "ol_txn_note": "",
+            "depth_units": {"off": [], "ol": [], "def": [], "st": []},
             "txn_notes": [],
         }
         for c in codes_wanted
@@ -1527,7 +1528,10 @@ def fetch_nfl_roster_transactions_and_depth(active_nfl_codes, now_utc=None):
 
     def _fetch_team_depth(code_tid):
         tc, tid = code_tid
-        res = {"qb1": "", "qb2": "", "k1": "", "k2": "", "lt1": "", "rt1": ""}
+        res = {
+            "qb1": "", "qb2": "", "k1": "", "k2": "", "lt1": "", "rt1": "",
+            "depth_units": {"off": [], "ol": [], "def": [], "st": []},
+        }
         try:
             rd = requests.get(
                 f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/{tid}/depthcharts",
@@ -1537,7 +1541,13 @@ def fetch_nfl_roster_transactions_and_depth(active_nfl_codes, now_utc=None):
                 return tc, res
             dj = rd.json()
             charts = dj.get("depthchart") or dj.get("items") or []
+            seen_slots = {"off": set(), "ol": set(), "def": set(), "st": set()}
+            _OFF_KEYS = ("QB", "RB", "RB1", "WR", "WR1", "WR2", "WR3", "LWR", "RWR", "SWR", "TE", "TE1")
+            _OL_KEYS  = ("LT", "LG", "C", "RG", "RT")
+            _DEF_KEYS = ("LDE", "RDE", "DE", "EDGE", "LDT", "RDT", "DT", "NT", "MLB", "WLB", "SLB", "LILB", "RILB", "LOLB", "ROLB", "LB", "LCB", "RCB", "CB", "NB", "FS", "SS", "S")
+            _ST_KEYS  = ("PK", "K", "P")
             for ch in charts:
+                ch_nm = str(ch.get("name") or "").lower()
                 pos_map = ch.get("positions") or {}
                 if not isinstance(pos_map, dict):
                     continue
@@ -1548,7 +1558,7 @@ def fetch_nfl_roster_transactions_and_depth(active_nfl_codes, now_utc=None):
                     names = []
                     for a in aths:
                         nm = str(a.get("displayName") or a.get("shortName") or (a.get("athlete") or {}).get("displayName") or "").strip()
-                        if nm:
+                        if nm and nm not in names:
                             names.append(nm)
                     if not names:
                         continue
@@ -1564,6 +1574,23 @@ def fetch_nfl_roster_transactions_and_depth(active_nfl_codes, now_utc=None):
                         res["lt1"] = names[0]
                     elif pos_abbr == "RT" and not res["rt1"]:
                         res["rt1"] = names[0]
+                    slot_entry = {"pos": pos_abbr or p_u, "names": names[:3]}
+                    first_k = names[0].lower()
+                    if (p_u in _OL_KEYS or pos_abbr in _OL_KEYS) and p_u not in seen_slots["ol"]:
+                        seen_slots["ol"].add(p_u)
+                        res["depth_units"]["ol"].append({"pos": p_u if p_u in _OL_KEYS else pos_abbr, "names": names[:2]})
+                    elif ("special" in ch_nm or p_u in _ST_KEYS or pos_abbr in _ST_KEYS) and (p_u in _ST_KEYS or pos_abbr in _ST_KEYS):
+                        st_k = "K" if (pos_abbr in ("PK", "K") or p_u in ("PK", "K")) else "P"
+                        if st_k not in seen_slots["st"]:
+                            seen_slots["st"].add(st_k)
+                            res["depth_units"]["st"].append({"pos": st_k, "names": names[:2]})
+                    elif ("defense" in ch_nm or "3-4" in ch_nm or "4-3" in ch_nm or p_u in _DEF_KEYS or pos_abbr in _DEF_KEYS) and (p_u in _DEF_KEYS or pos_abbr in _DEF_KEYS):
+                        if first_k not in seen_slots["def"] and len(res["depth_units"]["def"]) < 10:
+                            seen_slots["def"].add(first_k)
+                            res["depth_units"]["def"].append(slot_entry)
+                    elif (p_u in _OFF_KEYS or pos_abbr in _OFF_KEYS) and first_k not in seen_slots["off"] and len(res["depth_units"]["off"]) < 7:
+                        seen_slots["off"].add(first_k)
+                        res["depth_units"]["off"].append(slot_entry)
         except Exception:
             pass
         return tc, res
@@ -1606,6 +1633,8 @@ def fetch_nfl_roster_transactions_and_depth(active_nfl_codes, now_utc=None):
             rec["kicker_depth2"] = d["k2"]
             rec["kicker_active"] = d["k1"]
             rec["kicker_changed"] = True
+        if d.get("depth_units"):
+            rec["depth_units"] = d["depth_units"]
 
     # Apply 7-day official NFL transaction wire
     txn_hits = 0
@@ -5797,6 +5826,88 @@ def scrub_live_poisoned_entries(entries, now_utc):
     return scrubbed
 
 
+def _merge_football_forensic_lineup(base_lineup, depth_units=None, injuries_summary=None, active_qb=""):
+    """Merges live ESPN depth chart + engine stats and auto-promotes NEXT UP whenever a starter is OUT/IR."""
+    base = base_lineup if isinstance(base_lineup, dict) else {}
+    out_names = set()
+    for s in (injuries_summary or []):
+        ss = str(s or "")
+        if re.search(r"\b(OUT|IR|INJURED RESERVE|SUSPENDED|OPT-OUT|PORTAL)\b", ss, re.I):
+            nm = re.sub(r"\s*\([^)]*\)\s*$", "", ss).strip()
+            nk = normalize_team_key(nm)
+            if nk:
+                out_names.add(nk)
+
+    def _is_out(nm):
+        nk = normalize_team_key(nm)
+        if not nk:
+            return False
+        if nk in out_names:
+            return True
+        ps = nk.split()
+        if len(ps) >= 2 and len(ps[-1]) >= 4:
+            for onk in out_names:
+                ops = onk.split()
+                if len(ops) >= 2 and ops[-1] == ps[-1] and ops[0][:1] == ps[0][:1]:
+                    return True
+        return False
+
+    # Build meta lookup from engine stats (ypg, snap%, sck/tkl, P3)
+    meta_by_nm = {}
+    for sec in ("off", "ol", "def", "st"):
+        for item in (base.get(sec) or []):
+            if isinstance(item, dict) and item.get("name"):
+                meta_by_nm[normalize_team_key(item["name"])] = str(item.get("meta") or "")
+
+    du = depth_units if isinstance(depth_units, dict) else {}
+    has_du = any(du.get(k) for k in ("off", "ol", "def", "st"))
+    out_obj = {"source": "espn_depth+engine" if has_du else str(base.get("source") or "engine"), "off": [], "ol": [], "def": [], "st": []}
+
+    for sec, lim in (("off", 7), ("ol", 5), ("def", 8), ("st", 2)):
+        seen = set()
+        if du.get(sec):
+            for slot in du[sec]:
+                names = slot.get("names") or []
+                pos = str(slot.get("pos") or "").upper()
+                chosen_nm = ""
+                promoted = False
+                for idx_n, cand in enumerate(names):
+                    if not _is_out(cand):
+                        chosen_nm = cand
+                        promoted = (idx_n > 0)
+                        break
+                if not chosen_nm and names:
+                    chosen_nm = names[0]
+                if not chosen_nm:
+                    continue
+                if sec == "off" and pos.startswith("QB") and active_qb and active_qb != "Unknown":
+                    chosen_nm = active_qb
+                nk = normalize_team_key(chosen_nm)
+                if nk in seen:
+                    continue
+                seen.add(nk)
+                mt = meta_by_nm.get(nk, "")
+                if promoted:
+                    mt = f"NEXT UP{' · ' + mt if mt else ''}"
+                out_obj[sec].append({"pos": pos, "name": chosen_nm, "meta": mt})
+                if len(out_obj[sec]) >= lim:
+                    break
+        # Fill/fallback from engine season stats (also filters OUT starters for NCAA/NFL cleanly)
+        for item in (base.get(sec) or []):
+            if len(out_obj[sec]) >= lim:
+                break
+            nm = str(item.get("name") or "").strip()
+            if not nm or _is_out(nm):
+                continue
+            nk = normalize_team_key(nm)
+            if nk in seen:
+                continue
+            seen.add(nk)
+            out_obj[sec].append({"pos": str(item.get("pos") or ""), "name": nm, "meta": str(item.get("meta") or "")})
+
+    return out_obj
+
+
 def _build_pre_kick_snapshot(g, locked_at_iso):
     """Freezes a compact (~0.7 KB) pre-kickoff snapshot of raw weather, travel, EPA, injury,
     and market inputs so clicking any completed Ledger receipt replays all 13 modules live."""
@@ -5835,8 +5946,8 @@ def _build_pre_kick_snapshot(g, locked_at_iso):
             "qb_replacement_delta", "turnover_reg_delta", "closing_rank_pct",
             "active_win_streak", "opp_rz_dvoa", "lt_or_rb_pass_pro_out",
             "is_third_string_qb", "injuries_summary", "hc_changed", "coach_roster_verified",
-            "portal_optout_note", "portal_optout_pts", "kicker_delta_pts", "kicker_note", "backup_kicker_alert", "st_epa_pg", "txn_alert", "txn_notes", "epa_rank", "poll_rank",
-            "fbs_tier", "fbs_tier_label", "is_fcs", "epa_scaled_62", "telemetry_source"
+            "portal_optout_note", "portal_optout_pts", "kicker_starter", "kicker_p3", "kicker_delta_pts", "kicker_note", "backup_kicker_alert", "st_epa_pg", "txn_alert", "txn_notes", "epa_rank", "poll_rank",
+            "forensic_lineup", "fbs_tier", "fbs_tier_label", "is_fcs", "epa_scaled_62", "telemetry_source"
         )
         return {k: t[k] for k in keep if k in t and t[k] is not None}
 
@@ -8049,6 +8160,13 @@ def build_master_payload(free_only=False):
                         _km = _u.get("kicker") or {}
                         _tobj["kicker_starter"] = _km.get("starter", "Starter K")
                         _tobj["kicker_p3"] = _km.get("p3", 7.8)
+                        _side_tx = home_txn if _tobj is home_tel_obj else away_txn
+                        _tobj["forensic_lineup"] = _merge_football_forensic_lineup(
+                            _u.get("forensic_lineup"),
+                            depth_units=(_side_tx.get("depth_units") if isinstance(_side_tx, dict) else None),
+                            injuries_summary=_tobj.get("injuries_summary"),
+                            active_qb=str(_tobj.get("qb_starter") or ""),
+                        )
                         _tobj["telemetry_source"] = str(nfl_v250_state.get("engine_version") or "v253.2_nfl_allpos3p_fib5_sniper_diamond")
             elif game_league == "NCAA" and ncaa_v250_state:
                 for _tobj, _tc, _tn in ((home_tel_obj, home_code, home_full), (away_tel_obj, away_code, away_full)):
@@ -8075,6 +8193,12 @@ def build_master_payload(free_only=False):
                         _tobj["qb_sack_rate"] = _qb.get("sack_rate")
                         _tobj.pop("fbs_tier", None)
                         _tobj.pop("fbs_tier_label", None)
+                        _tobj["forensic_lineup"] = _merge_football_forensic_lineup(
+                            _u.get("forensic_lineup"),
+                            depth_units=None,
+                            injuries_summary=_tobj.get("injuries_summary"),
+                            active_qb=str(_tobj.get("qb_starter") or ""),
+                        )
                         _tobj["telemetry_source"] = str(ncaa_v250_state.get("engine_version") or "v253.1_ncaa_qb_havoc_txn_kicker")
 
         if v250_res:
