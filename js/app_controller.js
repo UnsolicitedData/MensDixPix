@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v274.4 — M7 RAIN/DRAG SCORE + M8 CSI BAR SCALE + NCAA v1.3.1 FIB-PI/Z7 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v274.5 — CLICK-ON-BADGE LIVE LINEUP & ROSTER WIRE POPUP + TAILORED ROSTER/GUARD DEFINITIONS + LIVE ESPN ACTIVES + M7 RAIN/DRAG SCORE + M8 CSI BAR SCALE + NCAA v1.3.1 FIB-PI/Z7 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -5932,11 +5932,651 @@ function renderBadgesGlossary() {
 // ==========================================
 let _activeBadgeClickEl = null;
 
+const BADGE_ESPN_LINEUP_CACHE = new Map();
+const BADGE_ESPN_SB_CACHE = { NFL: null, NCAA: null, NCAAB: null };
+const BADGE_LINEUP_TTL_MS = 5 * 60 * 1000;
+let _badgePopupRenderSeq = 0;
+let _activeBadgeGameCtx = null;
+
+function _bcpEsc(v) {
+    return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function _bcpIsSelfSwap(txt) {
+    const m = String(txt || "").match(/:\s*([A-Za-z0-9'. -]+?)\s*(?:->|→)\s*([A-Za-z0-9'. -]+?)\s*$/);
+    return Boolean(m && m[1].trim().toLowerCase() === m[2].trim().toLowerCase());
+}
+
+function _bcpIsRosterFocusedBadge(rawText, monikerId) {
+    if (monikerId === "roster_txn" || monikerId === "optout_portal" || monikerId === "guard_veto" || monikerId === "divergence") {
+        return true;
+    }
+    return /INJURY\s*WIRE|ROSTER\s*CLIFF|3RD-STRING|BACKUP\s*K|KICKER|\bTXN\b|ROSTER\s*TXN|OPT-OUT|PORTAL|BOWL\s*DOG\s*GUARD|NY6\/CFP|W17-18\s*REST|REST\s*GUARD|LINEUP|STARTER|COACH\/QB|UNRATED/i.test(String(rawText || ""));
+}
+
+function getTailoredBadgePopupDef(rawText, monikerId, entry, g, isHoops) {
+    const t = String(rawText || "").toUpperCase();
+    const vm = (g && g.v250Model) || {};
+    const ub = vm.unit_breakdown || {};
+    const bov = vm.bowl_overrides || {};
+
+    if (/INJURY\s*WIRE/i.test(t)) {
+        const mPts = String(rawText || "").match(/\(([^)]+)\)/);
+        const tag = mPts ? ` (${mPts[1]})` : "";
+        return {
+            title: `Injury Wire Adjustment${tag}`,
+            meaning: "Quantifies the verified net spread shift from confirmed OUT / IR starters — QB replacement deltas, OL trench injuries, WR1/CB absences, and defensive havoc losses already priced into DixPix's fair line."
+        };
+    }
+    if (/ROSTER\s*CLIFF/i.test(t)) {
+        const drivers = [];
+        if (Math.abs(Number(ub.qb_home_edge || 0)) >= 0.1) drivers.push("QB 3-Path");
+        if (Math.abs(Number(ub.wr1_scaled_edge || 0)) >= 0.1) drivers.push("WR1 Dropoff");
+        if (Math.abs(Number(ub.ol_trench_home_edge || 0)) >= 0.1 || Math.abs(Number(ub.ol_cluster_cliff_pts || 0)) >= 0.1) drivers.push("OL Trench");
+        if (Math.abs(Number(ub.wr_cb_clean_edge || 0)) >= 0.1) drivers.push("WR/CB Clean");
+        if (Math.abs(Number(ub.def_havoc_home_edge || 0)) >= 0.1) drivers.push("Def Havoc");
+        if (Math.abs(Number(ub.lb_cluster_cliff_pts || 0)) >= 0.1) drivers.push("LB Cluster");
+        const drvTxt = drivers.length ? ` Active drivers in this matchup: ${drivers.join(", ")}.` : "";
+        return {
+            title: "Roster Cliff (All-Pos 3-Path Fib-5)",
+            meaning: `Fires when verified starter absences create a measurable star-tier or multi-position dropoff evaluated across DixPix's 3-Path replacement curve (Current -> Prior -> Draft Capital) with Fibonacci-5 decay weighting.${drvTxt}`
+        };
+    }
+    if (/3RD-STRING\s*QB/i.test(t)) {
+        return {
+            title: "3rd-String QB Guardrail & TT Under Pivot",
+            meaning: "Fires when a team is forced down to a third-string or deep-backup quarterback. Applies the verified QB replacement spread delta and flags the affected offense's Team Total Under pivot."
+        };
+    }
+    if (/BACKUP\s*K|KICKER/i.test(t)) {
+        return {
+            title: "Backup Kicker & P3 Field-Goal Delta",
+            meaning: "Triggered when a team's starting kicker is OUT or replaced. Applies Fibonacci-weighted P3 kicking accuracy & range adjustments directly to both the fair spread and projected total."
+        };
+    }
+    if (/\bTXN\b|ROSTER\s*TXN/i.test(t)) {
+        return {
+            title: "Live Roster Transaction Wire (TXN)",
+            meaning: isHoops
+                ? "Tracks confirmed Men's CBB roster transactions, suspensions, injury clearances, and P3 rotation adjustments already priced into this game's fair line."
+                : "Verified starter swaps, depth-chart promotions, breaking-wire clearances (CLEARED / expected to play), and position-weighted point deltas currently priced into the fair line."
+        };
+    }
+    if (/OPT-OUT|PORTAL/i.test(t)) {
+        const netShift = (bov && Math.abs(Number(bov.optout_net_home_spread_shift || 0)) >= 0.1)
+            ? ` Net baked-in spread shift: ${fmtSigned(bov.optout_net_home_spread_shift, 1)} pts.`
+            : "";
+        return {
+            title: "Bowl Opt-Out & Transfer Portal Wire",
+            meaning: `Tracks verified bowl opt-outs, transfer portal exits, QB1 availability, and coaching changes automatically scraped and baked into DixPix's fair spread and total.${netShift}`
+        };
+    }
+    if (/BOWL\s*DOG\s*GUARD/i.test(t)) {
+        return {
+            title: "Non-CFP Bowl Underdog Guardrail",
+            meaning: "Vetoes SMASH and Raw Dog status on non-playoff bowl underdogs missing a head coach, QB1, or multiple portal/opt-out starters (or taking heavy sharp reverse steam)."
+        };
+    }
+    if (/NY6\/CFP/i.test(t)) {
+        return {
+            title: "NY6 / CFP Spread & ML Quarantine",
+            meaning: "Holds major Playoff and NY6 spreads and moneylines off the official SMASH card because market lines are hyper-efficient with month-long prep variance."
+        };
+    }
+    if (/W17-18\s*REST|REST\s*GUARD/i.test(t)) {
+        return {
+            title: "Weeks 17-18 Rest & Starter-Sit Guard",
+            meaning: "Flags late-season games with playoff-seeding rest risk, snap-count limits, or unannounced starter benchings so spreads are verified against live actives."
+        };
+    }
+    if (/DIVERGENCE/i.test(t)) {
+        return {
+            title: "Market Divergence Quarantine",
+            meaning: "DixPix's fair line sits outside our safety cap from Vegas. Always verify the priced-in active lineup, QB1 status, and injury/portal wire below before firing."
+        };
+    }
+    if (/M11.*M13|HYPOXIA/i.test(t)) {
+        return {
+            title: "M11 > M13 Altitude Hypoxia Override",
+            meaning: "Zone 7+ mountain climb overrides underdog M13 hype because thin-air 4Q stamina drag dominates late-game possessions."
+        };
+    }
+    if (/FAA\s*DELAY/i.test(t)) {
+        return {
+            title: "M8 Charter Delay Shock",
+            meaning: "Applies a live total drag when verified road-team travel disruption compresses pre-game recovery and offensive execution."
+        };
+    }
+    return { title: entry.title, meaning: entry.meaning };
+}
+
+function _bcpBuildModelDeltaPills(g, isHoops) {
+    if (!g) return [];
+    const pills = [];
+    const awayCode = cleanTeamCode(g.awayTeam || "AWAY");
+    const homeCode = cleanTeamCode(g.homeTeam || "HOME");
+    const sideTeam = (val) => (Number(val) >= 0 ? homeCode : awayCode);
+
+    if (isHoops) {
+        const at = g.awayTel || {};
+        const ht = g.homeTel || {};
+        const aStar = Number(at.star_injury_delta || 0);
+        const hStar = Number(ht.star_injury_delta || 0);
+        if (Math.abs(aStar) >= 0.1) pills.push({ lbl: `${awayCode} Star Δ: ${fmtSigned(aStar, 1)} pts`, cls: "bcp-pill-red" });
+        if (Math.abs(hStar) >= 0.1) pills.push({ lbl: `${homeCode} Star Δ: ${fmtSigned(hStar, 1)} pts`, cls: "bcp-pill-red" });
+        if (at.txn_alert) pills.push({ lbl: `${awayCode} TXN ACTIVE`, cls: "bcp-pill-cyan" });
+        if (ht.txn_alert) pills.push({ lbl: `${homeCode} TXN ACTIVE`, cls: "bcp-pill-cyan" });
+        return pills;
+    }
+
+    const vm = g.v250Model || {};
+    const ub = vm.unit_breakdown || {};
+    const nb = vm.ncaa_breakdown || {};
+    const bov = vm.bowl_overrides || {};
+
+    const injDiff = Number((g.m9Base && g.m9Base.injurySpreadDiff) || 0);
+    if (Math.abs(injDiff) >= 0.25) {
+        const fav = injDiff < 0 ? homeCode : awayCode;
+        pills.push({ lbl: `Inj Wire: ${fav} +${Math.abs(injDiff).toFixed(1)} pts`, cls: "bcp-pill-red" });
+    }
+    if (Math.abs(Number(ub.qb_home_edge || 0)) >= 0.05) {
+        const v = Number(ub.qb_home_edge);
+        pills.push({ lbl: `QB 3-Path: ${sideTeam(v)} +${Math.abs(v).toFixed(2)}`, cls: "bcp-pill-cyan" });
+    }
+    if (Math.abs(Number(ub.wr1_scaled_edge || 0)) >= 0.05) {
+        const v = Number(ub.wr1_scaled_edge);
+        pills.push({ lbl: `WR1 Delta: ${sideTeam(v)} +${Math.abs(v).toFixed(2)}`, cls: "bcp-pill-gold" });
+    }
+    if (Math.abs(Number(ub.wr_cb_clean_edge || 0)) >= 0.05) {
+        const v = Number(ub.wr_cb_clean_edge);
+        pills.push({ lbl: `WR/CB Clean: ${sideTeam(v)} +${Math.abs(v).toFixed(2)}`, cls: "bcp-pill-gold" });
+    }
+    if (Math.abs(Number(ub.ol_trench_home_edge || 0)) >= 0.05) {
+        const v = Number(ub.ol_trench_home_edge);
+        pills.push({ lbl: `OL Trench: ${sideTeam(v)} +${Math.abs(v).toFixed(2)}`, cls: "bcp-pill-gold" });
+    }
+    if (Math.abs(Number(ub.ol_cluster_cliff_pts || 0)) >= 0.05) {
+        const v = Number(ub.ol_cluster_cliff_pts);
+        pills.push({ lbl: `OL Cliff: ${sideTeam(v)} +${Math.abs(v).toFixed(2)}`, cls: "bcp-pill-red" });
+    }
+    if (Math.abs(Number(ub.lb_cluster_cliff_pts || 0)) >= 0.05) {
+        const v = Number(ub.lb_cluster_cliff_pts);
+        pills.push({ lbl: `LB Cliff: ${sideTeam(v)} +${Math.abs(v).toFixed(2)}`, cls: "bcp-pill-red" });
+    }
+    if (Math.abs(Number(ub.def_havoc_home_edge || 0)) >= 0.05) {
+        const v = Number(ub.def_havoc_home_edge);
+        pills.push({ lbl: `Def Havoc: ${sideTeam(v)} +${Math.abs(v).toFixed(2)}`, cls: "bcp-pill-cyan" });
+    }
+    if (Math.abs(Number(ub.skill_home_edge || 0)) >= 0.1) {
+        const v = Number(ub.skill_home_edge);
+        pills.push({ lbl: `Skill Unit: ${sideTeam(v)} +${Math.abs(v).toFixed(2)}`, cls: "bcp-pill-cyan" });
+    }
+
+    const kSp = Number(ub.kicker_home_edge || nb.kicker_home_edge || 0);
+    const kTot = Number(ub.kicker_tot_delta || nb.kicker_tot_delta || 0);
+    if (Math.abs(kSp) >= 0.01 || Math.abs(kTot) >= 0.01) {
+        pills.push({ lbl: `Kicker: ${fmtSigned(kSp, 2)} sp / ${fmtSigned(kTot, 2)} tot`, cls: "bcp-pill-red" });
+    }
+    if (bov && bov.pre_roster_fair_home_c4 !== undefined && bov.post_roster_fair_home_c4 !== undefined && Math.abs(Number(bov.optout_net_home_spread_shift || 0)) >= 0.1) {
+        pills.push({
+            lbl: `Opt-Out Shift: ${homeCode} ${fmtSigned(bov.pre_roster_fair_home_c4, 1)} -> ${fmtSigned(bov.post_roster_fair_home_c4, 1)}`,
+            cls: "bcp-pill-gold"
+        });
+    }
+    if (Math.abs(Number(nb.qb_inj_home_edge || 0)) >= 0.1) {
+        const v = Number(nb.qb_inj_home_edge);
+        pills.push({ lbl: `NCAA QB Delta: ${sideTeam(v)} +${Math.abs(v).toFixed(1)}`, cls: "bcp-pill-red" });
+    }
+    if (Math.abs(Number(bov.optout_tot_drag || 0)) >= 0.1) {
+        pills.push({ lbl: `Opt-Out Total: ${fmtSigned(bov.optout_tot_drag, 2)} pts`, cls: "bcp-pill-cyan" });
+    }
+    if (ub.has_roster_cliff) {
+        pills.push({ lbl: "ROSTER CLIFF: ACTIVE", cls: "bcp-pill-gold" });
+    }
+    if (vm.w17_18_rest_guard) {
+        pills.push({ lbl: "W17-18 REST GUARD", cls: "bcp-pill-gold" });
+    }
+    return pills;
+}
+
+function _bcpBuildTeamColHTML(code, tel, ubQbName, isHoops) {
+    const t = tel || {};
+    const lines = [];
+
+    if (!isHoops) {
+        const qbName = (t.qb_starter && t.qb_starter !== "Unknown") ? t.qb_starter : (ubQbName || "");
+        if (qbName) {
+            const rk = t.qb_rank ? ` #${t.qb_rank}${t.qb_pool_size ? "/" + t.qb_pool_size : ""}` : "";
+            const sc = (t.qb_100 !== undefined && t.qb_100 !== null) ? ` (${Number(t.qb_100).toFixed(0)})` : "";
+            const tags = [];
+            if (t.is_third_string_qb) tags.push(`<span class="bcp-tag-red">3RD-QB</span>`);
+            if (Number(t.qb_replacement_delta || 0) <= -0.5) {
+                tags.push(`<span class="bcp-tag-red">${fmtSigned(t.qb_replacement_delta, 1)}</span>`);
+            }
+            lines.push(`
+                <div class="bcp-slot-row">
+                    <span class="bcp-pos">QB1</span>
+                    <span class="bcp-val"><strong>${_bcpEsc(qbName)}</strong><span class="bcp-meta">${_bcpEsc(rk + sc)}</span> ${tags.join(" ")}</span>
+                </div>
+            `);
+        }
+
+        const kName = t.kicker_starter || "";
+        if (kName) {
+            const kp3 = (t.kicker_p3 !== undefined && t.kicker_p3 !== null) ? ` (P3 ${Number(t.kicker_p3).toFixed(1)})` : "";
+            const kTag = t.backup_kicker_alert ? ` <span class="bcp-tag-red">BACKUP K</span>` : "";
+            lines.push(`
+                <div class="bcp-slot-row">
+                    <span class="bcp-pos">K1</span>
+                    <span class="bcp-val"><strong>${_bcpEsc(kName)}</strong><span class="bcp-meta">${_bcpEsc(kp3)}</span>${kTag}</span>
+                </div>
+            `);
+        } else if (t.backup_kicker_alert || t.kicker_note) {
+            lines.push(`
+                <div class="bcp-slot-row">
+                    <span class="bcp-pos">K1</span>
+                    <span class="bcp-val bcp-txt-red">${_bcpEsc(t.kicker_note || "Backup Kicker Active")}</span>
+                </div>
+            `);
+        }
+
+        const flags = [];
+        if (t.lt_or_rb_pass_pro_out) flags.push(`<span class="bcp-tag-gold">OL/PASS-PRO OUT</span>`);
+        if (t.hc_changed) flags.push(`<span class="bcp-tag-red">HC CHANGED</span>`);
+        if (flags.length) lines.push(`<div class="bcp-flags-row">${flags.join(" ")}</div>`);
+
+        if (kName && t.kicker_note) {
+            lines.push(`<div class="bcp-note bcp-note-red"><strong>K WIRE:</strong> ${_bcpEsc(t.kicker_note)}</div>`);
+        }
+    } else {
+        if (t.star_injury_note) {
+            const sd = Number(t.star_injury_delta || 0);
+            lines.push(`<div class="bcp-note bcp-note-red"><strong>STAR WIRE:</strong> ${_bcpEsc(t.star_injury_note)}${Math.abs(sd) >= 0.1 ? ` (${fmtSigned(sd, 1)} pts)` : ""}</div>`);
+        }
+        const starters = t.starting_lineup || t.active_lineup || t.starters;
+        if (Array.isArray(starters) && starters.length) {
+            starters.slice(0, 5).forEach((p, idx) => {
+                const nm = typeof p === "string" ? p : (p.name || p.player || "");
+                if (nm) lines.push(`<div class="bcp-slot-row"><span class="bcp-pos">S${idx + 1}</span><span class="bcp-val"><strong>${_bcpEsc(nm)}</strong></span></div>`);
+            });
+        }
+    }
+
+    // Priced-in TXN Notes (array for Football, string or array for Men's CBB)
+    const rawTxns = [];
+    if (Array.isArray(t.txn_notes)) {
+        t.txn_notes.forEach(n => { if (n && !_bcpIsSelfSwap(n)) rawTxns.push(n); });
+    }
+    if (t.txn_note && typeof t.txn_note === "string" && !_bcpIsSelfSwap(t.txn_note) && !rawTxns.includes(t.txn_note)) {
+        rawTxns.push(t.txn_note);
+    }
+    if (rawTxns.length) {
+        lines.push(`<div class="bcp-subhead bcp-txt-cyan">PRICED-IN TXN &amp; SWAPS</div>`);
+        rawTxns.slice(0, 6).forEach(n => {
+            lines.push(`<div class="bcp-note bcp-note-cyan">${_bcpEsc(n)}</div>`);
+        });
+    }
+
+    // NCAA Bowl Opt-Outs / Portal Notes
+    if (t.portal_optout_note) {
+        const optPts = Number(t.portal_optout_pts || 0);
+        const ptsTag = Math.abs(optPts) >= 0.1 ? ` (${fmtSigned(optPts, 1)} pts)` : "";
+        lines.push(`<div class="bcp-subhead bcp-txt-gold">PORTAL / OPT-OUTS${_bcpEsc(ptsTag)}</div>`);
+        lines.push(`<div class="bcp-note bcp-note-gold">${_bcpEsc(t.portal_optout_note)}</div>`);
+    }
+    if (Array.isArray(t.portal_watch_notes) && t.portal_watch_notes.length) {
+        t.portal_watch_notes.slice(0, 3).forEach(w => {
+            lines.push(`<div class="bcp-note bcp-note-gold">WATCH: ${_bcpEsc(w)}</div>`);
+        });
+    }
+
+    // Official OUT / IR Injuries Wire
+    const injs = Array.isArray(t.injuries_summary) ? t.injuries_summary.filter(Boolean) : [];
+    if (injs.length) {
+        lines.push(`<div class="bcp-subhead bcp-txt-red">OUT / IR WIRE (${injs.length})</div>`);
+        injs.slice(0, 8).forEach(item => {
+            lines.push(`<div class="bcp-inj-row">${_bcpEsc(item)}</div>`);
+        });
+        if (injs.length > 8) {
+            lines.push(`<div class="bcp-meta">+${injs.length - 8} more on report</div>`);
+        }
+    }
+
+    if (!lines.length) {
+        lines.push(`<div class="bcp-empty">Clean wire — no flagged starter losses</div>`);
+    }
+
+    const subLbl = t.epa_rank
+        ? `EPA #${t.epa_rank}`
+        : (t.power_rank ? `#${t.power_rank}` : (t.poll_rank ? `#${t.poll_rank}` : ""));
+
+    return `
+        <div class="bcp-team-col" data-team-code="${_bcpEsc(code)}">
+            <div class="bcp-team-hdr">
+                <span>${_bcpEsc(code)}</span>
+                ${subLbl ? `<span class="bcp-team-sub">${_bcpEsc(subLbl)}</span>` : ""}
+            </div>
+            <div class="bcp-team-body">${lines.join("")}</div>
+            <div class="bcp-espn-slot" data-espn-team="${_bcpEsc(code)}"></div>
+        </div>
+    `;
+}
+
+function buildBadgeLineupSectionHTML(g, isHoops, autoExpand) {
+    if (!g) return "";
+    const awayCode = cleanTeamCode(g.awayTeam || "AWAY");
+    const homeCode = cleanTeamCode(g.homeTeam || "HOME");
+    const awayTel = g.awayTel || {};
+    const homeTel = g.homeTel || {};
+    const ub = (g.v250Model && g.v250Model.unit_breakdown) || {};
+
+    const pills = _bcpBuildModelDeltaPills(g, isHoops);
+    const pillsHTML = pills.length
+        ? `<div class="bcp-delta-strip">${pills.map(p => `<span class="bcp-pill ${p.cls}">${_bcpEsc(p.lbl)}</span>`).join("")}</div>`
+        : "";
+
+    const aQb = awayTel.qb_starter || ub.away_active_qb || "";
+    const hQb = homeTel.qb_starter || ub.home_active_qb || "";
+    const aInjCnt = Array.isArray(awayTel.injuries_summary) ? awayTel.injuries_summary.length : 0;
+    const hInjCnt = Array.isArray(homeTel.injuries_summary) ? homeTel.injuries_summary.length : 0;
+    const quickBits = [];
+    if (!isHoops && aQb && aQb !== "Unknown") quickBits.push(`${awayCode}: ${aQb}${awayTel.is_third_string_qb ? " [3RD-QB]" : ""}`);
+    if (!isHoops && hQb && hQb !== "Unknown") quickBits.push(`${homeCode}: ${hQb}${homeTel.is_third_string_qb ? " [3RD-QB]" : ""}`);
+    if (aInjCnt || hInjCnt) quickBits.push(`OUT/IR: ${awayCode} ${aInjCnt} / ${homeCode} ${hInjCnt}`);
+    const quickSummary = quickBits.length ? quickBits.join(" · ") : `${awayCode} @ ${homeCode} Live Roster Wire`;
+
+    const innerHTML = `
+        ${pillsHTML}
+        <div class="bcp-roster-grid">
+            ${_bcpBuildTeamColHTML(awayCode, awayTel, ub.away_active_qb, isHoops)}
+            ${_bcpBuildTeamColHTML(homeCode, homeTel, ub.home_active_qb, isHoops)}
+        </div>
+        <div class="bcp-espn-status">Syncing live ESPN active lineup...</div>
+    `;
+
+    if (autoExpand) {
+        return `
+            <div class="bcp-roster-wrap" data-expanded="1">
+                <div class="bcp-section-hdr">
+                    <span>PRICED-IN LIVE LINEUP &amp; ROSTER WIRE</span>
+                    <span class="bcp-section-sub">${_bcpEsc(awayCode)} @ ${_bcpEsc(homeCode)}</span>
+                </div>
+                <div class="bcp-roster-content">${innerHTML}</div>
+            </div>
+        `;
+    }
+
+    return `
+        <div class="bcp-roster-wrap is-compact" data-expanded="0">
+            <button type="button" class="bcp-toggle-bar" aria-expanded="false" onclick="window.toggleBadgePopupLineup(event)">
+                <span class="bcp-toggle-left"><strong>LIVE LINEUP:</strong> ${_bcpEsc(quickSummary)}</span>
+                <span class="bcp-toggle-arrow">Expand [+]</span>
+            </button>
+            <div class="bcp-roster-content" style="display:none;">${innerHTML}</div>
+        </div>
+    `;
+}
+
+async function _bcpFetchJsonSafe(url, timeoutMs = 4500) {
+    const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+        const res = await fetch(url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+        if (!res.ok) return null;
+        return await res.json();
+    } catch (_) {
+        return null;
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+}
+
+function _bcpParseFootballBoxscoreActives(summaryData) {
+    const byAbbr = {};
+    const playersArr = (summaryData && summaryData.boxscore && Array.isArray(summaryData.boxscore.players))
+        ? summaryData.boxscore.players : [];
+    playersArr.forEach(teamBlock => {
+        const abbr = cleanTeamCode((teamBlock.team && teamBlock.team.abbreviation) || "");
+        if (!abbr) return;
+        const picks = [];
+        const seen = new Set();
+        const wantCats = [
+            { name: "passing", pos: "QB", limit: 2 },
+            { name: "rushing", pos: "RB", limit: 2 },
+            { name: "receiving", pos: "WR/TE", limit: 3 },
+            { name: "kicking", pos: "K", limit: 1 }
+        ];
+        const stats = Array.isArray(teamBlock.statistics) ? teamBlock.statistics : [];
+        wantCats.forEach(cat => {
+            const blk = stats.find(s => String(s.name || "").toLowerCase() === cat.name);
+            if (!blk || !Array.isArray(blk.athletes)) return;
+            let added = 0;
+            blk.athletes.forEach(row => {
+                if (added >= cat.limit) return;
+                const ath = row.athlete || {};
+                const nm = ath.shortName || ath.displayName || "";
+                if (!nm || seen.has(nm.toLowerCase())) return;
+                const posAbbr = (ath.position && ath.position.abbreviation) || cat.pos;
+                seen.add(nm.toLowerCase());
+                picks.push({ pos: posAbbr, name: nm });
+                added++;
+            });
+        });
+        if (picks.length) byAbbr[abbr] = picks;
+    });
+    return byAbbr;
+}
+
+function _bcpParseHoopsStarters(summaryData) {
+    const byAbbr = {};
+    const playersArr = (summaryData && summaryData.boxscore && Array.isArray(summaryData.boxscore.players))
+        ? summaryData.boxscore.players : [];
+    playersArr.forEach(teamBlock => {
+        const abbr = (typeof canonHoopsCode === "function")
+            ? canonHoopsCode((teamBlock.team && teamBlock.team.abbreviation) || "")
+            : String((teamBlock.team && teamBlock.team.abbreviation) || "").toUpperCase();
+        if (!abbr) return;
+        const st0 = (teamBlock.statistics && teamBlock.statistics[0]) || {};
+        const aths = Array.isArray(st0.athletes) ? st0.athletes : [];
+        const starters = aths.filter(r => r.starter).slice(0, 5).map(r => {
+            const a = r.athlete || {};
+            return {
+                pos: (a.position && a.position.abbreviation) || "G/F",
+                name: a.shortName || a.displayName || ""
+            };
+        }).filter(x => x.name);
+        if (starters.length) byAbbr[abbr] = starters;
+    });
+    return byAbbr;
+}
+
+async function _bcpFetchNflDepthChartStarters(teamId) {
+    if (!teamId) return [];
+    const dc = await _bcpFetchJsonSafe(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/${teamId}/depthcharts`);
+    if (!dc || !Array.isArray(dc.depthchart)) return [];
+    const off = dc.depthchart.find(d => /offense/i.test(String(d.name || ""))) || dc.depthchart[0];
+    if (!off || !off.positions) return [];
+    const order = ["qb", "rb", "wr", "wr1", "wr2", "te", "lt", "lg", "c", "rg", "rt"];
+    const keys = Object.keys(off.positions);
+    const sortedKeys = [...order.filter(k => keys.includes(k)), ...keys.filter(k => !order.includes(k))];
+    const out = [];
+    const seen = new Set();
+    sortedKeys.forEach(k => {
+        if (out.length >= 7) return;
+        const slot = off.positions[k];
+        const first = slot && Array.isArray(slot.athletes) ? slot.athletes[0] : null;
+        if (!first) return;
+        const nm = first.shortName || first.displayName || "";
+        const pos = (slot.position && slot.position.abbreviation) || k.toUpperCase();
+        if (nm && !seen.has(nm.toLowerCase())) {
+            seen.add(nm.toLowerCase());
+            out.push({ pos, name: nm });
+        }
+    });
+    return out;
+}
+
+async function hydrateBadgePopupEspnLineup(g, isHoops, renderSeq) {
+    const pop = document.getElementById("dp-badge-click-popup");
+    if (!pop || !g || renderSeq !== _badgePopupRenderSeq) return;
+
+    const league = isHoops ? "NCAAB" : (g.league || "NFL");
+    const sp = _espnSportPathsForLeague(league);
+    const awayCode = isHoops ? canonHoopsCode(g.awayTeam) : cleanTeamCode(g.awayTeam);
+    const homeCode = isHoops ? canonHoopsCode(g.homeTeam) : cleanTeamCode(g.homeTeam);
+    const cacheKey = `${league}_${awayCode}_${homeCode}`;
+
+    const applyPayload = (payload) => {
+        if (renderSeq !== _badgePopupRenderSeq) return;
+        const curPop = document.getElementById("dp-badge-click-popup");
+        if (!curPop || !curPop.classList.contains("open")) return;
+        const statusEl = curPop.querySelector(".bcp-espn-status");
+        const slots = curPop.querySelectorAll(".bcp-espn-slot");
+        if (!payload || !payload.byAbbr || Object.keys(payload.byAbbr).length === 0) {
+            if (statusEl) statusEl.textContent = "Priced-in starter & injury wire synced from DixPix data feed.";
+            return;
+        }
+        slots.forEach(slotEl => {
+            const rawAttr = slotEl.getAttribute("data-espn-team") || "";
+            const code = isHoops ? canonHoopsCode(rawAttr) : cleanTeamCode(rawAttr);
+            const rows = payload.byAbbr[code] || [];
+            if (!rows.length) return;
+            slotEl.innerHTML = `
+                <div class="bcp-subhead bcp-txt-em">${_bcpEsc(payload.label)}</div>
+                ${rows.map(r => `
+                    <div class="bcp-espn-row">
+                        <span class="bcp-pos">${_bcpEsc(r.pos)}</span>
+                        <span class="bcp-val">${_bcpEsc(r.name)}</span>
+                    </div>
+                `).join("")}
+            `;
+        });
+        if (statusEl) statusEl.textContent = `Live ESPN ${payload.label.toLowerCase()} synced (${league}).`;
+        if (_activeBadgeClickEl) positionBadgeClickPopup(_activeBadgeClickEl, curPop);
+    };
+
+    const cached = BADGE_ESPN_LINEUP_CACHE.get(cacheKey);
+    if (cached && (Date.now() - cached.ts) < BADGE_LINEUP_TTL_MS) {
+        applyPayload(cached.data);
+        return;
+    }
+
+    // 1. Check existing in-memory ESPN score cache first for instant eventId
+    let eventId = "";
+    let state = "pre";
+    let awayTeamId = "";
+    let homeTeamId = "";
+    const existingMatch = isHoops
+        ? getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName, g.slateDate)
+        : getEspnScoreMatch(league, g.matchup, g.awayFullName, g.homeFullName);
+    if (existingMatch && existingMatch.eventId) {
+        eventId = String(existingMatch.eventId);
+        state = String(existingMatch.state || "pre");
+    }
+
+    // 2. Fallback or NFL pre-game teamId lookup via ESPN scoreboard
+    if (!eventId || (!isHoops && league === "NFL" && state === "pre")) {
+        const sbKey = isHoops ? "NCAAB" : (league === "NCAA" ? "NCAA" : "NFL");
+        const sbQuery = isHoops ? "?groups=50&limit=400" : (league === "NCAA" ? "?groups=80&limit=200" : "");
+        let sbRec = BADGE_ESPN_SB_CACHE[sbKey];
+        if (!sbRec || (Date.now() - sbRec.ts) > BADGE_LINEUP_TTL_MS) {
+            const sbJson = await _bcpFetchJsonSafe(`https://site.api.espn.com/apis/site/v2/sports/${sp.sport}/${sp.league}/scoreboard${sbQuery}`);
+            if (sbJson && Array.isArray(sbJson.events)) {
+                sbRec = { ts: Date.now(), events: sbJson.events };
+                BADGE_ESPN_SB_CACHE[sbKey] = sbRec;
+            }
+        }
+        if (sbRec && Array.isArray(sbRec.events)) {
+            for (const ev of sbRec.events) {
+                const comp = (ev.competitions && ev.competitions[0]) || {};
+                const comps = comp.competitors || [];
+                const hObj = comps.find(c => c.homeAway === "home");
+                const aObj = comps.find(c => c.homeAway === "away");
+                if (!hObj || !aObj) continue;
+                const eA = isHoops ? canonHoopsCode((aObj.team && aObj.team.abbreviation) || "") : cleanTeamCode((aObj.team && aObj.team.abbreviation) || "");
+                const eH = isHoops ? canonHoopsCode((hObj.team && hObj.team.abbreviation) || "") : cleanTeamCode((hObj.team && hObj.team.abbreviation) || "");
+                if ((eA === awayCode && eH === homeCode) || (eA === homeCode && eH === awayCode)) {
+                    eventId = String(ev.id || eventId);
+                    state = String((comp.status && comp.status.type && comp.status.type.state) || state);
+                    awayTeamId = String((aObj.team && aObj.team.id) || "");
+                    homeTeamId = String((hObj.team && hObj.team.id) || "");
+                    break;
+                }
+            }
+        }
+    }
+
+    let byAbbr = {};
+    let label = isHoops ? "ESPN STARTING 5" : "ESPN LIVE ACTIVES";
+
+    if (eventId) {
+        const sumData = await _fetchEspnJsonFallback([
+            `https://site.api.espn.com/apis/site/v2/sports/${sp.sport}/${sp.league}/summary?event=${eventId}`,
+            `https://site.web.api.espn.com/apis/site/v2/sports/${sp.sport}/${sp.league}/summary?event=${eventId}`
+        ]);
+        if (sumData) {
+            if (isHoops) {
+                byAbbr = _bcpParseHoopsStarters(sumData);
+                label = "ESPN STARTING 5";
+            } else {
+                byAbbr = _bcpParseFootballBoxscoreActives(sumData);
+                label = state === "in" ? "ESPN LIVE ACTIVES" : "ESPN BOXSCORE ACTIVES";
+            }
+        }
+    }
+
+    // Pre-game NFL fallback: pull live ESPN offensive depth chart starters
+    if (!isHoops && league === "NFL" && Object.keys(byAbbr).length === 0 && (awayTeamId || homeTeamId)) {
+        const [aDc, hDc] = await Promise.all([
+            _bcpFetchNflDepthChartStarters(awayTeamId),
+            _bcpFetchNflDepthChartStarters(homeTeamId)
+        ]);
+        if (aDc.length) byAbbr[awayCode] = aDc;
+        if (hDc.length) byAbbr[homeCode] = hDc;
+        label = "ESPN DEPTH CHART STARTERS";
+    }
+
+    const finalPayload = Object.keys(byAbbr).length ? { label, byAbbr } : null;
+    BADGE_ESPN_LINEUP_CACHE.set(cacheKey, { ts: Date.now(), data: finalPayload });
+    applyPayload(finalPayload);
+}
+
+window.toggleBadgePopupLineup = function(event) {
+    if (event) { event.preventDefault(); event.stopPropagation(); }
+    const pop = document.getElementById("dp-badge-click-popup");
+    if (!pop) return;
+    const wrap = pop.querySelector(".bcp-roster-wrap");
+    if (!wrap) return;
+    const content = wrap.querySelector(".bcp-roster-content");
+    const btn = wrap.querySelector(".bcp-toggle-bar");
+    const isOpen = wrap.getAttribute("data-expanded") === "1";
+    const nextOpen = !isOpen;
+    wrap.setAttribute("data-expanded", nextOpen ? "1" : "0");
+    wrap.classList.toggle("is-compact", !nextOpen);
+    pop.classList.toggle("has-lineup-grid", nextOpen);
+    if (btn) {
+        btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+        const arrow = btn.querySelector(".bcp-toggle-arrow");
+        if (arrow) arrow.textContent = nextOpen ? "Hide [-]" : "Expand [+]";
+    }
+    if (content) content.style.display = nextOpen ? "block" : "none";
+    if (_activeBadgeClickEl) positionBadgeClickPopup(_activeBadgeClickEl, pop);
+    if (nextOpen && _activeBadgeGameCtx && !wrap.getAttribute("data-espn-loaded")) {
+        wrap.setAttribute("data-espn-loaded", "1");
+        hydrateBadgePopupEspnLineup(_activeBadgeGameCtx.g, _activeBadgeGameCtx.isHoops, _badgePopupRenderSeq);
+    }
+};
+
 function closeBadgeClickPopup() {
     const pop = document.getElementById("dp-badge-click-popup");
     _activeBadgeClickEl = null;
+    _activeBadgeGameCtx = null;
     if (!pop) return;
-    pop.classList.remove("open");
+    pop.classList.remove("open", "has-lineup-grid");
     pop.setAttribute("aria-hidden", "true");
 }
 window.closeBadgeClickPopup = closeBadgeClickPopup;
@@ -5947,6 +6587,7 @@ function positionBadgeClickPopup(anchorEl, popEl) {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const pad = 12;
+    const bottomReserve = 34;
 
     popEl.style.left = "0px";
     popEl.style.top = "0px";
@@ -5957,11 +6598,11 @@ function positionBadgeClickPopup(anchorEl, popEl) {
     const ph = popEl.offsetHeight || 200;
 
     let top = rect.bottom + 10;
-    if (top + ph > vh - pad) {
+    if (top + ph > vh - pad - bottomReserve) {
         top = rect.top - ph - 10;
     }
     if (top < pad) {
-        top = Math.max(pad, Math.min(vh - ph - pad, rect.bottom + 8));
+        top = Math.max(pad, Math.min(vh - ph - pad - bottomReserve, rect.bottom + 8));
     }
 
     let left = rect.left + (rect.width / 2) - (pw / 2);
@@ -5977,27 +6618,51 @@ function buildBadgeClickPopupContent(badgeEl) {
     const entry = getBadgeCatalogEntry(monikerId);
     const tipKey = badgeEl.getAttribute("data-tip-key");
 
-    // 1. If badge already has rich live TIP_REGISTRY HTML (e.g., [APEX STACK] or [GOLD MINE]), reuse it verbatim
-    if (tipKey && TIP_REGISTRY.has(tipKey)) {
-        return {
-            title: rawText || entry.title,
-            monikerId,
-            bodyHTML: TIP_REGISTRY.get(tipKey)
-        };
-    }
-
-    // 2. Otherwise pull live card / market-cell context from Football or Men's CBB state
-    const rows = [];
     const card = badgeEl.closest(".matchup-card, .pick-row, .inspector-card");
     const cell = badgeEl.closest(".market-cell");
     const isHoops = (AppState.activeSport === "ncaab");
 
+    // Resolve matchup from card/inspector text, falling back to currently selected Inspector game
     let liveMatchup = "";
     if (card) {
         const txt = card.textContent || "";
-        const m = txt.match(/(?:#\d+\s+)?([A-Z0-9]{2,6})\s*@\s*(?:#\d+\s+)?([A-Z0-9]{2,6})/);
+        const m = txt.match(/(?:#\d+\s+)?([A-Z0-9&]{2,6})\s*@\s*(?:#\d+\s+)?([A-Z0-9&]{2,6})/);
         if (m) liveMatchup = `${m[1]} @ ${m[2]}`;
     }
+
+    const gamesList = isHoops ? (HoopsState.processedGames || []) : (AppState.processedGames || []);
+    let g = null;
+    if (liveMatchup) {
+        g = gamesList.find(x => String(x.matchup || "").toUpperCase().replace(/#\d+\s*/g, "") === liveMatchup.toUpperCase()) || null;
+    }
+    if (!g && badgeEl.closest(".inspector-card, #pick-inspector")) {
+        const selKey = isHoops ? HoopsState.selectedPropKey : AppState.selectedPropKey;
+        const propsList = isHoops ? (HoopsState.processedProps || []) : (AppState.processedProps || []);
+        const sp = propsList.find(x => x.propKey === selKey);
+        if (sp && sp.gameRecord) {
+            g = sp.gameRecord;
+            if (!liveMatchup) liveMatchup = String(g.matchup || "").replace(/#\d+\s*/g, "");
+        }
+    }
+
+    const autoExpandLineup = Boolean(g && _bcpIsRosterFocusedBadge(rawText, monikerId));
+    const lineupHTML = g ? buildBadgeLineupSectionHTML(g, isHoops, autoExpandLineup) : "";
+
+    // 1. If badge already has rich live TIP_REGISTRY HTML (e.g., [APEX STACK] or [GOLD MINE]), preserve it & attach collapsible lineup
+    if (tipKey && TIP_REGISTRY.has(tipKey)) {
+        return {
+            title: rawText || entry.title,
+            monikerId,
+            bodyHTML: TIP_REGISTRY.get(tipKey) + lineupHTML,
+            gameRecord: g,
+            isHoops,
+            autoExpandLineup
+        };
+    }
+
+    // 2. Build tailored description + priced-in live lineup + live context rows
+    const tailoredDef = getTailoredBadgePopupDef(rawText, monikerId, entry, g, isHoops);
+    const rows = [];
     if (liveMatchup) rows.push(_popRow("Matchup", liveMatchup));
 
     if (cell) {
@@ -6008,39 +6673,35 @@ function buildBadgeClickPopupContent(badgeEl) {
         if (ftEl) rows.push(_popRow("DixPix Read", ftEl.textContent.trim(), "var(--cyan)"));
     }
 
-    // Pull exact live title attribute (e.g., OPT-OUT/PORTAL, TXN, BACKUP K, LATE WX SHIFT, ANCHOR)
+    // Pull native title attribute when not already expanded into the 2-column lineup grid
     const nativeTitle = (badgeEl.getAttribute("title") || "").trim();
-    if (nativeTitle) {
+    if (nativeTitle && !autoExpandLineup) {
         rows.push(_popRow("Live Detail", nativeTitle, "var(--gold)"));
     }
 
-    // Match live game record for extra context
-    if (liveMatchup) {
-        const gamesList = isHoops ? (HoopsState.processedGames || []) : (AppState.processedGames || []);
-        const g = gamesList.find(x => String(x.matchup || "").toUpperCase().replace(/#\d+\s*/g, "") === liveMatchup.toUpperCase());
-        if (g) {
-            if (!isHoops && Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0 && monikerId === "optout_portal" && !nativeTitle) {
-                rows.push(_popRow("Portal / Opt-Out", g.portalOptouts[0], "var(--gold)"));
-            }
-            if (monikerId === "raw_dog" && g.mlWinnerTeam) {
-                rows.push(_popRow("Projected Winner", `${g.mlWinnerTeam} (${g.mlWinnerProbPct}% Win)`, "var(--gold)"));
-            }
-            if (monikerId === "divergence" && g.spreadDivergencePts != null) {
-                rows.push(_popRow("Model vs Vegas Gap", `${Number(g.spreadDivergencePts).toFixed(1)} pts`, "var(--gold)"));
-            }
+    if (g) {
+        if (monikerId === "raw_dog" && g.mlWinnerTeam) {
+            rows.push(_popRow("Projected Winner", `${g.mlWinnerTeam} (${g.mlWinnerProbPct}% Win)`, "var(--gold)"));
+        }
+        if (monikerId === "divergence" && g.spreadDivergencePts != null) {
+            rows.push(_popRow("Model vs Vegas Gap", `${Number(g.spreadDivergencePts).toFixed(1)} pts`, "var(--gold)"));
         }
     }
 
     rows.push(_popRow(entry.rateLabel === "ROLE" ? "Role" : "Overall Hit Rate", entry.overallRate, entry.rateLabel === "ROLE" ? "var(--cyan)" : "var(--emerald)"));
 
     const bodyHTML = `
-        <div class="dp-pop-why"><strong>${entry.title}</strong><br>${entry.meaning}</div>
+        <div class="dp-pop-why"><strong>${_bcpEsc(tailoredDef.title)}</strong><br>${_bcpEsc(tailoredDef.meaning)}</div>
+        ${lineupHTML}
         <div class="dp-pop-rows">${rows.join("")}</div>
     `;
     return {
-        title: rawText || entry.title,
+        title: rawText || tailoredDef.title,
         monikerId,
-        bodyHTML
+        bodyHTML,
+        gameRecord: g,
+        isHoops,
+        autoExpandLineup
     };
 }
 
@@ -6054,9 +6715,14 @@ function openBadgeClickPopup(badgeEl) {
     if (extPop) extPop.classList.remove("show");
     if (document.body) document.body.classList.remove("dp-badge-tip-open");
 
+    _badgePopupRenderSeq += 1;
+    const curSeq = _badgePopupRenderSeq;
+
     const data = buildBadgeClickPopupContent(badgeEl);
     _activeBadgeClickEl = badgeEl;
+    _activeBadgeGameCtx = data.gameRecord ? { g: data.gameRecord, isHoops: data.isHoops } : null;
 
+    pop.classList.toggle("has-lineup-grid", Boolean(data.autoExpandLineup));
     pop.innerHTML = `
         <div class="dp-bcp-titlebar">
             <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">BADGE: ${String(data.title).replace(/</g, "&lt;")}</span>
@@ -6069,6 +6735,12 @@ function openBadgeClickPopup(badgeEl) {
         </div>
     `;
     positionBadgeClickPopup(badgeEl, pop);
+
+    if (data.autoExpandLineup && data.gameRecord) {
+        const wrap = pop.querySelector(".bcp-roster-wrap");
+        if (wrap) wrap.setAttribute("data-espn-loaded", "1");
+        hydrateBadgePopupEspnLineup(data.gameRecord, data.isHoops, curSeq);
+    }
 }
 
 function initPicksBadgeClickPopups() {
@@ -11818,4 +12490,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v273.8) ===
+// === END OF APP_CONTROLLER.JS (v274.5) ===
