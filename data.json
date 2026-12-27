@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NFL_NCAA",
     "week": 17,
-    "last_updated": "2026-12-27T18:32:22Z",
+    "last_updated": "2026-12-27T18:41:21Z",
     "telemetry_version": "v254.1_immutable_6pack_lock_smash_vault_guard_nfl2535_ncaa121",
     "odds_api_key_slot": "THESCORE_FREE_MODE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -48,7 +48,8 @@
       "Auburn Tigers",
       "Kentucky Wildcats",
       "Wisconsin Badgers"
-    ]
+    ],
+    "last_weather_verified": "2026-12-27T18:41:21Z"
   },
   "weekly_6pack_lock": {
     "week_key": "2026_W17",
@@ -816,7 +817,7 @@
         "lg_tot": 46.06,
         "smooth_wind_drag": 0.0,
         "heavy_storm": false,
-        "wx_tag": "46F/0mph",
+        "wx_tag": "46F/1mph",
         "unit_breakdown": {
           "nfl_regime": "R3_STRETCH",
           "wr_te_rb_vs_sec_pts": -0.7,
@@ -926,10 +927,10 @@
       "expected_plays": 123,
       "hfa_base": 1.9416110252,
       "environmental_payload": {
-        "temperature_f": 46.1,
-        "wind_mph": 0.4,
-        "wind_gusts_mph": 1.0,
-        "eff_wind_mph": 0.5,
+        "temperature_f": 46.2,
+        "wind_mph": 0.5,
+        "wind_gusts_mph": 0.9,
+        "eff_wind_mph": 0.6,
         "shelter_mult": 1.0,
         "pressure_hpa": 991.62,
         "precipitation": 0.0,
@@ -947,13 +948,13 @@
           "primary": "NWS+OpenMeteo",
           "nws_weight_pct": 80,
           "nws_temp_f": 46.5,
-          "om_temp_f": 44.6,
+          "om_temp_f": 44.8,
           "nws_wind_mph": 0.0,
-          "om_wind_mph": 1.8,
+          "om_wind_mph": 2.6,
           "nws_pop_pct": 0,
           "nws_short": "Sunny",
-          "temp_diff_f": 1.9,
-          "wind_diff_mph": 1.8,
+          "temp_diff_f": 1.7,
+          "wind_diff_mph": 2.6,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
         "neutral_site": false
@@ -1291,7 +1292,7 @@
             },
             {
               "tag": "Clean weather",
-              "text": "Mild weather at kickoff (46\u00b0F, 0 mph wind), so the teams \u2014 not the elements \u2014 will decide this total.",
+              "text": "Mild weather at kickoff (46\u00b0F, 1 mph wind), so the teams \u2014 not the elements \u2014 will decide this total.",
               "tone": "neutral"
             },
             {
@@ -75864,10 +75865,10 @@
             }
           },
           "environmental_payload": {
-            "temperature_f": 46.1,
-            "wind_mph": 0.4,
-            "wind_gusts_mph": 1.0,
-            "eff_wind_mph": 0.5,
+            "temperature_f": 46.2,
+            "wind_mph": 0.5,
+            "wind_gusts_mph": 0.9,
+            "eff_wind_mph": 0.6,
             "shelter_mult": 1.0,
             "pressure_hpa": 991.62,
             "precipitation": 0.0,
@@ -75885,13 +75886,13 @@
               "primary": "NWS+OpenMeteo",
               "nws_weight_pct": 80,
               "nws_temp_f": 46.5,
-              "om_temp_f": 44.6,
+              "om_temp_f": 44.8,
               "nws_wind_mph": 0.0,
-              "om_wind_mph": 1.8,
+              "om_wind_mph": 2.6,
               "nws_pop_pct": 0,
               "nws_short": "Sunny",
-              "temp_diff_f": 1.9,
-              "wind_diff_mph": 1.8,
+              "temp_diff_f": 1.7,
+              "wind_diff_mph": 2.6,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
             "neutral_site": false
