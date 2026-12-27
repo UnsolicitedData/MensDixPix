@@ -2,9 +2,9 @@
   "slate_info": {
     "league": "NCAAB",
     "season": 2027,
-    "last_updated": "2026-12-27T22:46:27Z",
+    "last_updated": "2026-12-27T23:15:24Z",
     "telemetry_version": "v338.0_ncaab_bread_butter_smash_unified_proj_apex_gm_6pack",
-    "odds_api_key_slot": "THESCORE_FREE",
+    "odds_api_key_slot": "THESCORE_FREE_MODE",
     "odds_api_credits_remaining": "0 (Free)",
     "key_1_credits_remaining": "0",
     "key_2_credits_remaining": "2",
@@ -46,7 +46,7 @@
       "game_id": "NCAAB_CHSO_ODU_20261228",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:46:27Z",
+      "locked_at_utc": "2026-12-27T23:15:24Z",
       "away_team": "CHSO",
       "home_team": "ODU",
       "away_full_name": "charleston southern buccaneers",
@@ -184,9 +184,20 @@
                 "pos": "8M",
                 "name": "Scottie Hubbard",
                 "meta": "3.9p/2.1r/0.4a \u00b7 12m"
+              },
+              {
+                "pos": "9M",
+                "name": "Ben Nacey",
+                "meta": "2.2p/2.0r/0.3a \u00b7 8m"
+              },
+              {
+                "pos": "10M",
+                "name": "Lucio Martini",
+                "meta": "2.3p/2.0r/0.0a \u00b7 6m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         },
         "away": {
           "games_played": 12,
@@ -278,9 +289,20 @@
                 "pos": "8M",
                 "name": "Jefferson McLamb",
                 "meta": "9.6p/2.0r/0.7a \u00b7 20m"
+              },
+              {
+                "pos": "9M",
+                "name": "Riley Brooks",
+                "meta": "8.3p/4.3r/1.0a \u00b7 20m"
+              },
+              {
+                "pos": "10M",
+                "name": "Marquise Leslie",
+                "meta": "2.0p/0.0r/1.0a \u00b7 5m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         }
       },
       "v250_model": {
@@ -491,7 +513,7 @@
       "game_id": "NCAAB_GWEB_UK_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:46:27Z",
+      "locked_at_utc": "2026-12-27T23:15:24Z",
       "away_team": "GWEB",
       "home_team": "UK",
       "away_full_name": "gardner webb runnin bulldogs",
@@ -629,9 +651,20 @@
                 "pos": "8M",
                 "name": "Mason Williams",
                 "meta": "7.7p/2.2r/2.7a \u00b7 20m"
+              },
+              {
+                "pos": "9M",
+                "name": "Braydon Hawthorne",
+                "meta": "3.5p/2.8r/1.1a \u00b7 15m"
+              },
+              {
+                "pos": "10M",
+                "name": "Justin McBride",
+                "meta": "3.2p/1.6r/0.5a \u00b7 9m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         },
         "away": {
           "games_played": 11,
@@ -723,9 +756,20 @@
                 "pos": "8M",
                 "name": "Jackson Skipper",
                 "meta": "7.4p/3.1r/1.2a \u00b7 20m"
+              },
+              {
+                "pos": "9M",
+                "name": "David Gaymon",
+                "meta": "4.0p/1.2r/0.4a \u00b7 8m"
+              },
+              {
+                "pos": "10M",
+                "name": "Brave Rutsindura",
+                "meta": "1.0p/1.1r/0.2a \u00b7 8m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         }
       },
       "v250_model": {
@@ -912,7 +956,7 @@
       "game_id": "NCAAB_JKST_MISS_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:46:27Z",
+      "locked_at_utc": "2026-12-27T23:15:24Z",
       "away_team": "JKST",
       "home_team": "MISS",
       "away_full_name": "jackson state tigers",
@@ -1050,9 +1094,20 @@
                 "pos": "8M",
                 "name": "Santiago Trouet",
                 "meta": "10.7p/5.4r/1.6a \u00b7 21m"
+              },
+              {
+                "pos": "9M",
+                "name": "Christian Brown",
+                "meta": "4.8p/1.8r/0.0a \u00b7 8m"
+              },
+              {
+                "pos": "10M",
+                "name": "Yohance Connor",
+                "meta": "2.9p/1.1r/0.8a \u00b7 7m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         },
         "away": {
           "games_played": 13,
@@ -1144,9 +1199,20 @@
                 "pos": "8M",
                 "name": "Jayden Williams",
                 "meta": "3.1p/2.0r/0.2a \u00b7 9m"
+              },
+              {
+                "pos": "9M",
+                "name": "Blake Nettles",
+                "meta": "2.8p/1.2r/2.0a \u00b7 15m"
+              },
+              {
+                "pos": "10M",
+                "name": "Kobe Butler",
+                "meta": "0.6p/0.6r/0.0a \u00b7 8m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         }
       },
       "v250_model": {
@@ -1333,7 +1399,7 @@
       "game_id": "NCAAB_MVSU_TTU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:46:27Z",
+      "locked_at_utc": "2026-12-27T23:15:24Z",
       "away_team": "MVSU",
       "home_team": "TTU",
       "away_full_name": "mississippi valley state delta devils",
@@ -1471,9 +1537,20 @@
                 "pos": "8M",
                 "name": "Josiah Moseley",
                 "meta": "5.2p/3.8r/0.6a \u00b7 15m"
+              },
+              {
+                "pos": "9M",
+                "name": "DaKari Spear",
+                "meta": "5.0p/1.5r/0.4a \u00b7 14m"
+              },
+              {
+                "pos": "10M",
+                "name": "Amari Barrett",
+                "meta": "3.3p/2.9r/0.9a \u00b7 10m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         },
         "away": {
           "games_played": 12,
@@ -1565,9 +1642,20 @@
                 "pos": "8M",
                 "name": "Mykayle McCoy",
                 "meta": "6.0p/6.3r/2.0a \u00b7 24m"
+              },
+              {
+                "pos": "9M",
+                "name": "Tianhao Wu",
+                "meta": "2.1p/2.3r/0.4a \u00b7 12m"
+              },
+              {
+                "pos": "10M",
+                "name": "Tarique Foster",
+                "meta": "0.0p/0.7r/0.0a \u00b7 10m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         }
       },
       "v250_model": {
@@ -1759,7 +1847,7 @@
       "game_id": "NCAAB_CAM_MSST_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:46:27Z",
+      "locked_at_utc": "2026-12-27T23:15:24Z",
       "away_team": "CAM",
       "home_team": "MSST",
       "away_full_name": "campbell fighting camels",
@@ -1897,9 +1985,20 @@
                 "pos": "8M",
                 "name": "Tristan Reed",
                 "meta": "7.5p/7.5r/0.8a \u00b7 19m"
+              },
+              {
+                "pos": "9M",
+                "name": "Kendyl Sanders",
+                "meta": "3.1p/1.9r/0.6a \u00b7 11m"
+              },
+              {
+                "pos": "10M",
+                "name": "Willie Burnett III",
+                "meta": "3.7p/1.8r/1.1a \u00b7 11m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         },
         "away": {
           "games_played": 13,
@@ -1991,9 +2090,20 @@
                 "pos": "8M",
                 "name": "Karim Rtail",
                 "meta": "6.5p/4.5r/0.8a \u00b7 20m"
+              },
+              {
+                "pos": "9M",
+                "name": "Caleb McAbee",
+                "meta": "2.5p/1.3r/0.0a \u00b7 11m"
+              },
+              {
+                "pos": "10M",
+                "name": "Ben Ritger",
+                "meta": "1.0p/1.2r/0.2a \u00b7 4m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         }
       },
       "v250_model": {
@@ -2204,7 +2314,7 @@
       "game_id": "NCAAB_STET_CARK_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:46:27Z",
+      "locked_at_utc": "2026-12-27T23:15:24Z",
       "away_team": "STET",
       "home_team": "CARK",
       "away_full_name": "stetson hatters",
@@ -2342,9 +2452,20 @@
                 "pos": "8M",
                 "name": "R.J. Young",
                 "meta": "7.9p/3.7r/0.4a \u00b7 17m"
+              },
+              {
+                "pos": "9M",
+                "name": "Andrew Hoerner",
+                "meta": "3.1p/2.3r/2.2a \u00b7 11m"
+              },
+              {
+                "pos": "10M",
+                "name": "R.J. Newton",
+                "meta": "3.2p/1.5r/2.2a \u00b7 10m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         },
         "away": {
           "games_played": 11,
@@ -2436,9 +2557,20 @@
                 "pos": "8M",
                 "name": "Finley Sheridan",
                 "meta": "2.5p/2.8r/0.8a \u00b7 11m"
+              },
+              {
+                "pos": "9M",
+                "name": "Jean-Ernest Boyomo Keedi",
+                "meta": "1.7p/1.8r/0.2a \u00b7 8m"
+              },
+              {
+                "pos": "10M",
+                "name": "Mason Fuentes",
+                "meta": "4.6p/2.2r/3.0a \u00b7 16m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         }
       },
       "v250_model": {
@@ -2570,25 +2702,25 @@
           "conv_priority": 0.0
         },
         {
-          "player": "CARK ML (-880)",
+          "player": "CARK ML (-1060)",
           "team": "CARK",
           "market_type": "moneyline",
           "is_away_player": false,
           "base_line": 0.0,
-          "base_odds_over": -880,
-          "base_odds_under": 630,
+          "base_odds_over": -1060,
+          "base_odds_under": 730,
           "is_underdog": false,
           "divergence_quarantined": false,
           "tier_badge": ""
         },
         {
-          "player": "STET ML (+630)",
+          "player": "STET ML (+730)",
           "team": "STET",
           "market_type": "moneyline",
           "is_away_player": true,
           "base_line": 0.0,
-          "base_odds_over": 630,
-          "base_odds_under": -880,
+          "base_odds_over": 730,
+          "base_odds_under": -1060,
           "is_underdog": true,
           "divergence_quarantined": false,
           "tier_badge": ""
@@ -2633,12 +2765,12 @@
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Central Arkansas (-880)",
+          "headline": "Who we think wins outright: Central Arkansas (-1060)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Straight-up call",
-              "text": "We have Central Arkansas winning this outright by roughly 15.5 points, while the books have them priced at -880 (90% break-even).",
+              "text": "We have Central Arkansas winning this outright by roughly 15.5 points, while the books have them priced at -1060 (91% break-even).",
               "tone": "cyan"
             },
             {
@@ -2654,7 +2786,7 @@
       "game_id": "NCAAB_WSU_LSU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:46:27Z",
+      "locked_at_utc": "2026-12-27T23:15:24Z",
       "away_team": "WSU",
       "home_team": "LSU",
       "away_full_name": "washington state cougars",
@@ -2792,9 +2924,20 @@
                 "pos": "8M",
                 "name": "Divine Ugochukwu",
                 "meta": "5.6p/1.6r/0.8a \u00b7 20m"
+              },
+              {
+                "pos": "9M",
+                "name": "Gilad Levy",
+                "meta": "2.4p/0.8r/0.0a \u00b7 3m"
+              },
+              {
+                "pos": "10M",
+                "name": "Luke Stansbury",
+                "meta": "0.0p/0.3r/0.0a \u00b7 1m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         },
         "away": {
           "games_played": 14,
@@ -2886,9 +3029,20 @@
                 "pos": "8M",
                 "name": "Tyler Kropp",
                 "meta": "6.2p/3.7r/0.3a \u00b7 17m"
+              },
+              {
+                "pos": "9M",
+                "name": "Dominik Robinson",
+                "meta": "5.5p/3.5r/0.6a \u00b7 14m"
+              },
+              {
+                "pos": "10M",
+                "name": "Casey Jones",
+                "meta": "1.9p/1.7r/0.6a \u00b7 11m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         }
       },
       "v250_model": {
@@ -3099,7 +3253,7 @@
       "game_id": "NCAAB_ULM_OU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:46:27Z",
+      "locked_at_utc": "2026-12-27T23:15:24Z",
       "away_team": "ULM",
       "home_team": "OU",
       "away_full_name": "ul monroe warhawks",
@@ -3237,9 +3391,20 @@
                 "pos": "8M",
                 "name": "Tae Davis",
                 "meta": "4.0p/1.0r/0.0a \u00b7 17m"
+              },
+              {
+                "pos": "9M",
+                "name": "Quincy Wadley",
+                "meta": "4.9p/1.5r/0.5a \u00b7 12m"
+              },
+              {
+                "pos": "10M",
+                "name": "Tyler Hendricks",
+                "meta": "3.3p/0.8r/1.0a \u00b7 11m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         },
         "away": {
           "games_played": 13,
@@ -3331,9 +3496,20 @@
                 "pos": "8M",
                 "name": "Grant Chamberlain",
                 "meta": "4.9p/1.4r/0.2a \u00b7 9m"
+              },
+              {
+                "pos": "9M",
+                "name": "Guillaume Schoentgen",
+                "meta": "1.9p/1.3r/0.1a \u00b7 9m"
+              },
+              {
+                "pos": "10M",
+                "name": "Khalil London",
+                "meta": "9.8p/3.2r/2.2a \u00b7 25m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         }
       },
       "v250_model": {
@@ -3525,7 +3701,7 @@
       "game_id": "NCAAB_UWF_TAR_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:46:27Z",
+      "locked_at_utc": "2026-12-27T23:15:24Z",
       "away_team": "UWF",
       "home_team": "TAR",
       "away_full_name": "west florida argonauts",
@@ -3539,7 +3715,7 @@
       "odds_source": "thescore",
       "open_home_sp": -8.5,
       "open_tot": 143.5,
-      "spread_steam_home": 1.0,
+      "spread_steam_home": 2.0,
       "total_steam": 0.0,
       "venue_name": "EECU Center",
       "venue_city": "Stephenville",
@@ -3663,9 +3839,20 @@
                 "pos": "8M",
                 "name": "Trey Harris III",
                 "meta": "8.6p/3.3r/0.8a \u00b7 23m"
+              },
+              {
+                "pos": "9M",
+                "name": "Jac Mani",
+                "meta": "4.2p/2.0r/0.2a \u00b7 9m"
+              },
+              {
+                "pos": "10M",
+                "name": "JaVar Daniel",
+                "meta": "8.8p/2.9r/0.2a \u00b7 14m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         },
         "away": {
           "games_played": 12,
@@ -3757,16 +3944,27 @@
                 "pos": "8M",
                 "name": "Christian Monroe",
                 "meta": "7.8p/1.8r/1.2a \u00b7 14m"
+              },
+              {
+                "pos": "9M",
+                "name": "Jay King",
+                "meta": "7.6p/1.2r/0.6a \u00b7 11m"
+              },
+              {
+                "pos": "10M",
+                "name": "Jordan Samuel",
+                "meta": "5.8p/6.2r/1.8a \u00b7 16m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         }
       },
       "v250_model": {
         "postseason_regime": "REGULAR",
         "fair_home_sp": -9.01,
         "fair_home_bd": -7.97,
-        "vegas_home_sp": -7.5,
+        "vegas_home_sp": -6.5,
         "fair_tot": 144.4,
         "fair_tot_bd": 144.4,
         "vegas_tot": 143.5,
@@ -3778,17 +3976,17 @@
         "slow_pace": 66.2,
         "pick_home": true,
         "pick_team": "TAR",
-        "pick_line": -7.5,
+        "pick_line": -6.5,
         "pick_fair": -9.01,
-        "sp_win_prob": 0.5332,
-        "sp_ev_pct": 1.79,
+        "sp_win_prob": 0.555,
+        "sp_ev_pct": 5.95,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "TEASE",
         "conv_label": "",
         "conv_priority": 0.0,
         "hot_streak_veto": false,
         "reverse_steam_veto": false,
-        "steam_for_pick": -1.0,
+        "steam_for_pick": -2.0,
         "pz_edge_home": 0.016,
         "is_mature": false,
         "min_gp": 10,
@@ -3804,21 +4002,21 @@
         "tot_is_gold_mine": false,
         "tot_is_apex_stack": false,
         "safe_cushion": {
-          "alt_line": -3.5,
+          "alt_line": -2.5,
           "alt_odds": -185,
-          "alt_prob_pct": 64.7,
-          "alt_ev_pct": -0.31,
-          "alt_label": "Alt -3.5 (-185)"
+          "alt_prob_pct": 66.8,
+          "alt_ev_pct": 2.92,
+          "alt_label": "Alt -2.5 (-185)"
         }
       },
       "props_board": [
         {
-          "player": "TAR Spread (-7.5)",
+          "player": "TAR Spread (-6.5)",
           "team": "TAR",
           "market_type": "spread",
           "is_home_spread": true,
           "is_away_player": false,
-          "base_line": -7.5,
+          "base_line": -6.5,
           "open_line": -8.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -3840,12 +4038,12 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "UWF Spread (+7.5)",
+          "player": "UWF Spread (+6.5)",
           "team": "UWF",
           "market_type": "spread",
           "is_home_spread": false,
           "is_away_player": true,
-          "base_line": 7.5,
+          "base_line": 6.5,
           "open_line": 8.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -3893,7 +4091,7 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Slight lean to Tarleton State -7.5",
+          "headline": "Slight lean to Tarleton State -6.5",
           "mode": "pick",
           "bullets": [
             {
@@ -3946,7 +4144,7 @@
       "game_id": "NCAAB_UIW_ARIZ_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:46:27Z",
+      "locked_at_utc": "2026-12-27T23:15:24Z",
       "away_team": "UIW",
       "home_team": "ARIZ",
       "away_full_name": "incarnate word cardinals",
@@ -4084,9 +4282,20 @@
                 "pos": "8M",
                 "name": "Maksim Brnovic",
                 "meta": "3.6p/2.5r/1.0a \u00b7 15m"
+              },
+              {
+                "pos": "9M",
+                "name": "Cameron Holmes",
+                "meta": "4.5p/2.2r/0.7a \u00b7 17m"
+              },
+              {
+                "pos": "10M",
+                "name": "Evan Otten",
+                "meta": "1.7p/2.3r/0.5a \u00b7 7m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         },
         "away": {
           "games_played": 13,
@@ -4178,9 +4387,20 @@
                 "pos": "8M",
                 "name": "Max Garcia-Plata",
                 "meta": "4.5p/2.4r/0.7a \u00b7 14m"
+              },
+              {
+                "pos": "9M",
+                "name": "Christophe Pare",
+                "meta": "1.9p/2.7r/0.1a \u00b7 11m"
+              },
+              {
+                "pos": "10M",
+                "name": "DJ Cason",
+                "meta": "1.1p/0.4r/0.4a \u00b7 5m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         }
       },
       "v250_model": {
@@ -4367,7 +4587,7 @@
       "game_id": "NCAAB_COR_WASH_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:46:27Z",
+      "locked_at_utc": "2026-12-27T23:15:24Z",
       "away_team": "COR",
       "home_team": "WASH",
       "away_full_name": "cornell big red",
@@ -4505,9 +4725,20 @@
                 "pos": "8M",
                 "name": "Jasir Rencher",
                 "meta": "2.9p/0.9r/0.4a \u00b7 11m"
+              },
+              {
+                "pos": "9M",
+                "name": "Parker Friedrichsen",
+                "meta": "5.2p/1.4r/0.8a \u00b7 14m"
+              },
+              {
+                "pos": "10M",
+                "name": "Tristan Devers",
+                "meta": "1.0p/0.0r/1.5a \u00b7 9m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         },
         "away": {
           "games_played": 10,
@@ -4599,9 +4830,20 @@
                 "pos": "8M",
                 "name": "Ryan Burbach",
                 "meta": "6.4p/3.6r/0.8a \u00b7 16m"
+              },
+              {
+                "pos": "9M",
+                "name": "Ian Imegwu",
+                "meta": "5.5p/1.8r/0.8a \u00b7 10m"
+              },
+              {
+                "pos": "10M",
+                "name": "Sage Mateo",
+                "meta": "3.9p/1.1r/1.0a \u00b7 10m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         }
       },
       "v250_model": {
@@ -4812,7 +5054,7 @@
       "game_id": "NCAAB_UVA_CLEM_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:46:27Z",
+      "locked_at_utc": "2026-12-27T23:15:24Z",
       "away_team": "UVA",
       "home_team": "CLEM",
       "away_full_name": "virginia cavaliers",
@@ -4950,9 +5192,20 @@
                 "pos": "8M",
                 "name": "Dallas Thomas",
                 "meta": "4.6p/2.1r/0.5a \u00b7 19m"
+              },
+              {
+                "pos": "9M",
+                "name": "Blake Davidson",
+                "meta": "0.8p/1.0r/1.2a \u00b7 8m"
+              },
+              {
+                "pos": "10M",
+                "name": "Harris Reynolds",
+                "meta": "5.2p/1.4r/0.8a \u00b7 14m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         },
         "away": {
           "games_played": 13,
@@ -5044,9 +5297,20 @@
                 "pos": "8M",
                 "name": "Kalu Anya",
                 "meta": "2.4p/2.2r/1.5a \u00b7 13m"
+              },
+              {
+                "pos": "9M",
+                "name": "Martin Carrere",
+                "meta": "3.7p/2.2r/1.1a \u00b7 10m"
+              },
+              {
+                "pos": "10M",
+                "name": "Jan Vide",
+                "meta": "3.2p/1.5r/1.5a \u00b7 9m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         }
       },
       "v250_model": {
@@ -5238,7 +5502,7 @@
       "game_id": "NCAAB_SYR_FSU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:46:27Z",
+      "locked_at_utc": "2026-12-27T23:15:24Z",
       "away_team": "SYR",
       "home_team": "FSU",
       "away_full_name": "syracuse orange",
@@ -5376,9 +5640,20 @@
                 "pos": "8M",
                 "name": "Martay Barnes",
                 "meta": "5.4p/1.1r/2.0a \u00b7 14m"
+              },
+              {
+                "pos": "9M",
+                "name": "Cooper Schwieger",
+                "meta": "2.7p/2.1r/0.2a \u00b7 13m"
+              },
+              {
+                "pos": "10M",
+                "name": "Elisee Assui",
+                "meta": "5.4p/2.8r/0.8a \u00b7 21m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         },
         "away": {
           "games_played": 13,
@@ -5470,9 +5745,20 @@
                 "pos": "8M",
                 "name": "Abdramane Siby",
                 "meta": "4.2p/2.1r/0.2a \u00b7 15m"
+              },
+              {
+                "pos": "9M",
+                "name": "Francis Folefac",
+                "meta": "3.4p/2.6r/0.8a \u00b7 10m"
+              },
+              {
+                "pos": "10M",
+                "name": "Tasman Goodrick",
+                "meta": "2.8p/2.9r/0.6a \u00b7 8m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         }
       },
       "v250_model": {
@@ -5688,7 +5974,7 @@
       "game_id": "NCAAB_NCST_MIA_20261230",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:46:27Z",
+      "locked_at_utc": "2026-12-27T23:15:24Z",
       "away_team": "NCST",
       "home_team": "MIA",
       "away_full_name": "north carolina state wolfpack",
@@ -5826,9 +6112,20 @@
                 "pos": "8M",
                 "name": "Robert Miller III",
                 "meta": "6.3p/4.1r/0.2a \u00b7 15m"
+              },
+              {
+                "pos": "9M",
+                "name": "Brent Bland",
+                "meta": "6.1p/2.1r/0.7a \u00b7 15m"
+              },
+              {
+                "pos": "10M",
+                "name": "Egor Ryzhov",
+                "meta": "3.5p/1.5r/0.1a \u00b7 7m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         },
         "away": {
           "games_played": 14,
@@ -5920,9 +6217,20 @@
                 "pos": "8M",
                 "name": "Christian Hammond",
                 "meta": "9.7p/3.0r/2.1a \u00b7 24m"
+              },
+              {
+                "pos": "9M",
+                "name": "Eemeli Yalaho",
+                "meta": "2.6p/1.9r/0.9a \u00b7 15m"
+              },
+              {
+                "pos": "10M",
+                "name": "Robert Jurkovic",
+                "meta": "2.9p/1.1r/0.3a \u00b7 10m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         }
       },
       "v250_model": {
@@ -6133,7 +6441,7 @@
       "game_id": "NCAAB_SDSU_UCLA_20261230",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:46:27Z",
+      "locked_at_utc": "2026-12-27T23:15:24Z",
       "away_team": "SDSU",
       "home_team": "UCLA",
       "away_full_name": "san diego state aztecs",
@@ -6271,9 +6579,20 @@
                 "pos": "8M",
                 "name": "Joe Philon III",
                 "meta": "7.4p/4.2r/0.7a \u00b7 21m"
+              },
+              {
+                "pos": "9M",
+                "name": "Filip Jovic",
+                "meta": "8.6p/3.0r/1.0a \u00b7 14m"
+              },
+              {
+                "pos": "10M",
+                "name": "Sergej Macura",
+                "meta": "4.6p/2.6r/1.0a \u00b7 12m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         },
         "away": {
           "games_played": 12,
@@ -6365,9 +6684,20 @@
                 "pos": "8M",
                 "name": "Luca Vincini",
                 "meta": "3.2p/3.6r/0.8a \u00b7 13m"
+              },
+              {
+                "pos": "9M",
+                "name": "David Torresani",
+                "meta": "2.3p/0.9r/1.6a \u00b7 10m"
+              },
+              {
+                "pos": "10M",
+                "name": "Zach White",
+                "meta": "1.1p/1.1r/0.1a \u00b7 10m"
               }
             ]
-          }
+          },
+          "rotowire_wire": []
         }
       },
       "v250_model": {
@@ -78805,7 +79135,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:46:27Z",
+          "locked_at_utc": "2026-12-27T23:15:24Z",
           "vegas_home_sp": 10.5,
           "vegas_tot": 139.5,
           "open_home_sp": 10.5,
@@ -78927,9 +79257,20 @@
                     "pos": "8M",
                     "name": "Dallas Thomas",
                     "meta": "4.6p/2.1r/0.5a \u00b7 19m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Blake Davidson",
+                    "meta": "0.8p/1.0r/1.2a \u00b7 8m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Harris Reynolds",
+                    "meta": "5.2p/1.4r/0.8a \u00b7 14m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             },
             "away": {
               "games_played": 13,
@@ -79021,9 +79362,20 @@
                     "pos": "8M",
                     "name": "Kalu Anya",
                     "meta": "2.4p/2.2r/1.5a \u00b7 13m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Martin Carrere",
+                    "meta": "3.7p/2.2r/1.1a \u00b7 10m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Jan Vide",
+                    "meta": "3.2p/1.5r/1.5a \u00b7 9m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             }
           },
           "v250_model": {
@@ -79176,7 +79528,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:46:27Z",
+          "locked_at_utc": "2026-12-27T23:15:24Z",
           "vegas_home_sp": -20.5,
           "vegas_tot": 152.5,
           "open_home_sp": -19.5,
@@ -79298,9 +79650,20 @@
                     "pos": "8M",
                     "name": "Divine Ugochukwu",
                     "meta": "5.6p/1.6r/0.8a \u00b7 20m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Gilad Levy",
+                    "meta": "2.4p/0.8r/0.0a \u00b7 3m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Luke Stansbury",
+                    "meta": "0.0p/0.3r/0.0a \u00b7 1m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             },
             "away": {
               "games_played": 14,
@@ -79392,9 +79755,20 @@
                     "pos": "8M",
                     "name": "Tyler Kropp",
                     "meta": "6.2p/3.7r/0.3a \u00b7 17m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Dominik Robinson",
+                    "meta": "5.5p/3.5r/0.6a \u00b7 14m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Casey Jones",
+                    "meta": "1.9p/1.7r/0.6a \u00b7 11m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             }
           },
           "v250_model": {
@@ -79547,7 +79921,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:46:27Z",
+          "locked_at_utc": "2026-12-27T23:15:24Z",
           "vegas_home_sp": -14.5,
           "vegas_tot": 158.5,
           "open_home_sp": -12.5,
@@ -79669,9 +80043,20 @@
                     "pos": "8M",
                     "name": "Jasir Rencher",
                     "meta": "2.9p/0.9r/0.4a \u00b7 11m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Parker Friedrichsen",
+                    "meta": "5.2p/1.4r/0.8a \u00b7 14m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Tristan Devers",
+                    "meta": "1.0p/0.0r/1.5a \u00b7 9m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             },
             "away": {
               "games_played": 10,
@@ -79763,9 +80148,20 @@
                     "pos": "8M",
                     "name": "Ryan Burbach",
                     "meta": "6.4p/3.6r/0.8a \u00b7 16m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Ian Imegwu",
+                    "meta": "5.5p/1.8r/0.8a \u00b7 10m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Sage Mateo",
+                    "meta": "3.9p/1.1r/1.0a \u00b7 10m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             }
           },
           "v250_model": {
@@ -79918,7 +80314,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:46:27Z",
+          "locked_at_utc": "2026-12-27T23:15:24Z",
           "vegas_home_sp": -16.5,
           "vegas_tot": 153.5,
           "open_home_sp": -16.5,
@@ -80040,9 +80436,20 @@
                     "pos": "8M",
                     "name": "Tristan Reed",
                     "meta": "7.5p/7.5r/0.8a \u00b7 19m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Kendyl Sanders",
+                    "meta": "3.1p/1.9r/0.6a \u00b7 11m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Willie Burnett III",
+                    "meta": "3.7p/1.8r/1.1a \u00b7 11m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             },
             "away": {
               "games_played": 13,
@@ -80134,9 +80541,20 @@
                     "pos": "8M",
                     "name": "Karim Rtail",
                     "meta": "6.5p/4.5r/0.8a \u00b7 20m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Caleb McAbee",
+                    "meta": "2.5p/1.3r/0.0a \u00b7 11m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Ben Ritger",
+                    "meta": "1.0p/1.2r/0.2a \u00b7 4m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             }
           },
           "v250_model": {
@@ -80289,7 +80707,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:46:27Z",
+          "locked_at_utc": "2026-12-27T23:15:24Z",
           "vegas_home_sp": -27.5,
           "vegas_tot": 143.5,
           "open_home_sp": -24.5,
@@ -80411,9 +80829,20 @@
                     "pos": "8M",
                     "name": "Tae Davis",
                     "meta": "4.0p/1.0r/0.0a \u00b7 17m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Quincy Wadley",
+                    "meta": "4.9p/1.5r/0.5a \u00b7 12m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Tyler Hendricks",
+                    "meta": "3.3p/0.8r/1.0a \u00b7 11m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             },
             "away": {
               "games_played": 13,
@@ -80505,9 +80934,20 @@
                     "pos": "8M",
                     "name": "Grant Chamberlain",
                     "meta": "4.9p/1.4r/0.2a \u00b7 9m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Guillaume Schoentgen",
+                    "meta": "1.9p/1.3r/0.1a \u00b7 9m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Khalil London",
+                    "meta": "9.8p/3.2r/2.2a \u00b7 25m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             }
           },
           "v250_model": {
@@ -80660,7 +81100,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:46:27Z",
+          "locked_at_utc": "2026-12-27T23:15:24Z",
           "vegas_home_sp": 1.5,
           "vegas_tot": 159.5,
           "open_home_sp": -1.5,
@@ -80782,9 +81222,20 @@
                     "pos": "8M",
                     "name": "Martay Barnes",
                     "meta": "5.4p/1.1r/2.0a \u00b7 14m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Cooper Schwieger",
+                    "meta": "2.7p/2.1r/0.2a \u00b7 13m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Elisee Assui",
+                    "meta": "5.4p/2.8r/0.8a \u00b7 21m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             },
             "away": {
               "games_played": 13,
@@ -80876,9 +81327,20 @@
                     "pos": "8M",
                     "name": "Abdramane Siby",
                     "meta": "4.2p/2.1r/0.2a \u00b7 15m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Francis Folefac",
+                    "meta": "3.4p/2.6r/0.8a \u00b7 10m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Tasman Goodrick",
+                    "meta": "2.8p/2.9r/0.6a \u00b7 8m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             }
           },
           "v250_model": {
@@ -81031,7 +81493,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:46:27Z",
+          "locked_at_utc": "2026-12-27T23:15:24Z",
           "vegas_home_sp": -13.5,
           "vegas_tot": 144.5,
           "open_home_sp": -16.5,
@@ -81153,9 +81615,20 @@
                     "pos": "8M",
                     "name": "Scottie Hubbard",
                     "meta": "3.9p/2.1r/0.4a \u00b7 12m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Ben Nacey",
+                    "meta": "2.2p/2.0r/0.3a \u00b7 8m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Lucio Martini",
+                    "meta": "2.3p/2.0r/0.0a \u00b7 6m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             },
             "away": {
               "games_played": 12,
@@ -81247,9 +81720,20 @@
                     "pos": "8M",
                     "name": "Jefferson McLamb",
                     "meta": "9.6p/2.0r/0.7a \u00b7 20m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Riley Brooks",
+                    "meta": "8.3p/4.3r/1.0a \u00b7 20m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Marquise Leslie",
+                    "meta": "2.0p/0.0r/1.0a \u00b7 5m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             }
           },
           "v250_model": {
@@ -81402,7 +81886,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:46:27Z",
+          "locked_at_utc": "2026-12-27T23:15:24Z",
           "vegas_home_sp": -34.5,
           "vegas_tot": 142.5,
           "open_home_sp": -33.5,
@@ -81524,9 +82008,20 @@
                     "pos": "8M",
                     "name": "Santiago Trouet",
                     "meta": "10.7p/5.4r/1.6a \u00b7 21m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Christian Brown",
+                    "meta": "4.8p/1.8r/0.0a \u00b7 8m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Yohance Connor",
+                    "meta": "2.9p/1.1r/0.8a \u00b7 7m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             },
             "away": {
               "games_played": 13,
@@ -81618,9 +82113,20 @@
                     "pos": "8M",
                     "name": "Jayden Williams",
                     "meta": "3.1p/2.0r/0.2a \u00b7 9m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Blake Nettles",
+                    "meta": "2.8p/1.2r/2.0a \u00b7 15m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Kobe Butler",
+                    "meta": "0.6p/0.6r/0.0a \u00b7 8m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             }
           },
           "v250_model": {
@@ -81773,7 +82279,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:46:27Z",
+          "locked_at_utc": "2026-12-27T23:15:24Z",
           "vegas_home_sp": -30.5,
           "vegas_tot": 147.5,
           "open_home_sp": -32.5,
@@ -81895,9 +82401,20 @@
                     "pos": "8M",
                     "name": "Mason Williams",
                     "meta": "7.7p/2.2r/2.7a \u00b7 20m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Braydon Hawthorne",
+                    "meta": "3.5p/2.8r/1.1a \u00b7 15m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Justin McBride",
+                    "meta": "3.2p/1.6r/0.5a \u00b7 9m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             },
             "away": {
               "games_played": 11,
@@ -81989,9 +82506,20 @@
                     "pos": "8M",
                     "name": "Jackson Skipper",
                     "meta": "7.4p/3.1r/1.2a \u00b7 20m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "David Gaymon",
+                    "meta": "4.0p/1.2r/0.4a \u00b7 8m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Brave Rutsindura",
+                    "meta": "1.0p/1.1r/0.2a \u00b7 8m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             }
           },
           "v250_model": {
@@ -82069,31 +82597,31 @@
         "spread_record": {
           "pick_team": "TAR",
           "is_home": true,
-          "pick_label": "TAR -7.5",
-          "vegas_line": -7.5,
+          "pick_label": "TAR -6.5",
+          "vegas_line": -6.5,
           "odds": -110,
           "open_line": -8.5,
           "posted_line": -8.5,
-          "steam_pts": -1.0,
+          "steam_pts": -2.0,
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": -9.01,
-          "tip_win_pct": 53.3,
-          "tip_ev_pct": 1.79,
+          "tip_win_pct": 55.5,
+          "tip_ev_pct": 5.95,
           "bd_proj": -7.97,
-          "bd_win_pct": 51.0,
-          "bd_ev_pct": -2.57,
+          "bd_win_pct": 53.2,
+          "bd_ev_pct": 1.62,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "TEASE",
           "conv_label": "",
           "is_tier_a": false,
           "is_p1_elite": false,
           "is_x5": false,
-          "safe_floor_line": -3.5,
-          "safe_floor_label": "Alt -3.5 (-185)",
-          "safe_floor_win_pct": 64.7,
-          "ceiling_line": -10.5,
-          "bd_alt_label": "Alt -10.5 (+145)",
+          "safe_floor_line": -2.5,
+          "safe_floor_label": "Alt -2.5 (-185)",
+          "safe_floor_win_pct": 66.8,
+          "ceiling_line": -9.5,
+          "bd_alt_label": "Alt -9.5 (+145)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -82144,8 +82672,8 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:46:27Z",
-          "vegas_home_sp": -7.5,
+          "locked_at_utc": "2026-12-27T23:15:24Z",
+          "vegas_home_sp": -6.5,
           "vegas_tot": 143.5,
           "open_home_sp": -8.5,
           "open_tot": 143.5,
@@ -82266,9 +82794,20 @@
                     "pos": "8M",
                     "name": "Trey Harris III",
                     "meta": "8.6p/3.3r/0.8a \u00b7 23m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Jac Mani",
+                    "meta": "4.2p/2.0r/0.2a \u00b7 9m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "JaVar Daniel",
+                    "meta": "8.8p/2.9r/0.2a \u00b7 14m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             },
             "away": {
               "games_played": 12,
@@ -82360,16 +82899,27 @@
                     "pos": "8M",
                     "name": "Christian Monroe",
                     "meta": "7.8p/1.8r/1.2a \u00b7 14m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Jay King",
+                    "meta": "7.6p/1.2r/0.6a \u00b7 11m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Jordan Samuel",
+                    "meta": "5.8p/6.2r/1.8a \u00b7 16m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             }
           },
           "v250_model": {
             "postseason_regime": "REGULAR",
             "fair_home_sp": -9.01,
             "fair_home_bd": -7.97,
-            "vegas_home_sp": -7.5,
+            "vegas_home_sp": -6.5,
             "fair_tot": 144.4,
             "fair_tot_bd": 144.4,
             "vegas_tot": 143.5,
@@ -82381,17 +82931,17 @@
             "slow_pace": 66.2,
             "pick_home": true,
             "pick_team": "TAR",
-            "pick_line": -7.5,
+            "pick_line": -6.5,
             "pick_fair": -9.01,
-            "sp_win_prob": 0.5332,
-            "sp_ev_pct": 1.79,
+            "sp_win_prob": 0.555,
+            "sp_ev_pct": 5.95,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "TEASE",
             "conv_label": "",
             "conv_priority": 0.0,
             "hot_streak_veto": false,
             "reverse_steam_veto": false,
-            "steam_for_pick": -1.0,
+            "steam_for_pick": -2.0,
             "pz_edge_home": 0.016,
             "is_mature": false,
             "min_gp": 10,
@@ -82407,11 +82957,11 @@
             "tot_is_gold_mine": false,
             "tot_is_apex_stack": false,
             "safe_cushion": {
-              "alt_line": -3.5,
+              "alt_line": -2.5,
               "alt_odds": -185,
-              "alt_prob_pct": 64.7,
-              "alt_ev_pct": -0.31,
-              "alt_label": "Alt -3.5 (-185)"
+              "alt_prob_pct": 66.8,
+              "alt_ev_pct": 2.92,
+              "alt_label": "Alt -2.5 (-185)"
             }
           }
         }
@@ -82515,7 +83065,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:46:27Z",
+          "locked_at_utc": "2026-12-27T23:15:24Z",
           "vegas_home_sp": -36.5,
           "vegas_tot": 150.5,
           "open_home_sp": -38.5,
@@ -82637,9 +83187,20 @@
                     "pos": "8M",
                     "name": "Maksim Brnovic",
                     "meta": "3.6p/2.5r/1.0a \u00b7 15m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Cameron Holmes",
+                    "meta": "4.5p/2.2r/0.7a \u00b7 17m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Evan Otten",
+                    "meta": "1.7p/2.3r/0.5a \u00b7 7m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             },
             "away": {
               "games_played": 13,
@@ -82731,9 +83292,20 @@
                     "pos": "8M",
                     "name": "Max Garcia-Plata",
                     "meta": "4.5p/2.4r/0.7a \u00b7 14m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Christophe Pare",
+                    "meta": "1.9p/2.7r/0.1a \u00b7 11m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "DJ Cason",
+                    "meta": "1.1p/0.4r/0.4a \u00b7 5m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             }
           },
           "v250_model": {
@@ -82886,7 +83458,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:46:27Z",
+          "locked_at_utc": "2026-12-27T23:15:24Z",
           "vegas_home_sp": -10.5,
           "vegas_tot": 155.5,
           "open_home_sp": -10.5,
@@ -83008,9 +83580,20 @@
                     "pos": "8M",
                     "name": "Robert Miller III",
                     "meta": "6.3p/4.1r/0.2a \u00b7 15m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Brent Bland",
+                    "meta": "6.1p/2.1r/0.7a \u00b7 15m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Egor Ryzhov",
+                    "meta": "3.5p/1.5r/0.1a \u00b7 7m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             },
             "away": {
               "games_played": 14,
@@ -83102,9 +83685,20 @@
                     "pos": "8M",
                     "name": "Christian Hammond",
                     "meta": "9.7p/3.0r/2.1a \u00b7 24m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Eemeli Yalaho",
+                    "meta": "2.6p/1.9r/0.9a \u00b7 15m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Robert Jurkovic",
+                    "meta": "2.9p/1.1r/0.3a \u00b7 10m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             }
           },
           "v250_model": {
@@ -83257,7 +83851,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:46:27Z",
+          "locked_at_utc": "2026-12-27T23:15:24Z",
           "vegas_home_sp": -35.5,
           "vegas_tot": 135.5,
           "open_home_sp": -36.5,
@@ -83379,9 +83973,20 @@
                     "pos": "8M",
                     "name": "Josiah Moseley",
                     "meta": "5.2p/3.8r/0.6a \u00b7 15m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "DaKari Spear",
+                    "meta": "5.0p/1.5r/0.4a \u00b7 14m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Amari Barrett",
+                    "meta": "3.3p/2.9r/0.9a \u00b7 10m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             },
             "away": {
               "games_played": 12,
@@ -83473,9 +84078,20 @@
                     "pos": "8M",
                     "name": "Mykayle McCoy",
                     "meta": "6.0p/6.3r/2.0a \u00b7 24m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Tianhao Wu",
+                    "meta": "2.1p/2.3r/0.4a \u00b7 12m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Tarique Foster",
+                    "meta": "0.0p/0.7r/0.0a \u00b7 10m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             }
           },
           "v250_model": {
@@ -83628,7 +84244,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:46:27Z",
+          "locked_at_utc": "2026-12-27T23:15:24Z",
           "vegas_home_sp": -9.5,
           "vegas_tot": 148.5,
           "open_home_sp": -9.5,
@@ -83750,9 +84366,20 @@
                     "pos": "8M",
                     "name": "Joe Philon III",
                     "meta": "7.4p/4.2r/0.7a \u00b7 21m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Filip Jovic",
+                    "meta": "8.6p/3.0r/1.0a \u00b7 14m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Sergej Macura",
+                    "meta": "4.6p/2.6r/1.0a \u00b7 12m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             },
             "away": {
               "games_played": 12,
@@ -83844,9 +84471,20 @@
                     "pos": "8M",
                     "name": "Luca Vincini",
                     "meta": "3.2p/3.6r/0.8a \u00b7 13m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "David Torresani",
+                    "meta": "2.3p/0.9r/1.6a \u00b7 10m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Zach White",
+                    "meta": "1.1p/1.1r/0.1a \u00b7 10m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             }
           },
           "v250_model": {
@@ -83992,14 +84630,14 @@
         },
         "ml_record": {
           "pick_team": "CARK",
-          "ml_odds": -880,
+          "ml_odds": -1060,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 89.8,
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:46:27Z",
+          "locked_at_utc": "2026-12-27T23:15:24Z",
           "vegas_home_sp": -14.5,
           "vegas_tot": 156.5,
           "open_home_sp": -13.5,
@@ -84121,9 +84759,20 @@
                     "pos": "8M",
                     "name": "R.J. Young",
                     "meta": "7.9p/3.7r/0.4a \u00b7 17m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Andrew Hoerner",
+                    "meta": "3.1p/2.3r/2.2a \u00b7 11m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "R.J. Newton",
+                    "meta": "3.2p/1.5r/2.2a \u00b7 10m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             },
             "away": {
               "games_played": 11,
@@ -84215,9 +84864,20 @@
                     "pos": "8M",
                     "name": "Finley Sheridan",
                     "meta": "2.5p/2.8r/0.8a \u00b7 11m"
+                  },
+                  {
+                    "pos": "9M",
+                    "name": "Jean-Ernest Boyomo Keedi",
+                    "meta": "1.7p/1.8r/0.2a \u00b7 8m"
+                  },
+                  {
+                    "pos": "10M",
+                    "name": "Mason Fuentes",
+                    "meta": "4.6p/2.2r/3.0a \u00b7 16m"
                   }
                 ]
-              }
+              },
+              "rotowire_wire": []
             }
           },
           "v250_model": {
