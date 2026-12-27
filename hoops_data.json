@@ -2,9 +2,9 @@
   "slate_info": {
     "league": "NCAAB",
     "season": 2027,
-    "last_updated": "2026-12-27T22:15:30Z",
+    "last_updated": "2026-12-27T22:45:24Z",
     "telemetry_version": "v338.0_ncaab_bread_butter_smash_unified_proj_apex_gm_6pack",
-    "odds_api_key_slot": "THESCORE_FREE_MODE",
+    "odds_api_key_slot": "THESCORE_FREE",
     "odds_api_credits_remaining": "0 (Free)",
     "key_1_credits_remaining": "0",
     "key_2_credits_remaining": "2",
@@ -46,7 +46,7 @@
       "game_id": "NCAAB_CHSO_ODU_20261228",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:15:30Z",
+      "locked_at_utc": "2026-12-27T22:45:24Z",
       "away_team": "CHSO",
       "home_team": "ODU",
       "away_full_name": "charleston southern buccaneers",
@@ -132,7 +132,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Zacch Wiggins",
+            "Bubu Benjamin",
+            "Adante' Holiman",
+            "Kylan Howze",
+            "Jared Turner"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "G",
+                "name": "Zacch Wiggins",
+                "meta": "14.9p/4.9r/3.0a \u00b7 33m"
+              },
+              {
+                "pos": "G",
+                "name": "Bubu Benjamin",
+                "meta": "11.7p/3.4r/1.4a \u00b7 28m"
+              },
+              {
+                "pos": "G",
+                "name": "Adante' Holiman",
+                "meta": "11.6p/0.9r/2.1a \u00b7 27m"
+              },
+              {
+                "pos": "F",
+                "name": "Kylan Howze",
+                "meta": "7.3p/6.4r/0.9a \u00b7 21m"
+              },
+              {
+                "pos": "F",
+                "name": "Jared Turner",
+                "meta": "8.2p/5.5r/0.4a \u00b7 28m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Khoi Thurmon",
+                "meta": "4.6p/1.4r/3.1a \u00b7 17m"
+              },
+              {
+                "pos": "7M",
+                "name": "Jotham Nweke",
+                "meta": "4.4p/3.0r/0.4a \u00b7 12m"
+              },
+              {
+                "pos": "8M",
+                "name": "Scottie Hubbard",
+                "meta": "3.9p/2.1r/0.4a \u00b7 12m"
+              }
+            ]
+          }
         },
         "away": {
           "games_played": 12,
@@ -172,7 +226,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Anthony Ruffolo",
+            "Jackson Crawford",
+            "Jacob Taylor",
+            "Lase Olalere",
+            "DJ Hubbard"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "G",
+                "name": "Anthony Ruffolo",
+                "meta": "20.9p/7.3r/4.4a \u00b7 33m"
+              },
+              {
+                "pos": "G",
+                "name": "Jackson Crawford",
+                "meta": "10.7p/2.9r/2.7a \u00b7 29m"
+              },
+              {
+                "pos": "G",
+                "name": "Jacob Taylor",
+                "meta": "6.7p/3.9r/2.6a \u00b7 29m"
+              },
+              {
+                "pos": "F",
+                "name": "Lase Olalere",
+                "meta": "9.2p/7.4r/1.2a \u00b7 24m"
+              },
+              {
+                "pos": "G",
+                "name": "DJ Hubbard",
+                "meta": "9.4p/4.4r/2.7a \u00b7 29m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Alex Harper",
+                "meta": "6.4p/2.7r/1.5a \u00b7 20m"
+              },
+              {
+                "pos": "7M",
+                "name": "Tito Deng",
+                "meta": "8.9p/6.8r/1.4a \u00b7 18m"
+              },
+              {
+                "pos": "8M",
+                "name": "Jefferson McLamb",
+                "meta": "9.6p/2.0r/0.7a \u00b7 20m"
+              }
+            ]
+          }
         }
       },
       "v250_model": {
@@ -383,7 +491,7 @@
       "game_id": "NCAAB_GWEB_UK_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:15:30Z",
+      "locked_at_utc": "2026-12-27T22:45:24Z",
       "away_team": "GWEB",
       "home_team": "UK",
       "away_full_name": "gardner webb runnin bulldogs",
@@ -469,7 +577,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Milan Momcilovic",
+            "Zoom Diallo",
+            "Alex Wilkins",
+            "Malachi Moreno",
+            "Ousmane N'Diaye"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "F",
+                "name": "Milan Momcilovic",
+                "meta": "14.8p/4.2r/2.2a \u00b7 34m"
+              },
+              {
+                "pos": "G",
+                "name": "Zoom Diallo",
+                "meta": "12.4p/3.4r/3.4a \u00b7 27m"
+              },
+              {
+                "pos": "G",
+                "name": "Alex Wilkins",
+                "meta": "9.8p/1.3r/2.4a \u00b7 24m"
+              },
+              {
+                "pos": "C",
+                "name": "Malachi Moreno",
+                "meta": "16.3p/9.8r/3.2a \u00b7 29m"
+              },
+              {
+                "pos": "F",
+                "name": "Ousmane N'Diaye",
+                "meta": "4.1p/3.1r/0.5a \u00b7 16m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Kam Williams",
+                "meta": "7.9p/3.2r/1.5a \u00b7 20m"
+              },
+              {
+                "pos": "7M",
+                "name": "Franck Kepnang",
+                "meta": "3.2p/2.0r/0.2a \u00b7 10m"
+              },
+              {
+                "pos": "8M",
+                "name": "Mason Williams",
+                "meta": "7.7p/2.2r/2.7a \u00b7 20m"
+              }
+            ]
+          }
         },
         "away": {
           "games_played": 11,
@@ -509,7 +671,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Seth Brown",
+            "Sam Nosakhare",
+            "Mikhail Pocknett",
+            "Rue Wells",
+            "DJ Daniel"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "G",
+                "name": "Seth Brown",
+                "meta": "15.2p/2.6r/0.9a \u00b7 27m"
+              },
+              {
+                "pos": "C",
+                "name": "Sam Nosakhare",
+                "meta": "2.5p/7.1r/0.3a \u00b7 26m"
+              },
+              {
+                "pos": "F",
+                "name": "Mikhail Pocknett",
+                "meta": "10.5p/5.7r/1.7a \u00b7 24m"
+              },
+              {
+                "pos": "G",
+                "name": "Rue Wells",
+                "meta": "5.9p/2.1r/1.2a \u00b7 22m"
+              },
+              {
+                "pos": "G",
+                "name": "DJ Daniel",
+                "meta": "5.8p/2.4r/1.2a \u00b7 17m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Jamias Ferere",
+                "meta": "10.6p/2.6r/0.9a \u00b7 19m"
+              },
+              {
+                "pos": "7M",
+                "name": "Ace Talbert",
+                "meta": "5.9p/1.2r/1.6a \u00b7 21m"
+              },
+              {
+                "pos": "8M",
+                "name": "Jackson Skipper",
+                "meta": "7.4p/3.1r/1.2a \u00b7 20m"
+              }
+            ]
+          }
         }
       },
       "v250_model": {
@@ -696,7 +912,7 @@
       "game_id": "NCAAB_JKST_MISS_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:15:30Z",
+      "locked_at_utc": "2026-12-27T22:45:24Z",
       "away_team": "JKST",
       "home_team": "MISS",
       "away_full_name": "jackson state tigers",
@@ -782,7 +998,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Adam Clark",
+            "Ilias Kamardine",
+            "Corey Stephenson",
+            "Patton Pinkins",
+            "Roman Siulepa"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "G",
+                "name": "Adam Clark",
+                "meta": "14.7p/3.5r/4.9a \u00b7 31m"
+              },
+              {
+                "pos": "G",
+                "name": "Ilias Kamardine",
+                "meta": "8.4p/2.9r/4.1a \u00b7 28m"
+              },
+              {
+                "pos": "G",
+                "name": "Corey Stephenson",
+                "meta": "14.6p/4.8r/1.6a \u00b7 26m"
+              },
+              {
+                "pos": "G",
+                "name": "Patton Pinkins",
+                "meta": "9.3p/2.1r/1.6a \u00b7 25m"
+              },
+              {
+                "pos": "F",
+                "name": "Roman Siulepa",
+                "meta": "4.5p/4.5r/0.9a \u00b7 15m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Micah Handlogten",
+                "meta": "4.3p/5.0r/1.3a \u00b7 17m"
+              },
+              {
+                "pos": "7M",
+                "name": "Ben Henshall",
+                "meta": "11.8p/2.2r/3.4a \u00b7 24m"
+              },
+              {
+                "pos": "8M",
+                "name": "Santiago Trouet",
+                "meta": "10.7p/5.4r/1.6a \u00b7 21m"
+              }
+            ]
+          }
         },
         "away": {
           "games_played": 13,
@@ -822,7 +1092,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Nikk Williams",
+            "Dorian McMillian",
+            "Mike Williams",
+            "Daeshun Ruffin",
+            "Delyle Williams"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "F",
+                "name": "Nikk Williams",
+                "meta": "4.8p/3.8r/0.8a \u00b7 18m"
+              },
+              {
+                "pos": "G",
+                "name": "Dorian McMillian",
+                "meta": "11.6p/3.4r/1.1a \u00b7 32m"
+              },
+              {
+                "pos": "G",
+                "name": "Mike Williams",
+                "meta": "13.6p/2.9r/2.1a \u00b7 29m"
+              },
+              {
+                "pos": "G",
+                "name": "Daeshun Ruffin",
+                "meta": "8.9p/1.5r/2.2a \u00b7 26m"
+              },
+              {
+                "pos": "G",
+                "name": "Delyle Williams",
+                "meta": "2.2p/2.3r/0.2a \u00b7 17m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "AT Manyuon",
+                "meta": "6.0p/1.5r/0.7a \u00b7 16m"
+              },
+              {
+                "pos": "7M",
+                "name": "Chip Brunt",
+                "meta": "3.1p/1.5r/1.2a \u00b7 13m"
+              },
+              {
+                "pos": "8M",
+                "name": "Jayden Williams",
+                "meta": "3.1p/2.0r/0.2a \u00b7 9m"
+              }
+            ]
+          }
         }
       },
       "v250_model": {
@@ -1009,7 +1333,7 @@
       "game_id": "NCAAB_MVSU_TTU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:15:30Z",
+      "locked_at_utc": "2026-12-27T22:45:24Z",
       "away_team": "MVSU",
       "home_team": "TTU",
       "away_full_name": "mississippi valley state delta devils",
@@ -1095,7 +1419,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Cruz Davis",
+            "Dra Gibbs-Lawhorn",
+            "Darrion Williams",
+            "Donovan Atwell",
+            "Jamichael Stillwell"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "G",
+                "name": "Cruz Davis",
+                "meta": "12.4p/4.2r/4.6a \u00b7 34m"
+              },
+              {
+                "pos": "G",
+                "name": "Dra Gibbs-Lawhorn",
+                "meta": "14.1p/2.8r/2.0a \u00b7 28m"
+              },
+              {
+                "pos": "F",
+                "name": "Darrion Williams",
+                "meta": "8.3p/5.0r/2.6a \u00b7 28m"
+              },
+              {
+                "pos": "G",
+                "name": "Donovan Atwell",
+                "meta": "9.1p/2.1r/1.0a \u00b7 28m"
+              },
+              {
+                "pos": "F",
+                "name": "Jamichael Stillwell",
+                "meta": "9.5p/8.3r/0.9a \u00b7 27m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Bassala Bagayoko",
+                "meta": "2.6p/3.1r/0.0a \u00b7 12m"
+              },
+              {
+                "pos": "7M",
+                "name": "Damarion Dennis",
+                "meta": "9.9p/2.9r/1.3a \u00b7 22m"
+              },
+              {
+                "pos": "8M",
+                "name": "Josiah Moseley",
+                "meta": "5.2p/3.8r/0.6a \u00b7 15m"
+              }
+            ]
+          }
         },
         "away": {
           "games_played": 12,
@@ -1135,7 +1513,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Tymias Williams",
+            "Caleb Cameron",
+            "Gabriel Martinez",
+            "Eli Pippins",
+            "AJ Abrams"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "F",
+                "name": "Tymias Williams",
+                "meta": "11.8p/6.2r/1.2a \u00b7 34m"
+              },
+              {
+                "pos": "G",
+                "name": "Caleb Cameron",
+                "meta": "8.7p/4.8r/1.9a \u00b7 31m"
+              },
+              {
+                "pos": "PF",
+                "name": "Gabriel Martinez",
+                "meta": "6.9p/3.8r/0.2a \u00b7 27m"
+              },
+              {
+                "pos": "PG",
+                "name": "Eli Pippins",
+                "meta": "7.2p/1.8r/4.1a \u00b7 27m"
+              },
+              {
+                "pos": "G",
+                "name": "AJ Abrams",
+                "meta": "10.4p/2.5r/0.8a \u00b7 25m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Tory James Jr.",
+                "meta": "5.6p/1.4r/0.3a \u00b7 22m"
+              },
+              {
+                "pos": "7M",
+                "name": "Matt Anglo",
+                "meta": "10.5p/2.0r/1.6a \u00b7 25m"
+              },
+              {
+                "pos": "8M",
+                "name": "Mykayle McCoy",
+                "meta": "6.0p/6.3r/2.0a \u00b7 24m"
+              }
+            ]
+          }
         }
       },
       "v250_model": {
@@ -1327,7 +1759,7 @@
       "game_id": "NCAAB_CAM_MSST_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:15:30Z",
+      "locked_at_utc": "2026-12-27T22:45:24Z",
       "away_team": "CAM",
       "home_team": "MSST",
       "away_full_name": "campbell fighting camels",
@@ -1413,7 +1845,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Josh Hubbard",
+            "Kimani Hamilton",
+            "ND Okafor",
+            "RJ Johnson",
+            "Thomas Bassong"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "G",
+                "name": "Josh Hubbard",
+                "meta": "17.8p/2.0r/3.5a \u00b7 32m"
+              },
+              {
+                "pos": "F",
+                "name": "Kimani Hamilton",
+                "meta": "7.2p/5.8r/1.5a \u00b7 23m"
+              },
+              {
+                "pos": "C",
+                "name": "ND Okafor",
+                "meta": "2.8p/3.1r/0.4a \u00b7 12m"
+              },
+              {
+                "pos": "G",
+                "name": "RJ Johnson",
+                "meta": "10.7p/3.2r/1.8a \u00b7 25m"
+              },
+              {
+                "pos": "F",
+                "name": "Thomas Bassong",
+                "meta": "8.7p/5.1r/1.1a \u00b7 20m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "King Grace",
+                "meta": "12.2p/3.8r/1.2a \u00b7 20m"
+              },
+              {
+                "pos": "7M",
+                "name": "Tajuan Simpkins",
+                "meta": "6.9p/2.2r/1.7a \u00b7 20m"
+              },
+              {
+                "pos": "8M",
+                "name": "Tristan Reed",
+                "meta": "7.5p/7.5r/0.8a \u00b7 19m"
+              }
+            ]
+          }
         },
         "away": {
           "games_played": 13,
@@ -1453,7 +1939,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Lance Waddles",
+            "Rashawn Inglemon",
+            "AJ Wright Jr.",
+            "Nordin Kapic",
+            "Sentinel Moore"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "G",
+                "name": "Lance Waddles",
+                "meta": "18.3p/5.2r/1.7a \u00b7 34m"
+              },
+              {
+                "pos": "G",
+                "name": "Rashawn Inglemon",
+                "meta": "18.0p/2.6r/2.2a \u00b7 34m"
+              },
+              {
+                "pos": "G",
+                "name": "AJ Wright Jr.",
+                "meta": "5.3p/2.4r/5.5a \u00b7 32m"
+              },
+              {
+                "pos": "F",
+                "name": "Nordin Kapic",
+                "meta": "12.1p/5.8r/2.8a \u00b7 28m"
+              },
+              {
+                "pos": "F",
+                "name": "Sentinel Moore",
+                "meta": "5.4p/4.0r/1.0a \u00b7 19m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Jack Browder",
+                "meta": "13.5p/4.7r/2.2a \u00b7 34m"
+              },
+              {
+                "pos": "7M",
+                "name": "Luka Savanovic",
+                "meta": "1.7p/1.7r/0.6a \u00b7 11m"
+              },
+              {
+                "pos": "8M",
+                "name": "Karim Rtail",
+                "meta": "6.5p/4.5r/0.8a \u00b7 20m"
+              }
+            ]
+          }
         }
       },
       "v250_model": {
@@ -1664,7 +2204,7 @@
       "game_id": "NCAAB_STET_CARK_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:15:30Z",
+      "locked_at_utc": "2026-12-27T22:45:24Z",
       "away_team": "STET",
       "home_team": "CARK",
       "away_full_name": "stetson hatters",
@@ -1750,7 +2290,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Cole McCormick",
+            "Luke Moore",
+            "Ty Robinson",
+            "Malchiah Marable",
+            "Tucker Anderson"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "G",
+                "name": "Cole McCormick",
+                "meta": "7.4p/3.9r/1.8a \u00b7 21m"
+              },
+              {
+                "pos": "G",
+                "name": "Luke Moore",
+                "meta": "9.7p/1.8r/2.8a \u00b7 24m"
+              },
+              {
+                "pos": "G",
+                "name": "Ty Robinson",
+                "meta": "17.2p/4.1r/2.8a \u00b7 24m"
+              },
+              {
+                "pos": "F",
+                "name": "Malchiah Marable",
+                "meta": "3.2p/3.1r/1.5a \u00b7 15m"
+              },
+              {
+                "pos": "F",
+                "name": "Tucker Anderson",
+                "meta": "8.5p/2.9r/1.3a \u00b7 18m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Simm-Marten Saadi",
+                "meta": "6.9p/2.8r/2.3a \u00b7 18m"
+              },
+              {
+                "pos": "7M",
+                "name": "Camarion Bead",
+                "meta": "7.0p/2.1r/1.5a \u00b7 13m"
+              },
+              {
+                "pos": "8M",
+                "name": "R.J. Young",
+                "meta": "7.9p/3.7r/0.4a \u00b7 17m"
+              }
+            ]
+          }
         },
         "away": {
           "games_played": 11,
@@ -1790,7 +2384,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Thiago Sucatzky",
+            "Magnus Entenmann",
+            "Collin Kuhl",
+            "Sean Morgan",
+            "Makhi Myles"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "G",
+                "name": "Thiago Sucatzky",
+                "meta": "8.4p/1.3r/6.3a \u00b7 28m"
+              },
+              {
+                "pos": "F",
+                "name": "Magnus Entenmann",
+                "meta": "14.2p/5.9r/1.0a \u00b7 29m"
+              },
+              {
+                "pos": "F",
+                "name": "Collin Kuhl",
+                "meta": "18.1p/6.2r/1.1a \u00b7 27m"
+              },
+              {
+                "pos": "G",
+                "name": "Sean Morgan",
+                "meta": "8.8p/2.1r/0.9a \u00b7 20m"
+              },
+              {
+                "pos": "F",
+                "name": "Makhi Myles",
+                "meta": "3.4p/2.4r/0.6a \u00b7 17m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Alex Doyle",
+                "meta": "6.6p/2.0r/1.1a \u00b7 21m"
+              },
+              {
+                "pos": "7M",
+                "name": "Roman Miller",
+                "meta": "4.7p/1.4r/0.3a \u00b7 13m"
+              },
+              {
+                "pos": "8M",
+                "name": "Finley Sheridan",
+                "meta": "2.5p/2.8r/0.8a \u00b7 11m"
+              }
+            ]
+          }
         }
       },
       "v250_model": {
@@ -2006,7 +2654,7 @@
       "game_id": "NCAAB_WSU_LSU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:15:30Z",
+      "locked_at_utc": "2026-12-27T22:45:24Z",
       "away_team": "WSU",
       "home_team": "LSU",
       "away_full_name": "washington state cougars",
@@ -2092,7 +2740,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Donovan Dent",
+            "Skyy Clark",
+            "Mo Dioubate",
+            "Saliou Niang",
+            "Brice Dessert"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "G",
+                "name": "Donovan Dent",
+                "meta": "15.3p/2.3r/8.5a \u00b7 35m"
+              },
+              {
+                "pos": "G",
+                "name": "Skyy Clark",
+                "meta": "11.6p/2.7r/2.2a \u00b7 32m"
+              },
+              {
+                "pos": "F",
+                "name": "Mo Dioubate",
+                "meta": "14.5p/7.0r/1.0a \u00b7 25m"
+              },
+              {
+                "pos": "F",
+                "name": "Saliou Niang",
+                "meta": "8.0p/5.0r/1.8a \u00b7 24m"
+              },
+              {
+                "pos": "C",
+                "name": "Brice Dessert",
+                "meta": "9.8p/4.8r/0.6a \u00b7 19m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Abdi Bashir Jr.",
+                "meta": "11.7p/2.0r/1.4a \u00b7 23m"
+              },
+              {
+                "pos": "7M",
+                "name": "Michael Ruzic",
+                "meta": "12.1p/7.1r/1.4a \u00b7 23m"
+              },
+              {
+                "pos": "8M",
+                "name": "Divine Ugochukwu",
+                "meta": "5.6p/1.6r/0.8a \u00b7 20m"
+              }
+            ]
+          }
         },
         "away": {
           "games_played": 14,
@@ -2132,7 +2834,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Lazerek Houston",
+            "Jaylen Harrell",
+            "Ronnie Harrison",
+            "Sebastian Akins",
+            "Ladji Dembele"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "G",
+                "name": "Lazerek Houston",
+                "meta": "10.3p/2.9r/4.0a \u00b7 28m"
+              },
+              {
+                "pos": "G",
+                "name": "Jaylen Harrell",
+                "meta": "11.7p/3.1r/1.7a \u00b7 26m"
+              },
+              {
+                "pos": "F",
+                "name": "Ronnie Harrison",
+                "meta": "10.0p/6.7r/1.8a \u00b7 27m"
+              },
+              {
+                "pos": "G",
+                "name": "Sebastian Akins",
+                "meta": "8.7p/2.0r/2.9a \u00b7 20m"
+              },
+              {
+                "pos": "F",
+                "name": "Ladji Dembele",
+                "meta": "5.2p/3.3r/0.5a \u00b7 16m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Jamari Phillips",
+                "meta": "10.0p/3.0r/1.1a \u00b7 22m"
+              },
+              {
+                "pos": "7M",
+                "name": "Mohamed Sankhe",
+                "meta": "2.8p/4.3r/0.5a \u00b7 12m"
+              },
+              {
+                "pos": "8M",
+                "name": "Tyler Kropp",
+                "meta": "6.2p/3.7r/0.3a \u00b7 17m"
+              }
+            ]
+          }
         }
       },
       "v250_model": {
@@ -2343,7 +3099,7 @@
       "game_id": "NCAAB_ULM_OU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:15:30Z",
+      "locked_at_utc": "2026-12-27T22:45:24Z",
       "away_team": "ULM",
       "home_team": "OU",
       "away_full_name": "ul monroe warhawks",
@@ -2357,7 +3113,7 @@
       "odds_source": "thescore",
       "open_home_sp": -24.5,
       "open_tot": 144.5,
-      "spread_steam_home": -2.0,
+      "spread_steam_home": -3.0,
       "total_steam": -1.0,
       "venue_name": "Lloyd Noble Center",
       "venue_city": "Norman",
@@ -2429,7 +3185,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Derrion Reid",
+            "Pop Isaacs",
+            "Xzayvier Brown",
+            "B.J. Edwards",
+            "Kai Rogers"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "F",
+                "name": "Derrion Reid",
+                "meta": "12.5p/5.3r/1.1a \u00b7 28m"
+              },
+              {
+                "pos": "G",
+                "name": "Pop Isaacs",
+                "meta": "11.3p/3.5r/3.3a \u00b7 28m"
+              },
+              {
+                "pos": "G",
+                "name": "Xzayvier Brown",
+                "meta": "15.2p/3.7r/4.5a \u00b7 32m"
+              },
+              {
+                "pos": "G",
+                "name": "B.J. Edwards",
+                "meta": "12.2p/4.2r/2.1a \u00b7 30m"
+              },
+              {
+                "pos": "F",
+                "name": "Kai Rogers",
+                "meta": "4.0p/3.3r/1.0a \u00b7 20m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Khani Rooths",
+                "meta": "5.5p/3.5r/0.9a \u00b7 21m"
+              },
+              {
+                "pos": "7M",
+                "name": "Dayton Forsythe",
+                "meta": "6.1p/1.0r/1.8a \u00b7 16m"
+              },
+              {
+                "pos": "8M",
+                "name": "Tae Davis",
+                "meta": "4.0p/1.0r/0.0a \u00b7 17m"
+              }
+            ]
+          }
         },
         "away": {
           "games_played": 13,
@@ -2469,14 +3279,68 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Dayjaun Anderson",
+            "Phillip Tillman",
+            "Lance Carr",
+            "Ziyade Ndancky",
+            "Jean Lafleur"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "G",
+                "name": "Dayjaun Anderson",
+                "meta": "18.1p/5.8r/2.3a \u00b7 34m"
+              },
+              {
+                "pos": "G",
+                "name": "Phillip Tillman",
+                "meta": "10.5p/3.1r/2.8a \u00b7 29m"
+              },
+              {
+                "pos": "F",
+                "name": "Lance Carr",
+                "meta": "4.5p/5.0r/0.8a \u00b7 22m"
+              },
+              {
+                "pos": "C",
+                "name": "Ziyade Ndancky",
+                "meta": "8.5p/3.8r/0.2a \u00b7 19m"
+              },
+              {
+                "pos": "C",
+                "name": "Jean Lafleur",
+                "meta": "3.6p/3.8r/0.0a \u00b7 11m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Robert Cowherd",
+                "meta": "5.2p/3.2r/0.9a \u00b7 20m"
+              },
+              {
+                "pos": "7M",
+                "name": "Mike White",
+                "meta": "3.1p/3.2r/2.7a \u00b7 20m"
+              },
+              {
+                "pos": "8M",
+                "name": "Grant Chamberlain",
+                "meta": "4.9p/1.4r/0.2a \u00b7 9m"
+              }
+            ]
+          }
         }
       },
       "v250_model": {
         "postseason_regime": "REGULAR",
         "fair_home_sp": -17.18,
         "fair_home_bd": -18.23,
-        "vegas_home_sp": -26.5,
+        "vegas_home_sp": -27.5,
         "fair_tot": 138.5,
         "fair_tot_bd": 138.5,
         "vegas_tot": 143.5,
@@ -2488,17 +3352,17 @@
         "slow_pace": 66.0,
         "pick_home": false,
         "pick_team": "ULM",
-        "pick_line": 26.5,
+        "pick_line": 27.5,
         "pick_fair": 17.18,
-        "sp_win_prob": 0.6943,
-        "sp_ev_pct": 32.54,
+        "sp_win_prob": 0.7126,
+        "sp_ev_pct": 36.05,
         "sp_tier": "DIVERGENCE",
         "conv_tier": "DIVERGENCE",
-        "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (9.3 pts)",
+        "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (10.3 pts)",
         "conv_priority": 0.0,
         "hot_streak_veto": false,
         "reverse_steam_veto": false,
-        "steam_for_pick": -2.0,
+        "steam_for_pick": -3.0,
         "pz_edge_home": 0.832,
         "is_mature": true,
         "min_gp": 13,
@@ -2514,21 +3378,21 @@
         "tot_is_gold_mine": false,
         "tot_is_apex_stack": false,
         "safe_cushion": {
-          "alt_line": 30.5,
+          "alt_line": 31.5,
           "alt_odds": -185,
-          "alt_prob_pct": 74.6,
-          "alt_ev_pct": 14.99,
-          "alt_label": "Alt +30.5 (-185)"
+          "alt_prob_pct": 76.3,
+          "alt_ev_pct": 17.5,
+          "alt_label": "Alt +31.5 (-185)"
         }
       },
       "props_board": [
         {
-          "player": "OU Spread (-26.5)",
+          "player": "OU Spread (-27.5)",
           "team": "OU",
           "market_type": "spread",
           "is_home_spread": true,
           "is_away_player": false,
-          "base_line": -26.5,
+          "base_line": -27.5,
           "open_line": -24.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -2550,12 +3414,12 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "ULM Spread (+26.5)",
+          "player": "ULM Spread (+27.5)",
           "team": "ULM",
           "market_type": "spread",
           "is_home_spread": false,
           "is_away_player": true,
-          "base_line": 26.5,
+          "base_line": 27.5,
           "open_line": 24.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -2571,7 +3435,7 @@
           "apex_meta": null,
           "apex_layers": 0,
           "conv_tier": "DIVERGENCE",
-          "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (9.3 pts)",
+          "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (10.3 pts)",
           "conv_priority": 0.0,
           "hot_streak_veto": false,
           "reverse_steam_veto": false
@@ -2603,17 +3467,17 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Hold off on Ul Monroe +26.5 for now",
+          "headline": "Hold off on Ul Monroe +27.5 for now",
           "mode": "warn",
           "bullets": [
             {
               "tag": "Check the lineup first",
-              "text": "Our fair line has Ul Monroe at +17.2, which is 9.3 points off Vegas (+26.5). Check late injury news before touching it.",
+              "text": "Our fair line has Ul Monroe at +17.2, which is 10.3 points off Vegas (+27.5). Check late injury news before touching it.",
               "tone": "gold"
             },
             {
               "tag": "How they stack up",
-              "text": "Oklahoma (#94) is the stronger team on paper, just not by 26.5 points \u2014 Ul Monroe (#292 nationally) plays well enough on both ends (-11.0 vs. +10.3 per 100 trips) to stay inside this number.",
+              "text": "Oklahoma (#94) is the stronger team on paper, just not by 27.5 points \u2014 Ul Monroe (#292 nationally) plays well enough on both ends (-11.0 vs. +10.3 per 100 trips) to stay inside this number.",
               "tone": "cyan"
             },
             {
@@ -2650,7 +3514,7 @@
             },
             {
               "tag": "Check the lineup first",
-              "text": "Our fair line has Ul Monroe at +17.2, which is 9.3 points off Vegas (+26.5). Check late injury news before touching it.",
+              "text": "Our fair line has Ul Monroe at +17.2, which is 10.3 points off Vegas (+27.5). Check late injury news before touching it.",
               "tone": "gold"
             }
           ]
@@ -2661,7 +3525,7 @@
       "game_id": "NCAAB_UWF_TAR_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:15:30Z",
+      "locked_at_utc": "2026-12-27T22:45:24Z",
       "away_team": "UWF",
       "home_team": "TAR",
       "away_full_name": "west florida argonauts",
@@ -2747,7 +3611,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Leroy Kelly IV",
+            "TJ Cope",
+            "Franck Emmou",
+            "Josh Hayes",
+            "Kade Douglas"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "G",
+                "name": "Leroy Kelly IV",
+                "meta": "11.7p/6.6r/3.1a \u00b7 33m"
+              },
+              {
+                "pos": "G",
+                "name": "TJ Cope",
+                "meta": "10.7p/4.3r/1.7a \u00b7 27m"
+              },
+              {
+                "pos": "G",
+                "name": "Franck Emmou",
+                "meta": "13.0p/2.6r/3.8a \u00b7 31m"
+              },
+              {
+                "pos": "F",
+                "name": "Josh Hayes",
+                "meta": "6.2p/5.4r/0.3a \u00b7 20m"
+              },
+              {
+                "pos": "G",
+                "name": "Kade Douglas",
+                "meta": "5.0p/1.5r/1.3a \u00b7 20m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Caleb Blackwell",
+                "meta": "13.7p/2.3r/5.0a \u00b7 31m"
+              },
+              {
+                "pos": "7M",
+                "name": "Adrian Shackleton",
+                "meta": "4.3p/2.5r/2.4a \u00b7 23m"
+              },
+              {
+                "pos": "8M",
+                "name": "Trey Harris III",
+                "meta": "8.6p/3.3r/0.8a \u00b7 23m"
+              }
+            ]
+          }
         },
         "away": {
           "games_played": 12,
@@ -2787,7 +3705,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Isaiah Alexander",
+            "Sano Rutatika",
+            "DJ Shine",
+            "Alex Godley Jr.",
+            "Eze Wali"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "F",
+                "name": "Isaiah Alexander",
+                "meta": "7.1p/4.9r/1.6a \u00b7 26m"
+              },
+              {
+                "pos": "F",
+                "name": "Sano Rutatika",
+                "meta": "4.9p/3.2r/0.7a \u00b7 20m"
+              },
+              {
+                "pos": "G",
+                "name": "DJ Shine",
+                "meta": "17.3p/2.3r/3.0a \u00b7 27m"
+              },
+              {
+                "pos": "G",
+                "name": "Alex Godley Jr.",
+                "meta": "9.4p/2.7r/0.8a \u00b7 22m"
+              },
+              {
+                "pos": "G",
+                "name": "Eze Wali",
+                "meta": "5.8p/2.3r/1.7a \u00b7 22m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Christian Valarezo",
+                "meta": "4.3p/1.7r/1.9a \u00b7 18m"
+              },
+              {
+                "pos": "7M",
+                "name": "Daylon Dickerson",
+                "meta": "9.5p/4.6r/1.4a \u00b7 21m"
+              },
+              {
+                "pos": "8M",
+                "name": "Christian Monroe",
+                "meta": "7.8p/1.8r/1.2a \u00b7 14m"
+              }
+            ]
+          }
         }
       },
       "v250_model": {
@@ -2974,7 +3946,7 @@
       "game_id": "NCAAB_UIW_ARIZ_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:15:30Z",
+      "locked_at_utc": "2026-12-27T22:45:24Z",
       "away_team": "UIW",
       "home_team": "ARIZ",
       "away_full_name": "incarnate word cardinals",
@@ -3060,7 +4032,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Derek Dixon",
+            "Caleb Holt",
+            "Motiejus Krivas",
+            "Ivan Kharchenkov",
+            "JJ Mandaquit"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "G",
+                "name": "Derek Dixon",
+                "meta": "11.5p/1.8r/2.2a \u00b7 31m"
+              },
+              {
+                "pos": "G",
+                "name": "Caleb Holt",
+                "meta": "20.5p/6.6r/1.4a \u00b7 29m"
+              },
+              {
+                "pos": "C",
+                "name": "Motiejus Krivas",
+                "meta": "21.3p/10.6r/2.8a \u00b7 29m"
+              },
+              {
+                "pos": "F",
+                "name": "Ivan Kharchenkov",
+                "meta": "20.0p/7.2r/5.1a \u00b7 33m"
+              },
+              {
+                "pos": "G",
+                "name": "JJ Mandaquit",
+                "meta": "7.5p/3.2r/3.8a \u00b7 31m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Bryce James",
+                "meta": "2.8p/0.4r/0.6a \u00b7 10m"
+              },
+              {
+                "pos": "7M",
+                "name": "Ugnius Jarusevicius",
+                "meta": "1.1p/1.9r/0.3a \u00b7 9m"
+              },
+              {
+                "pos": "8M",
+                "name": "Maksim Brnovic",
+                "meta": "3.6p/2.5r/1.0a \u00b7 15m"
+              }
+            ]
+          }
         },
         "away": {
           "games_played": 13,
@@ -3100,7 +4126,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Godswill Erheriene",
+            "D'Arrae Goodwin",
+            "Ismail Habib",
+            "Krisnan-Cole Ioane",
+            "Jayden Thomas"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "F",
+                "name": "Godswill Erheriene",
+                "meta": "13.4p/7.6r/0.8a \u00b7 30m"
+              },
+              {
+                "pos": "F",
+                "name": "D'Arrae Goodwin",
+                "meta": "11.4p/5.7r/1.1a \u00b7 29m"
+              },
+              {
+                "pos": "G",
+                "name": "Ismail Habib",
+                "meta": "12.5p/3.3r/1.7a \u00b7 32m"
+              },
+              {
+                "pos": "F",
+                "name": "Krisnan-Cole Ioane",
+                "meta": "2.9p/4.3r/1.0a \u00b7 20m"
+              },
+              {
+                "pos": "G",
+                "name": "Jayden Thomas",
+                "meta": "6.6p/1.5r/1.1a \u00b7 16m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Brandon McCreesh",
+                "meta": "8.3p/2.0r/1.5a \u00b7 29m"
+              },
+              {
+                "pos": "7M",
+                "name": "Mekhi Connor",
+                "meta": "5.2p/1.8r/4.2a \u00b7 23m"
+              },
+              {
+                "pos": "8M",
+                "name": "Max Garcia-Plata",
+                "meta": "4.5p/2.4r/0.7a \u00b7 14m"
+              }
+            ]
+          }
         }
       },
       "v250_model": {
@@ -3287,7 +4367,7 @@
       "game_id": "NCAAB_COR_WASH_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:15:30Z",
+      "locked_at_utc": "2026-12-27T22:45:24Z",
       "away_team": "COR",
       "home_team": "WASH",
       "away_full_name": "cornell big red",
@@ -3373,7 +4453,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Nikola Dzepina",
+            "Ryan Beasley",
+            "Steele Venters",
+            "LeJuan Watts",
+            "Lathan Sommerville"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "F",
+                "name": "Nikola Dzepina",
+                "meta": "12.3p/5.0r/2.2a \u00b7 30m"
+              },
+              {
+                "pos": "G",
+                "name": "Ryan Beasley",
+                "meta": "12.8p/4.3r/4.4a \u00b7 34m"
+              },
+              {
+                "pos": "G",
+                "name": "Steele Venters",
+                "meta": "10.0p/3.5r/1.1a \u00b7 23m"
+              },
+              {
+                "pos": "G",
+                "name": "LeJuan Watts",
+                "meta": "17.7p/6.7r/2.4a \u00b7 30m"
+              },
+              {
+                "pos": "C",
+                "name": "Lathan Sommerville",
+                "meta": "7.5p/6.0r/0.5a \u00b7 22m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Tayshawn Comer",
+                "meta": "5.3p/1.8r/2.8a \u00b7 24m"
+              },
+              {
+                "pos": "7M",
+                "name": "Wesley Yates III",
+                "meta": "8.4p/2.4r/1.4a \u00b7 22m"
+              },
+              {
+                "pos": "8M",
+                "name": "Jasir Rencher",
+                "meta": "2.9p/0.9r/0.4a \u00b7 11m"
+              }
+            ]
+          }
         },
         "away": {
           "games_played": 10,
@@ -3413,7 +4547,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Mateen Rafiq",
+            "Jacob Beccles",
+            "Quinn Gibson",
+            "Kaspar Sepp",
+            "Anthony Nimani"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "G",
+                "name": "Mateen Rafiq",
+                "meta": "12.3p/2.2r/1.4a \u00b7 22m"
+              },
+              {
+                "pos": "G",
+                "name": "Jacob Beccles",
+                "meta": "9.7p/1.5r/1.8a \u00b7 21m"
+              },
+              {
+                "pos": "F",
+                "name": "Quinn Gibson",
+                "meta": "8.3p/5.9r/1.8a \u00b7 21m"
+              },
+              {
+                "pos": "F",
+                "name": "Kaspar Sepp",
+                "meta": "7.5p/5.2r/4.8a \u00b7 21m"
+              },
+              {
+                "pos": "G",
+                "name": "Anthony Nimani",
+                "meta": "9.8p/2.3r/2.8a \u00b7 25m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Gioacchino Panzini",
+                "meta": "2.9p/4.6r/1.7a \u00b7 14m"
+              },
+              {
+                "pos": "7M",
+                "name": "Mikehi Williams",
+                "meta": "7.7p/2.9r/0.7a \u00b7 19m"
+              },
+              {
+                "pos": "8M",
+                "name": "Ryan Burbach",
+                "meta": "6.4p/3.6r/0.8a \u00b7 16m"
+              }
+            ]
+          }
         }
       },
       "v250_model": {
@@ -3624,7 +4812,7 @@
       "game_id": "NCAAB_UVA_CLEM_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:15:30Z",
+      "locked_at_utc": "2026-12-27T22:45:24Z",
       "away_team": "UVA",
       "home_team": "CLEM",
       "away_full_name": "virginia cavaliers",
@@ -3710,7 +4898,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Ace Buckner",
+            "Cole Certa",
+            "Liutauras Lelevicius",
+            "David Fuchs",
+            "Chase Thompson"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "G",
+                "name": "Ace Buckner",
+                "meta": "16.6p/3.7r/3.9a \u00b7 34m"
+              },
+              {
+                "pos": "G",
+                "name": "Cole Certa",
+                "meta": "10.2p/2.5r/2.4a \u00b7 33m"
+              },
+              {
+                "pos": "F",
+                "name": "Liutauras Lelevicius",
+                "meta": "11.0p/6.0r/1.6a \u00b7 30m"
+              },
+              {
+                "pos": "F",
+                "name": "David Fuchs",
+                "meta": "7.3p/4.2r/1.0a \u00b7 18m"
+              },
+              {
+                "pos": "F",
+                "name": "Chase Thompson",
+                "meta": "7.3p/3.1r/1.5a \u00b7 28m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Dylan Faulkner",
+                "meta": "10.2p/6.6r/2.1a \u00b7 27m"
+              },
+              {
+                "pos": "7M",
+                "name": "Honor Huff",
+                "meta": "7.5p/4.0r/2.5a \u00b7 30m"
+              },
+              {
+                "pos": "8M",
+                "name": "Dallas Thomas",
+                "meta": "4.6p/2.1r/0.5a \u00b7 19m"
+              }
+            ]
+          }
         },
         "away": {
           "games_played": 13,
@@ -3750,7 +4992,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Sam Lewis",
+            "Thijs De Ridder",
+            "Nolan Adekunle",
+            "Johann Grunloh",
+            "Chance Mallory"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "G",
+                "name": "Sam Lewis",
+                "meta": "16.1p/4.3r/2.1a \u00b7 28m"
+              },
+              {
+                "pos": "F",
+                "name": "Thijs De Ridder",
+                "meta": "14.2p/7.3r/2.3a \u00b7 28m"
+              },
+              {
+                "pos": "F",
+                "name": "Nolan Adekunle",
+                "meta": "7.0p/3.2r/1.6a \u00b7 23m"
+              },
+              {
+                "pos": "C",
+                "name": "Johann Grunloh",
+                "meta": "11.3p/7.5r/2.0a \u00b7 30m"
+              },
+              {
+                "pos": "G",
+                "name": "Chance Mallory",
+                "meta": "14.0p/4.9r/4.8a \u00b7 29m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Elijah Gertrude",
+                "meta": "7.8p/2.0r/1.4a \u00b7 18m"
+              },
+              {
+                "pos": "7M",
+                "name": "Favour Ibe",
+                "meta": "1.2p/0.9r/0.0a \u00b7 5m"
+              },
+              {
+                "pos": "8M",
+                "name": "Kalu Anya",
+                "meta": "2.4p/2.2r/1.5a \u00b7 13m"
+              }
+            ]
+          }
         }
       },
       "v250_model": {
@@ -3942,7 +5238,7 @@
       "game_id": "NCAAB_SYR_FSU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:15:30Z",
+      "locked_at_utc": "2026-12-27T22:45:24Z",
       "away_team": "SYR",
       "home_team": "FSU",
       "away_full_name": "syracuse orange",
@@ -4028,7 +5324,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Sebastian Rancik",
+            "Kam Taylor",
+            "Marcis Ponder",
+            "Anthony Robinson II",
+            "Brandon Bass Jr."
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "F",
+                "name": "Sebastian Rancik",
+                "meta": "21.6p/6.4r/2.2a \u00b7 32m"
+              },
+              {
+                "pos": "G",
+                "name": "Kam Taylor",
+                "meta": "13.0p/3.1r/2.5a \u00b7 29m"
+              },
+              {
+                "pos": "C",
+                "name": "Marcis Ponder",
+                "meta": "7.6p/8.6r/0.1a \u00b7 19m"
+              },
+              {
+                "pos": "G",
+                "name": "Anthony Robinson II",
+                "meta": "11.4p/4.3r/3.6a \u00b7 26m"
+              },
+              {
+                "pos": "G",
+                "name": "Brandon Bass Jr.",
+                "meta": "8.0p/2.0r/0.6a \u00b7 18m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Alex Steen",
+                "meta": "6.1p/4.4r/1.2a \u00b7 17m"
+              },
+              {
+                "pos": "7M",
+                "name": "Jasen Lopez",
+                "meta": "6.6p/1.2r/2.0a \u00b7 16m"
+              },
+              {
+                "pos": "8M",
+                "name": "Martay Barnes",
+                "meta": "5.4p/1.1r/2.0a \u00b7 14m"
+              }
+            ]
+          }
         },
         "away": {
           "games_played": 13,
@@ -4068,7 +5418,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Luke Wilson",
+            "Sadiq White Jr.",
+            "Mark Morano",
+            "Ryan Moesch",
+            "Garwey Dual"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "C",
+                "name": "Luke Wilson",
+                "meta": "8.7p/3.8r/0.9a \u00b7 22m"
+              },
+              {
+                "pos": "F",
+                "name": "Sadiq White Jr.",
+                "meta": "10.9p/7.1r/0.9a \u00b7 24m"
+              },
+              {
+                "pos": "F",
+                "name": "Mark Morano",
+                "meta": "9.5p/1.9r/1.2a \u00b7 22m"
+              },
+              {
+                "pos": "G",
+                "name": "Ryan Moesch",
+                "meta": "13.3p/3.8r/6.6a \u00b7 30m"
+              },
+              {
+                "pos": "G",
+                "name": "Garwey Dual",
+                "meta": "6.3p/2.2r/3.1a \u00b7 22m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Amarri Monroe",
+                "meta": "12.3p/4.6r/1.4a \u00b7 22m"
+              },
+              {
+                "pos": "7M",
+                "name": "Kiyan Anthony",
+                "meta": "10.9p/2.3r/1.5a \u00b7 22m"
+              },
+              {
+                "pos": "8M",
+                "name": "Abdramane Siby",
+                "meta": "4.2p/2.1r/0.2a \u00b7 15m"
+              }
+            ]
+          }
         }
       },
       "v250_model": {
@@ -4284,7 +5688,7 @@
       "game_id": "NCAAB_NCST_MIA_20261230",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:15:30Z",
+      "locked_at_utc": "2026-12-27T22:45:24Z",
       "away_team": "NCST",
       "home_team": "MIA",
       "away_full_name": "north carolina state wolfpack",
@@ -4370,7 +5774,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Acaden Lewis",
+            "Shelton Henderson",
+            "Somto Cyril",
+            "Malik Reneau",
+            "Dante Allen"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "G",
+                "name": "Acaden Lewis",
+                "meta": "10.7p/4.5r/5.7a \u00b7 31m"
+              },
+              {
+                "pos": "F",
+                "name": "Shelton Henderson",
+                "meta": "16.2p/6.6r/3.4a \u00b7 28m"
+              },
+              {
+                "pos": "C",
+                "name": "Somto Cyril",
+                "meta": "8.8p/5.1r/0.7a \u00b7 20m"
+              },
+              {
+                "pos": "F",
+                "name": "Malik Reneau",
+                "meta": "11.2p/4.3r/1.3a \u00b7 20m"
+              },
+              {
+                "pos": "G",
+                "name": "Dante Allen",
+                "meta": "11.7p/4.6r/3.9a \u00b7 27m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Caleb Gaskins",
+                "meta": "10.4p/5.2r/1.7a \u00b7 23m"
+              },
+              {
+                "pos": "7M",
+                "name": "Nick Dorn",
+                "meta": "10.6p/1.8r/0.5a \u00b7 18m"
+              },
+              {
+                "pos": "8M",
+                "name": "Robert Miller III",
+                "meta": "6.3p/4.1r/0.2a \u00b7 15m"
+              }
+            ]
+          }
         },
         "away": {
           "games_played": 14,
@@ -4410,7 +5868,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Paul McNeil Jr.",
+            "Preston Edmead",
+            "Ven-Allen Lubin",
+            "Kyle Evans",
+            "Zymicah Wilkins"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "G",
+                "name": "Paul McNeil Jr.",
+                "meta": "20.4p/4.9r/2.4a \u00b7 34m"
+              },
+              {
+                "pos": "G",
+                "name": "Preston Edmead",
+                "meta": "12.0p/2.4r/5.6a \u00b7 32m"
+              },
+              {
+                "pos": "F",
+                "name": "Ven-Allen Lubin",
+                "meta": "15.2p/8.1r/1.6a \u00b7 30m"
+              },
+              {
+                "pos": "F",
+                "name": "Kyle Evans",
+                "meta": "4.9p/3.8r/1.0a \u00b7 17m"
+              },
+              {
+                "pos": "F",
+                "name": "Zymicah Wilkins",
+                "meta": "8.4p/4.6r/0.8a \u00b7 16m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Darius Adams",
+                "meta": "5.8p/1.9r/2.0a \u00b7 16m"
+              },
+              {
+                "pos": "7M",
+                "name": "R.J. Keene II",
+                "meta": "1.4p/3.6r/0.9a \u00b7 14m"
+              },
+              {
+                "pos": "8M",
+                "name": "Christian Hammond",
+                "meta": "9.7p/3.0r/2.1a \u00b7 24m"
+              }
+            ]
+          }
         }
       },
       "v250_model": {
@@ -4621,7 +6133,7 @@
       "game_id": "NCAAB_SDSU_UCLA_20261230",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:15:30Z",
+      "locked_at_utc": "2026-12-27T22:45:24Z",
       "away_team": "SDSU",
       "home_team": "UCLA",
       "away_full_name": "san diego state aztecs",
@@ -4707,7 +6219,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Nikola Kusturica",
+            "Eric Dailey Jr.",
+            "Jaylen Petty",
+            "Trent Perry",
+            "Xavier Booker"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "F",
+                "name": "Nikola Kusturica",
+                "meta": "12.5p/5.4r/3.4a \u00b7 29m"
+              },
+              {
+                "pos": "F",
+                "name": "Eric Dailey Jr.",
+                "meta": "12.2p/5.7r/2.6a \u00b7 27m"
+              },
+              {
+                "pos": "G",
+                "name": "Jaylen Petty",
+                "meta": "14.0p/4.6r/3.0a \u00b7 30m"
+              },
+              {
+                "pos": "G",
+                "name": "Trent Perry",
+                "meta": "15.6p/4.0r/5.5a \u00b7 28m"
+              },
+              {
+                "pos": "C",
+                "name": "Xavier Booker",
+                "meta": "11.8p/5.9r/1.0a \u00b7 22m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Brandon Williams",
+                "meta": "5.5p/2.6r/1.0a \u00b7 17m"
+              },
+              {
+                "pos": "7M",
+                "name": "Azavier Robinson",
+                "meta": "7.6p/2.3r/1.8a \u00b7 18m"
+              },
+              {
+                "pos": "8M",
+                "name": "Joe Philon III",
+                "meta": "7.4p/4.2r/0.7a \u00b7 21m"
+              }
+            ]
+          }
         },
         "away": {
           "games_played": 12,
@@ -4747,7 +6313,61 @@
           "txn_note": "",
           "txn_alert": false,
           "hc_changed": false,
-          "star_out_lock": false
+          "star_out_lock": false,
+          "starting_lineup": [
+            "Elzie Harrington",
+            "Latrell Davis",
+            "Chance Gladden",
+            "Bear Cherry",
+            "Tae Simmons"
+          ],
+          "forensic_lineup": {
+            "source": "sdv_player_box",
+            "starters": [
+              {
+                "pos": "G",
+                "name": "Elzie Harrington",
+                "meta": "11.6p/3.7r/4.3a \u00b7 29m"
+              },
+              {
+                "pos": "G",
+                "name": "Latrell Davis",
+                "meta": "16.8p/3.5r/2.6a \u00b7 28m"
+              },
+              {
+                "pos": "G",
+                "name": "Chance Gladden",
+                "meta": "9.5p/1.8r/3.8a \u00b7 28m"
+              },
+              {
+                "pos": "F",
+                "name": "Bear Cherry",
+                "meta": "12.1p/5.8r/0.9a \u00b7 25m"
+              },
+              {
+                "pos": "F",
+                "name": "Tae Simmons",
+                "meta": "13.1p/5.7r/1.1a \u00b7 22m"
+              }
+            ],
+            "bench": [
+              {
+                "pos": "6M",
+                "name": "Luka Skoric",
+                "meta": "3.8p/3.4r/0.3a \u00b7 16m"
+              },
+              {
+                "pos": "7M",
+                "name": "Isaiah Sy",
+                "meta": "8.4p/4.0r/1.1a \u00b7 20m"
+              },
+              {
+                "pos": "8M",
+                "name": "Luca Vincini",
+                "meta": "3.2p/3.6r/0.8a \u00b7 13m"
+              }
+            ]
+          }
         }
       },
       "v250_model": {
@@ -77185,7 +78805,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:15:30Z",
+          "locked_at_utc": "2026-12-27T22:45:24Z",
           "vegas_home_sp": 10.5,
           "vegas_tot": 139.5,
           "open_home_sp": 10.5,
@@ -77255,7 +78875,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Ace Buckner",
+                "Cole Certa",
+                "Liutauras Lelevicius",
+                "David Fuchs",
+                "Chase Thompson"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "G",
+                    "name": "Ace Buckner",
+                    "meta": "16.6p/3.7r/3.9a \u00b7 34m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Cole Certa",
+                    "meta": "10.2p/2.5r/2.4a \u00b7 33m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Liutauras Lelevicius",
+                    "meta": "11.0p/6.0r/1.6a \u00b7 30m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "David Fuchs",
+                    "meta": "7.3p/4.2r/1.0a \u00b7 18m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Chase Thompson",
+                    "meta": "7.3p/3.1r/1.5a \u00b7 28m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Dylan Faulkner",
+                    "meta": "10.2p/6.6r/2.1a \u00b7 27m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Honor Huff",
+                    "meta": "7.5p/4.0r/2.5a \u00b7 30m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Dallas Thomas",
+                    "meta": "4.6p/2.1r/0.5a \u00b7 19m"
+                  }
+                ]
+              }
             },
             "away": {
               "games_played": 13,
@@ -77295,7 +78969,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Sam Lewis",
+                "Thijs De Ridder",
+                "Nolan Adekunle",
+                "Johann Grunloh",
+                "Chance Mallory"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "G",
+                    "name": "Sam Lewis",
+                    "meta": "16.1p/4.3r/2.1a \u00b7 28m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Thijs De Ridder",
+                    "meta": "14.2p/7.3r/2.3a \u00b7 28m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Nolan Adekunle",
+                    "meta": "7.0p/3.2r/1.6a \u00b7 23m"
+                  },
+                  {
+                    "pos": "C",
+                    "name": "Johann Grunloh",
+                    "meta": "11.3p/7.5r/2.0a \u00b7 30m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Chance Mallory",
+                    "meta": "14.0p/4.9r/4.8a \u00b7 29m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Elijah Gertrude",
+                    "meta": "7.8p/2.0r/1.4a \u00b7 18m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Favour Ibe",
+                    "meta": "1.2p/0.9r/0.0a \u00b7 5m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Kalu Anya",
+                    "meta": "2.4p/2.2r/1.5a \u00b7 13m"
+                  }
+                ]
+              }
             }
           },
           "v250_model": {
@@ -77448,7 +79176,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:15:30Z",
+          "locked_at_utc": "2026-12-27T22:45:24Z",
           "vegas_home_sp": -20.5,
           "vegas_tot": 152.5,
           "open_home_sp": -19.5,
@@ -77518,7 +79246,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Donovan Dent",
+                "Skyy Clark",
+                "Mo Dioubate",
+                "Saliou Niang",
+                "Brice Dessert"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "G",
+                    "name": "Donovan Dent",
+                    "meta": "15.3p/2.3r/8.5a \u00b7 35m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Skyy Clark",
+                    "meta": "11.6p/2.7r/2.2a \u00b7 32m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Mo Dioubate",
+                    "meta": "14.5p/7.0r/1.0a \u00b7 25m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Saliou Niang",
+                    "meta": "8.0p/5.0r/1.8a \u00b7 24m"
+                  },
+                  {
+                    "pos": "C",
+                    "name": "Brice Dessert",
+                    "meta": "9.8p/4.8r/0.6a \u00b7 19m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Abdi Bashir Jr.",
+                    "meta": "11.7p/2.0r/1.4a \u00b7 23m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Michael Ruzic",
+                    "meta": "12.1p/7.1r/1.4a \u00b7 23m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Divine Ugochukwu",
+                    "meta": "5.6p/1.6r/0.8a \u00b7 20m"
+                  }
+                ]
+              }
             },
             "away": {
               "games_played": 14,
@@ -77558,7 +79340,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Lazerek Houston",
+                "Jaylen Harrell",
+                "Ronnie Harrison",
+                "Sebastian Akins",
+                "Ladji Dembele"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "G",
+                    "name": "Lazerek Houston",
+                    "meta": "10.3p/2.9r/4.0a \u00b7 28m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Jaylen Harrell",
+                    "meta": "11.7p/3.1r/1.7a \u00b7 26m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Ronnie Harrison",
+                    "meta": "10.0p/6.7r/1.8a \u00b7 27m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Sebastian Akins",
+                    "meta": "8.7p/2.0r/2.9a \u00b7 20m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Ladji Dembele",
+                    "meta": "5.2p/3.3r/0.5a \u00b7 16m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Jamari Phillips",
+                    "meta": "10.0p/3.0r/1.1a \u00b7 22m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Mohamed Sankhe",
+                    "meta": "2.8p/4.3r/0.5a \u00b7 12m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Tyler Kropp",
+                    "meta": "6.2p/3.7r/0.3a \u00b7 17m"
+                  }
+                ]
+              }
             }
           },
           "v250_model": {
@@ -77711,7 +79547,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:15:30Z",
+          "locked_at_utc": "2026-12-27T22:45:24Z",
           "vegas_home_sp": -14.5,
           "vegas_tot": 158.5,
           "open_home_sp": -12.5,
@@ -77781,7 +79617,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Nikola Dzepina",
+                "Ryan Beasley",
+                "Steele Venters",
+                "LeJuan Watts",
+                "Lathan Sommerville"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "F",
+                    "name": "Nikola Dzepina",
+                    "meta": "12.3p/5.0r/2.2a \u00b7 30m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Ryan Beasley",
+                    "meta": "12.8p/4.3r/4.4a \u00b7 34m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Steele Venters",
+                    "meta": "10.0p/3.5r/1.1a \u00b7 23m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "LeJuan Watts",
+                    "meta": "17.7p/6.7r/2.4a \u00b7 30m"
+                  },
+                  {
+                    "pos": "C",
+                    "name": "Lathan Sommerville",
+                    "meta": "7.5p/6.0r/0.5a \u00b7 22m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Tayshawn Comer",
+                    "meta": "5.3p/1.8r/2.8a \u00b7 24m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Wesley Yates III",
+                    "meta": "8.4p/2.4r/1.4a \u00b7 22m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Jasir Rencher",
+                    "meta": "2.9p/0.9r/0.4a \u00b7 11m"
+                  }
+                ]
+              }
             },
             "away": {
               "games_played": 10,
@@ -77821,7 +79711,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Mateen Rafiq",
+                "Jacob Beccles",
+                "Quinn Gibson",
+                "Kaspar Sepp",
+                "Anthony Nimani"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "G",
+                    "name": "Mateen Rafiq",
+                    "meta": "12.3p/2.2r/1.4a \u00b7 22m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Jacob Beccles",
+                    "meta": "9.7p/1.5r/1.8a \u00b7 21m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Quinn Gibson",
+                    "meta": "8.3p/5.9r/1.8a \u00b7 21m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Kaspar Sepp",
+                    "meta": "7.5p/5.2r/4.8a \u00b7 21m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Anthony Nimani",
+                    "meta": "9.8p/2.3r/2.8a \u00b7 25m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Gioacchino Panzini",
+                    "meta": "2.9p/4.6r/1.7a \u00b7 14m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Mikehi Williams",
+                    "meta": "7.7p/2.9r/0.7a \u00b7 19m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Ryan Burbach",
+                    "meta": "6.4p/3.6r/0.8a \u00b7 16m"
+                  }
+                ]
+              }
             }
           },
           "v250_model": {
@@ -77974,7 +79918,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:15:30Z",
+          "locked_at_utc": "2026-12-27T22:45:24Z",
           "vegas_home_sp": -16.5,
           "vegas_tot": 153.5,
           "open_home_sp": -16.5,
@@ -78044,7 +79988,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Josh Hubbard",
+                "Kimani Hamilton",
+                "ND Okafor",
+                "RJ Johnson",
+                "Thomas Bassong"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "G",
+                    "name": "Josh Hubbard",
+                    "meta": "17.8p/2.0r/3.5a \u00b7 32m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Kimani Hamilton",
+                    "meta": "7.2p/5.8r/1.5a \u00b7 23m"
+                  },
+                  {
+                    "pos": "C",
+                    "name": "ND Okafor",
+                    "meta": "2.8p/3.1r/0.4a \u00b7 12m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "RJ Johnson",
+                    "meta": "10.7p/3.2r/1.8a \u00b7 25m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Thomas Bassong",
+                    "meta": "8.7p/5.1r/1.1a \u00b7 20m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "King Grace",
+                    "meta": "12.2p/3.8r/1.2a \u00b7 20m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Tajuan Simpkins",
+                    "meta": "6.9p/2.2r/1.7a \u00b7 20m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Tristan Reed",
+                    "meta": "7.5p/7.5r/0.8a \u00b7 19m"
+                  }
+                ]
+              }
             },
             "away": {
               "games_played": 13,
@@ -78084,7 +80082,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Lance Waddles",
+                "Rashawn Inglemon",
+                "AJ Wright Jr.",
+                "Nordin Kapic",
+                "Sentinel Moore"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "G",
+                    "name": "Lance Waddles",
+                    "meta": "18.3p/5.2r/1.7a \u00b7 34m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Rashawn Inglemon",
+                    "meta": "18.0p/2.6r/2.2a \u00b7 34m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "AJ Wright Jr.",
+                    "meta": "5.3p/2.4r/5.5a \u00b7 32m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Nordin Kapic",
+                    "meta": "12.1p/5.8r/2.8a \u00b7 28m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Sentinel Moore",
+                    "meta": "5.4p/4.0r/1.0a \u00b7 19m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Jack Browder",
+                    "meta": "13.5p/4.7r/2.2a \u00b7 34m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Luka Savanovic",
+                    "meta": "1.7p/1.7r/0.6a \u00b7 11m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Karim Rtail",
+                    "meta": "6.5p/4.5r/0.8a \u00b7 20m"
+                  }
+                ]
+              }
             }
           },
           "v250_model": {
@@ -78162,31 +80214,31 @@
         "spread_record": {
           "pick_team": "ULM",
           "is_home": false,
-          "pick_label": "ULM +26.5",
-          "vegas_line": 26.5,
+          "pick_label": "ULM +27.5",
+          "vegas_line": 27.5,
           "odds": -110,
           "open_line": 24.5,
           "posted_line": 24.5,
-          "steam_pts": -2.0,
+          "steam_pts": -3.0,
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": 17.18,
-          "tip_win_pct": 69.4,
-          "tip_ev_pct": 32.54,
+          "tip_win_pct": 71.3,
+          "tip_ev_pct": 36.05,
           "bd_proj": 18.23,
-          "bd_win_pct": 67.4,
-          "bd_ev_pct": 28.73,
+          "bd_win_pct": 69.3,
+          "bd_ev_pct": 32.36,
           "tier_badge": "DIVERGENCE",
           "conv_tier": "DIVERGENCE",
-          "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (9.3 pts)",
+          "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (10.3 pts)",
           "is_tier_a": false,
           "is_p1_elite": false,
           "is_x5": false,
-          "safe_floor_line": 30.5,
-          "safe_floor_label": "Alt +30.5 (-185)",
-          "safe_floor_win_pct": 74.6,
-          "ceiling_line": 23.5,
-          "bd_alt_label": "Alt +23.5 (+145)",
+          "safe_floor_line": 31.5,
+          "safe_floor_label": "Alt +31.5 (-185)",
+          "safe_floor_win_pct": 76.3,
+          "ceiling_line": 24.5,
+          "bd_alt_label": "Alt +24.5 (+145)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -78237,8 +80289,8 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:15:30Z",
-          "vegas_home_sp": -26.5,
+          "locked_at_utc": "2026-12-27T22:45:24Z",
+          "vegas_home_sp": -27.5,
           "vegas_tot": 143.5,
           "open_home_sp": -24.5,
           "open_tot": 144.5,
@@ -78307,7 +80359,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Derrion Reid",
+                "Pop Isaacs",
+                "Xzayvier Brown",
+                "B.J. Edwards",
+                "Kai Rogers"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "F",
+                    "name": "Derrion Reid",
+                    "meta": "12.5p/5.3r/1.1a \u00b7 28m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Pop Isaacs",
+                    "meta": "11.3p/3.5r/3.3a \u00b7 28m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Xzayvier Brown",
+                    "meta": "15.2p/3.7r/4.5a \u00b7 32m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "B.J. Edwards",
+                    "meta": "12.2p/4.2r/2.1a \u00b7 30m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Kai Rogers",
+                    "meta": "4.0p/3.3r/1.0a \u00b7 20m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Khani Rooths",
+                    "meta": "5.5p/3.5r/0.9a \u00b7 21m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Dayton Forsythe",
+                    "meta": "6.1p/1.0r/1.8a \u00b7 16m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Tae Davis",
+                    "meta": "4.0p/1.0r/0.0a \u00b7 17m"
+                  }
+                ]
+              }
             },
             "away": {
               "games_played": 13,
@@ -78347,14 +80453,68 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Dayjaun Anderson",
+                "Phillip Tillman",
+                "Lance Carr",
+                "Ziyade Ndancky",
+                "Jean Lafleur"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "G",
+                    "name": "Dayjaun Anderson",
+                    "meta": "18.1p/5.8r/2.3a \u00b7 34m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Phillip Tillman",
+                    "meta": "10.5p/3.1r/2.8a \u00b7 29m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Lance Carr",
+                    "meta": "4.5p/5.0r/0.8a \u00b7 22m"
+                  },
+                  {
+                    "pos": "C",
+                    "name": "Ziyade Ndancky",
+                    "meta": "8.5p/3.8r/0.2a \u00b7 19m"
+                  },
+                  {
+                    "pos": "C",
+                    "name": "Jean Lafleur",
+                    "meta": "3.6p/3.8r/0.0a \u00b7 11m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Robert Cowherd",
+                    "meta": "5.2p/3.2r/0.9a \u00b7 20m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Mike White",
+                    "meta": "3.1p/3.2r/2.7a \u00b7 20m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Grant Chamberlain",
+                    "meta": "4.9p/1.4r/0.2a \u00b7 9m"
+                  }
+                ]
+              }
             }
           },
           "v250_model": {
             "postseason_regime": "REGULAR",
             "fair_home_sp": -17.18,
             "fair_home_bd": -18.23,
-            "vegas_home_sp": -26.5,
+            "vegas_home_sp": -27.5,
             "fair_tot": 138.5,
             "fair_tot_bd": 138.5,
             "vegas_tot": 143.5,
@@ -78366,17 +80526,17 @@
             "slow_pace": 66.0,
             "pick_home": false,
             "pick_team": "ULM",
-            "pick_line": 26.5,
+            "pick_line": 27.5,
             "pick_fair": 17.18,
-            "sp_win_prob": 0.6943,
-            "sp_ev_pct": 32.54,
+            "sp_win_prob": 0.7126,
+            "sp_ev_pct": 36.05,
             "sp_tier": "DIVERGENCE",
             "conv_tier": "DIVERGENCE",
-            "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (9.3 pts)",
+            "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (10.3 pts)",
             "conv_priority": 0.0,
             "hot_streak_veto": false,
             "reverse_steam_veto": false,
-            "steam_for_pick": -2.0,
+            "steam_for_pick": -3.0,
             "pz_edge_home": 0.832,
             "is_mature": true,
             "min_gp": 13,
@@ -78392,11 +80552,11 @@
             "tot_is_gold_mine": false,
             "tot_is_apex_stack": false,
             "safe_cushion": {
-              "alt_line": 30.5,
+              "alt_line": 31.5,
               "alt_odds": -185,
-              "alt_prob_pct": 74.6,
-              "alt_ev_pct": 14.99,
-              "alt_label": "Alt +30.5 (-185)"
+              "alt_prob_pct": 76.3,
+              "alt_ev_pct": 17.5,
+              "alt_label": "Alt +31.5 (-185)"
             }
           }
         }
@@ -78500,7 +80660,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:15:30Z",
+          "locked_at_utc": "2026-12-27T22:45:24Z",
           "vegas_home_sp": 1.5,
           "vegas_tot": 159.5,
           "open_home_sp": -1.5,
@@ -78570,7 +80730,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Sebastian Rancik",
+                "Kam Taylor",
+                "Marcis Ponder",
+                "Anthony Robinson II",
+                "Brandon Bass Jr."
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "F",
+                    "name": "Sebastian Rancik",
+                    "meta": "21.6p/6.4r/2.2a \u00b7 32m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Kam Taylor",
+                    "meta": "13.0p/3.1r/2.5a \u00b7 29m"
+                  },
+                  {
+                    "pos": "C",
+                    "name": "Marcis Ponder",
+                    "meta": "7.6p/8.6r/0.1a \u00b7 19m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Anthony Robinson II",
+                    "meta": "11.4p/4.3r/3.6a \u00b7 26m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Brandon Bass Jr.",
+                    "meta": "8.0p/2.0r/0.6a \u00b7 18m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Alex Steen",
+                    "meta": "6.1p/4.4r/1.2a \u00b7 17m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Jasen Lopez",
+                    "meta": "6.6p/1.2r/2.0a \u00b7 16m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Martay Barnes",
+                    "meta": "5.4p/1.1r/2.0a \u00b7 14m"
+                  }
+                ]
+              }
             },
             "away": {
               "games_played": 13,
@@ -78610,7 +80824,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Luke Wilson",
+                "Sadiq White Jr.",
+                "Mark Morano",
+                "Ryan Moesch",
+                "Garwey Dual"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "C",
+                    "name": "Luke Wilson",
+                    "meta": "8.7p/3.8r/0.9a \u00b7 22m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Sadiq White Jr.",
+                    "meta": "10.9p/7.1r/0.9a \u00b7 24m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Mark Morano",
+                    "meta": "9.5p/1.9r/1.2a \u00b7 22m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Ryan Moesch",
+                    "meta": "13.3p/3.8r/6.6a \u00b7 30m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Garwey Dual",
+                    "meta": "6.3p/2.2r/3.1a \u00b7 22m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Amarri Monroe",
+                    "meta": "12.3p/4.6r/1.4a \u00b7 22m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Kiyan Anthony",
+                    "meta": "10.9p/2.3r/1.5a \u00b7 22m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Abdramane Siby",
+                    "meta": "4.2p/2.1r/0.2a \u00b7 15m"
+                  }
+                ]
+              }
             }
           },
           "v250_model": {
@@ -78763,7 +81031,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:15:30Z",
+          "locked_at_utc": "2026-12-27T22:45:24Z",
           "vegas_home_sp": -13.5,
           "vegas_tot": 144.5,
           "open_home_sp": -16.5,
@@ -78833,7 +81101,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Zacch Wiggins",
+                "Bubu Benjamin",
+                "Adante' Holiman",
+                "Kylan Howze",
+                "Jared Turner"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "G",
+                    "name": "Zacch Wiggins",
+                    "meta": "14.9p/4.9r/3.0a \u00b7 33m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Bubu Benjamin",
+                    "meta": "11.7p/3.4r/1.4a \u00b7 28m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Adante' Holiman",
+                    "meta": "11.6p/0.9r/2.1a \u00b7 27m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Kylan Howze",
+                    "meta": "7.3p/6.4r/0.9a \u00b7 21m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Jared Turner",
+                    "meta": "8.2p/5.5r/0.4a \u00b7 28m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Khoi Thurmon",
+                    "meta": "4.6p/1.4r/3.1a \u00b7 17m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Jotham Nweke",
+                    "meta": "4.4p/3.0r/0.4a \u00b7 12m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Scottie Hubbard",
+                    "meta": "3.9p/2.1r/0.4a \u00b7 12m"
+                  }
+                ]
+              }
             },
             "away": {
               "games_played": 12,
@@ -78873,7 +81195,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Anthony Ruffolo",
+                "Jackson Crawford",
+                "Jacob Taylor",
+                "Lase Olalere",
+                "DJ Hubbard"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "G",
+                    "name": "Anthony Ruffolo",
+                    "meta": "20.9p/7.3r/4.4a \u00b7 33m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Jackson Crawford",
+                    "meta": "10.7p/2.9r/2.7a \u00b7 29m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Jacob Taylor",
+                    "meta": "6.7p/3.9r/2.6a \u00b7 29m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Lase Olalere",
+                    "meta": "9.2p/7.4r/1.2a \u00b7 24m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "DJ Hubbard",
+                    "meta": "9.4p/4.4r/2.7a \u00b7 29m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Alex Harper",
+                    "meta": "6.4p/2.7r/1.5a \u00b7 20m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Tito Deng",
+                    "meta": "8.9p/6.8r/1.4a \u00b7 18m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Jefferson McLamb",
+                    "meta": "9.6p/2.0r/0.7a \u00b7 20m"
+                  }
+                ]
+              }
             }
           },
           "v250_model": {
@@ -79026,7 +81402,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:15:30Z",
+          "locked_at_utc": "2026-12-27T22:45:24Z",
           "vegas_home_sp": -34.5,
           "vegas_tot": 142.5,
           "open_home_sp": -33.5,
@@ -79096,7 +81472,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Adam Clark",
+                "Ilias Kamardine",
+                "Corey Stephenson",
+                "Patton Pinkins",
+                "Roman Siulepa"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "G",
+                    "name": "Adam Clark",
+                    "meta": "14.7p/3.5r/4.9a \u00b7 31m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Ilias Kamardine",
+                    "meta": "8.4p/2.9r/4.1a \u00b7 28m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Corey Stephenson",
+                    "meta": "14.6p/4.8r/1.6a \u00b7 26m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Patton Pinkins",
+                    "meta": "9.3p/2.1r/1.6a \u00b7 25m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Roman Siulepa",
+                    "meta": "4.5p/4.5r/0.9a \u00b7 15m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Micah Handlogten",
+                    "meta": "4.3p/5.0r/1.3a \u00b7 17m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Ben Henshall",
+                    "meta": "11.8p/2.2r/3.4a \u00b7 24m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Santiago Trouet",
+                    "meta": "10.7p/5.4r/1.6a \u00b7 21m"
+                  }
+                ]
+              }
             },
             "away": {
               "games_played": 13,
@@ -79136,7 +81566,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Nikk Williams",
+                "Dorian McMillian",
+                "Mike Williams",
+                "Daeshun Ruffin",
+                "Delyle Williams"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "F",
+                    "name": "Nikk Williams",
+                    "meta": "4.8p/3.8r/0.8a \u00b7 18m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Dorian McMillian",
+                    "meta": "11.6p/3.4r/1.1a \u00b7 32m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Mike Williams",
+                    "meta": "13.6p/2.9r/2.1a \u00b7 29m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Daeshun Ruffin",
+                    "meta": "8.9p/1.5r/2.2a \u00b7 26m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Delyle Williams",
+                    "meta": "2.2p/2.3r/0.2a \u00b7 17m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "AT Manyuon",
+                    "meta": "6.0p/1.5r/0.7a \u00b7 16m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Chip Brunt",
+                    "meta": "3.1p/1.5r/1.2a \u00b7 13m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Jayden Williams",
+                    "meta": "3.1p/2.0r/0.2a \u00b7 9m"
+                  }
+                ]
+              }
             }
           },
           "v250_model": {
@@ -79289,7 +81773,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:15:30Z",
+          "locked_at_utc": "2026-12-27T22:45:24Z",
           "vegas_home_sp": -30.5,
           "vegas_tot": 147.5,
           "open_home_sp": -32.5,
@@ -79359,7 +81843,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Milan Momcilovic",
+                "Zoom Diallo",
+                "Alex Wilkins",
+                "Malachi Moreno",
+                "Ousmane N'Diaye"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "F",
+                    "name": "Milan Momcilovic",
+                    "meta": "14.8p/4.2r/2.2a \u00b7 34m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Zoom Diallo",
+                    "meta": "12.4p/3.4r/3.4a \u00b7 27m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Alex Wilkins",
+                    "meta": "9.8p/1.3r/2.4a \u00b7 24m"
+                  },
+                  {
+                    "pos": "C",
+                    "name": "Malachi Moreno",
+                    "meta": "16.3p/9.8r/3.2a \u00b7 29m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Ousmane N'Diaye",
+                    "meta": "4.1p/3.1r/0.5a \u00b7 16m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Kam Williams",
+                    "meta": "7.9p/3.2r/1.5a \u00b7 20m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Franck Kepnang",
+                    "meta": "3.2p/2.0r/0.2a \u00b7 10m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Mason Williams",
+                    "meta": "7.7p/2.2r/2.7a \u00b7 20m"
+                  }
+                ]
+              }
             },
             "away": {
               "games_played": 11,
@@ -79399,7 +81937,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Seth Brown",
+                "Sam Nosakhare",
+                "Mikhail Pocknett",
+                "Rue Wells",
+                "DJ Daniel"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "G",
+                    "name": "Seth Brown",
+                    "meta": "15.2p/2.6r/0.9a \u00b7 27m"
+                  },
+                  {
+                    "pos": "C",
+                    "name": "Sam Nosakhare",
+                    "meta": "2.5p/7.1r/0.3a \u00b7 26m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Mikhail Pocknett",
+                    "meta": "10.5p/5.7r/1.7a \u00b7 24m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Rue Wells",
+                    "meta": "5.9p/2.1r/1.2a \u00b7 22m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "DJ Daniel",
+                    "meta": "5.8p/2.4r/1.2a \u00b7 17m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Jamias Ferere",
+                    "meta": "10.6p/2.6r/0.9a \u00b7 19m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Ace Talbert",
+                    "meta": "5.9p/1.2r/1.6a \u00b7 21m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Jackson Skipper",
+                    "meta": "7.4p/3.1r/1.2a \u00b7 20m"
+                  }
+                ]
+              }
             }
           },
           "v250_model": {
@@ -79552,7 +82144,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:15:30Z",
+          "locked_at_utc": "2026-12-27T22:45:24Z",
           "vegas_home_sp": -7.5,
           "vegas_tot": 143.5,
           "open_home_sp": -8.5,
@@ -79622,7 +82214,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Leroy Kelly IV",
+                "TJ Cope",
+                "Franck Emmou",
+                "Josh Hayes",
+                "Kade Douglas"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "G",
+                    "name": "Leroy Kelly IV",
+                    "meta": "11.7p/6.6r/3.1a \u00b7 33m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "TJ Cope",
+                    "meta": "10.7p/4.3r/1.7a \u00b7 27m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Franck Emmou",
+                    "meta": "13.0p/2.6r/3.8a \u00b7 31m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Josh Hayes",
+                    "meta": "6.2p/5.4r/0.3a \u00b7 20m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Kade Douglas",
+                    "meta": "5.0p/1.5r/1.3a \u00b7 20m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Caleb Blackwell",
+                    "meta": "13.7p/2.3r/5.0a \u00b7 31m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Adrian Shackleton",
+                    "meta": "4.3p/2.5r/2.4a \u00b7 23m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Trey Harris III",
+                    "meta": "8.6p/3.3r/0.8a \u00b7 23m"
+                  }
+                ]
+              }
             },
             "away": {
               "games_played": 12,
@@ -79662,7 +82308,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Isaiah Alexander",
+                "Sano Rutatika",
+                "DJ Shine",
+                "Alex Godley Jr.",
+                "Eze Wali"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "F",
+                    "name": "Isaiah Alexander",
+                    "meta": "7.1p/4.9r/1.6a \u00b7 26m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Sano Rutatika",
+                    "meta": "4.9p/3.2r/0.7a \u00b7 20m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "DJ Shine",
+                    "meta": "17.3p/2.3r/3.0a \u00b7 27m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Alex Godley Jr.",
+                    "meta": "9.4p/2.7r/0.8a \u00b7 22m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Eze Wali",
+                    "meta": "5.8p/2.3r/1.7a \u00b7 22m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Christian Valarezo",
+                    "meta": "4.3p/1.7r/1.9a \u00b7 18m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Daylon Dickerson",
+                    "meta": "9.5p/4.6r/1.4a \u00b7 21m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Christian Monroe",
+                    "meta": "7.8p/1.8r/1.2a \u00b7 14m"
+                  }
+                ]
+              }
             }
           },
           "v250_model": {
@@ -79815,7 +82515,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:15:30Z",
+          "locked_at_utc": "2026-12-27T22:45:24Z",
           "vegas_home_sp": -36.5,
           "vegas_tot": 150.5,
           "open_home_sp": -38.5,
@@ -79885,7 +82585,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Derek Dixon",
+                "Caleb Holt",
+                "Motiejus Krivas",
+                "Ivan Kharchenkov",
+                "JJ Mandaquit"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "G",
+                    "name": "Derek Dixon",
+                    "meta": "11.5p/1.8r/2.2a \u00b7 31m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Caleb Holt",
+                    "meta": "20.5p/6.6r/1.4a \u00b7 29m"
+                  },
+                  {
+                    "pos": "C",
+                    "name": "Motiejus Krivas",
+                    "meta": "21.3p/10.6r/2.8a \u00b7 29m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Ivan Kharchenkov",
+                    "meta": "20.0p/7.2r/5.1a \u00b7 33m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "JJ Mandaquit",
+                    "meta": "7.5p/3.2r/3.8a \u00b7 31m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Bryce James",
+                    "meta": "2.8p/0.4r/0.6a \u00b7 10m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Ugnius Jarusevicius",
+                    "meta": "1.1p/1.9r/0.3a \u00b7 9m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Maksim Brnovic",
+                    "meta": "3.6p/2.5r/1.0a \u00b7 15m"
+                  }
+                ]
+              }
             },
             "away": {
               "games_played": 13,
@@ -79925,7 +82679,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Godswill Erheriene",
+                "D'Arrae Goodwin",
+                "Ismail Habib",
+                "Krisnan-Cole Ioane",
+                "Jayden Thomas"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "F",
+                    "name": "Godswill Erheriene",
+                    "meta": "13.4p/7.6r/0.8a \u00b7 30m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "D'Arrae Goodwin",
+                    "meta": "11.4p/5.7r/1.1a \u00b7 29m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Ismail Habib",
+                    "meta": "12.5p/3.3r/1.7a \u00b7 32m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Krisnan-Cole Ioane",
+                    "meta": "2.9p/4.3r/1.0a \u00b7 20m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Jayden Thomas",
+                    "meta": "6.6p/1.5r/1.1a \u00b7 16m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Brandon McCreesh",
+                    "meta": "8.3p/2.0r/1.5a \u00b7 29m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Mekhi Connor",
+                    "meta": "5.2p/1.8r/4.2a \u00b7 23m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Max Garcia-Plata",
+                    "meta": "4.5p/2.4r/0.7a \u00b7 14m"
+                  }
+                ]
+              }
             }
           },
           "v250_model": {
@@ -80078,7 +82886,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:15:30Z",
+          "locked_at_utc": "2026-12-27T22:45:24Z",
           "vegas_home_sp": -10.5,
           "vegas_tot": 155.5,
           "open_home_sp": -10.5,
@@ -80148,7 +82956,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Acaden Lewis",
+                "Shelton Henderson",
+                "Somto Cyril",
+                "Malik Reneau",
+                "Dante Allen"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "G",
+                    "name": "Acaden Lewis",
+                    "meta": "10.7p/4.5r/5.7a \u00b7 31m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Shelton Henderson",
+                    "meta": "16.2p/6.6r/3.4a \u00b7 28m"
+                  },
+                  {
+                    "pos": "C",
+                    "name": "Somto Cyril",
+                    "meta": "8.8p/5.1r/0.7a \u00b7 20m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Malik Reneau",
+                    "meta": "11.2p/4.3r/1.3a \u00b7 20m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Dante Allen",
+                    "meta": "11.7p/4.6r/3.9a \u00b7 27m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Caleb Gaskins",
+                    "meta": "10.4p/5.2r/1.7a \u00b7 23m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Nick Dorn",
+                    "meta": "10.6p/1.8r/0.5a \u00b7 18m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Robert Miller III",
+                    "meta": "6.3p/4.1r/0.2a \u00b7 15m"
+                  }
+                ]
+              }
             },
             "away": {
               "games_played": 14,
@@ -80188,7 +83050,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Paul McNeil Jr.",
+                "Preston Edmead",
+                "Ven-Allen Lubin",
+                "Kyle Evans",
+                "Zymicah Wilkins"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "G",
+                    "name": "Paul McNeil Jr.",
+                    "meta": "20.4p/4.9r/2.4a \u00b7 34m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Preston Edmead",
+                    "meta": "12.0p/2.4r/5.6a \u00b7 32m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Ven-Allen Lubin",
+                    "meta": "15.2p/8.1r/1.6a \u00b7 30m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Kyle Evans",
+                    "meta": "4.9p/3.8r/1.0a \u00b7 17m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Zymicah Wilkins",
+                    "meta": "8.4p/4.6r/0.8a \u00b7 16m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Darius Adams",
+                    "meta": "5.8p/1.9r/2.0a \u00b7 16m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "R.J. Keene II",
+                    "meta": "1.4p/3.6r/0.9a \u00b7 14m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Christian Hammond",
+                    "meta": "9.7p/3.0r/2.1a \u00b7 24m"
+                  }
+                ]
+              }
             }
           },
           "v250_model": {
@@ -80341,7 +83257,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:15:30Z",
+          "locked_at_utc": "2026-12-27T22:45:24Z",
           "vegas_home_sp": -35.5,
           "vegas_tot": 135.5,
           "open_home_sp": -36.5,
@@ -80411,7 +83327,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Cruz Davis",
+                "Dra Gibbs-Lawhorn",
+                "Darrion Williams",
+                "Donovan Atwell",
+                "Jamichael Stillwell"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "G",
+                    "name": "Cruz Davis",
+                    "meta": "12.4p/4.2r/4.6a \u00b7 34m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Dra Gibbs-Lawhorn",
+                    "meta": "14.1p/2.8r/2.0a \u00b7 28m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Darrion Williams",
+                    "meta": "8.3p/5.0r/2.6a \u00b7 28m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Donovan Atwell",
+                    "meta": "9.1p/2.1r/1.0a \u00b7 28m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Jamichael Stillwell",
+                    "meta": "9.5p/8.3r/0.9a \u00b7 27m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Bassala Bagayoko",
+                    "meta": "2.6p/3.1r/0.0a \u00b7 12m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Damarion Dennis",
+                    "meta": "9.9p/2.9r/1.3a \u00b7 22m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Josiah Moseley",
+                    "meta": "5.2p/3.8r/0.6a \u00b7 15m"
+                  }
+                ]
+              }
             },
             "away": {
               "games_played": 12,
@@ -80451,7 +83421,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Tymias Williams",
+                "Caleb Cameron",
+                "Gabriel Martinez",
+                "Eli Pippins",
+                "AJ Abrams"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "F",
+                    "name": "Tymias Williams",
+                    "meta": "11.8p/6.2r/1.2a \u00b7 34m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Caleb Cameron",
+                    "meta": "8.7p/4.8r/1.9a \u00b7 31m"
+                  },
+                  {
+                    "pos": "PF",
+                    "name": "Gabriel Martinez",
+                    "meta": "6.9p/3.8r/0.2a \u00b7 27m"
+                  },
+                  {
+                    "pos": "PG",
+                    "name": "Eli Pippins",
+                    "meta": "7.2p/1.8r/4.1a \u00b7 27m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "AJ Abrams",
+                    "meta": "10.4p/2.5r/0.8a \u00b7 25m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Tory James Jr.",
+                    "meta": "5.6p/1.4r/0.3a \u00b7 22m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Matt Anglo",
+                    "meta": "10.5p/2.0r/1.6a \u00b7 25m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Mykayle McCoy",
+                    "meta": "6.0p/6.3r/2.0a \u00b7 24m"
+                  }
+                ]
+              }
             }
           },
           "v250_model": {
@@ -80604,7 +83628,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:15:30Z",
+          "locked_at_utc": "2026-12-27T22:45:24Z",
           "vegas_home_sp": -9.5,
           "vegas_tot": 148.5,
           "open_home_sp": -9.5,
@@ -80674,7 +83698,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Nikola Kusturica",
+                "Eric Dailey Jr.",
+                "Jaylen Petty",
+                "Trent Perry",
+                "Xavier Booker"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "F",
+                    "name": "Nikola Kusturica",
+                    "meta": "12.5p/5.4r/3.4a \u00b7 29m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Eric Dailey Jr.",
+                    "meta": "12.2p/5.7r/2.6a \u00b7 27m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Jaylen Petty",
+                    "meta": "14.0p/4.6r/3.0a \u00b7 30m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Trent Perry",
+                    "meta": "15.6p/4.0r/5.5a \u00b7 28m"
+                  },
+                  {
+                    "pos": "C",
+                    "name": "Xavier Booker",
+                    "meta": "11.8p/5.9r/1.0a \u00b7 22m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Brandon Williams",
+                    "meta": "5.5p/2.6r/1.0a \u00b7 17m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Azavier Robinson",
+                    "meta": "7.6p/2.3r/1.8a \u00b7 18m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Joe Philon III",
+                    "meta": "7.4p/4.2r/0.7a \u00b7 21m"
+                  }
+                ]
+              }
             },
             "away": {
               "games_played": 12,
@@ -80714,7 +83792,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Elzie Harrington",
+                "Latrell Davis",
+                "Chance Gladden",
+                "Bear Cherry",
+                "Tae Simmons"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "G",
+                    "name": "Elzie Harrington",
+                    "meta": "11.6p/3.7r/4.3a \u00b7 29m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Latrell Davis",
+                    "meta": "16.8p/3.5r/2.6a \u00b7 28m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Chance Gladden",
+                    "meta": "9.5p/1.8r/3.8a \u00b7 28m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Bear Cherry",
+                    "meta": "12.1p/5.8r/0.9a \u00b7 25m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Tae Simmons",
+                    "meta": "13.1p/5.7r/1.1a \u00b7 22m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Luka Skoric",
+                    "meta": "3.8p/3.4r/0.3a \u00b7 16m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Isaiah Sy",
+                    "meta": "8.4p/4.0r/1.1a \u00b7 20m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Luca Vincini",
+                    "meta": "3.2p/3.6r/0.8a \u00b7 13m"
+                  }
+                ]
+              }
             }
           },
           "v250_model": {
@@ -80867,7 +83999,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:15:30Z",
+          "locked_at_utc": "2026-12-27T22:45:24Z",
           "vegas_home_sp": -14.5,
           "vegas_tot": 156.5,
           "open_home_sp": -13.5,
@@ -80937,7 +84069,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Cole McCormick",
+                "Luke Moore",
+                "Ty Robinson",
+                "Malchiah Marable",
+                "Tucker Anderson"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "G",
+                    "name": "Cole McCormick",
+                    "meta": "7.4p/3.9r/1.8a \u00b7 21m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Luke Moore",
+                    "meta": "9.7p/1.8r/2.8a \u00b7 24m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Ty Robinson",
+                    "meta": "17.2p/4.1r/2.8a \u00b7 24m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Malchiah Marable",
+                    "meta": "3.2p/3.1r/1.5a \u00b7 15m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Tucker Anderson",
+                    "meta": "8.5p/2.9r/1.3a \u00b7 18m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Simm-Marten Saadi",
+                    "meta": "6.9p/2.8r/2.3a \u00b7 18m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Camarion Bead",
+                    "meta": "7.0p/2.1r/1.5a \u00b7 13m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "R.J. Young",
+                    "meta": "7.9p/3.7r/0.4a \u00b7 17m"
+                  }
+                ]
+              }
             },
             "away": {
               "games_played": 11,
@@ -80977,7 +84163,61 @@
               "txn_note": "",
               "txn_alert": false,
               "hc_changed": false,
-              "star_out_lock": false
+              "star_out_lock": false,
+              "starting_lineup": [
+                "Thiago Sucatzky",
+                "Magnus Entenmann",
+                "Collin Kuhl",
+                "Sean Morgan",
+                "Makhi Myles"
+              ],
+              "forensic_lineup": {
+                "source": "sdv_player_box",
+                "starters": [
+                  {
+                    "pos": "G",
+                    "name": "Thiago Sucatzky",
+                    "meta": "8.4p/1.3r/6.3a \u00b7 28m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Magnus Entenmann",
+                    "meta": "14.2p/5.9r/1.0a \u00b7 29m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Collin Kuhl",
+                    "meta": "18.1p/6.2r/1.1a \u00b7 27m"
+                  },
+                  {
+                    "pos": "G",
+                    "name": "Sean Morgan",
+                    "meta": "8.8p/2.1r/0.9a \u00b7 20m"
+                  },
+                  {
+                    "pos": "F",
+                    "name": "Makhi Myles",
+                    "meta": "3.4p/2.4r/0.6a \u00b7 17m"
+                  }
+                ],
+                "bench": [
+                  {
+                    "pos": "6M",
+                    "name": "Alex Doyle",
+                    "meta": "6.6p/2.0r/1.1a \u00b7 21m"
+                  },
+                  {
+                    "pos": "7M",
+                    "name": "Roman Miller",
+                    "meta": "4.7p/1.4r/0.3a \u00b7 13m"
+                  },
+                  {
+                    "pos": "8M",
+                    "name": "Finley Sheridan",
+                    "meta": "2.5p/2.8r/0.8a \u00b7 11m"
+                  }
+                ]
+              }
             }
           },
           "v250_model": {
