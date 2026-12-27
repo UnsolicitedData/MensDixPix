@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NCAAB",
     "season": 2027,
-    "last_updated": "2026-12-27T18:15:25Z",
+    "last_updated": "2026-12-27T19:15:20Z",
     "telemetry_version": "v338.0_ncaab_bread_butter_smash_unified_proj_apex_gm_6pack",
     "odds_api_key_slot": "THESCORE_FREE_MODE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -46,7 +46,7 @@
       "game_id": "NCAAB_CHSO_ODU_20261228",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T18:15:25Z",
+      "locked_at_utc": "2026-12-27T19:15:20Z",
       "away_team": "CHSO",
       "home_team": "ODU",
       "away_full_name": "charleston southern buccaneers",
@@ -302,6 +302,30 @@
           "conv_tier": "",
           "conv_label": "",
           "conv_priority": 0.0
+        },
+        {
+          "player": "ODU ML (-1040)",
+          "team": "ODU",
+          "market_type": "moneyline",
+          "is_away_player": false,
+          "base_line": 0.0,
+          "base_odds_over": -1040,
+          "base_odds_under": 730,
+          "is_underdog": false,
+          "divergence_quarantined": false,
+          "tier_badge": ""
+        },
+        {
+          "player": "CHSO ML (+730)",
+          "team": "CHSO",
+          "market_type": "moneyline",
+          "is_away_player": true,
+          "base_line": 0.0,
+          "base_odds_over": 730,
+          "base_odds_under": -1040,
+          "is_underdog": true,
+          "divergence_quarantined": false,
+          "tier_badge": ""
         }
       ],
       "why_bullets": {
@@ -338,12 +362,12 @@
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Old Dominion",
+          "headline": "Who we think wins outright: Old Dominion (-1040)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Straight-up call",
-              "text": "We project Old Dominion to win this game outright by roughly 13.2 points.",
+              "text": "We have Old Dominion winning this outright by roughly 13.2 points, while the books have them priced at -1040 (91% break-even).",
               "tone": "cyan"
             },
             {
@@ -359,7 +383,7 @@
       "game_id": "NCAAB_GWEB_UK_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T18:15:25Z",
+      "locked_at_utc": "2026-12-27T19:15:20Z",
       "away_team": "GWEB",
       "home_team": "UK",
       "away_full_name": "gardner webb runnin bulldogs",
@@ -672,7 +696,7 @@
       "game_id": "NCAAB_JKST_MISS_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T18:15:25Z",
+      "locked_at_utc": "2026-12-27T19:15:20Z",
       "away_team": "JKST",
       "home_team": "MISS",
       "away_full_name": "jackson state tigers",
@@ -985,7 +1009,7 @@
       "game_id": "NCAAB_MVSU_TTU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T18:15:25Z",
+      "locked_at_utc": "2026-12-27T19:15:20Z",
       "away_team": "MVSU",
       "home_team": "TTU",
       "away_full_name": "mississippi valley state delta devils",
@@ -1303,7 +1327,7 @@
       "game_id": "NCAAB_CAM_MSST_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T18:15:25Z",
+      "locked_at_utc": "2026-12-27T19:15:20Z",
       "away_team": "CAM",
       "home_team": "MSST",
       "away_full_name": "campbell fighting camels",
@@ -1317,7 +1341,7 @@
       "odds_source": "thescore",
       "open_home_sp": -16.5,
       "open_tot": 154.5,
-      "spread_steam_home": 0.0,
+      "spread_steam_home": -1.0,
       "total_steam": -1.0,
       "venue_name": "Humphrey Coliseum",
       "venue_city": "Starkville",
@@ -1436,7 +1460,7 @@
         "postseason_regime": "REGULAR",
         "fair_home_sp": -13.85,
         "fair_home_bd": -15.79,
-        "vegas_home_sp": -16.5,
+        "vegas_home_sp": -17.5,
         "fair_tot": 152.1,
         "fair_tot_bd": 152.1,
         "vegas_tot": 153.5,
@@ -1448,17 +1472,17 @@
         "slow_pace": 67.0,
         "pick_home": false,
         "pick_team": "CAM",
-        "pick_line": 16.5,
+        "pick_line": 17.5,
         "pick_fair": 13.85,
-        "sp_win_prob": 0.558,
-        "sp_ev_pct": 6.53,
+        "sp_win_prob": 0.5796,
+        "sp_ev_pct": 10.65,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "NON_CONF_LINE_CAP",
         "conv_label": "",
         "conv_priority": 0.0,
         "hot_streak_veto": false,
         "reverse_steam_veto": false,
-        "steam_for_pick": 0.0,
+        "steam_for_pick": -1.0,
         "pz_edge_home": 0.35,
         "is_mature": true,
         "min_gp": 13,
@@ -1474,21 +1498,21 @@
         "tot_is_gold_mine": false,
         "tot_is_apex_stack": false,
         "safe_cushion": {
-          "alt_line": 20.5,
+          "alt_line": 21.5,
           "alt_odds": -185,
-          "alt_prob_pct": 60.2,
-          "alt_ev_pct": -7.23,
-          "alt_label": "Alt +20.5 (-185)"
+          "alt_prob_pct": 62.3,
+          "alt_ev_pct": -4.02,
+          "alt_label": "Alt +21.5 (-185)"
         }
       },
       "props_board": [
         {
-          "player": "MSST Spread (-16.5)",
+          "player": "MSST Spread (-17.5)",
           "team": "MSST",
           "market_type": "spread",
           "is_home_spread": true,
           "is_away_player": false,
-          "base_line": -16.5,
+          "base_line": -17.5,
           "open_line": -16.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -1510,12 +1534,12 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "CAM Spread (+16.5)",
+          "player": "CAM Spread (+17.5)",
           "team": "CAM",
           "market_type": "spread",
           "is_home_spread": false,
           "is_away_player": true,
-          "base_line": 16.5,
+          "base_line": 17.5,
           "open_line": 16.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -1559,16 +1583,40 @@
           "conv_tier": "",
           "conv_label": "",
           "conv_priority": 0.0
+        },
+        {
+          "player": "MSST ML (-2100)",
+          "team": "MSST",
+          "market_type": "moneyline",
+          "is_away_player": false,
+          "base_line": 0.0,
+          "base_odds_over": -2100,
+          "base_odds_under": 1220,
+          "is_underdog": false,
+          "divergence_quarantined": false,
+          "tier_badge": ""
+        },
+        {
+          "player": "CAM ML (+1220)",
+          "team": "CAM",
+          "market_type": "moneyline",
+          "is_away_player": true,
+          "base_line": 0.0,
+          "base_odds_over": 1220,
+          "base_odds_under": -2100,
+          "is_underdog": true,
+          "divergence_quarantined": false,
+          "tier_badge": ""
         }
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Slight lean to Campbell +16.5",
+          "headline": "Slight lean to Campbell +17.5",
           "mode": "pick",
           "bullets": [
             {
               "tag": "How they stack up",
-              "text": "Mississippi State (#48) is the stronger team on paper, just not by 16.5 points \u2014 Campbell (#169 nationally) plays well enough on both ends (+0.5 vs. +16.8 per 100 trips) to stay inside this number.",
+              "text": "Mississippi State (#48) is the stronger team on paper, just not by 17.5 points \u2014 Campbell (#169 nationally) plays well enough on both ends (+0.5 vs. +16.8 per 100 trips) to stay inside this number.",
               "tone": "cyan"
             },
             {
@@ -1595,17 +1643,17 @@
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Mississippi State",
+          "headline": "Who we think wins outright: Mississippi State (-2100)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Straight-up call",
-              "text": "We project Mississippi State to win this game outright by roughly 13.8 points.",
+              "text": "We have Mississippi State winning this outright by roughly 13.8 points, while the books have them priced at -2100 (95% break-even).",
               "tone": "cyan"
             },
             {
               "tag": "How they stack up",
-              "text": "Mississippi State (#48) is the stronger team on paper, just not by 16.5 points \u2014 Campbell (#169 nationally) plays well enough on both ends (+0.5 vs. +16.8 per 100 trips) to stay inside this number.",
+              "text": "Mississippi State (#48) is the stronger team on paper, just not by 17.5 points \u2014 Campbell (#169 nationally) plays well enough on both ends (+0.5 vs. +16.8 per 100 trips) to stay inside this number.",
               "tone": "cyan"
             }
           ]
@@ -1616,7 +1664,7 @@
       "game_id": "NCAAB_STET_CARK_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T18:15:25Z",
+      "locked_at_utc": "2026-12-27T19:15:20Z",
       "away_team": "STET",
       "home_team": "CARK",
       "away_full_name": "stetson hatters",
@@ -1958,7 +2006,7 @@
       "game_id": "NCAAB_WSU_LSU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T18:15:25Z",
+      "locked_at_utc": "2026-12-27T19:15:20Z",
       "away_team": "WSU",
       "home_team": "LSU",
       "away_full_name": "washington state cougars",
@@ -1972,7 +2020,7 @@
       "odds_source": "thescore",
       "open_home_sp": -19.5,
       "open_tot": 152.5,
-      "spread_steam_home": -1.0,
+      "spread_steam_home": -2.0,
       "total_steam": 0.0,
       "venue_name": "Pete Maravich Assembly Center",
       "venue_city": "Baton Rouge",
@@ -2090,8 +2138,8 @@
       "v250_model": {
         "postseason_regime": "REGULAR",
         "fair_home_sp": -21.12,
-        "fair_home_bd": -21.74,
-        "vegas_home_sp": -20.5,
+        "fair_home_bd": -21.25,
+        "vegas_home_sp": -21.5,
         "fair_tot": 151.1,
         "fair_tot_bd": 151.1,
         "vegas_tot": 152.5,
@@ -2101,19 +2149,19 @@
         "proj_poss": 68.7,
         "poss_asym": 67.6,
         "slow_pace": 66.7,
-        "pick_home": true,
-        "pick_team": "LSU",
-        "pick_line": -20.5,
-        "pick_fair": -21.12,
-        "sp_win_prob": 0.5136,
-        "sp_ev_pct": -1.94,
+        "pick_home": false,
+        "pick_team": "WSU",
+        "pick_line": 21.5,
+        "pick_fair": 21.12,
+        "sp_win_prob": 0.5084,
+        "sp_ev_pct": -2.95,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "NON_CONF_LINE_CAP",
         "conv_label": "",
         "conv_priority": 0.0,
         "hot_streak_veto": false,
         "reverse_steam_veto": false,
-        "steam_for_pick": 1.0,
+        "steam_for_pick": -2.0,
         "pz_edge_home": 0.365,
         "is_mature": true,
         "min_gp": 13,
@@ -2129,21 +2177,21 @@
         "tot_is_gold_mine": false,
         "tot_is_apex_stack": false,
         "safe_cushion": {
-          "alt_line": -16.5,
+          "alt_line": 25.5,
           "alt_odds": -185,
-          "alt_prob_pct": 61.3,
-          "alt_ev_pct": -5.52,
-          "alt_label": "Alt -16.5 (-185)"
+          "alt_prob_pct": 59.2,
+          "alt_ev_pct": -8.73,
+          "alt_label": "Alt +25.5 (-185)"
         }
       },
       "props_board": [
         {
-          "player": "LSU Spread (-20.5)",
+          "player": "LSU Spread (-21.5)",
           "team": "LSU",
           "market_type": "spread",
           "is_home_spread": true,
           "is_away_player": false,
-          "base_line": -20.5,
+          "base_line": -21.5,
           "open_line": -19.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -2158,19 +2206,19 @@
           "apex_label": "",
           "apex_meta": null,
           "apex_layers": 0,
-          "conv_tier": "NON_CONF_LINE_CAP",
+          "conv_tier": "",
           "conv_label": "",
           "conv_priority": 0.0,
           "hot_streak_veto": false,
           "reverse_steam_veto": false
         },
         {
-          "player": "WSU Spread (+20.5)",
+          "player": "WSU Spread (+21.5)",
           "team": "WSU",
           "market_type": "spread",
           "is_home_spread": false,
           "is_away_player": true,
-          "base_line": 20.5,
+          "base_line": 21.5,
           "open_line": 19.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -2185,7 +2233,7 @@
           "apex_label": "",
           "apex_meta": null,
           "apex_layers": 0,
-          "conv_tier": "",
+          "conv_tier": "NON_CONF_LINE_CAP",
           "conv_label": "",
           "conv_priority": 0.0,
           "hot_streak_veto": false,
@@ -2214,21 +2262,45 @@
           "conv_tier": "",
           "conv_label": "",
           "conv_priority": 0.0
+        },
+        {
+          "player": "LSU ML (-3500)",
+          "team": "LSU",
+          "market_type": "moneyline",
+          "is_away_player": false,
+          "base_line": 0.0,
+          "base_odds_over": -3500,
+          "base_odds_under": 1740,
+          "is_underdog": false,
+          "divergence_quarantined": false,
+          "tier_badge": ""
+        },
+        {
+          "player": "WSU ML (+1740)",
+          "team": "WSU",
+          "market_type": "moneyline",
+          "is_away_player": true,
+          "base_line": 0.0,
+          "base_odds_over": 1740,
+          "base_odds_under": -3500,
+          "is_underdog": true,
+          "divergence_quarantined": false,
+          "tier_badge": ""
         }
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Slight lean to Louisiana State -20.5",
+          "headline": "Slight lean to Washington State +21.5",
           "mode": "pick",
           "bullets": [
             {
               "tag": "How they stack up",
-              "text": "Louisiana State (#10 nationally) has been the better two-way team \u2014 outscoring opponents by +27.2 per 100 trips (126 offense / 98 defense) vs. Washington State (#160) at +0.8.",
+              "text": "Louisiana State (#10) is the stronger team on paper, just not by 21.5 points \u2014 Washington State (#160 nationally) plays well enough on both ends (+0.8 vs. +27.2 per 100 trips) to stay inside this number.",
               "tone": "cyan"
             },
             {
-              "tag": "Style mismatch",
-              "text": "Louisiana State matches up really well against Washington State's defensive scheme, which should lead to cleaner shots and fewer turnovers.",
+              "tag": "Second-chance points",
+              "text": "Washington State crashes the offensive glass hard (39% vs. Louisiana State at 34%), creating extra second-chance points.",
               "tone": "cyan"
             }
           ]
@@ -2250,17 +2322,17 @@
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Louisiana State",
+          "headline": "Who we think wins outright: Louisiana State (-3500)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Straight-up call",
-              "text": "We project Louisiana State to win this game outright by roughly 21.1 points.",
+              "text": "We have Louisiana State winning this outright by roughly 21.1 points, while the books have them priced at -3500 (97% break-even).",
               "tone": "cyan"
             },
             {
               "tag": "How they stack up",
-              "text": "Louisiana State (#10 nationally) has been the better two-way team \u2014 outscoring opponents by +27.2 per 100 trips (126 offense / 98 defense) vs. Washington State (#160) at +0.8.",
+              "text": "Louisiana State (#10) is the stronger team on paper, just not by 21.5 points \u2014 Washington State (#160 nationally) plays well enough on both ends (+0.8 vs. +27.2 per 100 trips) to stay inside this number.",
               "tone": "cyan"
             }
           ]
@@ -2271,7 +2343,7 @@
       "game_id": "NCAAB_ULM_OU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T18:15:25Z",
+      "locked_at_utc": "2026-12-27T19:15:20Z",
       "away_team": "ULM",
       "home_team": "OU",
       "away_full_name": "ul monroe warhawks",
@@ -2286,7 +2358,7 @@
       "open_home_sp": -24.5,
       "open_tot": 144.5,
       "spread_steam_home": -2.0,
-      "total_steam": 0.0,
+      "total_steam": -1.0,
       "venue_name": "Lloyd Noble Center",
       "venue_city": "Norman",
       "venue_state": "OK",
@@ -2407,7 +2479,7 @@
         "vegas_home_sp": -26.5,
         "fair_tot": 138.5,
         "fair_tot_bd": 138.5,
-        "vegas_tot": 144.5,
+        "vegas_tot": 143.5,
         "lg_ppp100": 107.93,
         "lg_pace": 68.4,
         "lg_sec": 16.84,
@@ -2432,8 +2504,8 @@
         "min_gp": 13,
         "is_conf_play": false,
         "tot_dir": "U",
-        "tot_win_prob": 0.6206,
-        "tot_ev_pct": 18.47,
+        "tot_win_prob": 0.6011,
+        "tot_ev_pct": 14.75,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -2505,11 +2577,11 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "ULM@OU Total (U 144.5)",
+          "player": "ULM@OU Total (U 143.5)",
           "team": "OU",
           "market_type": "total",
           "is_away_player": false,
-          "base_line": 144.5,
+          "base_line": 143.5,
           "open_line": 144.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -2552,12 +2624,12 @@
           ]
         },
         "total": {
-          "headline": "Slight lean to the Under 144.5",
+          "headline": "Slight lean to the Under 143.5",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Pace of play",
-              "text": "We see this finishing closer to 138.5 than the 144.5 on the board (6.0 pts lower). Expect a moderate game (~66 possessions, with Ul Monroe at 69 and Oklahoma at 66).",
+              "text": "We see this finishing closer to 138.5 than the 143.5 on the board (5.0 pts lower). Expect a moderate game (~66 possessions, with Ul Monroe at 69 and Oklahoma at 66).",
               "tone": "cyan"
             },
             {
@@ -2589,7 +2661,7 @@
       "game_id": "NCAAB_UWF_TAR_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T18:15:25Z",
+      "locked_at_utc": "2026-12-27T19:15:20Z",
       "away_team": "UWF",
       "home_team": "TAR",
       "away_full_name": "west florida argonauts",
@@ -2902,7 +2974,7 @@
       "game_id": "NCAAB_UIW_ARIZ_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T18:15:25Z",
+      "locked_at_utc": "2026-12-27T19:15:20Z",
       "away_team": "UIW",
       "home_team": "ARIZ",
       "away_full_name": "incarnate word cardinals",
@@ -3215,7 +3287,7 @@
       "game_id": "NCAAB_COR_WASH_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T18:15:25Z",
+      "locked_at_utc": "2026-12-27T19:15:20Z",
       "away_team": "COR",
       "home_team": "WASH",
       "away_full_name": "cornell big red",
@@ -3471,6 +3543,30 @@
           "conv_tier": "",
           "conv_label": "",
           "conv_priority": 0.0
+        },
+        {
+          "player": "WASH ML (-1040)",
+          "team": "WASH",
+          "market_type": "moneyline",
+          "is_away_player": false,
+          "base_line": 0.0,
+          "base_odds_over": -1040,
+          "base_odds_under": 730,
+          "is_underdog": false,
+          "divergence_quarantined": false,
+          "tier_badge": ""
+        },
+        {
+          "player": "COR ML (+730)",
+          "team": "COR",
+          "market_type": "moneyline",
+          "is_away_player": true,
+          "base_line": 0.0,
+          "base_odds_over": 730,
+          "base_odds_under": -1040,
+          "is_underdog": true,
+          "divergence_quarantined": false,
+          "tier_badge": ""
         }
       ],
       "why_bullets": {
@@ -3507,12 +3603,12 @@
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Washington",
+          "headline": "Who we think wins outright: Washington (-1040)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Straight-up call",
-              "text": "We project Washington to win this game outright by roughly 7.8 points.",
+              "text": "We have Washington winning this outright by roughly 7.8 points, while the books have them priced at -1040 (91% break-even).",
               "tone": "cyan"
             },
             {
@@ -3528,7 +3624,7 @@
       "game_id": "NCAAB_UVA_CLEM_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T18:15:25Z",
+      "locked_at_utc": "2026-12-27T19:15:20Z",
       "away_team": "UVA",
       "home_team": "CLEM",
       "away_full_name": "virginia cavaliers",
@@ -3846,7 +3942,7 @@
       "game_id": "NCAAB_SYR_FSU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T18:15:25Z",
+      "locked_at_utc": "2026-12-27T19:15:20Z",
       "away_team": "SYR",
       "home_team": "FSU",
       "away_full_name": "syracuse orange",
@@ -4188,7 +4284,7 @@
       "game_id": "NCAAB_NCST_MIA_20261230",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T18:15:25Z",
+      "locked_at_utc": "2026-12-27T19:15:20Z",
       "away_team": "NCST",
       "home_team": "MIA",
       "away_full_name": "north carolina state wolfpack",
@@ -4525,7 +4621,7 @@
       "game_id": "NCAAB_SDSU_UCLA_20261230",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T18:15:25Z",
+      "locked_at_utc": "2026-12-27T19:15:20Z",
       "away_team": "SDSU",
       "home_team": "UCLA",
       "away_full_name": "san diego state aztecs",
@@ -77089,7 +77185,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T18:15:25Z",
+          "locked_at_utc": "2026-12-27T19:15:20Z",
           "vegas_home_sp": 10.5,
           "vegas_tot": 139.5,
           "open_home_sp": 10.5,
@@ -77275,33 +77371,33 @@
         "trap_tip_ev_pct": null,
         "porkys_record": null,
         "spread_record": {
-          "pick_team": "LSU",
-          "is_home": true,
-          "pick_label": "LSU -20.5",
-          "vegas_line": -20.5,
+          "pick_team": "WSU",
+          "is_home": false,
+          "pick_label": "WSU +21.5",
+          "vegas_line": 21.5,
           "odds": -110,
-          "open_line": -19.5,
-          "posted_line": -19.5,
-          "steam_pts": 1.0,
+          "open_line": 19.5,
+          "posted_line": 19.5,
+          "steam_pts": -2.0,
           "closing_line": null,
           "clv_pts": null,
-          "tip_proj": -21.12,
-          "tip_win_pct": 51.4,
-          "tip_ev_pct": -1.94,
-          "bd_proj": -21.74,
-          "bd_win_pct": 52.7,
-          "bd_ev_pct": 0.66,
+          "tip_proj": 21.12,
+          "tip_win_pct": 50.8,
+          "tip_ev_pct": -2.95,
+          "bd_proj": 21.25,
+          "bd_win_pct": 50.5,
+          "bd_ev_pct": -3.5,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "NON_CONF_LINE_CAP",
           "conv_label": "",
           "is_tier_a": false,
           "is_p1_elite": false,
           "is_x5": false,
-          "safe_floor_line": -16.5,
-          "safe_floor_label": "Alt -16.5 (-185)",
-          "safe_floor_win_pct": 61.3,
-          "ceiling_line": -23.5,
-          "bd_alt_label": "Alt -23.5 (+145)",
+          "safe_floor_line": 25.5,
+          "safe_floor_label": "Alt +25.5 (-185)",
+          "safe_floor_win_pct": 59.2,
+          "ceiling_line": 18.5,
+          "bd_alt_label": "Alt +18.5 (+145)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -77345,15 +77441,15 @@
         },
         "ml_record": {
           "pick_team": "LSU",
-          "ml_odds": null,
+          "ml_odds": -3500,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 95.1,
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T18:15:25Z",
-          "vegas_home_sp": -20.5,
+          "locked_at_utc": "2026-12-27T19:15:20Z",
+          "vegas_home_sp": -21.5,
           "vegas_tot": 152.5,
           "open_home_sp": -19.5,
           "open_tot": 152.5,
@@ -77468,8 +77564,8 @@
           "v250_model": {
             "postseason_regime": "REGULAR",
             "fair_home_sp": -21.12,
-            "fair_home_bd": -21.74,
-            "vegas_home_sp": -20.5,
+            "fair_home_bd": -21.25,
+            "vegas_home_sp": -21.5,
             "fair_tot": 151.1,
             "fair_tot_bd": 151.1,
             "vegas_tot": 152.5,
@@ -77479,19 +77575,19 @@
             "proj_poss": 68.7,
             "poss_asym": 67.6,
             "slow_pace": 66.7,
-            "pick_home": true,
-            "pick_team": "LSU",
-            "pick_line": -20.5,
-            "pick_fair": -21.12,
-            "sp_win_prob": 0.5136,
-            "sp_ev_pct": -1.94,
+            "pick_home": false,
+            "pick_team": "WSU",
+            "pick_line": 21.5,
+            "pick_fair": 21.12,
+            "sp_win_prob": 0.5084,
+            "sp_ev_pct": -2.95,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "NON_CONF_LINE_CAP",
             "conv_label": "",
             "conv_priority": 0.0,
             "hot_streak_veto": false,
             "reverse_steam_veto": false,
-            "steam_for_pick": 1.0,
+            "steam_for_pick": -2.0,
             "pz_edge_home": 0.365,
             "is_mature": true,
             "min_gp": 13,
@@ -77507,11 +77603,11 @@
             "tot_is_gold_mine": false,
             "tot_is_apex_stack": false,
             "safe_cushion": {
-              "alt_line": -16.5,
+              "alt_line": 25.5,
               "alt_odds": -185,
-              "alt_prob_pct": 61.3,
-              "alt_ev_pct": -5.52,
-              "alt_label": "Alt -16.5 (-185)"
+              "alt_prob_pct": 59.2,
+              "alt_ev_pct": -8.73,
+              "alt_label": "Alt +25.5 (-185)"
             }
           }
         }
@@ -77608,14 +77704,14 @@
         },
         "ml_record": {
           "pick_team": "WASH",
-          "ml_odds": null,
+          "ml_odds": -1040,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 74.9,
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T18:15:25Z",
+          "locked_at_utc": "2026-12-27T19:15:20Z",
           "vegas_home_sp": -14.5,
           "vegas_tot": 158.5,
           "open_home_sp": -12.5,
@@ -77803,31 +77899,31 @@
         "spread_record": {
           "pick_team": "CAM",
           "is_home": false,
-          "pick_label": "CAM +16.5",
-          "vegas_line": 16.5,
+          "pick_label": "CAM +17.5",
+          "vegas_line": 17.5,
           "odds": -110,
           "open_line": 16.5,
           "posted_line": 16.5,
-          "steam_pts": 0.0,
+          "steam_pts": -1.0,
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": 13.85,
-          "tip_win_pct": 55.8,
-          "tip_ev_pct": 6.53,
+          "tip_win_pct": 58.0,
+          "tip_ev_pct": 10.65,
           "bd_proj": 15.79,
-          "bd_win_pct": 51.6,
-          "bd_ev_pct": -1.56,
+          "bd_win_pct": 53.8,
+          "bd_ev_pct": 2.62,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "NON_CONF_LINE_CAP",
           "conv_label": "",
           "is_tier_a": false,
           "is_p1_elite": false,
           "is_x5": false,
-          "safe_floor_line": 20.5,
-          "safe_floor_label": "Alt +20.5 (-185)",
-          "safe_floor_win_pct": 60.2,
-          "ceiling_line": 13.5,
-          "bd_alt_label": "Alt +13.5 (+145)",
+          "safe_floor_line": 21.5,
+          "safe_floor_label": "Alt +21.5 (-185)",
+          "safe_floor_win_pct": 62.3,
+          "ceiling_line": 14.5,
+          "bd_alt_label": "Alt +14.5 (+145)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -77871,15 +77967,15 @@
         },
         "ml_record": {
           "pick_team": "MSST",
-          "ml_odds": null,
+          "ml_odds": -2100,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 87.4,
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T18:15:25Z",
-          "vegas_home_sp": -16.5,
+          "locked_at_utc": "2026-12-27T19:15:20Z",
+          "vegas_home_sp": -17.5,
           "vegas_tot": 153.5,
           "open_home_sp": -16.5,
           "open_tot": 154.5,
@@ -77995,7 +78091,7 @@
             "postseason_regime": "REGULAR",
             "fair_home_sp": -13.85,
             "fair_home_bd": -15.79,
-            "vegas_home_sp": -16.5,
+            "vegas_home_sp": -17.5,
             "fair_tot": 152.1,
             "fair_tot_bd": 152.1,
             "vegas_tot": 153.5,
@@ -78007,17 +78103,17 @@
             "slow_pace": 67.0,
             "pick_home": false,
             "pick_team": "CAM",
-            "pick_line": 16.5,
+            "pick_line": 17.5,
             "pick_fair": 13.85,
-            "sp_win_prob": 0.558,
-            "sp_ev_pct": 6.53,
+            "sp_win_prob": 0.5796,
+            "sp_ev_pct": 10.65,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "NON_CONF_LINE_CAP",
             "conv_label": "",
             "conv_priority": 0.0,
             "hot_streak_veto": false,
             "reverse_steam_veto": false,
-            "steam_for_pick": 0.0,
+            "steam_for_pick": -1.0,
             "pz_edge_home": 0.35,
             "is_mature": true,
             "min_gp": 13,
@@ -78033,11 +78129,11 @@
             "tot_is_gold_mine": false,
             "tot_is_apex_stack": false,
             "safe_cushion": {
-              "alt_line": 20.5,
+              "alt_line": 21.5,
               "alt_odds": -185,
-              "alt_prob_pct": 60.2,
-              "alt_ev_pct": -7.23,
-              "alt_label": "Alt +20.5 (-185)"
+              "alt_prob_pct": 62.3,
+              "alt_ev_pct": -4.02,
+              "alt_label": "Alt +21.5 (-185)"
             }
           }
         }
@@ -78102,27 +78198,27 @@
         },
         "total_record": {
           "direction": "U",
-          "pick_label": "ULM/OU U 144.5",
-          "vegas_line": 144.5,
+          "pick_label": "ULM/OU U 143.5",
+          "vegas_line": 143.5,
           "odds": -110,
           "open_line": 144.5,
           "posted_line": 144.5,
-          "steam_pts": 0.0,
+          "steam_pts": 1.0,
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": 138.5,
-          "tip_win_pct": 62.1,
-          "tip_ev_pct": 18.47,
+          "tip_win_pct": 60.1,
+          "tip_ev_pct": 14.75,
           "bd_proj": 138.5,
-          "bd_win_pct": 62.1,
-          "bd_ev_pct": 18.47,
+          "bd_win_pct": 60.1,
+          "bd_ev_pct": 14.75,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
-          "safe_floor_line": 149.5,
-          "safe_floor_label": "Alt U 149.5 (-175)",
+          "safe_floor_line": 148.5,
+          "safe_floor_label": "Alt U 148.5 (-175)",
           "safe_floor_win_pct": 76.0,
-          "ceiling_line": 140.5,
-          "bd_alt_label": "Alt U 140.5 (+155)",
+          "ceiling_line": 139.5,
+          "bd_alt_label": "Alt U 139.5 (+155)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -78141,9 +78237,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T18:15:25Z",
+          "locked_at_utc": "2026-12-27T19:15:20Z",
           "vegas_home_sp": -26.5,
-          "vegas_tot": 144.5,
+          "vegas_tot": 143.5,
           "open_home_sp": -24.5,
           "open_tot": 144.5,
           "odds_source": "thescore",
@@ -78261,7 +78357,7 @@
             "vegas_home_sp": -26.5,
             "fair_tot": 138.5,
             "fair_tot_bd": 138.5,
-            "vegas_tot": 144.5,
+            "vegas_tot": 143.5,
             "lg_ppp100": 107.93,
             "lg_pace": 68.4,
             "lg_sec": 16.84,
@@ -78286,8 +78382,8 @@
             "min_gp": 13,
             "is_conf_play": false,
             "tot_dir": "U",
-            "tot_win_prob": 0.6206,
-            "tot_ev_pct": 18.47,
+            "tot_win_prob": 0.6011,
+            "tot_ev_pct": 14.75,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
@@ -78404,7 +78500,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T18:15:25Z",
+          "locked_at_utc": "2026-12-27T19:15:20Z",
           "vegas_home_sp": 1.5,
           "vegas_tot": 159.5,
           "open_home_sp": -1.5,
@@ -78660,14 +78756,14 @@
         },
         "ml_record": {
           "pick_team": "ODU",
-          "ml_odds": null,
+          "ml_odds": -1040,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 86.3,
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T18:15:25Z",
+          "locked_at_utc": "2026-12-27T19:15:20Z",
           "vegas_home_sp": -13.5,
           "vegas_tot": 144.5,
           "open_home_sp": -16.5,
@@ -78930,7 +79026,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T18:15:25Z",
+          "locked_at_utc": "2026-12-27T19:15:20Z",
           "vegas_home_sp": -34.5,
           "vegas_tot": 142.5,
           "open_home_sp": -33.5,
@@ -79193,7 +79289,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T18:15:25Z",
+          "locked_at_utc": "2026-12-27T19:15:20Z",
           "vegas_home_sp": -30.5,
           "vegas_tot": 147.5,
           "open_home_sp": -32.5,
@@ -79456,7 +79552,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T18:15:25Z",
+          "locked_at_utc": "2026-12-27T19:15:20Z",
           "vegas_home_sp": -7.5,
           "vegas_tot": 143.5,
           "open_home_sp": -8.5,
@@ -79719,7 +79815,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T18:15:25Z",
+          "locked_at_utc": "2026-12-27T19:15:20Z",
           "vegas_home_sp": -36.5,
           "vegas_tot": 150.5,
           "open_home_sp": -38.5,
@@ -79982,7 +80078,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T18:15:25Z",
+          "locked_at_utc": "2026-12-27T19:15:20Z",
           "vegas_home_sp": -10.5,
           "vegas_tot": 155.5,
           "open_home_sp": -10.5,
@@ -80245,7 +80341,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T18:15:25Z",
+          "locked_at_utc": "2026-12-27T19:15:20Z",
           "vegas_home_sp": -36.5,
           "vegas_tot": 135.5,
           "open_home_sp": -36.5,
@@ -80508,7 +80604,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T18:15:25Z",
+          "locked_at_utc": "2026-12-27T19:15:20Z",
           "vegas_home_sp": -9.5,
           "vegas_tot": 148.5,
           "open_home_sp": -9.5,
@@ -80771,7 +80867,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T18:15:25Z",
+          "locked_at_utc": "2026-12-27T19:15:20Z",
           "vegas_home_sp": -14.5,
           "vegas_tot": 156.5,
           "open_home_sp": -13.5,
