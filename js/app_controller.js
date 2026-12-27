@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v274.7 — FROZEN ACROSS-THE-BOARD FORENSIC LINEUP RECEIPTS (NFL/NCAAF/CBB) + BALLS-DEEP-LOCKED INSPECTOR & LEDGER RECEIPT LINEUPS + BALLS-DEEP-LOCKED FORENSIC LINEUP & ROSTER RECEIPT POPUP + FULL OFFENSE/DEFENSE/TRENCH UNIT BREAKDOWN + LIVE ESPN OFF/DEF/OL/ST DEPTH+BOXSCORE + M7 RAIN/DRAG SCORE + M8 CSI BAR SCALE + NCAA v1.3.1 FIB-PI/Z7 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v274.8 — BALLS-DEEP-ONLY ROTOWIRE BREAKING WIRE (NFL/NCAAF/CBB) + ZERO-LEAK TIP PAYWALL + FROZEN ACROSS-THE-BOARD FORENSIC LINEUP RECEIPTS (NFL/NCAAF/CBB) + BALLS-DEEP-LOCKED INSPECTOR & LEDGER RECEIPT LINEUPS + BALLS-DEEP-LOCKED FORENSIC LINEUP & ROSTER RECEIPT POPUP + FULL OFFENSE/DEFENSE/TRENCH UNIT BREAKDOWN + LIVE ESPN OFF/DEF/OL/ST DEPTH+BOXSCORE + M7 RAIN/DRAG SCORE + M8 CSI BAR SCALE + NCAA v1.3.1 FIB-PI/Z7 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -576,14 +576,25 @@ function renderGameGuardrailChipsHTML(gameRecord) {
         ..._hTxNotes.map(n => `${gameRecord.homeTeam}: ${n}`)
     ];
     const _hasPortalBanners = Boolean(Array.isArray(gameRecord.portalOptouts) && gameRecord.portalOptouts.length > 0);
+    const _aRw = (gameRecord.awayTel && Array.isArray(gameRecord.awayTel.rotowire_wire)) ? gameRecord.awayTel.rotowire_wire : [];
+    const _hRw = (gameRecord.homeTel && Array.isArray(gameRecord.homeTel.rotowire_wire)) ? gameRecord.homeTel.rotowire_wire : [];
+    const _allRwItems = [
+        ..._aRw.map(r => Object.assign({ team: gameRecord.awayTeam }, r)),
+        ..._hRw.map(r => Object.assign({ team: gameRecord.homeTeam }, r))
+    ];
 
-    if (!isUnlocked && (_hasKickerBanner || _allTxNotes.length > 0 || _hasPortalBanners)) {
+    if (!isUnlocked && (_hasKickerBanner || _allTxNotes.length > 0 || _hasPortalBanners || _allRwItems.length > 0)) {
         const _lockedTags = [];
+        if (_allRwItems.length > 0) _lockedTags.push(`RotoWire (${_allRwItems.length})`);
         if (_allTxNotes.length > 0) _lockedTags.push("Roster TXN");
         if (_hasKickerBanner) _lockedTags.push(_hkBak || _akBak ? "Backup Kicker" : "Kicker Δ");
         if (_hasPortalBanners) _lockedTags.push("Portal / Opt-Outs");
-        banners.push(`<div class="guardrail-alert warn" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; cursor:pointer;" onclick="window.unlockBallsDeepMode(event)"><span><strong>FORENSIC ROSTER RECEIPT (${_lockedTags.join(" · ")}) [LOCKED]:</strong> Unlock Balls Deep for live lineup &amp; position-unit deltas.</span><span style="color:var(--gold); font-weight:800; white-space:nowrap;">Unlock &rarr;</span></div>`);
+        banners.push(`<div class="guardrail-alert warn" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; cursor:pointer;" onclick="window.unlockBallsDeepMode(event)"><span><strong>FORENSIC ROSTER &amp; ROTOWIRE RECEIPT (${_lockedTags.join(" · ")}) [LOCKED]:</strong> Unlock Balls Deep for live RotoWire blurbs, lineup &amp; unit deltas.</span><span style="color:var(--gold); font-weight:800; white-space:nowrap;">Unlock &rarr;</span></div>`);
     } else {
+        if (_allRwItems.length > 0) {
+            const rwLine = _allRwItems.slice(0, 4).map(r => `${r.team}: [${r.status || "WIRE"}] ${r.headline}`).join(" | ");
+            banners.push(`<div class="guardrail-alert warn" style="border-color:var(--cyan-bd); color:var(--cyan);"><strong>ROTOWIRE WIRE (BALLS DEEP):</strong> ${_bcpEsc(rwLine)}</div>`);
+        }
         if (_hasKickerBanner) {
             const _kNotes = [];
             if (_akBak || Math.abs(_akD) >= 0.1) _kNotes.push(`${gameRecord.awayTeam}: ${(gameRecord.awayTel && gameRecord.awayTel.kicker_note) || fmtSigned(_akD, 2) + " pts"}`);
@@ -2164,7 +2175,7 @@ function buildM9WhyTipHTML(p) {
     if (g.m9Base && Math.abs(g.m9Base.injurySpreadDiff || 0) >= 0.25) {
         rows.push(_popRow("Verified QB Wire", `${g.homeTeam} ${fmtSigned(-g.m9Base.injurySpreadDiff, 1)} pts`, "var(--red)"));
     }
-    if (Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0) {
+    if (AppState.activeMode !== "tip" && Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0) {
         rows.push(_popRow("Auto Portal/Opt-Out", g.portalOptouts[0], "var(--gold)"));
     }
 
@@ -2590,7 +2601,7 @@ function buildMarketCellTipHTML(p) {
             }
             if (Math.abs(nb.trench_st_home_pts || 0) >= 0.1) rows.push(_popRow("Trench + ST EPA", `${g.homeTeam} ${fmtSigned(nb.trench_st_home_pts, 1)} pts`, "var(--emerald)"));
             else if (Math.abs(nb.qb_havoc_home_pts || 0) >= 0.1) rows.push(_popRow("QB-vs-Havoc", `${g.homeTeam} ${fmtSigned(nb.qb_havoc_home_pts, 1)} pts`, "var(--cyan)"));
-            if (Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0) rows.push(_popRow("Portal/Opt-Out", g.portalOptouts[0], "var(--gold)"));
+            if (AppState.activeMode !== "tip" && Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0) rows.push(_popRow("Portal/Opt-Out", g.portalOptouts[0], "var(--gold)"));
         }
     } else if (p.marketType === "total") {
         const isU = p.projectedMean < p.baseLine;
@@ -4413,8 +4424,9 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
     const customBadge = (AppState.activeMode === "davinci" && g.daVinciScript && g.daVinciScript.isCustom)
         ? `<span class="badge b-gold">CUSTOM</span>`
         : "";
+    const _cardTipLocked = (AppState.activeMode === "tip");
     const optoutBadge = (Array.isArray(g.portalOptouts) && g.portalOptouts.length > 0)
-        ? `<span class="badge b-gold" title="${g.portalOptouts.join(" | ").replace(/"/g, "&quot;")}">OPT-OUT/PORTAL</span>`
+        ? `<span class="badge b-gold" title="${_cardTipLocked ? "Balls Deep Only — Unlock to view Bowl Portal &amp; Opt-Out receipt" : g.portalOptouts.join(" | ").replace(/"/g, "&quot;")}">OPT-OUT/PORTAL</span>`
         : "";
     const lateWxBadge = g.lateWeatherShift
         ? `<span class="badge b-cyan" title="${String(g.lateWeatherShiftNote || "Late Weather Shift since Thu Lock").replace(/"/g, "&quot;")}">LATE WX SHIFT</span>`
@@ -4423,14 +4435,23 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
         ? `<span class="badge b-pass" title="${String((g.venueCheck && g.venueCheck.note) || "ESPN vs theScore venue mismatch").replace(/"/g, "&quot;")}">VENUE CHECK</span>`
         : "";
     const backupKBadge = ((g.homeTel && g.homeTel.backup_kicker_alert) || (g.awayTel && g.awayTel.backup_kicker_alert))
-        ? `<span class="badge b-pass" title="${[g.awayTel && g.awayTel.kicker_note, g.homeTel && g.homeTel.kicker_note].filter(Boolean).join(" | ").replace(/"/g, "&quot;")}">BACKUP K</span>`
+        ? `<span class="badge b-pass" title="${_cardTipLocked ? "Balls Deep Only — Unlock to view Kicker P3 receipt" : [g.awayTel && g.awayTel.kicker_note, g.homeTel && g.homeTel.kicker_note].filter(Boolean).join(" | ").replace(/"/g, "&quot;")}">BACKUP K</span>`
         : "";
     const txnCardNotes = [
         ...((g.awayTel && Array.isArray(g.awayTel.txn_notes)) ? g.awayTel.txn_notes.map(n => `${g.awayTeam}: ${n}`) : []),
         ...((g.homeTel && Array.isArray(g.homeTel.txn_notes)) ? g.homeTel.txn_notes.map(n => `${g.homeTeam}: ${n}`) : [])
     ];
     const txnCardBadge = (txnCardNotes.length > 0 || (g.homeTel && g.homeTel.txn_alert) || (g.awayTel && g.awayTel.txn_alert))
-        ? `<span class="badge b-cyan" title="${txnCardNotes.join(" | ").replace(/"/g, "&quot;")}">TXN</span>`
+        ? `<span class="badge b-cyan" title="${_cardTipLocked ? "Balls Deep Only — Unlock to view Roster TXN receipt" : txnCardNotes.join(" | ").replace(/"/g, "&quot;")}">TXN</span>`
+        : "";
+    const rwCardItems = [
+        ...((g.awayTel && Array.isArray(g.awayTel.rotowire_wire)) ? g.awayTel.rotowire_wire.map(r => `${g.awayTeam}: ${r.headline}`) : []),
+        ...((g.homeTel && Array.isArray(g.homeTel.rotowire_wire)) ? g.homeTel.rotowire_wire.map(r => `${g.homeTeam}: ${r.headline}`) : [])
+    ];
+    const rwCardBadge = rwCardItems.length > 0
+        ? (_cardTipLocked
+            ? `<span class="badge b-gold" title="Balls Deep Only — Unlock to view live RotoWire breaking blurbs">ROTOWIRE [LOCKED]</span>`
+            : `<span class="badge b-cyan" title="${rwCardItems.join(" | ").replace(/"/g, "&quot;")}">ROTOWIRE</span>`)
         : "";
     const _isGuardLbl = (p) => Boolean(p && (p.convTier === "BOWL_DOG_GUARD" || p.convTier === "BOWL_ML_GUARD" || p.convTier === "NY6_CFP_GUARD" || p.convTier === "FIGHT_HOT_VETO" || /\[(?:BOWL )?GUARD\]|VETO/i.test(String(p.convLabel || ""))));
     const guardProp = [spreadProp, totalProp, mlProp].find(_isGuardLbl);
@@ -4461,7 +4482,7 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
                     <span class="mono" style="font-size:11px; color:var(--text-2); font-weight:600;">
                         ${isLive ? renderLiveScorePillHTML(espnMatch, pickToLiveOpts([spreadProp, totalProp, mlProp].find(x => x && x.propKey === AppState.selectedPropKey) || spreadProp || totalProp || mlProp, "football")) : g.kickoffShort}
                     </span>
-                    ${preLockBadge}${v252Badge}${slotBadge}${upsetBadge}${favAnchorBadge}${backupKBadge}${txnCardBadge}${optoutBadge}${lateWxBadge}${venueWarnBadge}${customBadge}
+                    ${preLockBadge}${v252Badge}${slotBadge}${upsetBadge}${favAnchorBadge}${backupKBadge}${txnCardBadge}${rwCardBadge}${optoutBadge}${lateWxBadge}${venueWarnBadge}${customBadge}
                 </div>
                 <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                     ${renderWeatherPillHTML(g)}
@@ -5792,7 +5813,7 @@ function classifyBadgeToMonikerId(rawText) {
     if (u.includes("RAW DOG") || u.includes("UPSET")) return "raw_dog";
     if (u.includes("MÉNAGE") || u.includes("MENAGE") || u.includes("FLEX") || u.includes("6-PACK")) return "menage_flex";
     if (u.includes("DAY-SHIFT") || u.includes("PANTS") || u.includes("PORKY")) return "porkys_trap";
-    if (u.includes("BACKUP K") || u.includes("TXN") || u.includes("ROSTER CLIFF") || u.includes("INJURY WIRE") || u.includes("3RD-STRING")) return "roster_txn";
+    if (u.includes("ROTOWIRE") || u.includes("BACKUP K") || u.includes("TXN") || u.includes("ROSTER CLIFF") || u.includes("INJURY WIRE") || u.includes("3RD-STRING")) return "roster_txn";
     if (u.includes("LATE WX") || u.includes("LATE WEATHER") || u.includes("VENUE CHECK") || u.includes("CUSTOM") || u.includes("M11>M13") || u.includes("FAA DELAY")) return "weather_venue";
     if (u === "SMASH" || u.includes("KEY SMASH")) return "smash";
     if (u === "LEAN") return "lean";
@@ -5973,7 +5994,7 @@ function _bcpIsRosterFocusedBadge(rawText, monikerId) {
     if (monikerId === "roster_txn" || monikerId === "optout_portal" || monikerId === "guard_veto" || monikerId === "divergence") {
         return true;
     }
-    return /INJURY\s*WIRE|ROSTER\s*CLIFF|3RD-STRING|BACKUP\s*K|KICKER|\bTXN\b|ROSTER\s*TXN|OPT-OUT|PORTAL|BOWL\s*DOG\s*GUARD|NY6\/CFP|W17-18\s*REST|REST\s*GUARD|LINEUP|STARTER|COACH\/QB|UNRATED/i.test(String(rawText || ""));
+    return /ROTOWIRE|INJURY\s*WIRE|ROSTER\s*CLIFF|3RD-STRING|BACKUP\s*K|KICKER|\bTXN\b|ROSTER\s*TXN|OPT-OUT|PORTAL|BOWL\s*DOG\s*GUARD|NY6\/CFP|W17-18\s*REST|REST\s*GUARD|LINEUP|STARTER|COACH\/QB|UNRATED/i.test(String(rawText || ""));
 }
 
 function _bcpNormPlayerName(nm) {
@@ -6061,6 +6082,12 @@ function getTailoredBadgePopupDef(rawText, monikerId, entry, g, isHoops) {
         return {
             title: "Backup Kicker & P3 Field-Goal Delta",
             meaning: "Triggered when a team's starting kicker is OUT or replaced. Applies Fibonacci-weighted P3 kicking accuracy & range adjustments directly to both the fair spread and projected total."
+        };
+    }
+    if (/ROTOWIRE/i.test(t)) {
+        return {
+            title: "RotoWire Breaking Player Wire (Balls Deep)",
+            meaning: "Live RotoWire breaking availability updates (CLEARED / OUT / WATCH) across NFL, NCAAF, and Men's CBB — strictly locked inside Balls Deep alongside DixPix's Forensic Lineup & Roster Receipt."
         };
     }
     if (/\bTXN\b|ROSTER\s*TXN/i.test(t)) {
@@ -6398,6 +6425,17 @@ function _bcpBuildTeamColHTML(code, tel, ubQbName, isHoops) {
         }
     }
 
+    // RotoWire Breaking Wire (Balls Deep / DaVinci ONLY — caller enforces Tip paywall)
+    const rwList = Array.isArray(t.rotowire_wire) ? t.rotowire_wire.filter(x => x && x.headline) : [];
+    if (rwList.length && AppState.activeMode !== "tip") {
+        lines.push(`<div class="bcp-subhead bcp-txt-gold">ROTOWIRE BREAKING WIRE</div>`);
+        rwList.slice(0, 4).forEach(r => {
+            const stTag = String(r.status || "WIRE").toUpperCase();
+            const cls = stTag === "OUT" ? "bcp-note-red" : (stTag === "CLEARED" ? "bcp-note-cyan" : "bcp-note-gold");
+            lines.push(`<div class="bcp-note ${cls}"><strong>[${_bcpEsc(stTag)}]</strong> ${_bcpEsc(r.headline)}</div>`);
+        });
+    }
+
     // Priced-in TXN Notes (array for Football, string or array for Men's CBB)
     const rawTxns = [];
     if (Array.isArray(t.txn_notes)) {
@@ -6478,7 +6516,7 @@ function buildBadgeLockedLineupHTML(g) {
         <div class="bcp-lock-box">
             <div class="bcp-lock-head">LIVE LINEUP &amp; FORENSIC ROSTER RECEIPT [LOCKED]</div>
             <div class="bcp-lock-txt">
-                Unlock <strong>Balls Deep</strong> to inspect the full live offense &amp; defense lineup for <strong>${_bcpEsc(matchupTag)}</strong> (QB, RB, WR, TE, OL, DL/EDGE, LB, CB, S &amp; K), unit-vs-unit matchup deltas, priced-in TXN swaps, and the official OUT/IR wire.
+                Unlock <strong>Balls Deep</strong> to inspect live <strong>RotoWire</strong> breaking blurbs, the full offense &amp; defense lineup for <strong>${_bcpEsc(matchupTag)}</strong> (QB, RB, WR, TE, OL, DL/EDGE, LB, CB, S &amp; K), unit-vs-unit matchup deltas, priced-in TXN swaps, and the official OUT/IR wire.
             </div>
             <button type="button" class="primary-btn gold bcp-lock-btn" onclick="window.unlockBallsDeepFromPopup(event)">Unlock Balls Deep</button>
         </div>
@@ -10868,9 +10906,19 @@ function renderHoopsPicksFeed() {
                     ? `<span class="badge b-gold">${mlProp.isRawDogSmash ? "RAW DOG SMASH" : "RAW DOG LEAN"}</span>`
                     : `<span class="badge ${mlProp.isRawDogSmash ? "b-smash" : "b-gold"}">${mlProp.isRawDogSmash ? "RAW DOG SMASH" : "RAW DOG LEAN"}</span>`)
                 : "";
+            const _cbbTipLocked = (AppState.activeMode === "tip");
             const cbbTxnNotes = [g.awayTel && g.awayTel.txn_note ? `${g.awayTeam}: ${g.awayTel.txn_note}` : "", g.homeTel && g.homeTel.txn_note ? `${g.homeTeam}: ${g.homeTel.txn_note}` : ""].filter(Boolean);
             const cbbTxnBadge = (cbbTxnNotes.length > 0 || (g.homeTel && g.homeTel.txn_alert) || (g.awayTel && g.awayTel.txn_alert))
-                ? `<span class="badge b-cyan" title="${cbbTxnNotes.join(" | ").replace(/"/g, "&quot;")}">TXN</span>`
+                ? `<span class="badge b-cyan" title="${_cbbTipLocked ? "Balls Deep Only — Unlock to view Hardwood TXN receipt" : cbbTxnNotes.join(" | ").replace(/"/g, "&quot;")}">TXN</span>`
+                : "";
+            const cbbRwItems = [
+                ...((g.awayTel && Array.isArray(g.awayTel.rotowire_wire)) ? g.awayTel.rotowire_wire.map(r => `${g.awayTeam}: ${r.headline}`) : []),
+                ...((g.homeTel && Array.isArray(g.homeTel.rotowire_wire)) ? g.homeTel.rotowire_wire.map(r => `${g.homeTeam}: ${r.headline}`) : [])
+            ];
+            const cbbRwBadge = cbbRwItems.length > 0
+                ? (_cbbTipLocked
+                    ? `<span class="badge b-gold" title="Balls Deep Only — Unlock to view live RotoWire CBB blurbs">ROTOWIRE [LOCKED]</span>`
+                    : `<span class="badge b-cyan" title="${cbbRwItems.join(" | ").replace(/"/g, "&quot;")}">ROTOWIRE</span>`)
                 : "";
             const customBadge = (AppState.activeMode === "davinci" && g.daVinciScript && g.daVinciScript.isCustom) ? `<span class="badge b-gold">CUSTOM</span>` : "";
             const eliteBorderStyle = eliteProp ? ` style="border-color:${eliteProp.isTierA ? "var(--gold-bd)" : "var(--purple-bd)"};"` : "";
@@ -10887,7 +10935,7 @@ function renderHoopsPicksFeed() {
                             <span class="mono" style="font-size:11px; color:var(--text-2); font-weight:600;">
                                 ${isLive ? renderLiveScorePillHTML(espnM, pickToLiveOpts([spreadProp, totalProp, mlProp].find(x => x && x.propKey === HoopsState.selectedPropKey) || spreadProp || totalProp || mlProp, "ncaab")) : g.tipoffShort}
                             </span>
-                            ${preLockBadge}${hoopsGmBadge}${eliteBadge}${slotBadge}${convBadge}${rawDogBadge}${cbbTxnBadge}${customBadge}
+                            ${preLockBadge}${hoopsGmBadge}${eliteBadge}${slotBadge}${convBadge}${rawDogBadge}${cbbTxnBadge}${cbbRwBadge}${customBadge}
                         </div>
                         <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                             ${renderHoopsVenuePillHTML(g)}
@@ -11060,11 +11108,19 @@ function renderHoopsPickInspector() {
             ${(() => {
                 const hasStarInj = (Math.abs(Number((g.homeTel && g.homeTel.star_injury_delta) || 0)) >= 0.1 || Math.abs(Number((g.awayTel && g.awayTel.star_injury_delta) || 0)) >= 0.1);
                 const hasTxn = Boolean((g.homeTel && g.homeTel.txn_alert) || (g.awayTel && g.awayTel.txn_alert));
-                if (!hasStarInj && !hasTxn) return "";
+                const hRwCbb = [
+                    ...((g.awayTel && Array.isArray(g.awayTel.rotowire_wire)) ? g.awayTel.rotowire_wire.map(r => Object.assign({ team: g.awayTeam }, r)) : []),
+                    ...((g.homeTel && Array.isArray(g.homeTel.rotowire_wire)) ? g.homeTel.rotowire_wire.map(r => Object.assign({ team: g.homeTeam }, r)) : [])
+                ];
+                if (!hasStarInj && !hasTxn && hRwCbb.length === 0) return "";
                 if (locked) {
-                    return `<div class="guardrail-alert warn" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; cursor:pointer;" onclick="window.unlockBallsDeepMode(event)"><span><strong>HARDWOOD ROSTER &amp; INJURY RECEIPT [LOCKED]:</strong> Unlock Balls Deep for active Starting 5 &amp; TXN deltas.</span><span style="color:var(--gold); font-weight:800; white-space:nowrap;">Unlock &rarr;</span></div>`;
+                    return `<div class="guardrail-alert warn" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; cursor:pointer;" onclick="window.unlockBallsDeepMode(event)"><span><strong>HARDWOOD ROSTER &amp; ROTOWIRE RECEIPT [LOCKED]:</strong> Unlock Balls Deep for live RotoWire blurbs, active Starting 5 &amp; TXN deltas.</span><span style="color:var(--gold); font-weight:800; white-space:nowrap;">Unlock &rarr;</span></div>`;
                 }
                 const out = [];
+                if (hRwCbb.length > 0) {
+                    const rwTxt = hRwCbb.slice(0, 4).map(r => `${r.team}: [${r.status || "WIRE"}] ${r.headline}`).join(" | ");
+                    out.push(`<div class="guardrail-alert warn" style="border-color:var(--cyan-bd); color:var(--cyan);">ROTOWIRE WIRE (BALLS DEEP): ${_bcpEsc(rwTxt)}</div>`);
+                }
                 if (hasStarInj) {
                     const notes = [];
                     if (g.awayTel && Math.abs(Number(g.awayTel.star_injury_delta || 0)) >= 0.1) notes.push(`${g.awayTeam}: ${g.awayTel.star_injury_note || fmtSigned(g.awayTel.star_injury_delta, 2) + " pts"}`);
@@ -13054,4 +13110,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v274.7) ===
+// === END OF APP_CONTROLLER.JS (v274.8) ===
