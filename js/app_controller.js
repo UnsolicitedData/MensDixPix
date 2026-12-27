@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v274.5 — CLICK-ON-BADGE LIVE LINEUP & ROSTER WIRE POPUP + TAILORED ROSTER/GUARD DEFINITIONS + LIVE ESPN ACTIVES + M7 RAIN/DRAG SCORE + M8 CSI BAR SCALE + NCAA v1.3.1 FIB-PI/Z7 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v274.6 — BALLS-DEEP-LOCKED FORENSIC LINEUP & ROSTER RECEIPT POPUP + FULL OFFENSE/DEFENSE/TRENCH UNIT BREAKDOWN + LIVE ESPN OFF/DEF/OL/ST DEPTH+BOXSCORE + M7 RAIN/DRAG SCORE + M8 CSI BAR SCALE + NCAA v1.3.1 FIB-PI/Z7 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -568,32 +568,43 @@ function renderGameGuardrailChipsHTML(gameRecord) {
     const _akD = Number((gameRecord.awayTel && gameRecord.awayTel.kicker_delta_pts) || 0);
     const _hkBak = Boolean(gameRecord.homeTel && gameRecord.homeTel.backup_kicker_alert);
     const _akBak = Boolean(gameRecord.awayTel && gameRecord.awayTel.backup_kicker_alert);
-    if (_hkBak || _akBak || Math.abs(_hkD) >= 0.1 || Math.abs(_akD) >= 0.1) {
-        const _kNotes = [];
-        if (_akBak || Math.abs(_akD) >= 0.1) _kNotes.push(`${gameRecord.awayTeam}: ${(gameRecord.awayTel && gameRecord.awayTel.kicker_note) || fmtSigned(_akD, 2) + " pts"}`);
-        if (_hkBak || Math.abs(_hkD) >= 0.1) _kNotes.push(`${gameRecord.homeTeam}: ${(gameRecord.homeTel && gameRecord.homeTel.kicker_note) || fmtSigned(_hkD, 2) + " pts"}`);
-        const _isBak = (_hkBak || _akBak);
-        banners.push(`<div class="guardrail-alert ${_isBak ? "hard" : "warn"}" style="${_isBak ? "" : "border-color:var(--cyan-bd); color:var(--cyan);"}"><strong>${_isBak ? "BACKUP KICKER" : "KICKER Δ"}:</strong> ${_kNotes.join(" | ")}</div>`);
-    }
+    const _hasKickerBanner = Boolean(_hkBak || _akBak || Math.abs(_hkD) >= 0.1 || Math.abs(_akD) >= 0.1);
     const _aTxNotes = (gameRecord.awayTel && Array.isArray(gameRecord.awayTel.txn_notes)) ? gameRecord.awayTel.txn_notes.filter(n => !_isSelfSwap(n)) : [];
     const _hTxNotes = (gameRecord.homeTel && Array.isArray(gameRecord.homeTel.txn_notes)) ? gameRecord.homeTel.txn_notes.filter(n => !_isSelfSwap(n)) : [];
     const _allTxNotes = [
         ..._aTxNotes.map(n => `${gameRecord.awayTeam}: ${n}`),
         ..._hTxNotes.map(n => `${gameRecord.homeTeam}: ${n}`)
     ];
-    if (_allTxNotes.length > 0) {
-        banners.push(`<div class="guardrail-alert warn" style="border-color:var(--cyan-bd); color:var(--cyan);"><strong>ROSTER TXN:</strong> ${_allTxNotes.join(" | ")}</div>`);
-    }
-    if (Array.isArray(gameRecord.portalOptouts) && gameRecord.portalOptouts.length > 0) {
-        const _bov = (gameRecord.v250Model && gameRecord.v250Model.bowl_overrides) || null;
-        const _isBaked = Boolean(gameRecord.optoutBakedIn || (_bov && _bov.optout_baked_in));
-        gameRecord.portalOptouts.forEach(noteTxt => {
-            const _hasTag = /BAKED IN/i.test(String(noteTxt || ""));
-            const _suffix = (_isBaked && !_hasTag) ? " · BAKED INTO PROJ" : "";
-            banners.push(`<div class="guardrail-alert warn"><strong>PORTAL / OPT-OUT${_isBaked ? " (BAKED IN)" : ""}:</strong> ${noteTxt}${_suffix}</div>`);
-        });
-        if (_bov && _bov.pre_roster_fair_home_c4 !== undefined && _bov.post_roster_fair_home_c4 !== undefined && Math.abs(Number(_bov.optout_net_home_spread_shift || 0)) >= 0.1) {
-            banners.push(`<div class="guardrail-alert warn" style="border-color:var(--cyan-bd); color:var(--cyan);"><strong>BAKED INTO LINE:</strong> Pre-OptOut ${gameRecord.homeTeam} ${fmtSigned(_bov.pre_roster_fair_home_c4, 1)} &rarr; Post-OptOut ${fmtSigned(_bov.post_roster_fair_home_c4, 1)} (Net ${fmtSigned(_bov.optout_net_home_spread_shift, 1)} pts)</div>`);
+    const _hasPortalBanners = Boolean(Array.isArray(gameRecord.portalOptouts) && gameRecord.portalOptouts.length > 0);
+
+    if (!isUnlocked && (_hasKickerBanner || _allTxNotes.length > 0 || _hasPortalBanners)) {
+        const _lockedTags = [];
+        if (_allTxNotes.length > 0) _lockedTags.push("Roster TXN");
+        if (_hasKickerBanner) _lockedTags.push(_hkBak || _akBak ? "Backup Kicker" : "Kicker Δ");
+        if (_hasPortalBanners) _lockedTags.push("Portal / Opt-Outs");
+        banners.push(`<div class="guardrail-alert warn" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; cursor:pointer;" onclick="window.unlockBallsDeepMode(event)"><span><strong>FORENSIC ROSTER RECEIPT (${_lockedTags.join(" · ")}) [LOCKED]:</strong> Unlock Balls Deep for live lineup &amp; position-unit deltas.</span><span style="color:var(--gold); font-weight:800; white-space:nowrap;">Unlock &rarr;</span></div>`);
+    } else {
+        if (_hasKickerBanner) {
+            const _kNotes = [];
+            if (_akBak || Math.abs(_akD) >= 0.1) _kNotes.push(`${gameRecord.awayTeam}: ${(gameRecord.awayTel && gameRecord.awayTel.kicker_note) || fmtSigned(_akD, 2) + " pts"}`);
+            if (_hkBak || Math.abs(_hkD) >= 0.1) _kNotes.push(`${gameRecord.homeTeam}: ${(gameRecord.homeTel && gameRecord.homeTel.kicker_note) || fmtSigned(_hkD, 2) + " pts"}`);
+            const _isBak = (_hkBak || _akBak);
+            banners.push(`<div class="guardrail-alert ${_isBak ? "hard" : "warn"}" style="${_isBak ? "" : "border-color:var(--cyan-bd); color:var(--cyan);"}"><strong>${_isBak ? "BACKUP KICKER" : "KICKER Δ"}:</strong> ${_kNotes.join(" | ")}</div>`);
+        }
+        if (_allTxNotes.length > 0) {
+            banners.push(`<div class="guardrail-alert warn" style="border-color:var(--cyan-bd); color:var(--cyan);"><strong>ROSTER TXN:</strong> ${_allTxNotes.join(" | ")}</div>`);
+        }
+        if (_hasPortalBanners) {
+            const _bov = (gameRecord.v250Model && gameRecord.v250Model.bowl_overrides) || null;
+            const _isBaked = Boolean(gameRecord.optoutBakedIn || (_bov && _bov.optout_baked_in));
+            gameRecord.portalOptouts.forEach(noteTxt => {
+                const _hasTag = /BAKED IN/i.test(String(noteTxt || ""));
+                const _suffix = (_isBaked && !_hasTag) ? " · BAKED INTO PROJ" : "";
+                banners.push(`<div class="guardrail-alert warn"><strong>PORTAL / OPT-OUT${_isBaked ? " (BAKED IN)" : ""}:</strong> ${noteTxt}${_suffix}</div>`);
+            });
+            if (_bov && _bov.pre_roster_fair_home_c4 !== undefined && _bov.post_roster_fair_home_c4 !== undefined && Math.abs(Number(_bov.optout_net_home_spread_shift || 0)) >= 0.1) {
+                banners.push(`<div class="guardrail-alert warn" style="border-color:var(--cyan-bd); color:var(--cyan);"><strong>BAKED INTO LINE:</strong> Pre-OptOut ${gameRecord.homeTeam} ${fmtSigned(_bov.pre_roster_fair_home_c4, 1)} &rarr; Post-OptOut ${fmtSigned(_bov.post_roster_fair_home_c4, 1)} (Net ${fmtSigned(_bov.optout_net_home_spread_shift, 1)} pts)</div>`);
+            }
         }
     }
     if (gameRecord.lateWeatherShift) {
@@ -5958,6 +5969,52 @@ function _bcpIsRosterFocusedBadge(rawText, monikerId) {
     return /INJURY\s*WIRE|ROSTER\s*CLIFF|3RD-STRING|BACKUP\s*K|KICKER|\bTXN\b|ROSTER\s*TXN|OPT-OUT|PORTAL|BOWL\s*DOG\s*GUARD|NY6\/CFP|W17-18\s*REST|REST\s*GUARD|LINEUP|STARTER|COACH\/QB|UNRATED/i.test(String(rawText || ""));
 }
 
+function _bcpNormPlayerName(nm) {
+    return String(nm || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function _bcpIsNameInInjurySet(playerName, injSet) {
+    if (!playerName || !injSet || injSet.size === 0) return false;
+    const norm = _bcpNormPlayerName(playerName);
+    if (!norm) return false;
+    if (injSet.has(norm)) return true;
+    const parts = norm.split(" ");
+    const last = parts[parts.length - 1];
+    const firstInit = parts[0] ? parts[0][0] : "";
+    for (const inj of injSet) {
+        if (inj === norm) return true;
+        const ip = inj.split(" ");
+        const iLast = ip[ip.length - 1];
+        const iFirstInit = ip[0] ? ip[0][0] : "";
+        if (last && iLast && last.length >= 4 && last === iLast && firstInit && iFirstInit && firstInit === iFirstInit) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function _bcpExtractInjuredNameSet(tel) {
+    const out = new Set();
+    const arr = (tel && Array.isArray(tel.injuries_summary)) ? tel.injuries_summary : [];
+    arr.forEach(item => {
+        const s = String(item || "");
+        if (!/\b(OUT|INJURED RESERVE|IR|SUSPENDED|OPT-OUT|PORTAL)\b/i.test(s)) return;
+        const nm = s.replace(/\s*\([^)]*\)\s*$/, "").trim();
+        const norm = _bcpNormPlayerName(nm);
+        if (norm) out.add(norm);
+    });
+    return out;
+}
+
+function _bcpClassifyInjuryUnit(itemStr) {
+    const m = String(itemStr || "").match(/\(\s*([A-Z0-9/ -]+?)\s*,/i);
+    const pos = m ? m[1].trim().toUpperCase() : "";
+    if (/^(K|PK|P|LS|KR|PR|ST)$/.test(pos)) return "ST";
+    if (/^(DE|DT|DL|NT|EDGE|LB|ILB|OLB|MLB|WLB|SLB|CB|DB|S|FS|SS|SAF|NB)$/.test(pos)) return "DEF";
+    if (/^(QB|RB|FB|WR|TE|OL|OT|OG|OC|G|T|C|LT|LG|RG|RT)$/.test(pos)) return "OFF";
+    return "OFF";
+}
+
 function getTailoredBadgePopupDef(rawText, monikerId, entry, g, isHoops) {
     const t = String(rawText || "").toUpperCase();
     const vm = (g && g.v250Model) || {};
@@ -5969,21 +6026,22 @@ function getTailoredBadgePopupDef(rawText, monikerId, entry, g, isHoops) {
         const tag = mPts ? ` (${mPts[1]})` : "";
         return {
             title: `Injury Wire Adjustment${tag}`,
-            meaning: "Quantifies the verified net spread shift from confirmed OUT / IR starters — QB replacement deltas, OL trench injuries, WR1/CB absences, and defensive havoc losses already priced into DixPix's fair line."
+            meaning: "Quantifies the verified net spread shift from confirmed OUT / IR starters across offense, defense, and special teams — QB replacement deltas, RB/WR/TE skill losses, OL trenches, and defensive havoc absences already baked into DixPix's fair line."
         };
     }
     if (/ROSTER\s*CLIFF/i.test(t)) {
         const drivers = [];
         if (Math.abs(Number(ub.qb_home_edge || 0)) >= 0.1) drivers.push("QB 3-Path");
-        if (Math.abs(Number(ub.wr1_scaled_edge || 0)) >= 0.1) drivers.push("WR1 Dropoff");
+        if (Math.abs(Number(ub.wr1_scaled_edge || 0)) >= 0.1) drivers.push("WR1 Alpha");
         if (Math.abs(Number(ub.ol_trench_home_edge || 0)) >= 0.1 || Math.abs(Number(ub.ol_cluster_cliff_pts || 0)) >= 0.1) drivers.push("OL Trench");
         if (Math.abs(Number(ub.wr_cb_clean_edge || 0)) >= 0.1) drivers.push("WR/CB Clean");
-        if (Math.abs(Number(ub.def_havoc_home_edge || 0)) >= 0.1) drivers.push("Def Havoc");
+        if (Math.abs(Number(ub.def_havoc_home_edge || 0)) >= 0.1) drivers.push("Def Havoc (DL/CB/S)");
         if (Math.abs(Number(ub.lb_cluster_cliff_pts || 0)) >= 0.1) drivers.push("LB Cluster");
-        const drvTxt = drivers.length ? ` Active drivers in this matchup: ${drivers.join(", ")}.` : "";
+        if (Math.abs(Number(ub.skill_home_edge || 0)) >= 0.1) drivers.push("RB/WR/TE Skill");
+        const drvTxt = drivers.length ? ` Active drivers: ${drivers.join(", ")}.` : "";
         return {
             title: "Roster Cliff (All-Pos 3-Path Fib-5)",
-            meaning: `Fires when verified starter absences create a measurable star-tier or multi-position dropoff evaluated across DixPix's 3-Path replacement curve (Current -> Prior -> Draft Capital) with Fibonacci-5 decay weighting.${drvTxt}`
+            meaning: `Fires when verified starter absences create a measurable star-tier or multi-position dropoff across QB, RB, WR, TE, OL, DL/EDGE, LB, or Secondary evaluated on DixPix's 3-Path replacement curve with Fibonacci-5 decay.${drvTxt}`
         };
     }
     if (/3RD-STRING\s*QB/i.test(t)) {
@@ -6003,7 +6061,7 @@ function getTailoredBadgePopupDef(rawText, monikerId, entry, g, isHoops) {
             title: "Live Roster Transaction Wire (TXN)",
             meaning: isHoops
                 ? "Tracks confirmed Men's CBB roster transactions, suspensions, injury clearances, and P3 rotation adjustments already priced into this game's fair line."
-                : "Verified starter swaps, depth-chart promotions, breaking-wire clearances (CLEARED / expected to play), and position-weighted point deltas currently priced into the fair line."
+                : "Verified starter swaps, depth-chart promotions, breaking-wire clearances (CLEARED / expected to play), and position-weighted point deltas across Offense, Defense & Special Teams currently priced into the fair line."
         };
     }
     if (/OPT-OUT|PORTAL/i.test(t)) {
@@ -6089,11 +6147,15 @@ function _bcpBuildModelDeltaPills(g, isHoops) {
     }
     if (Math.abs(Number(ub.wr1_scaled_edge || 0)) >= 0.05) {
         const v = Number(ub.wr1_scaled_edge);
-        pills.push({ lbl: `WR1 Delta: ${sideTeam(v)} +${Math.abs(v).toFixed(2)}`, cls: "bcp-pill-gold" });
+        pills.push({ lbl: `WR1 Alpha: ${sideTeam(v)} +${Math.abs(v).toFixed(2)}`, cls: "bcp-pill-gold" });
     }
     if (Math.abs(Number(ub.wr_cb_clean_edge || 0)) >= 0.05) {
         const v = Number(ub.wr_cb_clean_edge);
         pills.push({ lbl: `WR/CB Clean: ${sideTeam(v)} +${Math.abs(v).toFixed(2)}`, cls: "bcp-pill-gold" });
+    }
+    if (Math.abs(Number(ub.skill_home_edge || 0)) >= 0.1) {
+        const v = Number(ub.skill_home_edge);
+        pills.push({ lbl: `RB/WR/TE Skill: ${sideTeam(v)} +${Math.abs(v).toFixed(2)}`, cls: "bcp-pill-cyan" });
     }
     if (Math.abs(Number(ub.ol_trench_home_edge || 0)) >= 0.05) {
         const v = Number(ub.ol_trench_home_edge);
@@ -6103,17 +6165,13 @@ function _bcpBuildModelDeltaPills(g, isHoops) {
         const v = Number(ub.ol_cluster_cliff_pts);
         pills.push({ lbl: `OL Cliff: ${sideTeam(v)} +${Math.abs(v).toFixed(2)}`, cls: "bcp-pill-red" });
     }
-    if (Math.abs(Number(ub.lb_cluster_cliff_pts || 0)) >= 0.05) {
-        const v = Number(ub.lb_cluster_cliff_pts);
-        pills.push({ lbl: `LB Cliff: ${sideTeam(v)} +${Math.abs(v).toFixed(2)}`, cls: "bcp-pill-red" });
-    }
     if (Math.abs(Number(ub.def_havoc_home_edge || 0)) >= 0.05) {
         const v = Number(ub.def_havoc_home_edge);
         pills.push({ lbl: `Def Havoc: ${sideTeam(v)} +${Math.abs(v).toFixed(2)}`, cls: "bcp-pill-cyan" });
     }
-    if (Math.abs(Number(ub.skill_home_edge || 0)) >= 0.1) {
-        const v = Number(ub.skill_home_edge);
-        pills.push({ lbl: `Skill Unit: ${sideTeam(v)} +${Math.abs(v).toFixed(2)}`, cls: "bcp-pill-cyan" });
+    if (Math.abs(Number(ub.lb_cluster_cliff_pts || 0)) >= 0.05) {
+        const v = Number(ub.lb_cluster_cliff_pts);
+        pills.push({ lbl: `LB Cliff: ${sideTeam(v)} +${Math.abs(v).toFixed(2)}`, cls: "bcp-pill-red" });
     }
 
     const kSp = Number(ub.kicker_home_edge || nb.kicker_home_edge || 0);
@@ -6141,6 +6199,80 @@ function _bcpBuildModelDeltaPills(g, isHoops) {
         pills.push({ lbl: "W17-18 REST GUARD", cls: "bcp-pill-gold" });
     }
     return pills;
+}
+
+function _bcpBuildForensicUnitGridHTML(g, isHoops) {
+    if (!g) return "";
+    const awayCode = cleanTeamCode(g.awayTeam || "AWAY");
+    const homeCode = cleanTeamCode(g.homeTeam || "HOME");
+    const at = g.awayTel || {};
+    const ht = g.homeTel || {};
+    const vm = g.v250Model || {};
+    const cells = [];
+
+    const edgeVal = (val, dec = 2) => {
+        const n = Number(val || 0);
+        if (Math.abs(n) < 0.01) return `<span class="bcp-meta">Even (0.00)</span>`;
+        const tm = n > 0 ? homeCode : awayCode;
+        const col = Math.abs(n) >= 0.5 ? "bcp-txt-em" : "bcp-txt-cyan";
+        return `<span class="${col}">${_bcpEsc(tm)} +${Math.abs(n).toFixed(dec)} pts</span>`;
+    };
+
+    if (isHoops) {
+        if (at.adj_o !== undefined && ht.adj_o !== undefined) {
+            cells.push({ k: "OFF / DEF EFF", v: `${awayCode} ${Number(at.adj_o).toFixed(0)}/${Number(at.adj_d).toFixed(0)} vs ${homeCode} ${Number(ht.adj_o).toFixed(0)}/${Number(ht.adj_d).toFixed(0)}` });
+        }
+        if (g.m12) {
+            cells.push({ k: "DEF STL / BLK", v: `${awayCode} ${g.m12.awayStlPct}%/${g.m12.awayBlkPct}% vs ${homeCode} ${g.m12.homeStlPct}%/${g.m12.homeBlkPct}%` });
+        }
+        if (g.m13Details) {
+            cells.push({ k: "GLASS (OREB/DREB)", v: `${edgeVal(g.m13Details.netGlassHomePts, 2)}` });
+        }
+        if (at.def_style || ht.def_style) {
+            cells.push({ k: "DEF SCHEME", v: `${awayCode} ${_bcpEsc(at.def_style || "BAL")} vs ${homeCode} ${_bcpEsc(ht.def_style || "BAL")}` });
+        }
+    } else if (g.league === "NFL" && vm.unit_breakdown) {
+        const ub = vm.unit_breakdown;
+        const apx = ub.apex_telemetry || {};
+        cells.push({ k: "WR/TE/RB vs SEC", v: edgeVal(ub.wr_te_rb_vs_sec_pts, 2) });
+        cells.push({ k: "RB RUN TRENCH", v: edgeVal(ub.run_trench_fit_pts, 2) });
+        cells.push({ k: "OL PASS-PRO vs DL", v: edgeVal(ub.pass_trench_linear_pts, 2) });
+        const havStr = (at.def_havoc_rate !== undefined && ht.def_havoc_rate !== undefined)
+            ? `${awayCode} ${(Number(at.def_havoc_rate) * 100).toFixed(1)}% · ${homeCode} ${(Number(ht.def_havoc_rate) * 100).toFixed(1)}%`
+            : edgeVal(ub.def_havoc_home_edge, 2);
+        cells.push({ k: "DEF HAVOC (FRONT+SEC)", v: havStr });
+        if (ub.te_rec_epa_edge !== undefined || apx.comb_def_sacks !== undefined) {
+            const extraBits = [];
+            if (Math.abs(Number(ub.te_rec_epa_edge || 0)) >= 0.02) extraBits.push(`TE ${Number(ub.te_rec_epa_edge) > 0 ? homeCode : awayCode} +${Math.abs(Number(ub.te_rec_epa_edge)).toFixed(2)}`);
+            if (apx.comb_def_sacks !== undefined) extraBits.push(`Sacks/g ${Number(apx.comb_def_sacks).toFixed(1)}`);
+            if (Math.abs(Number(ub.st_home_edge || 0)) >= 0.02) extraBits.push(`ST ${Number(ub.st_home_edge) > 0 ? homeCode : awayCode} +${Math.abs(Number(ub.st_home_edge)).toFixed(2)}`);
+            if (extraBits.length) {
+                cells.push({ k: "TE · PASS RUSH · ST", v: extraBits.join(" | "), full: true });
+            }
+        }
+    } else if (g.league === "NCAA") {
+        const nb = vm.ncaa_breakdown || {};
+        if (nb.trench_st_home_pts !== undefined) cells.push({ k: "OL/DL TRENCH + ST", v: edgeVal(nb.trench_st_home_pts, 2) });
+        if (nb.l4_form_home_pts !== undefined) cells.push({ k: "L4 UNIT FORM", v: edgeVal(nb.l4_form_home_pts, 2) });
+        if (at.adj_off_ppg !== undefined && ht.adj_off_ppg !== undefined) {
+            cells.push({ k: "ADJ OFF / DEF PPG", v: `${awayCode} ${Number(at.adj_off_ppg).toFixed(1)}/${Number(at.adj_def_ppg).toFixed(1)} · ${homeCode} ${Number(ht.adj_off_ppg).toFixed(1)}/${Number(ht.adj_def_ppg).toFixed(1)}`, full: true });
+        }
+    }
+
+    if (!cells.length) return "";
+    return `
+        <div class="bcp-unit-box">
+            <div class="bcp-unit-hdr">FORENSIC UNIT MATCHUPS (OFF · DEF · TRENCHES PRICED IN)</div>
+            <div class="bcp-unit-grid">
+                ${cells.map(c => `
+                    <div class="bcp-unit-cell${c.full ? " is-full" : ""}">
+                        <span class="bcp-unit-k">${_bcpEsc(c.k)}</span>
+                        <span class="bcp-unit-v">${c.v}</span>
+                    </div>
+                `).join("")}
+            </div>
+        </div>
+    `;
 }
 
 function _bcpBuildTeamColHTML(code, tel, ubQbName, isHoops) {
@@ -6182,6 +6314,21 @@ function _bcpBuildTeamColHTML(code, tel, ubQbName, isHoops) {
                     <span class="bcp-val bcp-txt-red">${_bcpEsc(t.kicker_note || "Backup Kicker Active")}</span>
                 </div>
             `);
+        }
+
+        // Priced-in Unit Snapshot (Off/Def SR, Def Havoc, Sack Rate)
+        const unitSnapBits = [];
+        if (t.o_sr !== undefined && t.d_sr !== undefined) {
+            unitSnapBits.push(`O-SR ${fmtSigned(Number(t.o_sr) * 100, 1)}% / D-SR ${fmtSigned(Number(t.d_sr) * 100, 1)}%`);
+        }
+        if (t.def_havoc_rate !== undefined && Number(t.def_havoc_rate) > 0) {
+            unitSnapBits.push(`Havoc ${(Number(t.def_havoc_rate) * 100).toFixed(1)}% (${Number(t.havoc_ratio || 1).toFixed(2)}x)`);
+        }
+        if (t.qb_sack_rate !== undefined && t.qb_sack_rate !== null) {
+            unitSnapBits.push(`Sack% ${(Number(t.qb_sack_rate) * 100).toFixed(1)}%`);
+        }
+        if (unitSnapBits.length) {
+            lines.push(`<div class="bcp-unit-mini">${_bcpEsc(unitSnapBits.join(" · "))}</div>`);
         }
 
         const flags = [];
@@ -6234,15 +6381,29 @@ function _bcpBuildTeamColHTML(code, tel, ubQbName, isHoops) {
         });
     }
 
-    // Official OUT / IR Injuries Wire
+    // Categorized Official OUT / IR Injuries Wire (OFF vs DEF vs ST)
     const injs = Array.isArray(t.injuries_summary) ? t.injuries_summary.filter(Boolean) : [];
     if (injs.length) {
-        lines.push(`<div class="bcp-subhead bcp-txt-red">OUT / IR WIRE (${injs.length})</div>`);
-        injs.slice(0, 8).forEach(item => {
-            lines.push(`<div class="bcp-inj-row">${_bcpEsc(item)}</div>`);
-        });
-        if (injs.length > 8) {
-            lines.push(`<div class="bcp-meta">+${injs.length - 8} more on report</div>`);
+        if (!isHoops) {
+            const offInjs = injs.filter(x => _bcpClassifyInjuryUnit(x) === "OFF");
+            const defInjs = injs.filter(x => _bcpClassifyInjuryUnit(x) === "DEF");
+            const stInjs = injs.filter(x => _bcpClassifyInjuryUnit(x) === "ST");
+            lines.push(`<div class="bcp-subhead bcp-txt-red">OUT / IR WIRE (${injs.length})</div>`);
+            if (offInjs.length) {
+                lines.push(`<div class="bcp-grp-lbl">OFFENSE (${offInjs.length})</div>`);
+                offInjs.slice(0, 5).forEach(item => lines.push(`<div class="bcp-inj-row">${_bcpEsc(item)}</div>`));
+            }
+            if (defInjs.length) {
+                lines.push(`<div class="bcp-grp-lbl">DEFENSE (${defInjs.length})</div>`);
+                defInjs.slice(0, 5).forEach(item => lines.push(`<div class="bcp-inj-row">${_bcpEsc(item)}</div>`));
+            }
+            if (stInjs.length) {
+                lines.push(`<div class="bcp-grp-lbl">SPECIAL TEAMS (${stInjs.length})</div>`);
+                stInjs.slice(0, 2).forEach(item => lines.push(`<div class="bcp-inj-row">${_bcpEsc(item)}</div>`));
+            }
+        } else {
+            lines.push(`<div class="bcp-subhead bcp-txt-red">OUT / IR WIRE (${injs.length})</div>`);
+            injs.slice(0, 8).forEach(item => lines.push(`<div class="bcp-inj-row">${_bcpEsc(item)}</div>`));
         }
     }
 
@@ -6266,8 +6427,26 @@ function _bcpBuildTeamColHTML(code, tel, ubQbName, isHoops) {
     `;
 }
 
+function buildBadgeLockedLineupHTML(g) {
+    const matchupTag = g ? `${cleanTeamCode(g.awayTeam || "")} @ ${cleanTeamCode(g.homeTeam || "")}` : "THIS MATCHUP";
+    return `
+        <div class="bcp-lock-box">
+            <div class="bcp-lock-head">LIVE LINEUP &amp; FORENSIC ROSTER RECEIPT [LOCKED]</div>
+            <div class="bcp-lock-txt">
+                Unlock <strong>Balls Deep</strong> to inspect the full live offense &amp; defense lineup for <strong>${_bcpEsc(matchupTag)}</strong> (QB, RB, WR, TE, OL, DL/EDGE, LB, CB, S &amp; K), unit-vs-unit matchup deltas, priced-in TXN swaps, and the official OUT/IR wire.
+            </div>
+            <button type="button" class="primary-btn gold bcp-lock-btn" onclick="window.unlockBallsDeepFromPopup(event)">Unlock Balls Deep</button>
+        </div>
+    `;
+}
+
 function buildBadgeLineupSectionHTML(g, isHoops, autoExpand) {
     if (!g) return "";
+    // Strict Balls Deep / DaVinci Paywall Lock (mirrors WHY THE PICK receipt lock in Just the Tip)
+    if (AppState.activeMode === "tip") {
+        return buildBadgeLockedLineupHTML(g);
+    }
+
     const awayCode = cleanTeamCode(g.awayTeam || "AWAY");
     const homeCode = cleanTeamCode(g.homeTeam || "HOME");
     const awayTel = g.awayTel || {};
@@ -6279,6 +6458,8 @@ function buildBadgeLineupSectionHTML(g, isHoops, autoExpand) {
         ? `<div class="bcp-delta-strip">${pills.map(p => `<span class="bcp-pill ${p.cls}">${_bcpEsc(p.lbl)}</span>`).join("")}</div>`
         : "";
 
+    const unitGridHTML = _bcpBuildForensicUnitGridHTML(g, isHoops);
+
     const aQb = awayTel.qb_starter || ub.away_active_qb || "";
     const hQb = homeTel.qb_starter || ub.home_active_qb || "";
     const aInjCnt = Array.isArray(awayTel.injuries_summary) ? awayTel.injuries_summary.length : 0;
@@ -6287,22 +6468,23 @@ function buildBadgeLineupSectionHTML(g, isHoops, autoExpand) {
     if (!isHoops && aQb && aQb !== "Unknown") quickBits.push(`${awayCode}: ${aQb}${awayTel.is_third_string_qb ? " [3RD-QB]" : ""}`);
     if (!isHoops && hQb && hQb !== "Unknown") quickBits.push(`${homeCode}: ${hQb}${homeTel.is_third_string_qb ? " [3RD-QB]" : ""}`);
     if (aInjCnt || hInjCnt) quickBits.push(`OUT/IR: ${awayCode} ${aInjCnt} / ${homeCode} ${hInjCnt}`);
-    const quickSummary = quickBits.length ? quickBits.join(" · ") : `${awayCode} @ ${homeCode} Live Roster Wire`;
+    const quickSummary = quickBits.length ? quickBits.join(" · ") : `${awayCode} @ ${homeCode} Forensic Lineup & Unit Receipt`;
 
     const innerHTML = `
         ${pillsHTML}
+        ${unitGridHTML}
         <div class="bcp-roster-grid">
             ${_bcpBuildTeamColHTML(awayCode, awayTel, ub.away_active_qb, isHoops)}
             ${_bcpBuildTeamColHTML(homeCode, homeTel, ub.home_active_qb, isHoops)}
         </div>
-        <div class="bcp-espn-status">Syncing live ESPN active lineup...</div>
+        <div class="bcp-espn-status">Syncing live ESPN offense, defense &amp; trench lineup...</div>
     `;
 
     if (autoExpand) {
         return `
             <div class="bcp-roster-wrap" data-expanded="1">
                 <div class="bcp-section-hdr">
-                    <span>PRICED-IN LIVE LINEUP &amp; ROSTER WIRE</span>
+                    <span>PRICED-IN LIVE LINEUP &amp; FORENSIC ROSTER WIRE</span>
                     <span class="bcp-section-sub">${_bcpEsc(awayCode)} @ ${_bcpEsc(homeCode)}</span>
                 </div>
                 <div class="bcp-roster-content">${innerHTML}</div>
@@ -6335,38 +6517,109 @@ async function _bcpFetchJsonSafe(url, timeoutMs = 4500) {
     }
 }
 
-function _bcpParseFootballBoxscoreActives(summaryData) {
+function _bcpFormatBoxStat(catName, labels, stats) {
+    if (!Array.isArray(stats) || !stats.length) return "";
+    const L = Array.isArray(labels) ? labels.map(x => String(x || "").toUpperCase()) : [];
+    const getBy = (keys) => {
+        for (const k of keys) {
+            const idx = L.indexOf(k);
+            if (idx >= 0 && stats[idx] !== undefined && stats[idx] !== "") return String(stats[idx]);
+        }
+        return "";
+    };
+    if (catName === "passing") {
+        const cmp = getBy(["C/ATT", "CP/AT"]);
+        const yds = getBy(["YDS"]);
+        const td = getBy(["TD"]);
+        const bits = [cmp, yds ? `${yds}y` : "", td && td !== "0" ? `${td}TD` : ""].filter(Boolean);
+        return bits.join(" ");
+    }
+    if (catName === "rushing") {
+        const car = getBy(["CAR"]);
+        const yds = getBy(["YDS"]);
+        const td = getBy(["TD"]);
+        const bits = [car ? `${car}c` : "", yds ? `${yds}y` : "", td && td !== "0" ? `${td}TD` : ""].filter(Boolean);
+        return bits.join(" ");
+    }
+    if (catName === "receiving") {
+        const rec = getBy(["REC"]);
+        const yds = getBy(["YDS"]);
+        const td = getBy(["TD"]);
+        const bits = [rec ? `${rec}r` : "", yds ? `${yds}y` : "", td && td !== "0" ? `${td}TD` : ""].filter(Boolean);
+        return bits.join(" ");
+    }
+    if (catName === "defensive") {
+        const tot = getBy(["TOT", "TKL"]);
+        const sck = getBy(["SACKS", "SCK"]);
+        const tfl = getBy(["TFL"]);
+        const pd = getBy(["PD"]);
+        const bits = [];
+        if (tot && tot !== "0") bits.push(`${tot}tkl`);
+        if (sck && sck !== "0" && sck !== "0.0") bits.push(`${sck}sck`);
+        if (tfl && tfl !== "0" && tfl !== "0.0") bits.push(`${tfl}TFL`);
+        if (pd && pd !== "0") bits.push(`${pd}PD`);
+        return bits.join(" ");
+    }
+    if (catName === "interceptions") {
+        const ints = getBy(["INT"]);
+        return ints && ints !== "0" ? `${ints}INT` : "INT";
+    }
+    if (catName === "kicking") {
+        const fg = getBy(["FG"]);
+        return fg ? `FG ${fg}` : "";
+    }
+    return "";
+}
+
+function _bcpParseFootballBoxscoreUnits(summaryData) {
     const byAbbr = {};
     const playersArr = (summaryData && summaryData.boxscore && Array.isArray(summaryData.boxscore.players))
         ? summaryData.boxscore.players : [];
+
     playersArr.forEach(teamBlock => {
         const abbr = cleanTeamCode((teamBlock.team && teamBlock.team.abbreviation) || "");
         if (!abbr) return;
-        const picks = [];
-        const seen = new Set();
-        const wantCats = [
-            { name: "passing", pos: "QB", limit: 2 },
-            { name: "rushing", pos: "RB", limit: 2 },
-            { name: "receiving", pos: "WR/TE", limit: 3 },
-            { name: "kicking", pos: "K", limit: 1 }
-        ];
+        const off = [];
+        const def = [];
+        const st = [];
+        const seenOff = new Set();
+        const seenDef = new Set();
+        const seenSt = new Set();
+
         const stats = Array.isArray(teamBlock.statistics) ? teamBlock.statistics : [];
-        wantCats.forEach(cat => {
-            const blk = stats.find(s => String(s.name || "").toLowerCase() === cat.name);
+        const pullCat = (catName, fallbackPos, limit, targetArr, seenSet) => {
+            const blk = stats.find(s => String(s.name || "").toLowerCase() === catName);
             if (!blk || !Array.isArray(blk.athletes)) return;
+            const labels = blk.labels || blk.keys || [];
             let added = 0;
             blk.athletes.forEach(row => {
-                if (added >= cat.limit) return;
+                if (added >= limit) return;
                 const ath = row.athlete || {};
                 const nm = ath.shortName || ath.displayName || "";
-                if (!nm || seen.has(nm.toLowerCase())) return;
-                const posAbbr = (ath.position && ath.position.abbreviation) || cat.pos;
-                seen.add(nm.toLowerCase());
-                picks.push({ pos: posAbbr, name: nm });
+                if (!nm) return;
+                const key = nm.toLowerCase();
+                if (seenSet.has(key)) return;
+                const posAbbr = (ath.position && ath.position.abbreviation) || fallbackPos;
+                const statStr = _bcpFormatBoxStat(catName, labels, row.stats);
+                seenSet.add(key);
+                targetArr.push({ pos: posAbbr, name: nm, stat: statStr });
                 added++;
             });
-        });
-        if (picks.length) byAbbr[abbr] = picks;
+        };
+
+        pullCat("passing", "QB", 1, off, seenOff);
+        pullCat("rushing", "RB", 2, off, seenOff);
+        pullCat("receiving", "WR", 4, off, seenOff);
+
+        pullCat("interceptions", "DB", 2, def, seenDef);
+        pullCat("defensive", "DEF", 6, def, seenDef);
+
+        pullCat("kicking", "K", 1, st, seenSt);
+        pullCat("punting", "P", 1, st, seenSt);
+
+        if (off.length || def.length || st.length) {
+            byAbbr[abbr] = { off, ol: [], def, st };
+        }
     });
     return byAbbr;
 }
@@ -6381,46 +6634,122 @@ function _bcpParseHoopsStarters(summaryData) {
             : String((teamBlock.team && teamBlock.team.abbreviation) || "").toUpperCase();
         if (!abbr) return;
         const st0 = (teamBlock.statistics && teamBlock.statistics[0]) || {};
+        const labels = (st0.labels || st0.keys || []).map(x => String(x || "").toUpperCase());
+        const ptsIdx = labels.indexOf("PTS");
+        const rebIdx = labels.indexOf("REB");
+        const astIdx = labels.indexOf("AST");
         const aths = Array.isArray(st0.athletes) ? st0.athletes : [];
         const starters = aths.filter(r => r.starter).slice(0, 5).map(r => {
             const a = r.athlete || {};
+            const stArr = Array.isArray(r.stats) ? r.stats : [];
+            const bits = [];
+            if (ptsIdx >= 0 && stArr[ptsIdx] !== undefined) bits.push(`${stArr[ptsIdx]}p`);
+            if (rebIdx >= 0 && stArr[rebIdx] !== undefined) bits.push(`${stArr[rebIdx]}r`);
+            if (astIdx >= 0 && stArr[astIdx] !== undefined) bits.push(`${stArr[astIdx]}a`);
             return {
                 pos: (a.position && a.position.abbreviation) || "G/F",
-                name: a.shortName || a.displayName || ""
+                name: a.shortName || a.displayName || "",
+                stat: bits.join("/")
             };
         }).filter(x => x.name);
-        if (starters.length) byAbbr[abbr] = starters;
+        if (starters.length) byAbbr[abbr] = { off: starters, ol: [], def: [], st: [] };
     });
     return byAbbr;
 }
 
-async function _bcpFetchNflDepthChartStarters(teamId) {
-    if (!teamId) return [];
-    const dc = await _bcpFetchJsonSafe(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/${teamId}/depthcharts`);
-    if (!dc || !Array.isArray(dc.depthchart)) return [];
-    const off = dc.depthchart.find(d => /offense/i.test(String(d.name || ""))) || dc.depthchart[0];
-    if (!off || !off.positions) return [];
-    const order = ["qb", "rb", "wr", "wr1", "wr2", "te", "lt", "lg", "c", "rg", "rt"];
-    const keys = Object.keys(off.positions);
-    const sortedKeys = [...order.filter(k => keys.includes(k)), ...keys.filter(k => !order.includes(k))];
-    const out = [];
-    const seen = new Set();
-    sortedKeys.forEach(k => {
-        if (out.length >= 7) return;
-        const slot = off.positions[k];
-        const first = slot && Array.isArray(slot.athletes) ? slot.athletes[0] : null;
-        if (!first) return;
-        const nm = first.shortName || first.displayName || "";
-        const pos = (slot.position && slot.position.abbreviation) || k.toUpperCase();
-        if (nm && !seen.has(nm.toLowerCase())) {
-            seen.add(nm.toLowerCase());
-            out.push({ pos, name: nm });
+async function _bcpFetchFootballDepthChartUnits(sp, teamId, injuredNameSet) {
+    if (!teamId) return null;
+    const dc = await _bcpFetchJsonSafe(`https://site.api.espn.com/apis/site/v2/sports/${sp.sport}/${sp.league}/teams/${teamId}/depthcharts`);
+    if (!dc || !Array.isArray(dc.depthchart) || !dc.depthchart.length) return null;
+
+    const pickActive = (slot) => {
+        const aths = (slot && Array.isArray(slot.athletes)) ? slot.athletes : [];
+        for (let i = 0; i < aths.length; i++) {
+            const a = aths[i];
+            if (!a) continue;
+            const full = a.displayName || a.shortName || "";
+            const shortNm = a.shortName || a.displayName || "";
+            if (!shortNm) continue;
+            if (_bcpIsNameInInjurySet(full, injuredNameSet) || _bcpIsNameInInjurySet(shortNm, injuredNameSet)) {
+                continue;
+            }
+            return { name: shortNm, promoted: i > 0 };
         }
-    });
-    return out;
+        const first = aths[0];
+        return first ? { name: first.shortName || first.displayName || "", promoted: false } : null;
+    };
+
+    const pullSlots = (chartObj, slotKeys, maxCount) => {
+        if (!chartObj || !chartObj.positions) return [];
+        const posMap = chartObj.positions;
+        const avail = Object.keys(posMap);
+        const ordered = [];
+        slotKeys.forEach(want => {
+            avail.forEach(k => {
+                if (k.toLowerCase() === want && !ordered.includes(k)) ordered.push(k);
+            });
+        });
+        const out = [];
+        const seen = new Set();
+        ordered.forEach(k => {
+            if (out.length >= maxCount) return;
+            const slot = posMap[k];
+            const picked = pickActive(slot);
+            if (!picked || !picked.name) return;
+            const norm = picked.name.toLowerCase();
+            if (seen.has(norm)) return;
+            seen.add(norm);
+            const posLbl = (slot.position && slot.position.abbreviation) || k.toUpperCase();
+            out.push({ pos: posLbl, name: picked.name, stat: picked.promoted ? "NEXT UP" : "" });
+        });
+        return out;
+    };
+
+    const offChart = dc.depthchart.find(d => /offense/i.test(String(d.name || ""))) || dc.depthchart[0];
+    const defChart = dc.depthchart.find(d => /defense|4-3|3-4|base/i.test(String(d.name || "")) && d !== offChart) || dc.depthchart[1] || null;
+    const stChart = dc.depthchart.find(d => /special/i.test(String(d.name || ""))) || dc.depthchart[2] || null;
+
+    const off = pullSlots(offChart, ["qb", "rb", "rb1", "wr", "wr1", "wr2", "wr3", "lwr", "rwr", "swr", "te", "te1"], 6);
+    const ol = pullSlots(offChart, ["lt", "lg", "c", "rg", "rt"], 5);
+    const def = pullSlots(defChart, ["lde", "rde", "de", "edge", "ldt", "rdt", "dt", "nt", "mlb", "wlb", "slb", "lilb", "rilb", "lolb", "rolb", "lb", "lcb", "rcb", "cb", "nb", "fs", "ss", "s"], 8);
+    const st = pullSlots(stChart, ["pk", "k", "p", "kr", "pr"], 3);
+
+    if (!off.length && !ol.length && !def.length && !st.length) return null;
+    return { off, ol, def, st };
+}
+
+function _bcpMergeUnitBlocks(boxUnit, dcUnit) {
+    if (!boxUnit && !dcUnit) return null;
+    if (!boxUnit) return dcUnit;
+    if (!dcUnit) return boxUnit;
+
+    const mergeList = (primary, secondary, limit) => {
+        const out = [];
+        const seen = new Set();
+        const add = (arr) => {
+            (arr || []).forEach(r => {
+                if (!r || !r.name || out.length >= limit) return;
+                const k = r.name.toLowerCase();
+                if (seen.has(k)) return;
+                seen.add(k);
+                out.push(r);
+            });
+        };
+        add(primary);
+        add(secondary);
+        return out;
+    };
+
+    return {
+        off: mergeList(boxUnit.off, dcUnit.off, 7),
+        ol: mergeList(boxUnit.ol, dcUnit.ol, 5),
+        def: mergeList(boxUnit.def, dcUnit.def, 8),
+        st: mergeList(boxUnit.st, dcUnit.st, 2)
+    };
 }
 
 async function hydrateBadgePopupEspnLineup(g, isHoops, renderSeq) {
+    if (AppState.activeMode === "tip") return;
     const pop = document.getElementById("dp-badge-click-popup");
     if (!pop || !g || renderSeq !== _badgePopupRenderSeq) return;
 
@@ -6428,32 +6757,55 @@ async function hydrateBadgePopupEspnLineup(g, isHoops, renderSeq) {
     const sp = _espnSportPathsForLeague(league);
     const awayCode = isHoops ? canonHoopsCode(g.awayTeam) : cleanTeamCode(g.awayTeam);
     const homeCode = isHoops ? canonHoopsCode(g.homeTeam) : cleanTeamCode(g.homeTeam);
-    const cacheKey = `${league}_${awayCode}_${homeCode}`;
+    const cacheKey = `${league}_${awayCode}_${homeCode}_v2`;
+
+    const renderRow = (r) => `
+        <div class="bcp-espn-row">
+            <span class="bcp-pos">${_bcpEsc(r.pos)}</span>
+            <span class="bcp-val">${_bcpEsc(r.name)}${r.stat ? ` <span class="bcp-stat-pill">${_bcpEsc(r.stat)}</span>` : ""}</span>
+        </div>
+    `;
 
     const applyPayload = (payload) => {
-        if (renderSeq !== _badgePopupRenderSeq) return;
+        if (renderSeq !== _badgePopupRenderSeq || AppState.activeMode === "tip") return;
         const curPop = document.getElementById("dp-badge-click-popup");
         if (!curPop || !curPop.classList.contains("open")) return;
         const statusEl = curPop.querySelector(".bcp-espn-status");
         const slots = curPop.querySelectorAll(".bcp-espn-slot");
         if (!payload || !payload.byAbbr || Object.keys(payload.byAbbr).length === 0) {
-            if (statusEl) statusEl.textContent = "Priced-in starter & injury wire synced from DixPix data feed.";
+            if (statusEl) statusEl.textContent = "Priced-in unit matchups & injury wire synced from DixPix data feed.";
             return;
         }
         slots.forEach(slotEl => {
             const rawAttr = slotEl.getAttribute("data-espn-team") || "";
             const code = isHoops ? canonHoopsCode(rawAttr) : cleanTeamCode(rawAttr);
-            const rows = payload.byAbbr[code] || [];
-            if (!rows.length) return;
-            slotEl.innerHTML = `
-                <div class="bcp-subhead bcp-txt-em">${_bcpEsc(payload.label)}</div>
-                ${rows.map(r => `
-                    <div class="bcp-espn-row">
-                        <span class="bcp-pos">${_bcpEsc(r.pos)}</span>
-                        <span class="bcp-val">${_bcpEsc(r.name)}</span>
-                    </div>
-                `).join("")}
-            `;
+            const blk = payload.byAbbr[code];
+            if (!blk) return;
+            const chunks = [];
+            if (isHoops) {
+                if (blk.off && blk.off.length) {
+                    chunks.push(`<div class="bcp-subhead bcp-txt-em">${_bcpEsc(payload.label)}</div>`);
+                    chunks.push(blk.off.map(renderRow).join(""));
+                }
+            } else {
+                if (blk.off && blk.off.length) {
+                    chunks.push(`<div class="bcp-subhead bcp-txt-em">OFFENSE (QB · RB · WR · TE)</div>`);
+                    chunks.push(blk.off.map(renderRow).join(""));
+                }
+                if (blk.ol && blk.ol.length) {
+                    chunks.push(`<div class="bcp-grp-lbl">O-LINE TRENCH</div>`);
+                    chunks.push(`<div class="bcp-ol-line">${blk.ol.map(r => `<span><b>${_bcpEsc(r.pos)}</b> ${_bcpEsc(r.name)}</span>`).join(" · ")}</div>`);
+                }
+                if (blk.def && blk.def.length) {
+                    chunks.push(`<div class="bcp-subhead bcp-txt-cyan">DEFENSE (DL · LB · CB · S)</div>`);
+                    chunks.push(blk.def.map(renderRow).join(""));
+                }
+                if (blk.st && blk.st.length) {
+                    chunks.push(`<div class="bcp-grp-lbl">SPECIAL TEAMS</div>`);
+                    chunks.push(`<div class="bcp-ol-line">${blk.st.map(r => `<span><b>${_bcpEsc(r.pos)}</b> ${_bcpEsc(r.name)}${r.stat ? ` (${_bcpEsc(r.stat)})` : ""}</span>`).join(" · ")}</div>`);
+                }
+            }
+            if (chunks.length) slotEl.innerHTML = chunks.join("");
         });
         if (statusEl) statusEl.textContent = `Live ESPN ${payload.label.toLowerCase()} synced (${league}).`;
         if (_activeBadgeClickEl) positionBadgeClickPopup(_activeBadgeClickEl, curPop);
@@ -6465,7 +6817,7 @@ async function hydrateBadgePopupEspnLineup(g, isHoops, renderSeq) {
         return;
     }
 
-    // 1. Check existing in-memory ESPN score cache first for instant eventId
+    // 1. Check existing in-memory ESPN score cache + resolve ESPN teamIds for depth charts
     let eventId = "";
     let state = "pre";
     let awayTeamId = "";
@@ -6478,10 +6830,9 @@ async function hydrateBadgePopupEspnLineup(g, isHoops, renderSeq) {
         state = String(existingMatch.state || "pre");
     }
 
-    // 2. Fallback or NFL pre-game teamId lookup via ESPN scoreboard
-    if (!eventId || (!isHoops && league === "NFL" && state === "pre")) {
-        const sbKey = isHoops ? "NCAAB" : (league === "NCAA" ? "NCAA" : "NFL");
-        const sbQuery = isHoops ? "?groups=50&limit=400" : (league === "NCAA" ? "?groups=80&limit=200" : "");
+    const sbKey = isHoops ? "NCAAB" : (league === "NCAA" ? "NCAA" : "NFL");
+    const sbQuery = isHoops ? "?groups=50&limit=400" : (league === "NCAA" ? "?groups=80&limit=200" : "");
+    if (!eventId || !isHoops) {
         let sbRec = BADGE_ESPN_SB_CACHE[sbKey];
         if (!sbRec || (Date.now() - sbRec.ts) > BADGE_LINEUP_TTL_MS) {
             const sbJson = await _bcpFetchJsonSafe(`https://site.api.espn.com/apis/site/v2/sports/${sp.sport}/${sp.league}/scoreboard${sbQuery}`);
@@ -6502,42 +6853,51 @@ async function hydrateBadgePopupEspnLineup(g, isHoops, renderSeq) {
                 if ((eA === awayCode && eH === homeCode) || (eA === homeCode && eH === awayCode)) {
                     eventId = String(ev.id || eventId);
                     state = String((comp.status && comp.status.type && comp.status.type.state) || state);
-                    awayTeamId = String((aObj.team && aObj.team.id) || "");
-                    homeTeamId = String((hObj.team && hObj.team.id) || "");
+                    if (eA === awayCode) {
+                        awayTeamId = String((aObj.team && aObj.team.id) || "");
+                        homeTeamId = String((hObj.team && hObj.team.id) || "");
+                    } else {
+                        awayTeamId = String((hObj.team && hObj.team.id) || "");
+                        homeTeamId = String((aObj.team && aObj.team.id) || "");
+                    }
                     break;
                 }
             }
         }
     }
 
+    const awayInjSet = _bcpExtractInjuredNameSet(g.awayTel);
+    const homeInjSet = _bcpExtractInjuredNameSet(g.homeTel);
+
+    // Fetch ESPN Summary boxscore + Offense/Defense/OL/ST Depth Charts concurrently
+    const tasks = [
+        eventId
+            ? _fetchEspnJsonFallback([
+                `https://site.api.espn.com/apis/site/v2/sports/${sp.sport}/${sp.league}/summary?event=${eventId}`,
+                `https://site.web.api.espn.com/apis/site/v2/sports/${sp.sport}/${sp.league}/summary?event=${eventId}`
+            ])
+            : Promise.resolve(null),
+        (!isHoops && awayTeamId) ? _bcpFetchFootballDepthChartUnits(sp, awayTeamId, awayInjSet) : Promise.resolve(null),
+        (!isHoops && homeTeamId) ? _bcpFetchFootballDepthChartUnits(sp, homeTeamId, homeInjSet) : Promise.resolve(null)
+    ];
+
+    const [sumData, aDc, hDc] = await Promise.all(tasks);
     let byAbbr = {};
-    let label = isHoops ? "ESPN STARTING 5" : "ESPN LIVE ACTIVES";
+    let label = isHoops ? "ESPN STARTING 5" : "ESPN FULL LINEUP (OFF + DEF + OL)";
 
-    if (eventId) {
-        const sumData = await _fetchEspnJsonFallback([
-            `https://site.api.espn.com/apis/site/v2/sports/${sp.sport}/${sp.league}/summary?event=${eventId}`,
-            `https://site.web.api.espn.com/apis/site/v2/sports/${sp.sport}/${sp.league}/summary?event=${eventId}`
-        ]);
-        if (sumData) {
-            if (isHoops) {
-                byAbbr = _bcpParseHoopsStarters(sumData);
-                label = "ESPN STARTING 5";
-            } else {
-                byAbbr = _bcpParseFootballBoxscoreActives(sumData);
-                label = state === "in" ? "ESPN LIVE ACTIVES" : "ESPN BOXSCORE ACTIVES";
-            }
-        }
-    }
-
-    // Pre-game NFL fallback: pull live ESPN offensive depth chart starters
-    if (!isHoops && league === "NFL" && Object.keys(byAbbr).length === 0 && (awayTeamId || homeTeamId)) {
-        const [aDc, hDc] = await Promise.all([
-            _bcpFetchNflDepthChartStarters(awayTeamId),
-            _bcpFetchNflDepthChartStarters(homeTeamId)
-        ]);
-        if (aDc.length) byAbbr[awayCode] = aDc;
-        if (hDc.length) byAbbr[homeCode] = hDc;
-        label = "ESPN DEPTH CHART STARTERS";
+    if (isHoops) {
+        if (sumData) byAbbr = _bcpParseHoopsStarters(sumData);
+    } else {
+        const boxMap = sumData ? _bcpParseFootballBoxscoreUnits(sumData) : {};
+        const mergedA = _bcpMergeUnitBlocks(boxMap[awayCode] || null, aDc);
+        const mergedH = _bcpMergeUnitBlocks(boxMap[homeCode] || null, hDc);
+        if (mergedA) byAbbr[awayCode] = mergedA;
+        if (mergedH) byAbbr[homeCode] = mergedH;
+        const hasBox = Boolean(boxMap[awayCode] || boxMap[homeCode]);
+        const hasDc = Boolean(aDc || hDc);
+        label = hasBox && hasDc
+            ? (state === "in" ? "ESPN LIVE ACTIVES + DEPTH CHART" : "ESPN BOXSCORE + DEPTH CHART")
+            : (hasBox ? (state === "in" ? "ESPN LIVE ACTIVES" : "ESPN BOXSCORE ACTIVES") : "ESPN DEPTH CHART STARTERS");
     }
 
     const finalPayload = Object.keys(byAbbr).length ? { label, byAbbr } : null;
@@ -6545,8 +6905,43 @@ async function hydrateBadgePopupEspnLineup(g, isHoops, renderSeq) {
     applyPayload(finalPayload);
 }
 
+window.unlockBallsDeepFromPopup = function(event) {
+    if (event) { event.preventDefault(); event.stopPropagation(); }
+    const savedBadgeEl = _activeBadgeClickEl;
+    const savedCtx = _activeBadgeGameCtx;
+    window.setEngineMode("balls_deep");
+
+    // Re-open/refresh the badge popup in-place so the full forensic lineup unlocks seamlessly
+    setTimeout(() => {
+        if (savedBadgeEl && document.body.contains(savedBadgeEl)) {
+            openBadgeClickPopup(savedBadgeEl);
+            return;
+        }
+        // If renderPicksFeed replaced the DOM node, re-render popup body in place using savedCtx
+        const pop = document.getElementById("dp-badge-click-popup");
+        if (pop && pop.classList.contains("open") && savedCtx && savedCtx.g) {
+            const gList = savedCtx.isHoops ? (HoopsState.processedGames || []) : (AppState.processedGames || []);
+            const freshG = gList.find(x => x.gameId === savedCtx.g.gameId) || savedCtx.g;
+            const lockBox = pop.querySelector(".bcp-lock-box");
+            if (lockBox) {
+                _badgePopupRenderSeq += 1;
+                const seq = _badgePopupRenderSeq;
+                pop.classList.add("has-lineup-grid");
+                lockBox.outerHTML = buildBadgeLineupSectionHTML(freshG, savedCtx.isHoops, true);
+                const wrap = pop.querySelector(".bcp-roster-wrap");
+                if (wrap) wrap.setAttribute("data-espn-loaded", "1");
+                hydrateBadgePopupEspnLineup(freshG, savedCtx.isHoops, seq);
+            }
+        }
+    }, 20);
+};
+
 window.toggleBadgePopupLineup = function(event) {
     if (event) { event.preventDefault(); event.stopPropagation(); }
+    if (AppState.activeMode === "tip") {
+        window.unlockBallsDeepFromPopup(event);
+        return;
+    }
     const pop = document.getElementById("dp-badge-click-popup");
     if (!pop) return;
     const wrap = pop.querySelector(".bcp-roster-wrap");
@@ -6617,6 +7012,7 @@ function buildBadgeClickPopupContent(badgeEl) {
     const monikerId = classifyBadgeToMonikerId(rawText);
     const entry = getBadgeCatalogEntry(monikerId);
     const tipKey = badgeEl.getAttribute("data-tip-key");
+    const isLockedTip = (AppState.activeMode === "tip");
 
     const card = badgeEl.closest(".matchup-card, .pick-row, .inspector-card");
     const cell = badgeEl.closest(".market-cell");
@@ -6645,10 +7041,11 @@ function buildBadgeClickPopupContent(badgeEl) {
         }
     }
 
-    const autoExpandLineup = Boolean(g && _bcpIsRosterFocusedBadge(rawText, monikerId));
+    const isRosterBadge = _bcpIsRosterFocusedBadge(rawText, monikerId);
+    const autoExpandLineup = Boolean(!isLockedTip && g && isRosterBadge);
     const lineupHTML = g ? buildBadgeLineupSectionHTML(g, isHoops, autoExpandLineup) : "";
 
-    // 1. If badge already has rich live TIP_REGISTRY HTML (e.g., [APEX STACK] or [GOLD MINE]), preserve it & attach collapsible lineup
+    // 1. If badge already has rich live TIP_REGISTRY HTML (e.g., [APEX STACK] or [GOLD MINE]), preserve it & attach lineup/lock
     if (tipKey && TIP_REGISTRY.has(tipKey)) {
         return {
             title: rawText || entry.title,
@@ -6660,7 +7057,7 @@ function buildBadgeClickPopupContent(badgeEl) {
         };
     }
 
-    // 2. Build tailored description + priced-in live lineup + live context rows
+    // 2. Build tailored description + locked/unlocked forensic lineup receipt + metadata rows
     const tailoredDef = getTailoredBadgePopupDef(rawText, monikerId, entry, g, isHoops);
     const rows = [];
     if (liveMatchup) rows.push(_popRow("Matchup", liveMatchup));
@@ -6673,13 +7070,13 @@ function buildBadgeClickPopupContent(badgeEl) {
         if (ftEl) rows.push(_popRow("DixPix Read", ftEl.textContent.trim(), "var(--cyan)"));
     }
 
-    // Pull native title attribute when not already expanded into the 2-column lineup grid
+    // Never leak forensic roster/opt-out detail rows in Just the Tip mode
     const nativeTitle = (badgeEl.getAttribute("title") || "").trim();
-    if (nativeTitle && !autoExpandLineup) {
+    if (nativeTitle && !autoExpandLineup && !(isLockedTip && isRosterBadge)) {
         rows.push(_popRow("Live Detail", nativeTitle, "var(--gold)"));
     }
 
-    if (g) {
+    if (g && !isLockedTip) {
         if (monikerId === "raw_dog" && g.mlWinnerTeam) {
             rows.push(_popRow("Projected Winner", `${g.mlWinnerTeam} (${g.mlWinnerProbPct}% Win)`, "var(--gold)"));
         }
@@ -6736,7 +7133,7 @@ function openBadgeClickPopup(badgeEl) {
     `;
     positionBadgeClickPopup(badgeEl, pop);
 
-    if (data.autoExpandLineup && data.gameRecord) {
+    if (data.autoExpandLineup && data.gameRecord && AppState.activeMode !== "tip") {
         const wrap = pop.querySelector(".bcp-roster-wrap");
         if (wrap) wrap.setAttribute("data-espn-loaded", "1");
         hydrateBadgePopupEspnLineup(data.gameRecord, data.isHoops, curSeq);
@@ -7036,7 +7433,7 @@ function build13ModuleDossierFromInputs(meta) {
                 return (homeTel.qb_starter || awayTel.qb_starter) ? `${fmtQb(meta.awayTeam, awayTel)} | ${fmtQb(meta.homeTeam, homeTel)}` : "Pending PBP Sync";
             })()}</span></div>
             <div class="dossier-mod-row"><span class="dossier-mod-k">M9 Verified QB Wire</span><span class="dossier-mod-v">${Math.abs(m9Tip.injurySpreadDiff || 0) > 0 ? `ΔQB ${fmtSigned(m9Tip.injurySpreadDiff, 2)} pts` : "No Starting QB Out"}</span></div>
-            <div class="dossier-mod-row"><span class="dossier-mod-k">M9 Kicker P3 (Fib) &amp; ST EPA</span><span class="dossier-mod-v">${(() => {
+            <div class="dossier-mod-row"><span class="dossier-mod-k">M9 Kicker P3 (Fib) &amp; ST EPA</span><span class="dossier-mod-v">${locked ? renderLockSpanHTML() : (() => {
                 const kn = [awayTel.kicker_note ? `${meta.awayTeam} ${awayTel.kicker_note}` : "", homeTel.kicker_note ? `${meta.homeTeam} ${homeTel.kicker_note}` : ""].filter(Boolean).join(" | ");
                 const stTxt = (homeTel.st_epa_pg !== undefined || awayTel.st_epa_pg !== undefined) ? `ST EPA ${meta.awayTeam} ${fmtSigned(awayTel.st_epa_pg || 0, 2)} / ${meta.homeTeam} ${fmtSigned(homeTel.st_epa_pg || 0, 2)}` : "ST Baseline";
                 return kn ? `${kn} · ${stTxt}` : stTxt;
@@ -7047,7 +7444,7 @@ function build13ModuleDossierFromInputs(meta) {
                     ...((homeTel.txn_notes && Array.isArray(homeTel.txn_notes)) ? homeTel.txn_notes.map(n => `${meta.homeTeam}: ${n}`) : [])
                 ];
                 if (txs.length === 0) return "";
-                return `<div class="dossier-mod-row"><span class="dossier-mod-k" style="color:var(--cyan);">Roster Txns / Depth Diff</span><span class="dossier-mod-v" style="color:var(--cyan);">${txs.join(" | ")}</span></div>`;
+                return `<div class="dossier-mod-row"><span class="dossier-mod-k" style="color:var(--cyan);">Roster Txns / Depth Diff</span><span class="dossier-mod-v" style="color:var(--cyan);">${locked ? renderLockSpanHTML() : txs.join(" | ")}</span></div>`;
             })()}
             ${(() => {
                 const items = [];
@@ -7058,7 +7455,7 @@ function build13ModuleDossierFromInputs(meta) {
                     items.push(`${meta.homeTeam}: ${homeTel.portal_optout_note || "Opt-Outs"}${homeTel.portal_optout_pts ? " (" + fmtSigned(homeTel.portal_optout_pts, 1) + " pts)" : ""}${homeTel.hc_changed ? " [HC]" : ""}`);
                 }
                 if (items.length === 0) return "";
-                return `<div class="dossier-mod-row"><span class="dossier-mod-k" style="color:var(--gold);">Bowl Portal / Opt-Outs</span><span class="dossier-mod-v" style="color:var(--gold);">${items.join(" | ")}</span></div>`;
+                return `<div class="dossier-mod-row"><span class="dossier-mod-k" style="color:var(--gold);">Bowl Portal / Opt-Outs</span><span class="dossier-mod-v" style="color:var(--gold);">${locked ? renderLockSpanHTML() : items.join(" | ")}</span></div>`;
             })()}
             <div class="dossier-mod-row"><span class="dossier-mod-k">M13 Real Havoc / M_rise</span><span class="dossier-mod-v">${locked ? renderLockSpanHTML() : ((homeTel.havoc_ratio !== undefined && awayTel.havoc_ratio !== undefined) ? `Havoc ${meta.awayTeam} ${Number(awayTel.havoc_ratio).toFixed(2)}x | ${meta.homeTeam} ${Number(homeTel.havoc_ratio).toFixed(2)}x · M_rise ${m13.mRiseMultiplier.toFixed(3)}x` : `${m13.mRiseMultiplier.toFixed(4)}x (Home ${fmtSigned(m13.mRiseSignedHomeDelta, 4)})`)}</span></div>
             <div class="dossier-mod-row"><span class="dossier-mod-k">Home Master &Omega;_fib</span><span class="dossier-mod-v" style="color:${locked ? "var(--gold)" : probCol};">${locked ? renderLockSpanHTML() : `${fmtSigned(fibRes.omegaFibScore, 4)} → ${fibRes.liveAdjustedProb.toFixed(1)}%`}</span></div>
@@ -10515,16 +10912,26 @@ function renderHoopsPickInspector() {
                     </div>
                 ` : "")}
             ${p.convLabel ? `<div class="guardrail-alert ${(p.hotStreakVeto || p.reverseSteamVeto) ? "hard" : "warn"}" style="${p.isTierA ? "border-color:var(--gold-bd); background:var(--gold-bg); color:var(--gold);" : (p.isP1Elite ? "border-color:var(--purple-bd); background:var(--purple-bg); color:var(--purple);" : (p.tierBadge === "SMASH" ? "border-color:var(--emerald-bd); background:var(--emerald-bg); color:var(--emerald);" : ""))}">${p.isTierA ? "TIER A · P1 ELITE — " : (p.isP1Elite ? "P1 ELITE · TIER B — " : "")}${p.convLabel}${p.isTierA ? " · Tightened X7 (>=1.5pt, <=12.5)" : (p.isP1Elite ? " · Tightened X10 (>=1.5pt, <=6.5)" : "")}</div>` : ""}
-            ${(Math.abs(Number((g.homeTel && g.homeTel.star_injury_delta) || 0)) >= 0.1 || Math.abs(Number((g.awayTel && g.awayTel.star_injury_delta) || 0)) >= 0.1) ? (() => {
-                const notes = [];
-                if (g.awayTel && Math.abs(Number(g.awayTel.star_injury_delta || 0)) >= 0.1) notes.push(`${g.awayTeam}: ${g.awayTel.star_injury_note || fmtSigned(g.awayTel.star_injury_delta, 2) + " pts"}`);
-                if (g.homeTel && Math.abs(Number(g.homeTel.star_injury_delta || 0)) >= 0.1) notes.push(`${g.homeTeam}: ${g.homeTel.star_injury_note || fmtSigned(g.homeTel.star_injury_delta, 2) + " pts"}`);
-                return `<div class="guardrail-alert warn">NET-REPLACEMENT INJURY (k=0.2391 Fib): ${notes.join(" | ")}</div>`;
-            })() : ""}
-            ${((g.homeTel && g.homeTel.txn_alert) || (g.awayTel && g.awayTel.txn_alert)) ? (() => {
-                const txNotes = [g.awayTel && g.awayTel.txn_note ? `${g.awayTeam}: ${g.awayTel.txn_note}` : "", g.homeTel && g.homeTel.txn_note ? `${g.homeTeam}: ${g.homeTel.txn_note}` : ""].filter(Boolean);
-                return `<div class="guardrail-alert warn" style="border-color:var(--cyan-bd); color:var(--cyan);">ROSTER TXN WIRE: ${txNotes.join(" | ")}</div>`;
-            })() : ""}
+            ${(() => {
+                const hasStarInj = (Math.abs(Number((g.homeTel && g.homeTel.star_injury_delta) || 0)) >= 0.1 || Math.abs(Number((g.awayTel && g.awayTel.star_injury_delta) || 0)) >= 0.1);
+                const hasTxn = Boolean((g.homeTel && g.homeTel.txn_alert) || (g.awayTel && g.awayTel.txn_alert));
+                if (!hasStarInj && !hasTxn) return "";
+                if (locked) {
+                    return `<div class="guardrail-alert warn" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; cursor:pointer;" onclick="window.unlockBallsDeepMode(event)"><span><strong>HARDWOOD ROSTER &amp; INJURY RECEIPT [LOCKED]:</strong> Unlock Balls Deep for active Starting 5 &amp; TXN deltas.</span><span style="color:var(--gold); font-weight:800; white-space:nowrap;">Unlock &rarr;</span></div>`;
+                }
+                const out = [];
+                if (hasStarInj) {
+                    const notes = [];
+                    if (g.awayTel && Math.abs(Number(g.awayTel.star_injury_delta || 0)) >= 0.1) notes.push(`${g.awayTeam}: ${g.awayTel.star_injury_note || fmtSigned(g.awayTel.star_injury_delta, 2) + " pts"}`);
+                    if (g.homeTel && Math.abs(Number(g.homeTel.star_injury_delta || 0)) >= 0.1) notes.push(`${g.homeTeam}: ${g.homeTel.star_injury_note || fmtSigned(g.homeTel.star_injury_delta, 2) + " pts"}`);
+                    out.push(`<div class="guardrail-alert warn">NET-REPLACEMENT INJURY (k=0.2391 Fib): ${notes.join(" | ")}</div>`);
+                }
+                if (hasTxn) {
+                    const txNotes = [g.awayTel && g.awayTel.txn_note ? `${g.awayTeam}: ${g.awayTel.txn_note}` : "", g.homeTel && g.homeTel.txn_note ? `${g.homeTeam}: ${g.homeTel.txn_note}` : ""].filter(Boolean);
+                    out.push(`<div class="guardrail-alert warn" style="border-color:var(--cyan-bd); color:var(--cyan);">ROSTER TXN WIRE: ${txNotes.join(" | ")}</div>`);
+                }
+                return out.join("");
+            })()}
             ${g.unratedTeam
                 ? `<div class="guardrail-alert hard">UNRATED TEAM BLIND SPOT — One team has 0 rated D-I games on file. Spread, Total &amp; Moneyline are quarantined from SMASH, 6-Pack &amp; Raw Dogs.</div>`
                 : (g.spreadQuarantined ? `<div class="guardrail-alert warn">MARKET DIVERGENCE (${g.spreadDivergencePts} pts) — Quarantined from SMASH, 6-Pack, ML &amp; Ceilings. Check late tip-off injury wire.</div>` : "")
@@ -12490,4 +12897,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v274.5) ===
+// === END OF APP_CONTROLLER.JS (v274.6) ===
