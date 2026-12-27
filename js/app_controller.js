@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v274.8 — BALLS-DEEP-ONLY ROTOWIRE BREAKING WIRE (NFL/NCAAF/CBB) + ZERO-LEAK TIP PAYWALL + FROZEN ACROSS-THE-BOARD FORENSIC LINEUP RECEIPTS (NFL/NCAAF/CBB) + BALLS-DEEP-LOCKED INSPECTOR & LEDGER RECEIPT LINEUPS + BALLS-DEEP-LOCKED FORENSIC LINEUP & ROSTER RECEIPT POPUP + FULL OFFENSE/DEFENSE/TRENCH UNIT BREAKDOWN + LIVE ESPN OFF/DEF/OL/ST DEPTH+BOXSCORE + M7 RAIN/DRAG SCORE + M8 CSI BAR SCALE + NCAA v1.3.1 FIB-PI/Z7 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v274.9 — EVERY-GAME BALLS-DEEP ROSTER PILL + AUTO-OPEN INSPECTOR RECEIPT + 10-MAN CBB ROTATION + BALLS-DEEP-ONLY ROTOWIRE BREAKING WIRE (NFL/NCAAF/CBB) + ZERO-LEAK TIP PAYWALL + FROZEN ACROSS-THE-BOARD FORENSIC LINEUP RECEIPTS (NFL/NCAAF/CBB) + BALLS-DEEP-LOCKED INSPECTOR & LEDGER RECEIPT LINEUPS + BALLS-DEEP-LOCKED FORENSIC LINEUP & ROSTER RECEIPT POPUP + FULL OFFENSE/DEFENSE/TRENCH UNIT BREAKDOWN + LIVE ESPN OFF/DEF/OL/ST DEPTH+BOXSCORE + M7 RAIN/DRAG SCORE + M8 CSI BAR SCALE + NCAA v1.3.1 FIB-PI/Z7 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -4453,6 +4453,9 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
             ? `<span class="badge b-gold" title="Balls Deep Only — Unlock to view live RotoWire breaking blurbs">ROTOWIRE [LOCKED]</span>`
             : `<span class="badge b-cyan" title="${rwCardItems.join(" | ").replace(/"/g, "&quot;")}">ROTOWIRE</span>`)
         : "";
+    const rosterCardBadge = _cardTipLocked
+        ? `<span class="badge b-gold" title="Balls Deep Only — Unlock to open full Forensic Roster &amp; Unit Matchups">ROSTER [LOCKED]</span>`
+        : `<span class="badge b-cyan" title="Open Forensic Lineup, Unit Matchups, RotoWire &amp; Injury Wire">ROSTER</span>`;
     const _isGuardLbl = (p) => Boolean(p && (p.convTier === "BOWL_DOG_GUARD" || p.convTier === "BOWL_ML_GUARD" || p.convTier === "NY6_CFP_GUARD" || p.convTier === "FIGHT_HOT_VETO" || /\[(?:BOWL )?GUARD\]|VETO/i.test(String(p.convLabel || ""))));
     const guardProp = [spreadProp, totalProp, mlProp].find(_isGuardLbl);
     const apexProp = [spreadProp, totalProp, mlProp].find(p => p && p.isApexStack && !_isGuardLbl(p));
@@ -4482,7 +4485,7 @@ function buildUnifiedMatchupCardHTML(gameBundle) {
                     <span class="mono" style="font-size:11px; color:var(--text-2); font-weight:600;">
                         ${isLive ? renderLiveScorePillHTML(espnMatch, pickToLiveOpts([spreadProp, totalProp, mlProp].find(x => x && x.propKey === AppState.selectedPropKey) || spreadProp || totalProp || mlProp, "football")) : g.kickoffShort}
                     </span>
-                    ${preLockBadge}${v252Badge}${slotBadge}${upsetBadge}${favAnchorBadge}${backupKBadge}${txnCardBadge}${rwCardBadge}${optoutBadge}${lateWxBadge}${venueWarnBadge}${customBadge}
+                    ${preLockBadge}${v252Badge}${slotBadge}${upsetBadge}${favAnchorBadge}${rosterCardBadge}${backupKBadge}${txnCardBadge}${rwCardBadge}${optoutBadge}${lateWxBadge}${venueWarnBadge}${customBadge}
                 </div>
                 <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                     ${renderWeatherPillHTML(g)}
@@ -4901,7 +4904,7 @@ function renderPickInspector() {
 
             <!-- ZERO-WEIGHT WHY THE PICK RECEIPTS -->
             ${renderWhyPickBoxHTML(p, "football")}
-            ${renderForensicLineupReceiptCardHTML(g, false, { defaultOpen: false })}
+            ${renderForensicLineupReceiptCardHTML(g, false, { collapsibleOpen: true })}
 
             <!-- DIXPIX WEATHER & BALLISTIC PHYSICS MOAT -->
             <div class="weather-edge-box">
@@ -5813,7 +5816,7 @@ function classifyBadgeToMonikerId(rawText) {
     if (u.includes("RAW DOG") || u.includes("UPSET")) return "raw_dog";
     if (u.includes("MÉNAGE") || u.includes("MENAGE") || u.includes("FLEX") || u.includes("6-PACK")) return "menage_flex";
     if (u.includes("DAY-SHIFT") || u.includes("PANTS") || u.includes("PORKY")) return "porkys_trap";
-    if (u.includes("ROTOWIRE") || u.includes("BACKUP K") || u.includes("TXN") || u.includes("ROSTER CLIFF") || u.includes("INJURY WIRE") || u.includes("3RD-STRING")) return "roster_txn";
+    if (u.includes("ROSTER") || u.includes("ROTOWIRE") || u.includes("BACKUP K") || u.includes("TXN") || u.includes("INJURY WIRE") || u.includes("3RD-STRING")) return "roster_txn";
     if (u.includes("LATE WX") || u.includes("LATE WEATHER") || u.includes("VENUE CHECK") || u.includes("CUSTOM") || u.includes("M11>M13") || u.includes("FAA DELAY")) return "weather_venue";
     if (u === "SMASH" || u.includes("KEY SMASH")) return "smash";
     if (u === "LEAN") return "lean";
@@ -5994,7 +5997,7 @@ function _bcpIsRosterFocusedBadge(rawText, monikerId) {
     if (monikerId === "roster_txn" || monikerId === "optout_portal" || monikerId === "guard_veto" || monikerId === "divergence") {
         return true;
     }
-    return /ROTOWIRE|INJURY\s*WIRE|ROSTER\s*CLIFF|3RD-STRING|BACKUP\s*K|KICKER|\bTXN\b|ROSTER\s*TXN|OPT-OUT|PORTAL|BOWL\s*DOG\s*GUARD|NY6\/CFP|W17-18\s*REST|REST\s*GUARD|LINEUP|STARTER|COACH\/QB|UNRATED/i.test(String(rawText || ""));
+    return /\bROSTER\b|ROTOWIRE|INJURY\s*WIRE|ROSTER\s*CLIFF|3RD-STRING|BACKUP\s*K|KICKER|\bTXN\b|ROSTER\s*TXN|OPT-OUT|PORTAL|BOWL\s*DOG\s*GUARD|NY6\/CFP|W17-18\s*REST|REST\s*GUARD|LINEUP|STARTER|COACH\/QB|UNRATED/i.test(String(rawText || ""));
 }
 
 function _bcpNormPlayerName(nm) {
@@ -6082,6 +6085,14 @@ function getTailoredBadgePopupDef(rawText, monikerId, entry, g, isHoops) {
         return {
             title: "Backup Kicker & P3 Field-Goal Delta",
             meaning: "Triggered when a team's starting kicker is OUT or replaced. Applies Fibonacci-weighted P3 kicking accuracy & range adjustments directly to both the fair spread and projected total."
+        };
+    }
+    if (/^ROSTER(?:\s*\[LOCKED\])?$/i.test(t.trim())) {
+        return {
+            title: isHoops ? "Forensic 10-Man Rotation & Unit Matchups" : "Forensic Full-Depth Lineup & Unit Matchups",
+            meaning: isHoops
+                ? "Full Balls Deep roster receipt for this matchup — Starting 5 plus 6M–10M bench rotation (PPG/RPG/APG/MPG), defensive scheme, glass control, RotoWire breaking blurbs, and OUT/IR injuries."
+                : "Full Balls Deep roster receipt for this matchup — QB1, RB, WR, TE, 5-man O-Line, DL/EDGE, LB, CB, S & K1 depth, unit-vs-unit matchup edges, RotoWire blurbs, and OUT/IR wire."
         };
     }
     if (/ROTOWIRE/i.test(t)) {
@@ -6408,8 +6419,8 @@ function _bcpBuildTeamColHTML(code, tel, ubQbName, isHoops) {
                 lines.push(`<div class="bcp-slot-row"><span class="bcp-pos">${_bcpEsc(r.pos || ("S" + (idx + 1)))}</span><span class="bcp-val"><strong>${_bcpEsc(r.name)}</strong>${r.meta ? ` <span class="bcp-meta">${_bcpEsc(r.meta)}</span>` : ""}</span></div>`);
             });
             if (Array.isArray(flH.bench) && flH.bench.length) {
-                lines.push(`<div class="bcp-grp-lbl">KEY ROTATION</div>`);
-                flH.bench.slice(0, 3).forEach(r => {
+                lines.push(`<div class="bcp-grp-lbl">BENCH ROTATION (6M–10M)</div>`);
+                flH.bench.slice(0, 5).forEach(r => {
                     lines.push(`<div class="bcp-slot-row"><span class="bcp-pos">${_bcpEsc(r.pos || "BN")}</span><span class="bcp-val">${_bcpEsc(r.name)}${r.meta ? ` <span class="bcp-meta">${_bcpEsc(r.meta)}</span>` : ""}</span></div>`);
                 });
             }
@@ -6718,24 +6729,38 @@ function _bcpParseHoopsStarters(summaryData) {
         if (!abbr) return;
         const st0 = (teamBlock.statistics && teamBlock.statistics[0]) || {};
         const labels = (st0.labels || st0.keys || []).map(x => String(x || "").toUpperCase());
+        const minIdx = labels.indexOf("MIN");
         const ptsIdx = labels.indexOf("PTS");
         const rebIdx = labels.indexOf("REB");
         const astIdx = labels.indexOf("AST");
         const aths = Array.isArray(st0.athletes) ? st0.athletes : [];
-        const starters = aths.filter(r => r.starter).slice(0, 5).map(r => {
+        const mapRow = (r, posOverride) => {
             const a = r.athlete || {};
             const stArr = Array.isArray(r.stats) ? r.stats : [];
             const bits = [];
             if (ptsIdx >= 0 && stArr[ptsIdx] !== undefined) bits.push(`${stArr[ptsIdx]}p`);
             if (rebIdx >= 0 && stArr[rebIdx] !== undefined) bits.push(`${stArr[rebIdx]}r`);
             if (astIdx >= 0 && stArr[astIdx] !== undefined) bits.push(`${stArr[astIdx]}a`);
+            if (minIdx >= 0 && stArr[minIdx] !== undefined && stArr[minIdx] !== "--") bits.push(`${stArr[minIdx]}m`);
             return {
-                pos: (a.position && a.position.abbreviation) || "G/F",
+                pos: posOverride || (a.position && a.position.abbreviation) || "G/F",
                 name: a.shortName || a.displayName || "",
                 stat: bits.join("/")
             };
-        }).filter(x => x.name);
-        if (starters.length) byAbbr[abbr] = { off: starters, ol: [], def: [], st: [] };
+        };
+        const starters = aths.filter(r => r.starter).slice(0, 5).map(r => mapRow(r, "")).filter(x => x.name);
+        const bench = aths
+            .filter(r => !r.starter && !r.didNotPlay)
+            .sort((a, b) => {
+                const ma = (minIdx >= 0 && Array.isArray(a.stats)) ? (parseFloat(a.stats[minIdx]) || 0) : 0;
+                const mb = (minIdx >= 0 && Array.isArray(b.stats)) ? (parseFloat(b.stats[minIdx]) || 0) : 0;
+                return mb - ma;
+            })
+            .slice(0, 5)
+            .map((r, idx) => mapRow(r, `${idx + 6}M`))
+            .filter(x => x.name);
+        const combined = starters.concat(bench);
+        if (combined.length) byAbbr[abbr] = { off: combined, ol: [], def: [], st: [] };
     });
     return byAbbr;
 }
@@ -6976,7 +7001,7 @@ async function hydrateBadgePopupEspnLineup(g, isHoops, renderSeq) {
 
     const [sumData, aDc, hDc] = await Promise.all(tasks);
     let byAbbr = {};
-    let label = isHoops ? "ESPN STARTING 5" : "ESPN FULL LINEUP (OFF + DEF + OL)";
+    let label = isHoops ? "ESPN 10-MAN ROTATION" : "ESPN FULL LINEUP (OFF + DEF + OL)";
 
     if (isHoops) {
         if (sumData) byAbbr = _bcpParseHoopsStarters(sumData);
@@ -7004,14 +7029,15 @@ function renderForensicLineupReceiptCardHTML(gLike, isHoops, opts = {}) {
     const homeCode = cleanTeamCode(gLike.homeTeam || "HOME");
     const locked = (AppState.activeMode === "tip");
     const defaultOpen = Boolean(opts.defaultOpen);
-    const titleTxt = opts.title || (isHoops ? "FORENSIC STARTING 5 & ROTATION RECEIPT" : "FORENSIC LINEUP & UNIT RECEIPT (OFF · OL · DEF · ST)");
+    const collapsibleOpen = Boolean(opts.collapsibleOpen);
+    const titleTxt = opts.title || (isHoops ? "FORENSIC 10-MAN ROTATION & UNIT RECEIPT" : "FORENSIC LINEUP & UNIT RECEIPT (OFF · OL · DEF · ST)");
 
     if (locked) {
         return `
             <div class="bd-panel locked" style="padding:12px 13px; text-align:left; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
                 <div style="min-width:190px; flex:1;">
                     <div class="mono" style="font-size:10px; font-weight:800; color:var(--gold); letter-spacing:0.04em; margin-bottom:3px;">${_bcpEsc(titleTxt)} [LOCKED — BALLS DEEP]</div>
-                    <div style="font-size:11px; color:var(--text-2); line-height:1.4;">Unlock Balls Deep to inspect full ${isHoops ? "Starting 5, rotation, and injury" : "QB, RB, WR, TE, O-Line, DL/EDGE, LB, CB, S & K"} receipts and unit-vs-unit matchup edges for <strong>${_bcpEsc(awayCode)} @ ${_bcpEsc(homeCode)}</strong>.</div>
+                    <div style="font-size:11px; color:var(--text-2); line-height:1.4;">Unlock Balls Deep to inspect full ${isHoops ? "Starting 5 + 6M–10M bench rotation, RotoWire, and injury" : "QB, RB, WR, TE, O-Line, DL/EDGE, LB, CB, S, K &amp; RotoWire"} receipts and unit-vs-unit matchup edges for <strong>${_bcpEsc(awayCode)} @ ${_bcpEsc(homeCode)}</strong>.</div>
                 </div>
                 <button type="button" class="primary-btn gold" style="width:auto; padding:6px 11px; font-size:11px; white-space:nowrap;" onclick="window.unlockBallsDeepMode(event)">Unlock Balls Deep</button>
             </div>
@@ -7047,12 +7073,12 @@ function renderForensicLineupReceiptCardHTML(gLike, isHoops, opts = {}) {
 
     const toggleId = `flr_${awayCode}_${homeCode}_${isHoops ? "h" : "f"}`.replace(/[^A-Za-z0-9_]/g, "");
     return `
-        <div class="bcp-receipt-collapsible" data-open="0" id="${toggleId}">
-            <button type="button" class="bcp-toggle-bar" aria-expanded="false" onclick="window.toggleReceiptForensicLineup('${toggleId}', event)">
+        <div class="bcp-receipt-collapsible" data-open="${collapsibleOpen ? "1" : "0"}" id="${toggleId}">
+            <button type="button" class="bcp-toggle-bar" aria-expanded="${collapsibleOpen ? "true" : "false"}" onclick="window.toggleReceiptForensicLineup('${toggleId}', event)">
                 <span class="bcp-toggle-left"><strong>${_bcpEsc(titleTxt)}</strong> · ${_bcpEsc(awayCode)} @ ${_bcpEsc(homeCode)}</span>
-                <span class="bcp-toggle-arrow">Inspect [+]</span>
+                <span class="bcp-toggle-arrow">${collapsibleOpen ? "Hide [-]" : "Inspect [+]"}</span>
             </button>
-            <div class="bcp-receipt-body" style="display:none;">${bodyHTML}</div>
+            <div class="bcp-receipt-body" style="display:${collapsibleOpen ? "block" : "none"};">${bodyHTML}</div>
         </div>
     `;
 }
@@ -10920,6 +10946,9 @@ function renderHoopsPicksFeed() {
                     ? `<span class="badge b-gold" title="Balls Deep Only — Unlock to view live RotoWire CBB blurbs">ROTOWIRE [LOCKED]</span>`
                     : `<span class="badge b-cyan" title="${cbbRwItems.join(" | ").replace(/"/g, "&quot;")}">ROTOWIRE</span>`)
                 : "";
+            const cbbRosterBadge = _cbbTipLocked
+                ? `<span class="badge b-gold" title="Balls Deep Only — Unlock to open 10-Man Forensic Rotation &amp; Unit Matchups">ROSTER [LOCKED]</span>`
+                : `<span class="badge b-cyan" title="Open Forensic 10-Man Rotation, Unit Matchups, RotoWire &amp; Injury Wire">ROSTER</span>`;
             const customBadge = (AppState.activeMode === "davinci" && g.daVinciScript && g.daVinciScript.isCustom) ? `<span class="badge b-gold">CUSTOM</span>` : "";
             const eliteBorderStyle = eliteProp ? ` style="border-color:${eliteProp.isTierA ? "var(--gold-bd)" : "var(--purple-bd)"};"` : "";
 
@@ -10935,7 +10964,7 @@ function renderHoopsPicksFeed() {
                             <span class="mono" style="font-size:11px; color:var(--text-2); font-weight:600;">
                                 ${isLive ? renderLiveScorePillHTML(espnM, pickToLiveOpts([spreadProp, totalProp, mlProp].find(x => x && x.propKey === HoopsState.selectedPropKey) || spreadProp || totalProp || mlProp, "ncaab")) : g.tipoffShort}
                             </span>
-                            ${preLockBadge}${hoopsGmBadge}${eliteBadge}${slotBadge}${convBadge}${rawDogBadge}${cbbTxnBadge}${cbbRwBadge}${customBadge}
+                            ${preLockBadge}${hoopsGmBadge}${eliteBadge}${slotBadge}${convBadge}${rawDogBadge}${cbbRosterBadge}${cbbTxnBadge}${cbbRwBadge}${customBadge}
                         </div>
                         <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                             ${renderHoopsVenuePillHTML(g)}
@@ -11176,7 +11205,7 @@ function renderHoopsPickInspector() {
 
             <!-- ZERO-WEIGHT WHY THE PICK RECEIPTS -->
             ${renderWhyPickBoxHTML(p, "ncaab")}
-            ${renderForensicLineupReceiptCardHTML(g, true, { defaultOpen: false })}
+            ${renderForensicLineupReceiptCardHTML(g, true, { collapsibleOpen: true })}
 
             <!-- LOCATION-SYNCED ARENA, SIGHTLINE & ALTITUDE MOAT -->
             <div class="weather-edge-box">
@@ -13110,4 +13139,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v274.8) ===
+// === END OF APP_CONTROLLER.JS (v274.9) ===
