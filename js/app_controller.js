@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v274.6 — BALLS-DEEP-LOCKED FORENSIC LINEUP & ROSTER RECEIPT POPUP + FULL OFFENSE/DEFENSE/TRENCH UNIT BREAKDOWN + LIVE ESPN OFF/DEF/OL/ST DEPTH+BOXSCORE + M7 RAIN/DRAG SCORE + M8 CSI BAR SCALE + NCAA v1.3.1 FIB-PI/Z7 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v274.7 — FROZEN ACROSS-THE-BOARD FORENSIC LINEUP RECEIPTS (NFL/NCAAF/CBB) + BALLS-DEEP-LOCKED INSPECTOR & LEDGER RECEIPT LINEUPS + BALLS-DEEP-LOCKED FORENSIC LINEUP & ROSTER RECEIPT POPUP + FULL OFFENSE/DEFENSE/TRENCH UNIT BREAKDOWN + LIVE ESPN OFF/DEF/OL/ST DEPTH+BOXSCORE + M7 RAIN/DRAG SCORE + M8 CSI BAR SCALE + NCAA v1.3.1 FIB-PI/Z7 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -2751,6 +2751,12 @@ window.setEngineMode = function(modeName) {
     AppState.activeMode = modeName;
     syncModeButtonsUI();
     recalculateAndRenderAll({ isSliderDrag: false });
+    if (AppState.activeDossier && AppState.activeDossier.kind && AppState.activeDossier.id) {
+        const dDrawer = document.getElementById("dossier-drawer");
+        if (dDrawer && dDrawer.classList.contains("open")) {
+            window.openModuleDossier(AppState.activeDossier.kind, AppState.activeDossier.id);
+        }
+    }
 };
 
 window.unlockBallsDeepMode = function(event) {
@@ -4874,6 +4880,7 @@ function renderPickInspector() {
 
             <!-- ZERO-WEIGHT WHY THE PICK RECEIPTS -->
             ${renderWhyPickBoxHTML(p, "football")}
+            ${renderForensicLineupReceiptCardHTML(g, false, { defaultOpen: false })}
 
             <!-- DIXPIX WEATHER & BALLISTIC PHYSICS MOAT -->
             <div class="weather-edge-box">
@@ -6339,17 +6346,55 @@ function _bcpBuildTeamColHTML(code, tel, ubQbName, isHoops) {
         if (kName && t.kicker_note) {
             lines.push(`<div class="bcp-note bcp-note-red"><strong>K WIRE:</strong> ${_bcpEsc(t.kicker_note)}</div>`);
         }
+
+        // Frozen server-persisted forensic_lineup (RB/WR/TE/OL/DL/EDGE/LB/CB/S/ST — 0ms instant & archived in Ledger receipts!)
+        const fl = (t.forensic_lineup && typeof t.forensic_lineup === "object") ? t.forensic_lineup : null;
+        if (fl) {
+            const qbLow = String(qbName || "").toLowerCase();
+            const offSkills = (Array.isArray(fl.off) ? fl.off : []).filter(x => x && x.name && !String(x.pos || "").toUpperCase().startsWith("QB") && String(x.name).toLowerCase() !== qbLow);
+            if (offSkills.length) {
+                lines.push(`<div class="bcp-subhead bcp-txt-em">OFFENSE (RB · WR · TE)</div>`);
+                offSkills.slice(0, 6).forEach(r => {
+                    lines.push(`<div class="bcp-slot-row"><span class="bcp-pos">${_bcpEsc(r.pos)}</span><span class="bcp-val">${_bcpEsc(r.name)}${r.meta ? ` <span class="bcp-meta">${_bcpEsc(r.meta)}</span>` : ""}</span></div>`);
+                });
+            }
+            if (Array.isArray(fl.ol) && fl.ol.length) {
+                lines.push(`<div class="bcp-grp-lbl">O-LINE TRENCH</div>`);
+                lines.push(`<div class="bcp-ol-line">${fl.ol.slice(0, 5).map(r => `<span><b>${_bcpEsc(r.pos)}</b> ${_bcpEsc(r.name)}${r.meta && /NEXT UP/i.test(r.meta) ? ` <span class="bcp-stat-pill">NEXT UP</span>` : ""}</span>`).join(" · ")}</div>`);
+            }
+            if (Array.isArray(fl.def) && fl.def.length) {
+                lines.push(`<div class="bcp-subhead bcp-txt-cyan">DEFENSE (DL · LB · CB · S)</div>`);
+                fl.def.slice(0, 8).forEach(r => {
+                    lines.push(`<div class="bcp-slot-row"><span class="bcp-pos">${_bcpEsc(r.pos)}</span><span class="bcp-val">${_bcpEsc(r.name)}${r.meta ? ` <span class="bcp-meta">${_bcpEsc(r.meta)}</span>` : ""}</span></div>`);
+                });
+            }
+        }
     } else {
         if (t.star_injury_note) {
             const sd = Number(t.star_injury_delta || 0);
             lines.push(`<div class="bcp-note bcp-note-red"><strong>STAR WIRE:</strong> ${_bcpEsc(t.star_injury_note)}${Math.abs(sd) >= 0.1 ? ` (${fmtSigned(sd, 1)} pts)` : ""}</div>`);
         }
-        const starters = t.starting_lineup || t.active_lineup || t.starters;
-        if (Array.isArray(starters) && starters.length) {
-            starters.slice(0, 5).forEach((p, idx) => {
-                const nm = typeof p === "string" ? p : (p.name || p.player || "");
-                if (nm) lines.push(`<div class="bcp-slot-row"><span class="bcp-pos">S${idx + 1}</span><span class="bcp-val"><strong>${_bcpEsc(nm)}</strong></span></div>`);
+        const flH = (t.forensic_lineup && typeof t.forensic_lineup === "object") ? t.forensic_lineup : null;
+        if (flH && Array.isArray(flH.starters) && flH.starters.length) {
+            lines.push(`<div class="bcp-subhead bcp-txt-em">STARTING 5 (FROZEN RECEIPT)</div>`);
+            flH.starters.slice(0, 5).forEach((r, idx) => {
+                lines.push(`<div class="bcp-slot-row"><span class="bcp-pos">${_bcpEsc(r.pos || ("S" + (idx + 1)))}</span><span class="bcp-val"><strong>${_bcpEsc(r.name)}</strong>${r.meta ? ` <span class="bcp-meta">${_bcpEsc(r.meta)}</span>` : ""}</span></div>`);
             });
+            if (Array.isArray(flH.bench) && flH.bench.length) {
+                lines.push(`<div class="bcp-grp-lbl">KEY ROTATION</div>`);
+                flH.bench.slice(0, 3).forEach(r => {
+                    lines.push(`<div class="bcp-slot-row"><span class="bcp-pos">${_bcpEsc(r.pos || "BN")}</span><span class="bcp-val">${_bcpEsc(r.name)}${r.meta ? ` <span class="bcp-meta">${_bcpEsc(r.meta)}</span>` : ""}</span></div>`);
+                });
+            }
+        } else {
+            const starters = t.starting_lineup || t.active_lineup || t.starters;
+            if (Array.isArray(starters) && starters.length) {
+                lines.push(`<div class="bcp-subhead bcp-txt-em">STARTING 5</div>`);
+                starters.slice(0, 5).forEach((p, idx) => {
+                    const nm = typeof p === "string" ? p : (p.name || p.player || "");
+                    if (nm) lines.push(`<div class="bcp-slot-row"><span class="bcp-pos">S${idx + 1}</span><span class="bcp-val"><strong>${_bcpEsc(nm)}</strong></span></div>`);
+                });
+            }
         }
     }
 
@@ -6781,26 +6826,36 @@ async function hydrateBadgePopupEspnLineup(g, isHoops, renderSeq) {
             const code = isHoops ? canonHoopsCode(rawAttr) : cleanTeamCode(rawAttr);
             const blk = payload.byAbbr[code];
             if (!blk) return;
+            const colEl = slotEl.closest(".bcp-team-col");
+            const hasFrozenServerLineup = Boolean(colEl && colEl.querySelector(".bcp-team-body .bcp-subhead.bcp-txt-em"));
+            const hasLiveStats = Boolean(
+                (blk.off && blk.off.some(r => r && r.stat && r.stat !== "NEXT UP")) ||
+                (blk.def && blk.def.some(r => r && r.stat && r.stat !== "NEXT UP"))
+            );
+            // If frozen server forensic_lineup is already rendered pre-game (no live boxscore stats yet), keep it clean & non-duplicated
+            if (hasFrozenServerLineup && !hasLiveStats) return;
             const chunks = [];
             if (isHoops) {
                 if (blk.off && blk.off.length) {
-                    chunks.push(`<div class="bcp-subhead bcp-txt-em">${_bcpEsc(payload.label)}</div>`);
+                    chunks.push(`<div class="bcp-subhead bcp-txt-gold">${_bcpEsc(hasLiveStats ? "ESPN LIVE BOXSCORE" : payload.label)}</div>`);
                     chunks.push(blk.off.map(renderRow).join(""));
                 }
             } else {
-                if (blk.off && blk.off.length) {
-                    chunks.push(`<div class="bcp-subhead bcp-txt-em">OFFENSE (QB · RB · WR · TE)</div>`);
-                    chunks.push(blk.off.map(renderRow).join(""));
+                const offShow = hasFrozenServerLineup ? (blk.off || []).filter(r => r && r.stat && r.stat !== "NEXT UP") : (blk.off || []);
+                const defShow = hasFrozenServerLineup ? (blk.def || []).filter(r => r && r.stat && r.stat !== "NEXT UP") : (blk.def || []);
+                if (offShow.length) {
+                    chunks.push(`<div class="bcp-subhead bcp-txt-gold">${hasFrozenServerLineup ? "LIVE OFFENSE BOXSCORE" : "OFFENSE (QB · RB · WR · TE)"}</div>`);
+                    chunks.push(offShow.map(renderRow).join(""));
                 }
-                if (blk.ol && blk.ol.length) {
+                if (!hasFrozenServerLineup && blk.ol && blk.ol.length) {
                     chunks.push(`<div class="bcp-grp-lbl">O-LINE TRENCH</div>`);
                     chunks.push(`<div class="bcp-ol-line">${blk.ol.map(r => `<span><b>${_bcpEsc(r.pos)}</b> ${_bcpEsc(r.name)}</span>`).join(" · ")}</div>`);
                 }
-                if (blk.def && blk.def.length) {
-                    chunks.push(`<div class="bcp-subhead bcp-txt-cyan">DEFENSE (DL · LB · CB · S)</div>`);
-                    chunks.push(blk.def.map(renderRow).join(""));
+                if (defShow.length) {
+                    chunks.push(`<div class="bcp-subhead bcp-txt-cyan">${hasFrozenServerLineup ? "LIVE DEFENSE BOXSCORE" : "DEFENSE (DL · LB · CB · S)"}</div>`);
+                    chunks.push(defShow.map(renderRow).join(""));
                 }
-                if (blk.st && blk.st.length) {
+                if (!hasFrozenServerLineup && blk.st && blk.st.length) {
                     chunks.push(`<div class="bcp-grp-lbl">SPECIAL TEAMS</div>`);
                     chunks.push(`<div class="bcp-ol-line">${blk.st.map(r => `<span><b>${_bcpEsc(r.pos)}</b> ${_bcpEsc(r.name)}${r.stat ? ` (${_bcpEsc(r.stat)})` : ""}</span>`).join(" · ")}</div>`);
                 }
@@ -6904,6 +6959,86 @@ async function hydrateBadgePopupEspnLineup(g, isHoops, renderSeq) {
     BADGE_ESPN_LINEUP_CACHE.set(cacheKey, { ts: Date.now(), data: finalPayload });
     applyPayload(finalPayload);
 }
+
+function renderForensicLineupReceiptCardHTML(gLike, isHoops, opts = {}) {
+    if (!gLike) return "";
+    const awayCode = cleanTeamCode(gLike.awayTeam || "AWAY");
+    const homeCode = cleanTeamCode(gLike.homeTeam || "HOME");
+    const locked = (AppState.activeMode === "tip");
+    const defaultOpen = Boolean(opts.defaultOpen);
+    const titleTxt = opts.title || (isHoops ? "FORENSIC STARTING 5 & ROTATION RECEIPT" : "FORENSIC LINEUP & UNIT RECEIPT (OFF · OL · DEF · ST)");
+
+    if (locked) {
+        return `
+            <div class="bd-panel locked" style="padding:12px 13px; text-align:left; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div style="min-width:190px; flex:1;">
+                    <div class="mono" style="font-size:10px; font-weight:800; color:var(--gold); letter-spacing:0.04em; margin-bottom:3px;">${_bcpEsc(titleTxt)} [LOCKED — BALLS DEEP]</div>
+                    <div style="font-size:11px; color:var(--text-2); line-height:1.4;">Unlock Balls Deep to inspect full ${isHoops ? "Starting 5, rotation, and injury" : "QB, RB, WR, TE, O-Line, DL/EDGE, LB, CB, S & K"} receipts and unit-vs-unit matchup edges for <strong>${_bcpEsc(awayCode)} @ ${_bcpEsc(homeCode)}</strong>.</div>
+                </div>
+                <button type="button" class="primary-btn gold" style="width:auto; padding:6px 11px; font-size:11px; white-space:nowrap;" onclick="window.unlockBallsDeepMode(event)">Unlock Balls Deep</button>
+            </div>
+        `;
+    }
+
+    const pills = _bcpBuildModelDeltaPills(gLike, isHoops);
+    const pillsHTML = pills.length
+        ? `<div class="bcp-delta-strip">${pills.map(p => `<span class="bcp-pill ${p.cls}">${_bcpEsc(p.lbl)}</span>`).join("")}</div>`
+        : "";
+    const unitGridHTML = _bcpBuildForensicUnitGridHTML(gLike, isHoops);
+    const ub = (gLike.v250Model && gLike.v250Model.unit_breakdown) || {};
+    const bodyHTML = `
+        ${pillsHTML}
+        ${unitGridHTML}
+        <div class="bcp-roster-grid">
+            ${_bcpBuildTeamColHTML(awayCode, gLike.awayTel || {}, ub.away_active_qb, isHoops)}
+            ${_bcpBuildTeamColHTML(homeCode, gLike.homeTel || {}, ub.home_active_qb, isHoops)}
+        </div>
+    `;
+
+    if (defaultOpen) {
+        return `
+            <div class="dossier-tier-card bcp-receipt-card">
+                <div class="dossier-tier-head" style="color:var(--cyan);">
+                    <span>${_bcpEsc(titleTxt)}</span>
+                    <span>${_bcpEsc(awayCode)} @ ${_bcpEsc(homeCode)}</span>
+                </div>
+                ${bodyHTML}
+            </div>
+        `;
+    }
+
+    const toggleId = `flr_${awayCode}_${homeCode}_${isHoops ? "h" : "f"}`.replace(/[^A-Za-z0-9_]/g, "");
+    return `
+        <div class="bcp-receipt-collapsible" data-open="0" id="${toggleId}">
+            <button type="button" class="bcp-toggle-bar" aria-expanded="false" onclick="window.toggleReceiptForensicLineup('${toggleId}', event)">
+                <span class="bcp-toggle-left"><strong>${_bcpEsc(titleTxt)}</strong> · ${_bcpEsc(awayCode)} @ ${_bcpEsc(homeCode)}</span>
+                <span class="bcp-toggle-arrow">Inspect [+]</span>
+            </button>
+            <div class="bcp-receipt-body" style="display:none;">${bodyHTML}</div>
+        </div>
+    `;
+}
+
+window.toggleReceiptForensicLineup = function(elId, event) {
+    if (event) { event.preventDefault(); event.stopPropagation(); }
+    if (AppState.activeMode === "tip") {
+        window.unlockBallsDeepMode(event);
+        return;
+    }
+    const wrap = document.getElementById(elId);
+    if (!wrap) return;
+    const body = wrap.querySelector(".bcp-receipt-body");
+    const btn = wrap.querySelector(".bcp-toggle-bar");
+    const openNow = wrap.getAttribute("data-open") === "1";
+    const nextOpen = !openNow;
+    wrap.setAttribute("data-open", nextOpen ? "1" : "0");
+    if (body) body.style.display = nextOpen ? "block" : "none";
+    if (btn) {
+        btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+        const arr = btn.querySelector(".bcp-toggle-arrow");
+        if (arr) arr.textContent = nextOpen ? "Hide [-]" : "Inspect [+]";
+    }
+};
 
 window.unlockBallsDeepFromPopup = function(event) {
     if (event) { event.preventDefault(); event.stopPropagation(); }
@@ -7485,7 +7620,8 @@ window.openModuleDossier = function(kind, id, event) {
         const topSpread = AppState.processedProps.find(p => p.gameId === g.gameId && p.marketType === "spread")
             || AppState.processedProps.find(p => p.gameId === g.gameId);
         const _dossWhyHTML = topSpread ? `<div style="margin-bottom:10px;">${renderWhyPickBoxHTML(topSpread, "football")}</div>` : "";
-        bodyEl.innerHTML = _dossWhyHTML + build13ModuleDossierFromInputs({
+        const _dossLineupHTML = `<div style="margin-bottom:10px;">${renderForensicLineupReceiptCardHTML(g, false, { defaultOpen: true })}</div>`;
+        bodyEl.innerHTML = _dossWhyHTML + _dossLineupHTML + build13ModuleDossierFromInputs({
             league: g.league, homeTeam: g.homeTeam, awayTeam: g.awayTeam,
             vegasHomeSpread: g.vegasHomeSpread, vegasTotalLine: g.vegasTotalLine,
             kickoffLocalHour: 13, hfaBase: g.league === "NCAA" ? 2.6180339887 : 1.9416110252,
@@ -7524,18 +7660,27 @@ window.openModuleDossier = function(kind, id, event) {
         `;
 
         if (snap) {
-            bodyEl.innerHTML = summaryBadges + build13ModuleDossierFromInputs({
+            const _snapGLike = {
                 league: entry.league || "NFL",
                 homeTeam: cleanTeamCode(entry.home_team || ""),
                 awayTeam: cleanTeamCode(entry.away_team || ""),
+                v250Model: snap.v250_model || null,
+                homeTel: (snap.team_telemetry && snap.team_telemetry.home) || {},
+                awayTel: (snap.team_telemetry && snap.team_telemetry.away) || {}
+            };
+            const _snapLineupHTML = `<div style="margin-bottom:10px;">${renderForensicLineupReceiptCardHTML(_snapGLike, false, { defaultOpen: true, title: "FROZEN PRE-KICK FORENSIC LINEUP RECEIPT" })}</div>`;
+            bodyEl.innerHTML = summaryBadges + _snapLineupHTML + build13ModuleDossierFromInputs({
+                league: _snapGLike.league,
+                homeTeam: _snapGLike.homeTeam,
+                awayTeam: _snapGLike.awayTeam,
                 vegasHomeSpread: snap.vegas_home_spread,
                 vegasTotalLine: snap.vegas_total_line,
                 kickoffLocalHour: snap.kickoff_local_hour || 13,
                 hfaBase: snap.hfa_base,
                 envPayload: snap.environmental_payload || {},
                 circPayload: snap.circadian_payload || {},
-                homeTel: (snap.team_telemetry && snap.team_telemetry.home) || {},
-                awayTel: (snap.team_telemetry && snap.team_telemetry.away) || {}
+                homeTel: _snapGLike.homeTel,
+                awayTel: _snapGLike.awayTel
             });
         } else {
             bodyEl.innerHTML = summaryBadges + `
@@ -10975,6 +11120,7 @@ function renderHoopsPickInspector() {
 
             <!-- ZERO-WEIGHT WHY THE PICK RECEIPTS -->
             ${renderWhyPickBoxHTML(p, "ncaab")}
+            ${renderForensicLineupReceiptCardHTML(g, true, { defaultOpen: false })}
 
             <!-- LOCATION-SYNCED ARENA, SIGHTLINE & ALTITUDE MOAT -->
             <div class="weather-edge-box">
@@ -11331,8 +11477,10 @@ function openHoopsModuleDossier(kind, id) {
         const _hoopsTopSp = (HoopsState.processedProps || []).find(p => p.gameId === g.gameId && p.marketType === "spread")
             || (HoopsState.processedProps || []).find(p => p.gameId === g.gameId);
         const _hoopsDossWhyHTML = _hoopsTopSp ? `<div style="margin-bottom:10px;">${renderWhyPickBoxHTML(_hoopsTopSp, "ncaab")}</div>` : "";
+        const _hoopsDossLineupHTML = `<div style="margin-bottom:10px;">${renderForensicLineupReceiptCardHTML(g, true, { defaultOpen: true })}</div>`;
         bodyEl.innerHTML = `
             ${_hoopsDossWhyHTML}
+            ${_hoopsDossLineupHTML}
             <div class="stat-trio">
                 <div class="stat-box"><div class="stat-k">Home Fair (Tip)</div><div class="stat-v">${g.homeTeam} ${fmtSigned(g.m9Base.fairHomeSpread, 1)}</div></div>
                 <div class="stat-box"><div class="stat-k">Home Fair (BD)</div><div class="stat-v" style="color:${locked ? "var(--gold)" : "var(--cyan)"};">${locked ? renderLockSpanHTML("LOCKED BD") : `${g.homeTeam} ${fmtSigned(g.m9Bd.fairHomeSpread, 1)}`}</div></div>
@@ -11405,7 +11553,16 @@ function openHoopsModuleDossier(kind, id) {
         const ht = snap.team_telemetry.home;
         const at = snap.team_telemetry.away;
         const vm = snap.v250_model || {};
-        snapDetailHTML = `
+        const _hSnapGLike = {
+            league: "NCAAB",
+            awayTeam: entry.away_team || "AWAY",
+            homeTeam: entry.home_team || "HOME",
+            awayTel: at,
+            homeTel: ht,
+            v250Model: vm
+        };
+        const _hSnapLineupHTML = `<div style="margin-bottom:10px;">${renderForensicLineupReceiptCardHTML(_hSnapGLike, true, { defaultOpen: true, title: "FROZEN PRE-TIP STARTING 5 & ROTATION RECEIPT" })}</div>`;
+        snapDetailHTML = _hSnapLineupHTML + `
             <div class="dossier-tier-card">
                 <div class="dossier-tier-head"><span>PRE-TIP ARENA &amp; MARKET SNAPSHOT</span><span>${snap.odds_source || "SYNCED"}</span></div>
                 <div class="dossier-mod-row"><span class="dossier-mod-k">Arena &amp; Site</span><span class="dossier-mod-v">${snap.venue_name || entry.venue_name || "Campus"} (${snap.neutral_site ? "Neutral" : "Campus"}) · ${Math.round((snap.venue_elev_m || 0) * 3.28084).toLocaleString()} ft</span></div>
@@ -12897,4 +13054,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v274.6) ===
+// === END OF APP_CONTROLLER.JS (v274.7) ===
