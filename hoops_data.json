@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NCAAB",
     "season": 2027,
-    "last_updated": "2026-12-27T22:45:24Z",
+    "last_updated": "2026-12-27T22:46:27Z",
     "telemetry_version": "v338.0_ncaab_bread_butter_smash_unified_proj_apex_gm_6pack",
     "odds_api_key_slot": "THESCORE_FREE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -46,7 +46,7 @@
       "game_id": "NCAAB_CHSO_ODU_20261228",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:45:24Z",
+      "locked_at_utc": "2026-12-27T22:46:27Z",
       "away_team": "CHSO",
       "home_team": "ODU",
       "away_full_name": "charleston southern buccaneers",
@@ -491,7 +491,7 @@
       "game_id": "NCAAB_GWEB_UK_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:45:24Z",
+      "locked_at_utc": "2026-12-27T22:46:27Z",
       "away_team": "GWEB",
       "home_team": "UK",
       "away_full_name": "gardner webb runnin bulldogs",
@@ -912,7 +912,7 @@
       "game_id": "NCAAB_JKST_MISS_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:45:24Z",
+      "locked_at_utc": "2026-12-27T22:46:27Z",
       "away_team": "JKST",
       "home_team": "MISS",
       "away_full_name": "jackson state tigers",
@@ -1333,7 +1333,7 @@
       "game_id": "NCAAB_MVSU_TTU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:45:24Z",
+      "locked_at_utc": "2026-12-27T22:46:27Z",
       "away_team": "MVSU",
       "home_team": "TTU",
       "away_full_name": "mississippi valley state delta devils",
@@ -1759,7 +1759,7 @@
       "game_id": "NCAAB_CAM_MSST_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:45:24Z",
+      "locked_at_utc": "2026-12-27T22:46:27Z",
       "away_team": "CAM",
       "home_team": "MSST",
       "away_full_name": "campbell fighting camels",
@@ -2204,7 +2204,7 @@
       "game_id": "NCAAB_STET_CARK_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:45:24Z",
+      "locked_at_utc": "2026-12-27T22:46:27Z",
       "away_team": "STET",
       "home_team": "CARK",
       "away_full_name": "stetson hatters",
@@ -2654,7 +2654,7 @@
       "game_id": "NCAAB_WSU_LSU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:45:24Z",
+      "locked_at_utc": "2026-12-27T22:46:27Z",
       "away_team": "WSU",
       "home_team": "LSU",
       "away_full_name": "washington state cougars",
@@ -3099,7 +3099,7 @@
       "game_id": "NCAAB_ULM_OU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:45:24Z",
+      "locked_at_utc": "2026-12-27T22:46:27Z",
       "away_team": "ULM",
       "home_team": "OU",
       "away_full_name": "ul monroe warhawks",
@@ -3525,7 +3525,7 @@
       "game_id": "NCAAB_UWF_TAR_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:45:24Z",
+      "locked_at_utc": "2026-12-27T22:46:27Z",
       "away_team": "UWF",
       "home_team": "TAR",
       "away_full_name": "west florida argonauts",
@@ -3946,7 +3946,7 @@
       "game_id": "NCAAB_UIW_ARIZ_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:45:24Z",
+      "locked_at_utc": "2026-12-27T22:46:27Z",
       "away_team": "UIW",
       "home_team": "ARIZ",
       "away_full_name": "incarnate word cardinals",
@@ -4367,7 +4367,7 @@
       "game_id": "NCAAB_COR_WASH_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:45:24Z",
+      "locked_at_utc": "2026-12-27T22:46:27Z",
       "away_team": "COR",
       "home_team": "WASH",
       "away_full_name": "cornell big red",
@@ -4812,7 +4812,7 @@
       "game_id": "NCAAB_UVA_CLEM_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:45:24Z",
+      "locked_at_utc": "2026-12-27T22:46:27Z",
       "away_team": "UVA",
       "home_team": "CLEM",
       "away_full_name": "virginia cavaliers",
@@ -5238,7 +5238,7 @@
       "game_id": "NCAAB_SYR_FSU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:45:24Z",
+      "locked_at_utc": "2026-12-27T22:46:27Z",
       "away_team": "SYR",
       "home_team": "FSU",
       "away_full_name": "syracuse orange",
@@ -5688,7 +5688,7 @@
       "game_id": "NCAAB_NCST_MIA_20261230",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:45:24Z",
+      "locked_at_utc": "2026-12-27T22:46:27Z",
       "away_team": "NCST",
       "home_team": "MIA",
       "away_full_name": "north carolina state wolfpack",
@@ -6133,7 +6133,7 @@
       "game_id": "NCAAB_SDSU_UCLA_20261230",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-27T22:45:24Z",
+      "locked_at_utc": "2026-12-27T22:46:27Z",
       "away_team": "SDSU",
       "home_team": "UCLA",
       "away_full_name": "san diego state aztecs",
@@ -78805,7 +78805,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:45:24Z",
+          "locked_at_utc": "2026-12-27T22:46:27Z",
           "vegas_home_sp": 10.5,
           "vegas_tot": 139.5,
           "open_home_sp": 10.5,
@@ -79176,7 +79176,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:45:24Z",
+          "locked_at_utc": "2026-12-27T22:46:27Z",
           "vegas_home_sp": -20.5,
           "vegas_tot": 152.5,
           "open_home_sp": -19.5,
@@ -79547,7 +79547,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:45:24Z",
+          "locked_at_utc": "2026-12-27T22:46:27Z",
           "vegas_home_sp": -14.5,
           "vegas_tot": 158.5,
           "open_home_sp": -12.5,
@@ -79918,7 +79918,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:45:24Z",
+          "locked_at_utc": "2026-12-27T22:46:27Z",
           "vegas_home_sp": -16.5,
           "vegas_tot": 153.5,
           "open_home_sp": -16.5,
@@ -80289,7 +80289,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:45:24Z",
+          "locked_at_utc": "2026-12-27T22:46:27Z",
           "vegas_home_sp": -27.5,
           "vegas_tot": 143.5,
           "open_home_sp": -24.5,
@@ -80660,7 +80660,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:45:24Z",
+          "locked_at_utc": "2026-12-27T22:46:27Z",
           "vegas_home_sp": 1.5,
           "vegas_tot": 159.5,
           "open_home_sp": -1.5,
@@ -81031,7 +81031,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:45:24Z",
+          "locked_at_utc": "2026-12-27T22:46:27Z",
           "vegas_home_sp": -13.5,
           "vegas_tot": 144.5,
           "open_home_sp": -16.5,
@@ -81402,7 +81402,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:45:24Z",
+          "locked_at_utc": "2026-12-27T22:46:27Z",
           "vegas_home_sp": -34.5,
           "vegas_tot": 142.5,
           "open_home_sp": -33.5,
@@ -81773,7 +81773,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:45:24Z",
+          "locked_at_utc": "2026-12-27T22:46:27Z",
           "vegas_home_sp": -30.5,
           "vegas_tot": 147.5,
           "open_home_sp": -32.5,
@@ -82144,7 +82144,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:45:24Z",
+          "locked_at_utc": "2026-12-27T22:46:27Z",
           "vegas_home_sp": -7.5,
           "vegas_tot": 143.5,
           "open_home_sp": -8.5,
@@ -82515,7 +82515,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:45:24Z",
+          "locked_at_utc": "2026-12-27T22:46:27Z",
           "vegas_home_sp": -36.5,
           "vegas_tot": 150.5,
           "open_home_sp": -38.5,
@@ -82886,7 +82886,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:45:24Z",
+          "locked_at_utc": "2026-12-27T22:46:27Z",
           "vegas_home_sp": -10.5,
           "vegas_tot": 155.5,
           "open_home_sp": -10.5,
@@ -83257,7 +83257,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:45:24Z",
+          "locked_at_utc": "2026-12-27T22:46:27Z",
           "vegas_home_sp": -35.5,
           "vegas_tot": 135.5,
           "open_home_sp": -36.5,
@@ -83628,7 +83628,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:45:24Z",
+          "locked_at_utc": "2026-12-27T22:46:27Z",
           "vegas_home_sp": -9.5,
           "vegas_tot": 148.5,
           "open_home_sp": -9.5,
@@ -83999,7 +83999,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-27T22:45:24Z",
+          "locked_at_utc": "2026-12-27T22:46:27Z",
           "vegas_home_sp": -14.5,
           "vegas_tot": 156.5,
           "open_home_sp": -13.5,
