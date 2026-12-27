@@ -2572,3 +2572,17 @@ body,
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* v2.8 Inspector & Ledger Receipt Forensic Lineup Card */
+.bcp-receipt-collapsible {
+  background: #141414;
+  border: 1px solid #000000;
+  box-shadow: var(--bevel-well);
+}
+.bcp-receipt-body {
+  padding: 8px 9px;
+  border-top: 1px solid #2c2c2c;
+}
+.bcp-receipt-card .bcp-roster-grid {
+  margin-top: 4px;
+}
