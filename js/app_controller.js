@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v274.11 — ISOLATED SIDE-BY-SIDE DAVINCI GAME-SCRIPT & PROP STUDIO (NFL/NCAAF/CBB) + ZERO-JUMP LIVE-PLAY SCROLL PRESERVATION + FORENSIC UNIT CARD & TEAM SNAPSHOT HIERARCHY POLISH + HOVER EXPLAINERS + EVERY-GAME BALLS-DEEP ROSTER PILL + AUTO-OPEN INSPECTOR RECEIPT + 10-MAN CBB ROTATION + BALLS-DEEP-ONLY ROTOWIRE BREAKING WIRE (NFL/NCAAF/CBB) + ZERO-LEAK TIP PAYWALL + FROZEN ACROSS-THE-BOARD FORENSIC LINEUP RECEIPTS (NFL/NCAAF/CBB) + BALLS-DEEP-LOCKED INSPECTOR & LEDGER RECEIPT LINEUPS + BALLS-DEEP-LOCKED FORENSIC LINEUP & ROSTER RECEIPT POPUP + FULL OFFENSE/DEFENSE/TRENCH UNIT BREAKDOWN + LIVE ESPN OFF/DEF/OL/ST DEPTH+BOXSCORE + M7 RAIN/DRAG SCORE + M8 CSI BAR SCALE + NCAA v1.3.1 FIB-PI/Z7 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v275.4 — ZERO-EMOJI & WIN98 MATTE AESTHETIC HYGIENE + ISOLATED SIDE-BY-SIDE DAVINCI GAME-SCRIPT & PROP STUDIO (NFL/NCAAF/CBB) + ZERO-JUMP LIVE-PLAY SCROLL PRESERVATION + FORENSIC UNIT CARD & TEAM SNAPSHOT HIERARCHY POLISH + HOVER EXPLAINERS + EVERY-GAME BALLS-DEEP ROSTER PILL + AUTO-OPEN INSPECTOR RECEIPT + 10-MAN CBB ROTATION + BALLS-DEEP-ONLY ROTOWIRE BREAKING WIRE (NFL/NCAAF/CBB) + ZERO-LEAK TIP PAYWALL + FROZEN ACROSS-THE-BOARD FORENSIC LINEUP RECEIPTS (NFL/NCAAF/CBB) + BALLS-DEEP-LOCKED INSPECTOR & LEDGER RECEIPT LINEUPS + BALLS-DEEP-LOCKED FORENSIC LINEUP & ROSTER RECEIPT POPUP + FULL OFFENSE/DEFENSE/TRENCH UNIT BREAKDOWN + LIVE ESPN OFF/DEF/OL/ST DEPTH+BOXSCORE + M7 RAIN/DRAG SCORE + M8 CSI BAR SCALE + NCAA v1.3.1 FIB-PI/Z7 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -267,7 +267,7 @@ function cleanLabelCodes(labelStr) {
 }
 
 function stripUiEmojis(s) {
-    return String(s || "").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D]/gu, "").replace(/\s{2,}/g, " ").trim();
+    return String(s || "").replace(/[\u{1F000}-\u{1FAFF}\u2300-\u23FF\u2600-\u26FF\u2700-\u2712\u2714\u2716-\u27BF\u2B00-\u2BFF\uFE0F\u200D]/gu, "").replace(/\s{2,}/g, " ").trim();
 }
 
 function formatAnchorVehiclesFull(vehicles) {
@@ -382,7 +382,7 @@ function renderGoldMineBadgeHTML(p, compact = false) {
     const tierKey = p.goldMineTier || p.convTier || "";
     const lbl = "[GOLD MINE]";
     const tipKey = registerTipHTML(`gm_${p.propKey || tierKey}_${compact ? "c" : "f"}`, buildGoldMineTipHTML(tierKey, lbl, p.goldMineMeta));
-    return `<span class="badge b-gold has-tip" data-tip-key="${tipKey}" data-tip-tap="1" style="border:1.5px solid #f59e0b; background:rgba(245,158,11,0.18); color:#fcd34d; font-weight:900; letter-spacing:0.02em; box-shadow:0 0 8px rgba(245,158,11,0.28);">${lbl}</span>`;
+    return `<span class="badge b-gold-mine has-tip" data-tip-key="${tipKey}" data-tip-tap="1">${lbl}</span>`;
 }
 
 const APEX_STACK_PROFILES = {
@@ -485,7 +485,7 @@ function resolveApexStackMeta(tierKey, rawMeta) {
 
 function buildApexStackTipHTML(tierKey, label, rawMeta) {
     return `
-        <div class="dp-pop-head"><span style="color:#f0abfc;">[APEX STACK]</span><span>78.9% Overall</span></div>
+        <div class="dp-pop-head"><span style="color:var(--purple);">[APEX STACK]</span><span>78.9% Overall</span></div>
         <div class="dp-pop-why"><strong>Apex Stack — Highest-Conviction Tier</strong><br>Our rarest top-shelf designation, reserved for matchups where multiple independent DixPix signals lock into full alignment on standard straight lines.</div>
         <div class="dp-pop-rows">
             ${_popRow("Overall Hit Rate", "78.9% Straight", "var(--emerald)")}
@@ -498,7 +498,7 @@ function renderApexStackBadgeHTML(p, compact = false) {
     const tierKey = p.apexTier || p.convTier || "";
     const lbl = "[APEX STACK]";
     const tipKey = registerTipHTML(`ax_${p.propKey || tierKey}_${compact ? "c" : "f"}`, buildApexStackTipHTML(tierKey, lbl, p.apexMeta));
-    return `<span class="badge b-apex has-tip" data-tip-key="${tipKey}" data-tip-tap="1" style="border:1.5px solid #e879f9; background:rgba(217,70,239,0.20); color:#f5d0fe; font-weight:900; letter-spacing:0.02em; box-shadow:0 0 9px rgba(217,70,239,0.34);">${lbl}</span>`;
+    return `<span class="badge b-apex has-tip" data-tip-key="${tipKey}" data-tip-tap="1">${lbl}</span>`;
 }
 
 function fmtSigned(val, decimals = 1) {
@@ -1953,7 +1953,7 @@ function renderWeatherPillHTML(gameRecord) {
     if (em.zoneNumber >= 7) {
         const alt = resolveFootballAltitudeAttribution(env, gameRecord.circPayload || {}, em, gameRecord.awayTeam, gameRecord.homeTeam, gameRecord.neutralSite, gameRecord.venueName);
         if (em.direction === "DESCENT") {
-            pills.push(`<span class="weather-pill">${alt.primaryTeam} ⬇-${Math.abs(alt.primaryDeltaFt).toLocaleString()}ft Z${em.zoneNumber}</span>`);
+            pills.push(`<span class="weather-pill">${alt.primaryTeam} ↓-${Math.abs(alt.primaryDeltaFt).toLocaleString()}ft Z${em.zoneNumber}</span>`);
         } else {
             const climbTag = alt.isNeutral ? (alt.bothClimbing ? " (BOTH ↑)" : ` (${alt.primaryTeam} ↑)`) : "";
             pills.push(`<span class="weather-pill edge">${alt.venueFt.toLocaleString()}ft Z${em.zoneNumber}${climbTag}</span>`);
@@ -5470,26 +5470,17 @@ function renderPickInspector() {
                         ? "NCAA v1.1 [SNIPESHOT] Tier: Disciplined multi-factor convergence verified across 18–20 of 22 seasons."
                         : "NFL v253.2 [SNIPESHOT] Tier: Disciplined weekly convergence verified across the Snap Era.";
                 }
-                const boxStyle = isGuard
-                    ? "background:var(--red-bg); border:1px solid var(--red-bd); color:#fca5a5;"
-                    : (isAx
-                        ? "background:rgba(217, 70, 239, 0.14); border:1.5px solid #e879f9; color:#fae8ff;"
-                        : (isGm
-                            ? "background:rgba(245, 158, 11, 0.14); border:1.5px solid #f59e0b; color:#fef3c7;"
-                            : (isDia
-                                ? "background:rgba(6, 182, 212, 0.10); border:1px solid #22d3ee; color:#cffafe;"
-                                : "background:var(--emerald-bg); border:1px solid var(--emerald-bd); color:#a7f3d0;")));
-                const hdrCol = isGuard ? "var(--red)" : (isAx ? "#f0abfc" : (isGm ? "#fcd34d" : (isDia ? "#67e8f9" : "var(--emerald)")));
+                const calloutCls = isGuard ? "is-guard" : (isAx ? "is-apex" : (isGm ? "is-gold-mine" : (isDia ? "is-diamond" : "is-snipe")));
                 const hdrTag = isGuard ? "GUARDRAIL VETO" : (isAx ? "APEX STACK CALLOUT" : (isGm ? "GOLD MINE CALLOUT" : (isDia ? "WHY DIAMOND BADGE" : "WHY SNIPESHOT BADGE")));
                 const dispLbl = isAx ? "[APEX STACK]" : (isGm ? "[GOLD MINE]" : lbl);
                 return `
-                    <div style="padding:10px 12px; border-radius:var(--r-sm); ${boxStyle} font-size:11.5px; line-height:1.45;">
-                        <div class="mono" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:10.5px; font-weight:800; color:${hdrCol}; margin-bottom:4px;">
+                    <div class="dp-insp-callout ${calloutCls}">
+                        <div class="dp-insp-callout-head mono">
                             <span>${hdrTag}${isOnOtherMkt ? ` (ON ${activeP.shortTitle})` : ""}</span>
                             <span>${dispLbl}</span>
                         </div>
-                        <div style="color:var(--text-1); margin-bottom:${proofParts.length ? "5px" : "0"};">${ruleTxt}</div>
-                        ${proofParts.length ? `<div class="mono" style="font-size:10.5px; color:${hdrCol}; font-weight:700;">${proofParts.join(" · ")}</div>` : ""}
+                        <div class="dp-insp-callout-body" style="margin-bottom:${proofParts.length ? "5px" : "0"};">${ruleTxt}</div>
+                        ${proofParts.length ? `<div class="dp-insp-callout-proof mono">${proofParts.join(" · ")}</div>` : ""}
                     </div>
                 `;
             })()}
@@ -5658,7 +5649,7 @@ function renderFlagshipFivePack() {
         const lockBannerHTML = thuLock ? `
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:9px 12px; margin-bottom:10px; border-radius:var(--r-sm); background:${thuLock.is_locked ? "rgba(16,185,129,0.10)" : "rgba(245,158,11,0.10)"}; border:1px solid ${thuLock.is_locked ? "var(--emerald-bd)" : "var(--gold-bd)"}; font-family:var(--font-mono); font-size:11px;">
                 <span style="font-weight:800; color:${thuLock.is_locked ? "var(--emerald)" : "var(--gold)"};">
-                    ${thuLock.is_locked ? `THURSDAY WEEKLY 6-PACK LOCKED (Week ${thuLock.week || ""})` : `⏳ PREVIEW 6-PACK — LOCKS THURSDAY 9:00 AM EST`}
+                    ${thuLock.is_locked ? `THURSDAY WEEKLY 6-PACK LOCKED (Week ${thuLock.week || ""})` : `PREVIEW 6-PACK — LOCKS THURSDAY 9:00 AM EST`}
                 </span>
                 <span style="color:var(--text-2);">
                     ${thuLock.is_locked ? `Frozen picks stay live &amp; active all week · Late weather shifts tagged automatically` : `NWS + Open-Meteo &amp; ESPN × theScore venue verified`}
@@ -8961,7 +8952,7 @@ function renderHistoricalLedger() {
         if (res === "BLUE_BALLS") return `<span class="badge b-blue">BB${missBy > 0 ? ` (-${missBy})` : ""}</span>`;
         if (res === "MISS") return `<span class="badge b-pass">MISS</span>`;
         if (res === "PUSH") return `<span class="badge b-muted">PUSH</span>`;
-        return `<span class="badge b-cyan">⏳ PENDING</span>`;
+        return `<span class="badge b-cyan">PENDING</span>`;
     };
 
     const makeBucket = () => ({ hits: 0, misses: 0, blueBalls: 0, total: 0 });
@@ -10803,13 +10794,13 @@ function renderHoopsVenuePillHTML(g) {
     }
     if (m11.zoneNumber >= 7) {
         if (m11.direction === "DESCENT") {
-            pills.push(`<span class="weather-pill">⬇-${Math.abs(m11.deltaFeet || 0).toLocaleString()}ft Z${m11.zoneNumber}</span>`);
+            pills.push(`<span class="weather-pill">↓-${Math.abs(m11.deltaFeet || 0).toLocaleString()}ft Z${m11.zoneNumber}</span>`);
         } else {
             pills.push(`<span class="weather-pill edge">${(m7.venueElevFeet || 0).toLocaleString()}ft Z${m11.zoneNumber}</span>`);
         }
     }
     if (m8.awayB2B || m8.homeB2B) {
-        pills.push(`<span class="weather-pill freeze">⏱B2B / MTE</span>`);
+        pills.push(`<span class="weather-pill freeze">B2B / MTE</span>`);
     }
     if (pills.length === 0) {
         pills.push(`<span class="weather-pill">${m7.venueLocation || m7.venueName || "Campus"}</span>`);
@@ -11638,7 +11629,7 @@ function getVisibleHoopsProps() {
 function renderHoopsEliteBadgeHTML(p) {
     if (!p) return "";
     if (p.isTierA || p.convTier === "TIER_A_X7") {
-        return `<span class="badge b-gold" style="box-shadow:0 0 8px rgba(245,158,11,0.28);">TIER A · P1 ELITE</span>`;
+        return `<span class="badge b-gold-mine">TIER A · P1 ELITE</span>`;
     }
     if (p.isP1Elite || p.convTier === "TIER_B_X10") {
         return `<span class="badge b-purple">P1 ELITE · TIER B</span>`;
@@ -11984,22 +11975,22 @@ function renderHoopsPickInspector() {
             ${AppState.activeMode === "davinci" ? renderDaVinciStudioHTML(g, "ncaab") : ""}
             <div id="insp-live-banner-slot">${renderLiveInspectorBannerHTML(getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName, g.slateDate), pickToLiveOpts(p, "ncaab"))}</div>
             ${p.isApexStack ? `
-                    <div style="padding:10px 12px; border-radius:var(--r-sm); background:#27102b; border:1px solid #a044b3; border-left:3px solid #f082ff; color:var(--text-1); font-size:11.5px; line-height:1.45;">
-                        <div class="mono" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:10.5px; font-weight:800; color:#f082ff; margin-bottom:4px;">
+                    <div class="dp-insp-callout is-apex">
+                        <div class="dp-insp-callout-head mono">
                             <span>APEX STACK CALLOUT</span>
                             <span>[APEX STACK]</span>
                         </div>
-                        <div style="color:var(--text-1); margin-bottom:5px;">Highest-conviction DixPix tier — fires when multiple independent hardwood signals align cleanly on standard straight lines.</div>
-                        <div class="mono" style="font-size:10.5px; color:var(--emerald); font-weight:700;">Overall Hit Rate: 78.9% Straight</div>
+                        <div class="dp-insp-callout-body" style="margin-bottom:5px;">Highest-conviction DixPix tier — fires when multiple independent hardwood signals align cleanly on standard straight lines.</div>
+                        <div class="dp-insp-callout-proof mono" style="color:var(--emerald);">Overall Hit Rate: 78.9% Straight</div>
                     </div>
                 ` : (p.isGoldMine ? `
-                    <div style="padding:10px 12px; border-radius:var(--r-sm); background:#292008; border:1px solid #a8861e; border-left:3px solid #ffd54a; color:var(--text-1); font-size:11.5px; line-height:1.45;">
-                        <div class="mono" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:10.5px; font-weight:800; color:#ffd54a; margin-bottom:4px;">
+                    <div class="dp-insp-callout is-gold-mine">
+                        <div class="dp-insp-callout-head mono">
                             <span>GOLD MINE CALLOUT</span>
                             <span>[GOLD MINE]</span>
                         </div>
-                        <div style="color:var(--text-1); margin-bottom:5px;">Ultra-selective situational tier reserved for rare, historically dominant straight-line hardwood spots.</div>
-                        <div class="mono" style="font-size:10.5px; color:var(--emerald); font-weight:700;">Overall Hit Rate: 83.3% Straight</div>
+                        <div class="dp-insp-callout-body" style="margin-bottom:5px;">Ultra-selective situational tier reserved for rare, historically dominant straight-line hardwood spots.</div>
+                        <div class="dp-insp-callout-proof mono" style="color:var(--emerald);">Overall Hit Rate: 83.3% Straight</div>
                     </div>
                 ` : "")}
             ${p.convLabel ? `<div class="guardrail-alert ${(p.hotStreakVeto || p.reverseSteamVeto) ? "hard" : "warn"}" style="${p.isTierA ? "border-color:var(--gold-bd); background:var(--gold-bg); color:var(--gold);" : (p.isP1Elite ? "border-color:var(--purple-bd); background:var(--purple-bg); color:var(--purple);" : (p.tierBadge === "SMASH" ? "border-color:var(--emerald-bd); background:var(--emerald-bg); color:var(--emerald);" : ""))}">${p.isTierA ? "TIER A · P1 ELITE — " : (p.isP1Elite ? "P1 ELITE · TIER B — " : "")}${p.convLabel}${p.isTierA ? " · Tightened X7 (>=1.5pt, <=12.5)" : (p.isP1Elite ? " · Tightened X10 (>=1.5pt, <=6.5)" : "")}</div>` : ""}
@@ -12563,7 +12554,7 @@ function renderHoopsHistoricalLedger() {
     if (entryKeys.length === 0 && activeGames.length === 0) {
         container.innerHTML = `
             <div class="empty-state" style="padding:28px 18px;">
-                <div style="font-weight:800; color:#fb923c; margin-bottom:6px;">Men's CBB Living Ledger Initialized</div>
+                <div style="font-weight:800; color:#d69658; margin-bottom:6px;">Men's CBB Living Ledger Initialized</div>
                 <div>Graded Men's College Basketball receipts from <code>hoops_data.json</code> will automatically lock at tip-off and populate all Vaults here—completely isolated from your Football W14+ Ledger.</div>
             </div>
         `;
@@ -12578,7 +12569,7 @@ function renderHoopsHistoricalLedger() {
         if (res === "BLUE_BALLS") return `<span class="badge b-blue">BB${missBy > 0 ? ` (-${missBy})` : ""}</span>`;
         if (res === "MISS") return `<span class="badge b-pass">MISS</span>`;
         if (res === "PUSH") return `<span class="badge b-muted">PUSH</span>`;
-        return `<span class="badge b-cyan">⏳ PENDING</span>`;
+        return `<span class="badge b-cyan">PENDING</span>`;
     };
 
     const makeB = () => ({ hits: 0, misses: 0, blueBalls: 0, total: 0 });
@@ -12689,7 +12680,7 @@ function renderHoopsHistoricalLedger() {
 
     const buildStandardRow = (archId, dtLabel, matchup, statusLabel, type, slot, pickLabel, tier, eliteTag, clvTag, vegasLine, baseOdds, tipColor, fmtTipProj, tipWinPct, tipEvPct, bdColor, fmtBdProj, bdWinPct, bdEvPct, safeFloorLabel, safeFloorWinPct, bdAltLabel, gradedTip, missByPts) => `
         <tr class="clickable-row" title="Click to replay Pre-Tip Hardwood Receipt" onclick="window.openModuleDossier('hoops_ledger', '${archId}', event)">
-            <td><span style="color:#fb923c; font-size:10px; font-weight:800;">${dtLabel}</span><br><strong>${matchup}</strong><br><span style="font-size:11px;">${statusLabel}</span></td>
+            <td><span style="color:#d69658; font-size:10px; font-weight:800;">${dtLabel}</span><br><strong>${matchup}</strong><br><span style="font-size:11px;">${statusLabel}</span></td>
             <td>${type}${slot ? `<br><span class="badge ${slot.includes("MÉNAGE") ? "b-gold" : "b-cyan"}" style="margin-top:3px;">${slot}</span>` : ""}</td>
             <td><strong>${pickLabel}</strong> ${renderTierBadgeHTML(tier)}${eliteTag}${clvTag}</td>
             <td>${vegasLine} (${baseOdds > 0 ? "+" : ""}${baseOdds})</td>
@@ -12704,7 +12695,7 @@ function renderHoopsHistoricalLedger() {
 
     const buildFloorCeilingRow = (archId, dtLabel, matchup, statusLabel, type, pickLabel, vegasLine, safeFloorLabel, safeFloorWinPct, gradedFloor, floorMissBy, bdAltLabel, gradedCeiling, ceilingMissBy) => `
         <tr class="clickable-row" title="Click to replay Pre-Tip Hardwood Receipt" onclick="window.openModuleDossier('hoops_ledger', '${archId}', event)">
-            <td><span style="color:#fb923c; font-size:10px; font-weight:800;">${dtLabel}</span><br><strong>${matchup}</strong><br><span style="font-size:11px;">${statusLabel}</span></td>
+            <td><span style="color:#d69658; font-size:10px; font-weight:800;">${dtLabel}</span><br><strong>${matchup}</strong><br><span style="font-size:11px;">${statusLabel}</span></td>
             <td>${type}</td>
             <td><strong>${pickLabel}</strong><br><small style="color:var(--text-3);">Base: ${vegasLine}</small></td>
             <td style="color:var(--cyan); font-weight:700;">${safeFloorLabel}<br><small style="color:var(--text-2);">Win Prob: ${safeFloorWinPct}%</small></td>
@@ -12852,7 +12843,7 @@ function renderHoopsHistoricalLedger() {
                         buckets.champagne_room.dodged += 1;
                         vaultRows.grenades_dodged.push(`
                             <tr class="clickable-row" onclick="window.openModuleDossier('hoops_ledger', '${eid}', event)">
-                                <td><span style="color:#fb923c; font-size:10px; font-weight:800;">${dtEst}</span><br><strong>${displayMatchup}</strong><br>${statusLabel}</td>
+                                <td><span style="color:#d69658; font-size:10px; font-weight:800;">${dtEst}</span><br><strong>${displayMatchup}</strong><br>${statusLabel}</td>
                                 <td><span class="badge b-pass">PASS TRAP</span></td>
                                 <td style="color:var(--red);"><strong>${trapLbl}</strong></td>
                                 <td>${fmtSigned(trapLine, 1)} (-110)</td>
@@ -12942,7 +12933,7 @@ function renderHoopsHistoricalLedger() {
                         : `<span class="badge b-muted">FAV</span>`;
                     vaultRows.ml_winners.push(`
                         <tr class="clickable-row" onclick="window.openModuleDossier('hoops_ledger', '${eid}', event)">
-                            <td><span style="color:#fb923c; font-size:10px; font-weight:800;">${dtEst}</span><br><strong>${displayMatchup}</strong><br>${statusLabel}</td>
+                            <td><span style="color:#d69658; font-size:10px; font-weight:800;">${dtEst}</span><br><strong>${displayMatchup}</strong><br>${statusLabel}</td>
                             <td>${spotPill}</td>
                             <td><strong>${mr.pick_team} ML</strong></td>
                             <td>${oddsTxt}</td>
@@ -13558,10 +13549,10 @@ function renderHoopsLiveBottomTicker() {
         const tag = `${topSp.shortTitle} (${topSp.tipEvPct > 0 ? "+" : ""}${topSp.tipEvPct.toFixed(1)}% EV)`;
         if (em && em.state === "in") { const lst = evalLiveProjectionStatus(em, pickToLiveOpts(topSp, "ncaab")); items.push(`<span style="color:${lst.color}; font-weight:800;">${lst.dot} LIVE (${em.shortDetail}): ${em.scoreStr}</span> <span>[${tag}]</span>`); }
         else if (em && em.state === "post") items.push(`<span style="color:var(--emerald); font-weight:800;">FINAL: ${em.scoreStr}</span> <span>[${tag}]</span>`);
-        else items.push(`<span style="color:#fb923c; font-weight:700;">${g.tipoffShort}: ${g.matchup} (${g.m7.venueLocation || g.m7.venueName})</span> <span style="color:${getTierColor(topSp.tipBadge)};">[${tag}]</span>`);
+        else items.push(`<span style="color:#d69658; font-weight:700;">${g.tipoffShort}: ${g.matchup} (${g.m7.venueLocation || g.m7.venueName})</span> <span style="color:${getTierColor(topSp.tipBadge)};">[${tag}]</span>`);
     });
     if (items.length === 0) {
-        const waitHtml = `<span style="color:#fb923c; font-weight:700;">DIXPIX MEN'S CBB ENGINE LIVE — M12 STEALS/BLOCKS/FT · M13 OREB/DREB GLASS · SYNCED ARENA LOCATIONS · WAITING FOR HOOPS_DATA.JSON</span>`;
+        const waitHtml = `<span style="color:#d69658; font-weight:700;">DIXPIX MEN'S CBB ENGINE LIVE — M12 STEALS/BLOCKS/FT · M13 OREB/DREB GLASS · SYNCED ARENA LOCATIONS · WAITING FOR HOOPS_DATA.JSON</span>`;
         if (track.dataset.lastHtml !== waitHtml) {
             track.dataset.lastHtml = waitHtml;
             track.innerHTML = waitHtml;
@@ -13997,4 +13988,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v274.12) ===
+// === END OF APP_CONTROLLER.JS (v275.4) ===

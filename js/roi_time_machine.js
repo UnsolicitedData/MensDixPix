@@ -1,5 +1,5 @@
 /**
- * DIXPIX — CROSS-SPORT ROI TIME MACHINE & REPLAY SLIP (v1.3 · NFL/NCAAF/CBB TOP-BAR SYNC + UNIFIED 6-PACK + WIN97 TERMINAL EDITION + LOW-CPU OBSERVER)
+ * DIXPIX — CROSS-SPORT ROI TIME MACHINE & REPLAY SLIP (v1.4 · ZERO-EMOJI WIN98 MATTE PALETTE + NFL/NCAAF/CBB TOP-BAR SYNC + UNIFIED 6-PACK + WIN97 TERMINAL EDITION + LOW-CPU OBSERVER)
  * Zero-dependency drop-in module:
  *  - Zero modifications to math_engine.js, app_controller.js, or scrapers
  *  - Auto-hydrates ./data.json (NFL/NCAAF) + ./hoops_data.json (NCAAB)
@@ -723,13 +723,13 @@
   // =========================================================================
   // 4. SAFE WIN97 EMOJI SCRUBBER (ZERO EFFECT ON LOGIC OR TOOLTIPS)
   // =========================================================================
-  const EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F1E6}-\u{1F1FF}][\u{FE0E}\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}]*/gu;
+  const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2300}-\u{23FF}\u{2600}-\u{26FF}\u{2700}-\u{2712}\u{2714}\u{2716}-\u{27BF}\u{2B00}-\u{2BFF}\u{1F1E6}-\u{1F1FF}][\u{FE0E}\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}]*/gu;
   const MOB_ICO_MAP = { picks: "PK", fivepack: "6P", weather: "WX", ledger: "LG", roi: "ROI", slip: "SL" };
 
   function stripEmojisStr(str) {
     if (!str) return "";
     let out = String(str);
-    out = out.replace(/🔒\s*/g, "LOCKED ");
+    out = out.replace(/\u{1F512}\s*/gu, "LOCKED ");
     out = out.replace(/LOCKED\s+LOCKED/g, "LOCKED");
     out = out.replace(EMOJI_RE, "");
     out = out.replace(/\uFE0F/g, "");
@@ -793,40 +793,40 @@
     const css = `
       .roi-shell { display: flex; flex-direction: column; gap: 12px; }
       .roi-win {
-        background: var(--bg-surface, #12141a);
-        border: 1px solid var(--w97-lo, #050608);
-        box-shadow: var(--bevel-out, inset 1px 1px 0 #394056, inset -1px -1px 0 #050608);
+        background: var(--bg-surface, #222222);
+        border: 1px solid var(--w97-lo, #000000);
+        box-shadow: var(--bevel-out, inset 1px 1px 0 #6e6e6e, inset -1px -1px 0 #000000);
         padding: 2px;
       }
       .roi-titlebar {
         display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
         padding: 7px 11px;
-        background: var(--w97-title-grad, linear-gradient(90deg, #0d2346 0%, #1a4480 68%, #143260 100%));
+        background: var(--w97-title-grad, linear-gradient(90deg, #000080 0%, #0e3f96 100%));
         border-bottom: 1px solid var(--w97-lo, #050608);
         color: #f4f6fb;
         font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
       }
       .roi-titlebar.amber {
-        background: linear-gradient(90deg, #422b07 0%, #7a4f0c 68%, #523407 100%);
+        background: linear-gradient(90deg, #3b2d0c 0%, #5e4714 100%);
       }
       .roi-body { padding: 12px; display: flex; flex-direction: column; gap: 11px; }
 
       .roi-sentence {
         display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
-        background: var(--w97-well, #090a0e);
-        border: 1px solid var(--w97-lo, #050608);
-        box-shadow: var(--bevel-well, inset 1px 1px 0 #030406, inset -1px -1px 0 #292f40);
+        background: var(--w97-well, #0c0c0c);
+        border: 1px solid var(--w97-lo, #000000);
+        box-shadow: var(--bevel-well, inset 1px 1px 0 #000000, inset -1px -1px 0 #5a5a5a);
         padding: 10px 12px;
         font-size: 12.5px; color: var(--text-2, #9ba3b8);
       }
       .roi-input-num {
-        width: 82px; background: #050608; color: var(--emerald, #10b981);
-        border: 1px solid var(--w97-hi, #394056); padding: 4px 7px;
+        width: 82px; background: var(--w97-well, #0c0c0c); color: var(--emerald, #52c47a);
+        border: 1px solid var(--w97-hi, #6e6e6e); padding: 4px 7px;
         font-family: var(--font-mono); font-size: 13px; font-weight: 800;
       }
       .roi-select {
-        background: #0c0e14; color: var(--text-1, #f4f6fb);
-        border: 1px solid var(--w97-hi, #394056); padding: 4px 8px;
+        background: var(--w97-well, #0c0c0c); color: var(--text-1, #f0f0f0);
+        border: 1px solid var(--w97-hi, #6e6e6e); padding: 4px 8px;
         font-family: var(--font-sans); font-size: 12px; font-weight: 700;
       }
       .roi-check {
@@ -837,9 +837,9 @@
 
       /* Dual-Thumb Win97 Date Trackbar */
       .roi-slider-box {
-        background: var(--w97-face, #161922);
-        border: 1px solid var(--w97-lo, #050608);
-        box-shadow: var(--bevel-etch, inset 1px 1px 0 #292f40);
+        background: var(--w97-face, #242424);
+        border: 1px solid var(--w97-lo, #000000);
+        box-shadow: var(--bevel-etch, inset 1px 1px 0 #4a4a4a);
         padding: 10px 12px;
         display: flex; flex-direction: column; gap: 8px;
       }
@@ -852,13 +852,13 @@
       }
       .roi-track-bg {
         position: absolute; left: 0; right: 0; height: 8px;
-        background: var(--w97-well, #090a0e);
-        border: 1px solid var(--w97-lo, #050608);
+        background: var(--w97-well, #0c0c0c);
+        border: 1px solid var(--w97-lo, #000000);
         box-shadow: var(--bevel-well, inset 1px 1px 0 #030406);
       }
       .roi-track-fill {
         position: absolute; height: 6px; top: 11px;
-        background: linear-gradient(90deg, #1a4480, #10b981);
+        background: linear-gradient(90deg, #0e3f96, #52c47a);
         pointer-events: none;
       }
       .roi-dual-range {
@@ -869,15 +869,15 @@
       .roi-dual-range::-webkit-slider-thumb {
         -webkit-appearance: none; pointer-events: auto; cursor: ew-resize;
         width: 13px; height: 22px; border-radius: 0;
-        background: var(--w97-face-hover, #202533);
-        border: 1px solid #050608;
-        box-shadow: inset 1px 1px 0 #525d7d, inset -1px -1px 0 #050608;
+        background: var(--w97-face-hover, #383838);
+        border: 1px solid #000000;
+        box-shadow: inset 1px 1px 0 #6e6e6e, inset -1px -1px 0 #000000;
       }
       .roi-dual-range::-moz-range-thumb {
         pointer-events: auto; cursor: ew-resize;
         width: 13px; height: 22px; border-radius: 0;
-        background: var(--w97-face-hover, #202533);
-        border: 1px solid #050608;
+        background: var(--w97-face-hover, #383838);
+        border: 1px solid #000000;
       }
 
       /* Filter Rows */
@@ -896,9 +896,9 @@
         gap: 12px; align-items: stretch;
       }
       .roi-hero-card, .roi-chart-card {
-        background: var(--w97-well, #090a0e);
-        border: 1px solid var(--w97-lo, #050608);
-        box-shadow: var(--bevel-well, inset 1px 1px 0 #030406, inset -1px -1px 0 #292f40);
+        background: var(--w97-well, #0c0c0c);
+        border: 1px solid var(--w97-lo, #000000);
+        box-shadow: var(--bevel-well, inset 1px 1px 0 #000000, inset -1px -1px 0 #5a5a5a);
         padding: 13px;
         display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
       }
@@ -910,9 +910,9 @@
         display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px;
       }
       .roi-kpi {
-        background: var(--w97-face, #161922);
-        border: 1px solid var(--w97-lo, #050608);
-        box-shadow: var(--bevel-etch, inset 1px 1px 0 #292f40);
+        background: var(--w97-face, #242424);
+        border: 1px solid var(--w97-lo, #000000);
+        box-shadow: var(--bevel-etch, inset 1px 1px 0 #4a4a4a);
         padding: 7px 9px;
       }
       .roi-kpi-k { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-3); text-transform: uppercase; }
@@ -921,7 +921,7 @@
       .roi-svg-wrap { position: relative; width: 100%; min-height: 215px; }
       .roi-svg-tip {
         position: absolute; display: none; pointer-events: none; z-index: 20;
-        background: #12141a; border: 1px solid #394056;
+        background: var(--w97-face, #242424); border: 1px solid #000000;
         box-shadow: 3px 3px 0 #000; padding: 6px 9px;
         font-family: var(--font-mono); font-size: 10.5px; color: #f4f6fb;
         white-space: nowrap;
@@ -931,7 +931,7 @@
         padding: 8px 10px;
         background: var(--gold-bg, rgba(245, 158, 11, 0.13));
         border: 1px solid var(--gold-bd, rgba(245, 158, 11, 0.4));
-        color: var(--gold, #f59e0b);
+        color: var(--gold, #d6b45a);
         font-family: var(--font-mono); font-size: 11px; font-weight: 700;
         display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
       }
@@ -945,15 +945,15 @@
       .roi-ledger-btn {
         margin-left: 6px; padding: 2px 7px;
         font-family: var(--font-mono); font-size: 10px; font-weight: 800;
-        background: var(--w97-face-alt, #1a1e29);
-        color: var(--gold, #f59e0b);
+        background: var(--w97-face-alt, #2d2d2d);
+        color: var(--gold, #d6b45a);
         border: 1px solid var(--gold-bd, rgba(245, 158, 11, 0.45));
         box-shadow: var(--bevel-btn, inset 1px 1px 0 #394056, inset -1px -1px 0 #050608);
         cursor: pointer; white-space: nowrap;
       }
       .roi-ledger-btn:hover { background: #262115; }
       .roi-ledger-btn.active {
-        background: var(--gold, #f59e0b); color: #140d02;
+        background: var(--gold, #d6b45a); color: #0e0b03;
         box-shadow: var(--bevel-in, inset 1px 1px 0 #050608);
       }
 
@@ -961,26 +961,26 @@
       .roi-replay-trigger {
         display: inline-flex; align-items: center; gap: 6px;
         padding: 5px 10px; font-size: 11.5px; font-weight: 700;
-        background: var(--w97-face-alt, #1a1e29);
+        background: var(--w97-face-alt, #2d2d2d);
         color: var(--text-2, #9ba3b8);
-        border: 1px solid var(--w97-lo, #050608);
+        border: 1px solid var(--w97-lo, #000000);
         box-shadow: var(--bevel-btn, inset 1px 1px 0 #394056, inset -1px -1px 0 #050608);
       }
       .roi-replay-trigger.has-legs {
         background: var(--gold-bg, rgba(245, 158, 11, 0.13));
-        color: var(--gold, #f59e0b);
+        color: var(--gold, #d6b45a);
         border-color: var(--gold-bd, rgba(245, 158, 11, 0.4));
       }
       .roi-replay-count {
         font-family: var(--font-mono); font-size: 10.5px; font-weight: 800;
-        padding: 1px 5px; background: var(--w97-well, #090a0e); color: var(--text-1);
+        padding: 1px 5px; background: var(--w97-well, #0c0c0c); color: var(--text-1);
       }
-      .roi-replay-trigger.has-legs .roi-replay-count { background: var(--gold, #f59e0b); color: #140d02; }
+      .roi-replay-trigger.has-legs .roi-replay-count { background: var(--gold, #d6b45a); color: #0e0b03; }
 
       /* Replay Drawer Comparisons */
       .roi-compare-card {
-        background: var(--w97-well, #090a0e);
-        border: 1px solid var(--w97-lo, #050608);
+        background: var(--w97-well, #0c0c0c);
+        border: 1px solid var(--w97-lo, #000000);
         box-shadow: var(--bevel-well, inset 1px 1px 0 #030406);
         padding: 9px 11px;
         display: flex; flex-direction: column; gap: 4px;
@@ -1070,7 +1070,7 @@
       aside.className = "slip-drawer";
       aside.setAttribute("aria-label", "Historical Replay Slip");
       aside.innerHTML = `
-        <div class="drawer-head" style="background:linear-gradient(90deg,#422b07 0%,#7a4f0c 68%,#523407 100%);">
+        <div class="drawer-head" style="background:linear-gradient(90deg,#3b2d0c 0%,#5e4714 100%);">
           <div>
             <div style="font-weight:800; font-size:14.5px; color:#f4f6fb;">TIME MACHINE REPLAY SLIP</div>
             <div class="mono" style="font-size:10.5px; color:#fde68a;">CROSS-SPORT HISTORICAL BACKTEST (NFL / NCAAF / NCAAB)</div>
@@ -1259,8 +1259,8 @@
     const yOf = (v) => padT + (1 - (v - minV) / rangeV) * (H - padT - padB);
 
     const baseY = yOf(bt.startingBalance);
-    const lineCol = bt.netProfit >= 0 ? "#10b981" : "#ef4444";
-    const fillCol = bt.netProfit >= 0 ? "rgba(16, 185, 129, 0.14)" : "rgba(239, 68, 68, 0.14)";
+    const lineCol = bt.netProfit >= 0 ? "#52c47a" : "#d97373";
+    const fillCol = bt.netProfit >= 0 ? "rgba(82, 196, 122, 0.12)" : "rgba(217, 115, 115, 0.12)";
 
     const polyCoords = pts.map((p, i) => `${xOf(i).toFixed(1)},${yOf(p.balance).toFixed(1)}`).join(" ");
     const areaPath = `M ${xOf(0).toFixed(1)},${(H - padB).toFixed(1)} L ${pts.map((p, i) => `${xOf(i).toFixed(1)},${yOf(p.balance).toFixed(1)}`).join(" L ")} L ${xOf(pts.length - 1).toFixed(1)},${(H - padB).toFixed(1)} Z`;
@@ -1269,24 +1269,24 @@
       const v = minV + f * rangeV;
       const y = yOf(v);
       return `
-        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#1c2130" stroke-width="1" />
-        <text x="${padL - 7}" y="${(y + 3).toFixed(1)}" fill="#646d85" font-size="9.5" font-family="JetBrains Mono, monospace" text-anchor="end">${fmtUsd(v)}</text>
+        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#222222" stroke-width="1" />
+        <text x="${padL - 7}" y="${(y + 3).toFixed(1)}" fill="#949494" font-size="9.5" font-family="JetBrains Mono, monospace" text-anchor="end">${fmtUsd(v)}</text>
       `;
     }).join("");
 
     const labelStep = Math.max(1, Math.ceil((pts.length - 1) / 5));
     const xLabels = pts.map((p, i) => {
       if (i !== 0 && i !== pts.length - 1 && i % labelStep !== 0) return "";
-      return `<text x="${xOf(i).toFixed(1)}" y="${H - 8}" fill="#646d85" font-size="9.5" font-family="JetBrains Mono, monospace" text-anchor="middle">${p.label}</text>`;
+      return `<text x="${xOf(i).toFixed(1)}" y="${H - 8}" fill="#949494" font-size="9.5" font-family="JetBrains Mono, monospace" text-anchor="middle">${p.label}</text>`;
     }).join("");
 
     const nodes = pts.map((p, i) => {
       const cx = xOf(i).toFixed(1);
       const cy = yOf(p.balance).toFixed(1);
-      const nodeCol = p.busted ? "#ef4444" : (p.slateProfit >= 0 ? "#10b981" : "#ef4444");
+      const nodeCol = p.busted ? "#d97373" : (p.slateProfit >= 0 ? "#52c47a" : "#d97373");
       return `
         <rect x="${(cx - 4).toFixed(1)}" y="${(cy - 4).toFixed(1)}" width="8" height="8"
-          fill="${i === 0 ? "#f59e0b" : nodeCol}" stroke="#090a0e" stroke-width="1.5"
+          fill="${i === 0 ? "#d6b45a" : nodeCol}" stroke="#0c0c0c" stroke-width="1.5"
           style="cursor:pointer;"
           onmouseenter="window.DixPixRoi.showChartTip(event, ${i})"
           onmouseleave="window.DixPixRoi.hideChartTip()" />
@@ -1296,7 +1296,7 @@
     return `
       <svg viewBox="0 0 ${W} ${H}" width="100%" height="215" style="display:block; overflow:visible;">
         ${gridLines}
-        <line x1="${padL}" y1="${baseY.toFixed(1)}" x2="${W - padR}" y2="${baseY.toFixed(1)}" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4 3" />
+        <line x1="${padL}" y1="${baseY.toFixed(1)}" x2="${W - padR}" y2="${baseY.toFixed(1)}" stroke="#d6b45a" stroke-width="1" stroke-dasharray="4 3" />
         <path d="${areaPath}" fill="${fillCol}" />
         <polyline points="${polyCoords}" fill="none" stroke="${lineCol}" stroke-width="2" />
         ${xLabels}

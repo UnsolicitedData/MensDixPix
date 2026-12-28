@@ -1,5 +1,5 @@
 /**
- * DIXPIX DAVINCI GAME-SCRIPT & CORRELATED PROP ENGINE (v1.0 — 100% ISOLATED FROM TIP & BALLS DEEP)
+ * DIXPIX DAVINCI GAME-SCRIPT & CORRELATED PROP ENGINE (v1.2 — 4-STAGE FIB5 AUTO-TUNED · 100% ISOLATED FROM TIP & BALLS DEEP)
  * =================================================================================================
  * Strictly pure, stateless computation module invoked ONLY when AppState.activeMode === "davinci".
  * Zero mutations to AppState.flagshipFivePack, AppState.porkysFivePack, HoopsState packs, or Ledger.

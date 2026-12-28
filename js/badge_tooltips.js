@@ -1,5 +1,5 @@
 /**
- * DIXPIX — UNIVERSAL CARD & BADGE EXPLAINER POPOVERS (v4.0 — WHY LOCKED IN BALLS DEEP + TRI-ENGINE v253.5/v1.2.0/v338.0 VERIFIED STATS + WHY THE PICK RECEIPT BRIDGE + LIVE DIAMOND/STORM/WIDE-GAP PROOF + NON-CFP BOWL GUARD FIX + DESKTOP CLICK-TO-EXPLAIN + BACKTEST % + AUTO-COMPUTED LIVE SEASON % ACROSS NFL v253.2 / NCAA v1.1 LCD 61-71% / CBB v337.2 + ZERO-EMOJI WIN97 + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ + ZERO-EMOJI WIN97 SKIN LOCK + ROSTER TXN TOOLTIPS + UNIFIED 6-PACK + KICKER P3 & ST TOOLTIPS + SHARED DATA STORE + TEAM_TELEMETRY FIX + v337 CBB BADGES)
+ * DIXPIX — UNIVERSAL CARD & BADGE EXPLAINER POPOVERS (v4.3 — ZERO-EMOJI WIN98 MATTE + CBB v338 TOOLTIPS + WHY LOCKED IN BALLS DEEP + TRI-ENGINE v253.5/v1.2.0/v338.0 VERIFIED STATS + WHY THE PICK RECEIPT BRIDGE + LIVE DIAMOND/STORM/WIDE-GAP PROOF + NON-CFP BOWL GUARD FIX + DESKTOP CLICK-TO-EXPLAIN + BACKTEST % + AUTO-COMPUTED LIVE SEASON % ACROSS NFL v253.2 / NCAA v1.1 LCD 61-71% / CBB v337.2 + ZERO-EMOJI WIN97 + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ + ZERO-EMOJI WIN97 SKIN LOCK + ROSTER TXN TOOLTIPS + UNIFIED 6-PACK + KICKER P3 & ST TOOLTIPS + SHARED DATA STORE + TEAM_TELEMETRY FIX + v337 CBB BADGES)
  * Drop-in companion module for NFL, NCAA FBS, and Men's CBB (NCAAB).
  *  - Adds CBB-style "WHY [PICK]?" Win97 hover popups to Football market cells & pick rows.
  *  - Explains WHY every badge & weather/venue pill fired across Football + CBB with live metrics.
@@ -926,7 +926,7 @@
       if (vm && vm.bowl_overrides && vm.bowl_overrides.optout_tot_drag && Math.abs(Number(vm.bowl_overrides.optout_tot_drag)) >= 0.1) {
         rows.push(row("Opt-Out Total Drag", `${fmtSigned(vm.bowl_overrides.optout_tot_drag, 2)} pts (Baked In)`, "var(--gold)"));
       }
-      rows.push(row("Diamond Gate", hasWide ? "|T1 Gap| >= 4.5 pts (<= 7.5 cap)" : "Eff Wind >= 18 mph OR Heavy Storm", "#67e8f9"));
+      rows.push(row("Diamond Gate", hasWide ? "|T1 Gap| >= 4.5 pts (<= 7.5 cap)" : "Eff Wind >= 18 mph OR Heavy Storm", "var(--cyan)"));
     } else if (upper.includes("BLUE MOON") || upper.includes("BLUE-MOON") || upper.includes("DOUBLE-UNDER") || upper.includes("DIAMOND")) {
       head = `WHY ${rawText}?`;
       tag = "DIAMOND TIER";
@@ -972,6 +972,24 @@
       statKey = "SLOW_GRIND_UNDER";
       why =
         "Confirmed half-court grind (slow_pace <= 65.0, avg_pace <= 68.5, avg_ftr <= 35.0, >= 10 GP) aligned with T1 Under (>= 3.0 pts). Crushes even harder in Conference Tournaments & March Madness.";
+    } else if (upper.includes("FAST-TEMPO")) {
+      head = "WHY FAST-TEMPO FADE UNDER?";
+      tag = "CBB v338 TOTALS";
+      statKey = "SMASH";
+      why =
+        "Fades inflated high-total pace spots (>= 152.5 O/U, avg pace >= 71.5, mature conference/postseason) where DixPix's asymmetric T1 tempo projection sits >= 2.5 pts below Vegas.";
+    } else if (upper.includes("CONF TOURNEY SPREAD GUARD") || upper.includes("CT_SPREAD_GUARD")) {
+      head = "WHY CONF TOURNEY SPREAD GUARD?";
+      tag = "POSTSEASON GUARD";
+      why =
+        "Blocks Tier B (X10) spread SMASH status during conference tournaments where neutral-floor fatigue and compressed rest create high spread variance.";
+      rows.push(row("Effect", "Spread SMASH downgraded to TEASE", "var(--gold)"));
+    } else if (upper.includes("TOURNEY STYLE GUARD") || upper.includes("POST_STYLE_GUARD")) {
+      head = "WHY TOURNEY STYLE GUARD?";
+      tag = "POSTSEASON GUARD";
+      why =
+        "Disables standalone X5 Press/Zone spread triggers during Conference Tournaments and March Madness, where single-elimination scout prep neutralizes regular-season scheme edges.";
+      rows.push(row("Effect", "Standalone X5 spread SMASH paused in postseason", "var(--gold)"));
     }
 
     // --- 4. TIER A · P1 ELITE (CBB) ---
