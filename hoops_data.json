@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NCAAB",
     "season": 2027,
-    "last_updated": "2026-12-28T00:34:11Z",
+    "last_updated": "2026-12-28T01:08:47Z",
     "telemetry_version": "v338.0_ncaab_bread_butter_smash_unified_proj_apex_gm_6pack",
     "odds_api_key_slot": "THESCORE_FREE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -46,7 +46,7 @@
       "game_id": "NCAAB_CHSO_ODU_20261228",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T00:34:11Z",
+      "locked_at_utc": "2026-12-28T01:08:47Z",
       "away_team": "CHSO",
       "home_team": "ODU",
       "away_full_name": "charleston southern buccaneers",
@@ -943,7 +943,7 @@
       "game_id": "NCAAB_GWEB_UK_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T00:34:11Z",
+      "locked_at_utc": "2026-12-28T01:08:47Z",
       "away_team": "GWEB",
       "home_team": "UK",
       "away_full_name": "gardner webb runnin bulldogs",
@@ -1816,7 +1816,7 @@
       "game_id": "NCAAB_JKST_MISS_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T00:34:11Z",
+      "locked_at_utc": "2026-12-28T01:08:47Z",
       "away_team": "JKST",
       "home_team": "MISS",
       "away_full_name": "jackson state tigers",
@@ -2687,7 +2687,7 @@
       "game_id": "NCAAB_MVSU_TTU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T00:34:11Z",
+      "locked_at_utc": "2026-12-28T01:08:47Z",
       "away_team": "MVSU",
       "home_team": "TTU",
       "away_full_name": "mississippi valley state delta devils",
@@ -3563,7 +3563,7 @@
       "game_id": "NCAAB_CAM_MSST_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T00:34:11Z",
+      "locked_at_utc": "2026-12-28T01:08:47Z",
       "away_team": "CAM",
       "home_team": "MSST",
       "away_full_name": "campbell fighting camels",
@@ -4381,25 +4381,25 @@
           "conv_priority": 0.0
         },
         {
-          "player": "MSST ML (-2100)",
+          "player": "MSST ML (-2200)",
           "team": "MSST",
           "market_type": "moneyline",
           "is_away_player": false,
           "base_line": 0.0,
-          "base_odds_over": -2100,
-          "base_odds_under": 1220,
+          "base_odds_over": -2200,
+          "base_odds_under": 1280,
           "is_underdog": false,
           "divergence_quarantined": false,
           "tier_badge": ""
         },
         {
-          "player": "CAM ML (+1220)",
+          "player": "CAM ML (+1280)",
           "team": "CAM",
           "market_type": "moneyline",
           "is_away_player": true,
           "base_line": 0.0,
-          "base_odds_over": 1220,
-          "base_odds_under": -2100,
+          "base_odds_over": 1280,
+          "base_odds_under": -2200,
           "is_underdog": true,
           "divergence_quarantined": false,
           "tier_badge": ""
@@ -4439,12 +4439,12 @@
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Mississippi State (-2100)",
+          "headline": "Who we think wins outright: Mississippi State (-2200)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Straight-up call",
-              "text": "We have Mississippi State winning this outright by roughly 13.8 points, while the books have them priced at -2100 (95% break-even).",
+              "text": "We have Mississippi State winning this outright by roughly 13.8 points, while the books have them priced at -2200 (96% break-even).",
               "tone": "cyan"
             },
             {
@@ -4460,7 +4460,7 @@
       "game_id": "NCAAB_STET_CARK_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T00:34:11Z",
+      "locked_at_utc": "2026-12-28T01:08:47Z",
       "away_team": "STET",
       "home_team": "CARK",
       "away_full_name": "stetson hatters",
@@ -5362,7 +5362,7 @@
       "game_id": "NCAAB_WSU_LSU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T00:34:11Z",
+      "locked_at_utc": "2026-12-28T01:08:47Z",
       "away_team": "WSU",
       "home_team": "LSU",
       "away_full_name": "washington state cougars",
@@ -5377,7 +5377,7 @@
       "open_home_sp": -19.5,
       "open_tot": 152.5,
       "spread_steam_home": -1.0,
-      "total_steam": 0.0,
+      "total_steam": 1.0,
       "venue_name": "Pete Maravich Assembly Center",
       "venue_city": "Baton Rouge",
       "venue_state": "LA",
@@ -6058,7 +6058,7 @@
         "vegas_home_sp": -20.5,
         "fair_tot": 151.1,
         "fair_tot_bd": 151.1,
-        "vegas_tot": 152.5,
+        "vegas_tot": 153.5,
         "lg_ppp100": 107.93,
         "lg_pace": 68.4,
         "lg_sec": 16.84,
@@ -6083,8 +6083,8 @@
         "min_gp": 13,
         "is_conf_play": false,
         "tot_dir": "U",
-        "tot_win_prob": 0.5287,
-        "tot_ev_pct": 0.93,
+        "tot_win_prob": 0.549,
+        "tot_ev_pct": 4.82,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -6156,11 +6156,11 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "WSU@LSU Total (U 152.5)",
+          "player": "WSU@LSU Total (U 153.5)",
           "team": "LSU",
           "market_type": "total",
           "is_away_player": false,
-          "base_line": 152.5,
+          "base_line": 153.5,
           "open_line": 152.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -6222,12 +6222,12 @@
           ]
         },
         "total": {
-          "headline": "Slight lean to the Under 152.5",
+          "headline": "Slight lean to the Under 153.5",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Pace of play",
-              "text": "We see this finishing closer to 151.1 than the 152.5 on the board (1.4 pts lower). Expect a moderate game (~69 possessions, with Washington State at 67 and Louisiana State at 70).",
+              "text": "We see this finishing closer to 151.1 than the 153.5 on the board (2.4 pts lower). Expect a moderate game (~69 possessions, with Washington State at 67 and Louisiana State at 70).",
               "tone": "cyan"
             },
             {
@@ -6259,7 +6259,7 @@
       "game_id": "NCAAB_ULM_OU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T00:34:11Z",
+      "locked_at_utc": "2026-12-28T01:08:47Z",
       "away_team": "ULM",
       "home_team": "OU",
       "away_full_name": "ul monroe warhawks",
@@ -6274,7 +6274,7 @@
       "open_home_sp": -24.5,
       "open_tot": 144.5,
       "spread_steam_home": -3.0,
-      "total_steam": -1.0,
+      "total_steam": 0.0,
       "venue_name": "Lloyd Noble Center",
       "venue_city": "Norman",
       "venue_state": "OK",
@@ -6951,7 +6951,7 @@
         "vegas_home_sp": -27.5,
         "fair_tot": 138.5,
         "fair_tot_bd": 138.5,
-        "vegas_tot": 143.5,
+        "vegas_tot": 144.5,
         "lg_ppp100": 107.93,
         "lg_pace": 68.4,
         "lg_sec": 16.84,
@@ -6976,8 +6976,8 @@
         "min_gp": 13,
         "is_conf_play": false,
         "tot_dir": "U",
-        "tot_win_prob": 0.6011,
-        "tot_ev_pct": 14.75,
+        "tot_win_prob": 0.6206,
+        "tot_ev_pct": 18.47,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -7049,11 +7049,11 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "ULM@OU Total (U 143.5)",
+          "player": "ULM@OU Total (U 144.5)",
           "team": "OU",
           "market_type": "total",
           "is_away_player": false,
-          "base_line": 143.5,
+          "base_line": 144.5,
           "open_line": 144.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -7096,12 +7096,12 @@
           ]
         },
         "total": {
-          "headline": "Slight lean to the Under 143.5",
+          "headline": "Slight lean to the Under 144.5",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Pace of play",
-              "text": "We see this finishing closer to 138.5 than the 143.5 on the board (5.0 pts lower). Expect a moderate game (~66 possessions, with Ul Monroe at 69 and Oklahoma at 66).",
+              "text": "We see this finishing closer to 138.5 than the 144.5 on the board (6.0 pts lower). Expect a moderate game (~66 possessions, with Ul Monroe at 69 and Oklahoma at 66).",
               "tone": "cyan"
             },
             {
@@ -7133,7 +7133,7 @@
       "game_id": "NCAAB_UWF_TAR_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T00:34:11Z",
+      "locked_at_utc": "2026-12-28T01:08:47Z",
       "away_team": "UWF",
       "home_team": "TAR",
       "away_full_name": "west florida argonauts",
@@ -8004,7 +8004,7 @@
       "game_id": "NCAAB_UIW_ARIZ_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T00:34:11Z",
+      "locked_at_utc": "2026-12-28T01:08:47Z",
       "away_team": "UIW",
       "home_team": "ARIZ",
       "away_full_name": "incarnate word cardinals",
@@ -8877,7 +8877,7 @@
       "game_id": "NCAAB_COR_WASH_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T00:34:11Z",
+      "locked_at_utc": "2026-12-28T01:08:47Z",
       "away_team": "COR",
       "home_team": "WASH",
       "away_full_name": "cornell big red",
@@ -9695,25 +9695,25 @@
           "conv_priority": 0.0
         },
         {
-          "player": "WASH ML (-1040)",
+          "player": "WASH ML (-1140)",
           "team": "WASH",
           "market_type": "moneyline",
           "is_away_player": false,
           "base_line": 0.0,
-          "base_odds_over": -1040,
-          "base_odds_under": 730,
+          "base_odds_over": -1140,
+          "base_odds_under": 780,
           "is_underdog": false,
           "divergence_quarantined": false,
           "tier_badge": ""
         },
         {
-          "player": "COR ML (+730)",
+          "player": "COR ML (+780)",
           "team": "COR",
           "market_type": "moneyline",
           "is_away_player": true,
           "base_line": 0.0,
-          "base_odds_over": 730,
-          "base_odds_under": -1040,
+          "base_odds_over": 780,
+          "base_odds_under": -1140,
           "is_underdog": true,
           "divergence_quarantined": false,
           "tier_badge": ""
@@ -9753,12 +9753,12 @@
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Washington (-1040)",
+          "headline": "Who we think wins outright: Washington (-1140)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Straight-up call",
-              "text": "We have Washington winning this outright by roughly 7.8 points, while the books have them priced at -1040 (91% break-even).",
+              "text": "We have Washington winning this outright by roughly 7.8 points, while the books have them priced at -1140 (92% break-even).",
               "tone": "cyan"
             },
             {
@@ -9774,7 +9774,7 @@
       "game_id": "NCAAB_UVA_CLEM_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T00:34:11Z",
+      "locked_at_utc": "2026-12-28T01:08:47Z",
       "away_team": "UVA",
       "home_team": "CLEM",
       "away_full_name": "virginia cavaliers",
@@ -10649,7 +10649,7 @@
       "game_id": "NCAAB_SYR_FSU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T00:34:11Z",
+      "locked_at_utc": "2026-12-28T01:08:47Z",
       "away_team": "SYR",
       "home_team": "FSU",
       "away_full_name": "syracuse orange",
@@ -10664,7 +10664,7 @@
       "open_home_sp": -1.5,
       "open_tot": 160.5,
       "spread_steam_home": 3.0,
-      "total_steam": -1.0,
+      "total_steam": -2.0,
       "venue_name": "Donald L. Tucker Center",
       "venue_city": "Tallahassee",
       "venue_state": "FL",
@@ -11345,7 +11345,7 @@
         "vegas_home_sp": 1.5,
         "fair_tot": 155.8,
         "fair_tot_bd": 155.8,
-        "vegas_tot": 159.5,
+        "vegas_tot": 158.5,
         "lg_ppp100": 107.93,
         "lg_pace": 68.4,
         "lg_sec": 16.84,
@@ -11370,8 +11370,8 @@
         "min_gp": 13,
         "is_conf_play": true,
         "tot_dir": "U",
-        "tot_win_prob": 0.5753,
-        "tot_ev_pct": 9.82,
+        "tot_win_prob": 0.5551,
+        "tot_ev_pct": 5.98,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -11443,11 +11443,11 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "SYR@FSU Total (U 159.5)",
+          "player": "SYR@FSU Total (U 158.5)",
           "team": "FSU",
           "market_type": "total",
           "is_away_player": false,
-          "base_line": 159.5,
+          "base_line": 158.5,
           "open_line": 160.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -11514,12 +11514,12 @@
           ]
         },
         "total": {
-          "headline": "Slight lean to the Under 159.5",
+          "headline": "Slight lean to the Under 158.5",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Pace of play",
-              "text": "We see this finishing closer to 155.8 than the 159.5 on the board (3.7 pts lower). Expect a moderate game (~70 possessions, with Syracuse at 68 and Florida State at 71).",
+              "text": "We see this finishing closer to 155.8 than the 158.5 on the board (2.7 pts lower). Expect a moderate game (~70 possessions, with Syracuse at 68 and Florida State at 71).",
               "tone": "cyan"
             },
             {
@@ -11551,7 +11551,7 @@
       "game_id": "NCAAB_NCST_MIA_20261230",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T00:34:11Z",
+      "locked_at_utc": "2026-12-28T01:08:47Z",
       "away_team": "NCST",
       "home_team": "MIA",
       "away_full_name": "north carolina state wolfpack",
@@ -12448,7 +12448,7 @@
       "game_id": "NCAAB_SDSU_UCLA_20261230",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T00:34:11Z",
+      "locked_at_utc": "2026-12-28T01:08:47Z",
       "away_team": "SDSU",
       "home_team": "UCLA",
       "away_full_name": "san diego state aztecs",
@@ -85572,7 +85572,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T00:34:11Z",
+          "locked_at_utc": "2026-12-28T01:08:47Z",
           "vegas_home_sp": 10.5,
           "vegas_tot": 139.5,
           "open_home_sp": 10.5,
@@ -85712,7 +85712,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Ace Buckner",
+                  "mpg": 33.6,
+                  "ppg": 16.6,
+                  "rpg": 3.7,
+                  "apg": 3.9,
+                  "tpm_pg": 2.1,
+                  "fib5_form_ratio": 1.25,
+                  "var_pts": 61.2
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Cole Certa",
+                  "mpg": 32.8,
+                  "ppg": 10.2,
+                  "rpg": 2.5,
+                  "apg": 2.4,
+                  "tpm_pg": 1.6,
+                  "fib5_form_ratio": 0.843,
+                  "var_pts": 22.2
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Liutauras Lelevicius",
+                  "mpg": 30.2,
+                  "ppg": 11.0,
+                  "rpg": 6.0,
+                  "apg": 1.6,
+                  "tpm_pg": 1.8,
+                  "fib5_form_ratio": 0.923,
+                  "var_pts": 33.7
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "David Fuchs",
+                  "mpg": 17.7,
+                  "ppg": 7.3,
+                  "rpg": 4.2,
+                  "apg": 1.0,
+                  "tpm_pg": 0.4,
+                  "fib5_form_ratio": 0.97,
+                  "var_pts": 23.6
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Chase Thompson",
+                  "mpg": 28.3,
+                  "ppg": 7.3,
+                  "rpg": 3.1,
+                  "apg": 1.5,
+                  "tpm_pg": 1.1,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 39.5
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Dylan Faulkner",
+                  "mpg": 26.6,
+                  "ppg": 10.2,
+                  "rpg": 6.6,
+                  "apg": 2.1,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 25.3
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Honor Huff",
+                  "mpg": 30.5,
+                  "ppg": 7.5,
+                  "rpg": 4.0,
+                  "apg": 2.5,
+                  "tpm_pg": 2.5,
+                  "fib5_form_ratio": 0.973,
+                  "var_pts": 18.0
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Dallas Thomas",
+                  "mpg": 18.9,
+                  "ppg": 4.6,
+                  "rpg": 2.1,
+                  "apg": 0.5,
+                  "tpm_pg": 0.7,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 14.0
+                }
+              ]
             },
             "away": {
               "games_played": 13,
@@ -85822,7 +85920,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Sam Lewis",
+                  "mpg": 28.1,
+                  "ppg": 16.1,
+                  "rpg": 4.3,
+                  "apg": 2.1,
+                  "tpm_pg": 2.1,
+                  "fib5_form_ratio": 1.07,
+                  "var_pts": 64.1
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Thijs De Ridder",
+                  "mpg": 27.5,
+                  "ppg": 14.2,
+                  "rpg": 7.3,
+                  "apg": 2.3,
+                  "tpm_pg": 1.8,
+                  "fib5_form_ratio": 0.815,
+                  "var_pts": 46.3
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Nolan Adekunle",
+                  "mpg": 22.9,
+                  "ppg": 7.0,
+                  "rpg": 3.2,
+                  "apg": 1.6,
+                  "tpm_pg": 1.6,
+                  "fib5_form_ratio": 1.032,
+                  "var_pts": 30.8
+                },
+                {
+                  "pos": "C",
+                  "starter": true,
+                  "name": "Johann Grunloh",
+                  "mpg": 29.8,
+                  "ppg": 11.3,
+                  "rpg": 7.5,
+                  "apg": 2.0,
+                  "tpm_pg": 0.5,
+                  "fib5_form_ratio": 0.92,
+                  "var_pts": 15.4
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Chance Mallory",
+                  "mpg": 29.0,
+                  "ppg": 14.0,
+                  "rpg": 4.9,
+                  "apg": 4.8,
+                  "tpm_pg": 2.0,
+                  "fib5_form_ratio": 1.073,
+                  "var_pts": 31.6
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Elijah Gertrude",
+                  "mpg": 17.7,
+                  "ppg": 7.8,
+                  "rpg": 2.0,
+                  "apg": 1.4,
+                  "tpm_pg": 1.3,
+                  "fib5_form_ratio": 0.796,
+                  "var_pts": 21.7
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Favour Ibe",
+                  "mpg": 4.9,
+                  "ppg": 1.2,
+                  "rpg": 0.9,
+                  "apg": 0.0,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 1.0,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Kalu Anya",
+                  "mpg": 12.7,
+                  "ppg": 2.4,
+                  "rpg": 2.2,
+                  "apg": 1.5,
+                  "tpm_pg": 0.2,
+                  "fib5_form_ratio": 0.824,
+                  "var_pts": 12.0
+                }
+              ]
             }
           },
           "v250_model": {
@@ -85936,27 +86132,27 @@
         },
         "total_record": {
           "direction": "U",
-          "pick_label": "WSU/LSU U 152.5",
-          "vegas_line": 152.5,
+          "pick_label": "WSU/LSU U 153.5",
+          "vegas_line": 153.5,
           "odds": -110,
           "open_line": 152.5,
           "posted_line": 152.5,
-          "steam_pts": 0.0,
+          "steam_pts": -1.0,
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": 151.1,
-          "tip_win_pct": 52.9,
-          "tip_ev_pct": 0.93,
+          "tip_win_pct": 54.9,
+          "tip_ev_pct": 4.82,
           "bd_proj": 151.1,
-          "bd_win_pct": 52.9,
-          "bd_ev_pct": 0.93,
+          "bd_win_pct": 54.9,
+          "bd_ev_pct": 4.82,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
-          "safe_floor_line": 157.5,
-          "safe_floor_label": "Alt U 157.5 (-175)",
+          "safe_floor_line": 158.5,
+          "safe_floor_label": "Alt U 158.5 (-175)",
           "safe_floor_win_pct": 76.0,
-          "ceiling_line": 148.5,
-          "bd_alt_label": "Alt U 148.5 (+155)",
+          "ceiling_line": 149.5,
+          "bd_alt_label": "Alt U 149.5 (+155)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -85975,9 +86171,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T00:34:11Z",
+          "locked_at_utc": "2026-12-28T01:08:47Z",
           "vegas_home_sp": -20.5,
-          "vegas_tot": 152.5,
+          "vegas_tot": 153.5,
           "open_home_sp": -19.5,
           "open_tot": 152.5,
           "odds_source": "thescore",
@@ -86115,7 +86311,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Donovan Dent",
+                  "mpg": 35.1,
+                  "ppg": 15.3,
+                  "rpg": 2.3,
+                  "apg": 8.5,
+                  "tpm_pg": 0.6,
+                  "fib5_form_ratio": 0.871,
+                  "var_pts": 22.4
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Skyy Clark",
+                  "mpg": 32.3,
+                  "ppg": 11.6,
+                  "rpg": 2.7,
+                  "apg": 2.2,
+                  "tpm_pg": 2.3,
+                  "fib5_form_ratio": 1.021,
+                  "var_pts": 39.9
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Mo Dioubate",
+                  "mpg": 25.2,
+                  "ppg": 14.5,
+                  "rpg": 7.0,
+                  "apg": 1.0,
+                  "tpm_pg": 0.2,
+                  "fib5_form_ratio": 1.122,
+                  "var_pts": 33.3
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Saliou Niang",
+                  "mpg": 24.0,
+                  "ppg": 8.0,
+                  "rpg": 5.0,
+                  "apg": 1.8,
+                  "tpm_pg": 0.2,
+                  "fib5_form_ratio": 0.988,
+                  "var_pts": 31.2
+                },
+                {
+                  "pos": "C",
+                  "starter": true,
+                  "name": "Brice Dessert",
+                  "mpg": 19.1,
+                  "ppg": 9.8,
+                  "rpg": 4.8,
+                  "apg": 0.6,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 1.247,
+                  "var_pts": 27.4
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Abdi Bashir Jr.",
+                  "mpg": 23.2,
+                  "ppg": 11.7,
+                  "rpg": 2.0,
+                  "apg": 1.4,
+                  "tpm_pg": 3.2,
+                  "fib5_form_ratio": 0.971,
+                  "var_pts": 16.7
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Michael Ruzic",
+                  "mpg": 23.1,
+                  "ppg": 12.1,
+                  "rpg": 7.1,
+                  "apg": 1.4,
+                  "tpm_pg": 0.6,
+                  "fib5_form_ratio": 0.942,
+                  "var_pts": 19.7
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Divine Ugochukwu",
+                  "mpg": 20.3,
+                  "ppg": 5.6,
+                  "rpg": 1.6,
+                  "apg": 0.8,
+                  "tpm_pg": 0.5,
+                  "fib5_form_ratio": 0.81,
+                  "var_pts": 12.3
+                }
+              ]
             },
             "away": {
               "games_played": 14,
@@ -86225,7 +86519,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Lazerek Houston",
+                  "mpg": 28.2,
+                  "ppg": 10.3,
+                  "rpg": 2.9,
+                  "apg": 4.0,
+                  "tpm_pg": 1.1,
+                  "fib5_form_ratio": 0.784,
+                  "var_pts": 55.6
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Jaylen Harrell",
+                  "mpg": 26.1,
+                  "ppg": 11.7,
+                  "rpg": 3.1,
+                  "apg": 1.7,
+                  "tpm_pg": 1.5,
+                  "fib5_form_ratio": 0.986,
+                  "var_pts": 26.6
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Ronnie Harrison",
+                  "mpg": 27.2,
+                  "ppg": 10.0,
+                  "rpg": 6.7,
+                  "apg": 1.8,
+                  "tpm_pg": 0.7,
+                  "fib5_form_ratio": 0.744,
+                  "var_pts": 30.7
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Sebastian Akins",
+                  "mpg": 19.8,
+                  "ppg": 8.7,
+                  "rpg": 2.0,
+                  "apg": 2.9,
+                  "tpm_pg": 0.8,
+                  "fib5_form_ratio": 0.887,
+                  "var_pts": 53.1
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Ladji Dembele",
+                  "mpg": 15.5,
+                  "ppg": 5.2,
+                  "rpg": 3.3,
+                  "apg": 0.5,
+                  "tpm_pg": 0.4,
+                  "fib5_form_ratio": 0.827,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Jamari Phillips",
+                  "mpg": 21.5,
+                  "ppg": 10.0,
+                  "rpg": 3.0,
+                  "apg": 1.1,
+                  "tpm_pg": 1.4,
+                  "fib5_form_ratio": 1.266,
+                  "var_pts": 32.1
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Mohamed Sankhe",
+                  "mpg": 11.5,
+                  "ppg": 2.8,
+                  "rpg": 4.3,
+                  "apg": 0.5,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 0.727,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Tyler Kropp",
+                  "mpg": 17.2,
+                  "ppg": 6.2,
+                  "rpg": 3.7,
+                  "apg": 0.3,
+                  "tpm_pg": 0.3,
+                  "fib5_form_ratio": 0.863,
+                  "var_pts": 20.9
+                }
+              ]
             }
           },
           "v250_model": {
@@ -86235,7 +86627,7 @@
             "vegas_home_sp": -20.5,
             "fair_tot": 151.1,
             "fair_tot_bd": 151.1,
-            "vegas_tot": 152.5,
+            "vegas_tot": 153.5,
             "lg_ppp100": 107.93,
             "lg_pace": 68.4,
             "lg_sec": 16.84,
@@ -86260,8 +86652,8 @@
             "min_gp": 13,
             "is_conf_play": false,
             "tot_dir": "U",
-            "tot_win_prob": 0.5287,
-            "tot_ev_pct": 0.93,
+            "tot_win_prob": 0.549,
+            "tot_ev_pct": 4.82,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
@@ -86371,14 +86763,14 @@
         },
         "ml_record": {
           "pick_team": "WASH",
-          "ml_odds": -1040,
+          "ml_odds": -1140,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 74.9,
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T00:34:11Z",
+          "locked_at_utc": "2026-12-28T01:08:47Z",
           "vegas_home_sp": -14.5,
           "vegas_tot": 159.5,
           "open_home_sp": -12.5,
@@ -86518,7 +86910,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Nikola Dzepina",
+                  "mpg": 29.7,
+                  "ppg": 12.3,
+                  "rpg": 5.0,
+                  "apg": 2.2,
+                  "tpm_pg": 1.4,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 80.7
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Ryan Beasley",
+                  "mpg": 34.2,
+                  "ppg": 12.8,
+                  "rpg": 4.3,
+                  "apg": 4.4,
+                  "tpm_pg": 1.5,
+                  "fib5_form_ratio": 1.288,
+                  "var_pts": 29.7
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Steele Venters",
+                  "mpg": 23.2,
+                  "ppg": 10.0,
+                  "rpg": 3.5,
+                  "apg": 1.1,
+                  "tpm_pg": 2.9,
+                  "fib5_form_ratio": 0.983,
+                  "var_pts": 91.2
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "LeJuan Watts",
+                  "mpg": 29.9,
+                  "ppg": 17.7,
+                  "rpg": 6.7,
+                  "apg": 2.4,
+                  "tpm_pg": 0.9,
+                  "fib5_form_ratio": 1.105,
+                  "var_pts": 43.4
+                },
+                {
+                  "pos": "C",
+                  "starter": true,
+                  "name": "Lathan Sommerville",
+                  "mpg": 21.5,
+                  "ppg": 7.5,
+                  "rpg": 6.0,
+                  "apg": 0.5,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 0.966,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Tayshawn Comer",
+                  "mpg": 24.4,
+                  "ppg": 5.3,
+                  "rpg": 1.8,
+                  "apg": 2.8,
+                  "tpm_pg": 0.6,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 12.2
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Wesley Yates III",
+                  "mpg": 22.2,
+                  "ppg": 8.4,
+                  "rpg": 2.4,
+                  "apg": 1.4,
+                  "tpm_pg": 1.2,
+                  "fib5_form_ratio": 0.946,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Jasir Rencher",
+                  "mpg": 11.1,
+                  "ppg": 2.9,
+                  "rpg": 0.9,
+                  "apg": 0.4,
+                  "tpm_pg": 0.3,
+                  "fib5_form_ratio": 1.279,
+                  "var_pts": 18.4
+                }
+              ]
             },
             "away": {
               "games_played": 10,
@@ -86628,7 +87118,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Mateen Rafiq",
+                  "mpg": 22.2,
+                  "ppg": 12.3,
+                  "rpg": 2.2,
+                  "apg": 1.4,
+                  "tpm_pg": 3.3,
+                  "fib5_form_ratio": 1.084,
+                  "var_pts": 30.7
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Jacob Beccles",
+                  "mpg": 21.2,
+                  "ppg": 9.7,
+                  "rpg": 1.5,
+                  "apg": 1.8,
+                  "tpm_pg": 0.8,
+                  "fib5_form_ratio": 0.83,
+                  "var_pts": 30.4
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Quinn Gibson",
+                  "mpg": 20.8,
+                  "ppg": 8.3,
+                  "rpg": 5.9,
+                  "apg": 1.8,
+                  "tpm_pg": 0.1,
+                  "fib5_form_ratio": 0.974,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Kaspar Sepp",
+                  "mpg": 20.8,
+                  "ppg": 7.5,
+                  "rpg": 5.2,
+                  "apg": 4.8,
+                  "tpm_pg": 0.6,
+                  "fib5_form_ratio": 1.022,
+                  "var_pts": 43.8
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Anthony Nimani",
+                  "mpg": 24.9,
+                  "ppg": 9.8,
+                  "rpg": 2.3,
+                  "apg": 2.8,
+                  "tpm_pg": 1.2,
+                  "fib5_form_ratio": 0.778,
+                  "var_pts": 17.1
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Gioacchino Panzini",
+                  "mpg": 13.5,
+                  "ppg": 2.9,
+                  "rpg": 4.6,
+                  "apg": 1.7,
+                  "tpm_pg": 0.3,
+                  "fib5_form_ratio": 1.32,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Mikehi Williams",
+                  "mpg": 19.1,
+                  "ppg": 7.7,
+                  "rpg": 2.9,
+                  "apg": 0.7,
+                  "tpm_pg": 1.0,
+                  "fib5_form_ratio": 0.857,
+                  "var_pts": 14.7
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Ryan Burbach",
+                  "mpg": 16.2,
+                  "ppg": 6.4,
+                  "rpg": 3.6,
+                  "apg": 0.8,
+                  "tpm_pg": 1.3,
+                  "fib5_form_ratio": 1.32,
+                  "var_pts": 21.1
+                }
+              ]
             }
           },
           "v250_model": {
@@ -86774,14 +87362,14 @@
         },
         "ml_record": {
           "pick_team": "MSST",
-          "ml_odds": -2100,
+          "ml_odds": -2200,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 87.4,
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T00:34:11Z",
+          "locked_at_utc": "2026-12-28T01:08:47Z",
           "vegas_home_sp": -18.5,
           "vegas_tot": 153.5,
           "open_home_sp": -16.5,
@@ -86921,7 +87509,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Josh Hubbard",
+                  "mpg": 32.3,
+                  "ppg": 17.8,
+                  "rpg": 2.0,
+                  "apg": 3.5,
+                  "tpm_pg": 2.7,
+                  "fib5_form_ratio": 1.26,
+                  "var_pts": 49.5
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Kimani Hamilton",
+                  "mpg": 23.4,
+                  "ppg": 7.2,
+                  "rpg": 5.8,
+                  "apg": 1.5,
+                  "tpm_pg": 0.5,
+                  "fib5_form_ratio": 0.987,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "C",
+                  "starter": true,
+                  "name": "ND Okafor",
+                  "mpg": 12.4,
+                  "ppg": 2.8,
+                  "rpg": 3.1,
+                  "apg": 0.4,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "RJ Johnson",
+                  "mpg": 25.0,
+                  "ppg": 10.7,
+                  "rpg": 3.2,
+                  "apg": 1.8,
+                  "tpm_pg": 1.0,
+                  "fib5_form_ratio": 0.999,
+                  "var_pts": 22.2
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Thomas Bassong",
+                  "mpg": 20.3,
+                  "ppg": 8.7,
+                  "rpg": 5.1,
+                  "apg": 1.1,
+                  "tpm_pg": 0.1,
+                  "fib5_form_ratio": 1.116,
+                  "var_pts": 18.1
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "King Grace",
+                  "mpg": 20.3,
+                  "ppg": 12.2,
+                  "rpg": 3.8,
+                  "apg": 1.2,
+                  "tpm_pg": 1.2,
+                  "fib5_form_ratio": 0.804,
+                  "var_pts": 57.1
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Tajuan Simpkins",
+                  "mpg": 20.4,
+                  "ppg": 6.9,
+                  "rpg": 2.2,
+                  "apg": 1.7,
+                  "tpm_pg": 1.0,
+                  "fib5_form_ratio": 0.869,
+                  "var_pts": 16.6
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Tristan Reed",
+                  "mpg": 19.4,
+                  "ppg": 7.5,
+                  "rpg": 7.5,
+                  "apg": 0.8,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 1.251,
+                  "var_pts": 31.1
+                }
+              ]
             },
             "away": {
               "games_played": 13,
@@ -87031,7 +87717,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Lance Waddles",
+                  "mpg": 33.9,
+                  "ppg": 18.3,
+                  "rpg": 5.2,
+                  "apg": 1.7,
+                  "tpm_pg": 2.6,
+                  "fib5_form_ratio": 0.911,
+                  "var_pts": 20.6
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Rashawn Inglemon",
+                  "mpg": 33.8,
+                  "ppg": 18.0,
+                  "rpg": 2.6,
+                  "apg": 2.2,
+                  "tpm_pg": 3.3,
+                  "fib5_form_ratio": 1.03,
+                  "var_pts": 32.8
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "AJ Wright Jr.",
+                  "mpg": 32.5,
+                  "ppg": 5.3,
+                  "rpg": 2.4,
+                  "apg": 5.5,
+                  "tpm_pg": 0.6,
+                  "fib5_form_ratio": 0.778,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Nordin Kapic",
+                  "mpg": 27.5,
+                  "ppg": 12.1,
+                  "rpg": 5.8,
+                  "apg": 2.8,
+                  "tpm_pg": 1.2,
+                  "fib5_form_ratio": 0.94,
+                  "var_pts": 21.6
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Sentinel Moore",
+                  "mpg": 19.2,
+                  "ppg": 5.4,
+                  "rpg": 4.0,
+                  "apg": 1.0,
+                  "tpm_pg": 0.2,
+                  "fib5_form_ratio": 1.148,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Jack Browder",
+                  "mpg": 34.2,
+                  "ppg": 13.5,
+                  "rpg": 4.7,
+                  "apg": 2.2,
+                  "tpm_pg": 1.2,
+                  "fib5_form_ratio": 1.003,
+                  "var_pts": 24.7
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Luka Savanovic",
+                  "mpg": 10.9,
+                  "ppg": 1.7,
+                  "rpg": 1.7,
+                  "apg": 0.6,
+                  "tpm_pg": 0.4,
+                  "fib5_form_ratio": 1.0,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Karim Rtail",
+                  "mpg": 20.1,
+                  "ppg": 6.5,
+                  "rpg": 4.5,
+                  "apg": 0.8,
+                  "tpm_pg": 0.5,
+                  "fib5_form_ratio": 0.861,
+                  "var_pts": 21.3
+                }
+              ]
             }
           },
           "v250_model": {
@@ -87145,27 +87929,27 @@
         },
         "total_record": {
           "direction": "U",
-          "pick_label": "ULM/OU U 143.5",
-          "vegas_line": 143.5,
+          "pick_label": "ULM/OU U 144.5",
+          "vegas_line": 144.5,
           "odds": -110,
           "open_line": 144.5,
           "posted_line": 144.5,
-          "steam_pts": 1.0,
+          "steam_pts": 0.0,
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": 138.5,
-          "tip_win_pct": 60.1,
-          "tip_ev_pct": 14.75,
+          "tip_win_pct": 62.1,
+          "tip_ev_pct": 18.47,
           "bd_proj": 138.5,
-          "bd_win_pct": 60.1,
-          "bd_ev_pct": 14.75,
+          "bd_win_pct": 62.1,
+          "bd_ev_pct": 18.47,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
-          "safe_floor_line": 148.5,
-          "safe_floor_label": "Alt U 148.5 (-175)",
+          "safe_floor_line": 149.5,
+          "safe_floor_label": "Alt U 149.5 (-175)",
           "safe_floor_win_pct": 76.0,
-          "ceiling_line": 139.5,
-          "bd_alt_label": "Alt U 139.5 (+155)",
+          "ceiling_line": 140.5,
+          "bd_alt_label": "Alt U 140.5 (+155)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -87184,9 +87968,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T00:34:11Z",
+          "locked_at_utc": "2026-12-28T01:08:47Z",
           "vegas_home_sp": -27.5,
-          "vegas_tot": 143.5,
+          "vegas_tot": 144.5,
           "open_home_sp": -24.5,
           "open_tot": 144.5,
           "odds_source": "thescore",
@@ -87324,7 +88108,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Derrion Reid",
+                  "mpg": 28.5,
+                  "ppg": 12.5,
+                  "rpg": 5.3,
+                  "apg": 1.1,
+                  "tpm_pg": 0.9,
+                  "fib5_form_ratio": 1.111,
+                  "var_pts": 33.9
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Pop Isaacs",
+                  "mpg": 28.2,
+                  "ppg": 11.3,
+                  "rpg": 3.5,
+                  "apg": 3.3,
+                  "tpm_pg": 2.3,
+                  "fib5_form_ratio": 0.964,
+                  "var_pts": 29.9
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Xzayvier Brown",
+                  "mpg": 31.6,
+                  "ppg": 15.2,
+                  "rpg": 3.7,
+                  "apg": 4.5,
+                  "tpm_pg": 1.7,
+                  "fib5_form_ratio": 0.96,
+                  "var_pts": 41.7
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "B.J. Edwards",
+                  "mpg": 29.6,
+                  "ppg": 12.2,
+                  "rpg": 4.2,
+                  "apg": 2.1,
+                  "tpm_pg": 1.7,
+                  "fib5_form_ratio": 0.923,
+                  "var_pts": 34.2
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Kai Rogers",
+                  "mpg": 19.9,
+                  "ppg": 4.0,
+                  "rpg": 3.3,
+                  "apg": 1.0,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 1.32,
+                  "var_pts": 19.3
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Khani Rooths",
+                  "mpg": 21.4,
+                  "ppg": 5.5,
+                  "rpg": 3.5,
+                  "apg": 0.9,
+                  "tpm_pg": 0.3,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Dayton Forsythe",
+                  "mpg": 15.5,
+                  "ppg": 6.1,
+                  "rpg": 1.0,
+                  "apg": 1.8,
+                  "tpm_pg": 1.5,
+                  "fib5_form_ratio": 0.874,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Tae Davis",
+                  "mpg": 17.0,
+                  "ppg": 4.0,
+                  "rpg": 1.0,
+                  "apg": 0.0,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 1.0,
+                  "var_pts": 18.0
+                }
+              ]
             },
             "away": {
               "games_played": 13,
@@ -87434,7 +88316,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Dayjaun Anderson",
+                  "mpg": 34.4,
+                  "ppg": 18.1,
+                  "rpg": 5.8,
+                  "apg": 2.3,
+                  "tpm_pg": 3.4,
+                  "fib5_form_ratio": 0.997,
+                  "var_pts": 38.3
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Phillip Tillman",
+                  "mpg": 29.4,
+                  "ppg": 10.5,
+                  "rpg": 3.1,
+                  "apg": 2.8,
+                  "tpm_pg": 0.5,
+                  "fib5_form_ratio": 1.124,
+                  "var_pts": 23.7
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Lance Carr",
+                  "mpg": 22.2,
+                  "ppg": 4.5,
+                  "rpg": 5.0,
+                  "apg": 0.8,
+                  "tpm_pg": 0.2,
+                  "fib5_form_ratio": 1.32,
+                  "var_pts": 16.3
+                },
+                {
+                  "pos": "C",
+                  "starter": true,
+                  "name": "Ziyade Ndancky",
+                  "mpg": 19.2,
+                  "ppg": 8.5,
+                  "rpg": 3.8,
+                  "apg": 0.2,
+                  "tpm_pg": 0.2,
+                  "fib5_form_ratio": 0.908,
+                  "var_pts": 12.6
+                },
+                {
+                  "pos": "C",
+                  "starter": true,
+                  "name": "Jean Lafleur",
+                  "mpg": 11.5,
+                  "ppg": 3.6,
+                  "rpg": 3.8,
+                  "apg": 0.0,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 16.1
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Robert Cowherd",
+                  "mpg": 19.9,
+                  "ppg": 5.2,
+                  "rpg": 3.2,
+                  "apg": 0.9,
+                  "tpm_pg": 0.8,
+                  "fib5_form_ratio": 1.179,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Mike White",
+                  "mpg": 19.8,
+                  "ppg": 3.1,
+                  "rpg": 3.2,
+                  "apg": 2.7,
+                  "tpm_pg": 0.7,
+                  "fib5_form_ratio": 1.32,
+                  "var_pts": 15.4
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Grant Chamberlain",
+                  "mpg": 9.4,
+                  "ppg": 4.9,
+                  "rpg": 1.4,
+                  "apg": 0.2,
+                  "tpm_pg": 1.5,
+                  "fib5_form_ratio": 0.828,
+                  "var_pts": 25.2
+                }
+              ]
             }
           },
           "v250_model": {
@@ -87444,7 +88424,7 @@
             "vegas_home_sp": -27.5,
             "fair_tot": 138.5,
             "fair_tot_bd": 138.5,
-            "vegas_tot": 143.5,
+            "vegas_tot": 144.5,
             "lg_ppp100": 107.93,
             "lg_pace": 68.4,
             "lg_sec": 16.84,
@@ -87469,8 +88449,8 @@
             "min_gp": 13,
             "is_conf_play": false,
             "tot_dir": "U",
-            "tot_win_prob": 0.6011,
-            "tot_ev_pct": 14.75,
+            "tot_win_prob": 0.6206,
+            "tot_ev_pct": 18.47,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
@@ -87548,27 +88528,27 @@
         },
         "total_record": {
           "direction": "U",
-          "pick_label": "SYR/FSU U 159.5",
-          "vegas_line": 159.5,
+          "pick_label": "SYR/FSU U 158.5",
+          "vegas_line": 158.5,
           "odds": -110,
           "open_line": 160.5,
           "posted_line": 160.5,
-          "steam_pts": 1.0,
+          "steam_pts": 2.0,
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": 155.8,
-          "tip_win_pct": 57.5,
-          "tip_ev_pct": 9.82,
+          "tip_win_pct": 55.5,
+          "tip_ev_pct": 5.98,
           "bd_proj": 155.8,
-          "bd_win_pct": 57.5,
-          "bd_ev_pct": 9.82,
+          "bd_win_pct": 55.5,
+          "bd_ev_pct": 5.98,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
-          "safe_floor_line": 164.5,
-          "safe_floor_label": "Alt U 164.5 (-175)",
+          "safe_floor_line": 163.5,
+          "safe_floor_label": "Alt U 163.5 (-175)",
           "safe_floor_win_pct": 76.0,
-          "ceiling_line": 155.5,
-          "bd_alt_label": "Alt U 155.5 (+155)",
+          "ceiling_line": 154.5,
+          "bd_alt_label": "Alt U 154.5 (+155)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -87587,9 +88567,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T00:34:11Z",
+          "locked_at_utc": "2026-12-28T01:08:47Z",
           "vegas_home_sp": 1.5,
-          "vegas_tot": 159.5,
+          "vegas_tot": 158.5,
           "open_home_sp": -1.5,
           "open_tot": 160.5,
           "odds_source": "thescore",
@@ -87727,7 +88707,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Sebastian Rancik",
+                  "mpg": 31.5,
+                  "ppg": 21.6,
+                  "rpg": 6.4,
+                  "apg": 2.2,
+                  "tpm_pg": 1.4,
+                  "fib5_form_ratio": 1.118,
+                  "var_pts": 23.9
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Kam Taylor",
+                  "mpg": 29.3,
+                  "ppg": 13.0,
+                  "rpg": 3.1,
+                  "apg": 2.5,
+                  "tpm_pg": 0.6,
+                  "fib5_form_ratio": 1.275,
+                  "var_pts": 16.3
+                },
+                {
+                  "pos": "C",
+                  "starter": true,
+                  "name": "Marcis Ponder",
+                  "mpg": 19.4,
+                  "ppg": 7.6,
+                  "rpg": 8.6,
+                  "apg": 0.1,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 24.1
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Anthony Robinson II",
+                  "mpg": 25.7,
+                  "ppg": 11.4,
+                  "rpg": 4.3,
+                  "apg": 3.6,
+                  "tpm_pg": 0.8,
+                  "fib5_form_ratio": 0.734,
+                  "var_pts": 35.2
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Brandon Bass Jr.",
+                  "mpg": 17.8,
+                  "ppg": 8.0,
+                  "rpg": 2.0,
+                  "apg": 0.6,
+                  "tpm_pg": 1.7,
+                  "fib5_form_ratio": 0.867,
+                  "var_pts": 14.5
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Alex Steen",
+                  "mpg": 16.6,
+                  "ppg": 6.1,
+                  "rpg": 4.4,
+                  "apg": 1.2,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 0.766,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Jasen Lopez",
+                  "mpg": 16.4,
+                  "ppg": 6.6,
+                  "rpg": 1.2,
+                  "apg": 2.0,
+                  "tpm_pg": 1.0,
+                  "fib5_form_ratio": 1.077,
+                  "var_pts": 55.8
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Martay Barnes",
+                  "mpg": 13.9,
+                  "ppg": 5.4,
+                  "rpg": 1.1,
+                  "apg": 2.0,
+                  "tpm_pg": 1.1,
+                  "fib5_form_ratio": 1.069,
+                  "var_pts": 20.4
+                }
+              ]
             },
             "away": {
               "games_played": 13,
@@ -87837,7 +88915,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "C",
+                  "starter": true,
+                  "name": "Luke Wilson",
+                  "mpg": 21.5,
+                  "ppg": 8.7,
+                  "rpg": 3.8,
+                  "apg": 0.9,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 0.722,
+                  "var_pts": 40.6
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Sadiq White Jr.",
+                  "mpg": 24.4,
+                  "ppg": 10.9,
+                  "rpg": 7.1,
+                  "apg": 0.9,
+                  "tpm_pg": 0.2,
+                  "fib5_form_ratio": 0.81,
+                  "var_pts": 16.8
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Mark Morano",
+                  "mpg": 22.2,
+                  "ppg": 9.5,
+                  "rpg": 1.9,
+                  "apg": 1.2,
+                  "tpm_pg": 2.3,
+                  "fib5_form_ratio": 1.18,
+                  "var_pts": 21.8
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Ryan Moesch",
+                  "mpg": 29.6,
+                  "ppg": 13.3,
+                  "rpg": 3.8,
+                  "apg": 6.6,
+                  "tpm_pg": 1.5,
+                  "fib5_form_ratio": 1.32,
+                  "var_pts": 84.4
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Garwey Dual",
+                  "mpg": 21.8,
+                  "ppg": 6.3,
+                  "rpg": 2.2,
+                  "apg": 3.1,
+                  "tpm_pg": 0.5,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 29.6
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Amarri Monroe",
+                  "mpg": 22.1,
+                  "ppg": 12.3,
+                  "rpg": 4.6,
+                  "apg": 1.4,
+                  "tpm_pg": 1.5,
+                  "fib5_form_ratio": 1.275,
+                  "var_pts": 40.9
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Kiyan Anthony",
+                  "mpg": 21.8,
+                  "ppg": 10.9,
+                  "rpg": 2.3,
+                  "apg": 1.5,
+                  "tpm_pg": 1.2,
+                  "fib5_form_ratio": 1.167,
+                  "var_pts": 46.9
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Abdramane Siby",
+                  "mpg": 14.9,
+                  "ppg": 4.2,
+                  "rpg": 2.1,
+                  "apg": 0.2,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 1.32,
+                  "var_pts": 25.5
+                }
+              ]
             }
           },
           "v250_model": {
@@ -87847,7 +89023,7 @@
             "vegas_home_sp": 1.5,
             "fair_tot": 155.8,
             "fair_tot_bd": 155.8,
-            "vegas_tot": 159.5,
+            "vegas_tot": 158.5,
             "lg_ppp100": 107.93,
             "lg_pace": 68.4,
             "lg_sec": 16.84,
@@ -87872,8 +89048,8 @@
             "min_gp": 13,
             "is_conf_play": true,
             "tot_dir": "U",
-            "tot_win_prob": 0.5753,
-            "tot_ev_pct": 9.82,
+            "tot_win_prob": 0.5551,
+            "tot_ev_pct": 5.98,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
@@ -87990,7 +89166,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T00:34:11Z",
+          "locked_at_utc": "2026-12-28T01:08:47Z",
           "vegas_home_sp": -13.5,
           "vegas_tot": 144.5,
           "open_home_sp": -16.5,
@@ -88130,7 +89306,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Zacch Wiggins",
+                  "mpg": 33.1,
+                  "ppg": 14.9,
+                  "rpg": 4.9,
+                  "apg": 3.0,
+                  "tpm_pg": 1.1,
+                  "fib5_form_ratio": 1.122,
+                  "var_pts": 37.9
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Bubu Benjamin",
+                  "mpg": 28.4,
+                  "ppg": 11.7,
+                  "rpg": 3.4,
+                  "apg": 1.4,
+                  "tpm_pg": 1.9,
+                  "fib5_form_ratio": 1.32,
+                  "var_pts": 35.6
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Adante' Holiman",
+                  "mpg": 27.0,
+                  "ppg": 11.6,
+                  "rpg": 0.9,
+                  "apg": 2.1,
+                  "tpm_pg": 2.0,
+                  "fib5_form_ratio": 0.759,
+                  "var_pts": 34.2
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Kylan Howze",
+                  "mpg": 21.4,
+                  "ppg": 7.3,
+                  "rpg": 6.4,
+                  "apg": 0.9,
+                  "tpm_pg": 0.1,
+                  "fib5_form_ratio": 0.977,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Jared Turner",
+                  "mpg": 27.7,
+                  "ppg": 8.2,
+                  "rpg": 5.5,
+                  "apg": 0.4,
+                  "tpm_pg": 2.4,
+                  "fib5_form_ratio": 1.319,
+                  "var_pts": 49.4
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Khoi Thurmon",
+                  "mpg": 16.9,
+                  "ppg": 4.6,
+                  "rpg": 1.4,
+                  "apg": 3.1,
+                  "tpm_pg": 0.3,
+                  "fib5_form_ratio": 0.98,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Jotham Nweke",
+                  "mpg": 11.9,
+                  "ppg": 4.4,
+                  "rpg": 3.0,
+                  "apg": 0.4,
+                  "tpm_pg": 0.3,
+                  "fib5_form_ratio": 1.32,
+                  "var_pts": 14.1
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Scottie Hubbard",
+                  "mpg": 11.5,
+                  "ppg": 3.9,
+                  "rpg": 2.1,
+                  "apg": 0.4,
+                  "tpm_pg": 0.9,
+                  "fib5_form_ratio": 1.09,
+                  "var_pts": 17.5
+                }
+              ]
             },
             "away": {
               "games_played": 12,
@@ -88240,7 +89514,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Anthony Ruffolo",
+                  "mpg": 32.9,
+                  "ppg": 20.9,
+                  "rpg": 7.3,
+                  "apg": 4.4,
+                  "tpm_pg": 3.5,
+                  "fib5_form_ratio": 0.928,
+                  "var_pts": 94.4
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Jackson Crawford",
+                  "mpg": 29.1,
+                  "ppg": 10.7,
+                  "rpg": 2.9,
+                  "apg": 2.7,
+                  "tpm_pg": 1.7,
+                  "fib5_form_ratio": 1.306,
+                  "var_pts": 24.4
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Jacob Taylor",
+                  "mpg": 29.0,
+                  "ppg": 6.7,
+                  "rpg": 3.9,
+                  "apg": 2.6,
+                  "tpm_pg": 0.9,
+                  "fib5_form_ratio": 0.756,
+                  "var_pts": 24.5
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Lase Olalere",
+                  "mpg": 23.6,
+                  "ppg": 9.2,
+                  "rpg": 7.4,
+                  "apg": 1.2,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 0.824,
+                  "var_pts": 15.1
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "DJ Hubbard",
+                  "mpg": 28.6,
+                  "ppg": 9.4,
+                  "rpg": 4.4,
+                  "apg": 2.7,
+                  "tpm_pg": 0.9,
+                  "fib5_form_ratio": 0.925,
+                  "var_pts": 32.7
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Alex Harper",
+                  "mpg": 19.7,
+                  "ppg": 6.4,
+                  "rpg": 2.7,
+                  "apg": 1.5,
+                  "tpm_pg": 1.4,
+                  "fib5_form_ratio": 1.237,
+                  "var_pts": 42.3
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Tito Deng",
+                  "mpg": 18.2,
+                  "ppg": 8.9,
+                  "rpg": 6.8,
+                  "apg": 1.4,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 1.32,
+                  "var_pts": 99.9
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Jefferson McLamb",
+                  "mpg": 19.7,
+                  "ppg": 9.6,
+                  "rpg": 2.0,
+                  "apg": 0.7,
+                  "tpm_pg": 2.1,
+                  "fib5_form_ratio": 1.084,
+                  "var_pts": 25.5
+                }
+              ]
             }
           },
           "v250_model": {
@@ -88393,7 +89765,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T00:34:11Z",
+          "locked_at_utc": "2026-12-28T01:08:47Z",
           "vegas_home_sp": -34.5,
           "vegas_tot": 142.5,
           "open_home_sp": -33.5,
@@ -88533,7 +89905,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Adam Clark",
+                  "mpg": 31.2,
+                  "ppg": 14.7,
+                  "rpg": 3.5,
+                  "apg": 4.9,
+                  "tpm_pg": 0.5,
+                  "fib5_form_ratio": 0.861,
+                  "var_pts": 29.7
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Ilias Kamardine",
+                  "mpg": 28.3,
+                  "ppg": 8.4,
+                  "rpg": 2.9,
+                  "apg": 4.1,
+                  "tpm_pg": 1.1,
+                  "fib5_form_ratio": 1.015,
+                  "var_pts": 18.9
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Corey Stephenson",
+                  "mpg": 26.1,
+                  "ppg": 14.6,
+                  "rpg": 4.8,
+                  "apg": 1.6,
+                  "tpm_pg": 1.1,
+                  "fib5_form_ratio": 1.148,
+                  "var_pts": 16.1
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Patton Pinkins",
+                  "mpg": 24.6,
+                  "ppg": 9.3,
+                  "rpg": 2.1,
+                  "apg": 1.6,
+                  "tpm_pg": 1.5,
+                  "fib5_form_ratio": 1.302,
+                  "var_pts": 33.1
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Roman Siulepa",
+                  "mpg": 15.2,
+                  "ppg": 4.5,
+                  "rpg": 4.5,
+                  "apg": 0.9,
+                  "tpm_pg": 0.2,
+                  "fib5_form_ratio": 0.875,
+                  "var_pts": 12.9
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Micah Handlogten",
+                  "mpg": 17.0,
+                  "ppg": 4.3,
+                  "rpg": 5.0,
+                  "apg": 1.3,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 1.239,
+                  "var_pts": 34.3
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Ben Henshall",
+                  "mpg": 24.4,
+                  "ppg": 11.8,
+                  "rpg": 2.2,
+                  "apg": 3.4,
+                  "tpm_pg": 1.1,
+                  "fib5_form_ratio": 0.996,
+                  "var_pts": 29.7
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Santiago Trouet",
+                  "mpg": 20.8,
+                  "ppg": 10.7,
+                  "rpg": 5.4,
+                  "apg": 1.6,
+                  "tpm_pg": 0.4,
+                  "fib5_form_ratio": 1.066,
+                  "var_pts": 12.0
+                }
+              ]
             },
             "away": {
               "games_played": 13,
@@ -88643,7 +90113,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Nikk Williams",
+                  "mpg": 18.0,
+                  "ppg": 4.8,
+                  "rpg": 3.8,
+                  "apg": 0.8,
+                  "tpm_pg": 0.2,
+                  "fib5_form_ratio": 0.782,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Dorian McMillian",
+                  "mpg": 31.6,
+                  "ppg": 11.6,
+                  "rpg": 3.4,
+                  "apg": 1.1,
+                  "tpm_pg": 1.4,
+                  "fib5_form_ratio": 0.79,
+                  "var_pts": 58.9
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Mike Williams",
+                  "mpg": 28.9,
+                  "ppg": 13.6,
+                  "rpg": 2.9,
+                  "apg": 2.1,
+                  "tpm_pg": 1.8,
+                  "fib5_form_ratio": 0.973,
+                  "var_pts": 59.9
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Daeshun Ruffin",
+                  "mpg": 25.9,
+                  "ppg": 8.9,
+                  "rpg": 1.5,
+                  "apg": 2.2,
+                  "tpm_pg": 0.5,
+                  "fib5_form_ratio": 1.037,
+                  "var_pts": 34.1
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Delyle Williams",
+                  "mpg": 16.5,
+                  "ppg": 2.2,
+                  "rpg": 2.3,
+                  "apg": 0.2,
+                  "tpm_pg": 0.5,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "AT Manyuon",
+                  "mpg": 16.3,
+                  "ppg": 6.0,
+                  "rpg": 1.5,
+                  "apg": 0.7,
+                  "tpm_pg": 0.3,
+                  "fib5_form_ratio": 1.244,
+                  "var_pts": 31.7
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Chip Brunt",
+                  "mpg": 12.9,
+                  "ppg": 3.1,
+                  "rpg": 1.5,
+                  "apg": 1.2,
+                  "tpm_pg": 0.2,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 12.7
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Jayden Williams",
+                  "mpg": 9.5,
+                  "ppg": 3.1,
+                  "rpg": 2.0,
+                  "apg": 0.2,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 1.32,
+                  "var_pts": 12.0
+                }
+              ]
             }
           },
           "v250_model": {
@@ -88796,7 +90364,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T00:34:11Z",
+          "locked_at_utc": "2026-12-28T01:08:47Z",
           "vegas_home_sp": -30.5,
           "vegas_tot": 147.5,
           "open_home_sp": -32.5,
@@ -88936,7 +90504,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Milan Momcilovic",
+                  "mpg": 34.2,
+                  "ppg": 14.8,
+                  "rpg": 4.2,
+                  "apg": 2.2,
+                  "tpm_pg": 3.2,
+                  "fib5_form_ratio": 0.945,
+                  "var_pts": 53.0
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Zoom Diallo",
+                  "mpg": 27.0,
+                  "ppg": 12.4,
+                  "rpg": 3.4,
+                  "apg": 3.4,
+                  "tpm_pg": 0.7,
+                  "fib5_form_ratio": 1.002,
+                  "var_pts": 24.3
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Alex Wilkins",
+                  "mpg": 23.8,
+                  "ppg": 9.8,
+                  "rpg": 1.3,
+                  "apg": 2.4,
+                  "tpm_pg": 1.2,
+                  "fib5_form_ratio": 1.023,
+                  "var_pts": 27.7
+                },
+                {
+                  "pos": "C",
+                  "starter": true,
+                  "name": "Malachi Moreno",
+                  "mpg": 29.4,
+                  "ppg": 16.3,
+                  "rpg": 9.8,
+                  "apg": 3.2,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 1.278,
+                  "var_pts": 47.5
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Ousmane N'Diaye",
+                  "mpg": 15.7,
+                  "ppg": 4.1,
+                  "rpg": 3.1,
+                  "apg": 0.5,
+                  "tpm_pg": 0.6,
+                  "fib5_form_ratio": 1.192,
+                  "var_pts": 15.2
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Kam Williams",
+                  "mpg": 20.0,
+                  "ppg": 7.9,
+                  "rpg": 3.2,
+                  "apg": 1.5,
+                  "tpm_pg": 1.0,
+                  "fib5_form_ratio": 1.153,
+                  "var_pts": 35.3
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Franck Kepnang",
+                  "mpg": 9.6,
+                  "ppg": 3.2,
+                  "rpg": 2.0,
+                  "apg": 0.2,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 1.32,
+                  "var_pts": 16.9
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Mason Williams",
+                  "mpg": 20.2,
+                  "ppg": 7.7,
+                  "rpg": 2.2,
+                  "apg": 2.7,
+                  "tpm_pg": 0.8,
+                  "fib5_form_ratio": 0.908,
+                  "var_pts": 21.7
+                }
+              ]
             },
             "away": {
               "games_played": 11,
@@ -89046,7 +90712,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Seth Brown",
+                  "mpg": 27.2,
+                  "ppg": 15.2,
+                  "rpg": 2.6,
+                  "apg": 0.9,
+                  "tpm_pg": 2.3,
+                  "fib5_form_ratio": 1.087,
+                  "var_pts": 37.3
+                },
+                {
+                  "pos": "C",
+                  "starter": true,
+                  "name": "Sam Nosakhare",
+                  "mpg": 25.9,
+                  "ppg": 2.5,
+                  "rpg": 7.1,
+                  "apg": 0.3,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 0.747,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Mikhail Pocknett",
+                  "mpg": 23.5,
+                  "ppg": 10.5,
+                  "rpg": 5.7,
+                  "apg": 1.7,
+                  "tpm_pg": 0.1,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 39.2
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Rue Wells",
+                  "mpg": 21.9,
+                  "ppg": 5.9,
+                  "rpg": 2.1,
+                  "apg": 1.2,
+                  "tpm_pg": 0.4,
+                  "fib5_form_ratio": 0.726,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "DJ Daniel",
+                  "mpg": 17.0,
+                  "ppg": 5.8,
+                  "rpg": 2.4,
+                  "apg": 1.2,
+                  "tpm_pg": 0.5,
+                  "fib5_form_ratio": 1.028,
+                  "var_pts": 28.2
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Jamias Ferere",
+                  "mpg": 18.6,
+                  "ppg": 10.6,
+                  "rpg": 2.6,
+                  "apg": 0.9,
+                  "tpm_pg": 1.2,
+                  "fib5_form_ratio": 0.987,
+                  "var_pts": 36.4
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Ace Talbert",
+                  "mpg": 21.1,
+                  "ppg": 5.9,
+                  "rpg": 1.2,
+                  "apg": 1.6,
+                  "tpm_pg": 1.1,
+                  "fib5_form_ratio": 1.101,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Jackson Skipper",
+                  "mpg": 19.6,
+                  "ppg": 7.4,
+                  "rpg": 3.1,
+                  "apg": 1.2,
+                  "tpm_pg": 0.9,
+                  "fib5_form_ratio": 1.04,
+                  "var_pts": 40.1
+                }
+              ]
             }
           },
           "v250_model": {
@@ -89199,7 +90963,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T00:34:11Z",
+          "locked_at_utc": "2026-12-28T01:08:47Z",
           "vegas_home_sp": -6.5,
           "vegas_tot": 143.5,
           "open_home_sp": -8.5,
@@ -89339,7 +91103,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Leroy Kelly IV",
+                  "mpg": 32.6,
+                  "ppg": 11.7,
+                  "rpg": 6.6,
+                  "apg": 3.1,
+                  "tpm_pg": 1.6,
+                  "fib5_form_ratio": 1.07,
+                  "var_pts": 17.8
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "TJ Cope",
+                  "mpg": 26.8,
+                  "ppg": 10.7,
+                  "rpg": 4.3,
+                  "apg": 1.7,
+                  "tpm_pg": 0.2,
+                  "fib5_form_ratio": 1.28,
+                  "var_pts": 33.9
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Franck Emmou",
+                  "mpg": 31.3,
+                  "ppg": 13.0,
+                  "rpg": 2.6,
+                  "apg": 3.8,
+                  "tpm_pg": 1.5,
+                  "fib5_form_ratio": 1.063,
+                  "var_pts": 12.9
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Josh Hayes",
+                  "mpg": 20.5,
+                  "ppg": 6.2,
+                  "rpg": 5.4,
+                  "apg": 0.3,
+                  "tpm_pg": 0.1,
+                  "fib5_form_ratio": 0.759,
+                  "var_pts": 27.5
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Kade Douglas",
+                  "mpg": 20.2,
+                  "ppg": 5.0,
+                  "rpg": 1.5,
+                  "apg": 1.3,
+                  "tpm_pg": 1.0,
+                  "fib5_form_ratio": 0.955,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Caleb Blackwell",
+                  "mpg": 31.0,
+                  "ppg": 13.7,
+                  "rpg": 2.3,
+                  "apg": 5.0,
+                  "tpm_pg": 2.3,
+                  "fib5_form_ratio": 0.988,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Adrian Shackleton",
+                  "mpg": 23.2,
+                  "ppg": 4.3,
+                  "rpg": 2.5,
+                  "apg": 2.4,
+                  "tpm_pg": 0.8,
+                  "fib5_form_ratio": 0.928,
+                  "var_pts": 13.4
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Trey Harris III",
+                  "mpg": 22.5,
+                  "ppg": 8.6,
+                  "rpg": 3.3,
+                  "apg": 0.8,
+                  "tpm_pg": 0.9,
+                  "fib5_form_ratio": 0.787,
+                  "var_pts": 40.8
+                }
+              ]
             },
             "away": {
               "games_played": 12,
@@ -89449,7 +91311,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Isaiah Alexander",
+                  "mpg": 26.4,
+                  "ppg": 7.1,
+                  "rpg": 4.9,
+                  "apg": 1.6,
+                  "tpm_pg": 0.7,
+                  "fib5_form_ratio": 1.123,
+                  "var_pts": 24.4
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Sano Rutatika",
+                  "mpg": 20.2,
+                  "ppg": 4.9,
+                  "rpg": 3.2,
+                  "apg": 0.7,
+                  "tpm_pg": 0.1,
+                  "fib5_form_ratio": 0.995,
+                  "var_pts": 19.1
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "DJ Shine",
+                  "mpg": 26.6,
+                  "ppg": 17.3,
+                  "rpg": 2.3,
+                  "apg": 3.0,
+                  "tpm_pg": 2.6,
+                  "fib5_form_ratio": 1.114,
+                  "var_pts": 73.0
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Alex Godley Jr.",
+                  "mpg": 22.2,
+                  "ppg": 9.4,
+                  "rpg": 2.7,
+                  "apg": 0.8,
+                  "tpm_pg": 1.5,
+                  "fib5_form_ratio": 1.023,
+                  "var_pts": 25.5
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Eze Wali",
+                  "mpg": 22.1,
+                  "ppg": 5.8,
+                  "rpg": 2.3,
+                  "apg": 1.7,
+                  "tpm_pg": 0.8,
+                  "fib5_form_ratio": 1.262,
+                  "var_pts": 22.9
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Christian Valarezo",
+                  "mpg": 18.3,
+                  "ppg": 4.3,
+                  "rpg": 1.7,
+                  "apg": 1.9,
+                  "tpm_pg": 0.5,
+                  "fib5_form_ratio": 1.038,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Daylon Dickerson",
+                  "mpg": 21.3,
+                  "ppg": 9.5,
+                  "rpg": 4.6,
+                  "apg": 1.4,
+                  "tpm_pg": 0.8,
+                  "fib5_form_ratio": 0.832,
+                  "var_pts": 34.3
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Christian Monroe",
+                  "mpg": 14.4,
+                  "ppg": 7.8,
+                  "rpg": 1.8,
+                  "apg": 1.2,
+                  "tpm_pg": 1.2,
+                  "fib5_form_ratio": 1.121,
+                  "var_pts": 45.4
+                }
+              ]
             }
           },
           "v250_model": {
@@ -89602,7 +91562,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T00:34:11Z",
+          "locked_at_utc": "2026-12-28T01:08:47Z",
           "vegas_home_sp": -36.5,
           "vegas_tot": 150.5,
           "open_home_sp": -38.5,
@@ -89742,7 +91702,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Derek Dixon",
+                  "mpg": 31.5,
+                  "ppg": 11.5,
+                  "rpg": 1.8,
+                  "apg": 2.2,
+                  "tpm_pg": 2.2,
+                  "fib5_form_ratio": 0.924,
+                  "var_pts": 19.9
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Caleb Holt",
+                  "mpg": 29.1,
+                  "ppg": 20.5,
+                  "rpg": 6.6,
+                  "apg": 1.4,
+                  "tpm_pg": 1.8,
+                  "fib5_form_ratio": 1.004,
+                  "var_pts": 70.6
+                },
+                {
+                  "pos": "C",
+                  "starter": true,
+                  "name": "Motiejus Krivas",
+                  "mpg": 28.8,
+                  "ppg": 21.3,
+                  "rpg": 10.6,
+                  "apg": 2.8,
+                  "tpm_pg": 0.3,
+                  "fib5_form_ratio": 1.238,
+                  "var_pts": 62.7
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Ivan Kharchenkov",
+                  "mpg": 33.4,
+                  "ppg": 20.0,
+                  "rpg": 7.2,
+                  "apg": 5.1,
+                  "tpm_pg": 1.3,
+                  "fib5_form_ratio": 0.849,
+                  "var_pts": 48.4
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "JJ Mandaquit",
+                  "mpg": 31.1,
+                  "ppg": 7.5,
+                  "rpg": 3.2,
+                  "apg": 3.8,
+                  "tpm_pg": 1.4,
+                  "fib5_form_ratio": 1.152,
+                  "var_pts": 20.8
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Bryce James",
+                  "mpg": 10.2,
+                  "ppg": 2.8,
+                  "rpg": 0.4,
+                  "apg": 0.6,
+                  "tpm_pg": 0.6,
+                  "fib5_form_ratio": 0.999,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Ugnius Jarusevicius",
+                  "mpg": 8.6,
+                  "ppg": 1.1,
+                  "rpg": 1.9,
+                  "apg": 0.3,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 1.0,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Maksim Brnovic",
+                  "mpg": 15.2,
+                  "ppg": 3.6,
+                  "rpg": 2.5,
+                  "apg": 1.0,
+                  "tpm_pg": 0.4,
+                  "fib5_form_ratio": 1.32,
+                  "var_pts": 12.0
+                }
+              ]
             },
             "away": {
               "games_played": 13,
@@ -89852,7 +91910,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Godswill Erheriene",
+                  "mpg": 29.6,
+                  "ppg": 13.4,
+                  "rpg": 7.6,
+                  "apg": 0.8,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 1.07,
+                  "var_pts": 69.9
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "D'Arrae Goodwin",
+                  "mpg": 29.4,
+                  "ppg": 11.4,
+                  "rpg": 5.7,
+                  "apg": 1.1,
+                  "tpm_pg": 0.8,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 95.5
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Ismail Habib",
+                  "mpg": 31.7,
+                  "ppg": 12.5,
+                  "rpg": 3.3,
+                  "apg": 1.7,
+                  "tpm_pg": 2.0,
+                  "fib5_form_ratio": 1.115,
+                  "var_pts": 38.1
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Krisnan-Cole Ioane",
+                  "mpg": 19.6,
+                  "ppg": 2.9,
+                  "rpg": 4.3,
+                  "apg": 1.0,
+                  "tpm_pg": 0.1,
+                  "fib5_form_ratio": 1.32,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Jayden Thomas",
+                  "mpg": 16.2,
+                  "ppg": 6.6,
+                  "rpg": 1.5,
+                  "apg": 1.1,
+                  "tpm_pg": 0.2,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 31.8
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Brandon McCreesh",
+                  "mpg": 29.4,
+                  "ppg": 8.3,
+                  "rpg": 2.0,
+                  "apg": 1.5,
+                  "tpm_pg": 1.6,
+                  "fib5_form_ratio": 0.854,
+                  "var_pts": 25.0
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Mekhi Connor",
+                  "mpg": 22.8,
+                  "ppg": 5.2,
+                  "rpg": 1.8,
+                  "apg": 4.2,
+                  "tpm_pg": 0.8,
+                  "fib5_form_ratio": 0.99,
+                  "var_pts": 26.0
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Max Garcia-Plata",
+                  "mpg": 14.2,
+                  "ppg": 4.5,
+                  "rpg": 2.4,
+                  "apg": 0.7,
+                  "tpm_pg": 1.0,
+                  "fib5_form_ratio": 1.093,
+                  "var_pts": 16.9
+                }
+              ]
             }
           },
           "v250_model": {
@@ -90005,7 +92161,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T00:34:11Z",
+          "locked_at_utc": "2026-12-28T01:08:47Z",
           "vegas_home_sp": -10.5,
           "vegas_tot": 155.5,
           "open_home_sp": -10.5,
@@ -90145,7 +92301,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Acaden Lewis",
+                  "mpg": 30.9,
+                  "ppg": 10.7,
+                  "rpg": 4.5,
+                  "apg": 5.7,
+                  "tpm_pg": 0.4,
+                  "fib5_form_ratio": 1.016,
+                  "var_pts": 25.1
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Shelton Henderson",
+                  "mpg": 28.1,
+                  "ppg": 16.2,
+                  "rpg": 6.6,
+                  "apg": 3.4,
+                  "tpm_pg": 0.3,
+                  "fib5_form_ratio": 1.18,
+                  "var_pts": 30.5
+                },
+                {
+                  "pos": "C",
+                  "starter": true,
+                  "name": "Somto Cyril",
+                  "mpg": 19.6,
+                  "ppg": 8.8,
+                  "rpg": 5.1,
+                  "apg": 0.7,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 1.109,
+                  "var_pts": 14.2
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Malik Reneau",
+                  "mpg": 19.6,
+                  "ppg": 11.2,
+                  "rpg": 4.3,
+                  "apg": 1.3,
+                  "tpm_pg": 0.8,
+                  "fib5_form_ratio": 1.055,
+                  "var_pts": 22.0
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Dante Allen",
+                  "mpg": 26.6,
+                  "ppg": 11.7,
+                  "rpg": 4.6,
+                  "apg": 3.9,
+                  "tpm_pg": 1.0,
+                  "fib5_form_ratio": 0.839,
+                  "var_pts": 41.9
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Caleb Gaskins",
+                  "mpg": 23.2,
+                  "ppg": 10.4,
+                  "rpg": 5.2,
+                  "apg": 1.7,
+                  "tpm_pg": 1.5,
+                  "fib5_form_ratio": 0.914,
+                  "var_pts": 22.8
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Nick Dorn",
+                  "mpg": 18.4,
+                  "ppg": 10.6,
+                  "rpg": 1.8,
+                  "apg": 0.5,
+                  "tpm_pg": 2.7,
+                  "fib5_form_ratio": 1.18,
+                  "var_pts": 41.9
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Robert Miller III",
+                  "mpg": 15.4,
+                  "ppg": 6.3,
+                  "rpg": 4.1,
+                  "apg": 0.2,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 0.924,
+                  "var_pts": 12.0
+                }
+              ]
             },
             "away": {
               "games_played": 14,
@@ -90255,7 +92509,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Paul McNeil Jr.",
+                  "mpg": 33.6,
+                  "ppg": 20.4,
+                  "rpg": 4.9,
+                  "apg": 2.4,
+                  "tpm_pg": 4.5,
+                  "fib5_form_ratio": 1.158,
+                  "var_pts": 72.0
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Preston Edmead",
+                  "mpg": 31.9,
+                  "ppg": 12.0,
+                  "rpg": 2.4,
+                  "apg": 5.6,
+                  "tpm_pg": 1.6,
+                  "fib5_form_ratio": 0.917,
+                  "var_pts": 28.8
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Ven-Allen Lubin",
+                  "mpg": 30.2,
+                  "ppg": 15.2,
+                  "rpg": 8.1,
+                  "apg": 1.6,
+                  "tpm_pg": 0.6,
+                  "fib5_form_ratio": 0.921,
+                  "var_pts": 36.3
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Kyle Evans",
+                  "mpg": 16.5,
+                  "ppg": 4.9,
+                  "rpg": 3.8,
+                  "apg": 1.0,
+                  "tpm_pg": 0.1,
+                  "fib5_form_ratio": 0.827,
+                  "var_pts": 15.3
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Zymicah Wilkins",
+                  "mpg": 15.8,
+                  "ppg": 8.4,
+                  "rpg": 4.6,
+                  "apg": 0.8,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 1.027,
+                  "var_pts": 12.9
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Darius Adams",
+                  "mpg": 15.5,
+                  "ppg": 5.8,
+                  "rpg": 1.9,
+                  "apg": 2.0,
+                  "tpm_pg": 0.6,
+                  "fib5_form_ratio": 0.835,
+                  "var_pts": 28.2
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "R.J. Keene II",
+                  "mpg": 14.3,
+                  "ppg": 1.4,
+                  "rpg": 3.6,
+                  "apg": 0.9,
+                  "tpm_pg": 0.4,
+                  "fib5_form_ratio": 1.0,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Christian Hammond",
+                  "mpg": 23.6,
+                  "ppg": 9.7,
+                  "rpg": 3.0,
+                  "apg": 2.1,
+                  "tpm_pg": 1.5,
+                  "fib5_form_ratio": 0.849,
+                  "var_pts": 21.6
+                }
+              ]
             }
           },
           "v250_model": {
@@ -90408,7 +92760,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T00:34:11Z",
+          "locked_at_utc": "2026-12-28T01:08:47Z",
           "vegas_home_sp": -35.5,
           "vegas_tot": 135.5,
           "open_home_sp": -36.5,
@@ -90548,7 +92900,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Cruz Davis",
+                  "mpg": 34.3,
+                  "ppg": 12.4,
+                  "rpg": 4.2,
+                  "apg": 4.6,
+                  "tpm_pg": 1.2,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 31.9
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Dra Gibbs-Lawhorn",
+                  "mpg": 28.3,
+                  "ppg": 14.1,
+                  "rpg": 2.8,
+                  "apg": 2.0,
+                  "tpm_pg": 1.5,
+                  "fib5_form_ratio": 1.193,
+                  "var_pts": 34.6
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Darrion Williams",
+                  "mpg": 28.5,
+                  "ppg": 8.3,
+                  "rpg": 5.0,
+                  "apg": 2.6,
+                  "tpm_pg": 1.6,
+                  "fib5_form_ratio": 1.128,
+                  "var_pts": 36.5
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Donovan Atwell",
+                  "mpg": 27.6,
+                  "ppg": 9.1,
+                  "rpg": 2.1,
+                  "apg": 1.0,
+                  "tpm_pg": 2.3,
+                  "fib5_form_ratio": 0.888,
+                  "var_pts": 29.0
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Jamichael Stillwell",
+                  "mpg": 27.2,
+                  "ppg": 9.5,
+                  "rpg": 8.3,
+                  "apg": 0.9,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 0.816,
+                  "var_pts": 18.3
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Bassala Bagayoko",
+                  "mpg": 11.8,
+                  "ppg": 2.6,
+                  "rpg": 3.1,
+                  "apg": 0.0,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 0.959,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Damarion Dennis",
+                  "mpg": 21.7,
+                  "ppg": 9.9,
+                  "rpg": 2.9,
+                  "apg": 1.3,
+                  "tpm_pg": 1.2,
+                  "fib5_form_ratio": 0.781,
+                  "var_pts": 56.6
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Josiah Moseley",
+                  "mpg": 14.8,
+                  "ppg": 5.2,
+                  "rpg": 3.8,
+                  "apg": 0.6,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 0.77,
+                  "var_pts": 19.8
+                }
+              ]
             },
             "away": {
               "games_played": 12,
@@ -90658,7 +93108,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Tymias Williams",
+                  "mpg": 33.9,
+                  "ppg": 11.8,
+                  "rpg": 6.2,
+                  "apg": 1.2,
+                  "tpm_pg": 0.7,
+                  "fib5_form_ratio": 0.977,
+                  "var_pts": 42.0
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Caleb Cameron",
+                  "mpg": 30.9,
+                  "ppg": 8.7,
+                  "rpg": 4.8,
+                  "apg": 1.9,
+                  "tpm_pg": 0.5,
+                  "fib5_form_ratio": 1.124,
+                  "var_pts": 19.5
+                },
+                {
+                  "pos": "PF",
+                  "starter": true,
+                  "name": "Gabriel Martinez",
+                  "mpg": 27.4,
+                  "ppg": 6.9,
+                  "rpg": 3.8,
+                  "apg": 0.2,
+                  "tpm_pg": 1.8,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 30.6
+                },
+                {
+                  "pos": "PG",
+                  "starter": true,
+                  "name": "Eli Pippins",
+                  "mpg": 27.2,
+                  "ppg": 7.2,
+                  "rpg": 1.8,
+                  "apg": 4.1,
+                  "tpm_pg": 0.9,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 54.5
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "AJ Abrams",
+                  "mpg": 24.9,
+                  "ppg": 10.4,
+                  "rpg": 2.5,
+                  "apg": 0.8,
+                  "tpm_pg": 0.5,
+                  "fib5_form_ratio": 0.81,
+                  "var_pts": 39.9
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Tory James Jr.",
+                  "mpg": 22.1,
+                  "ppg": 5.6,
+                  "rpg": 1.4,
+                  "apg": 0.3,
+                  "tpm_pg": 1.7,
+                  "fib5_form_ratio": 1.133,
+                  "var_pts": 29.9
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Matt Anglo",
+                  "mpg": 24.9,
+                  "ppg": 10.5,
+                  "rpg": 2.0,
+                  "apg": 1.6,
+                  "tpm_pg": 0.9,
+                  "fib5_form_ratio": 0.892,
+                  "var_pts": 18.0
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Mykayle McCoy",
+                  "mpg": 23.7,
+                  "ppg": 6.0,
+                  "rpg": 6.3,
+                  "apg": 2.0,
+                  "tpm_pg": 0.3,
+                  "fib5_form_ratio": 1.013,
+                  "var_pts": 12.0
+                }
+              ]
             }
           },
           "v250_model": {
@@ -90811,7 +93359,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T00:34:11Z",
+          "locked_at_utc": "2026-12-28T01:08:47Z",
           "vegas_home_sp": -9.5,
           "vegas_tot": 148.5,
           "open_home_sp": -9.5,
@@ -90951,7 +93499,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Nikola Kusturica",
+                  "mpg": 28.5,
+                  "ppg": 12.5,
+                  "rpg": 5.4,
+                  "apg": 3.4,
+                  "tpm_pg": 1.2,
+                  "fib5_form_ratio": 1.111,
+                  "var_pts": 53.4
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Eric Dailey Jr.",
+                  "mpg": 27.1,
+                  "ppg": 12.2,
+                  "rpg": 5.7,
+                  "apg": 2.6,
+                  "tpm_pg": 0.5,
+                  "fib5_form_ratio": 1.06,
+                  "var_pts": 22.3
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Jaylen Petty",
+                  "mpg": 30.2,
+                  "ppg": 14.0,
+                  "rpg": 4.6,
+                  "apg": 3.0,
+                  "tpm_pg": 2.3,
+                  "fib5_form_ratio": 0.929,
+                  "var_pts": 29.1
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Trent Perry",
+                  "mpg": 28.0,
+                  "ppg": 15.6,
+                  "rpg": 4.0,
+                  "apg": 5.5,
+                  "tpm_pg": 1.7,
+                  "fib5_form_ratio": 1.311,
+                  "var_pts": 73.3
+                },
+                {
+                  "pos": "C",
+                  "starter": true,
+                  "name": "Xavier Booker",
+                  "mpg": 21.5,
+                  "ppg": 11.8,
+                  "rpg": 5.9,
+                  "apg": 1.0,
+                  "tpm_pg": 0.9,
+                  "fib5_form_ratio": 1.087,
+                  "var_pts": 16.2
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Brandon Williams",
+                  "mpg": 17.2,
+                  "ppg": 5.5,
+                  "rpg": 2.6,
+                  "apg": 1.0,
+                  "tpm_pg": 0.2,
+                  "fib5_form_ratio": 0.808,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Azavier Robinson",
+                  "mpg": 18.2,
+                  "ppg": 7.6,
+                  "rpg": 2.3,
+                  "apg": 1.8,
+                  "tpm_pg": 0.6,
+                  "fib5_form_ratio": 0.739,
+                  "var_pts": 35.6
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Joe Philon III",
+                  "mpg": 20.6,
+                  "ppg": 7.4,
+                  "rpg": 4.2,
+                  "apg": 0.7,
+                  "tpm_pg": 0.5,
+                  "fib5_form_ratio": 1.074,
+                  "var_pts": 22.3
+                }
+              ]
             },
             "away": {
               "games_played": 12,
@@ -91061,7 +93707,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Elzie Harrington",
+                  "mpg": 29.1,
+                  "ppg": 11.6,
+                  "rpg": 3.7,
+                  "apg": 4.3,
+                  "tpm_pg": 0.8,
+                  "fib5_form_ratio": 1.011,
+                  "var_pts": 15.2
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Latrell Davis",
+                  "mpg": 28.5,
+                  "ppg": 16.8,
+                  "rpg": 3.5,
+                  "apg": 2.6,
+                  "tpm_pg": 2.4,
+                  "fib5_form_ratio": 0.779,
+                  "var_pts": 45.7
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Chance Gladden",
+                  "mpg": 27.7,
+                  "ppg": 9.5,
+                  "rpg": 1.8,
+                  "apg": 3.8,
+                  "tpm_pg": 1.2,
+                  "fib5_form_ratio": 0.931,
+                  "var_pts": 32.1
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Bear Cherry",
+                  "mpg": 25.2,
+                  "ppg": 12.1,
+                  "rpg": 5.8,
+                  "apg": 0.9,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 1.007,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Tae Simmons",
+                  "mpg": 22.2,
+                  "ppg": 13.1,
+                  "rpg": 5.7,
+                  "apg": 1.1,
+                  "tpm_pg": 0.1,
+                  "fib5_form_ratio": 1.105,
+                  "var_pts": 17.2
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Luka Skoric",
+                  "mpg": 16.0,
+                  "ppg": 3.8,
+                  "rpg": 3.4,
+                  "apg": 0.3,
+                  "tpm_pg": 0.6,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Isaiah Sy",
+                  "mpg": 20.1,
+                  "ppg": 8.4,
+                  "rpg": 4.0,
+                  "apg": 1.1,
+                  "tpm_pg": 1.4,
+                  "fib5_form_ratio": 1.036,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Luca Vincini",
+                  "mpg": 12.8,
+                  "ppg": 3.2,
+                  "rpg": 3.6,
+                  "apg": 0.8,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 1.296,
+                  "var_pts": 12.0
+                }
+              ]
             }
           },
           "v250_model": {
@@ -91214,7 +93958,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T00:34:11Z",
+          "locked_at_utc": "2026-12-28T01:08:47Z",
           "vegas_home_sp": -14.5,
           "vegas_tot": 156.5,
           "open_home_sp": -13.5,
@@ -91354,7 +94098,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Cole McCormick",
+                  "mpg": 20.7,
+                  "ppg": 7.4,
+                  "rpg": 3.9,
+                  "apg": 1.8,
+                  "tpm_pg": 1.1,
+                  "fib5_form_ratio": 1.32,
+                  "var_pts": 26.4
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Luke Moore",
+                  "mpg": 24.5,
+                  "ppg": 9.7,
+                  "rpg": 1.8,
+                  "apg": 2.8,
+                  "tpm_pg": 1.2,
+                  "fib5_form_ratio": 1.268,
+                  "var_pts": 39.9
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Ty Robinson",
+                  "mpg": 24.0,
+                  "ppg": 17.2,
+                  "rpg": 4.1,
+                  "apg": 2.8,
+                  "tpm_pg": 1.8,
+                  "fib5_form_ratio": 1.002,
+                  "var_pts": 84.8
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Malchiah Marable",
+                  "mpg": 15.5,
+                  "ppg": 3.2,
+                  "rpg": 3.1,
+                  "apg": 1.5,
+                  "tpm_pg": 0.0,
+                  "fib5_form_ratio": 1.245,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Tucker Anderson",
+                  "mpg": 18.4,
+                  "ppg": 8.5,
+                  "rpg": 2.9,
+                  "apg": 1.3,
+                  "tpm_pg": 2.0,
+                  "fib5_form_ratio": 1.32,
+                  "var_pts": 39.2
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Simm-Marten Saadi",
+                  "mpg": 17.7,
+                  "ppg": 6.9,
+                  "rpg": 2.8,
+                  "apg": 2.3,
+                  "tpm_pg": 1.3,
+                  "fib5_form_ratio": 0.919,
+                  "var_pts": 29.6
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Camarion Bead",
+                  "mpg": 13.1,
+                  "ppg": 7.0,
+                  "rpg": 2.1,
+                  "apg": 1.5,
+                  "tpm_pg": 0.7,
+                  "fib5_form_ratio": 1.213,
+                  "var_pts": 39.2
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "R.J. Young",
+                  "mpg": 16.7,
+                  "ppg": 7.9,
+                  "rpg": 3.7,
+                  "apg": 0.4,
+                  "tpm_pg": 0.5,
+                  "fib5_form_ratio": 1.132,
+                  "var_pts": 37.6
+                }
+              ]
             },
             "away": {
               "games_played": 11,
@@ -91464,7 +94306,105 @@
                   }
                 ]
               },
-              "rotowire_wire": []
+              "rotowire_wire": [],
+              "davinci_players": [
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Thiago Sucatzky",
+                  "mpg": 28.1,
+                  "ppg": 8.4,
+                  "rpg": 1.3,
+                  "apg": 6.3,
+                  "tpm_pg": 0.7,
+                  "fib5_form_ratio": 1.32,
+                  "var_pts": 23.5
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Magnus Entenmann",
+                  "mpg": 28.7,
+                  "ppg": 14.2,
+                  "rpg": 5.9,
+                  "apg": 1.0,
+                  "tpm_pg": 0.9,
+                  "fib5_form_ratio": 1.06,
+                  "var_pts": 38.6
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Collin Kuhl",
+                  "mpg": 27.0,
+                  "ppg": 18.1,
+                  "rpg": 6.2,
+                  "apg": 1.1,
+                  "tpm_pg": 1.2,
+                  "fib5_form_ratio": 0.937,
+                  "var_pts": 13.7
+                },
+                {
+                  "pos": "G",
+                  "starter": true,
+                  "name": "Sean Morgan",
+                  "mpg": 20.3,
+                  "ppg": 8.8,
+                  "rpg": 2.1,
+                  "apg": 0.9,
+                  "tpm_pg": 2.4,
+                  "fib5_form_ratio": 1.32,
+                  "var_pts": 36.2
+                },
+                {
+                  "pos": "F",
+                  "starter": true,
+                  "name": "Makhi Myles",
+                  "mpg": 17.0,
+                  "ppg": 3.4,
+                  "rpg": 2.4,
+                  "apg": 0.6,
+                  "tpm_pg": 0.4,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 12.0
+                },
+                {
+                  "pos": "6M",
+                  "starter": false,
+                  "name": "Alex Doyle",
+                  "mpg": 20.7,
+                  "ppg": 6.6,
+                  "rpg": 2.0,
+                  "apg": 1.1,
+                  "tpm_pg": 2.0,
+                  "fib5_form_ratio": 1.32,
+                  "var_pts": 59.5
+                },
+                {
+                  "pos": "7M",
+                  "starter": false,
+                  "name": "Roman Miller",
+                  "mpg": 12.9,
+                  "ppg": 4.7,
+                  "rpg": 1.4,
+                  "apg": 0.3,
+                  "tpm_pg": 0.4,
+                  "fib5_form_ratio": 0.72,
+                  "var_pts": 23.3
+                },
+                {
+                  "pos": "8M",
+                  "starter": false,
+                  "name": "Finley Sheridan",
+                  "mpg": 11.4,
+                  "ppg": 2.5,
+                  "rpg": 2.8,
+                  "apg": 0.8,
+                  "tpm_pg": 0.4,
+                  "fib5_form_ratio": 0.806,
+                  "var_pts": 12.4
+                }
+              ]
             }
           },
           "v250_model": {
@@ -91519,5 +94459,20 @@
         }
       }
     }
+  },
+  "davinci_calibration": {
+    "version": "v1.0_eb_closed_loop_davinci",
+    "sport": "ncaab",
+    "prior_n0": 24.0,
+    "clamp_bounds": [
+      0.84,
+      1.18
+    ],
+    "games_learned": 0,
+    "obs_learned": 0,
+    "overall_within_tol_pct": 0.0,
+    "last_updated": "2026-12-28T01:08:47Z",
+    "calibrated_game_ids": [],
+    "leagues": {}
   }
 }
