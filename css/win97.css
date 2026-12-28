@@ -3025,3 +3025,87 @@ body,
   font-weight: 700;
   white-space: nowrap;
 }
+
+/* DaVinci Closed-Loop Auto-Tune Strip & Ledger Receipt Tolerance Audit */
+.dv-cal-strip {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--text-2);
+  background: #101216;
+  border: 1px solid #2d323e;
+  border-left: 2px solid var(--text-3);
+  padding: 4px 7px;
+  line-height: 1.3;
+}
+.dv-cal-strip.is-active {
+  border-left-color: var(--emerald);
+  color: var(--emerald);
+  background: rgba(16, 185, 129, 0.08);
+}
+.dv-tol-audit {
+  background: #0d1015;
+  border: 1px solid #2b3240;
+  padding: 7px 8px;
+  margin-top: 4px;
+}
+.dv-tol-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--cyan);
+  padding-bottom: 5px;
+  margin-bottom: 5px;
+  border-bottom: 1px solid #242a35;
+}
+.dv-tol-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.dv-tol-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  padding: 2px 4px;
+  background: #141820;
+}
+.dv-tol-p {
+  color: var(--text-1);
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dv-tol-p small {
+  color: var(--text-3);
+  margin-left: 3px;
+}
+.dv-tol-nums {
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.dv-tol-badge {
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  white-space: nowrap;
+}
+.dv-tol-badge.is-ok {
+  background: rgba(16, 185, 129, 0.16);
+  color: var(--emerald);
+  border: 1px solid var(--emerald-bd);
+}
+.dv-tol-badge.is-drift {
+  background: rgba(245, 197, 66, 0.14);
+  color: var(--gold);
+  border: 1px solid var(--gold-bd);
+}
