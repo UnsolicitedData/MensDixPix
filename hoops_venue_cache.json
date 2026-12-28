@@ -1301,6 +1301,12 @@
     "lon": -117.16,
     "tz": -8
   },
+  "san francisco|ca|usa": {
+    "elev_m": 16,
+    "lat": 37.77,
+    "lon": -122.42,
+    "tz": -8
+  },
   "san jose|ca|usa": {
     "elev_m": 26,
     "lat": 37.34,
@@ -1485,6 +1491,12 @@
     "elev_m": 220,
     "lat": 36.15,
     "lon": -95.99,
+    "tz": -6
+  },
+  "tuscaloosa|al|usa": {
+    "elev_m": 68,
+    "lat": 33.21,
+    "lon": -87.57,
     "tz": -6
   },
   "university park|pa|usa": {
