@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NFL_NCAA",
     "week": 17,
-    "last_updated": "2026-12-28T19:32:23Z",
+    "last_updated": "2026-12-28T19:41:20Z",
     "telemetry_version": "v254.2_prefreeze_receipt_parity_wx_sync_nfl2536_ncaa131",
     "odds_api_key_slot": "THESCORE_FREE_MODE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -48,7 +48,8 @@
       "Auburn Tigers",
       "Kentucky Wildcats",
       "Wisconsin Badgers"
-    ]
+    ],
+    "last_weather_verified": "2026-12-28T19:41:20Z"
   },
   "weekly_6pack_lock": {
     "week_key": "2026_W17",
@@ -92696,23 +92697,23 @@
           "miss_by_pts": null
         },
         "total_record": {
-          "pick_label": "DUKE@ARIZ Total (O 50.5) (DUKE @ ARIZ)",
+          "pick_label": "DUKE@ARIZ Total (U 50.5) (DUKE @ ARIZ)",
           "vegas_closing_line": 50.5,
           "odds": -110,
-          "tip_proj": 51.2,
-          "tip_direction": "O",
-          "direction": "O",
-          "tip_win_pct": 51.77,
-          "tip_ev_pct": -1.17,
-          "balls_deep_proj": 51.2,
-          "balls_deep_direction": "O",
+          "tip_proj": 47.5,
+          "tip_direction": "U",
+          "direction": "U",
+          "tip_win_pct": 54.24,
+          "tip_ev_pct": 3.55,
+          "balls_deep_proj": 47.5,
+          "balls_deep_direction": "U",
           "balls_deep_win_pct": 51.77,
           "balls_deep_ev_pct": -1.17,
           "total_regime": "TIP_ALIGNED_SAFE",
-          "safe_total_line": 46.5,
-          "safe_total_dir": "O",
+          "safe_total_line": 54.5,
+          "safe_total_dir": "U",
           "safe_total_odds": -175,
-          "safe_total_label": "Alt O 46.5 (-175)",
+          "safe_total_label": "Alt U 54.5 (-175)",
           "safe_total_win_pct": 61.7,
           "safe_total_ev_pct": -3.09,
           "bd_alt_label": "Alt O 53.5 (+155)",
