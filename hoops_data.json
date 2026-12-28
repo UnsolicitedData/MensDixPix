@@ -2,8 +2,8 @@
   "slate_info": {
     "league": "NCAAB",
     "season": 2027,
-    "last_updated": "2026-12-28T18:15:49Z",
-    "telemetry_version": "v338.0_ncaab_bread_butter_smash_unified_proj_apex_gm_6pack",
+    "last_updated": "2026-12-28T19:15:24Z",
+    "telemetry_version": "v338.2_ncaab_centered55_platt_cal_receipt_parity",
     "odds_api_key_slot": "THESCORE_FREE_MODE",
     "odds_api_credits_remaining": "0 (Free)",
     "key_1_credits_remaining": "0",
@@ -46,7 +46,7 @@
       "game_id": "NCAAB_CHSO_ODU_20261228",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T18:15:49Z",
+      "locked_at_utc": "2026-12-28T19:15:24Z",
       "away_team": "CHSO",
       "home_team": "ODU",
       "away_full_name": "charleston southern buccaneers",
@@ -740,21 +740,21 @@
         "fair_home_sp": -13.17,
         "fair_home_bd": -15.1,
         "vegas_home_sp": -12.5,
-        "fair_tot": 137.9,
-        "fair_tot_bd": 137.9,
+        "fair_tot": 140.9,
+        "fair_tot_bd": 140.9,
         "vegas_tot": 145.5,
         "lg_ppp100": 107.93,
         "lg_pace": 68.4,
         "lg_sec": 16.84,
         "proj_poss": 66.1,
-        "poss_asym": 64.6,
+        "poss_asym": 66.0,
         "slow_pace": 64.7,
         "pick_home": true,
         "pick_team": "ODU",
         "pick_line": -12.5,
         "pick_fair": -13.17,
-        "sp_win_prob": 0.5147,
-        "sp_ev_pct": -1.73,
+        "sp_win_prob": 0.5091,
+        "sp_ev_pct": -2.81,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "TEASE",
         "conv_label": "",
@@ -767,8 +767,8 @@
         "min_gp": 12,
         "is_conf_play": false,
         "tot_dir": "U",
-        "tot_win_prob": 0.6509,
-        "tot_ev_pct": 24.27,
+        "tot_win_prob": 0.5517,
+        "tot_ev_pct": 5.32,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -911,7 +911,7 @@
           "bullets": [
             {
               "tag": "Tempo script",
-              "text": "Fair total lands at 137.9 vs. 145.5 posted (7.6 pts below). Expect a controlled tempo (~66 trips: Charleston Southern 70, Old Dominion 65).",
+              "text": "Fair total lands at 140.9 vs. 145.5 posted (4.6 pts below). Expect a controlled tempo (~66 trips: Charleston Southern 70, Old Dominion 65).",
               "tone": "cyan"
             },
             {
@@ -943,7 +943,7 @@
       "game_id": "NCAAB_GWEB_UK_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T18:15:49Z",
+      "locked_at_utc": "2026-12-28T19:15:24Z",
       "away_team": "GWEB",
       "home_team": "UK",
       "away_full_name": "gardner webb runnin bulldogs",
@@ -1637,21 +1637,21 @@
         "fair_home_sp": -25.6,
         "fair_home_bd": -26.46,
         "vegas_home_sp": -29.5,
-        "fair_tot": 143.8,
-        "fair_tot_bd": 143.8,
+        "fair_tot": 144.9,
+        "fair_tot_bd": 144.9,
         "vegas_tot": 146.5,
         "lg_ppp100": 107.93,
         "lg_pace": 68.4,
         "lg_sec": 16.84,
         "proj_poss": 65.7,
-        "poss_asym": 65.5,
+        "poss_asym": 66.0,
         "slow_pace": 66.7,
         "pick_home": false,
         "pick_team": "GWEB",
         "pick_line": 29.5,
         "pick_fair": 25.6,
-        "sp_win_prob": 0.585,
-        "sp_ev_pct": 11.68,
+        "sp_win_prob": 0.5528,
+        "sp_ev_pct": 5.54,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "BLOWOUT_CAP",
         "conv_label": "",
@@ -1664,8 +1664,8 @@
         "min_gp": 11,
         "is_conf_play": false,
         "tot_dir": "U",
-        "tot_win_prob": 0.5551,
-        "tot_ev_pct": 5.98,
+        "tot_win_prob": 0.518,
+        "tot_ev_pct": -1.1,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -1779,12 +1779,12 @@
           ]
         },
         "total": {
-          "headline": "Clock points Under 146.5 (2.7 pts of room)",
+          "headline": "Clock points Under 146.5 (1.6 pts of room)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Possession math",
-              "text": "Fair total lands at 143.8 vs. 146.5 posted (2.7 pts below). Expect a controlled tempo (~66 trips: Gardner Webb 67, Kentucky 67).",
+              "text": "Fair total lands at 144.9 vs. 146.5 posted (1.6 pts below). Expect a controlled tempo (~66 trips: Gardner Webb 67, Kentucky 67).",
               "tone": "cyan"
             },
             {
@@ -1816,7 +1816,7 @@
       "game_id": "NCAAB_JKST_MISS_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T18:15:49Z",
+      "locked_at_utc": "2026-12-28T19:15:24Z",
       "away_team": "JKST",
       "home_team": "MISS",
       "away_full_name": "jackson state tigers",
@@ -2508,21 +2508,21 @@
         "fair_home_sp": -33.51,
         "fair_home_bd": -35.53,
         "vegas_home_sp": -33.5,
-        "fair_tot": 138.3,
-        "fair_tot_bd": 138.3,
+        "fair_tot": 139.7,
+        "fair_tot_bd": 139.7,
         "vegas_tot": 139.5,
         "lg_ppp100": 107.93,
         "lg_pace": 68.4,
         "lg_sec": 16.84,
         "proj_poss": 69.3,
-        "poss_asym": 68.8,
+        "poss_asym": 69.5,
         "slow_pace": 68.1,
         "pick_home": true,
         "pick_team": "MISS",
         "pick_line": -33.5,
         "pick_fair": -33.51,
-        "sp_win_prob": 0.5002,
-        "sp_ev_pct": -4.5,
+        "sp_win_prob": 0.5001,
+        "sp_ev_pct": -4.52,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "BLOWOUT_CAP",
         "conv_label": "",
@@ -2534,9 +2534,9 @@
         "is_mature": true,
         "min_gp": 13,
         "is_conf_play": false,
-        "tot_dir": "U",
-        "tot_win_prob": 0.5246,
-        "tot_ev_pct": 0.15,
+        "tot_dir": "O",
+        "tot_win_prob": 0.5023,
+        "tot_ev_pct": -4.11,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -2608,7 +2608,7 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "JKST@MISS Total (U 139.5)",
+          "player": "JKST@MISS Total (O 139.5)",
           "team": "MISS",
           "market_type": "total",
           "is_away_player": false,
@@ -2650,12 +2650,12 @@
           ]
         },
         "total": {
-          "headline": "Clock points Under 139.5 (1.2 pts of room)",
+          "headline": "Pinned right on 139.5 \u2014 coin-flip Over",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Tempo script",
-              "text": "Fair total lands at 138.3 vs. 139.5 posted (1.2 pts below). Expect a controlled tempo (~69 trips: Jackson State 70, Mississippi 68).",
+              "text": "Fair total lands at 139.7 vs. 139.5 posted (0.2 pts above). Expect a controlled tempo (~69 trips: Jackson State 70, Mississippi 68).",
               "tone": "cyan"
             },
             {
@@ -2687,7 +2687,7 @@
       "game_id": "NCAAB_MVSU_TTU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T18:15:49Z",
+      "locked_at_utc": "2026-12-28T19:15:24Z",
       "away_team": "MVSU",
       "home_team": "TTU",
       "away_full_name": "mississippi valley state delta devils",
@@ -3379,21 +3379,21 @@
         "fair_home_sp": -26.92,
         "fair_home_bd": -29.67,
         "vegas_home_sp": -37.5,
-        "fair_tot": 124.2,
-        "fair_tot_bd": 124.2,
+        "fair_tot": 125.5,
+        "fair_tot_bd": 125.5,
         "vegas_tot": 133.5,
         "lg_ppp100": 107.93,
         "lg_pace": 68.4,
         "lg_sec": 16.84,
         "proj_poss": 64.6,
-        "poss_asym": 64.1,
+        "poss_asym": 64.8,
         "slow_pace": 65.7,
         "pick_home": false,
         "pick_team": "MVSU",
         "pick_line": 37.5,
         "pick_fair": 26.92,
-        "sp_win_prob": 0.7173,
-        "sp_ev_pct": 36.94,
+        "sp_win_prob": 0.64,
+        "sp_ev_pct": 22.18,
         "sp_tier": "DIVERGENCE",
         "conv_tier": "DIVERGENCE",
         "conv_label": "MARKET DIVERGENCE (10.6 pts)",
@@ -3406,10 +3406,10 @@
         "min_gp": 12,
         "is_conf_play": false,
         "tot_dir": "U",
-        "tot_win_prob": 0.6819,
-        "tot_ev_pct": 30.18,
-        "tot_tier": "DIVERGENCE",
-        "tot_trigger_label": "TOTAL DIVERGENCE (9.3 pts)",
+        "tot_win_prob": 0.5892,
+        "tot_ev_pct": 12.49,
+        "tot_tier": "TOO_CLOSE",
+        "tot_trigger_label": "",
         "tot_priority": 0.0,
         "is_gold_mine": false,
         "is_apex_stack": false,
@@ -3487,8 +3487,8 @@
           "open_line": 135.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
-          "tier_badge": "DIVERGENCE",
-          "divergence_quarantined": true,
+          "tier_badge": "TOO_CLOSE",
+          "divergence_quarantined": false,
           "is_gold_mine": false,
           "gold_mine_tier": "",
           "gold_mine_label": "",
@@ -3499,7 +3499,7 @@
           "apex_meta": null,
           "apex_layers": 0,
           "conv_tier": "",
-          "conv_label": "TOTAL DIVERGENCE (9.3 pts)",
+          "conv_label": "",
           "conv_priority": 0.0
         }
       ],
@@ -3526,12 +3526,12 @@
           ]
         },
         "total": {
-          "headline": "Quarantined Under 133.5 \u2014 check injuries",
-          "mode": "warn",
+          "headline": "Pace leans Under 133.5 (125.5 fair)",
+          "mode": "pick",
           "bullets": [
             {
               "tag": "Tempo script",
-              "text": "Fair total lands at 124.2 vs. 133.5 posted (9.3 pts below). Expect a half-court rock fight (~65 trips: Mississippi Valley State 67, Texas Tech 66).",
+              "text": "Fair total lands at 125.5 vs. 133.5 posted (8.0 pts below). Expect a half-court rock fight (~65 trips: Mississippi Valley State 67, Texas Tech 66).",
               "tone": "cyan"
             },
             {
@@ -3563,7 +3563,7 @@
       "game_id": "NCAAB_CAM_MSST_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T18:15:49Z",
+      "locked_at_utc": "2026-12-28T19:15:24Z",
       "away_team": "CAM",
       "home_team": "MSST",
       "away_full_name": "campbell fighting camels",
@@ -4257,21 +4257,21 @@
         "fair_home_sp": -13.85,
         "fair_home_bd": -15.79,
         "vegas_home_sp": -18.5,
-        "fair_tot": 152.1,
-        "fair_tot_bd": 152.1,
+        "fair_tot": 153.4,
+        "fair_tot_bd": 153.4,
         "vegas_tot": 152.5,
         "lg_ppp100": 107.93,
         "lg_pace": 68.4,
         "lg_sec": 16.84,
         "proj_poss": 66.5,
-        "poss_asym": 66.2,
+        "poss_asym": 66.8,
         "slow_pace": 67.0,
         "pick_home": false,
         "pick_team": "CAM",
         "pick_line": 18.5,
         "pick_fair": 13.85,
-        "sp_win_prob": 0.6009,
-        "sp_ev_pct": 14.72,
+        "sp_win_prob": 0.5629,
+        "sp_ev_pct": 7.46,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "NON_CONF_LINE_CAP",
         "conv_label": "",
@@ -4283,9 +4283,9 @@
         "is_mature": true,
         "min_gp": 13,
         "is_conf_play": false,
-        "tot_dir": "U",
-        "tot_win_prob": 0.5082,
-        "tot_ev_pct": -2.98,
+        "tot_dir": "O",
+        "tot_win_prob": 0.5101,
+        "tot_ev_pct": -2.61,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -4357,7 +4357,7 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "CAM@MSST Total (U 152.5)",
+          "player": "CAM@MSST Total (O 152.5)",
           "team": "MSST",
           "market_type": "total",
           "is_away_player": false,
@@ -4381,25 +4381,25 @@
           "conv_priority": 0.0
         },
         {
-          "player": "MSST ML (-2500)",
+          "player": "MSST ML (-2300)",
           "team": "MSST",
           "market_type": "moneyline",
           "is_away_player": false,
           "base_line": 0.0,
-          "base_odds_over": -2500,
-          "base_odds_under": 1400,
+          "base_odds_over": -2300,
+          "base_odds_under": 1320,
           "is_underdog": false,
           "divergence_quarantined": false,
           "tier_badge": ""
         },
         {
-          "player": "CAM ML (+1400)",
+          "player": "CAM ML (+1320)",
           "team": "CAM",
           "market_type": "moneyline",
           "is_away_player": true,
           "base_line": 0.0,
-          "base_odds_over": 1400,
-          "base_odds_under": -2500,
+          "base_odds_over": 1320,
+          "base_odds_under": -2300,
           "is_underdog": true,
           "divergence_quarantined": false,
           "tier_badge": ""
@@ -4423,12 +4423,12 @@
           ]
         },
         "total": {
-          "headline": "Pinned right on 152.5 \u2014 coin-flip Under",
+          "headline": "Clock points Over 152.5 (0.9 pts of room)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Clock & rhythm",
-              "text": "Fair total lands at 152.1 vs. 152.5 posted (0.4 pts below). Expect a controlled tempo (~66 trips: Campbell 67, Mississippi State 68).",
+              "text": "Fair total lands at 153.4 vs. 152.5 posted (0.9 pts above). Expect a controlled tempo (~66 trips: Campbell 67, Mississippi State 68).",
               "tone": "cyan"
             },
             {
@@ -4439,12 +4439,12 @@
           ]
         },
         "moneyline": {
-          "headline": "Outright call: Mississippi State (-2500)",
+          "headline": "Outright call: Mississippi State (-2300)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Straight-up read",
-              "text": "We have Mississippi State winning outright by ~13.8 pts behind Josh Hubbard (17.8 ppg), against -2500 (96% break-even) at the window.",
+              "text": "We have Mississippi State winning outright by ~13.8 pts behind Josh Hubbard (17.8 ppg), against -2300 (96% break-even) at the window.",
               "tone": "cyan"
             },
             {
@@ -4460,7 +4460,7 @@
       "game_id": "NCAAB_STET_CARK_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T18:15:49Z",
+      "locked_at_utc": "2026-12-28T19:15:24Z",
       "away_team": "STET",
       "home_team": "CARK",
       "away_full_name": "stetson hatters",
@@ -4474,8 +4474,8 @@
       "odds_source": "thescore",
       "open_home_sp": -13.5,
       "open_tot": 156.5,
-      "spread_steam_home": 0.0,
-      "total_steam": 1.0,
+      "spread_steam_home": -1.0,
+      "total_steam": 0.0,
       "venue_name": "Farris Center",
       "venue_city": "Conway",
       "venue_state": "AR",
@@ -5153,36 +5153,36 @@
         "postseason_regime": "REGULAR",
         "fair_home_sp": -15.5,
         "fair_home_bd": -17.86,
-        "vegas_home_sp": -13.5,
-        "fair_tot": 156.0,
-        "fair_tot_bd": 156.0,
-        "vegas_tot": 157.5,
+        "vegas_home_sp": -14.5,
+        "fair_tot": 157.4,
+        "fair_tot_bd": 157.4,
+        "vegas_tot": 156.5,
         "lg_ppp100": 107.93,
         "lg_pace": 68.4,
         "lg_sec": 16.84,
         "proj_poss": 68.8,
-        "poss_asym": 68.5,
+        "poss_asym": 69.1,
         "slow_pace": 68.1,
         "pick_home": true,
         "pick_team": "CARK",
-        "pick_line": -13.5,
+        "pick_line": -14.5,
         "pick_fair": -15.5,
-        "sp_win_prob": 0.5439,
-        "sp_ev_pct": 3.83,
+        "sp_win_prob": 0.5136,
+        "sp_ev_pct": -1.95,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "HOT_STREAK_VETO",
         "conv_label": "HOT-STREAK VETO (3+W Chalk)",
         "conv_priority": 0.0,
         "hot_streak_veto": true,
         "reverse_steam_veto": false,
-        "steam_for_pick": -0.0,
+        "steam_for_pick": 1.0,
         "pz_edge_home": 1.762,
         "is_mature": true,
         "min_gp": 11,
         "is_conf_play": false,
-        "tot_dir": "U",
-        "tot_win_prob": 0.5307,
-        "tot_ev_pct": 1.32,
+        "tot_dir": "O",
+        "tot_win_prob": 0.5101,
+        "tot_ev_pct": -2.61,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -5191,21 +5191,21 @@
         "tot_is_gold_mine": false,
         "tot_is_apex_stack": false,
         "safe_cushion": {
-          "alt_line": -9.5,
+          "alt_line": -10.5,
           "alt_odds": -185,
-          "alt_prob_pct": 69.1,
-          "alt_ev_pct": 6.46,
-          "alt_label": "Alt -9.5 (-185)"
+          "alt_prob_pct": 65.6,
+          "alt_ev_pct": 1.13,
+          "alt_label": "Alt -10.5 (-185)"
         }
       },
       "props_board": [
         {
-          "player": "CARK Spread (-13.5)",
+          "player": "CARK Spread (-14.5)",
           "team": "CARK",
           "market_type": "spread",
           "is_home_spread": true,
           "is_away_player": false,
-          "base_line": -13.5,
+          "base_line": -14.5,
           "open_line": -13.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -5227,12 +5227,12 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "STET Spread (+13.5)",
+          "player": "STET Spread (+14.5)",
           "team": "STET",
           "market_type": "spread",
           "is_home_spread": false,
           "is_away_player": true,
-          "base_line": 13.5,
+          "base_line": 14.5,
           "open_line": 13.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -5254,11 +5254,11 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "STET@CARK Total (U 157.5)",
+          "player": "STET@CARK Total (O 156.5)",
           "team": "CARK",
           "market_type": "total",
           "is_away_player": false,
-          "base_line": 157.5,
+          "base_line": 156.5,
           "open_line": 156.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -5304,7 +5304,7 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Don't pay the hot-streak tax on Central Arkansas -13.5",
+          "headline": "Don't pay the hot-streak tax on Central Arkansas -14.5",
           "mode": "warn",
           "bullets": [
             {
@@ -5325,12 +5325,12 @@
           ]
         },
         "total": {
-          "headline": "Pace leans Under 157.5 (156.0 fair)",
+          "headline": "Pace leans Over 156.5 (157.4 fair)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Possession math",
-              "text": "Fair total lands at 156.0 vs. 157.5 posted (1.5 pts below). Expect a controlled tempo (~69 trips: Stetson 68, Central Arkansas 69).",
+              "text": "Fair total lands at 157.4 vs. 156.5 posted (0.9 pts above). Expect a controlled tempo (~69 trips: Stetson 68, Central Arkansas 69).",
               "tone": "cyan"
             },
             {
@@ -5362,7 +5362,7 @@
       "game_id": "NCAAB_WSU_LSU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T18:15:49Z",
+      "locked_at_utc": "2026-12-28T19:15:24Z",
       "away_team": "WSU",
       "home_team": "LSU",
       "away_full_name": "washington state cougars",
@@ -5377,7 +5377,7 @@
       "open_home_sp": -19.5,
       "open_tot": 152.5,
       "spread_steam_home": 0.0,
-      "total_steam": 0.0,
+      "total_steam": -2.0,
       "venue_name": "Pete Maravich Assembly Center",
       "venue_city": "Baton Rouge",
       "venue_state": "LA",
@@ -6056,21 +6056,21 @@
         "fair_home_sp": -21.12,
         "fair_home_bd": -21.77,
         "vegas_home_sp": -19.5,
-        "fair_tot": 151.1,
-        "fair_tot_bd": 151.1,
-        "vegas_tot": 152.5,
+        "fair_tot": 153.6,
+        "fair_tot_bd": 153.6,
+        "vegas_tot": 150.5,
         "lg_ppp100": 107.93,
         "lg_pace": 68.4,
         "lg_sec": 16.84,
         "proj_poss": 68.7,
-        "poss_asym": 67.6,
+        "poss_asym": 68.7,
         "slow_pace": 66.7,
         "pick_home": true,
         "pick_team": "LSU",
         "pick_line": -19.5,
         "pick_fair": -21.12,
-        "sp_win_prob": 0.5356,
-        "sp_ev_pct": 2.25,
+        "sp_win_prob": 0.522,
+        "sp_ev_pct": -0.34,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "NON_CONF_LINE_CAP",
         "conv_label": "",
@@ -6082,9 +6082,9 @@
         "is_mature": true,
         "min_gp": 13,
         "is_conf_play": false,
-        "tot_dir": "U",
-        "tot_win_prob": 0.5287,
-        "tot_ev_pct": 0.93,
+        "tot_dir": "O",
+        "tot_win_prob": 0.5349,
+        "tot_ev_pct": 2.12,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -6156,11 +6156,11 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "WSU@LSU Total (U 152.5)",
+          "player": "WSU@LSU Total (O 150.5)",
           "team": "LSU",
           "market_type": "total",
           "is_away_player": false,
-          "base_line": 152.5,
+          "base_line": 150.5,
           "open_line": 152.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -6222,12 +6222,12 @@
           ]
         },
         "total": {
-          "headline": "Pace leans Under 152.5 (151.1 fair)",
+          "headline": "Pace leans Over 150.5 (153.6 fair)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Possession math",
-              "text": "Fair total lands at 151.1 vs. 152.5 posted (1.4 pts below). Expect a controlled tempo (~69 trips: Washington State 67, Louisiana State 70).",
+              "text": "Fair total lands at 153.6 vs. 150.5 posted (3.1 pts above). Expect a controlled tempo (~69 trips: Washington State 67, Louisiana State 70).",
               "tone": "cyan"
             },
             {
@@ -6259,7 +6259,7 @@
       "game_id": "NCAAB_ULM_OU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T18:15:49Z",
+      "locked_at_utc": "2026-12-28T19:15:24Z",
       "away_team": "ULM",
       "home_team": "OU",
       "away_full_name": "ul monroe warhawks",
@@ -6949,21 +6949,21 @@
         "fair_home_sp": -17.18,
         "fair_home_bd": -18.23,
         "vegas_home_sp": -27.5,
-        "fair_tot": 138.5,
-        "fair_tot_bd": 138.5,
+        "fair_tot": 140.6,
+        "fair_tot_bd": 140.6,
         "vegas_tot": 143.5,
         "lg_ppp100": 107.93,
         "lg_pace": 68.4,
         "lg_sec": 16.84,
         "proj_poss": 66.5,
-        "poss_asym": 65.6,
+        "poss_asym": 66.6,
         "slow_pace": 66.0,
         "pick_home": false,
         "pick_team": "ULM",
         "pick_line": 27.5,
         "pick_fair": 17.18,
-        "sp_win_prob": 0.7126,
-        "sp_ev_pct": 36.05,
+        "sp_win_prob": 0.6367,
+        "sp_ev_pct": 21.56,
         "sp_tier": "DIVERGENCE",
         "conv_tier": "DIVERGENCE",
         "conv_label": "MARKET DIVERGENCE (10.3 pts)",
@@ -6976,8 +6976,8 @@
         "min_gp": 13,
         "is_conf_play": false,
         "tot_dir": "U",
-        "tot_win_prob": 0.6011,
-        "tot_ev_pct": 14.75,
+        "tot_win_prob": 0.5327,
+        "tot_ev_pct": 1.69,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -7120,12 +7120,12 @@
           ]
         },
         "total": {
-          "headline": "Clock points Under 143.5 (5.0 pts of room)",
+          "headline": "Clock points Under 143.5 (2.9 pts of room)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Tempo script",
-              "text": "Fair total lands at 138.5 vs. 143.5 posted (5.0 pts below). Expect a controlled tempo (~66 trips: UL Monroe 69, Oklahoma 66).",
+              "text": "Fair total lands at 140.6 vs. 143.5 posted (2.9 pts below). Expect a controlled tempo (~66 trips: UL Monroe 69, Oklahoma 66).",
               "tone": "cyan"
             },
             {
@@ -7157,7 +7157,7 @@
       "game_id": "NCAAB_UWF_TAR_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T18:15:49Z",
+      "locked_at_utc": "2026-12-28T19:15:24Z",
       "away_team": "UWF",
       "home_team": "TAR",
       "away_full_name": "west florida argonauts",
@@ -7849,21 +7849,21 @@
         "fair_home_sp": -9.01,
         "fair_home_bd": -8.75,
         "vegas_home_sp": -8.5,
-        "fair_tot": 144.4,
-        "fair_tot_bd": 144.4,
+        "fair_tot": 146.6,
+        "fair_tot_bd": 146.6,
         "vegas_tot": 139.5,
         "lg_ppp100": 107.93,
         "lg_pace": 68.4,
         "lg_sec": 16.84,
         "proj_poss": 67.3,
-        "poss_asym": 66.3,
+        "poss_asym": 67.3,
         "slow_pace": 66.2,
         "pick_home": true,
         "pick_team": "TAR",
         "pick_line": -8.5,
         "pick_fair": -9.01,
-        "sp_win_prob": 0.5112,
-        "sp_ev_pct": -2.4,
+        "sp_win_prob": 0.5069,
+        "sp_ev_pct": -3.22,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "TEASE",
         "conv_label": "",
@@ -7876,8 +7876,8 @@
         "min_gp": 10,
         "is_conf_play": false,
         "tot_dir": "O",
-        "tot_win_prob": 0.5991,
-        "tot_ev_pct": 14.38,
+        "tot_win_prob": 0.5794,
+        "tot_ev_pct": 10.61,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -8015,12 +8015,12 @@
           ]
         },
         "total": {
-          "headline": "Clock points Over 139.5 (4.9 pts of room)",
+          "headline": "Clock points Over 139.5 (7.1 pts of room)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Possession math",
-              "text": "Fair total lands at 144.4 vs. 139.5 posted (4.9 pts above). Expect a controlled tempo (~67 trips: West Florida 66, Tarleton State 70).",
+              "text": "Fair total lands at 146.6 vs. 139.5 posted (7.1 pts above). Expect a controlled tempo (~67 trips: West Florida 66, Tarleton State 70).",
               "tone": "cyan"
             },
             {
@@ -8052,7 +8052,7 @@
       "game_id": "NCAAB_UIW_ARIZ_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T18:15:49Z",
+      "locked_at_utc": "2026-12-28T19:15:24Z",
       "away_team": "UIW",
       "home_team": "ARIZ",
       "away_full_name": "incarnate word cardinals",
@@ -8746,21 +8746,21 @@
         "fair_home_sp": -33.38,
         "fair_home_bd": -35.87,
         "vegas_home_sp": -36.5,
-        "fair_tot": 146.1,
-        "fair_tot_bd": 146.1,
+        "fair_tot": 147.9,
+        "fair_tot_bd": 147.9,
         "vegas_tot": 153.5,
         "lg_ppp100": 107.93,
         "lg_pace": 68.4,
         "lg_sec": 16.84,
         "proj_poss": 70.3,
-        "poss_asym": 69.5,
+        "poss_asym": 70.4,
         "slow_pace": 68.1,
         "pick_home": false,
         "pick_team": "UIW",
         "pick_line": 36.5,
         "pick_fair": 33.38,
-        "sp_win_prob": 0.5682,
-        "sp_ev_pct": 8.48,
+        "sp_win_prob": 0.5423,
+        "sp_ev_pct": 3.53,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "BLOWOUT_CAP",
         "conv_label": "",
@@ -8773,8 +8773,8 @@
         "min_gp": 13,
         "is_conf_play": false,
         "tot_dir": "U",
-        "tot_win_prob": 0.6472,
-        "tot_ev_pct": 23.56,
+        "tot_win_prob": 0.5628,
+        "tot_ev_pct": 7.44,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -8888,12 +8888,12 @@
           ]
         },
         "total": {
-          "headline": "Clock points Under 153.5 (7.4 pts of room)",
+          "headline": "Clock points Under 153.5 (5.6 pts of room)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Possession math",
-              "text": "Fair total lands at 146.1 vs. 153.5 posted (7.4 pts below). Expect a controlled tempo (~70 trips: Incarnate Word 68, Arizona 71).",
+              "text": "Fair total lands at 147.9 vs. 153.5 posted (5.6 pts below). Expect a controlled tempo (~70 trips: Incarnate Word 68, Arizona 71).",
               "tone": "cyan"
             },
             {
@@ -8925,7 +8925,7 @@
       "game_id": "NCAAB_COR_WASH_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T18:15:49Z",
+      "locked_at_utc": "2026-12-28T19:15:24Z",
       "away_team": "COR",
       "home_team": "WASH",
       "away_full_name": "cornell big red",
@@ -8939,7 +8939,7 @@
       "odds_source": "thescore",
       "open_home_sp": -12.5,
       "open_tot": 160.5,
-      "spread_steam_home": -3.0,
+      "spread_steam_home": -4.0,
       "total_steam": 1.0,
       "venue_name": "Alaska Airlines Arena",
       "venue_city": "Seattle",
@@ -9618,36 +9618,36 @@
         "postseason_regime": "REGULAR",
         "fair_home_sp": -7.82,
         "fair_home_bd": -7.55,
-        "vegas_home_sp": -15.5,
-        "fair_tot": 153.6,
-        "fair_tot_bd": 153.6,
+        "vegas_home_sp": -16.5,
+        "fair_tot": 156.1,
+        "fair_tot_bd": 156.1,
         "vegas_tot": 161.5,
         "lg_ppp100": 107.93,
         "lg_pace": 68.4,
         "lg_sec": 16.84,
         "proj_poss": 69.6,
-        "poss_asym": 68.6,
+        "poss_asym": 69.7,
         "slow_pace": 67.4,
         "pick_home": false,
         "pick_team": "COR",
-        "pick_line": 15.5,
+        "pick_line": 16.5,
         "pick_fair": 7.82,
-        "sp_win_prob": 0.6628,
-        "sp_ev_pct": 26.54,
-        "sp_tier": "TOO_CLOSE",
-        "conv_tier": "NON_CONF_LINE_CAP",
-        "conv_label": "",
+        "sp_win_prob": 0.6159,
+        "sp_ev_pct": 17.58,
+        "sp_tier": "DIVERGENCE",
+        "conv_tier": "DIVERGENCE",
+        "conv_label": "MARKET DIVERGENCE (8.7 pts)",
         "conv_priority": 0.0,
         "hot_streak_veto": false,
         "reverse_steam_veto": false,
-        "steam_for_pick": -3.0,
+        "steam_for_pick": -4.0,
         "pz_edge_home": 0.0,
         "is_mature": false,
         "min_gp": 10,
         "is_conf_play": false,
         "tot_dir": "U",
-        "tot_win_prob": 0.6565,
-        "tot_ev_pct": 25.33,
+        "tot_win_prob": 0.5606,
+        "tot_ev_pct": 7.02,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -9656,26 +9656,26 @@
         "tot_is_gold_mine": false,
         "tot_is_apex_stack": false,
         "safe_cushion": {
-          "alt_line": 19.5,
+          "alt_line": 20.5,
           "alt_odds": -185,
-          "alt_prob_pct": 74.1,
-          "alt_ev_pct": 14.17,
-          "alt_label": "Alt +19.5 (-185)"
+          "alt_prob_pct": 75.8,
+          "alt_ev_pct": 16.71,
+          "alt_label": "Alt +20.5 (-185)"
         }
       },
       "props_board": [
         {
-          "player": "WASH Spread (-15.5)",
+          "player": "WASH Spread (-16.5)",
           "team": "WASH",
           "market_type": "spread",
           "is_home_spread": true,
           "is_away_player": false,
-          "base_line": -15.5,
+          "base_line": -16.5,
           "open_line": -12.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
-          "tier_badge": "TOO_CLOSE",
-          "divergence_quarantined": false,
+          "tier_badge": "DIVERGENCE",
+          "divergence_quarantined": true,
           "is_gold_mine": false,
           "gold_mine_tier": "",
           "gold_mine_label": "",
@@ -9692,17 +9692,17 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "COR Spread (+15.5)",
+          "player": "COR Spread (+16.5)",
           "team": "COR",
           "market_type": "spread",
           "is_home_spread": false,
           "is_away_player": true,
-          "base_line": 15.5,
+          "base_line": 16.5,
           "open_line": 12.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
-          "tier_badge": "TOO_CLOSE",
-          "divergence_quarantined": false,
+          "tier_badge": "DIVERGENCE",
+          "divergence_quarantined": true,
           "is_gold_mine": false,
           "gold_mine_tier": "",
           "gold_mine_label": "",
@@ -9712,8 +9712,8 @@
           "apex_label": "",
           "apex_meta": null,
           "apex_layers": 0,
-          "conv_tier": "NON_CONF_LINE_CAP",
-          "conv_label": "",
+          "conv_tier": "DIVERGENCE",
+          "conv_label": "MARKET DIVERGENCE (8.7 pts)",
           "conv_priority": 0.0,
           "hot_streak_veto": false,
           "reverse_steam_veto": false
@@ -9751,8 +9751,8 @@
           "base_odds_over": -1500,
           "base_odds_under": 970,
           "is_underdog": false,
-          "divergence_quarantined": false,
-          "tier_badge": ""
+          "divergence_quarantined": true,
+          "tier_badge": "DIVERGENCE"
         },
         {
           "player": "COR ML (+970)",
@@ -9763,18 +9763,23 @@
           "base_odds_over": 970,
           "base_odds_under": -1500,
           "is_underdog": true,
-          "divergence_quarantined": false,
-          "tier_badge": ""
+          "divergence_quarantined": true,
+          "tier_badge": "DIVERGENCE"
         }
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Lean Cornell +15.5 \u2014 keep it in TEASE",
-          "mode": "pick",
+          "headline": "Blind-spot alert on Cornell +16.5",
+          "mode": "warn",
           "bullets": [
             {
+              "tag": "Check warmups first",
+              "text": "We project Cornell +7.8, sitting 8.7 pts away from Vegas (+16.5). Quarantine stays on until late lineup news clears.",
+              "tone": "gold"
+            },
+            {
               "tag": "Live dog math",
-              "text": "Washington (#118) brings the stronger profile (+5.9 net rating), just not by 15.5 pts \u2014 Cornell (#182) (-1.0), led by Mateen Rafiq (12.3 ppg), has enough scoring punch to hang inside the number.",
+              "text": "Washington (#118) brings the stronger profile (+5.9 net rating), just not by 16.5 pts \u2014 Cornell (#182) (-1.0), led by Mateen Rafiq (12.3 ppg), has enough scoring punch to hang inside the number.",
               "tone": "cyan"
             },
             {
@@ -9790,7 +9795,7 @@
           "bullets": [
             {
               "tag": "Possession math",
-              "text": "Fair total lands at 153.6 vs. 161.5 posted (7.9 pts below). Expect a controlled tempo (~70 trips: Cornell 71, Washington 67).",
+              "text": "Fair total lands at 156.1 vs. 161.5 posted (5.4 pts below). Expect a controlled tempo (~70 trips: Cornell 71, Washington 67).",
               "tone": "cyan"
             },
             {
@@ -9810,9 +9815,9 @@
               "tone": "cyan"
             },
             {
-              "tag": "Live dog math",
-              "text": "Washington (#118) brings the stronger profile (+5.9 net rating), just not by 15.5 pts \u2014 Cornell (#182) (-1.0), led by Mateen Rafiq (12.3 ppg), has enough scoring punch to hang inside the number.",
-              "tone": "cyan"
+              "tag": "Check warmups first",
+              "text": "We project Cornell +7.8, sitting 8.7 pts away from Vegas (+16.5). Quarantine stays on until late lineup news clears.",
+              "tone": "gold"
             }
           ]
         }
@@ -9822,7 +9827,7 @@
       "game_id": "NCAAB_UVA_CLEM_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T18:15:49Z",
+      "locked_at_utc": "2026-12-28T19:15:24Z",
       "away_team": "UVA",
       "home_team": "CLEM",
       "away_full_name": "virginia cavaliers",
@@ -9836,8 +9841,8 @@
       "odds_source": "thescore",
       "open_home_sp": 10.5,
       "open_tot": 140.5,
-      "spread_steam_home": 0.0,
-      "total_steam": -1.0,
+      "spread_steam_home": -1.0,
+      "total_steam": -2.0,
       "venue_name": "Littlejohn Coliseum",
       "venue_city": "Clemson",
       "venue_state": "SC",
@@ -10512,36 +10517,36 @@
         "postseason_regime": "REGULAR",
         "fair_home_sp": 11.43,
         "fair_home_bd": 13.12,
-        "vegas_home_sp": 10.5,
-        "fair_tot": 137.0,
-        "fair_tot_bd": 137.0,
-        "vegas_tot": 139.5,
+        "vegas_home_sp": 9.5,
+        "fair_tot": 138.9,
+        "fair_tot_bd": 138.9,
+        "vegas_tot": 138.5,
         "lg_ppp100": 107.93,
         "lg_pace": 68.4,
         "lg_sec": 16.84,
         "proj_poss": 66.1,
-        "poss_asym": 65.3,
+        "poss_asym": 66.2,
         "slow_pace": 66.0,
         "pick_home": false,
         "pick_team": "UVA",
-        "pick_line": -10.5,
+        "pick_line": -9.5,
         "pick_fair": -11.43,
-        "sp_win_prob": 0.5204,
-        "sp_ev_pct": -0.64,
+        "sp_win_prob": 0.5262,
+        "sp_ev_pct": 0.46,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "HOT_STREAK_VETO",
         "conv_label": "HOT-STREAK VETO (3+W Chalk)",
         "conv_priority": 0.0,
         "hot_streak_veto": true,
         "reverse_steam_veto": false,
-        "steam_for_pick": 0.0,
+        "steam_for_pick": -1.0,
         "pz_edge_home": -2.204,
         "is_mature": true,
         "min_gp": 13,
         "is_conf_play": true,
-        "tot_dir": "U",
-        "tot_win_prob": 0.5511,
-        "tot_ev_pct": 5.2,
+        "tot_dir": "O",
+        "tot_win_prob": 0.5045,
+        "tot_ev_pct": -3.68,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -10550,21 +10555,21 @@
         "tot_is_gold_mine": false,
         "tot_is_apex_stack": false,
         "safe_cushion": {
-          "alt_line": -6.5,
+          "alt_line": -5.5,
           "alt_odds": -185,
-          "alt_prob_pct": 68.7,
-          "alt_ev_pct": 5.78,
-          "alt_label": "Alt -6.5 (-185)"
+          "alt_prob_pct": 70.7,
+          "alt_ev_pct": 8.86,
+          "alt_label": "Alt -5.5 (-185)"
         }
       },
       "props_board": [
         {
-          "player": "CLEM Spread (+10.5)",
+          "player": "CLEM Spread (+9.5)",
           "team": "CLEM",
           "market_type": "spread",
           "is_home_spread": true,
           "is_away_player": false,
-          "base_line": 10.5,
+          "base_line": 9.5,
           "open_line": 10.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -10586,12 +10591,12 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "UVA Spread (-10.5)",
+          "player": "UVA Spread (-9.5)",
           "team": "UVA",
           "market_type": "spread",
           "is_home_spread": false,
           "is_away_player": true,
-          "base_line": -10.5,
+          "base_line": -9.5,
           "open_line": -10.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -10613,11 +10618,11 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "UVA@CLEM Total (U 139.5)",
+          "player": "UVA@CLEM Total (O 138.5)",
           "team": "CLEM",
           "market_type": "total",
           "is_away_player": false,
-          "base_line": 139.5,
+          "base_line": 138.5,
           "open_line": 140.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -10637,25 +10642,25 @@
           "conv_priority": 0.0
         },
         {
-          "player": "CLEM ML (+485)",
+          "player": "CLEM ML (+459)",
           "team": "CLEM",
           "market_type": "moneyline",
           "is_away_player": false,
           "base_line": 0.0,
-          "base_odds_over": 485,
-          "base_odds_under": -650,
+          "base_odds_over": 459,
+          "base_odds_under": -610,
           "is_underdog": true,
           "divergence_quarantined": false,
           "tier_badge": ""
         },
         {
-          "player": "UVA ML (-650)",
+          "player": "UVA ML (-610)",
           "team": "UVA",
           "market_type": "moneyline",
           "is_away_player": true,
           "base_line": 0.0,
-          "base_odds_over": -650,
-          "base_odds_under": 485,
+          "base_odds_over": -610,
+          "base_odds_under": 459,
           "is_underdog": false,
           "divergence_quarantined": false,
           "tier_badge": ""
@@ -10663,7 +10668,7 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Don't pay the hot-streak tax on Virginia -10.5",
+          "headline": "Don't pay the hot-streak tax on Virginia -9.5",
           "mode": "warn",
           "bullets": [
             {
@@ -10684,12 +10689,12 @@
           ]
         },
         "total": {
-          "headline": "Slight Under 139.5 tilt \u2014 staying in TEASE",
+          "headline": "Pinned right on 138.5 \u2014 coin-flip Over",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Clock & rhythm",
-              "text": "Fair total lands at 137.0 vs. 139.5 posted (2.5 pts below). Expect a controlled tempo (~66 trips: Virginia 68, Clemson 66).",
+              "text": "Fair total lands at 138.9 vs. 138.5 posted (0.4 pts above). Expect a controlled tempo (~66 trips: Virginia 68, Clemson 66).",
               "tone": "cyan"
             },
             {
@@ -10700,12 +10705,12 @@
           ]
         },
         "moneyline": {
-          "headline": "Outright call: Virginia (-650)",
+          "headline": "Outright call: Virginia (-610)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Straight-up read",
-              "text": "We have Virginia winning outright by ~11.4 pts behind Sam Lewis (16.1 ppg), against -650 (87% break-even) at the window.",
+              "text": "We have Virginia winning outright by ~11.4 pts behind Sam Lewis (16.1 ppg), against -610 (86% break-even) at the window.",
               "tone": "cyan"
             },
             {
@@ -10721,7 +10726,7 @@
       "game_id": "NCAAB_SYR_FSU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T18:15:49Z",
+      "locked_at_utc": "2026-12-28T19:15:24Z",
       "away_team": "SYR",
       "home_team": "FSU",
       "away_full_name": "syracuse orange",
@@ -10735,8 +10740,8 @@
       "odds_source": "thescore",
       "open_home_sp": -1.5,
       "open_tot": 160.5,
-      "spread_steam_home": 3.0,
-      "total_steam": -3.0,
+      "spread_steam_home": 0.0,
+      "total_steam": -4.0,
       "venue_name": "Donald L. Tucker Center",
       "venue_city": "Tallahassee",
       "venue_state": "FL",
@@ -11421,37 +11426,37 @@
       "v250_model": {
         "postseason_regime": "REGULAR",
         "fair_home_sp": 1.66,
-        "fair_home_bd": 2.56,
-        "vegas_home_sp": 1.5,
-        "fair_tot": 155.8,
-        "fair_tot_bd": 155.8,
-        "vegas_tot": 157.5,
+        "fair_home_bd": 2.8,
+        "vegas_home_sp": -1.5,
+        "fair_tot": 157.8,
+        "fair_tot_bd": 157.8,
+        "vegas_tot": 156.5,
         "lg_ppp100": 107.93,
         "lg_pace": 68.4,
         "lg_sec": 16.84,
         "proj_poss": 70.4,
-        "poss_asym": 69.6,
+        "poss_asym": 70.5,
         "slow_pace": 68.1,
         "pick_home": false,
         "pick_team": "SYR",
-        "pick_line": -1.5,
+        "pick_line": 1.5,
         "pick_fair": -1.66,
-        "sp_win_prob": 0.5035,
-        "sp_ev_pct": -3.87,
+        "sp_win_prob": 0.5429,
+        "sp_ev_pct": 3.64,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "HOT_STREAK_VETO",
         "conv_label": "HOT-STREAK VETO (3+W Chalk)",
         "conv_priority": 0.0,
         "hot_streak_veto": true,
         "reverse_steam_veto": false,
-        "steam_for_pick": 3.0,
+        "steam_for_pick": 0.0,
         "pz_edge_home": 0.354,
         "is_mature": true,
         "min_gp": 13,
         "is_conf_play": true,
-        "tot_dir": "U",
-        "tot_win_prob": 0.5348,
-        "tot_ev_pct": 2.1,
+        "tot_dir": "O",
+        "tot_win_prob": 0.5147,
+        "tot_ev_pct": -1.75,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -11460,21 +11465,21 @@
         "tot_is_gold_mine": false,
         "tot_is_apex_stack": false,
         "safe_cushion": {
-          "alt_line": 2.5,
+          "alt_line": 5.5,
           "alt_odds": -185,
-          "alt_prob_pct": 61.0,
-          "alt_ev_pct": -6.1,
-          "alt_label": "Alt +2.5 (-185)"
+          "alt_prob_pct": 72.0,
+          "alt_ev_pct": 10.9,
+          "alt_label": "Alt +5.5 (-185)"
         }
       },
       "props_board": [
         {
-          "player": "FSU Spread (+1.5)",
+          "player": "FSU Spread (-1.5)",
           "team": "FSU",
           "market_type": "spread",
           "is_home_spread": true,
           "is_away_player": false,
-          "base_line": 1.5,
+          "base_line": -1.5,
           "open_line": -1.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -11496,12 +11501,12 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "SYR Spread (-1.5)",
+          "player": "SYR Spread (+1.5)",
           "team": "SYR",
           "market_type": "spread",
           "is_home_spread": false,
           "is_away_player": true,
-          "base_line": -1.5,
+          "base_line": 1.5,
           "open_line": 1.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -11523,11 +11528,11 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "SYR@FSU Total (U 157.5)",
+          "player": "SYR@FSU Total (O 156.5)",
           "team": "FSU",
           "market_type": "total",
           "is_away_player": false,
-          "base_line": 157.5,
+          "base_line": 156.5,
           "open_line": 160.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -11547,25 +11552,25 @@
           "conv_priority": 0.0
         },
         {
-          "player": "FSU ML (-101)",
+          "player": "FSU ML (-104)",
           "team": "FSU",
           "market_type": "moneyline",
           "is_away_player": false,
           "base_line": 0.0,
-          "base_odds_over": -101,
-          "base_odds_under": -120,
+          "base_odds_over": -104,
+          "base_odds_under": -116,
           "is_underdog": false,
           "divergence_quarantined": false,
           "tier_badge": ""
         },
         {
-          "player": "SYR ML (-120)",
+          "player": "SYR ML (-116)",
           "team": "SYR",
           "market_type": "moneyline",
           "is_away_player": true,
           "base_line": 0.0,
-          "base_odds_over": -120,
-          "base_odds_under": -101,
+          "base_odds_over": -116,
+          "base_odds_under": -104,
           "is_underdog": false,
           "divergence_quarantined": false,
           "tier_badge": ""
@@ -11573,7 +11578,7 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Don't pay the hot-streak tax on Syracuse -1.5",
+          "headline": "Don't pay the hot-streak tax on Syracuse +1.5",
           "mode": "warn",
           "bullets": [
             {
@@ -11594,12 +11599,12 @@
           ]
         },
         "total": {
-          "headline": "Slight Under 157.5 tilt \u2014 staying in TEASE",
+          "headline": "Slight Over 156.5 tilt \u2014 staying in TEASE",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Possession math",
-              "text": "Fair total lands at 155.8 vs. 157.5 posted (1.7 pts below). Expect a controlled tempo (~70 trips: Syracuse 68, Florida State 71).",
+              "text": "Fair total lands at 157.8 vs. 156.5 posted (1.3 pts above). Expect a controlled tempo (~70 trips: Syracuse 68, Florida State 71).",
               "tone": "cyan"
             },
             {
@@ -11610,12 +11615,12 @@
           ]
         },
         "moneyline": {
-          "headline": "Outright call: Syracuse (-120)",
+          "headline": "Outright call: Syracuse (-116)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Straight-up read",
-              "text": "We have Syracuse winning outright by ~1.7 pts behind Ryan Moesch (13.3 ppg, 6.6 apg), against -120 (55% break-even) at the window.",
+              "text": "We have Syracuse winning outright by ~1.7 pts behind Ryan Moesch (13.3 ppg, 6.6 apg), against -116 (54% break-even) at the window.",
               "tone": "cyan"
             },
             {
@@ -11631,7 +11636,7 @@
       "game_id": "NCAAB_NCST_MIA_20261230",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T18:15:49Z",
+      "locked_at_utc": "2026-12-28T19:15:24Z",
       "away_team": "NCST",
       "home_team": "MIA",
       "away_full_name": "north carolina state wolfpack",
@@ -12325,21 +12330,21 @@
         "fair_home_sp": -7.96,
         "fair_home_bd": -8.7,
         "vegas_home_sp": -10.5,
-        "fair_tot": 150.6,
-        "fair_tot_bd": 150.6,
+        "fair_tot": 153.6,
+        "fair_tot_bd": 153.6,
         "vegas_tot": 155.5,
         "lg_ppp100": 107.93,
         "lg_pace": 68.4,
         "lg_sec": 16.84,
         "proj_poss": 68.0,
-        "poss_asym": 66.7,
+        "poss_asym": 68.0,
         "slow_pace": 66.1,
         "pick_home": false,
         "pick_team": "NCST",
         "pick_line": 10.5,
         "pick_fair": 7.96,
-        "sp_win_prob": 0.5556,
-        "sp_ev_pct": 6.08,
+        "sp_win_prob": 0.5345,
+        "sp_ev_pct": 2.04,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "TEASE",
         "conv_label": "",
@@ -12352,8 +12357,8 @@
         "min_gp": 14,
         "is_conf_play": true,
         "tot_dir": "U",
-        "tot_win_prob": 0.5991,
-        "tot_ev_pct": 14.38,
+        "tot_win_prob": 0.5214,
+        "tot_ev_pct": -0.46,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -12491,12 +12496,12 @@
           ]
         },
         "total": {
-          "headline": "Pace leans Under 155.5 (150.6 fair)",
+          "headline": "Pace leans Under 155.5 (153.6 fair)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Clock & rhythm",
-              "text": "Fair total lands at 150.6 vs. 155.5 posted (4.9 pts below). Expect a controlled tempo (~68 trips: North Carolina State 66, Miami 70).",
+              "text": "Fair total lands at 153.6 vs. 155.5 posted (1.9 pts below). Expect a controlled tempo (~68 trips: North Carolina State 66, Miami 70).",
               "tone": "cyan"
             },
             {
@@ -12528,7 +12533,7 @@
       "game_id": "NCAAB_SDSU_UCLA_20261230",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T18:15:49Z",
+      "locked_at_utc": "2026-12-28T19:15:24Z",
       "away_team": "SDSU",
       "home_team": "UCLA",
       "away_full_name": "san diego state aztecs",
@@ -13222,21 +13227,21 @@
         "fair_home_sp": -5.69,
         "fair_home_bd": -6.53,
         "vegas_home_sp": -9.5,
-        "fair_tot": 148.8,
-        "fair_tot_bd": 148.8,
+        "fair_tot": 149.7,
+        "fair_tot_bd": 149.7,
         "vegas_tot": 148.5,
         "lg_ppp100": 107.93,
         "lg_pace": 68.4,
         "lg_sec": 16.84,
         "proj_poss": 68.7,
-        "poss_asym": 68.7,
+        "poss_asym": 69.1,
         "slow_pace": 68.5,
         "pick_home": false,
         "pick_team": "SDSU",
         "pick_line": 9.5,
         "pick_fair": 5.69,
-        "sp_win_prob": 0.583,
-        "sp_ev_pct": 11.31,
+        "sp_win_prob": 0.5516,
+        "sp_ev_pct": 5.31,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "TEASE",
         "conv_label": "",
@@ -13249,8 +13254,8 @@
         "min_gp": 12,
         "is_conf_play": false,
         "tot_dir": "O",
-        "tot_win_prob": 0.5061,
-        "tot_ev_pct": -3.37,
+        "tot_win_prob": 0.5135,
+        "tot_ev_pct": -1.96,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -13388,12 +13393,12 @@
           ]
         },
         "total": {
-          "headline": "Pinned right on 148.5 \u2014 coin-flip Over",
+          "headline": "Slight Over 148.5 tilt \u2014 staying in TEASE",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Clock & rhythm",
-              "text": "Fair total lands at 148.8 vs. 148.5 posted (0.3 pts above). Expect a controlled tempo (~69 trips: San Diego State 69, UCLA 68).",
+              "text": "Fair total lands at 149.7 vs. 148.5 posted (1.2 pts above). Expect a controlled tempo (~69 trips: San Diego State 69, UCLA 68).",
               "tone": "cyan"
             },
             {
@@ -13492,7 +13497,8 @@
           "clv_pts": 3.0,
           "result_bd": "MISS",
           "floor_miss_by": 5.5,
-          "ceiling_miss_by": 14.5
+          "ceiling_miss_by": 14.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "MUR",
@@ -13585,7 +13591,8 @@
           "miss_by_pts": 0.0,
           "result_bd": "HIT",
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "TAMU",
@@ -13681,7 +13688,8 @@
           "miss_by_pts": 15.5,
           "result_bd": "MISS",
           "floor_miss_by": 10.5,
-          "ceiling_miss_by": 19.5
+          "ceiling_miss_by": 19.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "WAG",
@@ -13777,7 +13785,8 @@
           "miss_by_pts": 3.5,
           "result_bd": "MISS",
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 7.5
+          "ceiling_miss_by": 7.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UAB",
@@ -13873,7 +13882,8 @@
           "miss_by_pts": 17.5,
           "result_bd": "MISS",
           "floor_miss_by": 12.5,
-          "ceiling_miss_by": 21.5
+          "ceiling_miss_by": 21.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UND",
@@ -13969,7 +13979,8 @@
           "miss_by_pts": 0.0,
           "result_bd": "HIT",
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "HOW",
@@ -14065,7 +14076,8 @@
           "miss_by_pts": 16.5,
           "result_bd": "MISS",
           "floor_miss_by": 11.5,
-          "ceiling_miss_by": 20.5
+          "ceiling_miss_by": 20.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "IOWA",
@@ -14161,7 +14173,8 @@
           "miss_by_pts": 0.0,
           "result_bd": "HIT",
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UCD",
@@ -14252,7 +14265,8 @@
           "clv_pts": 2.0,
           "result_bd": "MISS",
           "floor_miss_by": 9.5,
-          "ceiling_miss_by": 18.5
+          "ceiling_miss_by": 18.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "OU",
@@ -14340,7 +14354,8 @@
           "clv_pts": 4.0,
           "result_bd": "MISS",
           "floor_miss_by": 19.5,
-          "ceiling_miss_by": 28.5
+          "ceiling_miss_by": 28.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "ORST",
@@ -14445,7 +14460,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "CLT",
@@ -14690,7 +14706,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 0.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 4.5
+          "ceiling_miss_by": 4.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "IND",
@@ -14935,7 +14952,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "FLA",
@@ -15180,7 +15198,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 32.5,
           "floor_miss_by": 27.5,
-          "ceiling_miss_by": 36.5
+          "ceiling_miss_by": 36.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "LSU",
@@ -15425,7 +15444,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 8.5,
           "floor_miss_by": 3.5,
-          "ceiling_miss_by": 12.5
+          "ceiling_miss_by": 12.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "VAN",
@@ -15670,7 +15690,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 19.5,
           "floor_miss_by": 14.5,
-          "ceiling_miss_by": 23.5
+          "ceiling_miss_by": 23.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "CAM",
@@ -15915,7 +15936,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "DAV",
@@ -16160,7 +16182,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 18.5,
           "floor_miss_by": 13.5,
-          "ceiling_miss_by": 22.5
+          "ceiling_miss_by": 22.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "RICH",
@@ -16405,7 +16428,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "VAL",
@@ -16650,7 +16674,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 12.5,
           "floor_miss_by": 7.5,
-          "ceiling_miss_by": 16.5
+          "ceiling_miss_by": 16.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "BEL",
@@ -16895,7 +16920,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 26.5,
           "floor_miss_by": 21.5,
-          "ceiling_miss_by": 30.5
+          "ceiling_miss_by": 30.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "SIU",
@@ -17140,7 +17166,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 35.5,
           "floor_miss_by": 30.5,
-          "ceiling_miss_by": 39.5
+          "ceiling_miss_by": 39.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UCR",
@@ -17406,7 +17433,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "PEPP",
@@ -17651,7 +17679,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 32.5,
           "floor_miss_by": 27.5,
-          "ceiling_miss_by": 36.5
+          "ceiling_miss_by": 36.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UCSB",
@@ -17896,7 +17925,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "STMC",
@@ -18141,7 +18171,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "UNM",
@@ -18374,7 +18405,8 @@
           "miss_by_pts": 0.0,
           "result_bd": "HIT",
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "LIB",
@@ -18470,7 +18502,8 @@
           "miss_by_pts": 0.0,
           "result_bd": "HIT",
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "NEB",
@@ -18566,7 +18599,8 @@
           "miss_by_pts": 15.5,
           "result_bd": "MISS",
           "floor_miss_by": 10.5,
-          "ceiling_miss_by": 19.5
+          "ceiling_miss_by": 19.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "DUKE",
@@ -18662,7 +18696,8 @@
           "miss_by_pts": 0.0,
           "result_bd": "HIT",
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.5
+          "ceiling_miss_by": 0.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "HCU",
@@ -18770,7 +18805,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "FAU",
@@ -19015,7 +19051,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 2.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 6.5
+          "ceiling_miss_by": 6.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "COFC",
@@ -19260,7 +19297,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 7.5,
           "floor_miss_by": 2.5,
-          "ceiling_miss_by": 11.5
+          "ceiling_miss_by": 11.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "KSU",
@@ -19505,7 +19543,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "NEV",
@@ -19771,7 +19810,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 32.5,
           "floor_miss_by": 27.5,
-          "ceiling_miss_by": 36.5
+          "ceiling_miss_by": 36.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "BING",
@@ -20016,7 +20056,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 11.5,
           "floor_miss_by": 6.5,
-          "ceiling_miss_by": 15.5
+          "ceiling_miss_by": 15.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "STBK",
@@ -20261,7 +20302,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "SDST",
@@ -20506,7 +20548,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "FDU",
@@ -20751,7 +20794,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 2.5
+          "ceiling_miss_by": 2.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "PITT",
@@ -20996,7 +21040,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 10.5,
           "floor_miss_by": 5.5,
-          "ceiling_miss_by": 14.5
+          "ceiling_miss_by": 14.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "SPU",
@@ -21241,7 +21286,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "TULN",
@@ -21486,7 +21532,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 9.5,
           "floor_miss_by": 4.5,
-          "ceiling_miss_by": 13.5
+          "ceiling_miss_by": 13.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "WICH",
@@ -21731,7 +21778,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 37.5,
           "floor_miss_by": 32.5,
-          "ceiling_miss_by": 41.5
+          "ceiling_miss_by": 41.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "AF",
@@ -21976,7 +22024,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "ISU",
@@ -22221,7 +22270,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 26.5,
           "floor_miss_by": 21.5,
-          "ceiling_miss_by": 30.5
+          "ceiling_miss_by": 30.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "STAN",
@@ -22466,7 +22516,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 26.5,
           "floor_miss_by": 21.5,
-          "ceiling_miss_by": 30.5
+          "ceiling_miss_by": 30.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "PAC",
@@ -22711,7 +22762,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 3.5
+          "ceiling_miss_by": 3.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "MSU",
@@ -22956,7 +23008,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "ARIZ",
@@ -23201,7 +23254,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 2.5
+          "ceiling_miss_by": 2.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "SCAR",
@@ -23446,7 +23500,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 8.5,
           "floor_miss_by": 3.5,
-          "ceiling_miss_by": 12.5
+          "ceiling_miss_by": 12.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "HALL",
@@ -23691,7 +23746,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 12.5,
           "floor_miss_by": 7.5,
-          "ceiling_miss_by": 16.5
+          "ceiling_miss_by": 16.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "KAN",
@@ -23936,7 +23992,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.5
+          "ceiling_miss_by": 0.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "PROV",
@@ -24181,7 +24238,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "MIOH",
@@ -24426,7 +24484,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 16.5,
           "floor_miss_by": 11.5,
-          "ceiling_miss_by": 20.5
+          "ceiling_miss_by": 20.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "MUR",
@@ -24671,7 +24730,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "PENN",
@@ -24916,7 +24976,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "URI",
@@ -25161,7 +25222,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.5
+          "ceiling_miss_by": 0.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "TNTC",
@@ -25406,7 +25468,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 22.5,
           "floor_miss_by": 17.5,
-          "ceiling_miss_by": 26.5
+          "ceiling_miss_by": 26.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "LOU",
@@ -25651,7 +25714,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 16.5,
           "floor_miss_by": 11.5,
-          "ceiling_miss_by": 20.5
+          "ceiling_miss_by": 20.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "AKR",
@@ -25896,7 +25960,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 1.5
+          "ceiling_miss_by": 1.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "OHIO",
@@ -26141,7 +26206,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UTC",
@@ -26407,7 +26473,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 7.5,
           "floor_miss_by": 2.5,
-          "ceiling_miss_by": 11.5
+          "ceiling_miss_by": 11.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "USF",
@@ -26652,7 +26719,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "WRST",
@@ -26897,7 +26965,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "ARST",
@@ -27142,7 +27211,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 15.5,
           "floor_miss_by": 10.5,
-          "ceiling_miss_by": 19.5
+          "ceiling_miss_by": 19.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "RICE",
@@ -27387,7 +27457,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 7.5,
           "floor_miss_by": 2.5,
-          "ceiling_miss_by": 11.5
+          "ceiling_miss_by": 11.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "NIU",
@@ -27632,7 +27703,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 12.5,
           "floor_miss_by": 7.5,
-          "ceiling_miss_by": 16.5
+          "ceiling_miss_by": 16.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "JMU",
@@ -27898,7 +27970,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 1.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 5.5
+          "ceiling_miss_by": 5.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "KC",
@@ -28143,7 +28216,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 25.5,
           "floor_miss_by": 20.5,
-          "ceiling_miss_by": 29.5
+          "ceiling_miss_by": 29.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "VCU",
@@ -28388,7 +28462,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 3.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 7.5
+          "ceiling_miss_by": 7.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "SMU",
@@ -28633,7 +28708,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "WVU",
@@ -28878,7 +28954,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 32.5,
           "floor_miss_by": 27.5,
-          "ceiling_miss_by": 36.5
+          "ceiling_miss_by": 36.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "APP",
@@ -29123,7 +29200,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "AUB",
@@ -29368,7 +29446,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.5
+          "ceiling_miss_by": 0.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "ETSU",
@@ -29613,7 +29692,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 11.5,
           "floor_miss_by": 6.5,
-          "ceiling_miss_by": 15.5
+          "ceiling_miss_by": 15.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "FUR",
@@ -29858,7 +29938,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 11.5,
           "floor_miss_by": 6.5,
-          "ceiling_miss_by": 15.5
+          "ceiling_miss_by": 15.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "MRSH",
@@ -30103,7 +30184,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 1.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 5.5
+          "ceiling_miss_by": 5.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "FRES",
@@ -30348,7 +30430,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "UCLA",
@@ -30593,7 +30676,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 17.5,
           "floor_miss_by": 12.5,
-          "ceiling_miss_by": 21.5
+          "ceiling_miss_by": 21.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "VT",
@@ -30838,7 +30922,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "TROY",
@@ -31083,7 +31168,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 9.5,
           "floor_miss_by": 4.5,
-          "ceiling_miss_by": 13.5
+          "ceiling_miss_by": 13.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "SAM",
@@ -31349,7 +31435,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 6.5,
           "floor_miss_by": 1.5,
-          "ceiling_miss_by": 10.5
+          "ceiling_miss_by": 10.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "PUR",
@@ -31594,7 +31681,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "ODU",
@@ -31839,7 +31927,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "LIB",
@@ -32084,7 +32173,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 13.5,
           "floor_miss_by": 8.5,
-          "ceiling_miss_by": 17.5
+          "ceiling_miss_by": 17.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "GW",
@@ -32329,7 +32419,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "MARQ",
@@ -32574,7 +32665,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "MISS",
@@ -32819,7 +32911,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 1.5
+          "ceiling_miss_by": 1.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "SHSU",
@@ -33064,7 +33157,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 39.5,
           "floor_miss_by": 34.5,
-          "ceiling_miss_by": 43.5
+          "ceiling_miss_by": 43.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "CARK",
@@ -33309,7 +33403,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 13.5,
           "floor_miss_by": 8.5,
-          "ceiling_miss_by": 17.5
+          "ceiling_miss_by": 17.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "CREI",
@@ -33554,7 +33649,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "WYO",
@@ -33799,7 +33895,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "SJU",
@@ -34044,7 +34141,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "USU",
@@ -34289,7 +34387,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "LMU",
@@ -34534,7 +34633,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "BYU",
@@ -34779,7 +34879,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 3.5
+          "ceiling_miss_by": 3.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "BAY",
@@ -35024,7 +35125,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 14.5,
           "floor_miss_by": 9.5,
-          "ceiling_miss_by": 18.5
+          "ceiling_miss_by": 18.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "SDAK",
@@ -35269,7 +35371,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 4.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 8.5
+          "ceiling_miss_by": 8.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "SBU",
@@ -35514,7 +35617,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "MASS",
@@ -35759,7 +35863,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "ACU",
@@ -36004,7 +36109,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "JOES",
@@ -36249,7 +36355,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 18.5,
           "floor_miss_by": 13.5,
-          "ceiling_miss_by": 22.5
+          "ceiling_miss_by": 22.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "FGCU",
@@ -36494,7 +36601,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "HAMP",
@@ -36739,7 +36847,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 3.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 7.5
+          "ceiling_miss_by": 7.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "PRES",
@@ -36984,7 +37093,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "UNCW",
@@ -37229,7 +37339,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 4.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 8.5
+          "ceiling_miss_by": 8.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "WGA",
@@ -37474,7 +37585,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 31.5,
           "floor_miss_by": 26.5,
-          "ceiling_miss_by": 35.5
+          "ceiling_miss_by": 35.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "PSU",
@@ -37719,7 +37831,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 11.5,
           "floor_miss_by": 6.5,
-          "ceiling_miss_by": 15.5
+          "ceiling_miss_by": 15.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "TXST",
@@ -37964,7 +38077,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "APSU",
@@ -38209,7 +38323,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "LONG",
@@ -38454,7 +38569,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 14.5,
           "floor_miss_by": 9.5,
-          "ceiling_miss_by": 18.5
+          "ceiling_miss_by": 18.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "QUC",
@@ -38720,7 +38836,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 2.5
+          "ceiling_miss_by": 2.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "TNST",
@@ -38965,7 +39082,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "UNM",
@@ -39210,7 +39328,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 3.5
+          "ceiling_miss_by": 3.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "USC",
@@ -39455,7 +39574,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 2.5
+          "ceiling_miss_by": 2.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "LAM",
@@ -39721,7 +39841,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "MCN",
@@ -39966,7 +40087,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 8.5,
           "floor_miss_by": 3.5,
-          "ceiling_miss_by": 12.5
+          "ceiling_miss_by": 12.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "TCU",
@@ -40211,7 +40333,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UIW",
@@ -40456,7 +40579,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "LIP",
@@ -40701,7 +40825,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 1.5
+          "ceiling_miss_by": 1.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "RGV",
@@ -40946,7 +41071,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "ETAM",
@@ -41191,7 +41317,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 12.5,
           "floor_miss_by": 7.5,
-          "ceiling_miss_by": 16.5
+          "ceiling_miss_by": 16.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UTA",
@@ -41436,7 +41563,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "HCU",
@@ -41681,7 +41809,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 27.5,
           "floor_miss_by": 22.5,
-          "ceiling_miss_by": 31.5
+          "ceiling_miss_by": 31.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UNC",
@@ -41926,7 +42055,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "BTLR",
@@ -42171,7 +42301,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "GMU",
@@ -42416,7 +42547,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 1.5
+          "ceiling_miss_by": 1.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "DREX",
@@ -42661,7 +42793,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 12.5,
           "floor_miss_by": 7.5,
-          "ceiling_miss_by": 16.5
+          "ceiling_miss_by": 16.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UNCA",
@@ -42906,7 +43039,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "SEA",
@@ -43151,7 +43285,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 11.5,
           "floor_miss_by": 6.5,
-          "ceiling_miss_by": 15.5
+          "ceiling_miss_by": 15.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "RUTG",
@@ -43396,7 +43531,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 18.5,
           "floor_miss_by": 13.5,
-          "ceiling_miss_by": 22.5
+          "ceiling_miss_by": 22.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "OKST",
@@ -43641,7 +43777,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 2.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 6.5
+          "ceiling_miss_by": 6.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "HOU",
@@ -43886,7 +44023,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 5.5,
           "floor_miss_by": 0.5,
-          "ceiling_miss_by": 9.5
+          "ceiling_miss_by": 9.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UML",
@@ -44131,7 +44269,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 56.5,
           "floor_miss_by": 51.5,
-          "ceiling_miss_by": 60.5
+          "ceiling_miss_by": 60.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "DEL",
@@ -44376,7 +44515,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UNH",
@@ -44643,7 +44783,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 1.5
+          "ceiling_miss_by": 1.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "FOR",
@@ -44889,7 +45030,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 22.5,
           "floor_miss_by": 17.5,
-          "ceiling_miss_by": 26.5
+          "ceiling_miss_by": 26.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "MINN",
@@ -45135,7 +45277,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UGA",
@@ -45402,7 +45545,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 1.5
+          "ceiling_miss_by": 1.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "NDSU",
@@ -45648,7 +45792,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 2.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 6.5
+          "ceiling_miss_by": 6.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "DART",
@@ -45894,7 +46039,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "DUQ",
@@ -46139,7 +46285,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 8.5,
           "floor_miss_by": 3.5,
-          "ceiling_miss_by": 12.5
+          "ceiling_miss_by": 12.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "FIU",
@@ -46385,7 +46532,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 17.5,
           "floor_miss_by": 12.5,
-          "ceiling_miss_by": 21.5
+          "ceiling_miss_by": 21.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "RMU",
@@ -46631,7 +46779,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "STL",
@@ -46883,7 +47032,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 2.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 6.5
+          "ceiling_miss_by": 6.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "CAL",
@@ -47135,7 +47285,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "NEB",
@@ -47387,7 +47538,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "TENN",
@@ -47639,7 +47791,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "HARV",
@@ -47891,7 +48044,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UNT",
@@ -48143,7 +48297,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "ORE",
@@ -48395,7 +48550,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 0.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 4.5
+          "ceiling_miss_by": 4.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "CSUF",
@@ -48647,7 +48803,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "CSU",
@@ -48903,7 +49060,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "MSM",
@@ -49159,7 +49317,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 3.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 7.5
+          "ceiling_miss_by": 7.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "ASU",
@@ -49415,7 +49574,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 33.5,
           "floor_miss_by": 28.5,
-          "ceiling_miss_by": 37.5
+          "ceiling_miss_by": 37.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "NEV",
@@ -49671,7 +49831,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 5.5,
           "floor_miss_by": 0.5,
-          "ceiling_miss_by": 9.5
+          "ceiling_miss_by": 9.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UTEP",
@@ -49927,7 +50088,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 1.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 5.5
+          "ceiling_miss_by": 5.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UCI",
@@ -50203,7 +50365,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 20.5,
           "floor_miss_by": 15.5,
-          "ceiling_miss_by": 24.5
+          "ceiling_miss_by": 24.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "SIE",
@@ -50448,7 +50611,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "CIN",
@@ -50693,7 +50857,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 3.5
+          "ceiling_miss_by": 3.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "BC",
@@ -50960,7 +51125,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 11.5,
           "floor_miss_by": 6.5,
-          "ceiling_miss_by": 15.5
+          "ceiling_miss_by": 15.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "UVA",
@@ -51212,7 +51378,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 23.5,
           "floor_miss_by": 18.5,
-          "ceiling_miss_by": 27.5
+          "ceiling_miss_by": 27.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "ILL",
@@ -51468,7 +51635,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 37.5,
           "floor_miss_by": 32.5,
-          "ceiling_miss_by": 41.5
+          "ceiling_miss_by": 41.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "AF",
@@ -51724,7 +51892,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 16.5,
           "floor_miss_by": 11.5,
-          "ceiling_miss_by": 20.5
+          "ceiling_miss_by": 20.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "KC",
@@ -51980,7 +52149,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 16.5,
           "floor_miss_by": 11.5,
-          "ceiling_miss_by": 20.5
+          "ceiling_miss_by": 20.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "MICH",
@@ -52236,7 +52406,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "TLSA",
@@ -52492,7 +52663,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 1.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 5.5
+          "ceiling_miss_by": 5.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "VAN",
@@ -52748,7 +52920,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "BSU",
@@ -53004,7 +53177,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 10.5,
           "floor_miss_by": 5.5,
-          "ceiling_miss_by": 14.5
+          "ceiling_miss_by": 14.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "ISU",
@@ -53260,7 +53434,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 17.5,
           "floor_miss_by": 12.5,
-          "ceiling_miss_by": 21.5
+          "ceiling_miss_by": 21.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "VT",
@@ -53516,7 +53691,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 9.5,
           "floor_miss_by": 4.5,
-          "ceiling_miss_by": 13.5
+          "ceiling_miss_by": 13.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "USU",
@@ -53772,7 +53948,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 8.5,
           "floor_miss_by": 3.5,
-          "ceiling_miss_by": 12.5
+          "ceiling_miss_by": 12.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "IOWA",
@@ -54028,7 +54205,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.5
+          "ceiling_miss_by": 0.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UNI",
@@ -54284,7 +54462,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "COR",
@@ -54540,7 +54719,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "DUKE",
@@ -54796,7 +54976,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.5
+          "ceiling_miss_by": 0.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "PEPP",
@@ -55052,7 +55233,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "PITT",
@@ -55308,7 +55490,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "WICH",
@@ -55564,7 +55747,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "SDST",
@@ -55820,7 +56004,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 2.5
+          "ceiling_miss_by": 2.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "KSU",
@@ -56076,7 +56261,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 3.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 7.5
+          "ceiling_miss_by": 7.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "ORST",
@@ -56332,7 +56518,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UNC",
@@ -56588,7 +56775,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 1.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 5.5
+          "ceiling_miss_by": 5.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "ARIZ",
@@ -56844,7 +57032,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 2.5
+          "ceiling_miss_by": 2.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "ILST",
@@ -57121,7 +57310,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "PUR",
@@ -57377,7 +57567,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UIW",
@@ -57633,7 +57824,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 14.5,
           "floor_miss_by": 9.5,
-          "ceiling_miss_by": 18.5
+          "ceiling_miss_by": 18.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "MIA",
@@ -57889,7 +58081,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 7.5,
           "floor_miss_by": 2.5,
-          "ceiling_miss_by": 11.5
+          "ceiling_miss_by": 11.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "APP",
@@ -58145,7 +58338,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 3.5
+          "ceiling_miss_by": 3.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "MRMK",
@@ -58401,7 +58595,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "TAMU",
@@ -58678,7 +58873,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "KENT",
@@ -58934,7 +59130,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 1.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 5.5
+          "ceiling_miss_by": 5.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "ND",
@@ -59190,7 +59387,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 29.5,
           "floor_miss_by": 24.5,
-          "ceiling_miss_by": 33.5
+          "ceiling_miss_by": 33.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "UAB",
@@ -59446,7 +59644,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 9.5,
           "floor_miss_by": 4.5,
-          "ceiling_miss_by": 13.5
+          "ceiling_miss_by": 13.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "FGCU",
@@ -59702,7 +59901,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "HOF",
@@ -59958,7 +60158,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 9.5,
           "floor_miss_by": 4.5,
-          "ceiling_miss_by": 13.5
+          "ceiling_miss_by": 13.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "FLA",
@@ -60214,7 +60415,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 5.5,
           "floor_miss_by": 0.5,
-          "ceiling_miss_by": 9.5
+          "ceiling_miss_by": 9.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "HPU",
@@ -60470,7 +60672,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "RICH",
@@ -60726,7 +60929,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "UNA",
@@ -60982,7 +61186,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "QUC",
@@ -61238,7 +61443,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 16.5,
           "floor_miss_by": 11.5,
-          "ceiling_miss_by": 20.5
+          "ceiling_miss_by": 20.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "WVU",
@@ -61494,7 +61700,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "TAR",
@@ -61750,7 +61957,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 2.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 6.5
+          "ceiling_miss_by": 6.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "MCN",
@@ -62006,7 +62214,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "RGV",
@@ -62262,7 +62471,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 1.5
+          "ceiling_miss_by": 1.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "NWST",
@@ -62518,7 +62728,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 3.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 7.5
+          "ceiling_miss_by": 7.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "APSU",
@@ -62774,7 +62985,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 22.5,
           "floor_miss_by": 17.5,
-          "ceiling_miss_by": 26.5
+          "ceiling_miss_by": 26.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "TEX",
@@ -63030,7 +63242,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "AMCC",
@@ -63286,7 +63499,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "HOW",
@@ -63542,7 +63756,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UTEP",
@@ -63798,7 +64013,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 8.5,
           "floor_miss_by": 3.5,
-          "ceiling_miss_by": 12.5
+          "ceiling_miss_by": 12.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "W&M",
@@ -64054,7 +64270,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 27.5,
           "floor_miss_by": 22.5,
-          "ceiling_miss_by": 31.5
+          "ceiling_miss_by": 31.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "WKU",
@@ -64310,7 +64527,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UK",
@@ -64566,7 +64784,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 11.5,
           "floor_miss_by": 6.5,
-          "ceiling_miss_by": 15.5
+          "ceiling_miss_by": 15.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "UCF",
@@ -64822,7 +65041,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "CLEM",
@@ -65078,7 +65298,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 12.5,
           "floor_miss_by": 7.5,
-          "ceiling_miss_by": 16.5
+          "ceiling_miss_by": 16.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "COLO",
@@ -65334,7 +65555,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 12.5,
           "floor_miss_by": 7.5,
-          "ceiling_miss_by": 16.5
+          "ceiling_miss_by": 16.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "STBK",
@@ -65590,7 +65812,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 3.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 7.5
+          "ceiling_miss_by": 7.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "USD",
@@ -65846,7 +66069,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 5.5,
           "floor_miss_by": 0.5,
-          "ceiling_miss_by": 9.5
+          "ceiling_miss_by": 9.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "MISS",
@@ -66102,7 +66326,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UCLA",
@@ -66358,7 +66583,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "LBSU",
@@ -66614,7 +66840,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 17.5,
           "floor_miss_by": 12.5,
-          "ceiling_miss_by": 21.5
+          "ceiling_miss_by": 21.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "URI",
@@ -66870,7 +67097,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 21.5,
           "floor_miss_by": 16.5,
-          "ceiling_miss_by": 25.5
+          "ceiling_miss_by": 25.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "CAL",
@@ -67147,7 +67375,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 14.5,
           "floor_miss_by": 9.5,
-          "ceiling_miss_by": 18.5
+          "ceiling_miss_by": 18.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "CLT",
@@ -67403,7 +67632,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 2.5
+          "ceiling_miss_by": 2.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "KAN",
@@ -67659,7 +67889,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "LSU",
@@ -67915,7 +68146,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "WYO",
@@ -68171,7 +68403,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "MSU",
@@ -68427,7 +68660,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "WOF",
@@ -68683,7 +68917,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "VILL",
@@ -68939,7 +69174,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "ARK",
@@ -69195,7 +69431,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "USF",
@@ -69451,7 +69688,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 1.5
+          "ceiling_miss_by": 1.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "UTC",
@@ -69707,7 +69945,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "CIN",
@@ -69963,7 +70202,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 1.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 5.5
+          "ceiling_miss_by": 5.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "DRKE",
@@ -70240,7 +70480,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 22.5,
           "floor_miss_by": 17.5,
-          "ceiling_miss_by": 26.5
+          "ceiling_miss_by": 26.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "FUR",
@@ -70496,7 +70737,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 20.5,
           "floor_miss_by": 15.5,
-          "ceiling_miss_by": 24.5
+          "ceiling_miss_by": 24.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "UCSB",
@@ -70752,7 +70994,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "MIOH",
@@ -71008,7 +71251,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "PSU",
@@ -71285,7 +71529,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 1.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 5.5
+          "ceiling_miss_by": 5.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "PRIN",
@@ -71541,7 +71786,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 1.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 5.5
+          "ceiling_miss_by": 5.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "TNTC",
@@ -71797,7 +72043,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 0.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 4.5
+          "ceiling_miss_by": 4.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "SJSU",
@@ -72053,7 +72300,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "MEM",
@@ -72309,7 +72557,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "DEP",
@@ -72565,7 +72814,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "WIS",
@@ -72821,7 +73071,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "STAN",
@@ -73077,7 +73328,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "CREI",
@@ -73333,7 +73585,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "SMU",
@@ -73589,7 +73842,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "BYU",
@@ -73845,7 +74099,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "VAL",
@@ -74101,7 +74356,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "STMC",
@@ -74357,7 +74613,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UTAH",
@@ -74613,7 +74870,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 2.5
+          "ceiling_miss_by": 2.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "CSUN",
@@ -74869,7 +75127,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 13.5,
           "floor_miss_by": 8.5,
-          "ceiling_miss_by": 17.5
+          "ceiling_miss_by": 17.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UNLV",
@@ -75125,7 +75384,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 9.5,
           "floor_miss_by": 4.5,
-          "ceiling_miss_by": 13.5
+          "ceiling_miss_by": 13.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "PAC",
@@ -75381,7 +75641,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 14.5,
           "floor_miss_by": 9.5,
-          "ceiling_miss_by": 18.5
+          "ceiling_miss_by": 18.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "SEA",
@@ -75637,7 +75898,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "USC",
@@ -75893,7 +76155,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 41.5,
           "floor_miss_by": 36.5,
-          "ceiling_miss_by": 45.5
+          "ceiling_miss_by": 45.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "DAV",
@@ -76149,7 +76412,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 13.5,
           "floor_miss_by": 8.5,
-          "ceiling_miss_by": 17.5
+          "ceiling_miss_by": 17.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "NCST",
@@ -76405,7 +76669,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 0.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 4.5
+          "ceiling_miss_by": 4.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UNH",
@@ -76661,7 +76926,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "RICE",
@@ -76917,7 +77183,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "JMU",
@@ -77173,7 +77440,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "LT",
@@ -77429,7 +77697,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "SYR",
@@ -77685,7 +77954,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "LIB",
@@ -77941,7 +78211,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "OSU",
@@ -78197,7 +78468,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 22.5,
           "floor_miss_by": 17.5,
-          "ceiling_miss_by": 26.5
+          "ceiling_miss_by": 26.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "SCAR",
@@ -78453,7 +78725,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "WAKE",
@@ -78709,7 +78982,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 20.5,
           "floor_miss_by": 15.5,
-          "ceiling_miss_by": 24.5
+          "ceiling_miss_by": 24.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "PENN",
@@ -78965,7 +79239,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "FSU",
@@ -79221,7 +79496,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "DREX",
@@ -79477,7 +79753,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 9.5,
           "floor_miss_by": 4.5,
-          "ceiling_miss_by": 13.5
+          "ceiling_miss_by": 13.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "SDSU",
@@ -79733,7 +80010,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 20.5,
           "floor_miss_by": 15.5,
-          "ceiling_miss_by": 24.5
+          "ceiling_miss_by": 24.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "BC",
@@ -79989,7 +80267,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "GMU",
@@ -80245,7 +80524,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "RAD",
@@ -80501,7 +80781,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 3.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 7.5
+          "ceiling_miss_by": 7.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "IND",
@@ -80757,7 +81038,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "GT",
@@ -81013,7 +81295,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 17.5,
           "floor_miss_by": 12.5,
-          "ceiling_miss_by": 21.5
+          "ceiling_miss_by": 21.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "VCU",
@@ -81269,7 +81552,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 23.5,
           "floor_miss_by": 18.5,
-          "ceiling_miss_by": 27.5
+          "ceiling_miss_by": 27.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "MIZZ",
@@ -81525,7 +81809,8 @@
           "result_ceiling": "BLUE_BALLS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.5
+          "ceiling_miss_by": 0.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "GCU",
@@ -81781,7 +82066,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "TCU",
@@ -82037,7 +82323,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 3.5
+          "ceiling_miss_by": 3.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "AUB",
@@ -82293,7 +82580,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "HAW",
@@ -82549,7 +82837,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 12.5,
           "floor_miss_by": 7.5,
-          "ceiling_miss_by": 16.5
+          "ceiling_miss_by": 16.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "IUIN",
@@ -82805,7 +83094,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 9.5,
           "floor_miss_by": 4.5,
-          "ceiling_miss_by": 13.5
+          "ceiling_miss_by": 13.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "SDSU",
@@ -83063,7 +83353,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "UCONN",
@@ -83321,7 +83612,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "UNM",
@@ -83579,7 +83871,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 12.5,
           "floor_miss_by": 7.5,
-          "ceiling_miss_by": 16.5
+          "ceiling_miss_by": 16.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "MARQ",
@@ -83837,7 +84130,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 16.5,
           "floor_miss_by": 11.5,
-          "ceiling_miss_by": 20.5
+          "ceiling_miss_by": 20.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "ORST",
@@ -84095,7 +84389,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 3.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 7.5
+          "ceiling_miss_by": 7.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "SJU",
@@ -84353,7 +84648,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 8.5,
           "floor_miss_by": 3.5,
-          "ceiling_miss_by": 12.5
+          "ceiling_miss_by": 12.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "WAG",
@@ -84611,7 +84907,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 16.5,
           "floor_miss_by": 11.5,
-          "ceiling_miss_by": 20.5
+          "ceiling_miss_by": 20.5,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "OHIO",
@@ -84869,7 +85166,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 17.5,
           "floor_miss_by": 12.5,
-          "ceiling_miss_by": 21.5
+          "ceiling_miss_by": 21.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "DAY",
@@ -85127,7 +85425,8 @@
           "result_ceiling": "MISS",
           "miss_by_pts": 11.5,
           "floor_miss_by": 6.5,
-          "ceiling_miss_by": 15.5
+          "ceiling_miss_by": 15.5,
+          "tip_direction": "O"
         },
         "ml_record": {
           "pick_team": "ASU",
@@ -85383,7 +85682,8 @@
           "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 0.0,
+          "tip_direction": "U"
         },
         "ml_record": {
           "pick_team": "WSU",
@@ -85577,31 +85877,31 @@
         "spread_record": {
           "pick_team": "UVA",
           "is_home": false,
-          "pick_label": "UVA -10.5",
-          "vegas_line": -10.5,
+          "pick_label": "UVA -9.5",
+          "vegas_line": -9.5,
           "odds": -110,
           "open_line": -10.5,
           "posted_line": -10.5,
-          "steam_pts": 0.0,
+          "steam_pts": -1.0,
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": -11.43,
-          "tip_win_pct": 52.0,
-          "tip_ev_pct": -0.64,
+          "tip_win_pct": 52.6,
+          "tip_ev_pct": 0.46,
           "bd_proj": -13.12,
-          "bd_win_pct": 55.7,
-          "bd_ev_pct": 6.41,
+          "bd_win_pct": 54.9,
+          "bd_ev_pct": 4.82,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "HOT_STREAK_VETO",
           "conv_label": "HOT-STREAK VETO (3+W Chalk)",
           "is_tier_a": false,
           "is_p1_elite": false,
           "is_x5": false,
-          "safe_floor_line": -6.5,
-          "safe_floor_label": "Alt -6.5 (-185)",
-          "safe_floor_win_pct": 68.7,
-          "ceiling_line": -13.5,
-          "bd_alt_label": "Alt -13.5 (+145)",
+          "safe_floor_line": -5.5,
+          "safe_floor_label": "Alt -5.5 (-185)",
+          "safe_floor_win_pct": 70.7,
+          "ceiling_line": -12.5,
+          "bd_alt_label": "Alt -12.5 (+145)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -85612,28 +85912,29 @@
           "ceiling_miss_by": 0.0
         },
         "total_record": {
-          "direction": "U",
-          "pick_label": "UVA/CLEM U 139.5",
-          "vegas_line": 139.5,
+          "direction": "O",
+          "tip_direction": "O",
+          "pick_label": "UVA/CLEM O 138.5",
+          "vegas_line": 138.5,
           "odds": -110,
           "open_line": 140.5,
           "posted_line": 140.5,
-          "steam_pts": 1.0,
+          "steam_pts": -2.0,
           "closing_line": null,
           "clv_pts": null,
-          "tip_proj": 137.0,
-          "tip_win_pct": 55.1,
-          "tip_ev_pct": 5.2,
-          "bd_proj": 137.0,
-          "bd_win_pct": 55.1,
-          "bd_ev_pct": 5.2,
+          "tip_proj": 138.9,
+          "tip_win_pct": 50.4,
+          "tip_ev_pct": -3.68,
+          "bd_proj": 138.9,
+          "bd_win_pct": 50.5,
+          "bd_ev_pct": -3.68,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
-          "safe_floor_line": 144.5,
-          "safe_floor_label": "Alt U 144.5 (-175)",
+          "safe_floor_line": 133.5,
+          "safe_floor_label": "Alt O 133.5 (-175)",
           "safe_floor_win_pct": 76.0,
-          "ceiling_line": 135.5,
-          "bd_alt_label": "Alt U 135.5 (+155)",
+          "ceiling_line": 142.5,
+          "bd_alt_label": "Alt O 142.5 (+155)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -85645,16 +85946,16 @@
         },
         "ml_record": {
           "pick_team": "UVA",
-          "ml_odds": -650,
+          "ml_odds": -610,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 83.2,
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T18:15:49Z",
-          "vegas_home_sp": 10.5,
-          "vegas_tot": 139.5,
+          "locked_at_utc": "2026-12-28T19:15:24Z",
+          "vegas_home_sp": 9.5,
+          "vegas_tot": 138.5,
           "open_home_sp": 10.5,
           "open_tot": 140.5,
           "odds_source": "thescore",
@@ -86105,36 +86406,36 @@
             "postseason_regime": "REGULAR",
             "fair_home_sp": 11.43,
             "fair_home_bd": 13.12,
-            "vegas_home_sp": 10.5,
-            "fair_tot": 137.0,
-            "fair_tot_bd": 137.0,
-            "vegas_tot": 139.5,
+            "vegas_home_sp": 9.5,
+            "fair_tot": 138.9,
+            "fair_tot_bd": 138.9,
+            "vegas_tot": 138.5,
             "lg_ppp100": 107.93,
             "lg_pace": 68.4,
             "lg_sec": 16.84,
             "proj_poss": 66.1,
-            "poss_asym": 65.3,
+            "poss_asym": 66.2,
             "slow_pace": 66.0,
             "pick_home": false,
             "pick_team": "UVA",
-            "pick_line": -10.5,
+            "pick_line": -9.5,
             "pick_fair": -11.43,
-            "sp_win_prob": 0.5204,
-            "sp_ev_pct": -0.64,
+            "sp_win_prob": 0.5262,
+            "sp_ev_pct": 0.46,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "HOT_STREAK_VETO",
             "conv_label": "HOT-STREAK VETO (3+W Chalk)",
             "conv_priority": 0.0,
             "hot_streak_veto": true,
             "reverse_steam_veto": false,
-            "steam_for_pick": 0.0,
+            "steam_for_pick": -1.0,
             "pz_edge_home": -2.204,
             "is_mature": true,
             "min_gp": 13,
             "is_conf_play": true,
-            "tot_dir": "U",
-            "tot_win_prob": 0.5511,
-            "tot_ev_pct": 5.2,
+            "tot_dir": "O",
+            "tot_win_prob": 0.5045,
+            "tot_ev_pct": -3.68,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
@@ -86143,11 +86444,11 @@
             "tot_is_gold_mine": false,
             "tot_is_apex_stack": false,
             "safe_cushion": {
-              "alt_line": -6.5,
+              "alt_line": -5.5,
               "alt_odds": -185,
-              "alt_prob_pct": 68.7,
-              "alt_ev_pct": 5.78,
-              "alt_label": "Alt -6.5 (-185)"
+              "alt_prob_pct": 70.7,
+              "alt_ev_pct": 8.86,
+              "alt_label": "Alt -5.5 (-185)"
             }
           }
         }
@@ -86185,11 +86486,11 @@
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": -21.12,
-          "tip_win_pct": 53.6,
-          "tip_ev_pct": 2.25,
+          "tip_win_pct": 52.2,
+          "tip_ev_pct": -0.34,
           "bd_proj": -21.77,
-          "bd_win_pct": 55.0,
-          "bd_ev_pct": 4.96,
+          "bd_win_pct": 53.1,
+          "bd_ev_pct": 1.34,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "NON_CONF_LINE_CAP",
           "conv_label": "",
@@ -86211,28 +86512,29 @@
           "ceiling_miss_by": 0.0
         },
         "total_record": {
-          "direction": "U",
-          "pick_label": "WSU/LSU U 152.5",
-          "vegas_line": 152.5,
+          "direction": "O",
+          "tip_direction": "O",
+          "pick_label": "WSU/LSU O 150.5",
+          "vegas_line": 150.5,
           "odds": -110,
           "open_line": 152.5,
           "posted_line": 152.5,
-          "steam_pts": 0.0,
+          "steam_pts": -2.0,
           "closing_line": null,
           "clv_pts": null,
-          "tip_proj": 151.1,
-          "tip_win_pct": 52.9,
-          "tip_ev_pct": 0.93,
-          "bd_proj": 151.1,
-          "bd_win_pct": 52.9,
-          "bd_ev_pct": 0.93,
+          "tip_proj": 153.6,
+          "tip_win_pct": 53.5,
+          "tip_ev_pct": 2.12,
+          "bd_proj": 153.6,
+          "bd_win_pct": 53.5,
+          "bd_ev_pct": 2.12,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
-          "safe_floor_line": 157.5,
-          "safe_floor_label": "Alt U 157.5 (-175)",
+          "safe_floor_line": 145.5,
+          "safe_floor_label": "Alt O 145.5 (-175)",
           "safe_floor_win_pct": 76.0,
-          "ceiling_line": 148.5,
-          "bd_alt_label": "Alt U 148.5 (+155)",
+          "ceiling_line": 154.5,
+          "bd_alt_label": "Alt O 154.5 (+155)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -86251,9 +86553,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T18:15:49Z",
+          "locked_at_utc": "2026-12-28T19:15:24Z",
           "vegas_home_sp": -19.5,
-          "vegas_tot": 152.5,
+          "vegas_tot": 150.5,
           "open_home_sp": -19.5,
           "open_tot": 152.5,
           "odds_source": "thescore",
@@ -86705,21 +87007,21 @@
             "fair_home_sp": -21.12,
             "fair_home_bd": -21.77,
             "vegas_home_sp": -19.5,
-            "fair_tot": 151.1,
-            "fair_tot_bd": 151.1,
-            "vegas_tot": 152.5,
+            "fair_tot": 153.6,
+            "fair_tot_bd": 153.6,
+            "vegas_tot": 150.5,
             "lg_ppp100": 107.93,
             "lg_pace": 68.4,
             "lg_sec": 16.84,
             "proj_poss": 68.7,
-            "poss_asym": 67.6,
+            "poss_asym": 68.7,
             "slow_pace": 66.7,
             "pick_home": true,
             "pick_team": "LSU",
             "pick_line": -19.5,
             "pick_fair": -21.12,
-            "sp_win_prob": 0.5356,
-            "sp_ev_pct": 2.25,
+            "sp_win_prob": 0.522,
+            "sp_ev_pct": -0.34,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "NON_CONF_LINE_CAP",
             "conv_label": "",
@@ -86731,9 +87033,9 @@
             "is_mature": true,
             "min_gp": 13,
             "is_conf_play": false,
-            "tot_dir": "U",
-            "tot_win_prob": 0.5287,
-            "tot_ev_pct": 0.93,
+            "tot_dir": "O",
+            "tot_win_prob": 0.5349,
+            "tot_ev_pct": 2.12,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
@@ -86775,31 +87077,31 @@
         "spread_record": {
           "pick_team": "COR",
           "is_home": false,
-          "pick_label": "COR +15.5",
-          "vegas_line": 15.5,
+          "pick_label": "COR +16.5",
+          "vegas_line": 16.5,
           "odds": -110,
           "open_line": 12.5,
           "posted_line": 12.5,
-          "steam_pts": -3.0,
+          "steam_pts": -4.0,
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": 7.82,
-          "tip_win_pct": 66.3,
-          "tip_ev_pct": 26.54,
+          "tip_win_pct": 61.6,
+          "tip_ev_pct": 17.58,
           "bd_proj": 7.55,
-          "bd_win_pct": 66.8,
-          "bd_ev_pct": 27.55,
-          "tier_badge": "TOO_CLOSE",
-          "conv_tier": "NON_CONF_LINE_CAP",
-          "conv_label": "",
+          "bd_win_pct": 61.9,
+          "bd_ev_pct": 18.24,
+          "tier_badge": "DIVERGENCE",
+          "conv_tier": "DIVERGENCE",
+          "conv_label": "MARKET DIVERGENCE (8.7 pts)",
           "is_tier_a": false,
           "is_p1_elite": false,
           "is_x5": false,
-          "safe_floor_line": 19.5,
-          "safe_floor_label": "Alt +19.5 (-185)",
-          "safe_floor_win_pct": 74.1,
-          "ceiling_line": 12.5,
-          "bd_alt_label": "Alt +12.5 (+145)",
+          "safe_floor_line": 20.5,
+          "safe_floor_label": "Alt +20.5 (-185)",
+          "safe_floor_win_pct": 75.8,
+          "ceiling_line": 13.5,
+          "bd_alt_label": "Alt +13.5 (+145)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -86811,6 +87113,7 @@
         },
         "total_record": {
           "direction": "U",
+          "tip_direction": "U",
           "pick_label": "COR/WASH U 161.5",
           "vegas_line": 161.5,
           "odds": -110,
@@ -86819,12 +87122,12 @@
           "steam_pts": -1.0,
           "closing_line": null,
           "clv_pts": null,
-          "tip_proj": 153.6,
-          "tip_win_pct": 65.6,
-          "tip_ev_pct": 25.33,
-          "bd_proj": 153.6,
-          "bd_win_pct": 65.7,
-          "bd_ev_pct": 25.33,
+          "tip_proj": 156.1,
+          "tip_win_pct": 56.1,
+          "tip_ev_pct": 7.02,
+          "bd_proj": 156.1,
+          "bd_win_pct": 56.1,
+          "bd_ev_pct": 7.02,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
           "safe_floor_line": 166.5,
@@ -86850,8 +87153,8 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T18:15:49Z",
-          "vegas_home_sp": -15.5,
+          "locked_at_utc": "2026-12-28T19:15:24Z",
+          "vegas_home_sp": -16.5,
           "vegas_tot": 161.5,
           "open_home_sp": -12.5,
           "open_tot": 160.5,
@@ -87303,36 +87606,36 @@
             "postseason_regime": "REGULAR",
             "fair_home_sp": -7.82,
             "fair_home_bd": -7.55,
-            "vegas_home_sp": -15.5,
-            "fair_tot": 153.6,
-            "fair_tot_bd": 153.6,
+            "vegas_home_sp": -16.5,
+            "fair_tot": 156.1,
+            "fair_tot_bd": 156.1,
             "vegas_tot": 161.5,
             "lg_ppp100": 107.93,
             "lg_pace": 68.4,
             "lg_sec": 16.84,
             "proj_poss": 69.6,
-            "poss_asym": 68.6,
+            "poss_asym": 69.7,
             "slow_pace": 67.4,
             "pick_home": false,
             "pick_team": "COR",
-            "pick_line": 15.5,
+            "pick_line": 16.5,
             "pick_fair": 7.82,
-            "sp_win_prob": 0.6628,
-            "sp_ev_pct": 26.54,
-            "sp_tier": "TOO_CLOSE",
-            "conv_tier": "NON_CONF_LINE_CAP",
-            "conv_label": "",
+            "sp_win_prob": 0.6159,
+            "sp_ev_pct": 17.58,
+            "sp_tier": "DIVERGENCE",
+            "conv_tier": "DIVERGENCE",
+            "conv_label": "MARKET DIVERGENCE (8.7 pts)",
             "conv_priority": 0.0,
             "hot_streak_veto": false,
             "reverse_steam_veto": false,
-            "steam_for_pick": -3.0,
+            "steam_for_pick": -4.0,
             "pz_edge_home": 0.0,
             "is_mature": false,
             "min_gp": 10,
             "is_conf_play": false,
             "tot_dir": "U",
-            "tot_win_prob": 0.6565,
-            "tot_ev_pct": 25.33,
+            "tot_win_prob": 0.5606,
+            "tot_ev_pct": 7.02,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
@@ -87341,11 +87644,11 @@
             "tot_is_gold_mine": false,
             "tot_is_apex_stack": false,
             "safe_cushion": {
-              "alt_line": 19.5,
+              "alt_line": 20.5,
               "alt_odds": -185,
-              "alt_prob_pct": 74.1,
-              "alt_ev_pct": 14.17,
-              "alt_label": "Alt +19.5 (-185)"
+              "alt_prob_pct": 75.8,
+              "alt_ev_pct": 16.71,
+              "alt_label": "Alt +20.5 (-185)"
             }
           }
         }
@@ -87383,11 +87686,11 @@
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": 13.85,
-          "tip_win_pct": 60.1,
-          "tip_ev_pct": 14.72,
+          "tip_win_pct": 56.3,
+          "tip_ev_pct": 7.46,
           "bd_proj": 15.79,
-          "bd_win_pct": 55.9,
-          "bd_ev_pct": 6.78,
+          "bd_win_pct": 53.7,
+          "bd_ev_pct": 2.48,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "NON_CONF_LINE_CAP",
           "conv_label": "",
@@ -87409,28 +87712,29 @@
           "ceiling_miss_by": 0.0
         },
         "total_record": {
-          "direction": "U",
-          "pick_label": "CAM/MSST U 152.5",
+          "direction": "O",
+          "tip_direction": "O",
+          "pick_label": "CAM/MSST O 152.5",
           "vegas_line": 152.5,
           "odds": -110,
           "open_line": 154.5,
           "posted_line": 154.5,
-          "steam_pts": 2.0,
+          "steam_pts": -2.0,
           "closing_line": null,
           "clv_pts": null,
-          "tip_proj": 152.1,
-          "tip_win_pct": 50.8,
-          "tip_ev_pct": -2.98,
-          "bd_proj": 152.1,
-          "bd_win_pct": 50.8,
-          "bd_ev_pct": -2.98,
+          "tip_proj": 153.4,
+          "tip_win_pct": 51.0,
+          "tip_ev_pct": -2.61,
+          "bd_proj": 153.4,
+          "bd_win_pct": 51.0,
+          "bd_ev_pct": -2.61,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
-          "safe_floor_line": 157.5,
-          "safe_floor_label": "Alt U 157.5 (-175)",
+          "safe_floor_line": 147.5,
+          "safe_floor_label": "Alt O 147.5 (-175)",
           "safe_floor_win_pct": 76.0,
-          "ceiling_line": 148.5,
-          "bd_alt_label": "Alt U 148.5 (+155)",
+          "ceiling_line": 156.5,
+          "bd_alt_label": "Alt O 156.5 (+155)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -87442,14 +87746,14 @@
         },
         "ml_record": {
           "pick_team": "MSST",
-          "ml_odds": -2500,
+          "ml_odds": -2300,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 87.4,
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T18:15:49Z",
+          "locked_at_utc": "2026-12-28T19:15:24Z",
           "vegas_home_sp": -18.5,
           "vegas_tot": 152.5,
           "open_home_sp": -16.5,
@@ -87903,21 +88207,21 @@
             "fair_home_sp": -13.85,
             "fair_home_bd": -15.79,
             "vegas_home_sp": -18.5,
-            "fair_tot": 152.1,
-            "fair_tot_bd": 152.1,
+            "fair_tot": 153.4,
+            "fair_tot_bd": 153.4,
             "vegas_tot": 152.5,
             "lg_ppp100": 107.93,
             "lg_pace": 68.4,
             "lg_sec": 16.84,
             "proj_poss": 66.5,
-            "poss_asym": 66.2,
+            "poss_asym": 66.8,
             "slow_pace": 67.0,
             "pick_home": false,
             "pick_team": "CAM",
             "pick_line": 18.5,
             "pick_fair": 13.85,
-            "sp_win_prob": 0.6009,
-            "sp_ev_pct": 14.72,
+            "sp_win_prob": 0.5629,
+            "sp_ev_pct": 7.46,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "NON_CONF_LINE_CAP",
             "conv_label": "",
@@ -87929,9 +88233,9 @@
             "is_mature": true,
             "min_gp": 13,
             "is_conf_play": false,
-            "tot_dir": "U",
-            "tot_win_prob": 0.5082,
-            "tot_ev_pct": -2.98,
+            "tot_dir": "O",
+            "tot_win_prob": 0.5101,
+            "tot_ev_pct": -2.61,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
@@ -87982,11 +88286,11 @@
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": 17.18,
-          "tip_win_pct": 71.3,
-          "tip_ev_pct": 36.05,
+          "tip_win_pct": 63.7,
+          "tip_ev_pct": 21.56,
           "bd_proj": 18.23,
-          "bd_win_pct": 69.3,
-          "bd_ev_pct": 32.36,
+          "bd_win_pct": 62.3,
+          "bd_ev_pct": 19.02,
           "tier_badge": "DIVERGENCE",
           "conv_tier": "DIVERGENCE",
           "conv_label": "MARKET DIVERGENCE (10.3 pts)",
@@ -88009,6 +88313,7 @@
         },
         "total_record": {
           "direction": "U",
+          "tip_direction": "U",
           "pick_label": "ULM/OU U 143.5",
           "vegas_line": 143.5,
           "odds": -110,
@@ -88017,12 +88322,12 @@
           "steam_pts": 1.0,
           "closing_line": null,
           "clv_pts": null,
-          "tip_proj": 138.5,
-          "tip_win_pct": 60.1,
-          "tip_ev_pct": 14.75,
-          "bd_proj": 138.5,
-          "bd_win_pct": 60.1,
-          "bd_ev_pct": 14.75,
+          "tip_proj": 140.6,
+          "tip_win_pct": 53.3,
+          "tip_ev_pct": 1.69,
+          "bd_proj": 140.6,
+          "bd_win_pct": 53.3,
+          "bd_ev_pct": 1.69,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
           "safe_floor_line": 148.5,
@@ -88048,7 +88353,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T18:15:49Z",
+          "locked_at_utc": "2026-12-28T19:15:24Z",
           "vegas_home_sp": -27.5,
           "vegas_tot": 143.5,
           "open_home_sp": -24.5,
@@ -88502,21 +88807,21 @@
             "fair_home_sp": -17.18,
             "fair_home_bd": -18.23,
             "vegas_home_sp": -27.5,
-            "fair_tot": 138.5,
-            "fair_tot_bd": 138.5,
+            "fair_tot": 140.6,
+            "fair_tot_bd": 140.6,
             "vegas_tot": 143.5,
             "lg_ppp100": 107.93,
             "lg_pace": 68.4,
             "lg_sec": 16.84,
             "proj_poss": 66.5,
-            "poss_asym": 65.6,
+            "poss_asym": 66.6,
             "slow_pace": 66.0,
             "pick_home": false,
             "pick_team": "ULM",
             "pick_line": 27.5,
             "pick_fair": 17.18,
-            "sp_win_prob": 0.7126,
-            "sp_ev_pct": 36.05,
+            "sp_win_prob": 0.6367,
+            "sp_ev_pct": 21.56,
             "sp_tier": "DIVERGENCE",
             "conv_tier": "DIVERGENCE",
             "conv_label": "MARKET DIVERGENCE (10.3 pts)",
@@ -88529,8 +88834,8 @@
             "min_gp": 13,
             "is_conf_play": false,
             "tot_dir": "U",
-            "tot_win_prob": 0.6011,
-            "tot_ev_pct": 14.75,
+            "tot_win_prob": 0.5327,
+            "tot_ev_pct": 1.69,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
@@ -88572,31 +88877,31 @@
         "spread_record": {
           "pick_team": "SYR",
           "is_home": false,
-          "pick_label": "SYR -1.5",
-          "vegas_line": -1.5,
+          "pick_label": "SYR +1.5",
+          "vegas_line": 1.5,
           "odds": -110,
           "open_line": 1.5,
           "posted_line": 1.5,
-          "steam_pts": 3.0,
+          "steam_pts": 0.0,
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": -1.66,
-          "tip_win_pct": 50.3,
-          "tip_ev_pct": -3.87,
-          "bd_proj": -2.56,
-          "bd_win_pct": 52.3,
-          "bd_ev_pct": -0.1,
+          "tip_win_pct": 54.3,
+          "tip_ev_pct": 3.64,
+          "bd_proj": -2.8,
+          "bd_win_pct": 55.8,
+          "bd_ev_pct": 6.57,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "HOT_STREAK_VETO",
           "conv_label": "HOT-STREAK VETO (3+W Chalk)",
           "is_tier_a": false,
           "is_p1_elite": false,
           "is_x5": false,
-          "safe_floor_line": 2.5,
-          "safe_floor_label": "Alt +2.5 (-185)",
-          "safe_floor_win_pct": 61.0,
-          "ceiling_line": -4.5,
-          "bd_alt_label": "Alt -4.5 (+145)",
+          "safe_floor_line": 5.5,
+          "safe_floor_label": "Alt +5.5 (-185)",
+          "safe_floor_win_pct": 72.0,
+          "ceiling_line": -1.5,
+          "bd_alt_label": "Alt -1.5 (+145)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -88607,28 +88912,29 @@
           "ceiling_miss_by": 0.0
         },
         "total_record": {
-          "direction": "U",
-          "pick_label": "SYR/FSU U 157.5",
-          "vegas_line": 157.5,
+          "direction": "O",
+          "tip_direction": "O",
+          "pick_label": "SYR/FSU O 156.5",
+          "vegas_line": 156.5,
           "odds": -110,
           "open_line": 160.5,
           "posted_line": 160.5,
-          "steam_pts": 3.0,
+          "steam_pts": -4.0,
           "closing_line": null,
           "clv_pts": null,
-          "tip_proj": 155.8,
-          "tip_win_pct": 53.5,
-          "tip_ev_pct": 2.1,
-          "bd_proj": 155.8,
-          "bd_win_pct": 53.5,
-          "bd_ev_pct": 2.1,
+          "tip_proj": 157.8,
+          "tip_win_pct": 51.5,
+          "tip_ev_pct": -1.75,
+          "bd_proj": 157.8,
+          "bd_win_pct": 51.5,
+          "bd_ev_pct": -1.75,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
-          "safe_floor_line": 162.5,
-          "safe_floor_label": "Alt U 162.5 (-175)",
+          "safe_floor_line": 151.5,
+          "safe_floor_label": "Alt O 151.5 (-175)",
           "safe_floor_win_pct": 76.0,
-          "ceiling_line": 153.5,
-          "bd_alt_label": "Alt U 153.5 (+155)",
+          "ceiling_line": 160.5,
+          "bd_alt_label": "Alt O 160.5 (+155)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -88640,16 +88946,16 @@
         },
         "ml_record": {
           "pick_team": "SYR",
-          "ml_odds": -120,
-          "is_underdog": false,
-          "is_upset_pick": false,
+          "ml_odds": -116,
+          "is_underdog": true,
+          "is_upset_pick": true,
           "tip_win_pct": 55.8,
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T18:15:49Z",
-          "vegas_home_sp": 1.5,
-          "vegas_tot": 157.5,
+          "locked_at_utc": "2026-12-28T19:15:24Z",
+          "vegas_home_sp": -1.5,
+          "vegas_tot": 156.5,
           "open_home_sp": -1.5,
           "open_tot": 160.5,
           "odds_source": "thescore",
@@ -89107,37 +89413,37 @@
           "v250_model": {
             "postseason_regime": "REGULAR",
             "fair_home_sp": 1.66,
-            "fair_home_bd": 2.56,
-            "vegas_home_sp": 1.5,
-            "fair_tot": 155.8,
-            "fair_tot_bd": 155.8,
-            "vegas_tot": 157.5,
+            "fair_home_bd": 2.8,
+            "vegas_home_sp": -1.5,
+            "fair_tot": 157.8,
+            "fair_tot_bd": 157.8,
+            "vegas_tot": 156.5,
             "lg_ppp100": 107.93,
             "lg_pace": 68.4,
             "lg_sec": 16.84,
             "proj_poss": 70.4,
-            "poss_asym": 69.6,
+            "poss_asym": 70.5,
             "slow_pace": 68.1,
             "pick_home": false,
             "pick_team": "SYR",
-            "pick_line": -1.5,
+            "pick_line": 1.5,
             "pick_fair": -1.66,
-            "sp_win_prob": 0.5035,
-            "sp_ev_pct": -3.87,
+            "sp_win_prob": 0.5429,
+            "sp_ev_pct": 3.64,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "HOT_STREAK_VETO",
             "conv_label": "HOT-STREAK VETO (3+W Chalk)",
             "conv_priority": 0.0,
             "hot_streak_veto": true,
             "reverse_steam_veto": false,
-            "steam_for_pick": 3.0,
+            "steam_for_pick": 0.0,
             "pz_edge_home": 0.354,
             "is_mature": true,
             "min_gp": 13,
             "is_conf_play": true,
-            "tot_dir": "U",
-            "tot_win_prob": 0.5348,
-            "tot_ev_pct": 2.1,
+            "tot_dir": "O",
+            "tot_win_prob": 0.5147,
+            "tot_ev_pct": -1.75,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
@@ -89146,11 +89452,11 @@
             "tot_is_gold_mine": false,
             "tot_is_apex_stack": false,
             "safe_cushion": {
-              "alt_line": 2.5,
+              "alt_line": 5.5,
               "alt_odds": -185,
-              "alt_prob_pct": 61.0,
-              "alt_ev_pct": -6.1,
-              "alt_label": "Alt +2.5 (-185)"
+              "alt_prob_pct": 72.0,
+              "alt_ev_pct": 10.9,
+              "alt_label": "Alt +5.5 (-185)"
             }
           }
         }
@@ -89188,11 +89494,11 @@
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": -13.17,
-          "tip_win_pct": 51.5,
-          "tip_ev_pct": -1.73,
+          "tip_win_pct": 50.9,
+          "tip_ev_pct": -2.81,
           "bd_proj": -15.1,
-          "bd_win_pct": 55.7,
-          "bd_ev_pct": 6.33,
+          "bd_win_pct": 53.5,
+          "bd_ev_pct": 2.19,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "TEASE",
           "conv_label": "",
@@ -89215,6 +89521,7 @@
         },
         "total_record": {
           "direction": "U",
+          "tip_direction": "U",
           "pick_label": "CHSO/ODU U 145.5",
           "vegas_line": 145.5,
           "odds": -110,
@@ -89223,12 +89530,12 @@
           "steam_pts": -1.0,
           "closing_line": null,
           "clv_pts": null,
-          "tip_proj": 137.9,
-          "tip_win_pct": 65.1,
-          "tip_ev_pct": 24.27,
-          "bd_proj": 137.9,
-          "bd_win_pct": 65.1,
-          "bd_ev_pct": 24.27,
+          "tip_proj": 140.9,
+          "tip_win_pct": 55.2,
+          "tip_ev_pct": 5.32,
+          "bd_proj": 140.9,
+          "bd_win_pct": 55.2,
+          "bd_ev_pct": 5.32,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
           "safe_floor_line": 150.5,
@@ -89254,7 +89561,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T18:15:49Z",
+          "locked_at_utc": "2026-12-28T19:15:24Z",
           "vegas_home_sp": -12.5,
           "vegas_tot": 145.5,
           "open_home_sp": -16.5,
@@ -89708,21 +90015,21 @@
             "fair_home_sp": -13.17,
             "fair_home_bd": -15.1,
             "vegas_home_sp": -12.5,
-            "fair_tot": 137.9,
-            "fair_tot_bd": 137.9,
+            "fair_tot": 140.9,
+            "fair_tot_bd": 140.9,
             "vegas_tot": 145.5,
             "lg_ppp100": 107.93,
             "lg_pace": 68.4,
             "lg_sec": 16.84,
             "proj_poss": 66.1,
-            "poss_asym": 64.6,
+            "poss_asym": 66.0,
             "slow_pace": 64.7,
             "pick_home": true,
             "pick_team": "ODU",
             "pick_line": -12.5,
             "pick_fair": -13.17,
-            "sp_win_prob": 0.5147,
-            "sp_ev_pct": -1.73,
+            "sp_win_prob": 0.5091,
+            "sp_ev_pct": -2.81,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "TEASE",
             "conv_label": "",
@@ -89735,8 +90042,8 @@
             "min_gp": 12,
             "is_conf_play": false,
             "tot_dir": "U",
-            "tot_win_prob": 0.6509,
-            "tot_ev_pct": 24.27,
+            "tot_win_prob": 0.5517,
+            "tot_ev_pct": 5.32,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
@@ -89788,10 +90095,10 @@
           "clv_pts": null,
           "tip_proj": -33.51,
           "tip_win_pct": 50.0,
-          "tip_ev_pct": -4.5,
+          "tip_ev_pct": -4.52,
           "bd_proj": -35.53,
-          "bd_win_pct": 54.5,
-          "bd_ev_pct": 3.96,
+          "bd_win_pct": 52.8,
+          "bd_ev_pct": 0.72,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "BLOWOUT_CAP",
           "conv_label": "",
@@ -89813,28 +90120,29 @@
           "ceiling_miss_by": 0.0
         },
         "total_record": {
-          "direction": "U",
-          "pick_label": "JKST/MISS U 139.5",
+          "direction": "O",
+          "tip_direction": "O",
+          "pick_label": "JKST/MISS O 139.5",
           "vegas_line": 139.5,
           "odds": -110,
           "open_line": 142.5,
           "posted_line": 142.5,
-          "steam_pts": 3.0,
+          "steam_pts": -3.0,
           "closing_line": null,
           "clv_pts": null,
-          "tip_proj": 138.3,
-          "tip_win_pct": 52.5,
-          "tip_ev_pct": 0.15,
-          "bd_proj": 138.3,
-          "bd_win_pct": 52.5,
-          "bd_ev_pct": 0.15,
+          "tip_proj": 139.7,
+          "tip_win_pct": 50.2,
+          "tip_ev_pct": -4.11,
+          "bd_proj": 139.7,
+          "bd_win_pct": 50.2,
+          "bd_ev_pct": -4.11,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
-          "safe_floor_line": 144.5,
-          "safe_floor_label": "Alt U 144.5 (-175)",
+          "safe_floor_line": 134.5,
+          "safe_floor_label": "Alt O 134.5 (-175)",
           "safe_floor_win_pct": 76.0,
-          "ceiling_line": 135.5,
-          "bd_alt_label": "Alt U 135.5 (+155)",
+          "ceiling_line": 143.5,
+          "bd_alt_label": "Alt O 143.5 (+155)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -89853,7 +90161,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T18:15:49Z",
+          "locked_at_utc": "2026-12-28T19:15:24Z",
           "vegas_home_sp": -33.5,
           "vegas_tot": 139.5,
           "open_home_sp": -33.5,
@@ -90307,21 +90615,21 @@
             "fair_home_sp": -33.51,
             "fair_home_bd": -35.53,
             "vegas_home_sp": -33.5,
-            "fair_tot": 138.3,
-            "fair_tot_bd": 138.3,
+            "fair_tot": 139.7,
+            "fair_tot_bd": 139.7,
             "vegas_tot": 139.5,
             "lg_ppp100": 107.93,
             "lg_pace": 68.4,
             "lg_sec": 16.84,
             "proj_poss": 69.3,
-            "poss_asym": 68.8,
+            "poss_asym": 69.5,
             "slow_pace": 68.1,
             "pick_home": true,
             "pick_team": "MISS",
             "pick_line": -33.5,
             "pick_fair": -33.51,
-            "sp_win_prob": 0.5002,
-            "sp_ev_pct": -4.5,
+            "sp_win_prob": 0.5001,
+            "sp_ev_pct": -4.52,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "BLOWOUT_CAP",
             "conv_label": "",
@@ -90333,9 +90641,9 @@
             "is_mature": true,
             "min_gp": 13,
             "is_conf_play": false,
-            "tot_dir": "U",
-            "tot_win_prob": 0.5246,
-            "tot_ev_pct": 0.15,
+            "tot_dir": "O",
+            "tot_win_prob": 0.5023,
+            "tot_ev_pct": -4.11,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
@@ -90386,11 +90694,11 @@
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": 25.6,
-          "tip_win_pct": 58.5,
-          "tip_ev_pct": 11.68,
+          "tip_win_pct": 55.3,
+          "tip_ev_pct": 5.54,
           "bd_proj": 26.46,
-          "bd_win_pct": 56.6,
-          "bd_ev_pct": 8.15,
+          "bd_win_pct": 54.1,
+          "bd_ev_pct": 3.33,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "BLOWOUT_CAP",
           "conv_label": "",
@@ -90413,6 +90721,7 @@
         },
         "total_record": {
           "direction": "U",
+          "tip_direction": "U",
           "pick_label": "GWEB/UK U 146.5",
           "vegas_line": 146.5,
           "odds": -110,
@@ -90421,12 +90730,12 @@
           "steam_pts": 2.0,
           "closing_line": null,
           "clv_pts": null,
-          "tip_proj": 143.8,
-          "tip_win_pct": 55.5,
-          "tip_ev_pct": 5.98,
-          "bd_proj": 143.8,
-          "bd_win_pct": 55.5,
-          "bd_ev_pct": 5.98,
+          "tip_proj": 144.9,
+          "tip_win_pct": 51.8,
+          "tip_ev_pct": -1.1,
+          "bd_proj": 144.9,
+          "bd_win_pct": 51.8,
+          "bd_ev_pct": -1.1,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
           "safe_floor_line": 151.5,
@@ -90452,7 +90761,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T18:15:49Z",
+          "locked_at_utc": "2026-12-28T19:15:24Z",
           "vegas_home_sp": -29.5,
           "vegas_tot": 146.5,
           "open_home_sp": -32.5,
@@ -90906,21 +91215,21 @@
             "fair_home_sp": -25.6,
             "fair_home_bd": -26.46,
             "vegas_home_sp": -29.5,
-            "fair_tot": 143.8,
-            "fair_tot_bd": 143.8,
+            "fair_tot": 144.9,
+            "fair_tot_bd": 144.9,
             "vegas_tot": 146.5,
             "lg_ppp100": 107.93,
             "lg_pace": 68.4,
             "lg_sec": 16.84,
             "proj_poss": 65.7,
-            "poss_asym": 65.5,
+            "poss_asym": 66.0,
             "slow_pace": 66.7,
             "pick_home": false,
             "pick_team": "GWEB",
             "pick_line": 29.5,
             "pick_fair": 25.6,
-            "sp_win_prob": 0.585,
-            "sp_ev_pct": 11.68,
+            "sp_win_prob": 0.5528,
+            "sp_ev_pct": 5.54,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "BLOWOUT_CAP",
             "conv_label": "",
@@ -90933,8 +91242,8 @@
             "min_gp": 11,
             "is_conf_play": false,
             "tot_dir": "U",
-            "tot_win_prob": 0.5551,
-            "tot_ev_pct": 5.98,
+            "tot_win_prob": 0.518,
+            "tot_ev_pct": -1.1,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
@@ -90985,11 +91294,11 @@
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": -9.01,
-          "tip_win_pct": 51.1,
-          "tip_ev_pct": -2.4,
+          "tip_win_pct": 50.7,
+          "tip_ev_pct": -3.22,
           "bd_proj": -8.75,
-          "bd_win_pct": 50.5,
-          "bd_ev_pct": -3.5,
+          "bd_win_pct": 50.3,
+          "bd_ev_pct": -3.9,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "TEASE",
           "conv_label": "",
@@ -91012,6 +91321,7 @@
         },
         "total_record": {
           "direction": "O",
+          "tip_direction": "O",
           "pick_label": "UWF/TAR O 139.5",
           "vegas_line": 139.5,
           "odds": -110,
@@ -91020,12 +91330,12 @@
           "steam_pts": -4.0,
           "closing_line": null,
           "clv_pts": null,
-          "tip_proj": 144.4,
-          "tip_win_pct": 59.9,
-          "tip_ev_pct": 14.38,
-          "bd_proj": 144.4,
-          "bd_win_pct": 59.9,
-          "bd_ev_pct": 14.38,
+          "tip_proj": 146.6,
+          "tip_win_pct": 57.9,
+          "tip_ev_pct": 10.61,
+          "bd_proj": 146.6,
+          "bd_win_pct": 57.9,
+          "bd_ev_pct": 10.61,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
           "safe_floor_line": 134.5,
@@ -91051,7 +91361,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T18:15:49Z",
+          "locked_at_utc": "2026-12-28T19:15:24Z",
           "vegas_home_sp": -8.5,
           "vegas_tot": 139.5,
           "open_home_sp": -8.5,
@@ -91505,21 +91815,21 @@
             "fair_home_sp": -9.01,
             "fair_home_bd": -8.75,
             "vegas_home_sp": -8.5,
-            "fair_tot": 144.4,
-            "fair_tot_bd": 144.4,
+            "fair_tot": 146.6,
+            "fair_tot_bd": 146.6,
             "vegas_tot": 139.5,
             "lg_ppp100": 107.93,
             "lg_pace": 68.4,
             "lg_sec": 16.84,
             "proj_poss": 67.3,
-            "poss_asym": 66.3,
+            "poss_asym": 67.3,
             "slow_pace": 66.2,
             "pick_home": true,
             "pick_team": "TAR",
             "pick_line": -8.5,
             "pick_fair": -9.01,
-            "sp_win_prob": 0.5112,
-            "sp_ev_pct": -2.4,
+            "sp_win_prob": 0.5069,
+            "sp_ev_pct": -3.22,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "TEASE",
             "conv_label": "",
@@ -91532,8 +91842,8 @@
             "min_gp": 10,
             "is_conf_play": false,
             "tot_dir": "O",
-            "tot_win_prob": 0.5991,
-            "tot_ev_pct": 14.38,
+            "tot_win_prob": 0.5794,
+            "tot_ev_pct": 10.61,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
@@ -91584,11 +91894,11 @@
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": 33.38,
-          "tip_win_pct": 56.8,
-          "tip_ev_pct": 8.48,
+          "tip_win_pct": 54.2,
+          "tip_ev_pct": 3.53,
           "bd_proj": 35.87,
-          "bd_win_pct": 51.4,
-          "bd_ev_pct": -1.9,
+          "bd_win_pct": 50.9,
+          "bd_ev_pct": -2.91,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "BLOWOUT_CAP",
           "conv_label": "",
@@ -91611,6 +91921,7 @@
         },
         "total_record": {
           "direction": "U",
+          "tip_direction": "U",
           "pick_label": "UIW/ARIZ U 153.5",
           "vegas_line": 153.5,
           "odds": -110,
@@ -91619,12 +91930,12 @@
           "steam_pts": -5.0,
           "closing_line": null,
           "clv_pts": null,
-          "tip_proj": 146.1,
-          "tip_win_pct": 64.7,
-          "tip_ev_pct": 23.56,
-          "bd_proj": 146.1,
-          "bd_win_pct": 64.7,
-          "bd_ev_pct": 23.56,
+          "tip_proj": 147.9,
+          "tip_win_pct": 56.3,
+          "tip_ev_pct": 7.44,
+          "bd_proj": 147.9,
+          "bd_win_pct": 56.3,
+          "bd_ev_pct": 7.44,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
           "safe_floor_line": 158.5,
@@ -91650,7 +91961,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T18:15:49Z",
+          "locked_at_utc": "2026-12-28T19:15:24Z",
           "vegas_home_sp": -36.5,
           "vegas_tot": 153.5,
           "open_home_sp": -38.5,
@@ -92104,21 +92415,21 @@
             "fair_home_sp": -33.38,
             "fair_home_bd": -35.87,
             "vegas_home_sp": -36.5,
-            "fair_tot": 146.1,
-            "fair_tot_bd": 146.1,
+            "fair_tot": 147.9,
+            "fair_tot_bd": 147.9,
             "vegas_tot": 153.5,
             "lg_ppp100": 107.93,
             "lg_pace": 68.4,
             "lg_sec": 16.84,
             "proj_poss": 70.3,
-            "poss_asym": 69.5,
+            "poss_asym": 70.4,
             "slow_pace": 68.1,
             "pick_home": false,
             "pick_team": "UIW",
             "pick_line": 36.5,
             "pick_fair": 33.38,
-            "sp_win_prob": 0.5682,
-            "sp_ev_pct": 8.48,
+            "sp_win_prob": 0.5423,
+            "sp_ev_pct": 3.53,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "BLOWOUT_CAP",
             "conv_label": "",
@@ -92131,8 +92442,8 @@
             "min_gp": 13,
             "is_conf_play": false,
             "tot_dir": "U",
-            "tot_win_prob": 0.6472,
-            "tot_ev_pct": 23.56,
+            "tot_win_prob": 0.5628,
+            "tot_ev_pct": 7.44,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
@@ -92183,11 +92494,11 @@
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": 7.96,
-          "tip_win_pct": 55.6,
-          "tip_ev_pct": 6.08,
+          "tip_win_pct": 53.4,
+          "tip_ev_pct": 2.04,
           "bd_proj": 8.7,
-          "bd_win_pct": 54.0,
-          "bd_ev_pct": 3.0,
+          "bd_win_pct": 52.4,
+          "bd_ev_pct": 0.12,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "TEASE",
           "conv_label": "",
@@ -92210,6 +92521,7 @@
         },
         "total_record": {
           "direction": "U",
+          "tip_direction": "U",
           "pick_label": "NCST/MIA U 155.5",
           "vegas_line": 155.5,
           "odds": -110,
@@ -92218,12 +92530,12 @@
           "steam_pts": 1.0,
           "closing_line": null,
           "clv_pts": null,
-          "tip_proj": 150.6,
-          "tip_win_pct": 59.9,
-          "tip_ev_pct": 14.38,
-          "bd_proj": 150.6,
-          "bd_win_pct": 59.9,
-          "bd_ev_pct": 14.38,
+          "tip_proj": 153.6,
+          "tip_win_pct": 52.1,
+          "tip_ev_pct": -0.46,
+          "bd_proj": 153.6,
+          "bd_win_pct": 52.1,
+          "bd_ev_pct": -0.46,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
           "safe_floor_line": 160.5,
@@ -92249,7 +92561,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T18:15:49Z",
+          "locked_at_utc": "2026-12-28T19:15:24Z",
           "vegas_home_sp": -10.5,
           "vegas_tot": 155.5,
           "open_home_sp": -10.5,
@@ -92703,21 +93015,21 @@
             "fair_home_sp": -7.96,
             "fair_home_bd": -8.7,
             "vegas_home_sp": -10.5,
-            "fair_tot": 150.6,
-            "fair_tot_bd": 150.6,
+            "fair_tot": 153.6,
+            "fair_tot_bd": 153.6,
             "vegas_tot": 155.5,
             "lg_ppp100": 107.93,
             "lg_pace": 68.4,
             "lg_sec": 16.84,
             "proj_poss": 68.0,
-            "poss_asym": 66.7,
+            "poss_asym": 68.0,
             "slow_pace": 66.1,
             "pick_home": false,
             "pick_team": "NCST",
             "pick_line": 10.5,
             "pick_fair": 7.96,
-            "sp_win_prob": 0.5556,
-            "sp_ev_pct": 6.08,
+            "sp_win_prob": 0.5345,
+            "sp_ev_pct": 2.04,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "TEASE",
             "conv_label": "",
@@ -92730,8 +93042,8 @@
             "min_gp": 14,
             "is_conf_play": true,
             "tot_dir": "U",
-            "tot_win_prob": 0.5991,
-            "tot_ev_pct": 14.38,
+            "tot_win_prob": 0.5214,
+            "tot_ev_pct": -0.46,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
@@ -92782,11 +93094,11 @@
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": 26.92,
-          "tip_win_pct": 71.7,
-          "tip_ev_pct": 36.94,
+          "tip_win_pct": 64.0,
+          "tip_ev_pct": 22.18,
           "bd_proj": 29.67,
-          "bd_win_pct": 66.6,
-          "bd_ev_pct": 27.1,
+          "bd_win_pct": 60.5,
+          "bd_ev_pct": 15.48,
           "tier_badge": "DIVERGENCE",
           "conv_tier": "DIVERGENCE",
           "conv_label": "MARKET DIVERGENCE (10.6 pts)",
@@ -92809,6 +93121,7 @@
         },
         "total_record": {
           "direction": "U",
+          "tip_direction": "U",
           "pick_label": "MVSU/TTU U 133.5",
           "vegas_line": 133.5,
           "odds": -110,
@@ -92817,14 +93130,14 @@
           "steam_pts": 2.0,
           "closing_line": null,
           "clv_pts": null,
-          "tip_proj": 124.2,
-          "tip_win_pct": 68.2,
-          "tip_ev_pct": 30.18,
-          "bd_proj": 124.2,
-          "bd_win_pct": 68.2,
-          "bd_ev_pct": 30.18,
-          "tier_badge": "DIVERGENCE",
-          "conv_label": "TOTAL DIVERGENCE (9.3 pts)",
+          "tip_proj": 125.5,
+          "tip_win_pct": 58.9,
+          "tip_ev_pct": 12.49,
+          "bd_proj": 125.5,
+          "bd_win_pct": 58.9,
+          "bd_ev_pct": 12.49,
+          "tier_badge": "TOO_CLOSE",
+          "conv_label": "",
           "safe_floor_line": 138.5,
           "safe_floor_label": "Alt U 138.5 (-175)",
           "safe_floor_win_pct": 76.0,
@@ -92848,7 +93161,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T18:15:49Z",
+          "locked_at_utc": "2026-12-28T19:15:24Z",
           "vegas_home_sp": -37.5,
           "vegas_tot": 133.5,
           "open_home_sp": -36.5,
@@ -93302,21 +93615,21 @@
             "fair_home_sp": -26.92,
             "fair_home_bd": -29.67,
             "vegas_home_sp": -37.5,
-            "fair_tot": 124.2,
-            "fair_tot_bd": 124.2,
+            "fair_tot": 125.5,
+            "fair_tot_bd": 125.5,
             "vegas_tot": 133.5,
             "lg_ppp100": 107.93,
             "lg_pace": 68.4,
             "lg_sec": 16.84,
             "proj_poss": 64.6,
-            "poss_asym": 64.1,
+            "poss_asym": 64.8,
             "slow_pace": 65.7,
             "pick_home": false,
             "pick_team": "MVSU",
             "pick_line": 37.5,
             "pick_fair": 26.92,
-            "sp_win_prob": 0.7173,
-            "sp_ev_pct": 36.94,
+            "sp_win_prob": 0.64,
+            "sp_ev_pct": 22.18,
             "sp_tier": "DIVERGENCE",
             "conv_tier": "DIVERGENCE",
             "conv_label": "MARKET DIVERGENCE (10.6 pts)",
@@ -93329,10 +93642,10 @@
             "min_gp": 12,
             "is_conf_play": false,
             "tot_dir": "U",
-            "tot_win_prob": 0.6819,
-            "tot_ev_pct": 30.18,
-            "tot_tier": "DIVERGENCE",
-            "tot_trigger_label": "TOTAL DIVERGENCE (9.3 pts)",
+            "tot_win_prob": 0.5892,
+            "tot_ev_pct": 12.49,
+            "tot_tier": "TOO_CLOSE",
+            "tot_trigger_label": "",
             "tot_priority": 0.0,
             "is_gold_mine": false,
             "is_apex_stack": false,
@@ -93381,11 +93694,11 @@
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": 5.69,
-          "tip_win_pct": 58.3,
-          "tip_ev_pct": 11.31,
+          "tip_win_pct": 55.2,
+          "tip_ev_pct": 5.31,
           "bd_proj": 6.53,
-          "bd_win_pct": 56.5,
-          "bd_ev_pct": 7.86,
+          "bd_win_pct": 54.0,
+          "bd_ev_pct": 3.15,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "TEASE",
           "conv_label": "",
@@ -93408,6 +93721,7 @@
         },
         "total_record": {
           "direction": "O",
+          "tip_direction": "O",
           "pick_label": "SDSU/UCLA O 148.5",
           "vegas_line": 148.5,
           "odds": -110,
@@ -93416,12 +93730,12 @@
           "steam_pts": 0.0,
           "closing_line": null,
           "clv_pts": null,
-          "tip_proj": 148.8,
-          "tip_win_pct": 50.6,
-          "tip_ev_pct": -3.37,
-          "bd_proj": 148.8,
-          "bd_win_pct": 50.6,
-          "bd_ev_pct": -3.37,
+          "tip_proj": 149.7,
+          "tip_win_pct": 51.3,
+          "tip_ev_pct": -1.96,
+          "bd_proj": 149.7,
+          "bd_win_pct": 51.4,
+          "bd_ev_pct": -1.96,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
           "safe_floor_line": 143.5,
@@ -93447,7 +93761,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T18:15:49Z",
+          "locked_at_utc": "2026-12-28T19:15:24Z",
           "vegas_home_sp": -9.5,
           "vegas_tot": 148.5,
           "open_home_sp": -9.5,
@@ -93901,21 +94215,21 @@
             "fair_home_sp": -5.69,
             "fair_home_bd": -6.53,
             "vegas_home_sp": -9.5,
-            "fair_tot": 148.8,
-            "fair_tot_bd": 148.8,
+            "fair_tot": 149.7,
+            "fair_tot_bd": 149.7,
             "vegas_tot": 148.5,
             "lg_ppp100": 107.93,
             "lg_pace": 68.4,
             "lg_sec": 16.84,
             "proj_poss": 68.7,
-            "poss_asym": 68.7,
+            "poss_asym": 69.1,
             "slow_pace": 68.5,
             "pick_home": false,
             "pick_team": "SDSU",
             "pick_line": 9.5,
             "pick_fair": 5.69,
-            "sp_win_prob": 0.583,
-            "sp_ev_pct": 11.31,
+            "sp_win_prob": 0.5516,
+            "sp_ev_pct": 5.31,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "TEASE",
             "conv_label": "",
@@ -93928,8 +94242,8 @@
             "min_gp": 12,
             "is_conf_play": false,
             "tot_dir": "O",
-            "tot_win_prob": 0.5061,
-            "tot_ev_pct": -3.37,
+            "tot_win_prob": 0.5135,
+            "tot_ev_pct": -1.96,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
@@ -93971,31 +94285,31 @@
         "spread_record": {
           "pick_team": "CARK",
           "is_home": true,
-          "pick_label": "CARK -13.5",
-          "vegas_line": -13.5,
+          "pick_label": "CARK -14.5",
+          "vegas_line": -14.5,
           "odds": -110,
           "open_line": -13.5,
           "posted_line": -13.5,
-          "steam_pts": 0.0,
+          "steam_pts": 1.0,
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": -15.5,
-          "tip_win_pct": 54.4,
-          "tip_ev_pct": 3.83,
+          "tip_win_pct": 51.4,
+          "tip_ev_pct": -1.95,
           "bd_proj": -17.86,
-          "bd_win_pct": 59.5,
-          "bd_ev_pct": 13.55,
+          "bd_win_pct": 54.6,
+          "bd_ev_pct": 4.15,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "HOT_STREAK_VETO",
           "conv_label": "HOT-STREAK VETO (3+W Chalk)",
           "is_tier_a": false,
           "is_p1_elite": false,
           "is_x5": false,
-          "safe_floor_line": -9.5,
-          "safe_floor_label": "Alt -9.5 (-185)",
-          "safe_floor_win_pct": 69.1,
-          "ceiling_line": -16.5,
-          "bd_alt_label": "Alt -16.5 (+145)",
+          "safe_floor_line": -10.5,
+          "safe_floor_label": "Alt -10.5 (-185)",
+          "safe_floor_win_pct": 65.6,
+          "ceiling_line": -17.5,
+          "bd_alt_label": "Alt -17.5 (+145)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -94006,28 +94320,29 @@
           "ceiling_miss_by": 0.0
         },
         "total_record": {
-          "direction": "U",
-          "pick_label": "STET/CARK U 157.5",
-          "vegas_line": 157.5,
+          "direction": "O",
+          "tip_direction": "O",
+          "pick_label": "STET/CARK O 156.5",
+          "vegas_line": 156.5,
           "odds": -110,
           "open_line": 156.5,
           "posted_line": 156.5,
-          "steam_pts": -1.0,
+          "steam_pts": 0.0,
           "closing_line": null,
           "clv_pts": null,
-          "tip_proj": 156.0,
-          "tip_win_pct": 53.1,
-          "tip_ev_pct": 1.32,
-          "bd_proj": 156.0,
-          "bd_win_pct": 53.1,
-          "bd_ev_pct": 1.32,
+          "tip_proj": 157.4,
+          "tip_win_pct": 51.0,
+          "tip_ev_pct": -2.61,
+          "bd_proj": 157.4,
+          "bd_win_pct": 51.0,
+          "bd_ev_pct": -2.61,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
-          "safe_floor_line": 162.5,
-          "safe_floor_label": "Alt U 162.5 (-175)",
+          "safe_floor_line": 151.5,
+          "safe_floor_label": "Alt O 151.5 (-175)",
           "safe_floor_win_pct": 76.0,
-          "ceiling_line": 153.5,
-          "bd_alt_label": "Alt U 153.5 (+155)",
+          "ceiling_line": 160.5,
+          "bd_alt_label": "Alt O 160.5 (+155)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -94046,9 +94361,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T18:15:49Z",
-          "vegas_home_sp": -13.5,
-          "vegas_tot": 157.5,
+          "locked_at_utc": "2026-12-28T19:15:24Z",
+          "vegas_home_sp": -14.5,
+          "vegas_tot": 156.5,
           "open_home_sp": -13.5,
           "open_tot": 156.5,
           "odds_source": "thescore",
@@ -94499,36 +94814,36 @@
             "postseason_regime": "REGULAR",
             "fair_home_sp": -15.5,
             "fair_home_bd": -17.86,
-            "vegas_home_sp": -13.5,
-            "fair_tot": 156.0,
-            "fair_tot_bd": 156.0,
-            "vegas_tot": 157.5,
+            "vegas_home_sp": -14.5,
+            "fair_tot": 157.4,
+            "fair_tot_bd": 157.4,
+            "vegas_tot": 156.5,
             "lg_ppp100": 107.93,
             "lg_pace": 68.4,
             "lg_sec": 16.84,
             "proj_poss": 68.8,
-            "poss_asym": 68.5,
+            "poss_asym": 69.1,
             "slow_pace": 68.1,
             "pick_home": true,
             "pick_team": "CARK",
-            "pick_line": -13.5,
+            "pick_line": -14.5,
             "pick_fair": -15.5,
-            "sp_win_prob": 0.5439,
-            "sp_ev_pct": 3.83,
+            "sp_win_prob": 0.5136,
+            "sp_ev_pct": -1.95,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "HOT_STREAK_VETO",
             "conv_label": "HOT-STREAK VETO (3+W Chalk)",
             "conv_priority": 0.0,
             "hot_streak_veto": true,
             "reverse_steam_veto": false,
-            "steam_for_pick": -0.0,
+            "steam_for_pick": 1.0,
             "pz_edge_home": 1.762,
             "is_mature": true,
             "min_gp": 11,
             "is_conf_play": false,
-            "tot_dir": "U",
-            "tot_win_prob": 0.5307,
-            "tot_ev_pct": 1.32,
+            "tot_dir": "O",
+            "tot_win_prob": 0.5101,
+            "tot_ev_pct": -2.61,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
@@ -94537,11 +94852,11 @@
             "tot_is_gold_mine": false,
             "tot_is_apex_stack": false,
             "safe_cushion": {
-              "alt_line": -9.5,
+              "alt_line": -10.5,
               "alt_odds": -185,
-              "alt_prob_pct": 69.1,
-              "alt_ev_pct": 6.46,
-              "alt_label": "Alt -9.5 (-185)"
+              "alt_prob_pct": 65.6,
+              "alt_ev_pct": 1.13,
+              "alt_label": "Alt -10.5 (-185)"
             }
           }
         }
@@ -94559,7 +94874,7 @@
     "games_learned": 0,
     "obs_learned": 0,
     "overall_within_tol_pct": 0.0,
-    "last_updated": "2026-12-28T18:15:49Z",
+    "last_updated": "2026-12-28T19:15:24Z",
     "calibrated_game_ids": [],
     "leagues": {}
   }
