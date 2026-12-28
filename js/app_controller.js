@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v274.10 — FORENSIC UNIT CARD & TEAM SNAPSHOT HIERARCHY POLISH + HOVER EXPLAINERS + EVERY-GAME BALLS-DEEP ROSTER PILL + AUTO-OPEN INSPECTOR RECEIPT + 10-MAN CBB ROTATION + BALLS-DEEP-ONLY ROTOWIRE BREAKING WIRE (NFL/NCAAF/CBB) + ZERO-LEAK TIP PAYWALL + FROZEN ACROSS-THE-BOARD FORENSIC LINEUP RECEIPTS (NFL/NCAAF/CBB) + BALLS-DEEP-LOCKED INSPECTOR & LEDGER RECEIPT LINEUPS + BALLS-DEEP-LOCKED FORENSIC LINEUP & ROSTER RECEIPT POPUP + FULL OFFENSE/DEFENSE/TRENCH UNIT BREAKDOWN + LIVE ESPN OFF/DEF/OL/ST DEPTH+BOXSCORE + M7 RAIN/DRAG SCORE + M8 CSI BAR SCALE + NCAA v1.3.1 FIB-PI/Z7 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v274.11 — ISOLATED SIDE-BY-SIDE DAVINCI GAME-SCRIPT & PROP STUDIO (NFL/NCAAF/CBB) + ZERO-JUMP LIVE-PLAY SCROLL PRESERVATION + FORENSIC UNIT CARD & TEAM SNAPSHOT HIERARCHY POLISH + HOVER EXPLAINERS + EVERY-GAME BALLS-DEEP ROSTER PILL + AUTO-OPEN INSPECTOR RECEIPT + 10-MAN CBB ROTATION + BALLS-DEEP-ONLY ROTOWIRE BREAKING WIRE (NFL/NCAAF/CBB) + ZERO-LEAK TIP PAYWALL + FROZEN ACROSS-THE-BOARD FORENSIC LINEUP RECEIPTS (NFL/NCAAF/CBB) + BALLS-DEEP-LOCKED INSPECTOR & LEDGER RECEIPT LINEUPS + BALLS-DEEP-LOCKED FORENSIC LINEUP & ROSTER RECEIPT POPUP + FULL OFFENSE/DEFENSE/TRENCH UNIT BREAKDOWN + LIVE ESPN OFF/DEF/OL/ST DEPTH+BOXSCORE + M7 RAIN/DRAG SCORE + M8 CSI BAR SCALE + NCAA v1.3.1 FIB-PI/Z7 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -13,7 +13,9 @@ const AppState = {
     activeView: "picks",              // "picks" | "fivepack" | "weather" | "ledger" | "modules" | "faq"
     activeMode: "tip",                // "tip" | "balls_deep" | "davinci"
     intensitySlider: 0.0,             // Legacy compatibility (0.0 default)
-    daVinciScripts: {},               // { [gameId]: { spreadDelta: 0.0, totalDelta: 0.0 } }
+    daVinciScripts: {},               // { [gameId]: { anchor: "dixpix"|"vegas", spreadDelta: 0.0, totalDelta: 0.0 } }
+    daVinciSlipProps: {},             // ISOLATED DaVinci simulated prop legs ONLY (never mixed with Tip/Balls Deep)
+    _lastRenderedInspectorKey: null,
     filters: { nfl: true, ncaa: false },
     leagueFilter: "NFL",              // "NFL" | "NCAA" | "ALL" (Default: NFL)
     ncaaTop25Only: false,             // Default false = All FBS, Army-Navy & Bowls visible on Main Picks & Ledger; 1-click toggle to Top-25 Only
@@ -608,10 +610,22 @@ function renderGameGuardrailChipsHTML(gameRecord) {
         if (_hasPortalBanners) {
             const _bov = (gameRecord.v250Model && gameRecord.v250Model.bowl_overrides) || null;
             const _isBaked = Boolean(gameRecord.optoutBakedIn || (_bov && _bov.optout_baked_in));
+            const _fmtOptPlayers = (telObj) => {
+                const arr = (telObj && Array.isArray(telObj.portal_optout_players)) ? telObj.portal_optout_players.filter(p => p && p.name) : [];
+                return arr.length ? arr.map(p => `${p.name} (${p.pos || "OPT"})`).join(", ") : "";
+            };
+            const _hOptNames = _fmtOptPlayers(gameRecord.homeTel);
+            const _aOptNames = _fmtOptPlayers(gameRecord.awayTel);
             gameRecord.portalOptouts.forEach(noteTxt => {
-                const _hasTag = /BAKED IN/i.test(String(noteTxt || ""));
+                const _raw = String(noteTxt || "");
+                const _hasTag = /BAKED IN/i.test(_raw);
                 const _suffix = (_isBaked && !_hasTag) ? " · BAKED INTO PROJ" : "";
-                banners.push(`<div class="guardrail-alert warn"><strong>PORTAL / OPT-OUT${_isBaked ? " (BAKED IN)" : ""}:</strong> ${noteTxt}${_suffix}</div>`);
+                const _isHomeLine = _raw.toUpperCase().startsWith(`${String(gameRecord.homeTeam || "").toUpperCase()}:`);
+                const _isAwayLine = _raw.toUpperCase().startsWith(`${String(gameRecord.awayTeam || "").toUpperCase()}:`);
+                const _namedList = _isHomeLine ? _hOptNames : (_isAwayLine ? _aOptNames : "");
+                const _needsList = Boolean(_namedList && !_raw.includes(_namedList.split(",")[0].split("(")[0].trim()));
+                const _listHTML = _needsList ? `<div class="mono" style="font-size:10px; color:var(--text-1); margin-top:3px; line-height:1.35;">OUT/PORTAL: ${_bcpEsc(_namedList)}</div>` : "";
+                banners.push(`<div class="guardrail-alert warn"><strong>PORTAL / OPT-OUT${_isBaked ? " (BAKED IN)" : ""}:</strong> ${_bcpEsc(_raw)}${_suffix}${_listHTML}</div>`);
             });
             if (_bov && _bov.pre_roster_fair_home_c4 !== undefined && _bov.post_roster_fair_home_c4 !== undefined && Math.abs(Number(_bov.optout_net_home_spread_shift || 0)) >= 0.1) {
                 banners.push(`<div class="guardrail-alert warn" style="border-color:var(--cyan-bd); color:var(--cyan);"><strong>BAKED INTO LINE:</strong> Pre-OptOut ${gameRecord.homeTeam} ${fmtSigned(_bov.pre_roster_fair_home_c4, 1)} &rarr; Post-OptOut ${fmtSigned(_bov.post_roster_fair_home_c4, 1)} (Net ${fmtSigned(_bov.optout_net_home_spread_shift, 1)} pts)</div>`);
@@ -1127,6 +1141,58 @@ async function _fetchEspnJsonFallback(urls) {
     return null;
 }
 
+
+// ==========================================
+// ZERO-JUMP LIVE-PLAY IN-PLACE PATCHER (v274.11 — NFL / NCAAF / MEN'S CBB)
+// Prevents 15s live ESPN score/PBP/odds ticks from resetting Inspector scroll or breaking DaVinci drags!
+// ==========================================
+function _captureInspectorScrollState(container) {
+    if (!container) return { inspTop: 0, pbpTop: 0 };
+    const bodyEl = container.querySelector(".insp-body");
+    const pbpEl = container.querySelector(".live-pbp-list");
+    return {
+        inspTop: bodyEl ? bodyEl.scrollTop : 0,
+        pbpTop: pbpEl ? pbpEl.scrollTop : 0
+    };
+}
+
+function _restoreInspectorScrollState(container, snap) {
+    if (!container || !snap) return;
+    const bodyEl = container.querySelector(".insp-body");
+    const pbpEl = container.querySelector(".live-pbp-list");
+    if (bodyEl && snap.inspTop > 0) bodyEl.scrollTop = snap.inspTop;
+    if (pbpEl && snap.pbpTop > 0) pbpEl.scrollTop = snap.pbpTop;
+}
+
+function patchLiveInspectorBannerInPlace(sport) {
+    const slot = document.getElementById("insp-live-banner-slot");
+    if (!slot) return false;
+    const isHoops = (sport === "ncaab");
+    const p = isHoops
+        ? ((HoopsState.processedProps || []).find(x => x.propKey === HoopsState.selectedPropKey)
+            || (HoopsState.flagshipFivePack && HoopsState.flagshipFivePack[0])
+            || (HoopsState.processedProps && HoopsState.processedProps[0]))
+        : ((AppState.processedProps || []).find(x => x.propKey === AppState.selectedPropKey)
+            || (AppState.flagshipFivePack && AppState.flagshipFivePack[0])
+            || (AppState.processedProps && AppState.processedProps[0]));
+    if (!p || !p.gameRecord) return false;
+    const g = p.gameRecord;
+    const espnM = isHoops
+        ? getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName, g.slateDate)
+        : getEspnScoreMatch(p.league, p.matchup, g.awayFullName, g.homeFullName);
+    const prevPbpEl = slot.querySelector(".live-pbp-list");
+    const prevPbpTop = prevPbpEl ? prevPbpEl.scrollTop : 0;
+    slot.innerHTML = renderLiveInspectorBannerHTML(espnM, pickToLiveOpts(p, isHoops ? "ncaab" : "football"));
+    const nextPbpEl = slot.querySelector(".live-pbp-list");
+    if (nextPbpEl && prevPbpTop > 0) nextPbpEl.scrollTop = prevPbpTop;
+    return true;
+}
+
+function _isUserDraggingDaVinciSlider() {
+    const el = document.activeElement;
+    return Boolean(el && el.tagName === "INPUT" && el.type === "range" && el.classList && el.classList.contains("dv-range"));
+}
+
 async function syncLiveGamePbp(league, espnMatch, force = false, silentRender = false) {
     espnMatch = _resolveFreshEspnMatch(espnMatch);
     if (!espnMatch || espnMatch.state !== "in" || !espnMatch.eventId) return false;
@@ -1261,17 +1327,29 @@ async function syncLiveGamePbp(league, espnMatch, force = false, silentRender = 
 
     const didChange = (sig !== prevSig || scoreChanged || force);
     if (!silentRender && didChange) {
+        const winY = window.scrollY;
         if (sp.isHoops && AppState.activeSport === "ncaab") {
-            renderHoopsPickInspector();
-            renderHoopsPicksFeed();
-            renderHoopsLiveBottomTicker();
-            if (wentFinal) renderHoopsHistoricalLedger();
+            if (!wentFinal && patchLiveInspectorBannerInPlace("ncaab")) {
+                renderHoopsPicksFeed();
+                renderHoopsLiveBottomTicker();
+            } else {
+                renderHoopsPickInspector();
+                renderHoopsPicksFeed();
+                renderHoopsLiveBottomTicker();
+                if (wentFinal) renderHoopsHistoricalLedger();
+            }
         } else if (!sp.isHoops && AppState.activeSport === "football") {
-            renderPickInspector();
-            renderPicksFeed();
-            renderLiveBottomTicker();
-            if (wentFinal) renderHistoricalLedger();
+            if (!wentFinal && patchLiveInspectorBannerInPlace("football")) {
+                renderPicksFeed();
+                renderLiveBottomTicker();
+            } else {
+                renderPickInspector();
+                renderPicksFeed();
+                renderLiveBottomTicker();
+                if (wentFinal) renderHistoricalLedger();
+            }
         }
+        if (Math.abs(window.scrollY - winY) > 4) window.scrollTo(0, winY);
     }
     return didChange;
 }
@@ -1325,13 +1403,33 @@ async function syncLiveOddsForActiveSport(force = false) {
     }));
 
     if (anyUpdated) {
+        const winY = window.scrollY;
         if (AppState.activeSport === "ncaab") {
             renderHoopsPicksFeed();
-            renderHoopsPickInspector();
+            if (!_isUserDraggingDaVinciSlider()) {
+                const subSlot = document.getElementById("insp-live-odds-sub-slot");
+                const pC = (HoopsState.processedProps || []).find(x => x.propKey === HoopsState.selectedPropKey);
+                if (subSlot && pC && pC.gameRecord) {
+                    const mC = getHoopsEspnMatch(pC.gameRecord.awayTeam, pC.gameRecord.homeTeam, pC.gameRecord.awayFullName, pC.gameRecord.homeFullName, pC.gameRecord.slateDate);
+                    subSlot.innerHTML = renderLiveOddsSubscriptHTML(pC, mC, true);
+                } else {
+                    renderHoopsPickInspector();
+                }
+            }
         } else {
             renderPicksFeed();
-            renderPickInspector();
+            if (!_isUserDraggingDaVinciSlider()) {
+                const subSlot = document.getElementById("insp-live-odds-sub-slot");
+                const pF = (AppState.processedProps || []).find(x => x.propKey === AppState.selectedPropKey);
+                if (subSlot && pF && pF.gameRecord) {
+                    const mF = getEspnScoreMatch(pF.league, pF.matchup, pF.gameRecord.awayFullName, pF.gameRecord.homeFullName);
+                    subSlot.innerHTML = renderLiveOddsSubscriptHTML(pF, mF, true);
+                } else {
+                    renderPickInspector();
+                }
+            }
         }
+        if (Math.abs(window.scrollY - winY) > 4) window.scrollTo(0, winY);
     }
 }
 
@@ -2778,6 +2876,313 @@ window.unlockBallsDeepMode = function(event) {
     window.setEngineMode("balls_deep");
 };
 
+
+// ==========================================
+// ISOLATED DAVINCI GAME-SCRIPT & CORRELATED PROP STUDIO (v274.11)
+// Strictly isolated from Tip, Balls Deep, Flagship 6-Pack, Porky's, and Historical Ledger!
+// Shows DixPix Line Script vs. Vegas Line Script SIDE BY SIDE + 60fps Live Custom Slider Stage.
+// ==========================================
+function _dvGetScriptStore(sport) {
+    return (sport === "ncaab") ? HoopsState.daVinciScripts : AppState.daVinciScripts;
+}
+
+function _dvGetSlipStore(sport) {
+    return (sport === "ncaab") ? HoopsState.daVinciSlipProps : AppState.daVinciSlipProps;
+}
+
+function _dvRenderPropRowsHTML(propsList, sport, gameId, scriptTag) {
+    const slipStore = _dvGetSlipStore(sport) || {};
+    if (!Array.isArray(propsList) || propsList.length === 0) {
+        return `<div class="dv-prop-empty">No active player prop projections available yet.</div>`;
+    }
+    return propsList.map(pr => {
+        const inSimSlip = Boolean(slipStore[pr.id]);
+        const oddsStr = `${Number(pr.odds || -110) > 0 ? "+" : ""}${Number(pr.odds || -110)}`;
+        const hitCol = pr.hitPct >= 62 ? "var(--emerald)" : (pr.hitPct >= 54 ? "var(--cyan)" : "var(--gold)");
+        const srcBadge = pr.hasBookLine
+            ? `<span class="dv-src-tag is-book">${_bcpEsc(pr.bookName)}</span>`
+            : `<span class="dv-src-tag">Stat Base</span>`;
+        const payloadSafe = encodeURIComponent(JSON.stringify({
+            id: pr.id, gameId, sport, scriptTag,
+            team: pr.team, player: pr.player, pos: pr.pos,
+            lineStr: pr.lineStr, projStr: pr.projStr,
+            hitPct: pr.hitPct, odds: pr.odds, reasonTag: pr.reasonTag
+        }));
+        return `
+            <div class="dv-prop-row">
+                <div class="dv-prop-main">
+                    <div class="dv-prop-top">
+                        <span class="dv-prop-team">${_bcpEsc(pr.team)} ${_bcpEsc(pr.pos)}</span>
+                        <strong class="dv-prop-name">${_bcpEsc(pr.player)}</strong>
+                        ${srcBadge}
+                    </div>
+                    <div class="dv-prop-sub">
+                        <span class="dv-prop-line">${_bcpEsc(pr.lineStr)}</span>
+                        <span class="dv-prop-proj">Proj <strong>${_bcpEsc(pr.projStr)}</strong></span>
+                        <span class="dv-prop-reason">${_bcpEsc(pr.reasonTag)}</span>
+                    </div>
+                    ${pr.stageSummary ? `<div class="dv-prop-cascade">${_bcpEsc(pr.stageSummary)}</div>` : ""}
+                </div>
+                <div class="dv-prop-right">
+                    <span class="dv-prop-hit" style="color:${hitCol};">${pr.hitPct.toFixed(0)}%</span>
+                    <span class="dv-prop-odds">${oddsStr}</span>
+                    <button type="button" class="mini-add-btn ${inSimSlip ? "in-slip" : ""}" title="${inSimSlip ? "Remove from DaVinci Sim Slip" : "Add to Isolated DaVinci Sim Slip"}" onclick="window.toggleDaVinciSimProp('${pr.id}', '${payloadSafe}', event)">${inSimSlip ? "✓" : "+"}</button>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+function _dvRenderScriptColumnHTML(scriptObj, colTitle, colAccentCls, sport, gameId, maxProps = 4) {
+    if (!scriptObj) return "";
+    const sc = scriptObj.score || { awayPts: 0, homePts: 0 };
+    const lineSummary = `${scriptObj.homeTeam} ${fmtSigned(scriptObj.targetHomeSpread, 1)} · O/U ${scriptObj.targetTotal.toFixed(1)}`;
+    const bulletsHTML = (scriptObj.bullets || []).map(b => `<li>${_bcpEsc(b)}</li>`).join("");
+    return `
+        <div class="dv-col-card ${colAccentCls}">
+            <div class="dv-col-head">
+                <span class="dv-col-title">${colTitle}</span>
+                <span class="dv-col-line">${_bcpEsc(lineSummary)}</span>
+            </div>
+            <div class="dv-score-hero">
+                <div class="dv-score-final">${_bcpEsc(scriptObj.awayTeam)} <span>${sc.awayPts}</span> &ndash; ${_bcpEsc(scriptObj.homeTeam)} <span>${sc.homePts}</span></div>
+                <div class="dv-score-meta">${_bcpEsc(scriptObj.archetype)} · ${_bcpEsc(scriptObj.winnerTeam)} ${scriptObj.winnerTeam === scriptObj.homeTeam ? scriptObj.homeMlPct : scriptObj.awayMlPct}% ML</div>
+            </div>
+            <ul class="dv-bullets">${bulletsHTML}</ul>
+            <div class="dv-props-hdr">
+                <span>CORRELATED PROPS (${colTitle.split(" ")[0]})</span>
+                <span>HIT %</span>
+            </div>
+            <div class="dv-props-list">
+                ${_dvRenderPropRowsHTML((scriptObj.props || []).slice(0, maxProps), sport, gameId, scriptObj.anchorLabel)}
+            </div>
+        </div>
+    `;
+}
+
+function _dvRenderCustomStageHTML(bundle) {
+    if (!bundle || !bundle.isCustom || !bundle.custom) {
+        return `<div class="dv-custom-hint">Drag either slider above to bend the game outcome — a brand-new <strong>Custom Final Score, Player Game Script &amp; Correlated Props</strong> will generate live right here (100% isolated from Tip &amp; Balls Deep).</div>`;
+    }
+    const c = bundle.custom;
+    const sc = c.score;
+    const anchorName = (bundle.anchor === "vegas") ? "Vegas" : "DixPix";
+    const bulletsHTML = (c.bullets || []).map(b => `<li>${_bcpEsc(b)}</li>`).join("");
+    return `
+        <div class="dv-custom-card">
+            <div class="dv-custom-head">
+                <span class="dv-custom-tag">CUSTOM SLIDER SCRIPT (FROM ${anchorName.toUpperCase()} · ${fmtSigned(bundle.spreadDelta, 1)} SP / ${fmtSigned(bundle.totalDelta, 1)} TOT)</span>
+                <span class="dv-col-line">${_bcpEsc(c.homeTeam)} ${fmtSigned(c.targetHomeSpread, 1)} · O/U ${c.targetTotal.toFixed(1)}</span>
+            </div>
+            <div class="dv-score-hero is-custom">
+                <div class="dv-score-final">${_bcpEsc(c.awayTeam)} <span>${sc.awayPts}</span> &ndash; ${_bcpEsc(c.homeTeam)} <span>${sc.homePts}</span></div>
+                <div class="dv-score-meta">${_bcpEsc(c.archetype)} · ${_bcpEsc(c.splitLine)} · ${_bcpEsc(c.winnerTeam)} ${c.winnerTeam === c.homeTeam ? c.homeMlPct : c.awayMlPct}% ML</div>
+            </div>
+            <ul class="dv-bullets">${bulletsHTML}</ul>
+            <div class="dv-props-hdr">
+                <span>CUSTOM-SCRIPT CORRELATED PROPS (TOP ${(c.props || []).length})</span>
+                <span>HIT %</span>
+            </div>
+            <div class="dv-props-list">
+                ${_dvRenderPropRowsHTML(c.props || [], bundle.sport, bundle.gameId, "CUSTOM")}
+            </div>
+        </div>
+    `;
+}
+
+function renderDaVinciStudioHTML(g, sport) {
+    if (AppState.activeMode !== "davinci" || !g) return "";
+    if (typeof DixPixDaVinciEngine === "undefined" || !DixPixDaVinciEngine.buildComparisonBundle) return "";
+    const isHoops = (sport === "ncaab");
+    const store = _dvGetScriptStore(sport);
+    const rawSc = store[g.gameId] || { anchor: "dixpix", spreadDelta: 0.0, totalDelta: 0.0 };
+    const bundle = DixPixDaVinciEngine.buildComparisonBundle(g, sport, rawSc);
+    const spMax = isHoops ? 25 : 30;
+    const totMax = isHoops ? 25 : 20;
+    const activeSc = bundle.active;
+
+    return `
+        <div class="dv-script-box dv-studio" data-dv-game="${g.gameId}" data-dv-sport="${sport}">
+            <div class="dv-studio-head">
+                <div>
+                    <span class="mono" style="font-size:11px; font-weight:800; color:var(--gold);">DAVINCI GAME-SCRIPT STUDIO</span>
+                    <span class="dv-iso-badge">ISOLATED · ${g.matchup}</span>
+                </div>
+                <span id="insp-dv-status">${bundle.isCustom
+                    ? `<button type="button" class="chip" style="padding:2px 8px; font-size:10.5px;" onclick="window.resetDaVinciGameScript('${g.gameId}')">Reset Game</button>`
+                    : `<span class="mono" style="font-size:10px; color:var(--text-3);">Baseline Pair</span>`
+                }</span>
+            </div>
+
+            <!-- SIDE-BY-SIDE: DIXPIX LINE SCRIPT vs VEGAS LINE SCRIPT -->
+            <div class="dv-compare-grid">
+                ${_dvRenderScriptColumnHTML(bundle.dixpix, "DIXPIX LINE SCRIPT", "is-dixpix", sport, g.gameId, 4)}
+                ${_dvRenderScriptColumnHTML(bundle.vegas, "VEGAS LINE SCRIPT", "is-vegas", sport, g.gameId, 4)}
+            </div>
+
+            <!-- 60FPS INTERACTIVE DUAL SLIDER CONSOLE (DOM-PRESERVED) -->
+            <div class="dv-slider-console">
+                <div class="dv-anchor-bar">
+                    <span class="mono" style="font-size:10px; color:var(--text-2); font-weight:700;">SLIDE FROM:</span>
+                    <div class="dv-anchor-seg">
+                        <button type="button" id="dv-anc-dixpix" class="dv-anc-btn ${bundle.anchor === "dixpix" ? "active" : ""}" onclick="window.setDaVinciAnchor('${g.gameId}', 'dixpix')">DixPix Line</button>
+                        <button type="button" id="dv-anc-vegas" class="dv-anc-btn ${bundle.anchor === "vegas" ? "active" : ""}" onclick="window.setDaVinciAnchor('${g.gameId}', 'vegas')">Vegas Line</button>
+                    </div>
+                    <span id="insp-dv-score-right" class="mono" style="font-size:10.5px; color:var(--cyan); font-weight:800; margin-left:auto;">${g.homeTeam} ${fmtSigned(activeSc.targetHomeSpread, 1)} · O/U ${activeSc.targetTotal.toFixed(1)}</span>
+                </div>
+                <div class="dv-slider-row">
+                    <div class="dv-slider-meta">
+                        <span>Margin Shift (${g.homeTeam} Spread · <span id="insp-dv-score-left">${g.awayTeam} ${activeSc.score.awayPts}–${g.homeTeam} ${activeSc.score.homePts}</span>)</span>
+                        <strong id="insp-dv-spread-lbl" style="color:var(--gold);">${bundle.spreadDelta > 0 ? "+" : ""}${bundle.spreadDelta.toFixed(1)} pts</strong>
+                    </div>
+                    <input type="range" class="dv-range" min="${-spMax}" max="${spMax}" step="0.5" value="${bundle.spreadDelta}" oninput="window.updateDaVinciGameScript('${g.gameId}', 'spreadDelta', this.value)" onchange="window.commitDaVinciGameScript()" />
+                </div>
+                <div class="dv-slider-row">
+                    <div class="dv-slider-meta">
+                        <span>Total / Pace Shift</span>
+                        <strong id="insp-dv-total-lbl" style="color:var(--cyan);">${bundle.totalDelta > 0 ? "+" : ""}${bundle.totalDelta.toFixed(1)} pts</strong>
+                    </div>
+                    <input type="range" class="dv-range" min="${-totMax}" max="${totMax}" step="0.5" value="${bundle.totalDelta}" oninput="window.updateDaVinciGameScript('${g.gameId}', 'totalDelta', this.value)" onchange="window.commitDaVinciGameScript()" />
+                </div>
+            </div>
+
+            <!-- LIVE CUSTOM GAME SCRIPT & CORRELATED PROP OUTPUT -->
+            <div id="insp-dv-custom-stage">
+                ${_dvRenderCustomStageHTML(bundle)}
+            </div>
+        </div>
+    `;
+}
+
+function patchDaVinciStudioCustomLive(gameId, sport) {
+    if (typeof DixPixDaVinciEngine === "undefined") return;
+    const isHoops = (sport === "ncaab");
+    const gamesList = isHoops ? (HoopsState.processedGames || []) : (AppState.processedGames || []);
+    const g = gamesList.find(x => x.gameId === gameId);
+    if (!g) return;
+    const store = _dvGetScriptStore(sport);
+    const rawSc = store[gameId] || { anchor: "dixpix", spreadDelta: 0.0, totalDelta: 0.0 };
+    const bundle = DixPixDaVinciEngine.buildComparisonBundle(g, sport, rawSc);
+    const activeSc = bundle.active;
+
+    const spLbl = document.getElementById("insp-dv-spread-lbl");
+    const totLbl = document.getElementById("insp-dv-total-lbl");
+    const scLeft = document.getElementById("insp-dv-score-left");
+    const scRight = document.getElementById("insp-dv-score-right");
+    const stEl = document.getElementById("insp-dv-status");
+    const stageEl = document.getElementById("insp-dv-custom-stage");
+
+    if (spLbl) spLbl.textContent = `${bundle.spreadDelta > 0 ? "+" : ""}${bundle.spreadDelta.toFixed(1)} pts`;
+    if (totLbl) totLbl.textContent = `${bundle.totalDelta > 0 ? "+" : ""}${bundle.totalDelta.toFixed(1)} pts`;
+    if (scLeft) scLeft.textContent = `${g.awayTeam} ${activeSc.score.awayPts}–${g.homeTeam} ${activeSc.score.homePts}`;
+    if (scRight) scRight.textContent = `${g.homeTeam} ${fmtSigned(activeSc.targetHomeSpread, 1)} · O/U ${activeSc.targetTotal.toFixed(1)}`;
+    if (stEl) {
+        stEl.innerHTML = bundle.isCustom
+            ? `<button type="button" class="chip" style="padding:2px 8px; font-size:10.5px;" onclick="window.resetDaVinciGameScript('${g.gameId}')">Reset Game</button>`
+            : `<span class="mono" style="font-size:10px; color:var(--text-3);">Baseline Pair</span>`;
+    }
+    if (stageEl) {
+        stageEl.innerHTML = _dvRenderCustomStageHTML(bundle);
+    }
+}
+
+window.setDaVinciAnchor = function(gameId, anchor) {
+    const sport = (AppState.activeSport === "ncaab") ? "ncaab" : "football";
+    const store = _dvGetScriptStore(sport);
+    if (!store[gameId]) store[gameId] = { anchor: "dixpix", spreadDelta: 0.0, totalDelta: 0.0 };
+    store[gameId].anchor = (anchor === "vegas") ? "vegas" : "dixpix";
+    const bDp = document.getElementById("dv-anc-dixpix");
+    const bVg = document.getElementById("dv-anc-vegas");
+    if (bDp) bDp.classList.toggle("active", store[gameId].anchor === "dixpix");
+    if (bVg) bVg.classList.toggle("active", store[gameId].anchor === "vegas");
+    patchDaVinciStudioCustomLive(gameId, sport);
+};
+
+window.toggleDaVinciSimProp = function(propId, encodedJson, event) {
+    if (event) { event.preventDefault(); event.stopPropagation(); }
+    if (AppState.activeMode !== "davinci") return;
+    const sport = (AppState.activeSport === "ncaab") ? "ncaab" : "football";
+    const slipStore = _dvGetSlipStore(sport);
+    if (slipStore[propId]) {
+        delete slipStore[propId];
+    } else {
+        try {
+            slipStore[propId] = JSON.parse(decodeURIComponent(encodedJson));
+        } catch (e) { return; }
+    }
+    const studioEl = document.querySelector(".dv-studio");
+    if (studioEl) {
+        const gid = studioEl.getAttribute("data-dv-game");
+        if (gid) {
+            if (sport === "ncaab") renderHoopsPickInspector();
+            else renderPickInspector();
+        }
+    }
+    if (sport === "ncaab") renderHoopsCombinatoricsDeck();
+    else renderCombinatoricsDeck();
+};
+
+window.removeDaVinciSimProp = function(propId, event) {
+    if (event) { event.preventDefault(); event.stopPropagation(); }
+    const sport = (AppState.activeSport === "ncaab") ? "ncaab" : "football";
+    const slipStore = _dvGetSlipStore(sport);
+    delete slipStore[propId];
+    if (sport === "ncaab") {
+        renderHoopsCombinatoricsDeck();
+        if (AppState.activeMode === "davinci") renderHoopsPickInspector();
+    } else {
+        renderCombinatoricsDeck();
+        if (AppState.activeMode === "davinci") renderPickInspector();
+    }
+};
+
+window.clearDaVinciSimProps = function(event) {
+    if (event) { event.preventDefault(); event.stopPropagation(); }
+    if (AppState.activeSport === "ncaab") {
+        HoopsState.daVinciSlipProps = {};
+        renderHoopsCombinatoricsDeck();
+        if (AppState.activeMode === "davinci") renderHoopsPickInspector();
+    } else {
+        AppState.daVinciSlipProps = {};
+        renderCombinatoricsDeck();
+        if (AppState.activeMode === "davinci") renderPickInspector();
+    }
+};
+
+function renderIsolatedDaVinciSimSlipHTML(sport) {
+    if (AppState.activeMode !== "davinci") return "";
+    const slipStore = _dvGetSlipStore(sport) || {};
+    const list = Object.values(slipStore);
+    if (list.length === 0) return "";
+    const combProb = list.reduce((acc, x) => acc * clamp((Number(x.hitPct || 55) / 100.0), 0.05, 0.95), 1.0);
+    const combDec = list.reduce((acc, x) => {
+        const o = Number(x.odds || -110);
+        return acc * (o > 0 ? (o / 100 + 1) : (100 / Math.abs(o) + 1));
+    }, 1.0);
+    return `
+        <div class="dv-sim-slip-box">
+            <div class="dv-sim-slip-head">
+                <span>DAVINCI SIM PROPS (${list.length}) · ISOLATED</span>
+                <button type="button" class="chip" style="padding:1px 7px; font-size:10px;" onclick="window.clearDaVinciSimProps(event)">Clear Sim</button>
+            </div>
+            ${list.map(x => `
+                <div class="slip-leg-item" style="border-left:2px solid var(--gold);">
+                    <div style="min-width:0;">
+                        <div class="mono" style="font-size:9.5px; color:var(--gold); font-weight:800;">[DAVINCI SIM · ${_bcpEsc(x.scriptTag)}] · ${_bcpEsc(x.team)} ${_bcpEsc(x.pos)}</div>
+                        <div style="font-weight:700; font-size:12px;">${_bcpEsc(x.player)} — ${_bcpEsc(x.lineStr)}</div>
+                        <div class="mono" style="font-size:10.5px; color:var(--cyan);">Proj ${_bcpEsc(x.projStr)} · ${Number(x.hitPct).toFixed(0)}% (${x.odds > 0 ? "+" : ""}${x.odds}) · ${_bcpEsc(x.reasonTag)}</div>
+                    </div>
+                    <button type="button" class="chip" style="padding:2px 7px;" onclick="window.removeDaVinciSimProp('${x.id}', event)">✕</button>
+                </div>
+            `).join("")}
+            <div class="mono" style="font-size:10.5px; color:var(--text-2); display:flex; justify-content:space-between; padding-top:4px; border-top:1px solid #333;">
+                <span>Sim SGP Hit%: <strong style="color:var(--gold);">${(combProb * 100).toFixed(1)}%</strong></span>
+                <span>$10 Pays: <strong style="color:var(--emerald);">$${(10 * combDec).toFixed(2)}</strong></span>
+            </div>
+        </div>
+    `;
+}
+
 function patchInspectorDaVinciLive(gameId) {
     const p = AppState.processedProps.find(x => x.propKey === AppState.selectedPropKey);
     if (!p || !p.gameRecord || p.gameRecord.gameId !== gameId) return;
@@ -2858,6 +3263,7 @@ function patchInspectorDaVinciLive(gameId) {
         const simWp = Number((spProbFn(Math.abs(sc.simHomeSpread)) * 100.0).toFixed(1));
         mlWrap.innerHTML = `Outright Winner: <strong style="color:var(--text-1);">${simWinner}</strong> (${simWp}%)`;
     }
+    patchDaVinciStudioCustomLive(gameId, "football");
 }
 
 window.updateDaVinciGameScript = function(gameId, field, rawVal) {
@@ -4679,9 +5085,13 @@ function renderPickInspector() {
         || AppState.flagshipFivePack[0]
         || AppState.processedProps[0];
     if (!p) {
+        AppState._lastRenderedInspectorKey = null;
         container.innerHTML = `<div class="empty-state" style="border:none;">Select any pick to inspect Weather &amp; Model telemetry.</div>`;
         return;
     }
+    const _sameInspKey = (AppState._lastRenderedInspectorKey === `fb:${p.propKey}`);
+    const _savedInspScroll = _sameInspKey ? _captureInspectorScrollState(container) : null;
+    AppState._lastRenderedInspectorKey = `fb:${p.propKey}`;
 
     const g = p.gameRecord;
     const locked = (AppState.activeMode === "tip");
@@ -4762,7 +5172,7 @@ function renderPickInspector() {
         </div>
 
         <div class="insp-body">
-            ${renderLiveInspectorBannerHTML(getEspnScoreMatch(p.league, p.matchup, g.awayFullName, g.homeFullName), pickToLiveOpts(p, "football"))}
+            <div id="insp-live-banner-slot">${renderLiveInspectorBannerHTML(getEspnScoreMatch(p.league, p.matchup, g.awayFullName, g.homeFullName), pickToLiveOpts(p, "football"))}</div>
             ${(() => {
                 const vm = g.v250Model || {};
                 const nb = vm.ncaa_breakdown || {};
@@ -4860,7 +5270,7 @@ function renderPickInspector() {
                 <div class="stat-box">
                     <div class="stat-k">${isMlPick ? "Vegas ML" : "Vegas Line"}</div>
                     <div class="stat-v">${p.lineDisplay}</div>
-                    ${renderLiveOddsSubscriptHTML(p, getEspnScoreMatch(p.league, p.matchup, g.awayFullName, g.homeFullName), true)}
+                    <div id="insp-live-odds-sub-slot">${renderLiveOddsSubscriptHTML(p, getEspnScoreMatch(p.league, p.matchup, g.awayFullName, g.homeFullName), true)}</div>
                 </div>
                 <div class="stat-box has-tip" data-tip-key="${tipProjKey}" data-tip-tap="1">
                     <div class="stat-k">${isMlPick ? "DixPix Win %" : "DixPix Proj"}<span class="tip-hint">ⓘ</span></div>
@@ -4956,36 +5366,8 @@ function renderPickInspector() {
                 </div>
             </div>
 
-            <!-- UPGRADE #8: DUAL-SLIDER DAVINCI GAME-SCRIPT SIMULATOR (ACTIVE ONLY IN DAVINCI MODE) -->
-            ${AppState.activeMode === "davinci" ? (() => {
-                const sc = g.daVinciScript || { isCustom: false, spreadDelta: 0, totalDelta: 0, simHomeSpread: g.m9Bd.fairHomeSpread, simTotal: g.baseTelemetryTotal, simHomePts: 22, simAwayPts: 21, simHomeMlPct: 50, simAwayMlPct: 50 };
-                return `
-                    <div class="dv-script-box">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                            <span class="mono" style="font-size:11px; font-weight:800; color:var(--gold);">DAVINCI GAME-SCRIPT SIMULATOR</span>
-                            <span id="insp-dv-status">${sc.isCustom ? `<button type="button" class="chip" style="padding:2px 8px; font-size:10.5px;" onclick="window.resetDaVinciGameScript('${g.gameId}')">Reset Game</button>` : `<span class="mono" style="font-size:10px; color:var(--text-3);">Model Baseline</span>`}</span>
-                        </div>
-                        <div class="dv-score-banner">
-                            <span id="insp-dv-score-left">Script: ${g.awayTeam} ${sc.simAwayPts} – ${g.homeTeam} ${sc.simHomePts}</span>
-                            <span id="insp-dv-score-right" style="color:var(--cyan);">${g.homeTeam} ${fmtSigned(sc.simHomeSpread, 1)} · O/U ${sc.simTotal}</span>
-                        </div>
-                        <div class="dv-slider-row">
-                            <div class="dv-slider-meta">
-                                <span>Margin Shift (${g.homeTeam} Spread)</span>
-                                <strong id="insp-dv-spread-lbl" style="color:var(--gold);">${sc.spreadDelta > 0 ? "+" : ""}${sc.spreadDelta.toFixed(1)} pts</strong>
-                            </div>
-                            <input type="range" class="dv-range" min="-30" max="30" step="0.5" value="${sc.spreadDelta}" oninput="window.updateDaVinciGameScript('${g.gameId}', 'spreadDelta', this.value)" onchange="window.commitDaVinciGameScript()" />
-                        </div>
-                        <div class="dv-slider-row">
-                            <div class="dv-slider-meta">
-                                <span>Total / Pace Shift</span>
-                                <strong id="insp-dv-total-lbl" style="color:var(--cyan);">${sc.totalDelta > 0 ? "+" : ""}${sc.totalDelta.toFixed(1)} pts</strong>
-                            </div>
-                            <input type="range" class="dv-range" min="-20" max="20" step="0.5" value="${sc.totalDelta}" oninput="window.updateDaVinciGameScript('${g.gameId}', 'totalDelta', this.value)" onchange="window.commitDaVinciGameScript()" />
-                        </div>
-                    </div>
-                `;
-            })() : ""}
+            <!-- ISOLATED SIDE-BY-SIDE DAVINCI GAME-SCRIPT STUDIO (ACTIVE ONLY IN DAVINCI MODE) -->
+            ${AppState.activeMode === "davinci" ? renderDaVinciStudioHTML(g, "football") : ""}
 
             <!-- BALLS DEEP EXECUTION PANEL (STRICT PAYWALL IN JUST THE TIP MODE) -->
             ${locked ? `
@@ -5027,6 +5409,7 @@ function renderPickInspector() {
             </button>
         </div>
     `;
+    if (_savedInspScroll) _restoreInspectorScrollState(container, _savedInspScroll);
 }
 
 // ==========================================
@@ -5273,9 +5656,11 @@ function renderCombinatoricsDeck() {
     const hasWong = AppState.wongTeaserParlayLegs.size > 0;
     const hasFloor = AppState.safeFloorParlayLegs.size > 0;
 
-    if (countBadge) countBadge.textContent = String(selectedProps.length);
-    if (mobCount) mobCount.textContent = String(selectedProps.length);
-    if (triggerBtn) triggerBtn.classList.toggle("has-legs", selectedProps.length > 0);
+    const dvSimCnt = (AppState.activeMode === "davinci") ? Object.keys(AppState.daVinciSlipProps || {}).length : 0;
+    const totBadgeCnt = selectedProps.length + dvSimCnt;
+    if (countBadge) countBadge.textContent = String(totBadgeCnt);
+    if (mobCount) mobCount.textContent = String(totBadgeCnt);
+    if (triggerBtn) triggerBtn.classList.toggle("has-legs", totBadgeCnt > 0);
     if (modeSub) {
         modeSub.textContent = hasWong
             ? "ALWAYS-ON WONG TEASER SLIP (6/7-PT)"
@@ -5362,7 +5747,7 @@ function renderCombinatoricsDeck() {
         </div>
     ` : "";
 
-    body.innerHTML = `${presetsHTML}${legsHTML}${rrHTML}`;
+    body.innerHTML = `${presetsHTML}${legsHTML}${rrHTML}${renderIsolatedDaVinciSimSlipHTML("football")}`;
 
     const evCol = getTierColor(getTierFromEv(m10.evBoostPct));
     foot.innerHTML = `
@@ -6678,12 +7063,21 @@ function _bcpBuildTeamColHTML(code, tel, ubQbName, isHoops) {
         });
     }
 
-    // NCAA Bowl Opt-Outs / Portal Notes
-    if (t.portal_optout_note) {
+    // NCAA Bowl Opt-Outs / Portal Notes + Named Player List
+    const optPlayers = Array.isArray(t.portal_optout_players) ? t.portal_optout_players.filter(p => p && p.name) : [];
+    if (t.portal_optout_note || optPlayers.length) {
         const optPts = Number(t.portal_optout_pts || 0);
         const ptsTag = Math.abs(optPts) >= 0.1 ? ` (${fmtSigned(optPts, 1)} pts)` : "";
-        lines.push(`<div class="bcp-subhead bcp-txt-gold">PORTAL / OPT-OUTS${_bcpEsc(ptsTag)}</div>`);
-        lines.push(`<div class="bcp-note bcp-note-gold">${_bcpEsc(t.portal_optout_note)}</div>`);
+        lines.push(`<div class="bcp-subhead bcp-txt-gold">PORTAL / OPT-OUTS${_bcpEsc(ptsTag)}${optPlayers.length ? ` · ${optPlayers.length}` : ""}</div>`);
+        if (optPlayers.length) {
+            lines.push(`<div class="bcp-optout-list">${optPlayers.map(op => {
+                const stTag = String(op.status || "OPT-OUT/PORTAL").toUpperCase();
+                return `<div class="bcp-optout-row"><span class="bcp-pos">${_bcpEsc(op.pos || "")}</span><span class="bcp-name">${_bcpEsc(op.name)}</span><span class="bcp-optout-st">${_bcpEsc(stTag)}</span></div>`;
+            }).join("")}</div>`);
+        }
+        if (t.portal_optout_note) {
+            lines.push(`<div class="bcp-note bcp-note-gold">${_bcpEsc(t.portal_optout_note)}</div>`);
+        }
     }
     if (Array.isArray(t.portal_watch_notes) && t.portal_watch_notes.length) {
         t.portal_watch_notes.slice(0, 3).forEach(w => {
@@ -7862,11 +8256,16 @@ function build13ModuleDossierFromInputs(meta) {
             })()}
             ${(() => {
                 const items = [];
+                const _dosNames = (tl) => (Array.isArray(tl.portal_optout_players) && tl.portal_optout_players.length)
+                    ? ` [${tl.portal_optout_players.map(p => `${p.name} (${p.pos || ""})`).join(", ")}]`
+                    : "";
                 if (awayTel.portal_optout_note || awayTel.portal_optout_pts || awayTel.hc_changed) {
-                    items.push(`${meta.awayTeam}: ${awayTel.portal_optout_note || "Opt-Outs"}${awayTel.portal_optout_pts ? " (" + fmtSigned(awayTel.portal_optout_pts, 1) + " pts)" : ""}${awayTel.hc_changed ? " [HC]" : ""}`);
+                    const _aNote = awayTel.portal_optout_note || "Opt-Outs";
+                    items.push(`${meta.awayTeam}: ${_aNote}${_aNote.includes(":") && _aNote.includes("(") ? "" : _dosNames(awayTel)}${awayTel.portal_optout_pts ? " (" + fmtSigned(awayTel.portal_optout_pts, 1) + " pts)" : ""}${awayTel.hc_changed ? " [HC]" : ""}`);
                 }
                 if (homeTel.portal_optout_note || homeTel.portal_optout_pts || homeTel.hc_changed) {
-                    items.push(`${meta.homeTeam}: ${homeTel.portal_optout_note || "Opt-Outs"}${homeTel.portal_optout_pts ? " (" + fmtSigned(homeTel.portal_optout_pts, 1) + " pts)" : ""}${homeTel.hc_changed ? " [HC]" : ""}`);
+                    const _hNote = homeTel.portal_optout_note || "Opt-Outs";
+                    items.push(`${meta.homeTeam}: ${_hNote}${_hNote.includes(":") && _hNote.includes("(") ? "" : _dosNames(homeTel)}${homeTel.portal_optout_pts ? " (" + fmtSigned(homeTel.portal_optout_pts, 1) + " pts)" : ""}${homeTel.hc_changed ? " [HC]" : ""}`);
                 }
                 if (items.length === 0) return "";
                 return `<div class="dossier-mod-row"><span class="dossier-mod-k" style="color:var(--gold);">Bowl Portal / Opt-Outs</span><span class="dossier-mod-v" style="color:var(--gold);">${locked ? renderLockSpanHTML() : items.join(" | ")}</span></div>`;
@@ -8172,17 +8571,31 @@ async function syncEspnLiveScores(force = false, fastLive = false) {
             return v ? `${k}:${v.state}:${v.scoreStr}:${v.shortDetail}:${v.lastPlayText || ""}` : "";
         })
         .join("|");
+    const stateSigFb = Object.keys(ESPN_SCORE_CACHE.gamesByMatchup)
+        .filter(k => k.startsWith("NFL_") || k.startsWith("NCAA_"))
+        .sort()
+        .map(k => {
+            const v = ESPN_SCORE_CACHE.gamesByMatchup[k];
+            return v ? `${k}:${v.state}` : "";
+        })
+        .join("|");
+    const stateTransitionFb = (stateSigFb !== ESPN_SCORE_CACHE.lastStateSig);
     if (scoreSig !== ESPN_SCORE_CACHE.lastSig || force) {
         ESPN_SCORE_CACHE.lastSig = scoreSig;
+        ESPN_SCORE_CACHE.lastStateSig = stateSigFb;
         if (AppState.activeSport === "football") {
-            if (foundLiveFb && AppState.rawPayload) {
+            const winY = window.scrollY;
+            if ((stateTransitionFb || force) && foundLiveFb && AppState.rawPayload && !_isUserDraggingDaVinciSlider()) {
                 recalculateAndRenderAll({ isSliderDrag: false });
             } else {
                 renderPicksFeed();
-                renderPickInspector();
-                renderHistoricalLedger();
+                if (!patchLiveInspectorBannerInPlace("football") && !_isUserDraggingDaVinciSlider()) {
+                    renderPickInspector();
+                }
+                if (stateTransitionFb || force) renderHistoricalLedger();
                 renderLiveBottomTicker();
             }
+            if (Math.abs(window.scrollY - winY) > 4) window.scrollTo(0, winY);
         }
     }
     if (foundLiveFb && AppState.activeSport === "football") {
@@ -9538,7 +9951,8 @@ const HoopsState = {
     searchQuery: "",
     sortOrder: "tipoff",           // "tipoff" | "ev" | "prob" | "arena"
     selectedPropKey: null,
-    daVinciScripts: {},            // { [gameId]: { spreadDelta: 0.0, totalDelta: 0.0 } }
+    daVinciScripts: {},            // { [gameId]: { anchor: "dixpix"|"vegas", spreadDelta: 0.0, totalDelta: 0.0 } }
+    daVinciSlipProps: {},          // ISOLATED DaVinci simulated Hoops prop legs ONLY
     selectedParlayLegs: new Set(),
     safeFloorParlayLegs: new Set(),
     processedGames: [],
@@ -9980,17 +10394,26 @@ async function syncEspnHoopsLiveScores(force = false, fastLive = false) {
     const hoopsSig = (HoopsState.espnScoreCache.eventsList || [])
         .map(x => x && x.baseObj ? `${x.baseObj.eventId}:${x.baseObj.state}:${x.baseObj.scoreStr}:${x.baseObj.shortDetail}:${x.baseObj.lastPlayText || ""}` : "")
         .join("|");
+    const hoopsStateSig = (HoopsState.espnScoreCache.eventsList || [])
+        .map(x => x && x.baseObj ? `${x.baseObj.eventId}:${x.baseObj.state}` : "")
+        .join("|");
+    const hoopsStateChanged = (hoopsStateSig !== HoopsState.espnScoreCache.lastStateSig);
     if (hoopsSig !== HoopsState.espnScoreCache.lastSig || force) {
         HoopsState.espnScoreCache.lastSig = hoopsSig;
+        HoopsState.espnScoreCache.lastStateSig = hoopsStateSig;
         if (AppState.activeSport === "ncaab") {
-            if (hasLiveHoops && HoopsState.rawPayload) {
+            const winY = window.scrollY;
+            if ((hoopsStateChanged || force) && hasLiveHoops && HoopsState.rawPayload && !_isUserDraggingDaVinciSlider()) {
                 recalculateHoopsAndRenderAll();
             } else {
                 renderHoopsPicksFeed();
-                renderHoopsPickInspector();
-                renderHoopsHistoricalLedger();
+                if (!patchLiveInspectorBannerInPlace("ncaab") && !_isUserDraggingDaVinciSlider()) {
+                    renderHoopsPickInspector();
+                }
+                if (hoopsStateChanged || force) renderHoopsHistoricalLedger();
                 renderHoopsLiveBottomTicker();
             }
+            if (Math.abs(window.scrollY - winY) > 4) window.scrollTo(0, winY);
         }
     }
     if (hasLiveHoops && AppState.activeSport === "ncaab") {
@@ -11266,9 +11689,13 @@ function renderHoopsPickInspector() {
         || HoopsState.processedProps[0];
 
     if (!p) {
+        AppState._lastRenderedInspectorKey = null;
         container.innerHTML = `<div class="empty-state" style="border:none;">Select any Men's CBB matchup to inspect Arena Physics, M12 Steals/Blocks/FT, and M13 OReb%/DReb% Glass control.</div>`;
         return;
     }
+    const _sameHoopsInspKey = (AppState._lastRenderedInspectorKey === `cbb:${p.propKey}`);
+    const _savedHoopsInspScroll = _sameHoopsInspKey ? _captureInspectorScrollState(container) : null;
+    AppState._lastRenderedInspectorKey = `cbb:${p.propKey}`;
 
     const g = p.gameRecord;
     const locked = (AppState.activeMode === "tip");
@@ -11328,7 +11755,7 @@ function renderHoopsPickInspector() {
         </div>
 
         <div class="insp-body">
-            ${renderLiveInspectorBannerHTML(getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName, g.slateDate), pickToLiveOpts(p, "ncaab"))}
+            <div id="insp-live-banner-slot">${renderLiveInspectorBannerHTML(getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName, g.slateDate), pickToLiveOpts(p, "ncaab"))}</div>
             ${p.isApexStack ? `
                     <div style="padding:10px 12px; border-radius:var(--r-sm); background:#27102b; border:1px solid #a044b3; border-left:3px solid #f082ff; color:var(--text-1); font-size:11.5px; line-height:1.45;">
                         <div class="mono" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:10.5px; font-weight:800; color:#f082ff; margin-bottom:4px;">
@@ -11393,7 +11820,7 @@ function renderHoopsPickInspector() {
                 <div class="stat-box">
                     <div class="stat-k">${isMl ? "Vegas ML" : "Vegas Line"}</div>
                     <div class="stat-v">${p.lineDisplay}</div>
-                    ${renderLiveOddsSubscriptHTML(p, getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName, g.slateDate), true)}
+                    <div id="insp-live-odds-sub-slot">${renderLiveOddsSubscriptHTML(p, getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName, g.slateDate), true)}</div>
                     ${(!isMl && p.openLine !== null) ? (() => {
                         const openStr = (p.marketType === "spread") ? fmtSigned(p.openLine, 1) : Number(p.openLine).toFixed(1);
                         const st = Number(p.steamForPick || 0);
@@ -11467,26 +11894,7 @@ function renderHoopsPickInspector() {
             </div>
 
             <!-- DAVINCI HARDWOOD DUAL-SLIDER (±25 PT MARGIN / ±25 PT PACE-TOTAL) -->
-            ${AppState.activeMode === "davinci" ? `
-                <div class="dv-script-box">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                        <span class="mono" style="font-size:11px; font-weight:800; color:var(--gold);">DAVINCI HARDWOOD SIMULATOR</span>
-                        <span id="insp-dv-status">${sc.isCustom ? `<button type="button" class="chip" style="padding:2px 8px; font-size:10.5px;" onclick="window.resetDaVinciGameScript('${g.gameId}')">Reset Game</button>` : `<span class="mono" style="font-size:10px; color:var(--text-3);">Model Baseline</span>`}</span>
-                    </div>
-                    <div class="dv-score-banner">
-                        <span id="insp-dv-score-left">Script: ${g.awayTeam} ${sc.simAwayPts} – ${g.homeTeam} ${sc.simHomePts}</span>
-                        <span id="insp-dv-score-right" style="color:var(--cyan);">${g.homeTeam} ${fmtSigned(sc.simHomeSpread, 1)} · O/U ${sc.simTotal}</span>
-                    </div>
-                    <div class="dv-slider-row">
-                        <div class="dv-slider-meta"><span>Margin Shift (${g.homeTeam} Spread)</span><strong id="insp-dv-spread-lbl" style="color:var(--gold);">${sc.spreadDelta > 0 ? "+" : ""}${sc.spreadDelta.toFixed(1)} pts</strong></div>
-                        <input type="range" class="dv-range" min="-25" max="25" step="0.5" value="${sc.spreadDelta}" oninput="window.updateDaVinciGameScript('${g.gameId}', 'spreadDelta', this.value)" onchange="window.commitDaVinciGameScript()" />
-                    </div>
-                    <div class="dv-slider-row">
-                        <div class="dv-slider-meta"><span>Pace / Total Shift</span><strong id="insp-dv-total-lbl" style="color:var(--cyan);">${sc.totalDelta > 0 ? "+" : ""}${sc.totalDelta.toFixed(1)} pts</strong></div>
-                        <input type="range" class="dv-range" min="-25" max="25" step="0.5" value="${sc.totalDelta}" oninput="window.updateDaVinciGameScript('${g.gameId}', 'totalDelta', this.value)" onchange="window.commitDaVinciGameScript()" />
-                    </div>
-                </div>
-            ` : ""}
+            ${AppState.activeMode === "davinci" ? renderDaVinciStudioHTML(g, "ncaab") : ""}
 
             ${locked ? `
                 <div class="bd-panel locked">
@@ -11534,6 +11942,7 @@ function renderHoopsPickInspector() {
             </button>
         </div>
     `;
+    if (_savedHoopsInspScroll) _restoreInspectorScrollState(container, _savedHoopsInspScroll);
 }
 
 // ==========================================
@@ -12848,9 +13257,11 @@ function renderHoopsCombinatoricsDeck() {
     const foot = document.getElementById("slip-drawer-foot");
 
     const sel = HoopsState.processedProps.filter(p => HoopsState.selectedParlayLegs.has(p.propKey));
-    if (countBadge) countBadge.textContent = String(sel.length);
-    if (mobCount) mobCount.textContent = String(sel.length);
-    if (triggerBtn) triggerBtn.classList.toggle("has-legs", sel.length > 0);
+    const dvSimHoopsCnt = (AppState.activeMode === "davinci") ? Object.keys(HoopsState.daVinciSlipProps || {}).length : 0;
+    const totHoopsBadgeCnt = sel.length + dvSimHoopsCnt;
+    if (countBadge) countBadge.textContent = String(totHoopsBadgeCnt);
+    if (mobCount) mobCount.textContent = String(totHoopsBadgeCnt);
+    if (triggerBtn) triggerBtn.classList.toggle("has-legs", totHoopsBadgeCnt > 0);
     if (modeSub) modeSub.textContent = `MEN'S CBB PARLAY & ROUND ROBIN (${AppState.activeMode.toUpperCase()})`;
     if (!body || !foot) return;
 
@@ -12877,6 +13288,7 @@ function renderHoopsCombinatoricsDeck() {
             return `<div class="slip-leg-item"><div><div class="mono" style="font-size:10.5px; color:var(--text-3);">NCAAB · ${p.matchup}</div><div style="font-weight:700; font-size:13px;">${isF ? `${p.pickTeamCode} ${p.safeFloorLabel}` : p.shortTitle}</div><div class="mono" style="font-size:11px; color:var(--cyan);">Win ${isF ? p.safeFloorWinPct : p.activeModelPct.toFixed(1)}%</div></div><button type="button" class="chip" style="padding:3px 8px;" onclick="window.toggleParlayLeg('${p.propKey}', event)">✕</button></div>`;
         }).join("")}
         ${rrTiers.length > 0 ? `<div class="rr-matrix-box"><div style="color:var(--gold); font-weight:800; font-size:10.5px;">ROUND ROBIN MATRIX</div>${rrTiers.map(t => `<div style="display:flex; justify-content:space-between;"><span><strong>${t.legSize}</strong> · ${t.avgMultiplier}x (${t.avgWinProbPct}%)</span><span style="color:${getTierColor(getTierFromEv(t.expectedRoiPct))}; font-weight:800;">${t.expectedRoiPct > 0 ? "+" : ""}${t.expectedRoiPct}% EV</span></div>`).join("")}</div>` : ""}
+        ${renderIsolatedDaVinciSimSlipHTML("ncaab")}
     `;
     const evCol = getTierColor(getTierFromEv(m10.evBoostPct));
     foot.innerHTML = `
@@ -13296,21 +13708,16 @@ window.setActiveSport = function(sportName) {
     const origUpdateDv = window.updateDaVinciGameScript;
     window.updateDaVinciGameScript = function(gameId, field, rawVal) {
         if (AppState.activeSport === "ncaab") {
-            if (!HoopsState.daVinciScripts[gameId]) HoopsState.daVinciScripts[gameId] = { spreadDelta: 0.0, totalDelta: 0.0 };
+            if (!HoopsState.daVinciScripts[gameId]) HoopsState.daVinciScripts[gameId] = { anchor: "dixpix", spreadDelta: 0.0, totalDelta: 0.0 };
             HoopsState.daVinciScripts[gameId][field] = parseFloat(rawVal) || 0.0;
-            const g = HoopsState.processedGames.find(x => x.gameId === gameId);
-            if (g) {
-                const sc = DixPixNcaabEngine.daVinciScript(g.m9Bd.fairHomeSpread, g.baseTelemetryTotal, HoopsState.daVinciScripts[gameId].spreadDelta, HoopsState.daVinciScripts[gameId].totalDelta);
-                const spL = document.getElementById("insp-dv-spread-lbl");
-                const totL = document.getElementById("insp-dv-total-lbl");
-                const scL = document.getElementById("insp-dv-score-left");
-                const scR = document.getElementById("insp-dv-score-right");
-                if (spL) spL.textContent = `${sc.spreadDelta > 0 ? "+" : ""}${sc.spreadDelta.toFixed(1)} pts`;
-                if (totL) totL.textContent = `${sc.totalDelta > 0 ? "+" : ""}${sc.totalDelta.toFixed(1)} pts`;
-                if (scL) scL.textContent = `Script: ${g.awayTeam} ${sc.simAwayPts} – ${g.homeTeam} ${sc.simHomePts}`;
-                if (scR) scR.textContent = `${g.homeTeam} ${fmtSigned(sc.simHomeSpread, 1)} · O/U ${sc.simTotal}`;
+            if (!dvRafPending) {
+                dvRafPending = true;
+                requestAnimationFrame(() => {
+                    dvRafPending = false;
+                    patchDaVinciStudioCustomLive(gameId, "ncaab");
+                    applySportChrome("ncaab");
+                });
             }
-            applySportChrome("ncaab");
             return;
         }
         origUpdateDv(gameId, field, rawVal);
