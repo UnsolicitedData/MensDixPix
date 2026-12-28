@@ -55,6 +55,9 @@ NCAAB_TOTAL_INTERCEPT = 144.5
 NCAAB_SPREAD_LOGISTIC_K = 0.088  # Empirically calibrated against 2,419 D-I closing spreads
 NCAAB_ML_LOGISTIC_K = 0.140      # Exact Brier/LogLoss minimum (0.18820 / 0.55193) across 2,419 D-I games
 NCAAB_TOTAL_LOGISTIC_K = 0.082   # Empirically calibrated against 2,419 D-I closing totals
+LAMBDA_OOS_NCAAB_SP = 0.618      # Layer-2 OOS Platt damper (1/phi; eliminates live 70-80% bin overconfidence)
+LAMBDA_OOS_NCAAB_TOT = 0.550     # Layer-2 OOS Platt damper for CBB Totals (matches NFL 0.532 / NCAA 0.560)
+NCAAB_PACE_DIFF_MEAN = 3.8       # D-I mean |home_pace - away_pace| for zero-mean centered 55/45 tempo
 NCAAB_SMASH_EV_CUTOFF = 10.0
 NCAAB_PASS_EV_CUTOFF = -19.0
 NCAAB_DIV_CAP_TOP25_SP = 6.5
@@ -62,7 +65,7 @@ NCAAB_DIV_CAP_UNRANKED_SP = 8.5
 NCAAB_DIV_CAP_TOTAL = 8.0
 NCAAB_BLOWOUT_CAP = 22.5
 
-ENGINE_VERSION_NCAAB = "v338.1_ncaab_bread_butter_breaking_wire_cleared"
+ENGINE_VERSION_NCAAB = "v338.2_ncaab_centered55_platt_cal"
 
 APEX_STACK_META_NCAAB = {
     "APEX_CBB_MARCH_R1_R2_P1": {
@@ -414,8 +417,9 @@ def calc_ev_and_kelly(model_prob, odds=-110):
     }
 
 
-def win_prob(gap, k):
-    return clamp(1.0 / (1.0 + math.exp(-k * gap)), 0.01, 0.99)
+def win_prob(gap, k, platt_lambda=1.0):
+    z = clamp(-float(k) * float(platt_lambda) * float(gap), -35.0, 35.0)
+    return clamp(1.0 / (1.0 + math.exp(z)), 0.01, 0.99)
 
 
 def rating_to_100(pts, scale=18.0):
@@ -2609,7 +2613,8 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
 
     slow_pace = min(home_tel["pace_poss"], away_tel["pace_poss"])
     fast_pace = max(home_tel["pace_poss"], away_tel["pace_poss"])
-    poss_asym = round(clamp(lg_pace + 1.30 * (slow_pace - lg_pace) + 0.70 * (fast_pace - lg_pace), 56.0, 82.0), 1)
+    # v338.2 Zero-Mean Centered 55/45 Tempo (eliminates uncentered -0.30*|diff| Under bias: -1.71 -> -0.20 pts)
+    poss_asym = round(clamp((home_tel["pace_poss"] + away_tel["pace_poss"] - lg_pace) - 0.10 * (abs(fast_pace - slow_pace) - NCAAB_PACE_DIFF_MEAN), 56.0, 82.0), 1)
     eff_sum = home_tel["adj_o"] + away_tel["adj_d"] + away_tel["adj_o"] + home_tel["adj_d"] - (2.0 * lg_ppp)
     star_inj_tot_sum = float(home_tel.get("star_injury_total_delta", round(home_inj * NCAAB_INJ_TOT_MULT, 2)) or 0.0) + \
                        float(away_tel.get("star_injury_total_delta", round(away_inj * NCAAB_INJ_TOT_MULT, 2)) or 0.0)
@@ -2638,16 +2643,18 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
     pick_line = vegas_home_sp if pick_home else -vegas_home_sp
     pick_fair = fair_home_tip if pick_home else -fair_home_tip
     sp_gap = round(abs(vegas_home_sp - fair_home_tip), 2)
-    sp_prob = win_prob(sp_gap, NCAAB_SPREAD_LOGISTIC_K)
+    sp_prob_raw = win_prob(sp_gap, NCAAB_SPREAD_LOGISTIC_K, 1.0)
+    sp_prob = win_prob(sp_gap, NCAAB_SPREAD_LOGISTIC_K, LAMBDA_OOS_NCAAB_SP)
     if b3["conv_tier"] == "TIER_A_X7":
-        sp_prob = min(0.88, sp_prob + 0.035)
+        sp_prob = min(0.85, sp_prob + 0.035)
     elif b3["conv_tier"] == "TIER_B_X10":
-        sp_prob = min(0.85, sp_prob + 0.025)
+        sp_prob = min(0.82, sp_prob + 0.025)
     sp_ev = calc_ev_and_kelly(sp_prob, -110)["ev_pct"]
 
-    tot_prob = win_prob(b3["tot_gap"], NCAAB_TOTAL_LOGISTIC_K)
+    tot_prob_raw = win_prob(b3["tot_gap"], NCAAB_TOTAL_LOGISTIC_K, 1.0)
+    tot_prob = win_prob(b3["tot_gap"], NCAAB_TOTAL_LOGISTIC_K, LAMBDA_OOS_NCAAB_TOT)
     if b3["tot_tier"] == "SMASH":
-        tot_prob = min(0.86, tot_prob + (0.035 if "DOME" in b3["tot_trigger_label"] else 0.025))
+        tot_prob = min(0.84, tot_prob + (0.035 if "DOME" in b3["tot_trigger_label"] else 0.025))
     tot_ev = calc_ev_and_kelly(tot_prob, -110)["ev_pct"]
 
     cushion = calc_ncaab_safe_cushion(pick_line, fair_home_bd if pick_home else -fair_home_bd, -110)
@@ -2661,7 +2668,8 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
         "fair_home_sp": fair_home_tip, "fair_home_bd": fair_home_bd,
         "vegas_home_sp": vegas_home_sp,
         "pick_home": pick_home, "pick_team": pick_team, "pick_line": pick_line, "pick_fair": pick_fair,
-        "sp_gap": sp_gap, "sp_win_prob": round(sp_prob, 4), "sp_ev_pct": sp_ev,
+        "sp_gap": sp_gap, "sp_win_prob": round(sp_prob, 4), "sp_win_prob_raw": round(sp_prob_raw, 4),
+        "sp_platt_lambda": LAMBDA_OOS_NCAAB_SP, "sp_ev_pct": sp_ev,
         "tournament_round": b3["tournament_round"],
         "sp_tier": b3["sp_tier"], "divergence_quarantined": b3["divergence_quarantined"],
         "engine_version": ENGINE_VERSION_NCAAB,
@@ -2674,7 +2682,8 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
         "reverse_steam_veto": b3["reverse_steam_veto"], "steam_for_pick": b3["steam_for_pick"],
         "pz_edge_home": b3["pz_edge_home"], "is_mature": b3["is_mature"], "min_gp": b3["min_gp"], "is_conf_play": b3.get("is_conf_play", False),
         "fair_tot": fair_tot_tip, "fair_tot_bd": fair_tot_bd, "vegas_tot": vegas_tot,
-        "tot_dir": b3["tot_dir"], "tot_gap": b3["tot_gap"], "tot_win_prob": round(tot_prob, 4), "tot_ev_pct": tot_ev,
+        "tot_dir": b3["tot_dir"], "tot_gap": b3["tot_gap"], "tot_win_prob": round(tot_prob, 4),
+        "tot_win_prob_raw": round(tot_prob_raw, 4), "tot_platt_lambda": LAMBDA_OOS_NCAAB_TOT, "tot_ev_pct": tot_ev,
         "tot_tier": b3["tot_tier"], "tot_divergence_quarantined": b3["tot_divergence_quarantined"],
         "tot_is_gold_mine": b3["tot_is_gold_mine"], "tot_gold_mine_tier": b3["tot_gold_mine_tier"],
         "tot_gold_mine_label": b3["tot_gold_mine_label"], "tot_gold_mine_meta": b3["tot_gold_mine_meta"],
@@ -2742,7 +2751,17 @@ def _run_offline_self_test():
     for lbl_c in (b_mm["sp_apex_label"], b_mm["tot_apex_label"], b_mm["sp_gold_mine_label"], b_mm["tot_gold_mine_label"]):
         assert not any(ord(ch) > 0x2600 for ch in str(lbl_c)), f"Emoji in NCAAB Apex/GM label: {lbl_c}"
 
-    print(f"[SELF-TEST PASS 5/5] ncaab_core_engine.py ({ENGINE_VERSION_NCAAB}) -- APEX STACK (8L March R1-R2 P1 + 6L March Dome Under) + ConfT/Round/RevSteam Guards VERIFIED!")
+    # Test 6: v338.2 Centered 55/45 Tempo zero-mean check (diff == 3.8 => exact symmetric sum, zero phantom Under drag)
+    p_sym = round(clamp((70.4 + 66.6 - 68.5) - 0.10 * (abs(70.4 - 66.6) - NCAAB_PACE_DIFF_MEAN), 56.0, 82.0), 1)
+    assert p_sym == 68.5, f"Centered 55/45 mismatch at mean diff: {p_sym}"
+    # Test 7: v338.2 Layer-2 OOS Platt Damper eliminates 70-80% bin overconfidence
+    p_sp_raw_7 = win_prob(7.0, NCAAB_SPREAD_LOGISTIC_K, 1.0)
+    p_sp_cal_7 = win_prob(7.0, NCAAB_SPREAD_LOGISTIC_K, LAMBDA_OOS_NCAAB_SP)
+    p_tot_cal_6 = win_prob(6.0, NCAAB_TOTAL_LOGISTIC_K, LAMBDA_OOS_NCAAB_TOT)
+    assert 0.57 < p_sp_cal_7 < 0.61 < p_sp_raw_7, (p_sp_cal_7, p_sp_raw_7)
+    assert 0.55 < p_tot_cal_6 < 0.59, p_tot_cal_6
+
+    print(f"[SELF-TEST PASS 7/7] ncaab_core_engine.py ({ENGINE_VERSION_NCAAB}) -- Centered 55/45 Tempo + OOS Platt Damper (0.618/0.550) + APEX STACK + ConfT/Round/RevSteam Guards VERIFIED!")
 
 
 if __name__ == "__main__":

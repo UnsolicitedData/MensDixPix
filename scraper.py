@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE -- DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v254.1 -- IMMUTABLE THURSDAY 6-PACK LOCK + SMASH-ONLY VAULT GUARD + SELF-HEALING 6-PACK AUDIT + ALL-3-LEAGUE BREAKING WIRE (NFL + NCAAF PER-TEAM ESPN NEWS + GOOGLE NEWS RSS + ACTIVE CLEARED OVERRIDE + MARKET-SANITY QB GUARD) (PER-TEAM ESPN NEWS + GOOGLE NEWS RSS + ACTIVE CLEARED OVERRIDE + MARKET-SANITY QB GUARD) + TRADE-WIND/SHOWER WEATHER FIX + TRI-ENGINE BREAD-AND-BUTTER SMASH + TOL@GASO BADGE-SIDE LOCK + APEX/GM PROPS FORWARD + T-3M PRE-KICKOFF CARD & LEDGER LOCK FIREWALL + PRESERVED PRE-KICK LOCK TIMESTAMPS + TIER-FIRST SWEET-SPOT 6-PACK & ZERO-DUP SLOT LOCK +  30-MIN NOAA METAR/SPECI & NWS ALERTS LOCAL WEATHER VERIFY + 2.3MM/HR STORM RULE + --WEATHER-REFRESH | FAIL-CLOSED ESPN-ROSTER BOWL WIRE + STALE GHOST PURGE + ZERO-BLEED FOOTBALL FIREWALL | 25-YR EB CLIFFS + CALIBRATED DIAMOND DOG ML + COMBINATORIC ANCHOR + k_ML=0.140 | NCAAF v253.1 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
+DIXPIX QUANTITATIVE ENGINE -- DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v254.2 -- PRE-FREEZE RECEIPT PARITY + WX-REFRESH SYNC + IMMUTABLE THURSDAY 6-PACK LOCK + SMASH-ONLY VAULT GUARD + SELF-HEALING 6-PACK AUDIT + ALL-3-LEAGUE BREAKING WIRE (NFL + NCAAF PER-TEAM ESPN NEWS + GOOGLE NEWS RSS + ACTIVE CLEARED OVERRIDE + MARKET-SANITY QB GUARD) (PER-TEAM ESPN NEWS + GOOGLE NEWS RSS + ACTIVE CLEARED OVERRIDE + MARKET-SANITY QB GUARD) + TRADE-WIND/SHOWER WEATHER FIX + TRI-ENGINE BREAD-AND-BUTTER SMASH + TOL@GASO BADGE-SIDE LOCK + APEX/GM PROPS FORWARD + T-3M PRE-KICKOFF CARD & LEDGER LOCK FIREWALL + PRESERVED PRE-KICK LOCK TIMESTAMPS + TIER-FIRST SWEET-SPOT 6-PACK & ZERO-DUP SLOT LOCK +  30-MIN NOAA METAR/SPECI & NWS ALERTS LOCAL WEATHER VERIFY + 2.3MM/HR STORM RULE + --WEATHER-REFRESH | FAIL-CLOSED ESPN-ROSTER BOWL WIRE + STALE GHOST PURGE + ZERO-BLEED FOOTBALL FIREWALL | 25-YR EB CLIFFS + CALIBRATED DIAMOND DOG ML + COMBINATORIC ANCHOR + k_ML=0.140 | NCAAF v253.1 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -6717,6 +6717,7 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                     "odds": best_total["base_odds_over"],
                     "tip_proj": best_total["projected_mean_mu"],
                     "tip_direction": "U" if best_total["projected_mean_mu"] < best_total["base_line"] else "O",
+                    "direction": "U" if best_total["projected_mean_mu"] < best_total["base_line"] else "O",
                     "tip_win_pct": round(best_total["model_win_prob"] * 100, 2),
                     "tip_ev_pct": best_total.get("ev_pct", 0.0),
                     "balls_deep_proj": best_total.get("balls_deep_proj", best_total["projected_mean_mu"]),
@@ -7207,9 +7208,10 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
         except Exception as mig_err:
             print(f"[v231 Migration Skip {gid}] {mig_err}")
 
-    # SELF-HEALING O/U DIRECTION GUARD:
-    # Repairs any legacy v223 archived total where tip_proj contradicted tip_direction/pick_label
-    # (e.g., IOWA @ ILL Proj 51.7 on 40.5 line erroneously stamped "U 40.5" by v223) and triggers re-grading!
+    # FINAL PRE-FREEZE RECEIPT DIRECTION PARITY GUARD (v254.2):
+    # Enforces strict 1:1 parity across total_record (tip_proj, tip_direction, direction, pick_label,
+    # balls_deep_direction, safe_total_dir) AND pre_kick_snapshot (vegas_total_line, v250_model.fair_tot)
+    # so zero dir_mismatches survive into grading or CLV audits.
     for gid, entry in entries.items():
         if gid == "nfl_mnf_lac_bal_2026_w10":
             continue
@@ -7218,14 +7220,15 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
             continue
         v_tot = _f(t_rec.get("vegas_closing_line"), 45.0)
         tip_t = _f(t_rec.get("tip_proj"), v_tot)
-        if abs(tip_t - v_tot) < 0.05:
-            continue
         true_dir = "U" if tip_t < v_tot else "O"
         cur_dir = str(t_rec.get("tip_direction") or "").upper()
         cur_lbl = str(t_rec.get("pick_label") or "")
-        if cur_dir != true_dir or f"({true_dir} " not in cur_lbl:
-            lg = entry.get("league") or ("NCAA" if gid.startswith("NCAA_") else "NFL")
-            lg_eng = get_dedicated_engine(lg)
+        lg = entry.get("league") or ("NCAA" if gid.startswith("NCAA_") else "NFL")
+        lg_eng = get_dedicated_engine(lg)
+        eng_v_str = str(entry.get("engine_version") or "")
+        is_modern_conv = eng_v_str.startswith(("v250", "v251", "v252", "v253", "v1."))
+
+        if cur_dir != true_dir or str(t_rec.get("direction") or "").upper() != true_dir or f"({true_dir} " not in cur_lbl:
             p_tip_t = max(0.50, lg_eng.total_win_prob(abs(tip_t - v_tot)))
             odds_t = _i(t_rec.get("odds"), -110)
             if abs(odds_t) >= 220 or odds_t == 0:
@@ -7234,17 +7237,37 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
             a_tm = entry.get("away_team", "")
             h_tm = entry.get("home_team", "")
             t_rec["tip_direction"] = true_dir
+            t_rec["direction"] = true_dir
             t_rec["pick_label"] = f"{a_tm}@{h_tm} Total ({true_dir} {v_tot}) ({a_tm} @ {h_tm})"
-            t_rec["tip_win_pct"] = round(p_tip_t * 100.0, 2)
-            t_rec["tip_ev_pct"] = ev_t_tot
-            t_rec["tier_badge"] = "SMASH" if ev_t_tot >= SMASH_EV_THRESHOLD else ("PASS" if ev_t_tot <= -19.0 else "TOO_CLOSE")
-            t_rec["result_tip"] = "PENDING"
-            t_rec["miss_by_pts"] = None
-            print(f"[TOTAL SELF-HEAL] Fixed {gid}: Proj {tip_t} vs {v_tot} -> {true_dir} {v_tot} (was {cur_dir})")
+            if not is_modern_conv:
+                t_rec["tip_win_pct"] = round(p_tip_t * 100.0, 2)
+                t_rec["tip_ev_pct"] = ev_t_tot
+                t_rec["tier_badge"] = "SMASH" if ev_t_tot >= SMASH_EV_THRESHOLD else ("PASS" if ev_t_tot <= -19.0 else "TOO_CLOSE")
+            if cur_dir != true_dir:
+                t_rec["result_tip"] = "PENDING"
+                t_rec["miss_by_pts"] = None
+                print(f"[TOTAL RECEIPT PARITY] Fixed {gid}: Proj {tip_t} vs {v_tot} -> {true_dir} {v_tot} (was {cur_dir})")
+
+        # Reconcile pre_kick_snapshot fair_tot / vegas_total_line with the frozen receipt
+        snap_t = entry.get("pre_kick_snapshot")
+        if isinstance(snap_t, dict):
+            vm_t = snap_t.get("v250_model")
+            snap_v = _f(snap_t.get("vegas_total_line"), v_tot)
+            snap_f = _f(vm_t.get("fair_tot"), tip_t) if isinstance(vm_t, dict) else tip_t
+            snap_dir = "U" if snap_f < snap_v else "O"
+            if snap_dir != true_dir or abs(snap_v - v_tot) >= 0.05 or abs(snap_f - tip_t) >= 0.05:
+                if t_rec.get("late_side_flip"):
+                    snap_t.setdefault("live_closing_vegas_tot", snap_v)
+                    if isinstance(vm_t, dict):
+                        vm_t.setdefault("live_closing_fair_tot", snap_f)
+                snap_t["vegas_total_line"] = v_tot
+                if isinstance(vm_t, dict):
+                    vm_t["vegas_tot"] = v_tot
+                    vm_t["fair_tot"] = tip_t
+                    vm_t["tot_dir"] = true_dir
+                    vm_t["tot_pick"] = f"{true_dir} {v_tot}"
 
         # Enforce Balls Deep Enhance-Only Alignment on Totals: safe_total_dir & balls_deep_direction ALWAYS match true_dir!
-        lg_c = entry.get("league") or ("NCAA" if gid.startswith("NCAA_") else "NFL")
-        lg_eng_c = get_dedicated_engine(lg_c)
         bd_t_cur = _f(t_rec.get("balls_deep_proj"), tip_t)
         if true_dir == "U" and bd_t_cur >= v_tot:
             bd_t_cur = round(v_tot - 0.2, 1)
@@ -7262,19 +7285,19 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
         t_rec["safe_total_dir"] = true_dir
         s_line_c = (math.floor(v_tot + 4.0) + 0.5) if true_dir == "U" else (math.floor(v_tot - 4.0) + 0.5)
         s_edge_c = (s_line_c - bd_t_cur) if true_dir == "U" else (bd_t_cur - s_line_c)
-        s_prob_c = min(0.94, max(0.55, lg_eng_c.total_win_prob(s_edge_c)))
+        s_prob_c = min(0.94, max(0.55, lg_eng.total_win_prob(s_edge_c)))
         t_rec["safe_total_line"] = s_line_c
         t_rec["safe_total_odds"] = -175
         t_rec["safe_total_label"] = f"Alt {true_dir} {s_line_c:.1f} (-175)"
         t_rec["safe_total_win_pct"] = round(s_prob_c * 100.0, 1)
         t_rec["safe_total_ev_pct"] = calc_ev_pct(s_prob_c, -175)
-        p_bd_c = max(0.50, lg_eng_c.total_win_prob(abs(bd_t_cur - v_tot)))
+        p_bd_c = max(0.50, lg_eng.total_win_prob(abs(bd_t_cur - v_tot)))
         t_rec["balls_deep_win_pct"] = round(p_bd_c * 100.0, 2)
         t_rec["balls_deep_ev_pct"] = calc_ev_pct(p_bd_c, -110)
         c_line_c = (math.floor(v_tot - 3.0) + 0.5) if true_dir == "U" else (math.floor(v_tot + 3.0) + 0.5)
         c_edge_c = (c_line_c - bd_t_cur) if true_dir == "U" else (bd_t_cur - c_line_c)
         t_rec["bd_alt_label"] = f"Alt {true_dir} {c_line_c:.1f} (+155)"
-        t_rec["bd_alt_ev_pct"] = calc_ev_pct(lg_eng_c.total_win_prob(c_edge_c), 155)
+        t_rec["bd_alt_ev_pct"] = calc_ev_pct(lg_eng.total_win_prob(c_edge_c), 155)
 
     # Also enforce Spread Ceiling EV% consistency on EVERY archived spread
     for gid, entry in entries.items():
@@ -7395,6 +7418,7 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                     "odds": _rt_od,
                     "tip_proj": _rt_pr,
                     "tip_direction": _lk_dir_t,
+                    "direction": _lk_dir_t,
                     "tip_win_pct": round(_rt_wp, 2),
                     "tip_ev_pct": _rt_ev,
                     "balls_deep_proj": _rt_pr,
@@ -7415,6 +7439,15 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                     "result_safe_total": "PENDING",
                     "miss_by_pts": None,
                 })
+                _hsnap_t = _hent.get("pre_kick_snapshot")
+                if isinstance(_hsnap_t, dict):
+                    _hsnap_t["vegas_total_line"] = _rt_ln
+                    _hvm_t = _hsnap_t.get("v250_model")
+                    if isinstance(_hvm_t, dict):
+                        _hvm_t["vegas_tot"] = _rt_ln
+                        _hvm_t["fair_tot"] = _rt_pr
+                        _hvm_t["tot_dir"] = _lk_dir_t
+                        _hvm_t["tot_pick"] = f"{_lk_dir_t} {_rt_ln}"
                 _healed_6pack_cnt += 1
                 print(f"[6-PACK VAULT SELF-HEAL] Restored locked Thu Total SMASH on {_hgid}: {_cur_dir_t} ({_cur_tier_t}) -> {_lk_dir_t} {_rt_ln} SMASH")
             elif _cur_slot_t and _cur_tier_t != "SMASH":
@@ -9576,7 +9609,7 @@ def build_master_payload(free_only=False, pull_props=False):
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v254.1_immutable_6pack_lock_smash_vault_guard_nfl2535_ncaa121",
+            "telemetry_version": "v254.2_prefreeze_receipt_parity_wx_sync_nfl2536_ncaa131",
             "odds_api_key_slot": ODDS_API_STATUS.get("key_slot"),
             "odds_api_credits_remaining": ODDS_API_STATUS.get("credits_remaining"),
             "key_1_credits_remaining": ODDS_API_STATUS.get("key_1_remaining"),
@@ -9689,21 +9722,36 @@ def refresh_imminent_local_weather_only():
             if vm.get("fair_tot") is not None and abs(drag_delta) >= 0.05:
                 vm["fair_tot"] = round(max(28.0, min(78.0, float(vm["fair_tot"]) + drag_delta)), 1)
 
+        refreshed_tot_prop = None
         for p in (g.get("props_board") or []):
             if p.get("market_type") != "total":
                 continue
+            refreshed_tot_prop = p
             v_tot = float(p.get("base_line", 45.0))
             if abs(drag_delta) >= 0.05 and p.get("projected_mean_mu") is not None:
                 new_ft = round(max(28.0, min(78.0, float(p["projected_mean_mu"]) + drag_delta)), 1)
                 p["projected_mean_mu"] = new_ft
-                if p.get("balls_deep_proj") is not None:
-                    p["balls_deep_proj"] = round(max(28.0, min(78.0, float(p["balls_deep_proj"]) + drag_delta)), 1)
                 t_dir = "U" if new_ft < v_tot else "O"
+                if p.get("balls_deep_proj") is not None:
+                    new_bd = round(max(28.0, min(78.0, float(p["balls_deep_proj"]) + drag_delta)), 1)
+                    new_bd = min(v_tot - 0.2, new_bd) if t_dir == "U" else max(v_tot + 0.2, new_bd)
+                    p["balls_deep_proj"] = round(new_bd, 1)
                 p["player"] = f"{g['away_team']}@{g['home_team']} Total ({t_dir} {v_tot}) ({g['away_team']} @ {g['home_team']})"
                 lg_e = get_dedicated_engine(g.get("league", "NFL"))
                 p_prob = max(0.50, lg_e.total_win_prob(abs(new_ft - v_tot)))
                 p["model_win_prob"] = round(p_prob, 4)
                 p["ev_pct"] = calc_ev_pct(p_prob, int(p.get("base_odds_over", -110) or -110))
+                s_ln = (math.floor(v_tot + 4.0) + 0.5) if t_dir == "U" else (math.floor(v_tot - 4.0) + 0.5)
+                bd_use = float(p.get("balls_deep_proj", new_ft))
+                s_prob = min(0.94, max(0.55, lg_e.total_win_prob((s_ln - bd_use) if t_dir == "U" else (bd_use - s_ln))))
+                p["key_alt_dir"] = t_dir
+                p["key_alt_line"] = s_ln
+                p["key_alt_label"] = f"Alt {t_dir} {s_ln:.1f} (-175)"
+                p["key_alt_win_pct"] = round(s_prob * 100.0, 1)
+                p["key_alt_ev_pct"] = calc_ev_pct(s_prob, -175)
+                if isinstance(vm, dict):
+                    vm["tot_dir"] = t_dir
+                    vm["tot_pick"] = f"{t_dir} {v_tot}"
             if new_hs_dia and not old_hs_dia:
                 p["tier_badge"] = "SMASH"
                 p["is_diamond"] = True
@@ -9731,6 +9779,30 @@ def refresh_imminent_local_weather_only():
             snap = le.get("pre_kick_snapshot")
             if isinstance(snap, dict):
                 snap["environmental_payload"] = dict(new_wx)
+                if isinstance(vm, dict):
+                    snap["v250_model"] = dict(vm)
+            le_tr = le.get("total_record")
+            if isinstance(le_tr, dict) and refreshed_tot_prop and not le_tr.get("flagship_slot"):
+                _rv_tot = float(refreshed_tot_prop.get("base_line", le_tr.get("vegas_closing_line", 45.0)))
+                _r_ft = float(refreshed_tot_prop.get("projected_mean_mu", le_tr.get("tip_proj", _rv_tot)))
+                _r_dir = "U" if _r_ft < _rv_tot else "O"
+                le_tr.update({
+                    "pick_label": refreshed_tot_prop["player"],
+                    "tip_proj": _r_ft,
+                    "tip_direction": _r_dir,
+                    "direction": _r_dir,
+                    "tip_win_pct": round(float(refreshed_tot_prop.get("model_win_prob", 0.5)) * 100.0, 2),
+                    "tip_ev_pct": float(refreshed_tot_prop.get("ev_pct", 0.0)),
+                    "balls_deep_proj": float(refreshed_tot_prop.get("balls_deep_proj", _r_ft)),
+                    "balls_deep_direction": _r_dir,
+                    "safe_total_dir": _r_dir,
+                    "safe_total_line": refreshed_tot_prop.get("key_alt_line", le_tr.get("safe_total_line")),
+                    "safe_total_label": refreshed_tot_prop.get("key_alt_label", le_tr.get("safe_total_label")),
+                    "tier_badge": refreshed_tot_prop.get("tier_badge", le_tr.get("tier_badge")),
+                    "is_diamond": bool(refreshed_tot_prop.get("is_diamond", False)),
+                    "conv_tier": refreshed_tot_prop.get("conv_tier", ""),
+                    "conv_label": refreshed_tot_prop.get("conv_label", ""),
+                })
         if HAS_WHY_ENGINE:
             why_eng.attach_football_why_bullets([g])
         updated_count += 1

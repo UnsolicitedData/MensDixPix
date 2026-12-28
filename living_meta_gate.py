@@ -311,9 +311,10 @@ def extract_cbb_features(obj, is_ledger=False):
         sp_steam = _f(sr.get("steam_pts"), _f(vm.get("steam_for_pick")))
         sp_clv = _f(sr.get("clv_pts"))
 
-        tot_dir = str(tr.get("direction") or vm.get("tot_dir") or "O").upper()
         tot_line = float(_f(tr.get("vegas_line"), _f(vm.get("vegas_tot"), 144.5)) or 144.5)
         tot_proj = float(_f(tr.get("tip_proj"), _f(vm.get("fair_tot"), tot_line)) or tot_line)
+        _raw_td = str(tr.get("direction") or tr.get("tip_direction") or vm.get("tot_dir") or "").strip().upper()
+        tot_dir = _raw_td[0] if _raw_td in ("O", "U", "OVER", "UNDER") else ("U" if tot_proj < tot_line else "O")
         tot_tier = str(tr.get("tier_badge") or vm.get("tot_tier") or "TOO_CLOSE").upper()
         tot_steam = _f(tr.get("steam_pts"))
         tot_clv = _f(tr.get("clv_pts"))
@@ -328,9 +329,10 @@ def extract_cbb_features(obj, is_ledger=False):
         sp_steam = _f(vm.get("steam_for_pick"))
         sp_clv = None
 
-        tot_dir = str(vm.get("tot_dir") or "O").upper()
         tot_line = float(_f(vm.get("vegas_tot"), 144.5) or 144.5)
         tot_proj = float(_f(vm.get("fair_tot"), tot_line) or tot_line)
+        _raw_td2 = str(vm.get("tot_dir") or "").strip().upper()
+        tot_dir = _raw_td2[0] if _raw_td2 in ("O", "U", "OVER", "UNDER") else ("U" if tot_proj < tot_line else "O")
         tot_tier = str(vm.get("tot_tier") or "TOO_CLOSE").upper()
         raw_t_st = _f(obj.get("total_steam"))
         tot_steam = (-raw_t_st if tot_dir == "U" else raw_t_st) if raw_t_st is not None else None

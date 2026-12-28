@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v338.1 — 4-SOURCE MEN'S CBB BREAKING WIRE (ESPN INJ + PER-TEAM NEWS + GOOGLE NEWS RSS + ACTIVE CLEARED + MARKET-SANITY STAR GUARD) + T-3M PRE-TIP CARD & LEDGER LOCK FIREWALL + PRESERVED PRE-TIP LOCK TIMESTAMPS + POSTED-TO-CLOSE CLV + SWEET-SPOT MENAGE CURATION + GWR/FLOI ALIASES + FEED-GHOST PURGE + ZERO-BLEED SPORT FIREWALL + AUTO ROSTER TRANSACTIONS/INCOMING RETURNS + UNIFIED 6-PACK + TIGHTENED BLOCK 3 + FIB NET-REPLACEMENT)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v338.2 — CENTERED 55/45 TEMPO + OOS PLATT + UNIFIED RECEIPT PARITY + 4-SOURCE MEN'S CBB BREAKING WIRE (ESPN INJ + PER-TEAM NEWS + GOOGLE NEWS RSS + ACTIVE CLEARED + MARKET-SANITY STAR GUARD) + T-3M PRE-TIP CARD & LEDGER LOCK FIREWALL + PRESERVED PRE-TIP LOCK TIMESTAMPS + POSTED-TO-CLOSE CLV + SWEET-SPOT MENAGE CURATION + GWR/FLOI ALIASES + FEED-GHOST PURGE + ZERO-BLEED SPORT FIREWALL + AUTO ROSTER TRANSACTIONS/INCOMING RETURNS + UNIFIED 6-PACK + TIGHTENED BLOCK 3 + FIB NET-REPLACEMENT)
 100% Isolated from Football (NEVER reads or writes data.json, scraper.py, or v250_core_engine.py).
 Target Feed: ./hoops_data.json  |  Consumed by: js/app_controller.js (v268.7 HoopsState) & js/math_engine.js (v336.0)
 
@@ -1855,15 +1855,17 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
 
         sp_k = getattr(ncaab, "NCAAB_SPREAD_LOGISTIC_K", getattr(ncaab, "NCAAB_LOGISTIC_K", 0.088))
         tot_k = getattr(ncaab, "NCAAB_TOTAL_LOGISTIC_K", getattr(ncaab, "NCAAB_TOT_LOGISTIC_K", 0.088))
-        ml_k = getattr(ncaab, "NCAAB_ML_LOGISTIC_K", 0.175)
+        sp_lam = getattr(ncaab, "LAMBDA_OOS_NCAAB_SP", 0.618)
+        tot_lam = getattr(ncaab, "LAMBDA_OOS_NCAAB_TOT", 0.550)
+        ml_k = getattr(ncaab, "NCAAB_ML_LOGISTIC_K", 0.140)
 
         bd_home_sp = float(vm.get("fair_home_bd", vm["fair_home_sp"]))
         bd_pick_fair = round(bd_home_sp if pick_home else -bd_home_sp, 2)
-        bd_sp_prob = ncaab.win_prob(float(sp_line) - bd_pick_fair, sp_k)
+        bd_sp_prob = ncaab.win_prob(float(sp_line) - bd_pick_fair, sp_k, platt_lambda=sp_lam)
         bd_sp_ev = ncaab.calc_ev_and_kelly(bd_sp_prob, -110)["ev_pct"]
 
         bd_fair_tot = float(vm.get("fair_tot_bd", vm["fair_tot"]))
-        bd_tot_prob = max(0.50, ncaab.win_prob(abs(bd_fair_tot - float(tot_line)), tot_k))
+        bd_tot_prob = max(0.50, ncaab.win_prob(abs(bd_fair_tot - float(tot_line)), tot_k, platt_lambda=tot_lam))
         bd_tot_ev = ncaab.calc_ev_and_kelly(bd_tot_prob, -110)["ev_pct"]
 
         open_home_sp = g.get("open_home_sp")
@@ -1977,7 +1979,7 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
                 "miss_by_pts": 0.0, "floor_miss_by": 0.0, "ceiling_miss_by": 0.0,
             },
             "total_record": {
-                "direction": tot_dir, "pick_label": tot_label,
+                "direction": tot_dir, "tip_direction": tot_dir, "pick_label": tot_label,
                 "vegas_line": tot_line, "odds": -110,
                 "open_line": open_tot, "posted_line": tot_posted_line, "steam_pts": tot_steam_for_pick,
                 "closing_line": None, "clv_pts": None,
@@ -2025,6 +2027,23 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
         if prev_gid and prev_gid != gid and prev_gid in entries:
             del entries[prev_gid]
         entries[gid] = entry_obj
+
+    # 1b. Unified Schema Parity (v338.2): ensure every CBB ledger total_record carries explicit tip_direction + direction
+    for _hgid, _hent in entries.items():
+        _htr = _hent.get("total_record")
+        if not isinstance(_htr, dict):
+            continue
+        _hv = _htr.get("vegas_line")
+        _hp = _htr.get("tip_proj")
+        if _hv is not None and _hp is not None:
+            _hdir = "U" if float(_hp) < float(_hv) else "O"
+            _htr["direction"] = _hdir
+            _htr["tip_direction"] = _hdir
+            _hsnap_vm = ((_hent.get("pre_tip_snapshot") or {}).get("v250_model"))
+            if isinstance(_hsnap_vm, dict):
+                _hsnap_vm["tot_dir"] = _hdir
+        elif _htr.get("direction") and not _htr.get("tip_direction"):
+            _htr["tip_direction"] = str(_htr["direction"]).upper()[:1]
 
     # 2. Enforce PRE-TIP CLOCK LOCK & auto-grade ALL non-FINAL entries against ESPN MBB + theScore CLV
     locked_cnt = 0
@@ -2144,7 +2163,7 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
 
         tr = ent.get("total_record")
         if tr:
-            d_c = tr.get("direction", "O")
+            d_c = str(tr.get("tip_direction") or tr.get("direction") or ("U" if float(tr.get("tip_proj", 0)) < float(tr.get("vegas_line", 0)) else "O")).upper()
             if ts_close and ts_close.get("open_tot") is not None and tr.get("open_line") is None:
                 tr["open_line"] = round(float(ts_close["open_tot"]), 1)
             c_tot = round(float(ts_close["total"]), 1) if (ts_close and ts_close.get("total") is not None) else (round(float(tr["vegas_line"]), 1) if tr.get("vegas_line") is not None else None)
@@ -2192,7 +2211,7 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
             _t_cls = _ftr.get("closing_line") if _ftr.get("closing_line") is not None else _ftr.get("vegas_line")
             if _t_ref is not None and _t_cls is not None and abs(float(_t_ref) - float(_t_cls)) >= 0.1:
                 _ftr["closing_line"] = round(float(_t_cls), 1)
-                _ftr["clv_pts"] = calc_total_clv(_ftr.get("direction", "O"), _t_ref, _t_cls)
+                _ftr["clv_pts"] = calc_total_clv(_ftr.get("tip_direction") or _ftr.get("direction") or "O", _t_ref, _t_cls)
                 clv_backfilled += 1
     if clv_backfilled > 0:
         print(f"[Hoops CLV Backfill v337.4] Populated real Open/Posted->Close CLV on {clv_backfilled} finalized receipt(s).", flush=True)
@@ -3497,7 +3516,7 @@ def build_hoops_payload(free_only=False, pull_props=False):
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v338.0_ncaab_bread_butter_smash_unified_proj_apex_gm_6pack",
+            "telemetry_version": "v338.2_ncaab_centered55_platt_cal_receipt_parity",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
             "key_1_credits_remaining": key_balances.get("key_1_remaining"),
