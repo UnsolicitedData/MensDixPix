@@ -2062,29 +2062,68 @@
       font-size: 10px;
     }
     .dv-ts-meta strong, .dv-ts-splits strong { color: var(--text-1); }
-    .dv-ts-rb {
-      color: var(--cyan);
-      font-size: 10px;
-      padding-top: 2px;
-      border-top: 1px dashed #2b303d;
+    .dv-ts-ranks {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 4px 6px;
+      background: #131722;
+      border: 1px solid #2b3244;
+      font-size: 9.8px;
     }
-    .dv-ts-players {
+    .dv-ts-rk-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      color: var(--text-2);
+    }
+    .dv-ts-rk-row strong { color: var(--cyan); font-weight: 700; }
+    .dv-ts-rk-row strong.is-adv  { color: var(--emerald); }
+    .dv-ts-rk-row strong.is-dis  { color: var(--red); }
+    .dv-ts-rk-row strong.is-even { color: var(--cyan); }
+    .dv-ts-usage-box {
       display: flex;
       flex-direction: column;
       gap: 2px;
       padding-top: 3px;
+      border-top: 1px dashed #2b303d;
+    }
+    .dv-ts-rb { color: var(--cyan); font-size: 9.8px; }
+    .dv-ts-wr { color: var(--gold); font-size: 9.8px; }
+    .dv-ts-players {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 4px;
       border-top: 1px solid #242834;
     }
     .dv-ts-pl {
       display: flex;
-      justify-content: space-between;
-      gap: 6px;
+      flex-direction: column;
+      gap: 1px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
       font-size: 9.8px;
-      color: var(--text-2);
     }
-    .dv-ts-pnm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .dv-ts-pnm em { font-style: normal; color: var(--gold); font-weight: 800; margin-right: 3px; }
-    .dv-ts-pln { color: var(--text-1); font-weight: 700; white-space: nowrap; }
+    .dv-ts-pl:last-child { border-bottom: none; padding-bottom: 0; }
+    .dv-ts-pl-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .dv-ts-pnm { color: var(--text-1); font-weight: 700; }
+    .dv-ts-pnm em { font-style: normal; color: var(--gold); font-weight: 800; margin-right: 4px; }
+    .dv-ts-utag {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 0 4px;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+    .dv-ts-pln { color: var(--text-2); font-weight: 600; padding-left: 2px; }
     .dv-prop-corr {
       font-family: var(--font-mono);
       font-size: 9.8px;
@@ -2593,8 +2632,8 @@
 
   <!-- Live Engine, Controller, Tooltips & ROI Time Machine Scripts -->
   <script src="./js/math_engine.js?v=3383"></script>
-  <script src="./js/davinci_engine.js?v=5"></script>
-  <script src="./js/app_controller.js?v=2755"></script>
+  <script src="./js/davinci_engine.js?v=7"></script>
+  <script src="./js/app_controller.js?v=2757"></script>
   <script src="./js/badge_tooltips.js?v=43"></script>
   <script src="./js/roi_time_machine.js?v=4"></script>
 

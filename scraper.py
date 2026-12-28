@@ -6346,6 +6346,56 @@ def pull_live_football_book_props(odds_event_id, game_league, players_list):
     return players_list
 
 
+def _attach_league_unit_ranks(teams_iterable, is_ncaa=False):
+    """Computes exact 1..N league-wide ordinal unit ranks across all teams in the live engine state:
+      - ol_rank       : Offensive Line / Trench (pass-pro + run-blocking)
+      - def_dl_rank   : Defensive Line / Trench (pass-rush pressure + havoc + run-front)
+      - off_rush_rank : RB / Ground Game efficiency
+      - def_lb_rank   : LB / Front-7 run defense + RB checkdown coverage
+      - off_pass_rank : WR/TE Aerial Passing Offense
+      - def_sec_rank  : Secondary coverage vs WR/TE
+    """
+    teams = [u for u in (teams_iterable or []) if isinstance(u, dict)]
+    if len(teams) < 4:
+        return
+    pool_n = len(teams)
+
+    def _sf(u, k, d=0.0):
+        try:
+            v = u.get(k)
+            return float(d) if v is None else float(v)
+        except Exception:
+            return float(d)
+
+    def _qb100(u):
+        q = u.get("qb")
+        if isinstance(q, dict):
+            return _sf(q, "starter_100", 50.0)
+        return _sf(u, "qb_100", 50.0)
+
+    def _rank_by(field_out, score_fn):
+        scored = [(score_fn(u), idx, u) for idx, u in enumerate(teams)]
+        scored.sort(key=lambda x: (-x[0], x[1]))
+        for rk, (_, _, u) in enumerate(scored, start=1):
+            u[field_out] = rk
+            u["def_pool_size"] = pool_n
+
+    if not is_ncaa:
+        _rank_by("ol_rank", lambda u: _sf(u, "o_rush") * 1.1 + _sf(u, "o_sr") * 0.75 + (_sf(u, "adj_off_ppg", 22.5) - 22.5) * 0.015)
+        _rank_by("def_dl_rank", lambda u: _sf(u, "d_pres_z") * 0.10 + (_sf(u, "havoc_ratio", 1.0) - 1.0) * 0.55 + _sf(u, "d_stf") * 0.85 - _sf(u, "d_rush") * 0.65)
+        _rank_by("off_rush_rank", lambda u: _sf(u, "o_rush") * 1.35 + _sf(u, "o_rbchk") * 0.40 + _sf(u, "o_sr") * 0.35)
+        _rank_by("def_lb_rank", lambda u: _sf(u, "d_stf") * 0.90 - _sf(u, "d_rush") * 1.05 - _sf(u, "d_rbchk") * 0.70 + (_sf(u, "havoc_ratio", 1.0) - 1.0) * 0.25)
+        _rank_by("off_pass_rank", lambda u: _sf(u, "o_wrout") * 1.05 + _sf(u, "o_midte") * 0.75 + (_qb100(u) - 50.0) * 0.0045 + (_sf(u, "adj_off_ppg", 22.5) - 22.5) * 0.012)
+        _rank_by("def_sec_rank", lambda u: -(_sf(u, "d_wrout") * 1.05 + _sf(u, "d_midte") * 0.75) + (_sf(u, "havoc_ratio", 1.0) - 1.0) * 0.20 - (_sf(u, "def_pass_rank", pool_n / 2.0) / float(pool_n)) * 0.35)
+    else:
+        _rank_by("ol_rank", lambda u: _sf(u, "line_yds_net") * 1.2 + _sf(u, "stuff_rate_net") * 0.8 + _sf(u, "rush_epa_net") * 0.6 + (_sf(u, "adj_off_ppg", 26.5) - 26.5) * 0.02)
+        _rank_by("def_dl_rank", lambda u: _sf(u, "def_havoc_rate") * 2.2 + _sf(u, "stuff_rate_net") * 0.8 - _sf(u, "def_rush_epa") * 0.9 - (_sf(u, "adj_def_ppg", 26.5) - 26.5) * 0.02)
+        _rank_by("off_rush_rank", lambda u: _sf(u, "rush_epa_net") * 1.2 + _sf(u, "line_yds_net") * 0.7 + (_sf(u, "rush_rate", 0.52) - 0.50) * 0.25)
+        _rank_by("def_lb_rank", lambda u: -_sf(u, "def_rush_epa") * 1.15 + _sf(u, "stuff_rate_net") * 0.75 + _sf(u, "def_havoc_rate") * 1.2 - (_sf(u, "def_rush_rank", pool_n / 2.0) / float(pool_n)) * 0.30)
+        _rank_by("off_pass_rank", lambda u: (_sf(u, "adj_off_ppg", 26.5) - 26.5) * 0.045 + (_qb100(u) - 50.0) * 0.006 + (_sf(u, "pass_rate", 0.48) - 0.48) * 0.15)
+        _rank_by("def_sec_rank", lambda u: -_sf(u, "def_pass_epa") * 1.25 + _sf(u, "def_havoc_rate") * 0.9 - (_sf(u, "def_pass_rank", pool_n / 2.0) / float(pool_n)) * 0.35)
+
+
 def _build_pre_kick_snapshot(g, locked_at_iso):
     """Freezes a compact (~0.7 KB) pre-kickoff snapshot of raw weather, travel, EPA, injury,
     and market inputs so clicking any completed Ledger receipt replays all 13 modules live."""
@@ -6387,6 +6437,8 @@ def _build_pre_kick_snapshot(g, locked_at_iso):
             "portal_optout_note", "portal_optout_pts", "portal_optout_players", "kicker_starter", "kicker_p3", "kicker_delta_pts", "kicker_note", "backup_kicker_alert", "st_epa_pg", "txn_alert", "txn_notes", "epa_rank", "poll_rank",
             "forensic_lineup", "rotowire_wire", "fbs_tier", "fbs_tier_label", "is_fcs", "epa_scaled_62", "telemetry_source",
             "pass_rate", "rush_rate", "off_rank", "def_rank", "def_pass_rank", "def_rush_rank", "def_pool_size",
+            "ol_rank", "def_dl_rank", "off_rush_rank", "def_lb_rank", "off_pass_rank", "def_sec_rank",
+            "o_wrout", "o_midte", "o_rbchk", "o_rush", "d_pres", "line_yds_net", "stuff_rate_net", "rush_epa_net",
             "d_wrout", "d_midte", "d_rbchk", "d_rush", "d_stf", "d_pres_z", "def_pass_epa", "def_rush_epa"
         )
         out_t = {k: t[k] for k in keep if k in t and t[k] is not None}
@@ -7704,6 +7756,10 @@ def build_master_payload(free_only=False, pull_props=False):
         nflverse_epa = f_nv.result()
         nfl_v250_state = f_v250_nfl.result()
         ncaa_v250_state = f_v250_ncaa.result()
+        if isinstance(nfl_v250_state, dict) and isinstance(nfl_v250_state.get("teams"), dict):
+            _attach_league_unit_ranks(nfl_v250_state["teams"].values(), is_ncaa=False)
+        if isinstance(ncaa_v250_state, dict) and isinstance(ncaa_v250_state.get("by_code"), dict):
+            _attach_league_unit_ranks(ncaa_v250_state["by_code"].values(), is_ncaa=True)
         nfl_standings = f_nst.result()
         ncaa_standings = f_cst.result()
         ncaa_poll_map, live_ranked_ncaa = f_rk.result()
@@ -8595,6 +8651,12 @@ def build_master_payload(free_only=False, pull_props=False):
                         _tobj["def_rank"] = _u.get("def_rank")
                         _tobj["def_pass_rank"] = _u.get("def_pass_rank")
                         _tobj["def_rush_rank"] = _u.get("def_rush_rank")
+                        _tobj["ol_rank"] = _u.get("ol_rank")
+                        _tobj["def_dl_rank"] = _u.get("def_dl_rank")
+                        _tobj["off_rush_rank"] = _u.get("off_rush_rank")
+                        _tobj["def_lb_rank"] = _u.get("def_lb_rank")
+                        _tobj["off_pass_rank"] = _u.get("off_pass_rank")
+                        _tobj["def_sec_rank"] = _u.get("def_sec_rank")
                         _tobj["def_pool_size"] = _u.get("def_pool_size", 32)
                         _tobj["pass_rate"] = _u.get("pass_rate", _u.get("p_pass", 0.56))
                         _tobj["rush_rate"] = _u.get("rush_rate", _u.get("p_rush", 0.44))
@@ -8659,6 +8721,12 @@ def build_master_payload(free_only=False, pull_props=False):
                         _tobj["def_rank"] = _u.get("def_rank")
                         _tobj["def_pass_rank"] = _u.get("def_pass_rank")
                         _tobj["def_rush_rank"] = _u.get("def_rush_rank")
+                        _tobj["ol_rank"] = _u.get("ol_rank")
+                        _tobj["def_dl_rank"] = _u.get("def_dl_rank")
+                        _tobj["off_rush_rank"] = _u.get("off_rush_rank")
+                        _tobj["def_lb_rank"] = _u.get("def_lb_rank")
+                        _tobj["off_pass_rank"] = _u.get("off_pass_rank")
+                        _tobj["def_sec_rank"] = _u.get("def_sec_rank")
                         _tobj["def_pool_size"] = _u.get("def_pool_size", 136)
                         _tobj["pass_rate"] = _u.get("pass_rate", 0.48)
                         _tobj["rush_rate"] = _u.get("rush_rate", 0.52)
