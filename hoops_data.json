@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NCAAB",
     "season": 2027,
-    "last_updated": "2026-12-28T04:15:25Z",
+    "last_updated": "2026-12-28T06:15:27Z",
     "telemetry_version": "v338.0_ncaab_bread_butter_smash_unified_proj_apex_gm_6pack",
     "odds_api_key_slot": "THESCORE_FREE_MODE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -46,7 +46,7 @@
       "game_id": "NCAAB_CHSO_ODU_20261228",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T04:15:25Z",
+      "locked_at_utc": "2026-12-28T06:15:27Z",
       "away_team": "CHSO",
       "home_team": "ODU",
       "away_full_name": "charleston southern buccaneers",
@@ -864,25 +864,25 @@
           "conv_priority": 0.0
         },
         {
-          "player": "ODU ML (-980)",
+          "player": "ODU ML (-940)",
           "team": "ODU",
           "market_type": "moneyline",
           "is_away_player": false,
           "base_line": 0.0,
-          "base_odds_over": -980,
-          "base_odds_under": 690,
+          "base_odds_over": -940,
+          "base_odds_under": 660,
           "is_underdog": false,
           "divergence_quarantined": false,
           "tier_badge": ""
         },
         {
-          "player": "CHSO ML (+690)",
+          "player": "CHSO ML (+660)",
           "team": "CHSO",
           "market_type": "moneyline",
           "is_away_player": true,
           "base_line": 0.0,
-          "base_odds_over": 690,
-          "base_odds_under": -980,
+          "base_odds_over": 660,
+          "base_odds_under": -940,
           "is_underdog": true,
           "divergence_quarantined": false,
           "tier_badge": ""
@@ -890,49 +890,49 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Slight lean to Old Dominion -12.5",
+          "headline": "Paper-thin edge on Old Dominion -12.5 (coin flip)",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "How they stack up",
-              "text": "Old Dominion (#107 nationally) has been the better two-way team \u2014 outscoring opponents by +7.7 per 100 trips (112 offense / 104 defense) vs. Charleston Southern (#254) at -7.7.",
+              "tag": "Court-level edge",
+              "text": "Old Dominion (#107) brings the cleaner two-way profile (+7.7 per 100: 112 off / 104 def), led by Zacch Wiggins (14.9 ppg), against Charleston Southern (#254) (-7.7).",
               "tone": "cyan"
             },
             {
-              "tag": "Style mismatch",
-              "text": "Old Dominion matches up really well against Charleston Southern's zone defense, which should lead to cleaner shots and fewer turnovers.",
+              "tag": "Scheme edge",
+              "text": "Old Dominion grades cleanly against Charleston Southern's zone shell \u2014 cleaner half-court looks and fewer live-ball turnovers.",
               "tone": "cyan"
             }
           ]
         },
         "total": {
-          "headline": "Slight lean to the Under 144.5",
+          "headline": "Slight Under 144.5 tilt \u2014 staying in TEASE",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Pace of play",
-              "text": "We see this finishing closer to 137.9 than the 144.5 on the board (6.6 pts lower). Expect a moderate game (~66 possessions, with Charleston Southern at 70 and Old Dominion at 65).",
+              "tag": "Tempo script",
+              "text": "Fair total lands at 137.9 vs. 144.5 posted (6.6 pts below). Expect a controlled tempo (~66 trips: Charleston Southern 70, Old Dominion 65).",
               "tone": "cyan"
             },
             {
-              "tag": "Whistles & defense",
-              "text": "These teams draw an average number of fouls (33% free-throw rate), while allowing 110 (Charleston Southern) and 104 (Old Dominion) per 100 trips.",
+              "tag": "Whistle & stop profile",
+              "text": "Normal foul volume (33% FT rate) against defenses allowing 110 (Charleston Southern) and 104 (Old Dominion) per 100.",
               "tone": "neutral"
             }
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Old Dominion (-980)",
+          "headline": "Outright call: Old Dominion (-940)",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Straight-up call",
-              "text": "We have Old Dominion winning this outright by roughly 13.2 points, while the books have them priced at -980 (91% break-even).",
+              "tag": "Straight-up read",
+              "text": "We have Old Dominion winning outright by ~13.2 pts behind Zacch Wiggins (14.9 ppg), against -940 (90% break-even) at the window.",
               "tone": "cyan"
             },
             {
-              "tag": "How they stack up",
-              "text": "Old Dominion (#107 nationally) has been the better two-way team \u2014 outscoring opponents by +7.7 per 100 trips (112 offense / 104 defense) vs. Charleston Southern (#254) at -7.7.",
+              "tag": "Court-level edge",
+              "text": "Old Dominion (#107) brings the cleaner two-way profile (+7.7 per 100: 112 off / 104 def), led by Zacch Wiggins (14.9 ppg), against Charleston Southern (#254) (-7.7).",
               "tone": "cyan"
             }
           ]
@@ -943,7 +943,7 @@
       "game_id": "NCAAB_GWEB_UK_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T04:15:25Z",
+      "locked_at_utc": "2026-12-28T06:15:27Z",
       "away_team": "GWEB",
       "home_team": "UK",
       "away_full_name": "gardner webb runnin bulldogs",
@@ -1763,49 +1763,49 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Slight lean to Gardner Webb Runnin +30.5",
+          "headline": "Buy-game blowout watch \u2014 raw lean Gardner Webb +30.5",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "How they stack up",
-              "text": "Kentucky (#38) is the stronger team on paper, just not by 30.5 points \u2014 Gardner Webb Runnin (#337 nationally) plays well enough on both ends (-15.7 vs. +18.7 per 100 trips) to stay inside this number.",
+              "tag": "Massive chalk tax",
+              "text": "Huge talent mismatch favoring Kentucky (#38) (+18.7 net rating), yet 30.5 pts leaves massive backdoor room for Gardner Webb (#337), led by Seth Brown (15.2 ppg), once starters rest.",
               "tone": "cyan"
             },
             {
-              "tag": "Style mismatch",
-              "text": "Gardner Webb Runnin matches up really well against Kentucky's zone defense, which should lead to cleaner shots and fewer turnovers.",
+              "tag": "Scheme edge",
+              "text": "Gardner Webb grades cleanly against Kentucky's zone shell \u2014 cleaner half-court looks and fewer live-ball turnovers.",
               "tone": "cyan"
             }
           ]
         },
         "total": {
-          "headline": "Slight lean to the Under 146.5",
+          "headline": "Clock points Under 146.5 (2.7 pts of room)",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Pace of play",
-              "text": "We see this finishing closer to 143.8 than the 146.5 on the board (2.7 pts lower). Expect a deliberate, half-court game (~66 possessions, with Gardner Webb Runnin at 67 and Kentucky at 67).",
+              "tag": "Possession math",
+              "text": "Fair total lands at 143.8 vs. 146.5 posted (2.7 pts below). Expect a controlled tempo (~66 trips: Gardner Webb 67, Kentucky 67).",
               "tone": "cyan"
             },
             {
-              "tag": "Whistles & defense",
-              "text": "These teams draw an average number of fouls (33% free-throw rate), while allowing 115 (Gardner Webb Runnin) and 101 (Kentucky) per 100 trips.",
+              "tag": "Whistle & stop profile",
+              "text": "Normal foul volume (33% FT rate) against defenses allowing 115 (Gardner Webb) and 101 (Kentucky) per 100.",
               "tone": "neutral"
             }
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Kentucky",
+          "headline": "Outright call: Kentucky",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Straight-up call",
-              "text": "We project Kentucky to win this game outright by roughly 25.6 points.",
+              "tag": "Straight-up read",
+              "text": "Our core projects Kentucky to take this outright by roughly 25.6 pts behind Malachi Moreno (16.3 ppg, 9.8 rpg).",
               "tone": "cyan"
             },
             {
-              "tag": "How they stack up",
-              "text": "Kentucky (#38) is the stronger team on paper, just not by 30.5 points \u2014 Gardner Webb Runnin (#337 nationally) plays well enough on both ends (-15.7 vs. +18.7 per 100 trips) to stay inside this number.",
+              "tag": "Massive chalk tax",
+              "text": "Huge talent mismatch favoring Kentucky (#38) (+18.7 net rating), yet 30.5 pts leaves massive backdoor room for Gardner Webb (#337), led by Seth Brown (15.2 ppg), once starters rest.",
               "tone": "cyan"
             }
           ]
@@ -1816,7 +1816,7 @@
       "game_id": "NCAAB_JKST_MISS_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T04:15:25Z",
+      "locked_at_utc": "2026-12-28T06:15:27Z",
       "away_team": "JKST",
       "home_team": "MISS",
       "away_full_name": "jackson state tigers",
@@ -2634,49 +2634,49 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Slight lean to Jackson State +34.5",
+          "headline": "Buy-game blowout watch \u2014 raw lean Jackson State +34.5",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "How they stack up",
-              "text": "Mississippi (#6) is the stronger team on paper, just not by 34.5 points \u2014 Jackson State (#334 nationally) plays well enough on both ends (-15.6 vs. +28.4 per 100 trips) to stay inside this number.",
+              "tag": "Massive chalk tax",
+              "text": "Nobody doubts Mississippi (#6) wins comfortably (+28.4 vs. -15.6), but covering 34.5 requires 40 full minutes of foot-on-the-gas basketball against Jackson State (#334) (led by Mike Williams (13.6 ppg)).",
               "tone": "cyan"
             },
             {
-              "tag": "Second-chance points",
-              "text": "Watch the glass \u2014 Mississippi grabs 34% of offensive rebounds vs. Jackson State at 24%, so boxing out will matter.",
+              "tag": "Rebounding battle",
+              "text": "Box-out warning: Mississippi grabs 34% of misses on the offensive glass vs. Jackson State at 24%.",
               "tone": "neutral"
             }
           ]
         },
         "total": {
-          "headline": "Slight lean to the Under 142.5",
+          "headline": "Clock points Under 142.5 (4.2 pts of room)",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Pace of play",
-              "text": "We see this finishing closer to 138.3 than the 142.5 on the board (4.2 pts lower). Expect a moderate game (~69 possessions, with Jackson State at 70 and Mississippi at 68).",
+              "tag": "Tempo script",
+              "text": "Fair total lands at 138.3 vs. 142.5 posted (4.2 pts below). Expect a controlled tempo (~69 trips: Jackson State 70, Mississippi 68).",
               "tone": "cyan"
             },
             {
-              "tag": "Whistles & defense",
-              "text": "These teams don't get to the foul line much (29% free-throw rate), while allowing 111 (Jackson State) and 91 (Mississippi) per 100 trips.",
+              "tag": "Free throws & defense",
+              "text": "Quiet whistles (29% FT rate) keep the clock moving; defenses yield 111 (Jackson State) and 91 (Mississippi) per 100.",
               "tone": "neutral"
             }
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Mississippi",
+          "headline": "Outright call: Mississippi",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Straight-up call",
-              "text": "We project Mississippi to win this game outright by roughly 33.5 points.",
+              "tag": "Straight-up read",
+              "text": "Our core projects Mississippi to take this outright by roughly 33.5 pts behind Adam Clark (14.7 ppg, 4.9 apg).",
               "tone": "cyan"
             },
             {
-              "tag": "How they stack up",
-              "text": "Mississippi (#6) is the stronger team on paper, just not by 34.5 points \u2014 Jackson State (#334 nationally) plays well enough on both ends (-15.6 vs. +28.4 per 100 trips) to stay inside this number.",
+              "tag": "Massive chalk tax",
+              "text": "Nobody doubts Mississippi (#6) wins comfortably (+28.4 vs. -15.6), but covering 34.5 requires 40 full minutes of foot-on-the-gas basketball against Jackson State (#334) (led by Mike Williams (13.6 ppg)).",
               "tone": "cyan"
             }
           ]
@@ -2687,7 +2687,7 @@
       "game_id": "NCAAB_MVSU_TTU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T04:15:25Z",
+      "locked_at_utc": "2026-12-28T06:15:27Z",
       "away_team": "MVSU",
       "home_team": "TTU",
       "away_full_name": "mississippi valley state delta devils",
@@ -3396,7 +3396,7 @@
         "sp_ev_pct": 36.94,
         "sp_tier": "DIVERGENCE",
         "conv_tier": "DIVERGENCE",
-        "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (10.6 pts)",
+        "conv_label": "MARKET DIVERGENCE (10.6 pts)",
         "conv_priority": 0.0,
         "hot_streak_veto": false,
         "reverse_steam_veto": false,
@@ -3409,7 +3409,7 @@
         "tot_win_prob": 0.6819,
         "tot_ev_pct": 30.18,
         "tot_tier": "DIVERGENCE",
-        "tot_trigger_label": "\u26a0\ufe0f TOTAL DIVERGENCE (9.3 pts)",
+        "tot_trigger_label": "TOTAL DIVERGENCE (9.3 pts)",
         "tot_priority": 0.0,
         "is_gold_mine": false,
         "is_apex_stack": false,
@@ -3473,7 +3473,7 @@
           "apex_meta": null,
           "apex_layers": 0,
           "conv_tier": "DIVERGENCE",
-          "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (10.6 pts)",
+          "conv_label": "MARKET DIVERGENCE (10.6 pts)",
           "conv_priority": 0.0,
           "hot_streak_veto": false,
           "reverse_steam_veto": false
@@ -3499,60 +3499,60 @@
           "apex_meta": null,
           "apex_layers": 0,
           "conv_tier": "",
-          "conv_label": "\u26a0\ufe0f TOTAL DIVERGENCE (9.3 pts)",
+          "conv_label": "TOTAL DIVERGENCE (9.3 pts)",
           "conv_priority": 0.0
         }
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Hold off on Mississippi Valley State Delta +37.5 for now",
+          "headline": "Blind-spot alert on Mississippi Valley State +37.5",
           "mode": "warn",
           "bullets": [
             {
-              "tag": "Check the lineup first",
-              "text": "Our fair line has Mississippi Valley State Delta at +26.9, which is 10.6 points off Vegas (+37.5). Check late injury news before touching it.",
+              "tag": "Check warmups first",
+              "text": "We project Mississippi Valley State +26.9, sitting 10.6 pts away from Vegas (+37.5). Quarantine stays on until late lineup news clears.",
               "tone": "gold"
             },
             {
-              "tag": "How they stack up",
-              "text": "Texas Tech (#30) is the stronger team on paper, just not by 37.5 points \u2014 Mississippi Valley State Delta (#341 nationally) plays well enough on both ends (-16.2 vs. +20.8 per 100 trips) to stay inside this number.",
+              "tag": "Buy-game math",
+              "text": "Texas Tech (#30) owns the talent gap (+20.8 vs. -16.2 per 100), but laying 37.5 is a mountain \u2014 Mississippi Valley State (#341), led by Tymias Williams (11.8 ppg), just has to keep the bench minutes respectable.",
               "tone": "cyan"
             },
             {
-              "tag": "Second-chance points",
-              "text": "Watch the glass \u2014 Texas Tech grabs 36% of offensive rebounds vs. Mississippi Valley State Delta at 25%, so boxing out will matter.",
+              "tag": "Rebounding battle",
+              "text": "Box-out warning: Texas Tech grabs 36% of misses on the offensive glass vs. Mississippi Valley State at 25%.",
               "tone": "neutral"
             }
           ]
         },
         "total": {
-          "headline": "Hold off on the Under 133.5 for now",
+          "headline": "Quarantined Under 133.5 \u2014 check injuries",
           "mode": "warn",
           "bullets": [
             {
-              "tag": "Pace of play",
-              "text": "We see this finishing closer to 124.2 than the 133.5 on the board (9.3 pts lower). Expect a deliberate, half-court game (~65 possessions, with Mississippi Valley State Delta at 67 and Texas Tech at 66).",
+              "tag": "Tempo script",
+              "text": "Fair total lands at 124.2 vs. 133.5 posted (9.3 pts below). Expect a half-court rock fight (~65 trips: Mississippi Valley State 67, Texas Tech 66).",
               "tone": "cyan"
             },
             {
-              "tag": "Whistles & defense",
-              "text": "These teams draw an average number of fouls (32% free-throw rate), while allowing 113 (Mississippi Valley State Delta) and 90 (Texas Tech) per 100 trips.",
+              "tag": "Free throws & defense",
+              "text": "Normal foul volume (32% FT rate) against defenses allowing 113 (Mississippi Valley State) and 90 (Texas Tech) per 100.",
               "tone": "neutral"
             }
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Texas Tech",
+          "headline": "Outright call: Texas Tech",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Straight-up call",
-              "text": "We project Texas Tech to win this game outright by roughly 26.9 points.",
+              "tag": "Straight-up read",
+              "text": "Our core projects Texas Tech to take this outright by roughly 26.9 pts behind Dra Gibbs-Lawhorn (14.1 ppg).",
               "tone": "cyan"
             },
             {
-              "tag": "Check the lineup first",
-              "text": "Our fair line has Mississippi Valley State Delta at +26.9, which is 10.6 points off Vegas (+37.5). Check late injury news before touching it.",
+              "tag": "Check warmups first",
+              "text": "We project Mississippi Valley State +26.9, sitting 10.6 pts away from Vegas (+37.5). Quarantine stays on until late lineup news clears.",
               "tone": "gold"
             }
           ]
@@ -3563,7 +3563,7 @@
       "game_id": "NCAAB_CAM_MSST_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T04:15:25Z",
+      "locked_at_utc": "2026-12-28T06:15:27Z",
       "away_team": "CAM",
       "home_team": "MSST",
       "away_full_name": "campbell fighting camels",
@@ -4407,49 +4407,49 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Slight lean to Campbell +18.5",
+          "headline": "Slight value on Campbell +18.5, short of SMASH",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "How they stack up",
-              "text": "Mississippi State (#48) is the stronger team on paper, just not by 18.5 points \u2014 Campbell (#169 nationally) plays well enough on both ends (+0.5 vs. +16.8 per 100 trips) to stay inside this number.",
+              "tag": "Live dog math",
+              "text": "Yes, Mississippi State (#48) is the better roster (+16.8 vs. +0.5), but catching 18.5 with Campbell (#169), led by Lance Waddles (18.3 ppg), gives you real cushion in a competitive game.",
               "tone": "cyan"
             },
             {
-              "tag": "Second-chance points",
-              "text": "Watch the glass \u2014 Mississippi State grabs 40% of offensive rebounds vs. Campbell at 30%, so boxing out will matter.",
+              "tag": "Rebounding battle",
+              "text": "Box-out warning: Mississippi State grabs 40% of misses on the offensive glass vs. Campbell at 30%.",
               "tone": "neutral"
             }
           ]
         },
         "total": {
-          "headline": "Slight lean to the Under 153.5",
+          "headline": "Clock points Under 153.5 (1.4 pts of room)",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Pace of play",
-              "text": "We see this finishing closer to 152.1 than the 153.5 on the board (1.4 pts lower). Expect a moderate game (~66 possessions, with Campbell at 67 and Mississippi State at 68).",
+              "tag": "Clock & rhythm",
+              "text": "Fair total lands at 152.1 vs. 153.5 posted (1.4 pts below). Expect a controlled tempo (~66 trips: Campbell 67, Mississippi State 68).",
               "tone": "cyan"
             },
             {
-              "tag": "Whistles & defense",
-              "text": "These teams draw an average number of fouls (32% free-throw rate), while allowing 114 (Campbell) and 101 (Mississippi State) per 100 trips.",
+              "tag": "Free throws & defense",
+              "text": "Normal foul volume (32% FT rate) against defenses allowing 114 (Campbell) and 101 (Mississippi State) per 100.",
               "tone": "neutral"
             }
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Mississippi State (-2200)",
+          "headline": "Outright call: Mississippi State (-2200)",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Straight-up call",
-              "text": "We have Mississippi State winning this outright by roughly 13.8 points, while the books have them priced at -2200 (96% break-even).",
+              "tag": "Straight-up read",
+              "text": "We have Mississippi State winning outright by ~13.8 pts behind Josh Hubbard (17.8 ppg), against -2200 (96% break-even) at the window.",
               "tone": "cyan"
             },
             {
-              "tag": "How they stack up",
-              "text": "Mississippi State (#48) is the stronger team on paper, just not by 18.5 points \u2014 Campbell (#169 nationally) plays well enough on both ends (+0.5 vs. +16.8 per 100 trips) to stay inside this number.",
+              "tag": "Live dog math",
+              "text": "Yes, Mississippi State (#48) is the better roster (+16.8 vs. +0.5), but catching 18.5 with Campbell (#169), led by Lance Waddles (18.3 ppg), gives you real cushion in a competitive game.",
               "tone": "cyan"
             }
           ]
@@ -4460,7 +4460,7 @@
       "game_id": "NCAAB_STET_CARK_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T04:15:25Z",
+      "locked_at_utc": "2026-12-28T06:15:27Z",
       "away_team": "STET",
       "home_team": "CARK",
       "away_full_name": "stetson hatters",
@@ -5171,7 +5171,7 @@
         "sp_ev_pct": -0.35,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "HOT_STREAK_VETO",
-        "conv_label": "\ud83d\uded1 HOT-STREAK VETO (3+W Chalk)",
+        "conv_label": "HOT-STREAK VETO (3+W Chalk)",
         "conv_priority": 0.0,
         "hot_streak_veto": true,
         "reverse_steam_veto": false,
@@ -5221,7 +5221,7 @@
           "apex_meta": null,
           "apex_layers": 0,
           "conv_tier": "HOT_STREAK_VETO",
-          "conv_label": "\ud83d\uded1 HOT-STREAK VETO (3+W Chalk)",
+          "conv_label": "HOT-STREAK VETO (3+W Chalk)",
           "conv_priority": 0.0,
           "hot_streak_veto": true,
           "reverse_steam_veto": false
@@ -5304,54 +5304,54 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Why we're not chasing Central Arkansas -14.5",
+          "headline": "Don't pay the hot-streak tax on Central Arkansas -14.5",
           "mode": "warn",
           "bullets": [
             {
-              "tag": "Overpriced hot streak",
-              "text": "Central Arkansas is a favorite riding a 4-game win streak, and sportsbooks love taxing hot favorites that the public piles onto.",
+              "tag": "Public heater tax",
+              "text": "Central Arkansas walks in riding a 4-game win streak, and books love inflating favorites once casual money piles onto a streak.",
               "tone": "red"
             },
             {
-              "tag": "How they stack up",
-              "text": "Central Arkansas (#130 nationally) has been the better two-way team \u2014 outscoring opponents by +4.1 per 100 trips (111 offense / 107 defense) vs. Stetson (#323) at -14.1.",
+              "tag": "Efficiency gap",
+              "text": "Central Arkansas (#130) brings the cleaner two-way profile (+4.1 per 100: 111 off / 107 def), led by Ty Robinson (17.2 ppg), against Stetson (#323) (-14.1).",
               "tone": "cyan"
             },
             {
-              "tag": "Style mismatch",
-              "text": "Central Arkansas matches up really well against Stetson's zone defense, which should lead to cleaner shots and fewer turnovers.",
+              "tag": "Scheme edge",
+              "text": "Central Arkansas grades cleanly against Stetson's zone shell \u2014 cleaner half-court looks and fewer live-ball turnovers.",
               "tone": "cyan"
             }
           ]
         },
         "total": {
-          "headline": "Slight lean to the Under 156.5",
+          "headline": "Pinned right on 156.5 \u2014 coin-flip Under",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Pace of play",
-              "text": "We see this finishing closer to 156.0 than the 156.5 on the board (0.5 pts lower). Expect a moderate game (~69 possessions, with Stetson at 68 and Central Arkansas at 69).",
+              "tag": "Possession math",
+              "text": "Fair total lands at 156.0 vs. 156.5 posted (0.5 pts below). Expect a controlled tempo (~69 trips: Stetson 68, Central Arkansas 69).",
               "tone": "cyan"
             },
             {
-              "tag": "Whistles & defense",
-              "text": "These teams draw an average number of fouls (32% free-throw rate), while allowing 120 (Stetson) and 107 (Central Arkansas) per 100 trips.",
+              "tag": "Free throws & defense",
+              "text": "Normal foul volume (32% FT rate) against defenses allowing 120 (Stetson) and 107 (Central Arkansas) per 100.",
               "tone": "neutral"
             }
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Central Arkansas (-1060)",
+          "headline": "Outright call: Central Arkansas (-1060)",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Straight-up call",
-              "text": "We have Central Arkansas winning this outright by roughly 15.5 points, while the books have them priced at -1060 (91% break-even).",
+              "tag": "Straight-up read",
+              "text": "We have Central Arkansas winning outright by ~15.5 pts behind Ty Robinson (17.2 ppg), against -1060 (91% break-even) at the window.",
               "tone": "cyan"
             },
             {
-              "tag": "Overpriced hot streak",
-              "text": "Central Arkansas is a favorite riding a 4-game win streak, and sportsbooks love taxing hot favorites that the public piles onto.",
+              "tag": "Public heater tax",
+              "text": "Central Arkansas walks in riding a 4-game win streak, and books love inflating favorites once casual money piles onto a streak.",
               "tone": "red"
             }
           ]
@@ -5362,7 +5362,7 @@
       "game_id": "NCAAB_WSU_LSU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T04:15:25Z",
+      "locked_at_utc": "2026-12-28T06:15:27Z",
       "away_team": "WSU",
       "home_team": "LSU",
       "away_full_name": "washington state cougars",
@@ -6206,49 +6206,49 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Slight lean to Louisiana State -20.5",
+          "headline": "Paper-thin edge on Louisiana State -20.5 (coin flip)",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "How they stack up",
-              "text": "Louisiana State (#10 nationally) has been the better two-way team \u2014 outscoring opponents by +27.2 per 100 trips (126 offense / 98 defense) vs. Washington State (#160) at +0.8.",
+              "tag": "Two-way efficiency",
+              "text": "Louisiana State (#10) brings the cleaner two-way profile (+27.2 per 100: 126 off / 98 def), led by Donovan Dent (15.3 ppg, 8.5 apg), against Washington State (#160) (+0.8).",
               "tone": "cyan"
             },
             {
-              "tag": "Style mismatch",
-              "text": "Louisiana State matches up really well against Washington State's defensive scheme, which should lead to cleaner shots and fewer turnovers.",
+              "tag": "Scheme edge",
+              "text": "Louisiana State grades cleanly against Washington State's defensive look \u2014 cleaner half-court looks and fewer live-ball turnovers.",
               "tone": "cyan"
             }
           ]
         },
         "total": {
-          "headline": "Slight lean to the Under 153.5",
+          "headline": "Pace leans Under 153.5 (151.1 fair)",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Pace of play",
-              "text": "We see this finishing closer to 151.1 than the 153.5 on the board (2.4 pts lower). Expect a moderate game (~69 possessions, with Washington State at 67 and Louisiana State at 70).",
+              "tag": "Possession math",
+              "text": "Fair total lands at 151.1 vs. 153.5 posted (2.4 pts below). Expect a controlled tempo (~69 trips: Washington State 67, Louisiana State 70).",
               "tone": "cyan"
             },
             {
-              "tag": "Whistles & defense",
-              "text": "These teams live at the free-throw line (41% free-throw rate), while allowing 107 (Washington State) and 98 (Louisiana State) per 100 trips.",
+              "tag": "Whistle & stop profile",
+              "text": "Parade to the stripe (41% combined FT rate) \u2014 watch out for late foul-fests inflating points (defenses at 107 / 98).",
               "tone": "neutral"
             }
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Louisiana State (-3500)",
+          "headline": "Outright call: Louisiana State (-3500)",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Straight-up call",
-              "text": "We have Louisiana State winning this outright by roughly 21.1 points, while the books have them priced at -3500 (97% break-even).",
+              "tag": "Straight-up read",
+              "text": "We have Louisiana State winning outright by ~21.1 pts behind Donovan Dent (15.3 ppg, 8.5 apg), against -3500 (97% break-even) at the window.",
               "tone": "cyan"
             },
             {
-              "tag": "How they stack up",
-              "text": "Louisiana State (#10 nationally) has been the better two-way team \u2014 outscoring opponents by +27.2 per 100 trips (126 offense / 98 defense) vs. Washington State (#160) at +0.8.",
+              "tag": "Two-way efficiency",
+              "text": "Louisiana State (#10) brings the cleaner two-way profile (+27.2 per 100: 126 off / 98 def), led by Donovan Dent (15.3 ppg, 8.5 apg), against Washington State (#160) (+0.8).",
               "tone": "cyan"
             }
           ]
@@ -6259,7 +6259,7 @@
       "game_id": "NCAAB_ULM_OU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T04:15:25Z",
+      "locked_at_utc": "2026-12-28T06:15:27Z",
       "away_team": "ULM",
       "home_team": "OU",
       "away_full_name": "ul monroe warhawks",
@@ -6966,7 +6966,7 @@
         "sp_ev_pct": 36.05,
         "sp_tier": "DIVERGENCE",
         "conv_tier": "DIVERGENCE",
-        "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (10.3 pts)",
+        "conv_label": "MARKET DIVERGENCE (10.3 pts)",
         "conv_priority": 0.0,
         "hot_streak_veto": false,
         "reverse_steam_veto": false,
@@ -7043,7 +7043,7 @@
           "apex_meta": null,
           "apex_layers": 0,
           "conv_tier": "DIVERGENCE",
-          "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (10.3 pts)",
+          "conv_label": "MARKET DIVERGENCE (10.3 pts)",
           "conv_priority": 0.0,
           "hot_streak_veto": false,
           "reverse_steam_veto": false
@@ -7075,54 +7075,54 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Hold off on Ul Monroe +27.5 for now",
+          "headline": "Blind-spot alert on UL Monroe +27.5",
           "mode": "warn",
           "bullets": [
             {
-              "tag": "Check the lineup first",
-              "text": "Our fair line has Ul Monroe at +17.2, which is 10.3 points off Vegas (+27.5). Check late injury news before touching it.",
+              "tag": "Check warmups first",
+              "text": "We project UL Monroe +17.2, sitting 10.3 pts away from Vegas (+27.5). Quarantine stays on until late lineup news clears.",
               "tone": "gold"
             },
             {
-              "tag": "How they stack up",
-              "text": "Oklahoma (#94) is the stronger team on paper, just not by 27.5 points \u2014 Ul Monroe (#292 nationally) plays well enough on both ends (-11.0 vs. +10.3 per 100 trips) to stay inside this number.",
+              "tag": "Buy-game math",
+              "text": "Nobody doubts Oklahoma (#94) wins comfortably (+10.3 vs. -11.0), but covering 27.5 requires 40 full minutes of foot-on-the-gas basketball against UL Monroe (#292) (led by Dayjaun Anderson (18.1 ppg)).",
               "tone": "cyan"
             },
             {
-              "tag": "Free throws down the stretch",
-              "text": "In a tight finish, Ul Monroe hits 80% at the stripe compared to 77% for Oklahoma.",
+              "tag": "Late-game free throws",
+              "text": "Even at the charity stripe late (UL Monroe 80% vs. Oklahoma 77%).",
               "tone": "neutral"
             }
           ]
         },
         "total": {
-          "headline": "Slight lean to the Under 143.5",
+          "headline": "Clock points Under 143.5 (5.0 pts of room)",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Pace of play",
-              "text": "We see this finishing closer to 138.5 than the 143.5 on the board (5.0 pts lower). Expect a moderate game (~66 possessions, with Ul Monroe at 69 and Oklahoma at 66).",
+              "tag": "Tempo script",
+              "text": "Fair total lands at 138.5 vs. 143.5 posted (5.0 pts below). Expect a controlled tempo (~66 trips: UL Monroe 69, Oklahoma 66).",
               "tone": "cyan"
             },
             {
-              "tag": "Whistles & defense",
-              "text": "These teams live at the free-throw line (37% free-throw rate), while allowing 113 (Ul Monroe) and 101 (Oklahoma) per 100 trips.",
+              "tag": "Whistle & stop profile",
+              "text": "Normal foul volume (37% FT rate) against defenses allowing 113 (UL Monroe) and 101 (Oklahoma) per 100.",
               "tone": "neutral"
             }
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Oklahoma",
+          "headline": "Outright call: Oklahoma",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Straight-up call",
-              "text": "We project Oklahoma to win this game outright by roughly 17.2 points.",
+              "tag": "Straight-up read",
+              "text": "Our core projects Oklahoma to take this outright by roughly 17.2 pts behind Xzayvier Brown (15.2 ppg, 4.5 apg).",
               "tone": "cyan"
             },
             {
-              "tag": "Check the lineup first",
-              "text": "Our fair line has Ul Monroe at +17.2, which is 10.3 points off Vegas (+27.5). Check late injury news before touching it.",
+              "tag": "Check warmups first",
+              "text": "We project UL Monroe +17.2, sitting 10.3 pts away from Vegas (+27.5). Quarantine stays on until late lineup news clears.",
               "tone": "gold"
             }
           ]
@@ -7133,7 +7133,7 @@
       "game_id": "NCAAB_UWF_TAR_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T04:15:25Z",
+      "locked_at_utc": "2026-12-28T06:15:27Z",
       "away_team": "UWF",
       "home_team": "TAR",
       "away_full_name": "west florida argonauts",
@@ -7951,49 +7951,49 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Slight lean to Tarleton State -7.5",
+          "headline": "Lean Tarleton State -7.5 \u2014 keep it in TEASE",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "How they stack up",
-              "text": "Tarleton State (#243 nationally) has been the better two-way team \u2014 outscoring opponents by -6.5 per 100 trips (103 offense / 109 defense) vs. West Florida (#331) at -15.4.",
+              "tag": "Two-way efficiency",
+              "text": "Tarleton State (#243) brings the cleaner two-way profile (-6.5 per 100: 103 off / 109 def), led by Caleb Blackwell (13.7 ppg, 5.0 apg), against West Florida (#331) (-15.4).",
               "tone": "cyan"
             },
             {
-              "tag": "Second-chance points",
-              "text": "Watch the glass \u2014 West Florida grabs 28% of offensive rebounds vs. Tarleton State at 22%, so boxing out will matter.",
+              "tag": "Rebounding battle",
+              "text": "Box-out warning: West Florida grabs 28% of misses on the offensive glass vs. Tarleton State at 22%.",
               "tone": "neutral"
             }
           ]
         },
         "total": {
-          "headline": "Slight lean to the Over 142.5",
+          "headline": "Clock points Over 142.5 (1.9 pts of room)",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Pace of play",
-              "text": "We see this finishing closer to 144.4 than the 142.5 on the board (1.9 pts higher). Expect a moderate game (~67 possessions, with West Florida at 66 and Tarleton State at 70).",
+              "tag": "Possession math",
+              "text": "Fair total lands at 144.4 vs. 142.5 posted (1.9 pts above). Expect a controlled tempo (~67 trips: West Florida 66, Tarleton State 70).",
               "tone": "cyan"
             },
             {
-              "tag": "Whistles & defense",
-              "text": "These teams live at the free-throw line (43% free-throw rate), while allowing 118 (West Florida) and 109 (Tarleton State) per 100 trips.",
+              "tag": "Whistle & stop profile",
+              "text": "Parade to the stripe (43% combined FT rate) \u2014 watch out for late foul-fests inflating points (defenses at 118 / 109).",
               "tone": "neutral"
             }
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Tarleton State",
+          "headline": "Outright call: Tarleton State",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Straight-up call",
-              "text": "We project Tarleton State to win this game outright by roughly 9.0 points.",
+              "tag": "Straight-up read",
+              "text": "Our core projects Tarleton State to take this outright by roughly 9.0 pts behind Caleb Blackwell (13.7 ppg, 5.0 apg).",
               "tone": "cyan"
             },
             {
-              "tag": "How they stack up",
-              "text": "Tarleton State (#243 nationally) has been the better two-way team \u2014 outscoring opponents by -6.5 per 100 trips (103 offense / 109 defense) vs. West Florida (#331) at -15.4.",
+              "tag": "Two-way efficiency",
+              "text": "Tarleton State (#243) brings the cleaner two-way profile (-6.5 per 100: 103 off / 109 def), led by Caleb Blackwell (13.7 ppg, 5.0 apg), against West Florida (#331) (-15.4).",
               "tone": "cyan"
             }
           ]
@@ -8004,7 +8004,7 @@
       "game_id": "NCAAB_UIW_ARIZ_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T04:15:25Z",
+      "locked_at_utc": "2026-12-28T06:15:27Z",
       "away_team": "UIW",
       "home_team": "ARIZ",
       "away_full_name": "incarnate word cardinals",
@@ -8824,49 +8824,49 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Slight lean to Incarnate Word +36.5",
+          "headline": "Buy-game blowout watch \u2014 raw lean Incarnate Word +36.5",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "How they stack up",
-              "text": "Arizona (#9) is the stronger team on paper, just not by 36.5 points \u2014 Incarnate Word (#335 nationally) plays well enough on both ends (-15.6 vs. +27.6 per 100 trips) to stay inside this number.",
+              "tag": "Buy-game math",
+              "text": "Nobody doubts Arizona (#9) wins comfortably (+27.6 vs. -15.6), but covering 36.5 requires 40 full minutes of foot-on-the-gas basketball against Incarnate Word (#335) (led by Godswill Erheriene (13.4 ppg, 7.6 rpg)).",
               "tone": "cyan"
             },
             {
-              "tag": "Second-chance points",
-              "text": "Watch the glass \u2014 Arizona grabs 34% of offensive rebounds vs. Incarnate Word at 28%, so boxing out will matter.",
+              "tag": "Rebounding battle",
+              "text": "Box-out warning: Arizona grabs 34% of misses on the offensive glass vs. Incarnate Word at 28%.",
               "tone": "neutral"
             }
           ]
         },
         "total": {
-          "headline": "Slight lean to the Under 151.5",
+          "headline": "Clock points Under 151.5 (5.4 pts of room)",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Pace of play",
-              "text": "We see this finishing closer to 146.1 than the 151.5 on the board (5.4 pts lower). Expect a moderate game (~70 possessions, with Incarnate Word at 68 and Arizona at 71).",
+              "tag": "Possession math",
+              "text": "Fair total lands at 146.1 vs. 151.5 posted (5.4 pts below). Expect a controlled tempo (~70 trips: Incarnate Word 68, Arizona 71).",
               "tone": "cyan"
             },
             {
-              "tag": "Whistles & defense",
-              "text": "These teams live at the free-throw line (42% free-throw rate), while allowing 111 (Incarnate Word) and 96 (Arizona) per 100 trips.",
+              "tag": "Whistle & stop profile",
+              "text": "Parade to the stripe (42% combined FT rate) \u2014 watch out for late foul-fests inflating points (defenses at 111 / 96).",
               "tone": "neutral"
             }
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Arizona",
+          "headline": "Outright call: Arizona",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Straight-up call",
-              "text": "We project Arizona to win this game outright by roughly 33.4 points.",
+              "tag": "Straight-up read",
+              "text": "Our core projects Arizona to take this outright by roughly 33.4 pts behind Motiejus Krivas (21.3 ppg, 10.6 rpg).",
               "tone": "cyan"
             },
             {
-              "tag": "How they stack up",
-              "text": "Arizona (#9) is the stronger team on paper, just not by 36.5 points \u2014 Incarnate Word (#335 nationally) plays well enough on both ends (-15.6 vs. +27.6 per 100 trips) to stay inside this number.",
+              "tag": "Buy-game math",
+              "text": "Nobody doubts Arizona (#9) wins comfortably (+27.6 vs. -15.6), but covering 36.5 requires 40 full minutes of foot-on-the-gas basketball against Incarnate Word (#335) (led by Godswill Erheriene (13.4 ppg, 7.6 rpg)).",
               "tone": "cyan"
             }
           ]
@@ -8877,7 +8877,7 @@
       "game_id": "NCAAB_COR_WASH_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T04:15:25Z",
+      "locked_at_utc": "2026-12-28T06:15:27Z",
       "away_team": "COR",
       "home_team": "WASH",
       "away_full_name": "cornell big red",
@@ -9721,49 +9721,49 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Slight lean to Cornell Big +14.5",
+          "headline": "Lean Cornell +14.5 \u2014 keep it in TEASE",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "How they stack up",
-              "text": "Washington (#118) is the stronger team on paper, just not by 14.5 points \u2014 Cornell Big (#182 nationally) plays well enough on both ends (-1.0 vs. +5.9 per 100 trips) to stay inside this number.",
+              "tag": "Live dog math",
+              "text": "Washington (#118) brings the stronger profile (+5.9 net rating), just not by 14.5 pts \u2014 Cornell (#182) (-1.0), led by Mateen Rafiq (12.3 ppg), has enough scoring punch to hang inside the number.",
               "tone": "cyan"
             },
             {
-              "tag": "Free throws down the stretch",
-              "text": "In a tight finish, Cornell Big hits 66% at the stripe compared to 86% for Washington.",
+              "tag": "Late-game free throws",
+              "text": "Late-game foul watch: Washington shoots 86% in clutch trips vs. Cornell at 66%.",
               "tone": "neutral"
             }
           ]
         },
         "total": {
-          "headline": "Slight lean to the Under 159.5",
+          "headline": "Slight Under 159.5 tilt \u2014 staying in TEASE",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Pace of play",
-              "text": "We see this finishing closer to 153.6 than the 159.5 on the board (5.9 pts lower). Expect a moderate game (~70 possessions, with Cornell Big at 71 and Washington at 67).",
+              "tag": "Possession math",
+              "text": "Fair total lands at 153.6 vs. 159.5 posted (5.9 pts below). Expect a controlled tempo (~70 trips: Cornell 71, Washington 67).",
               "tone": "cyan"
             },
             {
-              "tag": "Whistles & defense",
-              "text": "These teams draw an average number of fouls (31% free-throw rate), while allowing 110 (Cornell Big) and 108 (Washington) per 100 trips.",
+              "tag": "Free throws & defense",
+              "text": "Normal foul volume (31% FT rate) against defenses allowing 110 (Cornell) and 108 (Washington) per 100.",
               "tone": "neutral"
             }
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Washington (-1140)",
+          "headline": "Outright call: Washington (-1140)",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Straight-up call",
-              "text": "We have Washington winning this outright by roughly 7.8 points, while the books have them priced at -1140 (92% break-even).",
+              "tag": "Straight-up read",
+              "text": "We have Washington winning outright by ~7.8 pts behind LeJuan Watts (17.7 ppg), against -1140 (92% break-even) at the window.",
               "tone": "cyan"
             },
             {
-              "tag": "How they stack up",
-              "text": "Washington (#118) is the stronger team on paper, just not by 14.5 points \u2014 Cornell Big (#182 nationally) plays well enough on both ends (-1.0 vs. +5.9 per 100 trips) to stay inside this number.",
+              "tag": "Live dog math",
+              "text": "Washington (#118) brings the stronger profile (+5.9 net rating), just not by 14.5 pts \u2014 Cornell (#182) (-1.0), led by Mateen Rafiq (12.3 ppg), has enough scoring punch to hang inside the number.",
               "tone": "cyan"
             }
           ]
@@ -9774,7 +9774,7 @@
       "game_id": "NCAAB_UVA_CLEM_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T04:15:25Z",
+      "locked_at_utc": "2026-12-28T06:15:27Z",
       "away_team": "UVA",
       "home_team": "CLEM",
       "away_full_name": "virginia cavaliers",
@@ -10482,7 +10482,7 @@
         "sp_ev_pct": -0.64,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "HOT_STREAK_VETO",
-        "conv_label": "\ud83d\uded1 HOT-STREAK VETO (3+W Chalk)",
+        "conv_label": "HOT-STREAK VETO (3+W Chalk)",
         "conv_priority": 0.0,
         "hot_streak_veto": true,
         "reverse_steam_veto": false,
@@ -10559,7 +10559,7 @@
           "apex_meta": null,
           "apex_layers": 0,
           "conv_tier": "HOT_STREAK_VETO",
-          "conv_label": "\ud83d\uded1 HOT-STREAK VETO (3+W Chalk)",
+          "conv_label": "HOT-STREAK VETO (3+W Chalk)",
           "conv_priority": 0.0,
           "hot_streak_veto": true,
           "reverse_steam_veto": false
@@ -10591,54 +10591,54 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Why we're not chasing Virginia -10.5",
+          "headline": "Don't pay the hot-streak tax on Virginia -10.5",
           "mode": "warn",
           "bullets": [
             {
-              "tag": "Overpriced hot streak",
-              "text": "Virginia is a favorite riding a 3-game win streak, and sportsbooks love taxing hot favorites that the public piles onto.",
+              "tag": "Public heater tax",
+              "text": "Virginia walks in riding a 3-game win streak, and books love inflating favorites once casual money piles onto a streak.",
               "tone": "red"
             },
             {
-              "tag": "How they stack up",
-              "text": "Virginia (#7 nationally) has been the better two-way team \u2014 outscoring opponents by +28.2 per 100 trips (122 offense / 94 defense) vs. Clemson (#113) at +6.4.",
+              "tag": "Court-level edge",
+              "text": "Virginia (#7) brings the cleaner two-way profile (+28.2 per 100: 122 off / 94 def), led by Sam Lewis (16.1 ppg), against Clemson (#113) (+6.4).",
               "tone": "cyan"
             },
             {
-              "tag": "Style mismatch",
-              "text": "Virginia matches up really well against Clemson's zone defense, which should lead to cleaner shots and fewer turnovers.",
+              "tag": "Scheme edge",
+              "text": "Virginia grades cleanly against Clemson's zone shell \u2014 cleaner half-court looks and fewer live-ball turnovers.",
               "tone": "cyan"
             }
           ]
         },
         "total": {
-          "headline": "Slight lean to the Under 139.5",
+          "headline": "Slight Under 139.5 tilt \u2014 staying in TEASE",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Pace of play",
-              "text": "We see this finishing closer to 137.0 than the 139.5 on the board (2.5 pts lower). Expect a moderate game (~66 possessions, with Virginia at 68 and Clemson at 66).",
+              "tag": "Clock & rhythm",
+              "text": "Fair total lands at 137.0 vs. 139.5 posted (2.5 pts below). Expect a controlled tempo (~66 trips: Virginia 68, Clemson 66).",
               "tone": "cyan"
             },
             {
-              "tag": "Whistles & defense",
-              "text": "These teams draw an average number of fouls (35% free-throw rate), while allowing 94 (Virginia) and 101 (Clemson) per 100 trips.",
+              "tag": "Free throws & defense",
+              "text": "Normal foul volume (35% FT rate) against defenses allowing 94 (Virginia) and 101 (Clemson) per 100.",
               "tone": "neutral"
             }
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Virginia",
+          "headline": "Outright call: Virginia",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Straight-up call",
-              "text": "We project Virginia to win this game outright by roughly 11.4 points.",
+              "tag": "Straight-up read",
+              "text": "Our core projects Virginia to take this outright by roughly 11.4 pts behind Sam Lewis (16.1 ppg).",
               "tone": "cyan"
             },
             {
-              "tag": "Overpriced hot streak",
-              "text": "Virginia is a favorite riding a 3-game win streak, and sportsbooks love taxing hot favorites that the public piles onto.",
+              "tag": "Public heater tax",
+              "text": "Virginia walks in riding a 3-game win streak, and books love inflating favorites once casual money piles onto a streak.",
               "tone": "red"
             }
           ]
@@ -10649,7 +10649,7 @@
       "game_id": "NCAAB_SYR_FSU_20261229",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T04:15:25Z",
+      "locked_at_utc": "2026-12-28T06:15:27Z",
       "away_team": "SYR",
       "home_team": "FSU",
       "away_full_name": "syracuse orange",
@@ -10664,7 +10664,7 @@
       "open_home_sp": -1.5,
       "open_tot": 160.5,
       "spread_steam_home": 3.0,
-      "total_steam": -3.0,
+      "total_steam": -4.0,
       "venue_name": "Donald L. Tucker Center",
       "venue_city": "Tallahassee",
       "venue_state": "FL",
@@ -11353,7 +11353,7 @@
         "vegas_home_sp": 1.5,
         "fair_tot": 155.8,
         "fair_tot_bd": 155.8,
-        "vegas_tot": 157.5,
+        "vegas_tot": 156.5,
         "lg_ppp100": 107.93,
         "lg_pace": 68.4,
         "lg_sec": 16.84,
@@ -11368,7 +11368,7 @@
         "sp_ev_pct": -3.87,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "HOT_STREAK_VETO",
-        "conv_label": "\ud83d\uded1 HOT-STREAK VETO (3+W Chalk)",
+        "conv_label": "HOT-STREAK VETO (3+W Chalk)",
         "conv_priority": 0.0,
         "hot_streak_veto": true,
         "reverse_steam_veto": false,
@@ -11378,8 +11378,8 @@
         "min_gp": 13,
         "is_conf_play": true,
         "tot_dir": "U",
-        "tot_win_prob": 0.5348,
-        "tot_ev_pct": 2.1,
+        "tot_win_prob": 0.5143,
+        "tot_ev_pct": -1.81,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
@@ -11445,17 +11445,17 @@
           "apex_meta": null,
           "apex_layers": 0,
           "conv_tier": "HOT_STREAK_VETO",
-          "conv_label": "\ud83d\uded1 HOT-STREAK VETO (3+W Chalk)",
+          "conv_label": "HOT-STREAK VETO (3+W Chalk)",
           "conv_priority": 0.0,
           "hot_streak_veto": true,
           "reverse_steam_veto": false
         },
         {
-          "player": "SYR@FSU Total (U 157.5)",
+          "player": "SYR@FSU Total (U 156.5)",
           "team": "FSU",
           "market_type": "total",
           "is_away_player": false,
-          "base_line": 157.5,
+          "base_line": 156.5,
           "open_line": 160.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -11501,54 +11501,54 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Why we're not chasing Syracuse -1.5",
+          "headline": "Don't pay the hot-streak tax on Syracuse -1.5",
           "mode": "warn",
           "bullets": [
             {
-              "tag": "Overpriced hot streak",
-              "text": "Syracuse is a favorite riding a 9-game win streak, and sportsbooks love taxing hot favorites that the public piles onto.",
+              "tag": "Public heater tax",
+              "text": "Syracuse walks in riding a 9-game win streak, and books love inflating favorites once casual money piles onto a streak.",
               "tone": "red"
             },
             {
-              "tag": "How they stack up",
-              "text": "Syracuse (#32 nationally) has been the better two-way team \u2014 outscoring opponents by +19.4 per 100 trips (118 offense / 99 defense) vs. Florida State (#76) at +12.8.",
+              "tag": "Two-way efficiency",
+              "text": "Syracuse (#32) brings the cleaner two-way profile (+19.4 per 100: 118 off / 99 def), led by Ryan Moesch (13.3 ppg, 6.6 apg), against Florida State (#76) (+12.8).",
               "tone": "cyan"
             },
             {
-              "tag": "Second-chance points",
-              "text": "Watch the glass \u2014 Florida State grabs 42% of offensive rebounds vs. Syracuse at 33%, so boxing out will matter.",
+              "tag": "Rebounding battle",
+              "text": "Box-out warning: Florida State grabs 42% of misses on the offensive glass vs. Syracuse at 33%.",
               "tone": "neutral"
             }
           ]
         },
         "total": {
-          "headline": "Slight lean to the Under 157.5",
+          "headline": "Slight Under 156.5 tilt \u2014 staying in TEASE",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Pace of play",
-              "text": "We see this finishing closer to 155.8 than the 157.5 on the board (1.7 pts lower). Expect a moderate game (~70 possessions, with Syracuse at 68 and Florida State at 71).",
+              "tag": "Possession math",
+              "text": "Fair total lands at 155.8 vs. 156.5 posted (0.7 pts below). Expect a controlled tempo (~70 trips: Syracuse 68, Florida State 71).",
               "tone": "cyan"
             },
             {
-              "tag": "Whistles & defense",
-              "text": "These teams live at the free-throw line (47% free-throw rate), while allowing 99 (Syracuse) and 105 (Florida State) per 100 trips.",
+              "tag": "Free throws & defense",
+              "text": "Parade to the stripe (47% combined FT rate) \u2014 watch out for late foul-fests inflating points (defenses at 99 / 105).",
               "tone": "neutral"
             }
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Syracuse (-120)",
+          "headline": "Outright call: Syracuse (-120)",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Straight-up call",
-              "text": "We have Syracuse winning this outright by roughly 1.7 points, while the books have them priced at -120 (55% break-even).",
+              "tag": "Straight-up read",
+              "text": "We have Syracuse winning outright by ~1.7 pts behind Ryan Moesch (13.3 ppg, 6.6 apg), against -120 (55% break-even) at the window.",
               "tone": "cyan"
             },
             {
-              "tag": "Overpriced hot streak",
-              "text": "Syracuse is a favorite riding a 9-game win streak, and sportsbooks love taxing hot favorites that the public piles onto.",
+              "tag": "Public heater tax",
+              "text": "Syracuse walks in riding a 9-game win streak, and books love inflating favorites once casual money piles onto a streak.",
               "tone": "red"
             }
           ]
@@ -11559,7 +11559,7 @@
       "game_id": "NCAAB_NCST_MIA_20261230",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T04:15:25Z",
+      "locked_at_utc": "2026-12-28T06:15:27Z",
       "away_team": "NCST",
       "home_team": "MIA",
       "away_full_name": "north carolina state wolfpack",
@@ -12403,49 +12403,49 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Slight lean to North Carolina State +10.5",
+          "headline": "Math tilts to North Carolina State +10.5 (+8.0 fair)",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "How they stack up",
-              "text": "Miami (#13) is the stronger team on paper, just not by 10.5 points \u2014 North Carolina State (#34 nationally) plays well enough on both ends (+19.1 vs. +26.4 per 100 trips) to stay inside this number.",
+              "tag": "Why the dog hangs",
+              "text": "Yes, Miami (#13) is the better roster (+26.4 vs. +19.1), but catching 10.5 with North Carolina State (#34), led by Paul McNeil Jr. (20.4 ppg), gives you real cushion in a competitive game.",
               "tone": "cyan"
             },
             {
-              "tag": "Free throws down the stretch",
-              "text": "In a tight finish, North Carolina State hits 84% at the stripe compared to 69% for Miami.",
+              "tag": "Late-game free throws",
+              "text": "Clutch-time closer edge: North Carolina State buries 84% at the foul line late vs. Miami at 69%.",
               "tone": "neutral"
             }
           ]
         },
         "total": {
-          "headline": "Slight lean to the Under 155.5",
+          "headline": "Pace leans Under 155.5 (150.6 fair)",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Pace of play",
-              "text": "We see this finishing closer to 150.6 than the 155.5 on the board (4.9 pts lower). Expect a moderate game (~68 possessions, with North Carolina State at 66 and Miami at 70).",
+              "tag": "Clock & rhythm",
+              "text": "Fair total lands at 150.6 vs. 155.5 posted (4.9 pts below). Expect a controlled tempo (~68 trips: North Carolina State 66, Miami 70).",
               "tone": "cyan"
             },
             {
-              "tag": "Whistles & defense",
-              "text": "These teams draw an average number of fouls (35% free-throw rate), while allowing 104 (North Carolina State) and 94 (Miami) per 100 trips.",
+              "tag": "Whistle & stop profile",
+              "text": "Normal foul volume (35% FT rate) against defenses allowing 104 (North Carolina State) and 94 (Miami) per 100.",
               "tone": "neutral"
             }
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: Miami (-516)",
+          "headline": "Outright call: Miami (-516)",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Straight-up call",
-              "text": "We have Miami winning this outright by roughly 8.0 points, while the books have them priced at -516 (84% break-even).",
+              "tag": "Straight-up read",
+              "text": "We have Miami winning outright by ~8.0 pts behind Shelton Henderson (16.2 ppg), against -516 (84% break-even) at the window.",
               "tone": "cyan"
             },
             {
-              "tag": "How they stack up",
-              "text": "Miami (#13) is the stronger team on paper, just not by 10.5 points \u2014 North Carolina State (#34 nationally) plays well enough on both ends (+19.1 vs. +26.4 per 100 trips) to stay inside this number.",
+              "tag": "Why the dog hangs",
+              "text": "Yes, Miami (#13) is the better roster (+26.4 vs. +19.1), but catching 10.5 with North Carolina State (#34), led by Paul McNeil Jr. (20.4 ppg), gives you real cushion in a competitive game.",
               "tone": "cyan"
             }
           ]
@@ -12456,7 +12456,7 @@
       "game_id": "NCAAB_SDSU_UCLA_20261230",
       "league": "NCAAB",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-28T04:15:25Z",
+      "locked_at_utc": "2026-12-28T06:15:27Z",
       "away_team": "SDSU",
       "home_team": "UCLA",
       "away_full_name": "san diego state aztecs",
@@ -13300,49 +13300,49 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Slight lean to San Diego State +9.5",
+          "headline": "Math tilts to San Diego State +9.5 (+5.7 fair)",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "How they stack up",
-              "text": "UCLA (#17) is the stronger team on paper, just not by 9.5 points \u2014 San Diego State (#29 nationally) plays well enough on both ends (+20.9 vs. +24.9 per 100 trips) to stay inside this number.",
+              "tag": "Why the dog hangs",
+              "text": "UCLA (#17) brings the stronger profile (+24.9 net rating), just not by 9.5 pts \u2014 San Diego State (#29) (+20.9), led by Latrell Davis (16.8 ppg), has enough scoring punch to hang inside the number.",
               "tone": "cyan"
             },
             {
-              "tag": "Cooling off a hot streak",
-              "text": "The market is overpaying for UCLA's 6-game win streak, and if this gets close late, San Diego State shoots 83% at the free-throw line vs. 75%.",
+              "tag": "Fading the heater",
+              "text": "Books are taxing UCLA's 6-game win streak, and in a tight final five minutes San Diego State drains 83% at the stripe vs. 75%.",
               "tone": "emerald"
             }
           ]
         },
         "total": {
-          "headline": "Slight lean to the Over 148.5",
+          "headline": "Pinned right on 148.5 \u2014 coin-flip Over",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Pace of play",
-              "text": "We see this finishing closer to 148.8 than the 148.5 on the board (0.3 pts higher). Expect a moderate game (~69 possessions, with San Diego State at 69 and UCLA at 68).",
+              "tag": "Clock & rhythm",
+              "text": "Fair total lands at 148.8 vs. 148.5 posted (0.3 pts above). Expect a controlled tempo (~69 trips: San Diego State 69, UCLA 68).",
               "tone": "cyan"
             },
             {
-              "tag": "Whistles & defense",
-              "text": "These teams live at the free-throw line (40% free-throw rate), while allowing 97 (San Diego State) and 96 (UCLA) per 100 trips.",
+              "tag": "Free throws & defense",
+              "text": "Parade to the stripe (40% combined FT rate) \u2014 watch out for late foul-fests inflating points (defenses at 97 / 96).",
               "tone": "neutral"
             }
           ]
         },
         "moneyline": {
-          "headline": "Who we think wins outright: UCLA (-429)",
+          "headline": "Outright call: UCLA (-429)",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Straight-up call",
-              "text": "We have UCLA winning this outright by roughly 5.7 points, while the books have them priced at -429 (81% break-even).",
+              "tag": "Straight-up read",
+              "text": "We have UCLA winning outright by ~5.7 pts behind Trent Perry (15.6 ppg, 5.5 apg), against -429 (81% break-even) at the window.",
               "tone": "cyan"
             },
             {
-              "tag": "How they stack up",
-              "text": "UCLA (#17) is the stronger team on paper, just not by 9.5 points \u2014 San Diego State (#29 nationally) plays well enough on both ends (+20.9 vs. +24.9 per 100 trips) to stay inside this number.",
+              "tag": "Why the dog hangs",
+              "text": "UCLA (#17) brings the stronger profile (+24.9 net rating), just not by 9.5 pts \u2014 San Diego State (#29) (+20.9), led by Latrell Davis (16.8 ppg), has enough scoring punch to hang inside the number.",
               "tone": "cyan"
             }
           ]
@@ -85521,7 +85521,7 @@
           "bd_ev_pct": 6.24,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "HOT_STREAK_VETO",
-          "conv_label": "\ud83d\uded1 HOT-STREAK VETO (3+W Chalk)",
+          "conv_label": "HOT-STREAK VETO (3+W Chalk)",
           "is_tier_a": false,
           "is_p1_elite": false,
           "is_x5": false,
@@ -85580,7 +85580,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T04:15:25Z",
+          "locked_at_utc": "2026-12-28T06:15:27Z",
           "vegas_home_sp": 10.5,
           "vegas_tot": 139.5,
           "open_home_sp": 10.5,
@@ -86051,7 +86051,7 @@
             "sp_ev_pct": -0.64,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "HOT_STREAK_VETO",
-            "conv_label": "\ud83d\uded1 HOT-STREAK VETO (3+W Chalk)",
+            "conv_label": "HOT-STREAK VETO (3+W Chalk)",
             "conv_priority": 0.0,
             "hot_streak_veto": true,
             "reverse_steam_veto": false,
@@ -86179,7 +86179,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T04:15:25Z",
+          "locked_at_utc": "2026-12-28T06:15:27Z",
           "vegas_home_sp": -20.5,
           "vegas_tot": 153.5,
           "open_home_sp": -19.5,
@@ -86778,7 +86778,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T04:15:25Z",
+          "locked_at_utc": "2026-12-28T06:15:27Z",
           "vegas_home_sp": -14.5,
           "vegas_tot": 159.5,
           "open_home_sp": -12.5,
@@ -87377,7 +87377,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T04:15:25Z",
+          "locked_at_utc": "2026-12-28T06:15:27Z",
           "vegas_home_sp": -18.5,
           "vegas_tot": 153.5,
           "open_home_sp": -16.5,
@@ -87917,7 +87917,7 @@
           "bd_ev_pct": 32.36,
           "tier_badge": "DIVERGENCE",
           "conv_tier": "DIVERGENCE",
-          "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (10.3 pts)",
+          "conv_label": "MARKET DIVERGENCE (10.3 pts)",
           "is_tier_a": false,
           "is_p1_elite": false,
           "is_x5": false,
@@ -87976,7 +87976,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T04:15:25Z",
+          "locked_at_utc": "2026-12-28T06:15:27Z",
           "vegas_home_sp": -27.5,
           "vegas_tot": 143.5,
           "open_home_sp": -24.5,
@@ -88447,7 +88447,7 @@
             "sp_ev_pct": 36.05,
             "sp_tier": "DIVERGENCE",
             "conv_tier": "DIVERGENCE",
-            "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (10.3 pts)",
+            "conv_label": "MARKET DIVERGENCE (10.3 pts)",
             "conv_priority": 0.0,
             "hot_streak_veto": false,
             "reverse_steam_veto": false,
@@ -88516,7 +88516,7 @@
           "bd_ev_pct": -0.1,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "HOT_STREAK_VETO",
-          "conv_label": "\ud83d\uded1 HOT-STREAK VETO (3+W Chalk)",
+          "conv_label": "HOT-STREAK VETO (3+W Chalk)",
           "is_tier_a": false,
           "is_p1_elite": false,
           "is_x5": false,
@@ -88536,27 +88536,27 @@
         },
         "total_record": {
           "direction": "U",
-          "pick_label": "SYR/FSU U 157.5",
-          "vegas_line": 157.5,
+          "pick_label": "SYR/FSU U 156.5",
+          "vegas_line": 156.5,
           "odds": -110,
           "open_line": 160.5,
           "posted_line": 160.5,
-          "steam_pts": 3.0,
+          "steam_pts": 4.0,
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": 155.8,
-          "tip_win_pct": 53.5,
-          "tip_ev_pct": 2.1,
+          "tip_win_pct": 51.4,
+          "tip_ev_pct": -1.81,
           "bd_proj": 155.8,
-          "bd_win_pct": 53.5,
-          "bd_ev_pct": 2.1,
+          "bd_win_pct": 51.4,
+          "bd_ev_pct": -1.81,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
-          "safe_floor_line": 162.5,
-          "safe_floor_label": "Alt U 162.5 (-175)",
+          "safe_floor_line": 161.5,
+          "safe_floor_label": "Alt U 161.5 (-175)",
           "safe_floor_win_pct": 76.0,
-          "ceiling_line": 153.5,
-          "bd_alt_label": "Alt U 153.5 (+155)",
+          "ceiling_line": 152.5,
+          "bd_alt_label": "Alt U 152.5 (+155)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -88575,9 +88575,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T04:15:25Z",
+          "locked_at_utc": "2026-12-28T06:15:27Z",
           "vegas_home_sp": 1.5,
-          "vegas_tot": 157.5,
+          "vegas_tot": 156.5,
           "open_home_sp": -1.5,
           "open_tot": 160.5,
           "odds_source": "thescore",
@@ -89039,7 +89039,7 @@
             "vegas_home_sp": 1.5,
             "fair_tot": 155.8,
             "fair_tot_bd": 155.8,
-            "vegas_tot": 157.5,
+            "vegas_tot": 156.5,
             "lg_ppp100": 107.93,
             "lg_pace": 68.4,
             "lg_sec": 16.84,
@@ -89054,7 +89054,7 @@
             "sp_ev_pct": -3.87,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "HOT_STREAK_VETO",
-            "conv_label": "\ud83d\uded1 HOT-STREAK VETO (3+W Chalk)",
+            "conv_label": "HOT-STREAK VETO (3+W Chalk)",
             "conv_priority": 0.0,
             "hot_streak_veto": true,
             "reverse_steam_veto": false,
@@ -89064,8 +89064,8 @@
             "min_gp": 13,
             "is_conf_play": true,
             "tot_dir": "U",
-            "tot_win_prob": 0.5348,
-            "tot_ev_pct": 2.1,
+            "tot_win_prob": 0.5143,
+            "tot_ev_pct": -1.81,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
@@ -89175,14 +89175,14 @@
         },
         "ml_record": {
           "pick_team": "ODU",
-          "ml_odds": -980,
+          "ml_odds": -940,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 86.3,
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T04:15:25Z",
+          "locked_at_utc": "2026-12-28T06:15:27Z",
           "vegas_home_sp": -12.5,
           "vegas_tot": 144.5,
           "open_home_sp": -16.5,
@@ -89781,7 +89781,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T04:15:25Z",
+          "locked_at_utc": "2026-12-28T06:15:27Z",
           "vegas_home_sp": -34.5,
           "vegas_tot": 142.5,
           "open_home_sp": -33.5,
@@ -90380,7 +90380,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T04:15:25Z",
+          "locked_at_utc": "2026-12-28T06:15:27Z",
           "vegas_home_sp": -30.5,
           "vegas_tot": 146.5,
           "open_home_sp": -32.5,
@@ -90979,7 +90979,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T04:15:25Z",
+          "locked_at_utc": "2026-12-28T06:15:27Z",
           "vegas_home_sp": -7.5,
           "vegas_tot": 142.5,
           "open_home_sp": -8.5,
@@ -91578,7 +91578,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T04:15:25Z",
+          "locked_at_utc": "2026-12-28T06:15:27Z",
           "vegas_home_sp": -36.5,
           "vegas_tot": 151.5,
           "open_home_sp": -38.5,
@@ -92177,7 +92177,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T04:15:25Z",
+          "locked_at_utc": "2026-12-28T06:15:27Z",
           "vegas_home_sp": -10.5,
           "vegas_tot": 155.5,
           "open_home_sp": -10.5,
@@ -92717,7 +92717,7 @@
           "bd_ev_pct": 27.1,
           "tier_badge": "DIVERGENCE",
           "conv_tier": "DIVERGENCE",
-          "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (10.6 pts)",
+          "conv_label": "MARKET DIVERGENCE (10.6 pts)",
           "is_tier_a": false,
           "is_p1_elite": false,
           "is_x5": false,
@@ -92752,7 +92752,7 @@
           "bd_win_pct": 68.2,
           "bd_ev_pct": 30.18,
           "tier_badge": "DIVERGENCE",
-          "conv_label": "\u26a0\ufe0f TOTAL DIVERGENCE (9.3 pts)",
+          "conv_label": "TOTAL DIVERGENCE (9.3 pts)",
           "safe_floor_line": 138.5,
           "safe_floor_label": "Alt U 138.5 (-175)",
           "safe_floor_win_pct": 76.0,
@@ -92776,7 +92776,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T04:15:25Z",
+          "locked_at_utc": "2026-12-28T06:15:27Z",
           "vegas_home_sp": -37.5,
           "vegas_tot": 133.5,
           "open_home_sp": -36.5,
@@ -93247,7 +93247,7 @@
             "sp_ev_pct": 36.94,
             "sp_tier": "DIVERGENCE",
             "conv_tier": "DIVERGENCE",
-            "conv_label": "\u26a0\ufe0f MARKET DIVERGENCE (10.6 pts)",
+            "conv_label": "MARKET DIVERGENCE (10.6 pts)",
             "conv_priority": 0.0,
             "hot_streak_veto": false,
             "reverse_steam_veto": false,
@@ -93260,7 +93260,7 @@
             "tot_win_prob": 0.6819,
             "tot_ev_pct": 30.18,
             "tot_tier": "DIVERGENCE",
-            "tot_trigger_label": "\u26a0\ufe0f TOTAL DIVERGENCE (9.3 pts)",
+            "tot_trigger_label": "TOTAL DIVERGENCE (9.3 pts)",
             "tot_priority": 0.0,
             "is_gold_mine": false,
             "is_apex_stack": false,
@@ -93375,7 +93375,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T04:15:25Z",
+          "locked_at_utc": "2026-12-28T06:15:27Z",
           "vegas_home_sp": -9.5,
           "vegas_tot": 148.5,
           "open_home_sp": -9.5,
@@ -93915,7 +93915,7 @@
           "bd_ev_pct": 9.46,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "HOT_STREAK_VETO",
-          "conv_label": "\ud83d\uded1 HOT-STREAK VETO (3+W Chalk)",
+          "conv_label": "HOT-STREAK VETO (3+W Chalk)",
           "is_tier_a": false,
           "is_p1_elite": false,
           "is_x5": false,
@@ -93974,7 +93974,7 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-28T04:15:25Z",
+          "locked_at_utc": "2026-12-28T06:15:27Z",
           "vegas_home_sp": -14.5,
           "vegas_tot": 156.5,
           "open_home_sp": -13.5,
@@ -94445,7 +94445,7 @@
             "sp_ev_pct": -0.35,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "HOT_STREAK_VETO",
-            "conv_label": "\ud83d\uded1 HOT-STREAK VETO (3+W Chalk)",
+            "conv_label": "HOT-STREAK VETO (3+W Chalk)",
             "conv_priority": 0.0,
             "hot_streak_veto": true,
             "reverse_steam_veto": false,
@@ -94477,7 +94477,7 @@
     }
   },
   "davinci_calibration": {
-    "version": "v1.0_eb_closed_loop_davinci",
+    "version": "v1.1_dampened_committee_closed_loop_davinci",
     "sport": "ncaab",
     "prior_n0": 24.0,
     "clamp_bounds": [
@@ -94487,7 +94487,7 @@
     "games_learned": 0,
     "obs_learned": 0,
     "overall_within_tol_pct": 0.0,
-    "last_updated": "2026-12-28T04:15:25Z",
+    "last_updated": "2026-12-28T06:15:27Z",
     "calibrated_game_ids": [],
     "leagues": {}
   }
