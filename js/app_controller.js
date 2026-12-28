@@ -2860,6 +2860,10 @@ window.setEngineMode = function(modeName) {
     AppState.activeMode = modeName;
     syncModeButtonsUI();
     recalculateAndRenderAll({ isSliderDrag: false });
+    if (modeName === "davinci") {
+        const inspBody = document.querySelector("#pick-inspector .insp-body");
+        if (inspBody) inspBody.scrollTop = 0;
+    }
     if (AppState.activeDossier && AppState.activeDossier.kind && AppState.activeDossier.id) {
         const dDrawer = document.getElementById("dossier-drawer");
         if (dDrawer && dDrawer.classList.contains("open")) {
@@ -3014,13 +3018,7 @@ function renderDaVinciStudioHTML(g, sport) {
                 }</span>
             </div>
 
-            <!-- SIDE-BY-SIDE: DIXPIX LINE SCRIPT vs VEGAS LINE SCRIPT -->
-            <div class="dv-compare-grid">
-                ${_dvRenderScriptColumnHTML(bundle.dixpix, "DIXPIX LINE SCRIPT", "is-dixpix", sport, g.gameId, 4)}
-                ${_dvRenderScriptColumnHTML(bundle.vegas, "VEGAS LINE SCRIPT", "is-vegas", sport, g.gameId, 4)}
-            </div>
-
-            <!-- 60FPS INTERACTIVE DUAL SLIDER CONSOLE (DOM-PRESERVED) -->
+            <!-- 60FPS INTERACTIVE DUAL SLIDER CONSOLE (PINNED AT TOP OF CARD — DOM-PRESERVED) -->
             <div class="dv-slider-console">
                 <div class="dv-anchor-bar">
                     <span class="mono" style="font-size:10px; color:var(--text-2); font-weight:700;">SLIDE FROM:</span>
@@ -3049,6 +3047,12 @@ function renderDaVinciStudioHTML(g, sport) {
             <!-- LIVE CUSTOM GAME SCRIPT & CORRELATED PROP OUTPUT -->
             <div id="insp-dv-custom-stage">
                 ${_dvRenderCustomStageHTML(bundle)}
+            </div>
+
+            <!-- SIDE-BY-SIDE: DIXPIX LINE SCRIPT vs VEGAS LINE SCRIPT -->
+            <div class="dv-compare-grid">
+                ${_dvRenderScriptColumnHTML(bundle.dixpix, "DIXPIX LINE SCRIPT", "is-dixpix", sport, g.gameId, 4)}
+                ${_dvRenderScriptColumnHTML(bundle.vegas, "VEGAS LINE SCRIPT", "is-vegas", sport, g.gameId, 4)}
             </div>
         </div>
     `;
@@ -5172,6 +5176,8 @@ function renderPickInspector() {
         </div>
 
         <div class="insp-body">
+            <!-- ISOLATED SIDE-BY-SIDE DAVINCI GAME-SCRIPT STUDIO (TOP OF CARD IN DAVINCI MODE) -->
+            ${AppState.activeMode === "davinci" ? renderDaVinciStudioHTML(g, "football") : ""}
             <div id="insp-live-banner-slot">${renderLiveInspectorBannerHTML(getEspnScoreMatch(p.league, p.matchup, g.awayFullName, g.homeFullName), pickToLiveOpts(p, "football"))}</div>
             ${(() => {
                 const vm = g.v250Model || {};
@@ -5365,9 +5371,6 @@ function renderPickInspector() {
                     `).join("")}
                 </div>
             </div>
-
-            <!-- ISOLATED SIDE-BY-SIDE DAVINCI GAME-SCRIPT STUDIO (ACTIVE ONLY IN DAVINCI MODE) -->
-            ${AppState.activeMode === "davinci" ? renderDaVinciStudioHTML(g, "football") : ""}
 
             <!-- BALLS DEEP EXECUTION PANEL (STRICT PAYWALL IN JUST THE TIP MODE) -->
             ${locked ? `
@@ -11755,6 +11758,8 @@ function renderHoopsPickInspector() {
         </div>
 
         <div class="insp-body">
+            <!-- DAVINCI HARDWOOD DUAL-SLIDER STUDIO (TOP OF CARD IN DAVINCI MODE) -->
+            ${AppState.activeMode === "davinci" ? renderDaVinciStudioHTML(g, "ncaab") : ""}
             <div id="insp-live-banner-slot">${renderLiveInspectorBannerHTML(getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName, g.slateDate), pickToLiveOpts(p, "ncaab"))}</div>
             ${p.isApexStack ? `
                     <div style="padding:10px 12px; border-radius:var(--r-sm); background:#27102b; border:1px solid #a044b3; border-left:3px solid #f082ff; color:var(--text-1); font-size:11.5px; line-height:1.45;">
@@ -11892,9 +11897,6 @@ function renderHoopsPickInspector() {
                     `).join("")}
                 </div>
             </div>
-
-            <!-- DAVINCI HARDWOOD DUAL-SLIDER (±25 PT MARGIN / ±25 PT PACE-TOTAL) -->
-            ${AppState.activeMode === "davinci" ? renderDaVinciStudioHTML(g, "ncaab") : ""}
 
             ${locked ? `
                 <div class="bd-panel locked">
@@ -13580,6 +13582,10 @@ window.setActiveSport = function(sportName) {
             AppState.activeMode = modeName;
             syncModeButtonsUI();
             recalculateHoopsAndRenderAll();
+            if (modeName === "davinci") {
+                const inspBody = document.querySelector("#pick-inspector .insp-body");
+                if (inspBody) inspBody.scrollTop = 0;
+            }
             return;
         }
         origSetEngineMode(modeName);
