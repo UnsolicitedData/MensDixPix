@@ -1770,6 +1770,7 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
         "qb_100": qb_100,
         "qb_rank_map": qb_rank_map,
         "qb_recent_weeks": {k: sorted(v) for k, v in qb_recent_weeks.items()},
+        "qb_cur_box_agg": {t: {nk: dict(rec) for nk, rec in qm.items()} for t, qm in qb_cur_box_agg.items()},
         "skill_p3_map": skill_p3_map,
         "def_p3_map": def_p3_map,
         "skill_vet_last3_map": skill_vet_last3_map,

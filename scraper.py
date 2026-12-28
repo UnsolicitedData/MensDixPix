@@ -64,6 +64,14 @@ except Exception as _why_err:
     HAS_WHY_ENGINE = False
     print(f"[WHY Engine Notice] why_engine unavailable ({_why_err}); client fallback remains active.")
 
+try:
+    import davinci_calibrator as dv_cal
+    HAS_DV_CAL = True
+except Exception as _dv_cal_err:
+    dv_cal = None
+    HAS_DV_CAL = False
+    print(f"[DaVinci Calibrator Notice] davinci_calibrator unavailable ({_dv_cal_err}); live baseline slopes active.")
+
 DATA_FILE = "data.json"
 POLL_INTERVAL_SECONDS = 14400  # 4 hours
 
@@ -6082,7 +6090,7 @@ def _merge_football_forensic_lineup(base_lineup, depth_units=None, injuries_summ
     return out_obj
 
 
-def _merge_football_davinci_players(base_players, depth_units=None, injuries_summary=None, cleared_players=None, active_qb="", active_qb_100=50.0):
+def _merge_football_davinci_players(base_players, depth_units=None, injuries_summary=None, cleared_players=None, active_qb="", active_qb_100=50.0, qb_box_map=None):
     """Filters base numeric davinci_players against live OUT/IR/SUSPENDED/OPT-OUT/PORTAL wire
     (honoring CLEARED overrides), promotes NEXT UP starters from live ESPN depth charts, and
     redistributes vacated carry/target volume across active skill players so DaVinci never
@@ -6124,14 +6132,77 @@ def _merge_football_davinci_players(base_players, depth_units=None, injuries_sum
         nm = str(p.get("name") or "").strip()
         if role == "QB":
             if active_qb and active_qb != "Unknown" and normalize_team_key(active_qb) != normalize_team_key(nm):
-                scale_q = max(0.76, min(1.05, 0.72 + (float(active_qb_100 or 50.0) / 100.0) * 0.34))
+                # Prefer real 2026 season box stats for the active QB (e.g., returning starter replacing a 1-game backup!)
+                _aq_nk = normalize_team_key(active_qb)
+                _qrec = None
+                if isinstance(qb_box_map, dict) and _aq_nk:
+                    _qrec = qb_box_map.get(_aq_nk)
+                    if not _qrec:
+                        _aps = _aq_nk.split()
+                        for _qk, _qv in qb_box_map.items():
+                            _qps = normalize_team_key(_qk).split()
+                            if len(_aps) >= 2 and len(_qps) >= 2 and _aps[-1] == _qps[-1] and _aps[0][:1] == _qps[0][:1]:
+                                _qrec = _qv
+                                break
                 p = dict(p)
                 p["name"] = active_qb
-                p["pass_yds_pg"] = round(float(p.get("pass_yds_pg", 220.0)) * scale_q, 1)
-                p["pass_td_pg"] = round(float(p.get("pass_td_pg", 1.4)) * scale_q, 2)
-                if p.get("fib5_yds") is not None:
-                    p["fib5_yds"] = round(float(p["fib5_yds"]) * scale_q, 1)
-                p["promoted_qb"] = True
+                if _qrec and int(_qrec.get("gp", 0) or 0) >= 1:
+                    _gp = float(_qrec["gp"])
+                    _py_pg = float(_qrec.get("pass_yds", 0.0) or 0.0) / _gp
+                    _wk_p = sorted(_qrec.get("wk_pass") or [], key=lambda x: x[0])
+                    _l3_vals = [float(x[1]) for x in _wk_p[-3:]]
+                    _l5_vals = [float(x[1]) for x in _wk_p[-5:]]
+                    _l3_avg = (sum(_l3_vals) / len(_l3_vals)) if _l3_vals else _py_pg
+                    if _l5_vals:
+                        _fw = [13.0, 8.0, 5.0, 3.0, 2.0][:len(_l5_vals)]
+                        _f5 = sum(v * w for v, w in zip(reversed(_l5_vals), _fw)) / max(1.0, sum(_fw))
+                        _raw_r = (_f5 / _py_pg) if _py_pg > 2.0 else 1.0
+                        _shr = len(_l5_vals) / (len(_l5_vals) + 1.5)
+                        _f5_rat = max(0.72, min(1.32, 1.0 + (_raw_r - 1.0) * _shr))
+                    else:
+                        _f5, _f5_rat = _py_pg, 1.0
+                    _all_vals = [float(x[1]) for x in _wk_p]
+                    if len(_all_vals) >= 3:
+                        _mu = sum(_all_vals) / len(_all_vals)
+                        _var = max(1800.0, sum((x - _mu) ** 2 for x in _all_vals) / max(1, len(_all_vals) - 1))
+                    else:
+                        _var = max(1800.0, (_py_pg * 0.34) ** 2)
+                    p["gp"] = int(_qrec["gp"])
+                    p["pass_yds_pg"] = round(_py_pg, 1)
+                    p["pass_att_pg"] = round(float(_qrec.get("att", 0.0) or 0.0) / _gp, 1)
+                    p["comp_pg"] = round(float(_qrec.get("comp", 0.0) or 0.0) / _gp, 1)
+                    p["pass_td_pg"] = round(float(_qrec.get("pass_tds", 0.0) or 0.0) / _gp, 2)
+                    p["int_pg"] = round(float(_qrec.get("ints", 0.0) or 0.0) / _gp, 2)
+                    p["car_pg"] = round(float(_qrec.get("car", 0.0) or 0.0) / _gp, 1)
+                    p["rush_yds_pg"] = round(float(_qrec.get("rush_yds", 0.0) or 0.0) / _gp, 1)
+                    p["td_pg"] = round(float(_qrec.get("rush_tds", 0.0) or 0.0) / _gp, 2)
+                    p["var_yds"] = round(_var, 1)
+                    p["l3_yds"] = round(_l3_avg, 1)
+                    p["fib5_yds"] = round(_f5, 1)
+                    p["fib5_form_ratio"] = round(_f5_rat, 3)
+                    p["l5_yds"] = [round(v, 1) for v in _l5_vals]
+                    p["promoted_qb"] = True
+                else:
+                    # Never inherit a 1-game backup's tiny yardage baseline (< 160 yds) when promoting a starter
+                    _old_py = float(p.get("pass_yds_pg", 220.0) or 220.0)
+                    if _old_py < 160.0 or int(p.get("gp", 0) or 0) <= 2:
+                        _new_py = round(185.0 + float(active_qb_100 or 50.0) * 0.85, 1)
+                        p["pass_yds_pg"] = _new_py
+                        p["pass_att_pg"] = 32.0
+                        p["comp_pg"] = 20.5
+                        p["pass_td_pg"] = round(1.15 + float(active_qb_100 or 50.0) * 0.012, 2)
+                        p["var_yds"] = 3200.0
+                        p["l3_yds"] = _new_py
+                        p["fib5_yds"] = _new_py
+                        p["fib5_form_ratio"] = 1.0
+                        p["l5_yds"] = []
+                    else:
+                        scale_q = max(0.76, min(1.05, 0.72 + (float(active_qb_100 or 50.0) / 100.0) * 0.34))
+                        p["pass_yds_pg"] = round(_old_py * scale_q, 1)
+                        p["pass_td_pg"] = round(float(p.get("pass_td_pg", 1.4)) * scale_q, 2)
+                        if p.get("fib5_yds") is not None:
+                            p["fib5_yds"] = round(float(p["fib5_yds"]) * scale_q, 1)
+                    p["promoted_qb"] = True
             elif _is_out(nm):
                 continue
             qb_present = True
@@ -6295,9 +6366,14 @@ def _build_pre_kick_snapshot(g, locked_at_iso):
             "active_win_streak", "opp_rz_dvoa", "lt_or_rb_pass_pro_out",
             "is_third_string_qb", "injuries_summary", "hc_changed", "coach_roster_verified",
             "portal_optout_note", "portal_optout_pts", "portal_optout_players", "kicker_starter", "kicker_p3", "kicker_delta_pts", "kicker_note", "backup_kicker_alert", "st_epa_pg", "txn_alert", "txn_notes", "epa_rank", "poll_rank",
-            "forensic_lineup", "rotowire_wire", "fbs_tier", "fbs_tier_label", "is_fcs", "epa_scaled_62", "telemetry_source"
+            "forensic_lineup", "rotowire_wire", "fbs_tier", "fbs_tier_label", "is_fcs", "epa_scaled_62", "telemetry_source",
+            "pass_rate", "rush_rate", "off_rank", "def_rank", "def_pass_rank", "def_rush_rank", "def_pool_size",
+            "d_wrout", "d_midte", "d_rbchk", "d_rush", "d_stf", "d_pres_z", "def_pass_epa", "def_rush_epa"
         )
-        return {k: t[k] for k in keep if k in t and t[k] is not None}
+        out_t = {k: t[k] for k in keep if k in t and t[k] is not None}
+        if t.get("davinci_players"):
+            out_t["davinci_players"] = dv_cal.compact_davinci_players_for_snapshot(t["davinci_players"], "football") if HAS_DV_CAL else list(t["davinci_players"])[:6]
+        return out_t
 
     return {
         "locked_at_utc": locked_at_iso,
@@ -7309,6 +7385,10 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
             if espn_info["state"] == "in" and entry["status"] == "PRE_GAME":
                 entry["is_locked"] = True
                 entry["status"] = "IN_PLAY"
+            if espn_info.get("event_id") and not entry.get("espn_event_id"):
+                entry["espn_event_id"] = str(espn_info["event_id"])
+                if espn_info.get("_espn_swapped"):
+                    entry["_espn_swapped"] = True
             if espn_info["completed"] or espn_info["state"] == "post":
                 h_pts = espn_info["home_score"]
                 a_pts = espn_info["away_score"]
@@ -8533,6 +8613,7 @@ def build_master_payload(free_only=False, pull_props=False):
                             injuries_summary=_tobj.get("injuries_summary"),
                             active_qb=str(_tobj.get("qb_starter") or ""),
                         )
+                        _qb_bmap = (nfl_v250_state.get("qb_cur_box_agg") or {}).get(v250.map_code(_tc))
                         _tobj["davinci_players"] = _merge_football_davinci_players(
                             _u.get("davinci_players"),
                             depth_units=(_side_tx.get("depth_units") if isinstance(_side_tx, dict) else None),
@@ -8540,6 +8621,7 @@ def build_master_payload(free_only=False, pull_props=False):
                             cleared_players=(_side_tx.get("cleared_players") if isinstance(_side_tx, dict) else None),
                             active_qb=str(_tobj.get("qb_starter") or ""),
                             active_qb_100=float(_tobj.get("qb_100", 50.0) or 50.0),
+                            qb_box_map=_qb_bmap,
                         )
                         if isinstance(_side_tx, dict) and _side_tx.get("rotowire_wire"):
                             _tobj["rotowire_wire"] = list(_side_tx["rotowire_wire"])
@@ -8607,10 +8689,54 @@ def build_master_payload(free_only=False, pull_props=False):
             away_tel_obj["kicker_tot_delta_pts"] = float(_kbd.get("away_kicker_tot_delta", 0.0) or 0.0)
             away_tel_obj["kicker_note"] = str(_kbd.get("away_kicker_note") or "")
             away_tel_obj["backup_kicker_alert"] = bool(_kbd.get("away_backup_kicker", False))
+            _prev_h_qb = str(home_tel_obj.get("qb_starter") or "")
+            _prev_a_qb = str(away_tel_obj.get("qb_starter") or "")
             if _kbd.get("home_active_qb"):
                 home_tel_obj["qb_starter"] = _kbd["home_active_qb"]
             if _kbd.get("away_active_qb"):
                 away_tel_obj["qb_starter"] = _kbd["away_active_qb"]
+            # Re-sync qb_100, qb_rank, forensic_lineup & davinci_players whenever v250_res resolves a different active QB (e.g., returning starter off concussion/IR!)
+            if game_league == "NFL" and nfl_v250_state:
+                _q100_map = nfl_v250_state.get("qb_100") or {}
+                _qrk_map = nfl_v250_state.get("qb_rank_map") or {}
+                _qbox_all = nfl_v250_state.get("qb_cur_box_agg") or {}
+                for _tobj, _tc, _prev_q, _side_tx in (
+                    (home_tel_obj, home_code, _prev_h_qb, home_txn),
+                    (away_tel_obj, away_code, _prev_a_qb, away_txn),
+                ):
+                    _cur_q = str(_tobj.get("qb_starter") or "").strip()
+                    if _cur_q and _cur_q != "Unknown" and normalize_team_key(_cur_q) != normalize_team_key(_prev_q):
+                        _qnk = v250.norm_name(_cur_q)
+                        if _qnk in _q100_map:
+                            _tobj["qb_100"] = round(float(_q100_map[_qnk]), 1)
+                        if _qnk in _qrk_map:
+                            _tobj["qb_rank"] = int(_qrk_map[_qnk])
+                        _tc_m = v250.map_code(_tc)
+                        _u_ref = (nfl_v250_state.get("teams") or {}).get(_tc_m)
+                        if _u_ref:
+                            _base_fl = dict(_u_ref.get("forensic_lineup") or {})
+                            if isinstance(_base_fl.get("off"), list):
+                                _rk_s = f"#{_tobj['qb_rank']}/{_tobj.get('qb_pool_size', 32)}" if _tobj.get("qb_rank") else ""
+                                _sc_s = f"({float(_tobj.get('qb_100', 50.0)):.0f})"
+                                _base_fl["off"] = [
+                                    ({"pos": "QB1", "name": _cur_q, "meta": f"{_rk_s} {_sc_s}".strip()} if str(x.get("pos") or "").upper().startswith("QB") else x)
+                                    for x in _base_fl["off"]
+                                ]
+                            _tobj["forensic_lineup"] = _merge_football_forensic_lineup(
+                                _base_fl,
+                                depth_units=(_side_tx.get("depth_units") if isinstance(_side_tx, dict) else None),
+                                injuries_summary=_tobj.get("injuries_summary"),
+                                active_qb=_cur_q,
+                            )
+                            _tobj["davinci_players"] = _merge_football_davinci_players(
+                                _u_ref.get("davinci_players"),
+                                depth_units=(_side_tx.get("depth_units") if isinstance(_side_tx, dict) else None),
+                                injuries_summary=_tobj.get("injuries_summary"),
+                                cleared_players=(_side_tx.get("cleared_players") if isinstance(_side_tx, dict) else None),
+                                active_qb=_cur_q,
+                                active_qb_100=float(_tobj.get("qb_100", 50.0) or 50.0),
+                                qb_box_map=_qbox_all.get(_tc_m),
+                            )
             home_tel_obj["txn_notes"] = list(_kbd.get("home_txn_notes") or [])
             away_tel_obj["txn_notes"] = list(_kbd.get("away_txn_notes") or [])
             home_tel_obj["txn_alert"] = bool(_kbd.get("home_txn_alert", False))
@@ -9336,6 +9462,26 @@ def build_master_payload(free_only=False, pull_props=False):
     existing_ledger = old_payload.get("historical_ledger") if isinstance(old_payload.get("historical_ledger"), dict) else {"entries": {}, "summary": {}}
     updated_ledger = update_and_grade_ledger(existing_ledger, games_slate, espn_scores, now_utc, porkys_by_gid, old_games=old_games, weekly_6pack_lock=weekly_6pack_lock)
 
+    updated_dv_cal = old_payload.get("davinci_calibration") if isinstance(old_payload.get("davinci_calibration"), dict) else None
+    if HAS_DV_CAL:
+        def _resolve_fb_espn_eid(ent):
+            hit = lookup_espn_event(
+                espn_scores, ent.get("league", "NFL"),
+                ent.get("away_team", ""), ent.get("home_team", ""),
+                ent.get("away_full_name", ""), ent.get("home_full_name", ""),
+                commence_str=str(ent.get("commence_time") or "")
+            )
+            if hit and hit.get("event_id"):
+                return str(hit["event_id"]), bool(hit.get("_espn_swapped"))
+            return "", False
+        updated_dv_cal = dv_cal.update_davinci_calibration(
+            updated_dv_cal,
+            updated_ledger.get("entries") or {},
+            sport="football",
+            espn_event_id_resolver=_resolve_fb_espn_eid,
+            now_utc=now_utc,
+        )
+
     dynamic_week = dynamic_week_cur
 
     return {
@@ -9356,7 +9502,8 @@ def build_master_payload(free_only=False, pull_props=False):
         },
         "weekly_6pack_lock": weekly_6pack_lock,
         "games": games_slate,
-        "historical_ledger": updated_ledger
+        "historical_ledger": updated_ledger,
+        "davinci_calibration": updated_dv_cal
     }
 
 def write_atomic_json(payload, filepath=DATA_FILE):

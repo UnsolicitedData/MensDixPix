@@ -44,6 +44,14 @@ except Exception as _why_err:
     HAS_WHY_ENGINE = False
     print(f"[WHY Engine Notice] why_engine unavailable ({_why_err}); client fallback remains active.")
 
+try:
+    import davinci_calibrator as dv_cal
+    HAS_DV_CAL = True
+except Exception as _dv_cal_err:
+    dv_cal = None
+    HAS_DV_CAL = False
+    print(f"[DaVinci Calibrator Notice] davinci_calibrator unavailable ({_dv_cal_err}); live baseline slopes active.")
+
 HOOPS_DATA_FILE = "hoops_data.json"
 ROSTER_OVERRIDES_FILE = "hoops_roster_overrides.json"
 POLL_INTERVAL_SECONDS = 14400  # 4 hours in --daemon mode
@@ -2004,7 +2012,13 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
                 "neutral_site": g["neutral_site"], "sightline_type": g["sightline_type"],
                 "environmental_payload": g.get("environmental_payload") or {},
                 "circadian_payload": g.get("circadian_payload") or {},
-                "team_telemetry": {k: {tk: tv for tk, tv in (v or {}).items() if tk != "davinci_players"} for k, v in (g.get("team_telemetry") or {}).items()},
+                "team_telemetry": {
+                    k: dict(
+                        {tk: tv for tk, tv in (v or {}).items() if tk != "davinci_players"},
+                        **({"davinci_players": dv_cal.compact_davinci_players_for_snapshot(v["davinci_players"], "ncaab") if HAS_DV_CAL else list(v["davinci_players"])[:8]} if (v and v.get("davinci_players")) else {})
+                    )
+                    for k, v in (g.get("team_telemetry") or {}).items()
+                },
                 "v250_model": vm,
             },
         }
@@ -2055,6 +2069,10 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
         if not (espn_m["state"] == "post" or espn_m["completed"]):
             continue
 
+        if espn_m.get("event_id") and not ent.get("espn_event_id"):
+            ent["espn_event_id"] = str(espn_m["event_id"])
+            if espn_m.get("swapped"):
+                ent["_espn_swapped"] = True
         h_sc, a_sc = int(espn_m["home_score"]), int(espn_m["away_score"])
         ent["status"] = "FINAL"
         ent["is_locked"] = True
@@ -3454,6 +3472,24 @@ def build_hoops_payload(free_only=False, pull_props=False):
     updated_ledger = update_and_grade_hoops_ledger(
         old_payload.get("historical_ledger"), games_slate, espn_lookup, ts_lookup, now_utc, flagship_slots, porkys_by_gid
     )
+    updated_dv_cal = old_payload.get("davinci_calibration") if isinstance(old_payload.get("davinci_calibration"), dict) else None
+    if HAS_DV_CAL:
+        def _resolve_cbb_espn_eid(ent):
+            dt_e = ent.get("date_label") or str(ent.get("commence_time") or "")[:10]
+            hit = lookup_espn_hoops_event(
+                espn_lookup, ent.get("away_team", ""), ent.get("home_team", ""),
+                ent.get("away_full_name", ""), ent.get("home_full_name", ""), date_iso=dt_e
+            )
+            if hit and hit.get("event_id"):
+                return str(hit["event_id"]), bool(hit.get("swapped"))
+            return "", False
+        updated_dv_cal = dv_cal.update_davinci_calibration(
+            updated_dv_cal,
+            updated_ledger.get("entries") or {},
+            sport="ncaab",
+            espn_event_id_resolver=_resolve_cbb_espn_eid,
+            now_utc=now_utc,
+        )
     ncaab.save_venue_cache()
 
     return {
@@ -3475,6 +3511,7 @@ def build_hoops_payload(free_only=False, pull_props=False):
         },
         "games": games_slate,
         "historical_ledger": updated_ledger,
+        "davinci_calibration": updated_dv_cal,
     }
 
 
