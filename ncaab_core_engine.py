@@ -2392,7 +2392,7 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
     if is_div_q:
         sp_tier = "DIVERGENCE"
         conv_tier = "DIVERGENCE"
-        conv_label = f"⚠️ MARKET DIVERGENCE ({sp_gap:.1f} pts)"
+        conv_label = f"MARKET DIVERGENCE ({sp_gap:.1f} pts)"
     elif is_blowout:
         sp_tier = "TOO_CLOSE"
         conv_tier = "BLOWOUT_CAP"
@@ -2402,7 +2402,7 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
     elif agree_hot:
         sp_tier = "TOO_CLOSE"
         conv_tier = "HOT_STREAK_VETO"
-        conv_label = "🛑 HOT-STREAK VETO (3+W Chalk)"
+        conv_label = "HOT-STREAK VETO (3+W Chalk)"
         hot_veto = True
     # v338.0 BREAD-AND-BUTTER CBB SPREAD SMASH (58.1% Conf Mature / 65.4% TIER_A_X7):
     # Retired standalone TIER_C_X1 (33.3%) & TIER_D_X2; tightened TIER_E_X5 to Conf Mature (>=11 GP, gap>=1.75, |pz|>=0.45, no opposing Clutch FT).
@@ -2439,7 +2439,7 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
     if sp_tier == "SMASH" and rev_steam_sp_veto:
         sp_tier = "TOO_CLOSE"
         conv_tier = "REVERSE_STEAM_VETO"
-        conv_label = f"⚠️ REVERSE STEAM VETO ({steam_for_pick:+.1f} pts)"
+        conv_label = f"REVERSE STEAM VETO ({steam_for_pick:+.1f} pts)"
         conv_priority = 0.0
         rev_steam_veto = True
 
@@ -2468,7 +2468,7 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
 
     if tot_div_q:
         tot_tier = "DIVERGENCE"
-        tot_trigger_label = f"⚠️ TOTAL DIVERGENCE ({tot_gap:.1f} pts)"
+        tot_trigger_label = f"TOTAL DIVERGENCE ({tot_gap:.1f} pts)"
     elif is_mature and tot_dir == "U" and is_dome and tot_gap >= 2.5:
         tot_tier = "SMASH"
         tot_trigger_label = "DOME SIGHTLINE UNDER (80% 5Yr)"
@@ -2488,7 +2488,7 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
 
     if tot_tier == "SMASH" and rev_steam_tot_veto:
         tot_tier = "TOO_CLOSE"
-        tot_trigger_label = f"⚠️ REVERSE STEAM VETO ({tot_steam_for_pick:+.1f} tot)"
+        tot_trigger_label = f"REVERSE STEAM VETO ({tot_steam_for_pick:+.1f} tot)"
         tot_priority = 0.0
 
     tot_is_gold_mine = bool(is_mm and is_dome and tot_tier == "SMASH" and tot_dir == "U" and tot_gap >= 2.5)
@@ -2548,7 +2548,7 @@ def evaluate_ncaab_block3_convergence(home_tel, away_tel, vegas_home_sp, fair_ho
         "tot_divergence_quarantined": tot_div_q,
         "tot_trigger_label": tot_trigger_label,
         "tot_priority": tot_priority,
-        "tot_reverse_steam_veto": bool(rev_steam_tot_veto and tot_trigger_label.startswith("⚠️ REVERSE STEAM")),
+        "tot_reverse_steam_veto": bool(rev_steam_tot_veto and tot_trigger_label.startswith("REVERSE STEAM")),
     }
 
 
