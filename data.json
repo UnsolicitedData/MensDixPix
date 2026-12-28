@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NFL_NCAA",
     "week": 17,
-    "last_updated": "2026-12-28T16:41:22Z",
+    "last_updated": "2026-12-28T17:11:21Z",
     "telemetry_version": "v254.1_immutable_6pack_lock_smash_vault_guard_nfl2535_ncaa121",
     "odds_api_key_slot": "THESCORE_FREE_MODE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -49,7 +49,7 @@
       "Kentucky Wildcats",
       "Wisconsin Badgers"
     ],
-    "last_weather_verified": "2026-12-28T16:41:22Z"
+    "last_weather_verified": "2026-12-28T17:11:21Z"
   },
   "weekly_6pack_lock": {
     "week_key": "2026_W17",
@@ -227,7 +227,7 @@
         "lg_tot": 52.11,
         "smooth_wind_drag": -7.5,
         "heavy_storm": true,
-        "wx_tag": "46F/27mph",
+        "wx_tag": "46F/28mph",
         "elev_1q_signal": "Z7 NEUTRAL ASCENT (Net +1722ft): 2H Hypoxia Edge",
         "optout_baked_in": true,
         "bowl_overrides": {
@@ -309,14 +309,14 @@
       "expected_plays": 127,
       "hfa_base": 0.0,
       "environmental_payload": {
-        "temperature_f": 45.8,
-        "wind_mph": 24.1,
-        "wind_gusts_mph": 39.2,
-        "eff_wind_mph": 27.1,
+        "temperature_f": 46.0,
+        "wind_mph": 24.8,
+        "wind_gusts_mph": 40.3,
+        "eff_wind_mph": 27.9,
         "shelter_mult": 1.0,
-        "pressure_hpa": 997.69,
-        "precipitation": 2.8,
-        "rain": 2.8,
+        "pressure_hpa": 997.55,
+        "precipitation": 2.71,
+        "rain": 2.71,
         "snowfall": 0.0,
         "weather_code": 63,
         "weather_badges": [
@@ -327,20 +327,34 @@
         "heavy_storm": true,
         "elevation_m": 12,
         "smooth_wind_drag": -7.5,
-        "weather_source": "NWS+OpenMeteo (70/30)",
+        "weather_source": "NWS+OpenMeteo (80/20)",
+        "heavy_storm_verified": true,
         "heavy_storm_diamond_eligible": true,
         "weather_crosscheck": {
           "primary": "NWS+OpenMeteo",
-          "nws_weight_pct": 70,
+          "nws_weight_pct": 80,
           "nws_temp_f": 46.2,
-          "om_temp_f": 44.7,
+          "om_temp_f": 45.0,
           "nws_wind_mph": 26.0,
-          "om_wind_mph": 19.5,
+          "om_wind_mph": 20.1,
           "nws_pop_pct": 90,
           "nws_short": "Light Rain",
-          "temp_diff_f": 1.5,
-          "wind_diff_mph": 6.5,
-          "metar_status": "OUTSIDE_3H_WINDOW"
+          "temp_diff_f": 1.2,
+          "wind_diff_mph": 5.9,
+          "metar_status": "CONFIRMED_ALERT",
+          "metar_station": "",
+          "metar_type": "",
+          "metar_dist_mi": null,
+          "metar_age_min": null,
+          "metar_obs_utc": "",
+          "metar_temp_f": null,
+          "metar_wind_mph": null,
+          "metar_wx": "DRY/CLR",
+          "metar_precip_mm": 0.0,
+          "nws_alerts": [
+            "High Wind Warning",
+            "Flood Watch"
+          ]
         },
         "neutral_site": true
       },
@@ -1154,7 +1168,7 @@
           "bullets": [
             {
               "tag": "Nasty kickoff weather",
-              "text": "Ugly football weather on tap \u2014 46\u00b0F, 27 mph sustained wind (gusts to 39), soaking rain. Deep balls sail and long kicks get dicey, shaving roughly 7.5 pts off expected scoring.",
+              "text": "Ugly football weather on tap \u2014 46\u00b0F, 28 mph sustained wind (gusts to 40), soaking rain. Deep balls sail and long kicks get dicey, shaving roughly 7.5 pts off expected scoring.",
               "tone": "cyan"
             },
             {
@@ -76485,14 +76499,14 @@
             }
           },
           "environmental_payload": {
-            "temperature_f": 45.8,
-            "wind_mph": 24.1,
-            "wind_gusts_mph": 39.2,
-            "eff_wind_mph": 27.1,
+            "temperature_f": 46.0,
+            "wind_mph": 24.8,
+            "wind_gusts_mph": 40.3,
+            "eff_wind_mph": 27.9,
             "shelter_mult": 1.0,
-            "pressure_hpa": 997.69,
-            "precipitation": 2.8,
-            "rain": 2.8,
+            "pressure_hpa": 997.55,
+            "precipitation": 2.71,
+            "rain": 2.71,
             "snowfall": 0.0,
             "weather_code": 63,
             "weather_badges": [
@@ -76503,20 +76517,34 @@
             "heavy_storm": true,
             "elevation_m": 12,
             "smooth_wind_drag": -7.5,
-            "weather_source": "NWS+OpenMeteo (70/30)",
+            "weather_source": "NWS+OpenMeteo (80/20)",
+            "heavy_storm_verified": true,
             "heavy_storm_diamond_eligible": true,
             "weather_crosscheck": {
               "primary": "NWS+OpenMeteo",
-              "nws_weight_pct": 70,
+              "nws_weight_pct": 80,
               "nws_temp_f": 46.2,
-              "om_temp_f": 44.7,
+              "om_temp_f": 45.0,
               "nws_wind_mph": 26.0,
-              "om_wind_mph": 19.5,
+              "om_wind_mph": 20.1,
               "nws_pop_pct": 90,
               "nws_short": "Light Rain",
-              "temp_diff_f": 1.5,
-              "wind_diff_mph": 6.5,
-              "metar_status": "OUTSIDE_3H_WINDOW"
+              "temp_diff_f": 1.2,
+              "wind_diff_mph": 5.9,
+              "metar_status": "CONFIRMED_ALERT",
+              "metar_station": "",
+              "metar_type": "",
+              "metar_dist_mi": null,
+              "metar_age_min": null,
+              "metar_obs_utc": "",
+              "metar_temp_f": null,
+              "metar_wind_mph": null,
+              "metar_wx": "DRY/CLR",
+              "metar_precip_mm": 0.0,
+              "nws_alerts": [
+                "High Wind Warning",
+                "Flood Watch"
+              ]
             },
             "neutral_site": true
           },
