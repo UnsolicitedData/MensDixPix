@@ -2926,13 +2926,40 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
         hc_pen = -2.0 if has_hc else 0.0
         optout_pts = round(-min(6.0, (non_qb_eff * 0.90) + abs(hc_pen)), 2) if (non_qb_eff > 0 or has_hc) else 0.0
 
+        optout_players = []
+        if has_qb1:
+            optout_players.append({
+                "name": qb_lbl,
+                "pos": "QB",
+                "status": "DOUBTFUL 0.62x" if qb_max_w < 0.99 else "OPT-OUT/PORTAL",
+                "weight": round(float(qb_max_w), 3),
+            })
+        for p_nm_o, p_pos_o, p_w_o in sorted(intel["non_qb_optouts"].values(), key=lambda x: (-x[2], x[1], x[0])):
+            optout_players.append({
+                "name": p_nm_o,
+                "pos": p_pos_o,
+                "status": "DOUBTFUL 0.62x" if p_w_o < 0.99 else "OPT-OUT/PORTAL",
+                "weight": round(float(p_w_o), 3),
+            })
+        for k_nm_o in sorted(intel["kicker_out_names"]):
+            optout_players.append({
+                "name": k_nm_o,
+                "pos": "K",
+                "status": "OPT-OUT/PORTAL",
+                "weight": 1.0,
+            })
+
         note_parts = []
         if has_qb1:
             st_lbl = "doubtful 0.618x" if qb_max_w < 0.99 else "out/portal"
             note_parts.append(f"QB1 {qb_lbl} {st_lbl}")
         if n_non_qb > 0:
-            pos_list = sorted({pos for _, pos, _ in intel["non_qb_optouts"].values()})
-            note_parts.append(f"{n_non_qb} opt-out/portal ({'/'.join(pos_list[:4])})")
+            non_qb_sorted = sorted(intel["non_qb_optouts"].values(), key=lambda x: (-x[2], x[1], x[0]))
+            pos_list = sorted({pos for _, pos, _ in non_qb_sorted})
+            named_preview = ", ".join(f"{nm} ({pos})" for nm, pos, _ in non_qb_sorted[:6])
+            if n_non_qb > 6:
+                named_preview += f", +{n_non_qb - 6} more"
+            note_parts.append(f"{n_non_qb} opt-out/portal ({'/'.join(pos_list[:4])}): {named_preview}")
         if has_hc:
             note_parts.append("HC changed")
         if has_k_out:
@@ -2948,9 +2975,11 @@ def fetch_auto_ncaa_bowl_intel(ncaa_odds, ncaa_v250_state=None, season_year=2026
             note_parts.insert(0, f"QB1 {_clr_nm} expected to play (CLEARED)")
         auto_ncaa[tc] = {
             "qb_delta_pts": qb_delta,
+            "qb_out_name": qb_lbl if has_qb1 else "",
             "qb_cleared": has_qb_cleared,
             "qb_verified_recent": qb_verified_recent,
             "roster_optout_pts": optout_pts,
+            "optout_players": optout_players,
             "hc_changed": has_hc,
             "lt_or_rb_pass_pro_out": bool(intel["ol_out"]),
             "is_third_string_qb": False,
@@ -6053,6 +6082,180 @@ def _merge_football_forensic_lineup(base_lineup, depth_units=None, injuries_summ
     return out_obj
 
 
+def _merge_football_davinci_players(base_players, depth_units=None, injuries_summary=None, cleared_players=None, active_qb="", active_qb_100=50.0):
+    """Filters base numeric davinci_players against live OUT/IR/SUSPENDED/OPT-OUT/PORTAL wire
+    (honoring CLEARED overrides), promotes NEXT UP starters from live ESPN depth charts, and
+    redistributes vacated carry/target volume across active skill players so DaVinci never
+    projects an injured/opted-out player or loses team volume."""
+    base_list = [dict(p) for p in (base_players or []) if isinstance(p, dict) and p.get("name")]
+    clr_set = {normalize_team_key(c) for c in (cleared_players or []) if c}
+    clr_set.discard("")
+    out_names = set()
+    for s in (injuries_summary or []):
+        ss = str(s or "")
+        if re.search(r"\b(OUT|IR|INJURED RESERVE|SUSPENDED|OPT-OUT|PORTAL)\b", ss, re.I):
+            nm = re.sub(r"\s*\([^)]*\)\s*$", "", ss).strip()
+            nk = normalize_team_key(nm)
+            if nk and nk not in clr_set:
+                out_names.add(nk)
+
+    def _is_out(nm):
+        nk = normalize_team_key(nm)
+        if not nk or nk in clr_set:
+            return False
+        if nk in out_names:
+            return True
+        ps = nk.split()
+        if len(ps) >= 2 and len(ps[-1]) >= 4:
+            for onk in out_names:
+                ops = onk.split()
+                if len(ops) >= 2 and ops[-1] == ps[-1] and ops[0][:1] == ps[0][:1]:
+                    return True
+        return False
+
+    vacated_car = 0.0
+    vacated_tgt = 0.0
+    active_list = []
+    seen_nk = set()
+
+    qb_present = False
+    for p in base_list:
+        role = str(p.get("role") or "").upper()
+        nm = str(p.get("name") or "").strip()
+        if role == "QB":
+            if active_qb and active_qb != "Unknown" and normalize_team_key(active_qb) != normalize_team_key(nm):
+                scale_q = max(0.76, min(1.05, 0.72 + (float(active_qb_100 or 50.0) / 100.0) * 0.34))
+                p = dict(p)
+                p["name"] = active_qb
+                p["pass_yds_pg"] = round(float(p.get("pass_yds_pg", 220.0)) * scale_q, 1)
+                p["pass_td_pg"] = round(float(p.get("pass_td_pg", 1.4)) * scale_q, 2)
+                if p.get("fib5_yds") is not None:
+                    p["fib5_yds"] = round(float(p["fib5_yds"]) * scale_q, 1)
+                p["promoted_qb"] = True
+            elif _is_out(nm):
+                continue
+            qb_present = True
+            seen_nk.add(normalize_team_key(p["name"]))
+            active_list.append(p)
+            continue
+
+        if _is_out(nm):
+            vacated_car += float(p.get("car_pg", 0.0) or 0.0)
+            vacated_tgt += float(p.get("tgts_pg", 0.0) or 0.0)
+            continue
+        seen_nk.add(normalize_team_key(nm))
+        active_list.append(p)
+
+    du_off = (depth_units.get("off") or []) if isinstance(depth_units, dict) else []
+    for slot in du_off:
+        pos_u = str(slot.get("pos") or "").upper()
+        role_s = "QB" if pos_u.startswith("QB") else ("RB" if pos_u.startswith("RB") else ("TE" if pos_u.startswith("TE") else ("WR" if "WR" in pos_u else "")))
+        if not role_s:
+            continue
+        names = slot.get("names") or []
+        chosen = next((cand for cand in names if cand and not _is_out(cand)), "")
+        if not chosen:
+            continue
+        cnk = normalize_team_key(chosen)
+        if cnk in seen_nk:
+            continue
+        if role_s == "QB" and not qb_present:
+            qb_present = True
+            seen_nk.add(cnk)
+            active_list.insert(0, {
+                "pos": "QB1", "role": "QB", "name": chosen, "gp": 0,
+                "pass_yds_pg": round(185.0 + float(active_qb_100 or 50.0) * 0.85, 1),
+                "pass_att_pg": 31.0, "comp_pg": 19.5, "pass_td_pg": 1.25, "int_pg": 0.85,
+                "car_pg": 3.5, "rush_yds_pg": 16.0, "td_pg": 0.12,
+                "var_yds": 3200.0, "l3_yds": 205.0, "share": 1.0, "promoted_next_up": True, "book_props": {},
+            })
+        elif role_s in ("RB", "WR", "TE") and sum(1 for x in active_list if x.get("role") == role_s) < (2 if role_s == "RB" else (3 if role_s == "WR" else 1)):
+            seen_nk.add(cnk)
+            idx_r = sum(1 for x in active_list if x.get("role") == role_s) + 1
+            active_list.append({
+                "pos": f"{role_s}{idx_r}", "role": role_s, "name": chosen, "gp": 0,
+                "car_pg": 9.5 if role_s == "RB" else 0.0, "rush_yds_pg": 42.0 if role_s == "RB" else 0.0,
+                "tgts_pg": 2.4 if role_s == "RB" else (4.8 if role_s == "WR" else 4.0),
+                "rec_pg": 1.8 if role_s == "RB" else (3.2 if role_s == "WR" else 2.8),
+                "rec_yds_pg": 14.0 if role_s == "RB" else (40.0 if role_s == "WR" else 30.0),
+                "td_pg": 0.28, "carry_share": 0.30 if role_s == "RB" else 0.0,
+                "target_share": 0.14 if role_s != "RB" else 0.07,
+                "var_yds": 320.0, "l3_yds": 40.0, "promoted_next_up": True, "book_props": {},
+            })
+
+    if vacated_car >= 2.0:
+        rbs = [p for p in active_list if p.get("role") == "RB"]
+        tot_rb_car = sum(float(p.get("car_pg", 0.0) or 0.0) for p in rbs) or max(1.0, float(len(rbs)))
+        for p in rbs:
+            w = (float(p.get("car_pg", 0.0) or 0.0) / tot_rb_car) if tot_rb_car > 0 else (1.0 / max(1, len(rbs)))
+            add_c = 0.65 * vacated_car * w
+            old_c = max(1.0, float(p.get("car_pg", 0.0) or 0.0))
+            ypc = float(p.get("rush_yds_pg", 0.0) or 0.0) / old_c if old_c > 0 else 4.2
+            p["car_pg"] = round(old_c + add_c, 1)
+            p["rush_yds_pg"] = round(float(p.get("rush_yds_pg", 0.0) or 0.0) + add_c * min(5.5, max(3.4, ypc)), 1)
+            p["vacated_boost"] = True
+    if vacated_tgt >= 2.0:
+        pass_catchers = [p for p in active_list if p.get("role") in ("WR", "TE", "RB")]
+        tot_pc_t = sum(float(p.get("tgts_pg", 0.0) or 0.0) for p in pass_catchers) or max(1.0, float(len(pass_catchers)))
+        for p in pass_catchers:
+            w = (float(p.get("tgts_pg", 0.0) or 0.0) / tot_pc_t) if tot_pc_t > 0 else (1.0 / max(1, len(pass_catchers)))
+            add_t = 0.65 * vacated_tgt * w
+            old_t = max(1.0, float(p.get("tgts_pg", 0.0) or 0.0))
+            catch_r = min(0.82, max(0.52, float(p.get("rec_pg", 0.0) or 0.0) / old_t))
+            ypr = min(16.0, max(7.0, float(p.get("rec_yds_pg", 0.0) or 0.0) / max(1.0, float(p.get("rec_pg", 1.0) or 1.0))))
+            p["tgts_pg"] = round(old_t + add_t, 1)
+            p["rec_pg"] = round(float(p.get("rec_pg", 0.0) or 0.0) + add_t * catch_r, 1)
+            p["rec_yds_pg"] = round(float(p.get("rec_yds_pg", 0.0) or 0.0) + add_t * catch_r * ypr, 1)
+            p["vacated_boost"] = True
+
+    return active_list
+
+
+def pull_live_football_book_props(odds_event_id, game_league, players_list):
+    """Phase 2 Optional Live Sportsbook Player Prop Hook (DEFAULT OFF = $0 credits).
+    Flip on via `--props` CLI flag or `DIXPIX_PULL_PLAYER_PROPS=1` when using a 20K+ Odds API key."""
+    if not odds_event_id or not players_list or not ODDS_API_KEYS:
+        return players_list
+    if str(odds_event_id).startswith(("espn_", "thescore_")):
+        return players_list
+    sport_key = "americanfootball_nfl" if str(game_league or "NFL").upper() == "NFL" else "americanfootball_ncaaf"
+    markets = "player_pass_yds,player_rush_yds,player_reception_yds,player_receptions,player_anytime_td"
+    api_key = ODDS_API_KEYS[0]
+    url = f"https://api.the-odds-api.com/v4/sports/{sport_key}/events/{odds_event_id}/odds?apiKey={api_key}&regions=us&markets={markets}&oddsFormat=american"
+    try:
+        r = requests.get(url, headers=HEADERS, timeout=10)
+        if r.status_code != 200:
+            return players_list
+        bks = (r.json() or {}).get("bookmakers") or []
+        pref = {"draftkings": 0, "fanduel": 1, "betmgm": 2, "caesars": 3}
+        bks.sort(key=lambda b: pref.get(str(b.get("key") or "").lower(), 50))
+        by_nm = {normalize_team_key(p.get("name", "")): p for p in players_list if p.get("name")}
+        for bk in bks:
+            bk_nm = str(bk.get("title") or bk.get("key") or "Book")
+            for mk in (bk.get("markets") or []):
+                mkey = str(mk.get("key") or "")
+                for o in (mk.get("outcomes") or []):
+                    desc = str(o.get("description") or "").strip()
+                    p_hit = by_nm.get(normalize_team_key(desc))
+                    if not p_hit:
+                        continue
+                    bp = p_hit.setdefault("book_props", {})
+                    slot = bp.setdefault(mkey, {"book": bk_nm})
+                    nm_o = str(o.get("name") or "").lower()
+                    if o.get("point") is not None:
+                        slot["line"] = float(o["point"])
+                    if nm_o == "over":
+                        slot["over_odds"] = int(round(float(o.get("price", -110))))
+                    elif nm_o == "under":
+                        slot["under_odds"] = int(round(float(o.get("price", -110))))
+                    elif nm_o == "yes":
+                        slot["line"] = 0.5
+                        slot["over_odds"] = int(round(float(o.get("price", 150))))
+    except Exception:
+        pass
+    return players_list
+
+
 def _build_pre_kick_snapshot(g, locked_at_iso):
     """Freezes a compact (~0.7 KB) pre-kickoff snapshot of raw weather, travel, EPA, injury,
     and market inputs so clicking any completed Ledger receipt replays all 13 modules live."""
@@ -6091,7 +6294,7 @@ def _build_pre_kick_snapshot(g, locked_at_iso):
             "qb_replacement_delta", "turnover_reg_delta", "closing_rank_pct",
             "active_win_streak", "opp_rz_dvoa", "lt_or_rb_pass_pro_out",
             "is_third_string_qb", "injuries_summary", "hc_changed", "coach_roster_verified",
-            "portal_optout_note", "portal_optout_pts", "kicker_starter", "kicker_p3", "kicker_delta_pts", "kicker_note", "backup_kicker_alert", "st_epa_pg", "txn_alert", "txn_notes", "epa_rank", "poll_rank",
+            "portal_optout_note", "portal_optout_pts", "portal_optout_players", "kicker_starter", "kicker_p3", "kicker_delta_pts", "kicker_note", "backup_kicker_alert", "st_epa_pg", "txn_alert", "txn_notes", "epa_rank", "poll_rank",
             "forensic_lineup", "rotowire_wire", "fbs_tier", "fbs_tier_label", "is_fcs", "epa_scaled_62", "telemetry_source"
         )
         return {k: t[k] for k in keep if k in t and t[k] is not None}
@@ -7335,7 +7538,7 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
 
     return {"entries": entries, "summary": summary_out}
 
-def build_master_payload(free_only=False):
+def build_master_payload(free_only=False, pull_props=False):
     now_utc = datetime.now(timezone.utc)
     now_iso = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
     season_year = now_utc.year if now_utc.month >= 8 else (now_utc.year - 1)
@@ -8289,6 +8492,24 @@ def build_master_payload(free_only=False):
                         _tobj["adj_off_ppg"] = _u["adj_off_ppg"]
                         _tobj["adj_def_ppg"] = _u["adj_def_ppg"]
                         _tobj["pace_pg"] = _u["pace_pg"]
+                        _tobj["off_rank"] = _u.get("off_rank")
+                        _tobj["def_rank"] = _u.get("def_rank")
+                        _tobj["def_pass_rank"] = _u.get("def_pass_rank")
+                        _tobj["def_rush_rank"] = _u.get("def_rush_rank")
+                        _tobj["def_pool_size"] = _u.get("def_pool_size", 32)
+                        _tobj["pass_rate"] = _u.get("pass_rate", _u.get("p_pass", 0.56))
+                        _tobj["rush_rate"] = _u.get("rush_rate", _u.get("p_rush", 0.44))
+                        _tobj["d_wrout"] = _u.get("d_wrout", 0.0)
+                        _tobj["d_midte"] = _u.get("d_midte", 0.0)
+                        _tobj["d_rbchk"] = _u.get("d_rbchk", 0.0)
+                        _tobj["d_rush"] = _u.get("d_rush", 0.0)
+                        _tobj["d_stf"] = _u.get("d_stf", 0.0)
+                        _tobj["d_pres"] = _u.get("d_pres", 0.0)
+                        _tobj["d_pres_z"] = _u.get("d_pres_z", 0.0)
+                        _tobj["o_wrout"] = _u.get("o_wrout", 0.0)
+                        _tobj["o_midte"] = _u.get("o_midte", 0.0)
+                        _tobj["o_rbchk"] = _u.get("o_rbchk", 0.0)
+                        _tobj["o_rush"] = _u.get("o_rush", 0.0)
                         _tobj["h1_to_epa"] = _u.get("h1_to_epa", 0.0)
                         _tobj["h2_to_epa"] = _u.get("h2_epa_shrunk", 0.0)
                         _tobj["m12_full_to_epa"] = _u.get("m12_full_to_epa", 0.0)
@@ -8312,6 +8533,14 @@ def build_master_payload(free_only=False):
                             injuries_summary=_tobj.get("injuries_summary"),
                             active_qb=str(_tobj.get("qb_starter") or ""),
                         )
+                        _tobj["davinci_players"] = _merge_football_davinci_players(
+                            _u.get("davinci_players"),
+                            depth_units=(_side_tx.get("depth_units") if isinstance(_side_tx, dict) else None),
+                            injuries_summary=_tobj.get("injuries_summary"),
+                            cleared_players=(_side_tx.get("cleared_players") if isinstance(_side_tx, dict) else None),
+                            active_qb=str(_tobj.get("qb_starter") or ""),
+                            active_qb_100=float(_tobj.get("qb_100", 50.0) or 50.0),
+                        )
                         if isinstance(_side_tx, dict) and _side_tx.get("rotowire_wire"):
                             _tobj["rotowire_wire"] = list(_side_tx["rotowire_wire"])
                         _tobj["telemetry_source"] = str(nfl_v250_state.get("engine_version") or "v253.2_nfl_allpos3p_fib5_sniper_diamond")
@@ -8325,6 +8554,18 @@ def build_master_payload(free_only=False):
                         _tobj["adj_off_ppg"] = _u["adj_off_ppg"]
                         _tobj["adj_def_ppg"] = _u["adj_def_ppg"]
                         _tobj["pace_pg"] = _u["pace_pg"]
+                        _tobj["off_rank"] = _u.get("off_rank")
+                        _tobj["def_rank"] = _u.get("def_rank")
+                        _tobj["def_pass_rank"] = _u.get("def_pass_rank")
+                        _tobj["def_rush_rank"] = _u.get("def_rush_rank")
+                        _tobj["def_pool_size"] = _u.get("def_pool_size", 136)
+                        _tobj["pass_rate"] = _u.get("pass_rate", 0.48)
+                        _tobj["rush_rate"] = _u.get("rush_rate", 0.52)
+                        _tobj["def_pass_epa"] = _u.get("def_pass_epa", 0.0)
+                        _tobj["def_rush_epa"] = _u.get("def_rush_epa", 0.0)
+                        _tobj["stuff_rate_net"] = _u.get("stuff_rate_net", 0.0)
+                        _tobj["line_yds_net"] = _u.get("line_yds_net", 0.0)
+                        _tobj["rush_epa_net"] = _u.get("rush_epa_net", 0.0)
                         _tobj["h1_to_epa"] = _u.get("h1_to_epa", 0.0)
                         _tobj["h2_to_epa"] = _u.get("h2_epa_shrunk", 0.0)
                         _tobj["m12_full_to_epa"] = _u.get("m12_full_to_epa", 0.0)
@@ -8345,6 +8586,14 @@ def build_master_payload(free_only=False):
                             depth_units=None,
                             injuries_summary=_tobj.get("injuries_summary"),
                             active_qb=str(_tobj.get("qb_starter") or ""),
+                        )
+                        _tobj["davinci_players"] = _merge_football_davinci_players(
+                            _u.get("davinci_players"),
+                            depth_units=None,
+                            injuries_summary=_tobj.get("injuries_summary"),
+                            cleared_players=None,
+                            active_qb=str(_tobj.get("qb_starter") or ""),
+                            active_qb_100=float(_tobj.get("qb_100", 50.0) or 50.0),
                         )
                         _tobj["telemetry_source"] = str(ncaa_v250_state.get("engine_version") or "v253.1_ncaa_qb_havoc_txn_kicker")
 
@@ -8377,12 +8626,47 @@ def build_master_payload(free_only=False):
                     _ro_d = float(_ov.get("roster_optout_pts", 0.0) or 0.0)
                     _hc_c = bool(_ov.get("hc_changed", False))
                     _note = str(_ov.get("note") or "").strip()
+                    _opt_players = list(_ov.get("optout_players") or [])
+                    if _opt_players:
+                        _tobj["portal_optout_players"] = _opt_players
+                    _injs = list(_tobj.get("injuries_summary") or [])
+                    _injs_nk = {normalize_team_key(re.sub(r"\s*\([^)]*\)\s*$", "", str(s))) for s in _injs}
                     if _qb_d < 0:
                         _tobj["qb_replacement_delta"] = round(min(float(_tobj.get("qb_replacement_delta", 0.0) or 0.0), _qb_d), 2)
-                        _injs = list(_tobj.get("injuries_summary") or [])
+                        _qb_nm_ov = str(_ov.get("qb_out_name") or "").strip() or str(_tobj.get("qb_starter") or "").strip()
+                        if not _qb_nm_ov or _qb_nm_ov == "Unknown":
+                            _qb_nm_ov = "QB1"
                         if not any("(QB," in str(s).upper() for s in _injs):
-                            _injs.insert(0, f"QB1 (QB, PORTAL/OPT-OUT)")
+                            _injs.insert(0, f"{_qb_nm_ov} (QB, PORTAL/OPT-OUT)")
+                            _injs_nk.add(normalize_team_key(_qb_nm_ov))
+                    for _op in _opt_players:
+                        _op_nm = str(_op.get("name") or "").strip()
+                        _op_pos = str(_op.get("pos") or "").strip().upper()
+                        _op_st = str(_op.get("status") or "OPT-OUT/PORTAL").strip().upper()
+                        _op_nk = normalize_team_key(_op_nm)
+                        if _op_nm and _op_pos and _op_nk and _op_nk not in _injs_nk:
+                            _injs.append(f"{_op_nm} ({_op_pos}, {_op_st})")
+                            _injs_nk.add(_op_nk)
+                    if _injs:
                         _tobj["injuries_summary"] = _injs
+                    # Re-filter NCAA forensic_lineup & davinci_players once Bowl opt-outs are attached so opted-out players never show as active!
+                    if _opt_players or _qb_d < 0:
+                        _u_ref = ncaa_v250_state["by_name"].get(v250.norm_name(_tn)) or (ncaa_v250_state["by_name"].get(ncaa_core.norm_name(_tn)) if HAS_NCAA_CORE else None) or ncaa_v250_state["by_code"].get(v250.map_code(_tc))
+                        if _u_ref:
+                            _tobj["forensic_lineup"] = _merge_football_forensic_lineup(
+                                _u_ref.get("forensic_lineup"),
+                                depth_units=None,
+                                injuries_summary=_tobj.get("injuries_summary"),
+                                active_qb=str(_tobj.get("qb_starter") or ""),
+                            )
+                            _tobj["davinci_players"] = _merge_football_davinci_players(
+                                _u_ref.get("davinci_players"),
+                                depth_units=None,
+                                injuries_summary=_tobj.get("injuries_summary"),
+                                cleared_players=None,
+                                active_qb=str(_tobj.get("qb_starter") or ""),
+                                active_qb_100=float(_tobj.get("qb_100", 50.0) or 50.0),
+                            )
                     if _ro_d != 0.0:
                         _tobj["portal_optout_pts"] = _ro_d
                     if _hc_c:
@@ -8411,6 +8695,10 @@ def build_master_payload(free_only=False):
         sp_div_pts = round(abs(fair_home_tip - vegas_home_sp), 2) if (book and vegas_home_sp is not None) else 0.0
         div_alert = bool(v250_res.get("divergence_quarantined")) if v250_res else bool(game_league == "NCAA" and sp_div_pts >= 12.0)
         top25_q = bool(v250_res.get("top25_spread_quarantined")) if v250_res else False
+        if pull_props and not free_only and raw_game.get("id"):
+            _comb_dv_p = (home_tel_obj.get("davinci_players") or []) + (away_tel_obj.get("davinci_players") or [])
+            if _comb_dv_p:
+                pull_live_football_book_props(raw_game.get("id"), game_league, _comb_dv_p)
 
         games_slate.append({
             "opening_home_spread": round(float(_open_home_sp), 2) if (book and _open_home_sp is not None) else None,
@@ -9233,10 +9521,11 @@ if __name__ == "__main__":
     import sys as _sys
     _args = set(_sys.argv[1:])
     _free_mode = ("--free-odds" in _args) or (os.environ.get("DIXPIX_FREE_ODDS_ONLY", "").strip().lower() in ("1", "true", "yes"))
+    _pull_props = ("--props" in _args) or (os.environ.get("DIXPIX_PULL_PLAYER_PROPS", "").strip().lower() in ("1", "true", "yes"))
     if "--weather-refresh" in _args:
         refresh_imminent_local_weather_only()
     elif "--free-odds" in _args or "--once" in _args or os.environ.get("GITHUB_ACTIONS") == "true":
-        payload = build_master_payload(free_only=_free_mode)
+        payload = build_master_payload(free_only=_free_mode, pull_props=_pull_props)
         write_atomic_json(payload, DATA_FILE)
         _mode_lbl = "Free-Odds $0" if _free_mode else "Full"
         print(f"[Cloud Scraper ({_mode_lbl})] Successfully synced {len(payload['games'])} NFL + NCAA games to {DATA_FILE}")

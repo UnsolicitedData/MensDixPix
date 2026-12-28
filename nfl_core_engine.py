@@ -918,7 +918,15 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
 
     team_te_wk_epa = defaultdict(lambda: defaultdict(float))
     wr_season_agg = defaultdict(lambda: defaultdict(lambda: {"name": "", "gp": 0, "yds": 0.0, "tgts": 0.0}))
-    skill_lineup_agg = defaultdict(lambda: defaultdict(lambda: {"name": "", "pos": "", "gp": 0, "yds": 0.0, "touches": 0.0, "last_wk": 0}))
+    skill_lineup_agg = defaultdict(lambda: defaultdict(lambda: {
+        "name": "", "pos": "", "gp": 0, "yds": 0.0, "touches": 0.0, "last_wk": 0,
+        "car": 0.0, "rush_yds": 0.0, "rush_tds": 0.0, "tgts": 0.0, "rec": 0.0, "rec_yds": 0.0, "rec_tds": 0.0,
+        "wk_rush": [], "wk_rec": []
+    }))
+    qb_cur_box_agg = defaultdict(lambda: defaultdict(lambda: {
+        "name": "", "gp": 0, "att": 0.0, "comp": 0.0, "pass_yds": 0.0, "pass_tds": 0.0,
+        "ints": 0.0, "car": 0.0, "rush_yds": 0.0, "rush_tds": 0.0, "wk_pass": [], "last_wk": 0
+    }))
     def_lineup_agg = defaultdict(lambda: defaultdict(lambda: {"name": "", "pos": "", "gp": 0, "havoc": 0.0, "sacks": 0.0, "tkl": 0.0, "ints": 0.0, "last_wk": 0}))
     snap_disp_name = {}
     team_tot_tgts = defaultdict(float)
@@ -963,6 +971,22 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
                     q["epa"] += yw * tot_q_epa
                     if yr == season:
                         team_passers.setdefault(t, []).append((wk, nk, db))
+                        if att >= 8.0:
+                            qcb = qb_cur_box_agg[t][nk]
+                            qcb["name"] = disp
+                            qcb["gp"] += 1
+                            qcb["att"] += att
+                            qcb["comp"] += (fval(r, "completions", default=0.0) or 0.0)
+                            _py_q = fval(r, "passing_yards", default=0.0) or 0.0
+                            qcb["pass_yds"] += _py_q
+                            qcb["pass_tds"] += (fval(r, "passing_tds", default=0.0) or 0.0)
+                            qcb["ints"] += ints
+                            qcb["car"] += car
+                            qcb["rush_yds"] += (fval(r, "rushing_yards", default=0.0) or 0.0)
+                            qcb["rush_tds"] += (fval(r, "rushing_tds", default=0.0) or 0.0)
+                            qcb["wk_pass"].append((wk, _py_q))
+                            if wk > qcb["last_wk"]:
+                                qcb["last_wk"] = wk
                         if db >= 10.0:
                             qb_recent_weeks.setdefault(nk, set()).add(wk)
                         cur = latest_starter.get(t)
@@ -1000,12 +1024,24 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
                         team_skill_by_wk[t][wk].append((nk, pg, tgt + car, sk_epa))
                 if yr == season and nk and t and disp and (tgt + car) >= 1.0:
                     rush_yds = fval(r, "rushing_yards", default=0.0) or 0.0
+                    rush_tds = fval(r, "rushing_tds", default=0.0) or 0.0
+                    rec_tds = fval(r, "receiving_tds", default=0.0) or 0.0
+                    recs_n = fval(r, "receptions", default=0.0) or 0.0
                     sla = skill_lineup_agg[t][nk]
                     sla["name"] = disp
                     sla["pos"] = pg
                     sla["gp"] += 1
                     sla["yds"] += (rec_yds + rush_yds)
                     sla["touches"] += (tgt + car)
+                    sla["car"] += car
+                    sla["rush_yds"] += rush_yds
+                    sla["rush_tds"] += rush_tds
+                    sla["tgts"] += tgt
+                    sla["rec"] += recs_n
+                    sla["rec_yds"] += rec_yds
+                    sla["rec_tds"] += rec_tds
+                    sla["wk_rush"].append((wk, rush_yds))
+                    sla["wk_rec"].append((wk, rec_yds))
                     if wk > sla["last_wk"]:
                         sla["last_wk"] = wk
 
@@ -1445,6 +1481,98 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
             st_list.append({"pos": "K1", "name": k_m["starter"], "meta": f"P3 {float(k_m.get('p3', 7.8)):.1f}"})
         return {"source": "nflverse", "off": off_list, "ol": ol_list, "def": def_list, "st": st_list}
 
+    def _build_nfl_davinci_players(tm, qb_m, qb_cur_map, sk_map):
+        out_p = []
+        def _var_from_wks(pairs, mean_v, min_v):
+            vals = [x[1] for x in (pairs or [])]
+            if len(vals) < 3:
+                return round(max(min_v, (mean_v * 0.34) ** 2), 1)
+            mu = sum(vals) / len(vals)
+            v = sum((x - mu) ** 2 for x in vals) / max(1, len(vals) - 1)
+            return round(max(min_v, v), 1)
+        def _l3_avg(pairs, fallback):
+            if not pairs:
+                return round(fallback, 1)
+            s_p = sorted(pairs, key=lambda x: x[0])[-3:]
+            return round(sum(x[1] for x in s_p) / len(s_p), 1)
+        def _fib5_profile(pairs, fallback):
+            if not pairs:
+                return round(fallback, 1), 1.0, []
+            s_p = sorted(pairs, key=lambda x: x[0])[-5:]
+            vals = [float(x[1]) for x in s_p]
+            fib_w = [13.0, 8.0, 5.0, 3.0, 2.0][:len(vals)]
+            # Newest game gets weight 13, oldest gets smallest weight
+            vals_rev = list(reversed(vals))
+            w_sum = sum(fib_w)
+            f5 = sum(v * w for v, w in zip(vals_rev, fib_w)) / max(1.0, w_sum)
+            raw_ratio = (f5 / fallback) if fallback > 2.0 else 1.0
+            shrink = len(vals) / (len(vals) + 1.5)
+            ratio = clamp(1.0 + (raw_ratio - 1.0) * shrink, 0.72, 1.32)
+            return round(f5, 1), round(ratio, 3), [round(v, 1) for v in vals]
+
+        # Active QB1
+        qb_name = str((qb_m or {}).get("starter") or "").strip()
+        qb_k = norm_name(qb_name)
+        q_dict = qb_cur_map or {}
+        q_rec = q_dict.get(qb_k)
+        if not q_rec and q_dict:
+            q_rec = max(q_dict.values(), key=lambda x: (x["last_wk"] >= max(1, eff_max_wk - 2), x["att"]))
+            if not qb_name or qb_name == "Unknown":
+                qb_name = q_rec["name"]
+        if qb_name and qb_name != "Unknown":
+            if q_rec and q_rec["gp"] >= 1:
+                gp = float(q_rec["gp"])
+                py_pg = q_rec["pass_yds"] / gp
+                f5_py, f5_rat, l5_vals = _fib5_profile(q_rec["wk_pass"], py_pg)
+                out_p.append({
+                    "pos": "QB1", "role": "QB", "name": qb_name, "gp": int(q_rec["gp"]),
+                    "pass_yds_pg": round(py_pg, 1), "pass_att_pg": round(q_rec["att"] / gp, 1),
+                    "comp_pg": round(q_rec["comp"] / gp, 1), "pass_td_pg": round(q_rec["pass_tds"] / gp, 2),
+                    "int_pg": round(q_rec["ints"] / gp, 2), "car_pg": round(q_rec["car"] / gp, 1),
+                    "rush_yds_pg": round(q_rec["rush_yds"] / gp, 1), "td_pg": round(q_rec["rush_tds"] / gp, 2),
+                    "var_yds": _var_from_wks(q_rec["wk_pass"], py_pg, 1800.0),
+                    "l3_yds": _l3_avg(q_rec["wk_pass"], py_pg),
+                    "fib5_yds": f5_py, "fib5_form_ratio": f5_rat, "l5_yds": l5_vals,
+                    "share": 1.0, "book_props": {},
+                })
+            else:
+                out_p.append({
+                    "pos": "QB1", "role": "QB", "name": qb_name, "gp": 0,
+                    "pass_yds_pg": 215.0, "pass_att_pg": 32.0, "comp_pg": 20.5, "pass_td_pg": 1.35,
+                    "int_pg": 0.75, "car_pg": 3.5, "rush_yds_pg": 16.0, "td_pg": 0.15,
+                    "var_yds": 3200.0, "l3_yds": 215.0,
+                    "fib5_yds": 215.0, "fib5_form_ratio": 1.0, "l5_yds": [],
+                    "share": 1.0, "book_props": {},
+                })
+
+        sk_vals = list((sk_map or {}).values())
+        tot_car = max(1.0, sum(x["car"] for x in sk_vals))
+        tot_tgt = max(1.0, sum(x["tgts"] for x in sk_vals))
+        for pos_want, lim in (("RB", 2), ("WR", 3), ("TE", 2)):
+            cands = [x for x in sk_vals if x["pos"] == pos_want]
+            cands.sort(key=lambda x: (x["last_wk"] >= max(1, eff_max_wk - 2), x["touches"], x["yds"]), reverse=True)
+            for idx_p, item in enumerate(cands[:lim], 1):
+                gp = float(max(1, item["gp"]))
+                ry_pg = item["rush_yds"] / gp
+                recy_pg = item["rec_yds"] / gp
+                td_pg = (item["rush_tds"] + item["rec_tds"]) / gp
+                prim_yds = ry_pg if pos_want == "RB" else recy_pg
+                prim_wks = item["wk_rush"] if pos_want == "RB" else item["wk_rec"]
+                f5_sk, f5_rat, l5_vals = _fib5_profile(prim_wks, prim_yds)
+                out_p.append({
+                    "pos": f"{pos_want}{idx_p}", "role": pos_want, "name": item["name"], "gp": int(item["gp"]),
+                    "car_pg": round(item["car"] / gp, 1), "rush_yds_pg": round(ry_pg, 1),
+                    "tgts_pg": round(item["tgts"] / gp, 1), "rec_pg": round(item["rec"] / gp, 1),
+                    "rec_yds_pg": round(recy_pg, 1), "td_pg": round(td_pg, 2),
+                    "carry_share": round(item["car"] / tot_car, 3),
+                    "target_share": round(item["tgts"] / tot_tgt, 3),
+                    "var_yds": _var_from_wks(prim_wks, prim_yds, 225.0),
+                    "l3_yds": _l3_avg(prim_wks, prim_yds),
+                    "fib5_yds": f5_sk, "fib5_form_ratio": f5_rat, "l5_yds": l5_vals,
+                    "book_props": {},
+                })
+        return out_p
+
     def _build_decay_profile(decay_val):
         logs, all_pts = {}, []
         for g in completed_games:
@@ -1596,8 +1724,29 @@ def build_live_nfl_state(season=2026, max_week=None, roster_overrides=None):
                     ol_snaps_by_tm_player, def_snaps_by_tm_player,
                     snap_disp_name, olb_is_edge_map
                 ),
+                "davinci_players": _build_nfl_davinci_players(
+                    t, team_qb_info.get(t), qb_cur_box_agg.get(t), skill_lineup_agg.get(t)
+                ),
             })
+            _pr = round(clamp(float(rec.get("p_pass", 0.56)), 0.34, 0.74), 4)
+            rec["pass_rate"] = _pr
+            rec["rush_rate"] = round(1.0 - _pr, 4)
             teams_out[t] = rec
+        # Assign exact 1..32 league offensive & positional defensive ranks for DaVinci 4-Stage Cascade
+        _pool_n = len(teams_out)
+        if _pool_n > 0:
+            for rk_i, tk in enumerate(sorted(teams_out.keys(), key=lambda x: teams_out[x]["adj_off_ppg"], reverse=True), 1):
+                teams_out[tk]["off_rank"] = rk_i
+                teams_out[tk]["def_pool_size"] = _pool_n
+            for rk_i, tk in enumerate(sorted(teams_out.keys(), key=lambda x: teams_out[x]["adj_def_ppg"]), 1):
+                teams_out[tk]["def_rank"] = rk_i
+            for rk_i, tk in enumerate(sorted(
+                teams_out.keys(),
+                key=lambda x: (0.55 * teams_out[x]["d_wrout"] + 0.35 * teams_out[x]["d_midte"] + 0.10 * teams_out[x]["d_rbchk"])
+            ), 1):
+                teams_out[tk]["def_pass_rank"] = rk_i
+            for rk_i, tk in enumerate(sorted(teams_out.keys(), key=lambda x: teams_out[x]["d_rush"]), 1):
+                teams_out[tk]["def_rush_rank"] = rk_i
         return teams_out, lg_sh, lg_tot, ds_phi
 
     teams_std, lg_sh_std, lg_tot, _ = _build_decay_profile(0.93)

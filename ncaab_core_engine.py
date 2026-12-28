@@ -930,6 +930,7 @@ def _build_player_box_maps(season):
     i_pts = col.get("points", col.get("pts", -1))
     i_reb = col.get("rebounds", col.get("reb", -1))
     i_ast = col.get("assists", col.get("ast", -1))
+    i_tpm = col.get("threepointfieldgoalsmade", col.get("fg3m", col.get("threeptmade", -1)))
     i_pos = col.get("athletepositionabbreviation", col.get("position", -1))
     i_nm = col.get("athletedisplayname", col.get("playerdisplayname", col.get("playername", -1)))
     i_dt = col.get("gamedate", col.get("gamedatetime", -1))
@@ -969,6 +970,10 @@ def _build_player_box_maps(season):
         if 0 <= i_ast < len(row) and row[i_ast] not in ("", "NA"):
             try: ast = float(row[i_ast])
             except ValueError: ast = 0.0
+        tpm = 0.0
+        if 0 <= i_tpm < len(row) and row[i_tpm] not in ("", "NA"):
+            try: tpm = float(row[i_tpm])
+            except ValueError: tpm = 0.0
         p_pos = row[i_pos].strip().upper() if (0 <= i_pos < len(row) and row[i_pos] not in ("", "NA")) else ""
         dt_str = str(row[i_dt])[:10] if (0 <= i_dt < len(row)) else ""
         p_disp = row[i_nm].strip() if (0 <= i_nm < len(row)) else ""
@@ -992,7 +997,7 @@ def _build_player_box_maps(season):
                     tb["team_dates"].add(dt_str)
                 pr = tb["players"].get(p_key)
                 if pr is None:
-                    pr = {"display": p_disp, "pos": p_pos or "G/F", "starter_games": 0, "tot_reb": 0.0, "tot_ast": 0.0, "games": []}
+                    pr = {"display": p_disp, "pos": p_pos or "G/F", "starter_games": 0, "tot_reb": 0.0, "tot_ast": 0.0, "tot_3pm": 0.0, "games": []}
                     tb["players"][p_key] = pr
                 elif p_pos and pr.get("pos") in ("", "G/F"):
                     pr["pos"] = p_pos
@@ -1000,6 +1005,7 @@ def _build_player_box_maps(season):
                     pr["starter_games"] += 1
                 pr["tot_reb"] += reb
                 pr["tot_ast"] += ast
+                pr["tot_3pm"] += tpm
                 pr["games"].append((dt_str, mins, pts))
     bench_map = {k: round(clamp((v[1] / v[0]) * 100.0, 12.0, 52.0), 1) for k, v in agg.items() if v[0] >= 200.0}
     for tb in pbox.values():
@@ -1051,6 +1057,86 @@ def build_ncaab_forensic_lineup(team_pbox, out_players=None, cleared_players=Non
     bench_objs = [{"pos": f"{idx}M", "name": r[6], "meta": r[7]} for idx, r in enumerate(rows[5:10], 6)]
     starter_names = [s["name"] for s in starters_objs]
     return starter_names, {"source": "sdv_player_box", "starters": starters_objs, "bench": bench_objs}
+
+
+def build_ncaab_davinci_players(team_pbox, out_players=None, cleared_players=None):
+    """Builds numeric Top-8 active rotation (Starting 5 + 6M-8M) for DaVinci Game-Script Engine,
+    excluding confirmed OUT players (honoring CLEARED overrides) and redistributing vacated usage."""
+    pbox = team_pbox or {}
+    pmap = pbox.get("players") or {}
+    if not pmap:
+        return []
+    clr_keys = {_norm_player_key(c.get("name", "") if isinstance(c, dict) else str(c)) for c in (cleared_players or []) if c}
+    out_keys = set()
+    for o in (out_players or []):
+        nm = o.get("name", "") if isinstance(o, dict) else str(o)
+        ok = _norm_player_key(nm)
+        if ok and ok not in clr_keys:
+            out_keys.add(ok)
+    tdates = sorted(set(pbox.get("team_dates") or []))
+    recent3 = set(tdates[-3:]) if tdates else set()
+
+    vacated_ppg = 0.0
+    rows = []
+    for pk, pv in pmap.items():
+        gl = pv.get("games") or []
+        if not gl:
+            continue
+        gp = float(len(gl))
+        ppg = sum(x[2] for x in gl) / gp
+        if pk in out_keys:
+            vacated_ppg += ppg
+            continue
+        mpg = sum(x[1] for x in gl) / gp
+        rpg = float(pv.get("tot_reb", 0.0) or 0.0) / gp
+        apg = float(pv.get("tot_ast", 0.0) or 0.0) / gp
+        tpm_pg = float(pv.get("tot_3pm", 0.0) or 0.0) / gp
+        p3 = _player_p3_over15(gl, 15.0)
+        l3_ppg = float(p3) if p3 is not None else ppg
+        gl_sorted = sorted(gl, key=lambda x: str(x[0]))
+        l5_gl = gl_sorted[-5:]
+        fib_w = [13.0, 8.0, 5.0, 3.0, 2.0][:len(l5_gl)]
+        w_sum = max(1.0, sum(fib_w))
+        fib5_ppg = sum(float(g_x[2]) * w for g_x, w in zip(reversed(l5_gl), fib_w)) / w_sum
+        fib5_mpg = sum(float(g_x[1]) * w for g_x, w in zip(reversed(l5_gl), fib_w)) / w_sum
+        raw_f5_rat = (fib5_ppg / ppg) if ppg > 2.0 else 1.0
+        f5_shrink = len(l5_gl) / (len(l5_gl) + 1.5)
+        fib5_form_ratio = clamp(1.0 + (raw_f5_rat - 1.0) * f5_shrink, 0.72, 1.32)
+        pts_vals = [x[2] for x in gl_sorted]
+        var_pts = (sum((x - ppg) ** 2 for x in pts_vals) / max(1, len(pts_vals) - 1)) if len(pts_vals) >= 3 else max(18.0, (ppg * 0.35) ** 2)
+        st_ratio = float(pv.get("starter_games", 0)) / gp
+        rec_active = 1 if (not recent3 or any(x[0] in recent3 for x in gl)) else 0
+        rows.append((
+            rec_active, st_ratio >= 0.45, float(pv.get("starter_games", 0)), mpg, ppg,
+            {
+                "pos": pv.get("pos") or "G/F", "name": pv.get("display") or pk.title(),
+                "gp": int(gp), "mpg": round(mpg, 1), "ppg": round(ppg, 1),
+                "rpg": round(rpg, 1), "apg": round(apg, 1), "tpm_pg": round(tpm_pg, 1),
+                "l3_ppg": round(l3_ppg, 1), "fib5_ppg": round(fib5_ppg, 1),
+                "fib5_mpg": round(fib5_mpg, 1), "fib5_form_ratio": round(fib5_form_ratio, 3),
+                "l5_pts": [round(float(g_x[2]), 1) for g_x in l5_gl],
+                "var_pts": round(max(12.0, var_pts), 1),
+                "book_props": {},
+            },
+        ))
+    rows.sort(key=lambda x: (x[0], x[1], x[2], x[3], x[4]), reverse=True)
+    top8 = [r[5] for r in rows[:8]]
+    tot_ppg = max(1.0, sum(x["ppg"] for x in top8))
+    # Redistribute 65% of vacated OUT-player scoring proportionally across remaining active rotation
+    boost_mult = clamp(1.0 + (0.65 * vacated_ppg) / tot_ppg, 1.0, 1.25) if vacated_ppg >= 3.0 else 1.0
+    out_list = []
+    for idx, p in enumerate(top8):
+        rec_p = dict(p)
+        rec_p["starter"] = (idx < 5)
+        rec_p["slot"] = rec_p["pos"] if idx < 5 else f"{idx + 1}M"
+        if boost_mult > 1.0:
+            rec_p["ppg"] = round(rec_p["ppg"] * boost_mult, 1)
+            rec_p["l3_ppg"] = round(rec_p["l3_ppg"] * boost_mult, 1)
+            rec_p["fib5_ppg"] = round(rec_p["fib5_ppg"] * boost_mult, 1)
+            rec_p["vacated_boost"] = True
+        rec_p["pts_share"] = round(rec_p["ppg"] / max(1.0, tot_ppg * boost_mult), 3)
+        out_list.append(rec_p)
+    return out_list
 
 
 def _fetch_recent_espn_schedule_dates(now_utc=None, days_back=6):
@@ -1577,6 +1663,7 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
                 "tpar_def": (opp["tpa"] / opp["fga"]) * 100.0,
                 "efg_pct": ((me["fgm"] + 0.5 * me["tpm"]) / me["fga"]) * 100.0,
                 "ftr": (me["fta"] / me["fga"]) * 100.0,
+                "tpar": (me["tpa"] / me["fga"]) * 100.0,
                 "ftm": me["ftm"], "fta": me["fta"],
                 "tpm": me["tpm"], "tpa": me["tpa"],
                 "off_sec": off_avg_sec, "def_sec": def_avg_sec,
@@ -1702,6 +1789,7 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
         oreb_pct = round(sum(w * g["oreb_pct"] for g, w in zip(gl, wl)) / ws, 1)
         dreb_pct = round(sum(w * g["dreb_pct"] for g, w in zip(gl, wl)) / ws, 1)
         efg_pct = round(sum(w * g["efg_pct"] for g, w in zip(gl, wl)) / ws, 1)
+        three_pt_rate = round(sum(w * g["tpar"] for g, w in zip(gl, wl)) / ws, 1)
 
         # PBP Clutch Free Throw Factor & Closer Matrix (final 5:00 + OT, margin <= 8)
         c_ftm = sum(g["c_ftm"] for g in gl)
@@ -1774,6 +1862,11 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
             out_players=(ov.get("out_players") if ov.get("out_players") is not None else ov.get("out")),
             cleared_players=(ov.get("cleared_players") if ov.get("cleared_players") is not None else ov.get("cleared")),
         )
+        dv_players = build_ncaab_davinci_players(
+            team_pbox,
+            out_players=(ov.get("out_players") if ov.get("out_players") is not None else ov.get("out")),
+            cleared_players=(ov.get("cleared_players") if ov.get("cleared_players") is not None else ov.get("cleared")),
+        )
 
         rec = {
             "name": nk, "display_name": disp, "code": ab, "conference": conf,
@@ -1781,7 +1874,7 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
             "adj_o": adj_o, "adj_d": adj_d, "net_rtg": net_rtg,
             "rating_100": rating_to_100(net_rtg, scale=18.0),
             "pace_poss": pace_poss, "off_sec_poss": off_sec, "def_sec_poss": def_sec,
-            "efg_pct": efg_pct, "ftr": ftr,
+            "efg_pct": efg_pct, "ftr": ftr, "three_pt_rate": three_pt_rate,
             "stl_pct": stl_pct, "blk_pct": blk_pct, "net_tov_pct": net_tov_pct, "ft_pct": ft_pct,
             "clutch_ft_pct": clutch_ft_pct, "clutch_fta": c_fta,
             "clutch_margin": clutch_margin, "clutch_tov": clutch_tov, "h2_surge": h2_surge,
@@ -1800,6 +1893,7 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
             "star_out_lock": bool(ov.get("star_out_lock", False)),
             "starting_lineup": st_names,
             "forensic_lineup": f_lineup,
+            "davinci_players": dv_players,
             "recent_play_dates": sorted(set([g["dt"] for g in gl if g["dt"]]) | (team_play_dates.get(ab) or team_play_dates.get(nk) or set())),
             **home_meta,
         }
@@ -1809,8 +1903,16 @@ def build_live_ncaab_state(season=None, cutoff_date=None, roster_overrides=None)
             by_code[ab] = rec
 
     ranked.sort(key=lambda r: r["net_rtg"], reverse=True)
+    _n_di = len(ranked)
     for idx, rec in enumerate(ranked, 1):
         rec["power_rank"] = idx
+        rec["def_pool_size"] = _n_di
+    for idx, rec in enumerate(sorted(ranked, key=lambda r: r["adj_o"], reverse=True), 1):
+        rec["off_rank"] = idx
+    for idx, rec in enumerate(sorted(ranked, key=lambda r: r["adj_d"]), 1):
+        rec["def_rank"] = idx
+    for idx, rec in enumerate(sorted(ranked, key=lambda r: r["pace_poss"], reverse=True), 1):
+        rec["pace_rank"] = idx
 
     save_venue_cache()
     if ranked:
@@ -1880,6 +1982,13 @@ def apply_ncaab_overrides_to_state(ncaab_state, roster_overrides=None):
         if _st_n:
             rec["starting_lineup"] = _st_n
             rec["forensic_lineup"] = _fl_u
+        _dv_u = build_ncaab_davinci_players(
+            team_pbox,
+            out_players=(ov.get("out_players") if ov.get("out_players") is not None else ov.get("out")),
+            cleared_players=(ov.get("cleared_players") if ov.get("cleared_players") is not None else ov.get("cleared")),
+        )
+        if _dv_u:
+            rec["davinci_players"] = _dv_u
         applied += 1
     if applied:
         print(f"[ncaab_core_engine v338.1 Breaking Wire] Applied live roster/clearance overrides to {applied} D-I team(s).", flush=True)

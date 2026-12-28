@@ -567,6 +567,8 @@ def parse_ncaa_roster_overrides(roster_overrides=None, ref_date=None):
             "qb_verified_recent": bool(entry.get("qb_verified_recent", False)),
             "roster_optout_pts": round(clamp(float(entry.get("roster_optout_pts", 0.0) or 0.0), -8.0, 0.0), 2),
             "non_qb_optout_count": int(entry.get("non_qb_optout_count", 0) or 0),
+            "qb_out_name": str(entry.get("qb_out_name") or "").strip(),
+            "optout_players": list(entry.get("optout_players") or []),
             "total_delta_pts": round(clamp(float(entry["total_delta_pts"]), -6.5, 2.5), 2) if entry.get("total_delta_pts") not in (None, "") else None,
             "hc_changed": bool(entry.get("hc_changed", False)),
             "lt_or_rb_pass_pro_out": bool(entry.get("lt_or_rb_pass_pro_out", False)),
@@ -711,6 +713,7 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
         adv_by_gt[(gid, tid)] = {
             "plays": fval(r, "scrimmageplays"),
             "epa_pp": fval(r, "epaperplay"),
+            "pass_epa_pp": fval(r, "epapassingperplay"),
             "rush_epa_pp": fval(r, "eparushingperplay"),
             "st_epa": fval(r, "epaspecialteams", "epasp"),
             "stuff_rate": fval(r, "rushingstuffrate"),
@@ -728,7 +731,9 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
         pa = float(ps[1]) if (len(ps) >= 2 and ps[1].strip().isdigit()) else 0.0
         pl = (ra + pa) if (25 <= ra + pa <= 130) else 68.5
         tos = fval(r, "turnovers", default=0.0) or 0.0
-        box_by_gt[(gid, tid)] = {"plays": pl, "tos": tos}
+        _tot_rp = ra + pa
+        _prate = (pa / _tot_rp) if _tot_rp >= 20.0 else None
+        box_by_gt[(gid, tid)] = {"plays": pl, "tos": tos, "pass_att": pa, "rush_att": ra, "pass_rate": _prate}
 
     # Index talent & returning production by team_id (fallback team_name)
     talent_by_tid, talent_by_name = {}, {}
@@ -750,9 +755,9 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
             ret_by_tid[tid] = rv
 
     # Parse player_box for QB adjQBR/1-100, Kicker P3, RB/WR/DEF forensic lineup, and exact player_owner_map (zero team bleed for Bowl Wire!)
-    qb_agg = defaultdict(lambda: defaultdict(lambda: {"name": "", "att": 0.0, "yds": 0.0, "tds": 0.0, "ints": 0.0, "qbr_s": 0.0, "qbr_n": 0, "gids": set()}))
-    rb_agg = defaultdict(lambda: defaultdict(lambda: {"name": "", "car": 0.0, "yds": 0.0, "tds": 0.0, "gids": set()}))
-    rec_agg = defaultdict(lambda: defaultdict(lambda: {"name": "", "rec": 0.0, "yds": 0.0, "tds": 0.0, "pos": "WR", "gids": set()}))
+    qb_agg = defaultdict(lambda: defaultdict(lambda: {"name": "", "att": 0.0, "comp": 0.0, "yds": 0.0, "tds": 0.0, "ints": 0.0, "rush_yds": 0.0, "rush_car": 0.0, "rush_tds": 0.0, "qbr_s": 0.0, "qbr_n": 0, "gids": set(), "gm_pass": {}}))
+    rb_agg = defaultdict(lambda: defaultdict(lambda: {"name": "", "car": 0.0, "yds": 0.0, "tds": 0.0, "gids": set(), "gm_rush": {}}))
+    rec_agg = defaultdict(lambda: defaultdict(lambda: {"name": "", "rec": 0.0, "yds": 0.0, "tds": 0.0, "pos": "WR", "gids": set(), "gm_rec": {}}))
     def_agg = defaultdict(lambda: defaultdict(lambda: {"name": "", "tkl": 0.0, "sacks": 0.0, "tfl": 0.0, "ints": 0.0, "pd": 0.0, "pos": "DEF", "gids": set()}))
     k_logs = defaultdict(lambda: defaultdict(list))
     player_owner_map = {}
@@ -769,18 +774,24 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
             player_owner_map.setdefault(nk_p_sp, set()).add(t_code)
         cat = str(r.get("category") or "").strip().lower()
         comp_att = re.split(r"[-/]", str(r.get("completionspassingattempts") or ""))
+        comp_n = float(comp_att[0]) if (len(comp_att) >= 2 and comp_att[0].strip().isdigit()) else 0.0
         att = float(comp_att[1]) if (len(comp_att) >= 2 and comp_att[1].strip().isdigit()) else 0.0
         if att >= 1.0 or cat == "passing":
             q = qb_agg[tid][nk_p]
             q["name"] = anm
             q["att"] += att
-            q["yds"] += fval(r, "passingyards", default=0.0) or 0.0
+            q["comp"] += comp_n
+            _py_v = fval(r, "passingyards", default=0.0) or 0.0
+            q["yds"] += _py_v
             q["tds"] += fval(r, "passingtouchdowns", default=0.0) or 0.0
             q["ints"] += fval(r, "interceptions", default=0.0) or 0.0
             qbr = fval(r, "adjqbr")
             if qbr is not None and 0.0 <= qbr <= 100.0:
                 q["qbr_s"] += qbr; q["qbr_n"] += 1
-            if gid: q["gids"].add(gid)
+            if gid:
+                q["gids"].add(gid)
+                _gdt = (scores.get(gid) or {}).get("dt") or gid
+                q["gm_pass"][gid] = (_gdt, q["gm_pass"].get(gid, (_gdt, 0.0))[1] + _py_v)
         fg_s = re.split(r"[-/]", str(r.get("fieldgoalsmadefieldgoalattempts") or ""))
         xp_s = re.split(r"[-/]", str(r.get("extrapointsmadeextrapointattempts") or ""))
         fg_m = float(fg_s[0]) if (len(fg_s) >= 2 and fg_s[0].strip().isdigit()) else 0.0
@@ -795,13 +806,22 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
         raw_pos_p = str(r.get("athletepositionabbreviation") or r.get("position") or "").strip().upper()
         car_v = fval(r, "rushingattempts", "carries", default=0.0) or 0.0
         r_yds = fval(r, "rushingyards", default=0.0) or 0.0
+        if (car_v >= 1.0 or cat == "rushing") and (raw_pos_p == "QB" or nk_p in qb_agg[tid]):
+            q_r = qb_agg[tid][nk_p]
+            if not q_r["name"]: q_r["name"] = anm
+            q_r["rush_car"] += car_v
+            q_r["rush_yds"] += r_yds
+            q_r["rush_tds"] += (fval(r, "rushingtouchdowns", default=0.0) or 0.0)
         if (car_v >= 1.0 or cat == "rushing") and raw_pos_p != "QB":
             rb_e = rb_agg[tid][nk_p]
             rb_e["name"] = anm
             rb_e["car"] += car_v
             rb_e["yds"] += r_yds
             rb_e["tds"] += (fval(r, "rushingtouchdowns", default=0.0) or 0.0)
-            if gid: rb_e["gids"].add(gid)
+            if gid:
+                rb_e["gids"].add(gid)
+                _gdt = (scores.get(gid) or {}).get("dt") or gid
+                rb_e["gm_rush"][gid] = (_gdt, rb_e["gm_rush"].get(gid, (_gdt, 0.0))[1] + r_yds)
         rec_v = fval(r, "receptions", default=0.0) or 0.0
         rec_y = fval(r, "receivingyards", default=0.0) or 0.0
         if rec_v >= 1.0 or cat == "receiving":
@@ -812,7 +832,10 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
             re_e["tds"] += (fval(r, "receivingtouchdowns", default=0.0) or 0.0)
             if raw_pos_p in ("WR", "TE", "RB"):
                 re_e["pos"] = raw_pos_p
-            if gid: re_e["gids"].add(gid)
+            if gid:
+                re_e["gids"].add(gid)
+                _gdt = (scores.get(gid) or {}).get("dt") or gid
+                re_e["gm_rec"][gid] = (_gdt, re_e["gm_rec"].get(gid, (_gdt, 0.0))[1] + rec_y)
         tkl_v = fval(r, "totaltackles", "tackles", "solotackles", default=0.0) or 0.0
         sck_v = fval(r, "sacks", "defensivesacks", default=0.0) or 0.0
         tfl_v = fval(r, "tacklesforloss", default=0.0) or 0.0
@@ -874,6 +897,9 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
                 "net_st_epa": _dopt("st_epa"),
                 "net_line_yds": _dopt("line_yds"),
                 "net_stuff_rate": _dopt("stuff_rate", rev=True),  # Opponent stuffed MORE minus my stuff = my trench edge
+                "pass_rate": mb.get("pass_rate"),
+                "def_pass_epa": oadv.get("pass_epa_pp"),
+                "def_rush_epa": oadv.get("rush_epa_pp"),
             })
 
     vf = [k for k, gl in gbf.items() if len(gl) >= 2]
@@ -968,6 +994,115 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
             st_l.append({"pos": "K1", "name": k_m["starter"], "meta": f"P3 {float(k_m.get('p3', 7.2)):.1f}"})
         return {"source": "sdv_player_box", "off": off_l, "ol": [], "def": def_l, "st": st_l}
 
+    def _build_ncaa_davinci_players(qb_m, q_dict, rbs, recs):
+        out_p = []
+        def _fib5_ncaa(gm_map, fallback, min_var):
+            pairs = sorted((gm_map or {}).values(), key=lambda x: str(x[0]))
+            vals = [float(x[1]) for x in pairs]
+            if not vals:
+                return round(fallback, 1), 1.0, round(fallback, 1), round(max(min_var, (fallback * 0.36) ** 2), 1), []
+            l3 = sum(vals[-3:]) / len(vals[-3:])
+            l5 = vals[-5:]
+            fib_w = [13.0, 8.0, 5.0, 3.0, 2.0][:len(l5)]
+            f5 = sum(v * w for v, w in zip(reversed(l5), fib_w)) / max(1.0, sum(fib_w))
+            raw_rat = (f5 / fallback) if fallback > 2.0 else 1.0
+            shrink = len(l5) / (len(l5) + 1.5)
+            f5_rat = clamp(1.0 + (raw_rat - 1.0) * shrink, 0.72, 1.32)
+            if len(vals) >= 3:
+                mu = sum(vals) / len(vals)
+                var_v = max(min_var, sum((v - mu) ** 2 for v in vals) / max(1, len(vals) - 1))
+            else:
+                var_v = max(min_var, (fallback * 0.36) ** 2)
+            return round(f5, 1), round(f5_rat, 3), round(l3, 1), round(var_v, 1), [round(v, 1) for v in l5]
+
+        qb_nm = str((qb_m or {}).get("starter") or "").strip()
+        qb_k = norm_name(qb_nm)
+        qd = (q_dict or {}).get(qb_k)
+        if not qd and q_dict:
+            qd = max(q_dict.values(), key=lambda x: x["att"])
+            if not qb_nm or qb_nm == "Unknown":
+                qb_nm = qd["name"]
+        if qb_nm and qb_nm != "Unknown":
+            if qd and len(qd["gids"]) >= 1:
+                gp = float(max(1, len(qd["gids"])))
+                py = qd["yds"] / gp
+                f5_y, f5_r, l3_y, v_y, l5_y = _fib5_ncaa(qd.get("gm_pass"), py, 2200.0)
+                out_p.append({
+                    "pos": "QB1", "role": "QB", "name": qb_nm, "gp": int(gp),
+                    "pass_yds_pg": round(py, 1), "pass_att_pg": round(qd["att"] / gp, 1),
+                    "comp_pg": round(qd["comp"] / gp, 1), "pass_td_pg": round(qd["tds"] / gp, 2),
+                    "int_pg": round(qd["ints"] / gp, 2), "car_pg": round(qd["rush_car"] / gp, 1),
+                    "rush_yds_pg": round(qd["rush_yds"] / gp, 1), "td_pg": round(qd["rush_tds"] / gp, 2),
+                    "var_yds": v_y, "l3_yds": l3_y,
+                    "fib5_yds": f5_y, "fib5_form_ratio": f5_r, "l5_yds": l5_y,
+                    "share": 1.0, "book_props": {},
+                })
+            else:
+                out_p.append({
+                    "pos": "QB1", "role": "QB", "name": qb_nm, "gp": 0,
+                    "pass_yds_pg": 225.0, "pass_att_pg": 31.0, "comp_pg": 19.5, "pass_td_pg": 1.60,
+                    "int_pg": 0.70, "car_pg": 5.5, "rush_yds_pg": 22.0, "td_pg": 0.25,
+                    "var_yds": 3400.0, "l3_yds": 225.0,
+                    "fib5_yds": 225.0, "fib5_form_ratio": 1.0, "l5_yds": [],
+                    "share": 1.0, "book_props": {},
+                })
+        qb_low = qb_nm.lower()
+        rb_list = [x for x in (rbs or {}).values() if x["name"].lower() != qb_low]
+        rb_list.sort(key=lambda x: (x["yds"], x["car"]), reverse=True)
+        tot_car = max(1.0, sum(x["car"] for x in rb_list))
+        for idx_r, item in enumerate(rb_list[:2], 1):
+            gp = float(max(1, len(item["gids"])))
+            ry = item["yds"] / gp
+            rec_hit = (recs or {}).get(norm_name(item["name"]))
+            rec_pg = (rec_hit["rec"] / gp) if rec_hit else 1.2
+            recy_pg = (rec_hit["yds"] / gp) if rec_hit else 10.0
+            td_pg = (item["tds"] + (rec_hit["tds"] if rec_hit else 0.0)) / gp
+            f5_y, f5_r, l3_y, v_y, l5_y = _fib5_ncaa(item.get("gm_rush"), ry, 260.0)
+            out_p.append({
+                "pos": f"RB{idx_r}", "role": "RB", "name": item["name"], "gp": int(gp),
+                "car_pg": round(item["car"] / gp, 1), "rush_yds_pg": round(ry, 1),
+                "tgts_pg": round(rec_pg * 1.35, 1), "rec_pg": round(rec_pg, 1), "rec_yds_pg": round(recy_pg, 1),
+                "td_pg": round(td_pg, 2), "carry_share": round(item["car"] / tot_car, 3),
+                "target_share": 0.09 if idx_r == 1 else 0.05,
+                "var_yds": v_y, "l3_yds": l3_y,
+                "fib5_yds": f5_y, "fib5_form_ratio": f5_r, "l5_yds": l5_y,
+                "book_props": {},
+            })
+        rec_list = [x for x in (recs or {}).values() if x["pos"] != "RB" and x["name"].lower() != qb_low]
+        rec_list.sort(key=lambda x: (x["yds"], x["rec"]), reverse=True)
+        tot_rec = max(1.0, sum(x["rec"] for x in rec_list))
+        wr_n = 0
+        te_n = 0
+        for item in rec_list:
+            is_te = (item["pos"] == "TE")
+            if is_te and te_n >= 1:
+                continue
+            if (not is_te) and wr_n >= 3:
+                continue
+            gp = float(max(1, len(item["gids"])))
+            rec_pg = item["rec"] / gp
+            recy_pg = item["yds"] / gp
+            if is_te:
+                te_n += 1
+                plbl, role_s = f"TE{te_n}", "TE"
+            else:
+                wr_n += 1
+                plbl, role_s = f"WR{wr_n}", "WR"
+            f5_y, f5_r, l3_y, v_y, l5_y = _fib5_ncaa(item.get("gm_rec"), recy_pg, 280.0)
+            out_p.append({
+                "pos": plbl, "role": role_s, "name": item["name"], "gp": int(gp),
+                "car_pg": 0.0, "rush_yds_pg": 0.0,
+                "tgts_pg": round(rec_pg * 1.45, 1), "rec_pg": round(rec_pg, 1), "rec_yds_pg": round(recy_pg, 1),
+                "td_pg": round(item["tds"] / gp, 2), "carry_share": 0.0,
+                "target_share": round(item["rec"] / tot_rec, 3),
+                "var_yds": v_y, "l3_yds": l3_y,
+                "fib5_yds": f5_y, "fib5_form_ratio": f5_r, "l5_yds": l5_y,
+                "book_props": {},
+            })
+            if wr_n >= 3 and te_n >= 1:
+                break
+        return out_p
+
     teams_by_code, teams_by_name, uniq = {}, {}, []
     qb_pool_for_rank = []
     for k in vf:
@@ -1046,6 +1181,10 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
             "line_yds_net": _wavg_opt(gl, "net_line_yds") or 0.0,
             "rush_epa_net": _wavg_opt(gl, "net_rush_epa") or 0.0,
             "st_epa_pg": _wavg_opt(gl, "net_st_epa") or 0.0,
+            "pass_rate": round(clamp(_wavg_opt(gl, "pass_rate") or 0.48, 0.14, 0.72), 4),
+            "rush_rate": round(1.0 - clamp(_wavg_opt(gl, "pass_rate") or 0.48, 0.14, 0.72), 4),
+            "def_pass_epa": round(_wavg_opt(gl, "def_pass_epa") or 0.0, 4),
+            "def_rush_epa": round(_wavg_opt(gl, "def_rush_epa") or 0.0, 4),
             "recent_surge": surge,
             "l4_power_pts": l4_power_pts,
             "l4_adj_net_epa": l4_adj_net_epa,
@@ -1055,6 +1194,7 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
             "returning_all": float(ret_val),
             "qb": qb_obj, "kicker": k_obj,
             "forensic_lineup": _build_ncaa_forensic_lineup(qb_obj, k_obj, rb_agg.get(tid), rec_agg.get(tid), def_agg.get(tid)),
+            "davinci_players": _build_ncaa_davinci_players(qb_obj, qb_agg.get(tid), rb_agg.get(tid), rec_agg.get(tid)),
         }
         uniq.append(rec)
         teams_by_name[k] = rec
@@ -1069,8 +1209,18 @@ def build_live_ncaa_state(season=2026, cutoff_date=None, roster_overrides=None):
         teams_by_name[t_k]["qb"]["pool_size"] = len(qb_pool_for_rank)
 
     uniq.sort(key=lambda r: r["power_pts"], reverse=True)
+    _n_fbs = len(uniq)
     for idx, rec in enumerate(uniq, 1):
         rec["power_rank"] = idx
+        rec["def_pool_size"] = _n_fbs
+    for idx, rec in enumerate(sorted(uniq, key=lambda r: r["adj_off_ppg"], reverse=True), 1):
+        rec["off_rank"] = idx
+    for idx, rec in enumerate(sorted(uniq, key=lambda r: r["adj_def_ppg"]), 1):
+        rec["def_rank"] = idx
+    for idx, rec in enumerate(sorted(uniq, key=lambda r: (r.get("def_pass_epa", 0.0), r["adj_def_ppg"])), 1):
+        rec["def_pass_rank"] = idx
+    for idx, rec in enumerate(sorted(uniq, key=lambda r: (r.get("def_rush_epa", 0.0), -r.get("stuff_rate_net", 0.0))), 1):
+        rec["def_rush_rank"] = idx
 
     state = {
         "engine_version": ENGINE_VERSION_NCAA,

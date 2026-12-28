@@ -2004,7 +2004,7 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
                 "neutral_site": g["neutral_site"], "sightline_type": g["sightline_type"],
                 "environmental_payload": g.get("environmental_payload") or {},
                 "circadian_payload": g.get("circadian_payload") or {},
-                "team_telemetry": g.get("team_telemetry") or {},
+                "team_telemetry": {k: {tk: tv for tk, tv in (v or {}).items() if tk != "davinci_players"} for k, v in (g.get("team_telemetry") or {}).items()},
                 "v250_model": vm,
             },
         }
@@ -2610,7 +2610,50 @@ def fetch_auto_hoops_roster_transactions(now_utc=None, active_teams=None, player
     return cleaned
 
 
-def build_hoops_payload(free_only=False):
+def pull_live_hoops_book_props(odds_event_id, players_list):
+    """Phase 2 Optional Live Sportsbook Player Prop Hook for Men's CBB (DEFAULT OFF = $0 credits).
+    Flip on via `--props` or `DIXPIX_PULL_PLAYER_PROPS=1` when using a 20K+ Odds API key."""
+    if not odds_event_id or not players_list:
+        return players_list
+    if str(odds_event_id).startswith(("espn_", "thescore_")):
+        return players_list
+    api_key = next((k for _, k in ODDS_API_KEYS if k and k != "PASTE_YOUR_API_KEY_HERE"), "")
+    if not api_key:
+        return players_list
+    markets = "player_points,player_rebounds,player_assists,player_threes"
+    url = f"https://api.the-odds-api.com/v4/sports/basketball_ncaab/events/{odds_event_id}/odds?apiKey={api_key}&regions=us&markets={markets}&oddsFormat=american"
+    try:
+        r = requests.get(url, headers=HEADERS, timeout=10)
+        if r.status_code != 200:
+            return players_list
+        bks = (r.json() or {}).get("bookmakers") or []
+        pref = {"draftkings": 0, "fanduel": 1, "betmgm": 2, "caesars": 3}
+        bks.sort(key=lambda b: pref.get(str(b.get("key") or "").lower(), 50))
+        by_nm = {re.sub(r"[^a-z0-9 ]", "", str(p.get("name") or "").lower()).strip(): p for p in players_list if p.get("name")}
+        for bk in bks:
+            bk_nm = str(bk.get("title") or bk.get("key") or "Book")
+            for mk in (bk.get("markets") or []):
+                mkey = str(mk.get("key") or "")
+                for o in (mk.get("outcomes") or []):
+                    desc = re.sub(r"[^a-z0-9 ]", "", str(o.get("description") or "").lower()).strip()
+                    p_hit = by_nm.get(desc)
+                    if not p_hit:
+                        continue
+                    bp = p_hit.setdefault("book_props", {})
+                    slot = bp.setdefault(mkey, {"book": bk_nm})
+                    nm_o = str(o.get("name") or "").lower()
+                    if o.get("point") is not None:
+                        slot["line"] = float(o["point"])
+                    if nm_o == "over":
+                        slot["over_odds"] = int(round(float(o.get("price", -110))))
+                    elif nm_o == "under":
+                        slot["under_odds"] = int(round(float(o.get("price", -110))))
+    except Exception:
+        pass
+    return players_list
+
+
+def build_hoops_payload(free_only=False, pull_props=False):
     now_utc = datetime.now(timezone.utc)
     now_iso = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
     season_yr = ncaab.current_cbb_season(now_utc)
@@ -3037,6 +3080,8 @@ def build_hoops_payload(free_only=False):
             })
 
         ht, at = ev["home_tel"], ev["away_tel"]
+        if pull_props and not free_only and og.get("id"):
+            pull_live_hoops_book_props(og.get("id"), (ht.get("davinci_players") or []) + (at.get("davinci_players") or []))
         games_slate.append({
             "game_id": game_id,
             "league": "NCAAB",
@@ -3071,6 +3116,9 @@ def build_hoops_payload(free_only=False):
                 "home": {
                     "games_played": ht.get("games_played", 0),
                     "adj_o": ht["adj_o"], "adj_d": ht["adj_d"], "net_rtg": ht["net_rtg"],
+                    "three_pt_rate": ht.get("three_pt_rate", 36.0),
+                    "off_rank": ht.get("off_rank"), "def_rank": ht.get("def_rank"),
+                    "pace_rank": ht.get("pace_rank"), "def_pool_size": ht.get("def_pool_size", 364),
                     "rating_100": ht.get("rating_100", 50.0), "power_rank": ht.get("power_rank", 180),
                     "poll_rank": ht.get("poll_rank"), "conference": ht.get("conference", ""),
                     "pace_poss": ht["pace_poss"], "off_sec_poss": ht.get("off_sec_poss", 17.5), "def_sec_poss": ht.get("def_sec_poss", 17.5),
@@ -3092,11 +3140,15 @@ def build_hoops_payload(free_only=False):
                     "hc_changed": ht.get("hc_changed", False), "star_out_lock": ht.get("star_out_lock", False),
                     "starting_lineup": list(ht.get("starting_lineup") or []),
                     "forensic_lineup": ht.get("forensic_lineup") or {"source": "sdv_player_box", "starters": [], "bench": []},
+                    "davinci_players": [dict(x) for x in (ht.get("davinci_players") or [])],
                     "rotowire_wire": list(hoops_rw_by_key.get(canon_hoops_name(eval_home_name)) or []),
                 },
                 "away": {
                     "games_played": at.get("games_played", 0),
                     "adj_o": at["adj_o"], "adj_d": at["adj_d"], "net_rtg": at["net_rtg"],
+                    "three_pt_rate": at.get("three_pt_rate", 36.0),
+                    "off_rank": at.get("off_rank"), "def_rank": at.get("def_rank"),
+                    "pace_rank": at.get("pace_rank"), "def_pool_size": at.get("def_pool_size", 364),
                     "rating_100": at.get("rating_100", 50.0), "power_rank": at.get("power_rank", 180),
                     "poll_rank": at.get("poll_rank"), "conference": at.get("conference", ""),
                     "pace_poss": at["pace_poss"], "off_sec_poss": at.get("off_sec_poss", 17.5), "def_sec_poss": at.get("def_sec_poss", 17.5),
@@ -3118,6 +3170,7 @@ def build_hoops_payload(free_only=False):
                     "hc_changed": at.get("hc_changed", False), "star_out_lock": at.get("star_out_lock", False),
                     "starting_lineup": list(at.get("starting_lineup") or []),
                     "forensic_lineup": at.get("forensic_lineup") or {"source": "sdv_player_box", "starters": [], "bench": []},
+                    "davinci_players": [dict(x) for x in (at.get("davinci_players") or [])],
                     "rotowire_wire": list(hoops_rw_by_key.get(canon_hoops_name(eval_away_name)) or []),
                 },
             },
@@ -3437,9 +3490,11 @@ def main():
     parser = argparse.ArgumentParser(description="DixPix Men's CBB Isolated Live Scraper (v337.5 — theScore + ESPN ML + Free-Odds Mode)")
     parser.add_argument("--once", action="store_true", help="Run a single scrape/grade pass and exit (default for GitHub Actions).")
     parser.add_argument("--free-odds", action="store_true", help="Skip The Odds API ($0 credits) and run on theScore + ESPN Moneylines.")
+    parser.add_argument("--props", action="store_true", help="Optional Phase 2: Pull live Odds API player props into davinci_players.book_props (default OFF = $0).")
     parser.add_argument("--daemon", action="store_true", help="Run continuously every 4 hours.")
     args = parser.parse_args()
     free_mode = bool(args.free_odds) or (os.environ.get("DIXPIX_FREE_ODDS_ONLY", "").strip().lower() in ("1", "true", "yes"))
+    pull_props_mode = bool(args.props) or (os.environ.get("DIXPIX_PULL_PLAYER_PROPS", "").strip().lower() in ("1", "true", "yes"))
 
     if args.daemon:
         print("=========================================================")
@@ -3448,7 +3503,7 @@ def main():
         print("=========================================================")
         while True:
             try:
-                payload = build_hoops_payload(free_only=free_mode)
+                payload = build_hoops_payload(free_only=free_mode, pull_props=pull_props_mode)
                 write_atomic_json(payload)
                 si = payload["slate_info"]
                 print(f"[SUCCESS] Wrote {HOOPS_DATA_FILE}: {si['games_active']} active games | {si['teams_rated']} D-I teams | Key: {si['odds_api_key_slot']} ({si['odds_api_credits_remaining']}) | theScore: {si['thescore_events_synced']}g ({si['thescore_open_close_matched']} w/steam)")
@@ -3456,7 +3511,7 @@ def main():
                 print(f"[ERROR] Hoops daemon pass failed: {e}")
             time.sleep(POLL_INTERVAL_SECONDS)
     else:
-        payload = build_hoops_payload(free_only=free_mode)
+        payload = build_hoops_payload(free_only=free_mode, pull_props=pull_props_mode)
         write_atomic_json(payload)
         si = payload["slate_info"]
         print(f"[SUCCESS] Wrote {HOOPS_DATA_FILE}: {si['games_active']} active games | {si['teams_rated']} D-I teams | Key: {si['odds_api_key_slot']} ({si['odds_api_credits_remaining']}) | theScore: {si['thescore_events_synced']}g ({si['thescore_open_close_matched']} w/steam)")
