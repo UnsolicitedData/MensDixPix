@@ -1,5 +1,5 @@
 /**
- * DIXPIX DAVINCI GAME-SCRIPT & CORRELATED PROP ENGINE (v1.2 — 4-STAGE FIB5 AUTO-TUNED · 100% ISOLATED FROM TIP & BALLS DEEP)
+ * DIXPIX DAVINCI GAME-SCRIPT & CORRELATED PROP ENGINE (v1.3 — DAMPENED TANH STACK + RB/WR COMMITTEE CONSERVATION + VARIANCE FLOORS + LIVE CORRELATED STATS · 100% ISOLATED FROM TIP & BALLS DEEP)
  * =================================================================================================
  * Strictly pure, stateless computation module invoked ONLY when AppState.activeMode === "davinci".
  * Zero mutations to AppState.flagshipFivePack, AppState.porkysFivePack, HoopsState packs, or Ledger.
@@ -73,6 +73,12 @@
         const p = clamp(prob, 0.05, 0.95);
         if (p >= 0.5) return Math.round(-100 * p / (1.0 - p));
         return Math.round(100 * (1.0 - p) / p);
+    }
+
+    // Smooth tanh soft-cap: prevents stacked Fib5 + DefRank + O/D levers from compounding past empirical bounds
+    function softStackMult(dFib, dDef, dOvd, cap = 0.16) {
+        const rawDelta = Number(dFib || 0) + Number(dDef || 0) + Number(dOvd || 0);
+        return 1.0 + cap * Math.tanh(rawDelta / Math.max(0.05, cap));
     }
 
     // =========================================================================
@@ -577,11 +583,11 @@
             return Math.max(1, Math.min(poolN, Math.round(pct * poolN)));
         };
 
-        // 4-STAGE PER-PLAYER CASCADE (with team-volume conservation & real Run/Pass elasticity):
-        //   Stage 1 (F_fib5_opp): Player Fib-5 [13,8,5,3,2] recent form vs immediate opponent def rank & avg
-        //   Stage 2 (F_p_vs_d)  : Player vs positional defense (WR->d_wrout, Slot/TE->d_midte, RB->d_rush/d_stf/d_rbchk, QB->d_pres+passD)
-        //   Stage 3 (F_o_vs_d)  : Team Offense (adj_off_ppg, o_sr, off_rank) vs Opponent Defense (adj_def_ppg, d_sr, def_rank)
-        //   Stage 4 (F_script_RP): Team actual Run/Pass ratio bent dynamically by Margin & Total sliders + M7 wind + M11 hypoxia
+        // 4-STAGE PER-PLAYER CASCADE (v1.3 — DAMPENED TANH SOFT-CAP + TOP-DOWN RB/WR COMMITTEE CONSERVATION):
+        //   Stage 1 (F_fib5)     : Player Fib-5 [13,8,5,3,2] recent form (58% shrunk toward season mean, ±6% clamp)
+        //   Stage 2 (F_p_vs_d)   : Player vs positional defense (±8% clamp; trailing 58%+ pass script halves negative PassD on QBs)
+        //   Stage 3 (F_o_vs_d)   : Team Offense vs Opponent Defense macro (±9% clamp), combined via tanh soft-cap (zero double-stacking)
+        //   Stage 4 (F_script_RP): Team Run/Pass ratio bent by Margin & Total sliders + Top-Down RB1/RB2 & Target Share conservation
         function projectTeam(teamCode, oppCode, tel, oppTel, impliedPts, teamMargin, isAway) {
             const roster = extractFootballTeamPlayers(teamCode, tel, isNcaa);
             const lgAvg = isNcaa ? 26.5 : 22.5;
@@ -591,33 +597,31 @@
             const oppDefRank = inferRank(oppTel.def_rank, poolN, oppDefPpg, lgAvg, true);
             const oppPassRank = inferRank(oppTel.def_pass_rank, poolN, oppDefPpg + Number(oppTel.d_wrout || oppTel.def_pass_epa || 0) * 18.0, lgAvg, true);
             const oppRushRank = inferRank(oppTel.def_rush_rank, poolN, oppDefPpg + Number(oppTel.d_rush || oppTel.def_rush_epa || 0) * 20.0, lgAvg, true);
-            // Normalized opponent softness: >0 = weak defense (#25-#32 NFL / #100-#136 NCAA), <0 = elite defense (#1-#8)
             const oppDefSoft = clamp(((oppDefRank - (poolN / 2.0)) / (poolN / 2.0)), -1.0, 1.0);
             const oppPassSoft = clamp(((oppPassRank - (poolN / 2.0)) / (poolN / 2.0)), -1.0, 1.0);
             const oppRushSoft = clamp(((oppRushRank - (poolN / 2.0)) / (poolN / 2.0)), -1.0, 1.0);
 
-            // Stage 3: Team Offense vs Opponent Defense macro multiplier
-            const offRatio = clamp(baseOffPpg / lgAvg, 0.78, 1.28);
-            const defRatio = clamp(oppDefPpg / lgAvg, 0.80, 1.24);
-            const srEdge = (Number(tel.o_sr || 0) + Number(oppTel.d_sr || 0)) * 0.55;
-            const fOffVsDef = clamp(Math.pow(offRatio * defRatio, 0.34) * (1.0 + clamp(srEdge, -0.06, 0.06)), 0.86, 1.18);
+            // Stage 3: Dampened Team Offense vs Opponent Defense (±9% clamp; no compounding with Stage 2)
+            const offRatio = clamp(baseOffPpg / lgAvg, 0.80, 1.24);
+            const defRatio = clamp(oppDefPpg / lgAvg, 0.82, 1.22);
+            const srEdge = (Number(tel.o_sr || 0) + Number(oppTel.d_sr || 0)) * 0.40;
+            const fOffVsDef = clamp(Math.pow(offRatio * defRatio, 0.24) * (1.0 + clamp(srEdge, -0.04, 0.04)), 0.91, 1.09);
 
             // Stage 4: Actual Team Run/Pass Ratio + Slider Script Elasticity
             const basePassRate = clamp(Number(tel.pass_rate !== undefined ? tel.pass_rate : (isNcaa ? 0.48 : 0.56)), 0.16, 0.74);
             const baseRushRate = 1.0 - basePassRate;
-            const volFactor = clamp(impliedPts / baseOffPpg, 0.64, 1.48);
+            const volFactor = clamp(impliedPts / baseOffPpg, 0.68, 1.40);
             const sackTrauma = Boolean(tel.lt_or_rb_pass_pro_out);
             const hypoxiaMult = isAway ? zone7RoadDrag : 1.0;
             const secEdge = Number(ub.wr_te_rb_vs_sec_pts || 0) * (isAway ? -1 : 1);
-            const secBoost = clamp(1.0 + secEdge * 0.022, 0.91, 1.11);
+            const secBoost = clamp(1.0 + secEdge * 0.014, 0.94, 1.06);
             const topStarvation = (teamMargin <= -10.0);
 
-            // Margin bends actual Run/Pass rate around the team's true baseline identity (not a flat 54/46!)
-            const passRateShift = clamp((-teamMargin * calMarginSlope) - (1.0 - windPassTrim) * 0.32, -0.18, 0.18);
+            const passRateShift = clamp((-teamMargin * calMarginSlope) - (1.0 - windPassTrim) * 0.30, -0.18, 0.18);
             const effPassRate = clamp(basePassRate + passRateShift, 0.18, 0.78);
             const effRushRate = 1.0 - effPassRate;
-            const passAttTilt = clamp((effPassRate / Math.max(0.16, basePassRate)) * Math.pow(volFactor, 0.20) * windPassTrim, 0.68, 1.44);
-            const rushAttTilt = clamp((effRushRate / Math.max(0.22, baseRushRate)) * Math.pow(volFactor, 0.22) * windRushBoost, 0.64, 1.42);
+            const passAttTilt = clamp((effPassRate / Math.max(0.16, basePassRate)) * Math.pow(volFactor, 0.18) * windPassTrim, 0.72, 1.38);
+            const rushAttTilt = clamp((effRushRate / Math.max(0.22, baseRushRate)) * Math.pow(volFactor, 0.20) * windRushBoost, 0.68, 1.38);
             const passSharePct = Math.round(effPassRate * 100);
             const rushSharePct = 100 - passSharePct;
 
@@ -630,21 +634,53 @@
             const oppDPresZ = Number(oppTel.d_pres_z || 0);
             const oppHavoc = Number(oppTel.havoc_ratio || 1.0);
 
-            // Helper: Stage 1 Fib-5 recent form vs opponent rank & average
+            // Stage 1: Pure Fib-5 recent form (shrunk toward season mean, ±6% clamp — opponent rank lives ONLY in Stage 2!)
             const calcStage1Fib5 = (p, seasonBase, isRushRole) => {
                 const rawRat = Number(p.fib5_form_ratio !== undefined
                     ? p.fib5_form_ratio
                     : ((p.fib5_yds && seasonBase > 2) ? (p.fib5_yds / seasonBase) : ((p.l3_yds && seasonBase > 2) ? (p.l3_yds / seasonBase) : 1.0)));
-                const fibForm = clamp(1.0 + (rawRat - 1.0) * 0.55, 0.84, 1.18);
-                const oppSoft = isRushRole ? (0.55 * oppRushSoft + 0.45 * oppDefSoft) : (0.55 * oppPassSoft + 0.45 * oppDefSoft);
-                const oppRankMult = clamp(1.0 + oppSoft * 0.075, 0.92, 1.09);
+                const fibForm = clamp(1.0 + (rawRat - 1.0) * 0.42, 0.94, 1.06);
                 return {
-                    mult: clamp(fibForm * oppRankMult, 0.82, 1.24),
                     fibForm,
-                    oppRankMult,
                     oppRk: isRushRole ? oppRushRank : oppPassRank
                 };
             };
+
+            // Pre-compute active RB committee shares so RB1/RB2 share the true team RB pool cleanly
+            const activeRbs = roster.filter(p => String(p.role || "").toUpperCase() === "RB");
+            const qbRaw = roster.find(p => String(p.role || "").toUpperCase() === "QB") || null;
+            const qbBaseCar = qbRaw ? clamp(Number(qbRaw.car_pg || (isNcaa ? 5.5 : 3.6)), 1.0, 14.0) : 3.6;
+            const baseRbCarSum = activeRbs.reduce((s, r) => s + Math.max(1.5, Number(r.car_pg || (r.carry_share ? r.carry_share * 24 : 8.0))), 0);
+            const teamBasePlays = clamp(Number(tel.pace_pg || (isNcaa ? 68.5 : 62.5)), 52.0, 82.0);
+            const teamProjPlays = Number(clamp(teamBasePlays * Math.pow(volFactor, 0.24), 48.0, 86.0).toFixed(1));
+            const nonRbRushShare = clamp((qbBaseCar + 1.4) / Math.max(18.0, baseRbCarSum + qbBaseCar + 1.4), 0.11, 0.28);
+
+            // Normalize RB committee share weights across active backs (uses carry_share if provided, else car_pg)
+            const rbRawWeights = activeRbs.map((r, i) => {
+                const cs = Number(r.carry_share || 0);
+                const cp = Number(r.car_pg || 0);
+                if (cs > 0.04) return cs;
+                if (cp > 0.5) return cp;
+                return i === 0 ? 0.58 : (i === 1 ? 0.30 : 0.12);
+            });
+            const rbWeightSum = rbRawWeights.reduce((s, w) => s + w, 0) || 1.0;
+            const rbShareByName = new Map();
+            activeRbs.forEach((r, i) => {
+                let sh = rbRawWeights[i] / rbWeightSum;
+                // If only 1 RB exists in sparse roster fallback, prevent 100% bellcow assumption (cap at 0.72 of RB pool)
+                if (activeRbs.length === 1) sh = clamp(Number(r.carry_share || 0.66), 0.52, 0.74);
+                rbShareByName.set(normKey(r.name), Number(sh.toFixed(3)));
+            });
+            const rbSplitLabel = activeRbs.length >= 2
+                ? activeRbs.slice(0, 2).map(r => {
+                    const last = String(r.name || "RB").split(/\s+/).slice(-1)[0];
+                    const pct = Math.round((rbShareByName.get(normKey(r.name)) || 0.5) * 100);
+                    return `${last} ${pct}%`;
+                }).join(" / ")
+                : (activeRbs.length === 1 ? `${String(activeRbs[0].name || "RB1").split(/\s+/).slice(-1)[0]} ${Math.round((rbShareByName.get(normKey(activeRbs[0].name)) || 0.66) * 100)}%` : "Committee");
+            const rbCommitteeTag = activeRbs.length >= 2
+                ? `RB1 ${Math.round((rbShareByName.get(normKey(activeRbs[0].name)) || 0.55) * 100)}%/RB2 ${Math.round((rbShareByName.get(normKey(activeRbs[1].name)) || 0.35) * 100)}%`
+                : `RB1 ${Math.round((activeRbs[0] ? (rbShareByName.get(normKey(activeRbs[0].name)) || 0.66) : 0.66) * 100)}%`;
 
             let qbProj = null;
             const skillProjs = [];
@@ -654,78 +690,134 @@
                 const posLbl = String(p.pos || role).toUpperCase();
                 if (role === "QB") {
                     const st1 = calcStage1Fib5(p, p.pass_yds_pg || 225, false);
-                    const presDrag = clamp(1.0 - (oppDPresZ * 0.025) - ((oppHavoc - 1.0) * 0.08), 0.90, 1.08);
-                    const passDefMod = clamp(1.0 + (oppDWrout * 0.35 + oppDMidte * 0.25) + (oppPassSoft * 0.055), 0.88, 1.14);
-                    const fPvsD = clamp(passDefMod * presDrag * secBoost * (sackTrauma ? 0.93 : 1.0), 0.84, 1.16);
-                    const fScript = clamp((0.50 * volFactor + 0.50 * passAttTilt) * hypoxiaMult, 0.66, 1.42);
-                    const totalMult = clamp(st1.mult * fPvsD * Math.pow(fOffVsDef, 0.55) * fScript, 0.62, 1.48);
+                    const presDrag = clamp(1.0 - (oppDPresZ * 0.018) - ((oppHavoc - 1.0) * 0.05), 0.94, 1.05);
+                    const rawPassDef = clamp(1.0 + (oppDWrout * 0.24 + oppDMidte * 0.18) + (oppPassSoft * 0.050), 0.92, 1.08);
+                    let fPvsD = clamp(rawPassDef * presDrag * secBoost * (sackTrauma ? 0.95 : 1.0), 0.92, 1.08);
+                    // Trailing-script volume override: high dropback volume (pass rate >= 58% or trailing >= 4) halves negative PassD drag on QB yards
+                    if (fPvsD < 1.0 && (effPassRate >= 0.58 || teamMargin <= -4.0)) {
+                        fPvsD = 1.0 - ((1.0 - fPvsD) * 0.50);
+                    }
+                    const compositeMatchup = softStackMult(st1.fibForm - 1.0, fPvsD - 1.0, (fOffVsDef - 1.0) * 0.65, 0.15);
+                    const scriptVol = clamp((0.35 * Math.pow(volFactor, 0.45) + 0.65 * passAttTilt) * hypoxiaMult, 0.72, 1.30);
+                    const totalMult = clamp(compositeMatchup * scriptVol, 0.70, 1.32);
 
-                    const projPassYds = Number(clamp((p.pass_yds_pg || 225) * totalMult * calQbPass, 115, 435).toFixed(1));
-                    const projPassAtt = Number(clamp((p.pass_att_pg || 32) * passAttTilt * Math.pow(volFactor, 0.22), 18, 55).toFixed(1));
-                    const projPassTd = Number(clamp((p.pass_td_pg || 1.4) * Math.pow(volFactor, 1.04) * Math.pow(fPvsD * fOffVsDef, 0.65) * windPassTrim, 0.35, 4.5).toFixed(2));
-                    const projRushYds = Number(clamp((p.rush_yds_pg || 16) * (0.65 + 0.35 * volFactor) * (sackTrauma ? 1.15 : 1.0), 0, 118).toFixed(1));
+                    const projPassYds = Number(clamp((p.pass_yds_pg || 225) * totalMult * calQbPass, 125, 395).toFixed(1));
+                    const projPassAtt = Number(clamp((p.pass_att_pg || 32) * passAttTilt * Math.pow(volFactor, 0.16), 19, 52).toFixed(1));
+                    const compRatio = clamp((p.comp_pg || (projPassAtt * 0.64)) / Math.max(18, (p.pass_att_pg || 32)), 0.52, 0.74);
+                    const projComp = Number((projPassAtt * compRatio).toFixed(1));
+                    const projPassTd = Number(clamp((p.pass_td_pg || 1.4) * Math.pow(volFactor, 0.88) * Math.pow(compositeMatchup, 0.65) * windPassTrim, 0.40, 4.0).toFixed(2));
+                    const projRushYds = Number(clamp((p.rush_yds_pg || 16) * (0.72 + 0.28 * volFactor) * (sackTrauma ? 1.12 : 1.0), 0, 108).toFixed(1));
+                    const projQbCar = Number(clamp(qbBaseCar * (0.78 + 0.22 * volFactor), 1.0, 14.0).toFixed(1));
                     const stageSummary = `Fib5 ${fmtPctDelta(st1.fibForm)} · vs #${oppPassRank} PassD ${fmtPctDelta(fPvsD)} · O/D ${fmtPctDelta(fOffVsDef)} · ${passSharePct}% Pass`;
+                    const corrLine = `${projComp}/${projPassAtt} · ${Math.round(projPassYds)} Yds · ${projPassTd.toFixed(1)} TD`;
                     qbProj = {
                         team: teamCode, opp: oppCode, player: p,
-                        projPassYds, projPassAtt, projPassTd, projRushYds,
+                        projPassYds, projPassAtt, projComp, projPassTd, projRushYds, projQbCar,
                         topStarvation, sackTrauma, volFactor, passAttTilt, rushAttTilt,
-                        stageSummary, oppDefRank, oppPassRank, oppRushRank
+                        stageSummary, corrLine, oppDefRank, oppPassRank, oppRushRank
                     };
                 } else if (role === "RB") {
                     const st1 = calcStage1Fib5(p, p.rush_yds_pg || 55, true);
-                    const rushDefMod = clamp(1.0 + (oppDRush * 0.45) - (oppDStf * 0.35) + (oppRushSoft * 0.065), 0.85, 1.17);
-                    const chkDefMod = clamp(1.0 + (oppDRbchk * 0.40) + (oppPassSoft * 0.04), 0.90, 1.12);
-                    const carMult = clamp(rushAttTilt * Math.pow(volFactor, 0.38) * (topStarvation ? 0.78 : 1.0), 0.55, 1.48);
-                    const ypcMult = clamp(st1.mult * rushDefMod * Math.pow(fOffVsDef, 0.50) * hypoxiaMult, 0.78, 1.30);
-                    const projCar = Number(clamp((p.car_pg || 12) * carMult, 3.0, 30.0).toFixed(1));
-                    const projRushYds = Number(clamp((p.rush_yds_pg || 55) * carMult * Math.pow(ypcMult, 0.82) * calRbRush, 12.0, 200.0).toFixed(1));
-                    const checkdownBoost = (teamMargin < -4 ? 1.16 : 1.0) * (sackTrauma ? 1.15 : 1.0) * chkDefMod;
-                    const projRec = Number(clamp((p.rec_pg || 2.0) * passAttTilt * checkdownBoost, 0.4, 9.5).toFixed(1));
-                    const projRecYds = Number(clamp((p.rec_yds_pg || 15) * passAttTilt * checkdownBoost, 2.0, 92.0).toFixed(1));
-                    const tdLam = clamp((p.td_pg || 0.45) * Math.pow(volFactor, 1.08) * Math.pow(rushDefMod * fOffVsDef, 0.55) * (teamMargin >= 5 ? 1.14 : (topStarvation ? 0.76 : 1.0)), 0.08, 2.5);
-                    const stageSummary = `Fib5 ${fmtPctDelta(st1.fibForm)} · vs #${oppRushRank} RushD ${fmtPctDelta(rushDefMod)} · O/D ${fmtPctDelta(fOffVsDef)} · ${rushSharePct}% Run`;
+                    const rushDefMod = clamp(1.0 + (oppDRush * 0.28) - (oppDStf * 0.22) + (oppRushSoft * 0.055), 0.92, 1.08);
+                    const chkDefMod = clamp(1.0 + (oppDRbchk * 0.30) + (oppPassSoft * 0.03), 0.93, 1.08);
+                    const compositeRushEff = softStackMult(st1.fibForm - 1.0, rushDefMod - 1.0, (fOffVsDef - 1.0) * 0.55, 0.15);
+                    const carMult = clamp(rushAttTilt * Math.pow(volFactor, 0.26) * (topStarvation ? 0.80 : 1.0), 0.62, 1.32);
+                    const rbShare = rbShareByName.get(normKey(p.name)) || 0.50;
+                    const rbSharePct = Math.round(rbShare * 100);
+                    const baseYpc = clamp((p.rush_yds_pg || 55) / Math.max(3.0, (p.car_pg || 12)), 3.2, 5.8);
+                    const projCarRaw = clamp((p.car_pg || 12) * carMult, 3.0, 26.0);
+                    const projRushRaw = clamp((p.rush_yds_pg || 55) * carMult * Math.pow(compositeRushEff * hypoxiaMult, 0.85) * calRbRush, 12.0, 175.0);
+                    const checkdownBoost = (teamMargin < -4 ? 1.14 : 1.0) * (sackTrauma ? 1.12 : 1.0) * chkDefMod;
+                    const projRec = Number(clamp((p.rec_pg || 2.0) * passAttTilt * checkdownBoost, 0.4, 8.5).toFixed(1));
+                    const projRecYds = Number(clamp((p.rec_yds_pg || 15) * passAttTilt * checkdownBoost, 2.0, 82.0).toFixed(1));
+                    const tdLam = clamp((p.td_pg || 0.45) * Math.pow(volFactor, 0.92) * Math.pow(compositeRushEff, 0.55) * (teamMargin >= 5 ? 1.10 : (topStarvation ? 0.78 : 1.0)), 0.08, 2.1);
+                    const stageSummary = `Fib5 ${fmtPctDelta(st1.fibForm)} · vs #${oppRushRank} RushD ${fmtPctDelta(rushDefMod)} · ${rushSharePct}% Run · ${rbCommitteeTag}`;
                     skillProjs.push({
                         team: teamCode, opp: oppCode, role, player: p,
-                        projCar, projRushYds, projRec, projRecYds, tdLam,
+                        rbShare, rbSharePct, baseYpc, compositeRushEff,
+                        projCar: Number(projCarRaw.toFixed(1)),
+                        projRushYds: Number(projRushRaw.toFixed(1)),
+                        projRec, projRecYds, tdLam,
                         topStarvation, sackTrauma, volFactor, rushAttTilt, passAttTilt, stageSummary
                     });
                 } else if (role === "WR" || role === "TE") {
                     const st1 = calcStage1Fib5(p, p.rec_yds_pg || 48, false);
                     const isMidOrTe = (role === "TE" || posLbl === "WR3");
                     const posDefEpa = isMidOrTe ? oppDMidte : oppDWrout;
-                    const posDefMod = clamp(1.0 + (posDefEpa * 0.45) + (oppPassSoft * 0.06) + (secEdge * 0.018), 0.85, 1.17);
-                    const teUnderneath = (role === "TE" && (sackTrauma || windPassTrim < 0.94)) ? 1.12 : 1.0;
-                    const recVolMult = clamp(st1.mult * posDefMod * Math.pow(fOffVsDef, 0.48) * passAttTilt * Math.pow(volFactor, 0.34) * teUnderneath * hypoxiaMult, 0.60, 1.54);
-                    const projRec = Number(clamp((p.rec_pg || 3.5) * Math.pow(recVolMult, 0.82) * calWrRec, 1.0, 14.0).toFixed(1));
-                    const projRecYds = Number(clamp((p.rec_yds_pg || 48) * recVolMult * (role === "WR" ? windPassTrim : 1.0) * calWrRecY, 10.0, 195.0).toFixed(1));
-                    const tdLam = clamp((p.td_pg || 0.35) * Math.pow(volFactor, 1.06) * Math.pow(posDefMod * fOffVsDef, 0.55) * (teamMargin < -6 ? 1.12 : 1.0), 0.08, 1.95);
+                    const posDefMod = clamp(1.0 + (posDefEpa * 0.28) + (oppPassSoft * 0.055) + (secEdge * 0.014), 0.92, 1.08);
+                    const teUnderneath = (role === "TE" && (sackTrauma || windPassTrim < 0.94)) ? 1.10 : 1.0;
+                    const compositeRecEff = softStackMult(st1.fibForm - 1.0, posDefMod - 1.0, (fOffVsDef - 1.0) * 0.50, 0.15);
+                    const recVolMult = clamp(compositeRecEff * passAttTilt * Math.pow(volFactor, 0.26) * teUnderneath * hypoxiaMult, 0.68, 1.38);
+                    const projRec = Number(clamp((p.rec_pg || 3.5) * Math.pow(recVolMult, 0.80) * calWrRec, 1.0, 13.0).toFixed(1));
+                    const projRecYds = Number(clamp((p.rec_yds_pg || 48) * recVolMult * (role === "WR" ? windPassTrim : 1.0) * calWrRecY, 10.0, 175.0).toFixed(1));
+                    const tdLam = clamp((p.td_pg || 0.35) * Math.pow(volFactor, 0.90) * Math.pow(compositeRecEff, 0.55) * (teamMargin < -6 ? 1.10 : 1.0), 0.08, 1.75);
                     const defZoneLbl = isMidOrTe ? "Mid/TE D" : "PassD";
-                    const stageSummary = `Fib5 ${fmtPctDelta(st1.fibForm)} · vs #${oppPassRank} ${defZoneLbl} ${fmtPctDelta(posDefMod)} · O/D ${fmtPctDelta(fOffVsDef)} · ${passSharePct}% Pass`;
+                    const tgtSharePct = Math.round(clamp(Number(p.target_share || ((p.tgts_pg || (p.rec_pg || 3.5) * 1.45) / 33.0)), 0.06, 0.36) * 100);
+                    const stageSummary = `Fib5 ${fmtPctDelta(st1.fibForm)} · vs #${oppPassRank} ${defZoneLbl} ${fmtPctDelta(posDefMod)} · ${passSharePct}% Pass · ${tgtSharePct}% Tgt`;
                     skillProjs.push({
-                        team: teamCode, opp: oppCode, role, player: p,
+                        team: teamCode, opp: oppCode, role, player: p, tgtSharePct,
                         projCar: 0, projRushYds: 0, projRec, projRecYds, tdLam,
                         topStarvation: false, sackTrauma, volFactor, rushAttTilt, passAttTilt, stageSummary
                     });
                 }
             });
 
-            // Conservation check: gently reconcile total skill receiving yards toward QB passing yards
+            // TOP-DOWN TEAM RUSH POOL CONSERVATION (Committee Split Enforcement — fixes bellcow inflation!)
+            const rbProjs = skillProjs.filter(x => x.role === "RB");
+            const teamProjRushAtt = Number(clamp(teamProjPlays * effRushRate, 14.0, 44.0).toFixed(1));
+            const rbPoolCarries = Math.max(10.0, teamProjRushAtt * (1.0 - nonRbRushShare));
+            if (rbProjs.length > 0) {
+                const avgRbYpc = rbProjs.reduce((s, r) => s + (r.baseYpc * r.rbShare), 0) / Math.max(0.1, rbProjs.reduce((s, r) => s + r.rbShare, 0));
+                const avgEff = rbProjs.reduce((s, r) => s + (r.compositeRushEff * r.rbShare), 0) / Math.max(0.1, rbProjs.reduce((s, r) => s + r.rbShare, 0));
+                const targetRbPoolYds = clamp(rbPoolCarries * avgRbYpc * Math.pow(avgEff * hypoxiaMult, 0.85) * calRbRush, 42.0, 215.0);
+                rbProjs.forEach(r => {
+                    const poolCar = rbPoolCarries * r.rbShare;
+                    const poolYds = targetRbPoolYds * r.rbShare * clamp(r.baseYpc / Math.max(3.2, avgRbYpc), 0.88, 1.14);
+                    // Blend 65% conserved committee pool + 35% individual baseline projection so RB1 cannot monopolize team rush yards
+                    r.projCar = Number(clamp((0.65 * poolCar) + (0.35 * r.projCar), 3.0, 25.0).toFixed(1));
+                    r.projRushYds = Number(clamp((0.65 * poolYds) + (0.35 * r.projRushYds), 12.0, 165.0).toFixed(1));
+                    r.corrLine = `${r.projCar} car · ${r.projRushYds.toFixed(0)} rush · ${r.projRec.toFixed(1)} rec (${r.rbSharePct}% RB)`;
+                });
+            }
+
+            // TOP-DOWN RECEIVING YARD CONSERVATION (Reconciles WR1/WR2/TE1/RB receiving to QB passing total)
             if (qbProj && skillProjs.length > 0) {
                 const sumRecY = skillProjs.reduce((s, x) => s + x.projRecYds, 0);
                 if (sumRecY > 40) {
-                    const targetRecPool = qbProj.projPassYds * 0.88; // ~12% goes to depth WR4/TE2/FB
-                    const ratio = clamp(targetRecPool / sumRecY, 0.84, 1.18);
+                    const targetRecPool = qbProj.projPassYds * 0.88;
+                    const ratio = clamp(targetRecPool / sumRecY, 0.78, 1.15);
                     skillProjs.forEach(x => {
                         x.projRecYds = Number((x.projRecYds * ratio).toFixed(1));
                     });
                 }
             }
+            skillProjs.forEach(x => {
+                if (x.role !== "RB") {
+                    x.corrLine = `${x.projRec.toFixed(1)} rec · ${x.projRecYds.toFixed(0)} yds · ${x.tdLam.toFixed(2)} TD`;
+                }
+            });
+
+            const rbSumYds = rbProjs.reduce((s, r) => s + r.projRushYds, 0);
+            const teamProjRushYds = Number((rbSumYds + (qbProj ? qbProj.projRushYds : 16.0) + 9.0).toFixed(1));
+            const teamProjPassYds = qbProj ? qbProj.projPassYds : Number((impliedPts * 9.5).toFixed(1));
+            const teamProjPassAtt = qbProj ? qbProj.projPassAtt : Number((teamProjPlays * effPassRate).toFixed(1));
+
+            const topPlayers = [];
+            if (qbProj) topPlayers.push({ pos: "QB1", name: qbProj.player.name, line: qbProj.corrLine });
+            rbProjs.slice(0, 2).forEach((r, idx) => topPlayers.push({ pos: `RB${idx + 1}`, name: r.player.name, line: r.corrLine }));
+            skillProjs.filter(x => x.role === "WR" || x.role === "TE").slice(0, 2).forEach(w => {
+                topPlayers.push({ pos: w.player.pos || w.role, name: w.player.name, line: w.corrLine });
+            });
 
             return {
                 teamCode, oppCode, impliedPts, teamMargin,
                 passSharePct, rushSharePct, topStarvation, sackTrauma,
+                teamProjPlays, teamProjPassAtt, teamProjPassYds,
+                teamProjRushAtt, teamProjRushYds,
+                rbSplitLabel, rbCommitteeTag, topPlayers,
                 qbProj, skillProjs,
-                leadRb: skillProjs.find(x => x.role === "RB") || null,
+                leadRb: rbProjs[0] || null,
+                rb2: rbProjs[1] || null,
                 wr1: skillProjs.find(x => x.role === "WR") || null,
                 wr2: skillProjs.filter(x => x.role === "WR")[1] || null,
                 te1: skillProjs.find(x => x.role === "TE") || null
@@ -790,27 +882,51 @@
             }
         }
 
-        // Generate & score correlated player props (prefers book_props when present, else $0 live-stat baseline)
+        // Generate & score correlated player props (v1.3 — empirical variance floors + baseline Bayesian anchor + 74% hit cap)
+        const isBaselineAnchor = (anchorLabel !== "CUSTOM");
         const propCandidates = [];
-        const addProp = (team, playerObj, marketKey, marketLabel, baseMean, projMean, sigma2, reasonTag, isCount = false, isTd = false, stageSummary = "") => {
+        const addProp = (team, playerObj, marketKey, marketLabel, baseMean, projMean, sigma2, reasonTag, isCount = false, isTd = false, stageSummary = "", corrLine = "") => {
             const bp = (playerObj.book_props && playerObj.book_props[marketKey]) || null;
             const hasBook = Boolean(bp && bp.line !== undefined && bp.line !== null);
             const line = hasBook ? Number(bp.line) : (isTd ? 0.5 : roundHalf(baseMean, isCount ? 1.5 : 14.5));
+
+            // 25% Bayesian anchor toward prop line at baseline 0.0 slider (relaxes on Custom slider drags)
+            const effProj = (!isTd && isBaselineAnchor)
+                ? Number(((0.75 * Number(projMean)) + (0.25 * line)).toFixed(1))
+                : Number(projMean);
+
+            // Empirical NFL/NCAA single-game variance floors inside P_Gamma (kills 92-93% false locks!)
+            let effSigma2 = Number(sigma2 || 480);
+            if (!isTd && !isCount) {
+                if (marketKey === "player_pass_yds") {
+                    const minSd = Math.max(68.0, effProj * 0.28);
+                    effSigma2 = Math.max(effSigma2, minSd * minSd);
+                } else if (marketKey === "player_rush_yds") {
+                    const minSd = Math.max(28.0, effProj * 0.45);
+                    effSigma2 = Math.max(effSigma2, minSd * minSd);
+                } else if (marketKey === "player_reception_yds") {
+                    const minSd = Math.max(26.0, effProj * 0.50);
+                    effSigma2 = Math.max(effSigma2, minSd * minSd);
+                }
+            }
+
             let overProb;
             if (isTd) {
-                overProb = poissonAtLeast(projMean, 1);
+                overProb = poissonAtLeast(effProj, 1);
             } else if (isCount) {
-                overProb = poissonAtLeast(projMean, Math.ceil(line));
+                overProb = poissonAtLeast(effProj, Math.ceil(line));
             } else {
-                overProb = gammaOverProb(projMean, sigma2, line);
+                overProb = gammaOverProb(effProj, effSigma2, line);
             }
-            const dir = isTd ? "YES" : (projMean >= line ? "O" : "U");
-            const hitProb = (dir === "U") ? (1.0 - overProb) : overProb;
+            const dir = isTd ? "YES" : (effProj >= line ? "O" : "U");
+            const rawHitProb = (dir === "U") ? (1.0 - overProb) : overProb;
+            const maxHitCap = isTd ? 0.76 : (isBaselineAnchor ? 0.74 : 0.84);
+            const hitProb = clamp(rawHitProb, 0.20, maxHitCap);
             const odds = hasBook
                 ? (dir === "U" ? Number(bp.under_odds || -110) : Number(bp.over_odds || (isTd ? probToFairOdds(overProb) : -110)))
                 : (isTd ? probToFairOdds(clamp(overProb * 0.94, 0.12, 0.72)) : -110);
-            const edgeRatio = isTd ? (overProb - 0.42) : Math.abs(projMean - line) / Math.max(2.0, line);
-            const convictionScore = (hitProb * 100) + (edgeRatio * 28) + (hasBook ? 6 : 0) + (playerObj.vacated_boost ? 3.5 : 0);
+            const edgeRatio = isTd ? (overProb - 0.42) : Math.abs(effProj - line) / Math.max(2.0, line);
+            const convictionScore = (hitProb * 100) + (edgeRatio * 24) + (hasBook ? 6 : 0) + (playerObj.vacated_boost ? 3.5 : 0);
 
             propCandidates.push({
                 id: `${g.gameId}_${anchorLabel}_${team}_${normKey(playerObj.name)}_${marketKey}_${dir}`.replace(/\s+/g, "_"),
@@ -822,14 +938,16 @@
                 direction: dir,
                 line,
                 lineStr: isTd ? "Anytime TD" : `${dir} ${line.toFixed(1)} ${marketLabel}`,
-                projStr: isTd ? `${(overProb * 100).toFixed(0)}% TD` : `${Number(projMean).toFixed(1)}`,
-                projNum: Number(projMean),
+                projStr: isTd ? `${(overProb * 100).toFixed(0)}% TD` : `${Number(effProj).toFixed(1)}`,
+                projNum: Number(effProj),
+                rawProjNum: Number(projMean),
                 hitPct: Number((hitProb * 100).toFixed(1)),
                 odds,
                 hasBookLine: hasBook,
                 bookName: hasBook ? bp.book : "Live Stat Base",
                 reasonTag,
                 stageSummary,
+                corrLine,
                 convictionScore
             });
         };
@@ -840,34 +958,34 @@
                 const qTag = q.projPassYds >= (q.player.pass_yds_pg || 225)
                     ? (ts.teamMargin <= -4 ? "Catch-Up Pass Vol" : (isShootout ? "Shootout Pace" : "Efficiency Edge"))
                     : (effWind >= 14 || heavyStorm ? "M7 Wind/Storm Trim" : (ts.teamMargin >= 8 ? "Clock-Kill Lead" : "Trench Pressure"));
-                addProp(ts.teamCode, q.player, "player_pass_yds", "Pass Yds", q.player.pass_yds_pg || 225, q.projPassYds, q.player.var_yds || 2600, qTag, false, false, q.stageSummary);
-                if (q.projPassTd >= 1.65 || q.projPassTd <= 1.05) {
-                    addProp(ts.teamCode, q.player, "player_pass_tds", "Pass TDs", 1.5, q.projPassTd, 1.2, q.projPassTd >= 1.65 ? "Red-Zone Volume" : "Low-Total Script", true, false, q.stageSummary);
+                addProp(ts.teamCode, q.player, "player_pass_yds", "Pass Yds", q.player.pass_yds_pg || 225, q.projPassYds, q.player.var_yds || 4624, qTag, false, false, q.stageSummary, q.corrLine);
+                if (q.projPassTd >= 1.75 || q.projPassTd <= 1.00) {
+                    addProp(ts.teamCode, q.player, "player_pass_tds", "Pass TDs", 1.5, q.projPassTd, 1.2, q.projPassTd >= 1.75 ? "Red-Zone Volume" : "Low-Total Script", true, false, q.stageSummary, q.corrLine);
                 }
             }
             ts.skillProjs.forEach(sp => {
                 if (sp.role === "RB") {
                     const rTag = sp.topStarvation
                         ? "M4 TOP Starvation"
-                        : (ts.teamMargin >= 6 ? "Clock-Kill Lead" : (sp.player.vacated_boost ? "Vacated Carries" : (sp.projRushYds >= (sp.player.rush_yds_pg || 55) ? "Ground Script" : "Trailing Split")));
-                    if ((sp.player.rush_yds_pg || 0) >= 24) {
-                        addProp(ts.teamCode, sp.player, "player_rush_yds", "Rush Yds", sp.player.rush_yds_pg, sp.projRushYds, sp.player.var_yds || 520, rTag, false, false, sp.stageSummary);
+                        : (ts.teamMargin >= 6 ? "Clock-Kill Lead" : (sp.player.vacated_boost ? "Vacated Carries" : (sp.projRushYds >= (sp.player.rush_yds_pg || 55) ? "Ground Script" : "Committee Split")));
+                    if ((sp.player.rush_yds_pg || 0) >= 22) {
+                        addProp(ts.teamCode, sp.player, "player_rush_yds", "Rush Yds", sp.player.rush_yds_pg, sp.projRushYds, sp.player.var_yds || 820, rTag, false, false, sp.stageSummary, sp.corrLine);
                     }
                     if (sp.tdLam >= 0.62) {
-                        addProp(ts.teamCode, sp.player, "player_anytime_td", "ATD", 0.5, sp.tdLam, 0.5, ts.teamMargin >= 4 ? "Goal-Line Closer" : "High TD Share", false, true, sp.stageSummary);
+                        addProp(ts.teamCode, sp.player, "player_anytime_td", "ATD", 0.5, sp.tdLam, 0.5, ts.teamMargin >= 4 ? "Goal-Line Closer" : "High TD Share", false, true, sp.stageSummary, sp.corrLine);
                     }
                 } else {
                     const wTag = sp.player.vacated_boost
                         ? "WR Vacated Share"
                         : (ts.teamMargin <= -5 ? "Trailing Catch-Up" : (sp.role === "TE" && ts.sackTrauma ? "M5 Checkdown Outlet" : (isShootout ? "Shootout Target" : (effWind >= 15 ? "M7 Wind Cap" : "Core Target Share"))));
-                    if ((sp.player.rec_yds_pg || 0) >= 26) {
-                        addProp(ts.teamCode, sp.player, "player_reception_yds", "Rec Yds", sp.player.rec_yds_pg, sp.projRecYds, sp.player.var_yds || 480, wTag, false, false, sp.stageSummary);
+                    if ((sp.player.rec_yds_pg || 0) >= 24) {
+                        addProp(ts.teamCode, sp.player, "player_reception_yds", "Rec Yds", sp.player.rec_yds_pg, sp.projRecYds, sp.player.var_yds || 740, wTag, false, false, sp.stageSummary, sp.corrLine);
                     }
                     if ((sp.player.rec_pg || 0) >= 3.0) {
-                        addProp(ts.teamCode, sp.player, "player_receptions", "Rec", sp.player.rec_pg, sp.projRec, Math.max(2.5, sp.player.rec_pg), wTag, true, false, sp.stageSummary);
+                        addProp(ts.teamCode, sp.player, "player_receptions", "Rec", sp.player.rec_pg, sp.projRec, Math.max(2.5, sp.player.rec_pg), wTag, true, false, sp.stageSummary, sp.corrLine);
                     }
                     if (sp.tdLam >= 0.52) {
-                        addProp(ts.teamCode, sp.player, "player_anytime_td", "ATD", 0.5, sp.tdLam, 0.5, "Red-Zone Target", false, true, sp.stageSummary);
+                        addProp(ts.teamCode, sp.player, "player_anytime_td", "ATD", 0.5, sp.tdLam, 0.5, "Red-Zone Target", false, true, sp.stageSummary, sp.corrLine);
                     }
                 }
             });
@@ -907,6 +1025,34 @@
             archetype,
             splitLine: `${awayCode} ${awaySc.passSharePct}% Pass / ${homeCode} ${homeSc.passSharePct}% Pass`,
             bullets: bullets.slice(0, 3),
+            teamStats: {
+                away: {
+                    team: awayCode,
+                    pts: score.awayPts,
+                    passSharePct: awaySc.passSharePct,
+                    rushSharePct: awaySc.rushSharePct,
+                    plays: awaySc.teamProjPlays,
+                    passAtt: awaySc.teamProjPassAtt,
+                    passYds: Math.round(awaySc.teamProjPassYds),
+                    rushAtt: awaySc.teamProjRushAtt,
+                    rushYds: Math.round(awaySc.teamProjRushYds),
+                    rbSplitLabel: awaySc.rbSplitLabel,
+                    topPlayers: awaySc.topPlayers
+                },
+                home: {
+                    team: homeCode,
+                    pts: score.homePts,
+                    passSharePct: homeSc.passSharePct,
+                    rushSharePct: homeSc.rushSharePct,
+                    plays: homeSc.teamProjPlays,
+                    passAtt: homeSc.teamProjPassAtt,
+                    passYds: Math.round(homeSc.teamProjPassYds),
+                    rushAtt: homeSc.teamProjRushAtt,
+                    rushYds: Math.round(homeSc.teamProjRushYds),
+                    rbSplitLabel: homeSc.rbSplitLabel,
+                    topPlayers: homeSc.topPlayers
+                }
+            },
             props: picked,
             allAuditProps: propCandidates,
             regime: fbRegime,
@@ -1015,11 +1161,12 @@
                 const tpmBase = Number(p.tpm_pg || 1.2);
                 const proj3pm = Number(clamp(tpmBase * Math.pow(ptsMult, 0.85) * sightDrag * (oppZone ? 1.10 : 1.0) * calCbbTpm, 0.2, 7.0).toFixed(1));
                 const stageSummary = `Fib5 ${fmtPctDeltaH(fibForm)} · vs #${oppDefRank} ${defSchemeTag}D ${fmtPctDeltaH(fPvsD)} · O/D ${fmtPctDeltaH(fOffVsDef)} · ${threeRatePct}% 3PA`;
+                const corrLine = `${projPts.toFixed(1)}p / ${projReb.toFixed(1)}r / ${projAst.toFixed(1)}a · ${proj3pm.toFixed(1)} 3PM`;
                 return {
                     team: teamCode, opp: oppCode, isStarter, idx, player: p,
                     projPts, projReb, projAst, proj3pm,
                     projPra: Number((projPts + projReb + projAst).toFixed(1)),
-                    minMult, scoringFactor, oppZone, oppPress, stageSummary
+                    minMult, scoringFactor, oppZone, oppPress, stageSummary, corrLine
                 };
             });
 
@@ -1083,17 +1230,21 @@
         if (homeSc.oppZone || awaySc.oppZone) extraBits.push("Zone-shell matchup boosts perimeter 3PM & assist volume");
         bullets.push(extraBits.length ? `${extraBits.slice(0, 2).join(" · ")}.` : `Active Top-8 rotation verified — correlated player props align directly with the ${score.awayPts}–${score.homePts} hardwood script.`);
 
-        // Correlated CBB player props
+        // Correlated CBB player props (with baseline variance floor + 74% cap)
+        const isCbbBaseline = (anchorLabel !== "CUSTOM");
         const propCandidates = [];
-        const addCbbProp = (team, playerObj, marketKey, marketLabel, baseMean, projMean, sigma2, reasonTag, isCount = false, stageSummary = "") => {
+        const addCbbProp = (team, playerObj, marketKey, marketLabel, baseMean, projMean, sigma2, reasonTag, isCount = false, stageSummary = "", corrLine = "") => {
             const bp = (playerObj.book_props && playerObj.book_props[marketKey]) || null;
             const hasBook = Boolean(bp && bp.line !== undefined && bp.line !== null);
             const line = hasBook ? Number(bp.line) : roundHalf(baseMean, isCount ? 1.5 : 5.5);
+            const effProj = isCbbBaseline ? Number(((0.78 * Number(projMean)) + (0.22 * line)).toFixed(1)) : Number(projMean);
+            const minPtsVar = (!isCount) ? Math.pow(Math.max(4.8, effProj * 0.34), 2) : sigma2;
             const overProb = isCount
-                ? poissonAtLeast(projMean, Math.ceil(line))
-                : gammaOverProb(projMean, sigma2, line);
-            const dir = projMean >= line ? "O" : "U";
-            const hitProb = dir === "U" ? (1.0 - overProb) : overProb;
+                ? poissonAtLeast(effProj, Math.ceil(line))
+                : gammaOverProb(effProj, Math.max(Number(sigma2 || 24), minPtsVar), line);
+            const dir = effProj >= line ? "O" : "U";
+            const rawHitProb = dir === "U" ? (1.0 - overProb) : overProb;
+            const hitProb = clamp(rawHitProb, 0.22, isCbbBaseline ? 0.74 : 0.84);
             const odds = hasBook
                 ? (dir === "U" ? Number(bp.under_odds || -110) : Number(bp.over_odds || -110))
                 : -110;
@@ -1110,14 +1261,16 @@
                 direction: dir,
                 line,
                 lineStr: `${dir} ${line.toFixed(1)} ${marketLabel}`,
-                projStr: `${Number(projMean).toFixed(1)}`,
-                projNum: Number(projMean),
+                projStr: `${Number(effProj).toFixed(1)}`,
+                projNum: Number(effProj),
+                rawProjNum: Number(projMean),
                 hitPct: Number((hitProb * 100).toFixed(1)),
                 odds,
                 hasBookLine: hasBook,
                 bookName: hasBook ? bp.book : "Live Stat Base",
                 reasonTag,
                 stageSummary,
+                corrLine,
                 convictionScore: scoreVal
             });
         };
@@ -1131,16 +1284,16 @@
                         ? "Blowout Min Trim"
                         : (isTightCloser && i < 2 ? "Tight Clutch Mins" : (p.vacated_boost ? "Vacated Usage" : (isUpTempo ? "Up-Tempo Pace" : (isGrind ? "Slow-Grind Script" : "Core Scoring Role")))));
                 if ((p.ppg || 0) >= 8.0 || (!sp.isStarter && isBlowout && (p.ppg || 0) >= 5.5)) {
-                    addCbbProp(ts.teamCode, p, "player_points", "Pts", p.ppg, sp.projPts, p.var_pts || 24, pTag, false, sp.stageSummary);
+                    addCbbProp(ts.teamCode, p, "player_points", "Pts", p.ppg, sp.projPts, p.var_pts || 28, pTag, false, sp.stageSummary, sp.corrLine);
                 }
                 if ((p.rpg || 0) >= 5.2 && i < 5) {
-                    addCbbProp(ts.teamCode, p, "player_rebounds", "Reb", p.rpg, sp.projReb, Math.max(4.5, p.rpg * 1.1), "M13 Glass Control", true, sp.stageSummary);
+                    addCbbProp(ts.teamCode, p, "player_rebounds", "Reb", p.rpg, sp.projReb, Math.max(4.5, p.rpg * 1.1), "M13 Glass Control", true, sp.stageSummary, sp.corrLine);
                 }
                 if ((p.apg || 0) >= 3.4 && i < 4) {
-                    addCbbProp(ts.teamCode, p, "player_assists", "Ast", p.apg, sp.projAst, Math.max(3.5, p.apg * 1.05), ts.oppZone ? "Zone-Buster Playmaking" : "Primary Facilitator", true, sp.stageSummary);
+                    addCbbProp(ts.teamCode, p, "player_assists", "Ast", p.apg, sp.projAst, Math.max(3.5, p.apg * 1.05), ts.oppZone ? "Zone-Buster Playmaking" : "Primary Facilitator", true, sp.stageSummary, sp.corrLine);
                 }
                 if ((p.tpm_pg || 0) >= 1.8 && i < 4) {
-                    addCbbProp(ts.teamCode, p, "player_threes", "3PM", p.tpm_pg, sp.proj3pm, Math.max(2.0, p.tpm_pg), sightDrag < 1 ? "M7 Dome/Ballroom Cap" : (ts.oppZone ? "Zone Perimeter Look" : "3PT Volume"), true, sp.stageSummary);
+                    addCbbProp(ts.teamCode, p, "player_threes", "3PM", p.tpm_pg, sp.proj3pm, Math.max(2.0, p.tpm_pg), sightDrag < 1 ? "M7 Dome/Ballroom Cap" : (ts.oppZone ? "Zone Perimeter Look" : "3PT Volume"), true, sp.stageSummary, sp.corrLine);
                 }
             });
         });
@@ -1177,6 +1330,20 @@
             archetype,
             splitLine: `${isBlowout ? "Bench-Heavy 2H" : (isTightCloser ? "35+ Min Starters" : "Standard Rotation")} · ${score.snappedTotal} Proj Pts`,
             bullets: bullets.slice(0, 3),
+            teamStats: {
+                away: {
+                    team: awayCode,
+                    pts: score.awayPts,
+                    cftPct: Math.round(awaySc.cftPct),
+                    topPlayers: awaySc.projected.slice(0, 4).map(x => ({ pos: x.player.slot || x.player.pos || "G/F", name: x.player.name, line: x.corrLine }))
+                },
+                home: {
+                    team: homeCode,
+                    pts: score.homePts,
+                    cftPct: Math.round(homeSc.cftPct),
+                    topPlayers: homeSc.projected.slice(0, 4).map(x => ({ pos: x.player.slot || x.player.pos || "G/F", name: x.player.name, line: x.corrLine }))
+                }
+            },
             props: picked,
             allAuditProps: propCandidates,
             regime: bbRegime,
@@ -1227,7 +1394,7 @@
     }
 
     root.DixPixDaVinciEngine = {
-        version: "v1.2_4stage_fib5_autotuned_davinci",
+        version: "v1.3_dampened_committee_live_telemetry_davinci",
         snapFootballFinalScore,
         snapHoopsFinalScore,
         buildFootballGameScript,

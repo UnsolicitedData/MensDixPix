@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v275.4 — ZERO-EMOJI & WIN98 MATTE AESTHETIC HYGIENE + ISOLATED SIDE-BY-SIDE DAVINCI GAME-SCRIPT & PROP STUDIO (NFL/NCAAF/CBB) + ZERO-JUMP LIVE-PLAY SCROLL PRESERVATION + FORENSIC UNIT CARD & TEAM SNAPSHOT HIERARCHY POLISH + HOVER EXPLAINERS + EVERY-GAME BALLS-DEEP ROSTER PILL + AUTO-OPEN INSPECTOR RECEIPT + 10-MAN CBB ROTATION + BALLS-DEEP-ONLY ROTOWIRE BREAKING WIRE (NFL/NCAAF/CBB) + ZERO-LEAK TIP PAYWALL + FROZEN ACROSS-THE-BOARD FORENSIC LINEUP RECEIPTS (NFL/NCAAF/CBB) + BALLS-DEEP-LOCKED INSPECTOR & LEDGER RECEIPT LINEUPS + BALLS-DEEP-LOCKED FORENSIC LINEUP & ROSTER RECEIPT POPUP + FULL OFFENSE/DEFENSE/TRENCH UNIT BREAKDOWN + LIVE ESPN OFF/DEF/OL/ST DEPTH+BOXSCORE + M7 RAIN/DRAG SCORE + M8 CSI BAR SCALE + NCAA v1.3.1 FIB-PI/Z7 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v275.5 — DAVINCI DAMPENED STACK + RB/WR COMMITTEE SHARES + 60FPS CORRELATED STATS STRIP + LIVE/FINAL SNAP-TO-ACTUAL STUDIO + ZERO-EMOJI & WIN98 MATTE AESTHETIC HYGIENE + ISOLATED SIDE-BY-SIDE DAVINCI GAME-SCRIPT & PROP STUDIO (NFL/NCAAF/CBB) + ZERO-JUMP LIVE-PLAY SCROLL PRESERVATION + FORENSIC UNIT CARD & TEAM SNAPSHOT HIERARCHY POLISH + HOVER EXPLAINERS + EVERY-GAME BALLS-DEEP ROSTER PILL + AUTO-OPEN INSPECTOR RECEIPT + 10-MAN CBB ROTATION + BALLS-DEEP-ONLY ROTOWIRE BREAKING WIRE (NFL/NCAAF/CBB) + ZERO-LEAK TIP PAYWALL + FROZEN ACROSS-THE-BOARD FORENSIC LINEUP RECEIPTS (NFL/NCAAF/CBB) + BALLS-DEEP-LOCKED INSPECTOR & LEDGER RECEIPT LINEUPS + BALLS-DEEP-LOCKED FORENSIC LINEUP & ROSTER RECEIPT POPUP + FULL OFFENSE/DEFENSE/TRENCH UNIT BREAKDOWN + LIVE ESPN OFF/DEF/OL/ST DEPTH+BOXSCORE + M7 RAIN/DRAG SCORE + M8 CSI BAR SCALE + NCAA v1.3.1 FIB-PI/Z7 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -777,6 +777,7 @@ const LIVE_STREAM_CACHE = {
     frozenCardByKey: {},
     pbpByEventId: {},
     oddsByEventId: {},
+    boxByEventId: {},
     pbpCollapsed: false,
     loopStarted: false
 };
@@ -1193,6 +1194,116 @@ function _isUserDraggingDaVinciSlider() {
     return Boolean(el && el.tagName === "INPUT" && el.type === "range" && el.classList && el.classList.contains("dv-range"));
 }
 
+function _parseEspnSummaryPlayerBox(data, isHoops, homeCode = "", awayCode = "", swapped = false) {
+    if (!data || !data.boxscore || !Array.isArray(data.boxscore.players) || data.boxscore.players.length === 0) return null;
+    const hdrComp = (data.header && Array.isArray(data.header.competitions) && data.header.competitions[0]) || null;
+    let espnHomeTid = "";
+    let espnAwayTid = "";
+    if (hdrComp && Array.isArray(hdrComp.competitors)) {
+        hdrComp.competitors.forEach(c => {
+            const tid = String((c.team && c.team.id) || "");
+            if (c.homeAway === "home") espnHomeTid = tid;
+            else if (c.homeAway === "away") espnAwayTid = tid;
+        });
+    }
+    if (swapped) {
+        const tmp = espnHomeTid; espnHomeTid = espnAwayTid; espnAwayTid = tmp;
+    }
+    const hcU = String(homeCode || "").toUpperCase();
+    const acU = String(awayCode || "").toUpperCase();
+    const out = { home: {}, away: {} };
+
+    data.boxscore.players.forEach((grp, idxG) => {
+        const tObj = grp.team || {};
+        const tid = String(tObj.id || "");
+        const ab = cleanTeamCode(String(tObj.abbreviation || "").toUpperCase());
+        let side = (idxG === 0) ? "away" : "home";
+        if (tid && tid === espnHomeTid) side = "home";
+        else if (tid && tid === espnAwayTid) side = "away";
+        else if (ab && hcU && ab === hcU) side = "home";
+        else if (ab && acU && ab === acU) side = "away";
+
+        const sideMap = out[side];
+        const statsBlocks = Array.isArray(grp.statistics) ? grp.statistics : [];
+        if (isHoops) {
+            statsBlocks.forEach(blk => {
+                const labels = (blk.labels || blk.names || []).map(x => String(x || "").toUpperCase());
+                const iMin = labels.indexOf("MIN");
+                const iPts = labels.indexOf("PTS");
+                const iReb = labels.indexOf("REB");
+                const iAst = labels.indexOf("AST");
+                const i3 = labels.findIndex(l => l === "3PT" || l === "3PM" || l === "3FG");
+                (blk.athletes || []).forEach(ar => {
+                    const nm = String((ar.athlete && (ar.athlete.displayName || ar.athlete.shortName)) || "").trim();
+                    const st = Array.isArray(ar.stats) ? ar.stats : [];
+                    if (!nm || !st.length) return;
+                    const gNum = (ix) => (ix >= 0 && ix < st.length) ? (parseFloat(st[ix]) || 0) : 0;
+                    const raw3 = (i3 >= 0 && i3 < st.length) ? String(st[i3] || "0") : "0";
+                    const tpm = raw3.includes("-") ? (parseFloat(raw3.split("-")[0]) || 0) : (parseFloat(raw3) || 0);
+                    const minVal = (iMin >= 0 && iMin < st.length) ? (parseFloat(String(st[iMin]).split(":")[0]) || 0) : 0;
+                    if (minVal <= 0 && gNum(iPts) <= 0) return;
+                    sideMap[nm] = { min: minVal, pts: gNum(iPts), reb: gNum(iReb), ast: gNum(iAst), tpm };
+                });
+            });
+        } else {
+            statsBlocks.forEach(blk => {
+                const cat = String(blk.name || "").toLowerCase();
+                if (cat !== "passing" && cat !== "rushing" && cat !== "receiving") return;
+                const labels = (blk.labels || blk.keys || []).map(x => String(x || "").toUpperCase());
+                const iYds = labels.indexOf("YDS");
+                const iTd = labels.indexOf("TD");
+                const iRec = labels.indexOf("REC");
+                const iCar = labels.indexOf("CAR");
+                (blk.athletes || []).forEach(ar => {
+                    const nm = String((ar.athlete && (ar.athlete.displayName || ar.athlete.shortName)) || "").trim();
+                    const st = Array.isArray(ar.stats) ? ar.stats : [];
+                    if (!nm || !st.length) return;
+                    const gNum = (ix) => (ix >= 0 && ix < st.length) ? (parseFloat(st[ix]) || 0) : 0;
+                    if (!sideMap[nm]) sideMap[nm] = {};
+                    if (cat === "passing") {
+                        sideMap[nm].pass_yds = gNum(iYds);
+                        sideMap[nm].pass_td = Math.round(gNum(iTd));
+                    } else if (cat === "rushing") {
+                        sideMap[nm].rush_yds = gNum(iYds);
+                        sideMap[nm].car = Math.round(gNum(iCar));
+                        sideMap[nm].tds = (sideMap[nm].tds || 0) + Math.round(gNum(iTd));
+                    } else if (cat === "receiving") {
+                        sideMap[nm].rec = Math.round(gNum(iRec));
+                        sideMap[nm].rec_yds = gNum(iYds);
+                        sideMap[nm].tds = (sideMap[nm].tds || 0) + Math.round(gNum(iTd));
+                    }
+                });
+            });
+        }
+    });
+    if (!Object.keys(out.home).length && !Object.keys(out.away).length) return null;
+    return out;
+}
+
+async function fetchDaVinciActualBoxByEvent(league, espnMatch, force = false) {
+    if (!espnMatch || !espnMatch.eventId) return null;
+    const eid = String(espnMatch.eventId);
+    const cached = LIVE_STREAM_CACHE.boxByEventId[eid];
+    if (!force && cached && cached.box && (Date.now() - cached.lastFetchMs < 20000 || espnMatch.state === "post")) {
+        return cached.box;
+    }
+    const sp = _espnSportPathsForLeague(league);
+    const data = await _fetchEspnJsonFallback([
+        `https://site.api.espn.com/apis/site/v2/sports/${sp.sport}/${sp.league}/summary?event=${eid}`,
+        `https://site.web.api.espn.com/apis/site/v2/sports/${sp.sport}/${sp.league}/summary?event=${eid}`
+    ]);
+    if (!data) return null;
+    const parsedBox = _parseEspnSummaryPlayerBox(
+        data, sp.isHoops,
+        espnMatch.homeCode || "", espnMatch.awayCode || "",
+        Boolean(espnMatch.swapped)
+    );
+    if (parsedBox) {
+        LIVE_STREAM_CACHE.boxByEventId[eid] = { lastFetchMs: Date.now(), state: espnMatch.state || "in", box: parsedBox };
+    }
+    return parsedBox;
+}
+
 async function syncLiveGamePbp(league, espnMatch, force = false, silentRender = false) {
     espnMatch = _resolveFreshEspnMatch(espnMatch);
     if (!espnMatch || espnMatch.state !== "in" || !espnMatch.eventId) return false;
@@ -1303,10 +1414,14 @@ async function syncLiveGamePbp(league, espnMatch, force = false, silentRender = 
         }
     }
 
-    // Opportunistically harvest live odds from Summary pickcenter if present
+    // Opportunistically harvest live odds & player box scores from Summary ($0 extra calls!)
     const sumOdds = _extractEspnLiveOddsFromList(data.pickcenter || data.odds, espnMatch.swapped ? espnMatch.awayCode : espnMatch.homeCode, espnMatch.swapped ? espnMatch.homeCode : espnMatch.awayCode, sp.isHoops);
     if (sumOdds) {
         LIVE_STREAM_CACHE.oddsByEventId[eid] = Object.assign({ lastFetchMs: now }, sumOdds);
+    }
+    const sumBox = _parseEspnSummaryPlayerBox(data, sp.isHoops, espnMatch.homeCode || "", espnMatch.awayCode || "", Boolean(espnMatch.swapped));
+    if (sumBox) {
+        LIVE_STREAM_CACHE.boxByEventId[eid] = { lastFetchMs: now, state: (LIVE_STREAM_CACHE.liveScoreByEventId[eid] && LIVE_STREAM_CACHE.liveScoreByEventId[eid].state) || espnMatch.state || "in", box: sumBox };
     }
 
     const lastPlayText = playsOut.length > 0 ? playsOut[0].text : (espnMatch.lastPlayText || "");
@@ -2904,11 +3019,142 @@ function _dvGetCalibration(sport) {
 
 const _dvLedgerState = {}; // Isolated slider state for Ledger Receipt Replay: { [key]: { g, sport, actualBox, finalAwayPts, finalHomePts, anchor, spreadDelta, totalDelta } }
 
-function _dvRenderPropRowsHTML(propsList, sport, gameId, scriptTag) {
+function _dvResolveLiveOrFinalContext(g, sport) {
+    if (!g) return null;
+    const isHoops = (sport === "ncaab");
+    const espnM = isHoops
+        ? getHoopsEspnMatch(g.awayTeam, g.homeTeam, g.awayFullName, g.homeFullName, g.slateDate)
+        : getEspnScoreMatch(g.league, g.matchup, g.awayFullName, g.homeFullName);
+    if (espnM && (espnM.state === "in" || espnM.state === "post") && !isNaN(espnM.awayScore) && !isNaN(espnM.homeScore)) {
+        const eid = espnM.eventId ? String(espnM.eventId) : "";
+        const cachedBox = (eid && LIVE_STREAM_CACHE.boxByEventId[eid]) ? LIVE_STREAM_CACHE.boxByEventId[eid].box : null;
+        return {
+            state: espnM.state,
+            isFinal: (espnM.state === "post"),
+            awayPts: Number(espnM.awayScore),
+            homePts: Number(espnM.homeScore),
+            clock: espnM.shortDetail || (espnM.state === "post" ? "FINAL" : "LIVE"),
+            espnMatch: espnM,
+            actualBox: cachedBox
+        };
+    }
+    // Fallback to ledger entry if already finalized in data.json / hoops_data.json
+    const ledEnts = isHoops
+        ? ((HoopsState.rawPayload && HoopsState.rawPayload.historical_ledger && HoopsState.rawPayload.historical_ledger.entries) || {})
+        : ((AppState.rawPayload && AppState.rawPayload.historical_ledger && AppState.rawPayload.historical_ledger.entries) || {});
+    const le = ledEnts[g.gameId];
+    if (le && le.status === "FINAL" && le.final_score) {
+        const fp = _parseFinalScorePairForDv(le.final_score);
+        if (fp) {
+            return {
+                state: "post",
+                isFinal: true,
+                awayPts: fp.awayPts,
+                homePts: fp.homePts,
+                clock: "FINAL",
+                espnMatch: espnM || null,
+                actualBox: le.actual_player_box || null
+            };
+        }
+    }
+    return null;
+}
+
+function _dvLookupPlayerActualStat(pr, scriptObj, actualBox) {
+    if (!pr || !actualBox || !scriptObj) return null;
+    const isHoops = (scriptObj.sport === "ncaab");
+    const side = (pr.team === scriptObj.homeTeam) ? "home" : "away";
+    const sideMap = actualBox[side];
+    if (!sideMap || typeof sideMap !== "object") return null;
+    const fieldMap = isHoops
+        ? { player_points: "pts", player_rebounds: "reb", player_assists: "ast", player_threes: "tpm" }
+        : { player_pass_yds: "pass_yds", player_rush_yds: "rush_yds", player_reception_yds: "rec_yds", player_receptions: "rec", player_pass_tds: "pass_td", player_anytime_td: "tds" };
+    const fld = fieldMap[pr.marketKey];
+    if (!fld) return null;
+
+    let actObj = sideMap[pr.player] || null;
+    if (!actObj) {
+        const nk = normNameKey(pr.player);
+        const ks = Object.keys(sideMap);
+        for (let i = 0; i < ks.length; i++) {
+            if (normNameKey(ks[i]) === nk) { actObj = sideMap[ks[i]]; break; }
+        }
+        if (!actObj) {
+            const toks = nk.split(" ");
+            if (toks.length >= 2 && toks[toks.length - 1].length >= 4) {
+                const last = toks[toks.length - 1];
+                const f0 = toks[0][0];
+                for (let i = 0; i < ks.length; i++) {
+                    const kt = normNameKey(ks[i]).split(" ");
+                    if (kt.length >= 2 && kt[kt.length - 1] === last && kt[0][0] === f0) { actObj = sideMap[ks[i]]; break; }
+                }
+            }
+        }
+    }
+    if (!actObj || actObj[fld] === undefined || actObj[fld] === null) return null;
+    const val = Number(actObj[fld]);
+    let status = "";
+    if (pr.direction === "YES") status = (val >= 1) ? "HIT" : "MISS";
+    else if (pr.direction === "O") status = (val > Number(pr.line)) ? "HIT" : "MISS";
+    else if (pr.direction === "U") status = (val < Number(pr.line)) ? "HIT" : "MISS";
+    return { val, status };
+}
+
+function _dvRenderCorrelatedStatsStripHTML(scriptObj) {
+    if (!scriptObj || !scriptObj.teamStats) return "";
+    const tsA = scriptObj.teamStats.away;
+    const tsH = scriptObj.teamStats.home;
+    if (!tsA || !tsH) return "";
+    const isHoops = (scriptObj.sport === "ncaab");
+
+    const renderTeamCol = (ts) => {
+        const metaRow = isHoops
+            ? `<div class="dv-ts-meta"><span>Proj <strong>${ts.pts} pts</strong></span><span>Clutch FT <strong>${ts.cftPct}%</strong></span></div>`
+            : `
+                <div class="dv-ts-meta">
+                    <span><strong>${ts.passSharePct}%</strong> Pass / <strong>${ts.rushSharePct}%</strong> Run</span>
+                    <span>${ts.plays} plays</span>
+                </div>
+                <div class="dv-ts-splits">
+                    <span>Pass: <strong>${ts.passAtt} att · ${ts.passYds} yds</strong></span>
+                    <span>Rush: <strong>${ts.rushAtt} car · ${ts.rushYds} yds</strong></span>
+                </div>
+                ${ts.rbSplitLabel ? `<div class="dv-ts-rb">Backfield: <strong>${_bcpEsc(ts.rbSplitLabel)}</strong></div>` : ""}
+            `;
+        const plRows = (ts.topPlayers || []).slice(0, isHoops ? 3 : 4).map(pl => `
+            <div class="dv-ts-pl">
+                <span class="dv-ts-pnm"><em>${_bcpEsc(pl.pos)}</em> ${_bcpEsc(pl.name)}</span>
+                <span class="dv-ts-pln">${_bcpEsc(pl.line)}</span>
+            </div>
+        `).join("");
+        return `
+            <div class="dv-team-stat-box">
+                <div class="dv-ts-head">
+                    <strong>${_bcpEsc(ts.team)} CORRELATED STATS</strong>
+                    <span class="dv-ts-pts">${ts.pts} pts</span>
+                </div>
+                ${metaRow}
+                <div class="dv-ts-players">${plRows}</div>
+            </div>
+        `;
+    };
+
+    return `
+        <div class="dv-stats-strip">
+            ${renderTeamCol(tsA)}
+            ${renderTeamCol(tsH)}
+        </div>
+    `;
+}
+
+function _dvRenderPropRowsHTML(propsList, sport, gameId, scriptTag, scriptObj = null, liveCtx = null) {
     const slipStore = _dvGetSlipStore(sport) || {};
     if (!Array.isArray(propsList) || propsList.length === 0) {
         return `<div class="dv-prop-empty">No active player prop projections available yet.</div>`;
     }
+    const actualBox = (liveCtx && liveCtx.actualBox) ? liveCtx.actualBox : null;
+    const isFinalBox = Boolean(liveCtx && liveCtx.isFinal);
+
     return propsList.map(pr => {
         const inSimSlip = Boolean(slipStore[pr.id]);
         const oddsStr = `${Number(pr.odds || -110) > 0 ? "+" : ""}${Number(pr.odds || -110)}`;
@@ -2916,6 +3162,10 @@ function _dvRenderPropRowsHTML(propsList, sport, gameId, scriptTag) {
         const srcBadge = pr.hasBookLine
             ? `<span class="dv-src-tag is-book">${_bcpEsc(pr.bookName)}</span>`
             : `<span class="dv-src-tag">Stat Base</span>`;
+        const actInfo = actualBox ? _dvLookupPlayerActualStat(pr, scriptObj, actualBox) : null;
+        const actPillHTML = actInfo
+            ? `<span class="dv-actual-pill ${isFinalBox ? (actInfo.status === "HIT" ? "is-hit" : "is-miss") : "is-live"}">${isFinalBox ? "Final" : "Live"}: ${actInfo.val}${isFinalBox && actInfo.status ? ` · ${actInfo.status}` : ""}</span>`
+            : "";
         const payloadSafe = encodeURIComponent(JSON.stringify({
             id: pr.id, gameId, sport, scriptTag,
             team: pr.team, player: pr.player, pos: pr.pos,
@@ -2928,13 +3178,14 @@ function _dvRenderPropRowsHTML(propsList, sport, gameId, scriptTag) {
                     <div class="dv-prop-top">
                         <span class="dv-prop-team">${_bcpEsc(pr.team)} ${_bcpEsc(pr.pos)}</span>
                         <strong class="dv-prop-name">${_bcpEsc(pr.player)}</strong>
-                        ${srcBadge}
+                        ${srcBadge}${actPillHTML}
                     </div>
                     <div class="dv-prop-sub">
                         <span class="dv-prop-line">${_bcpEsc(pr.lineStr)}</span>
                         <span class="dv-prop-proj">Proj <strong>${_bcpEsc(pr.projStr)}</strong></span>
                         <span class="dv-prop-reason">${_bcpEsc(pr.reasonTag)}</span>
                     </div>
+                    ${pr.corrLine ? `<div class="dv-prop-corr">Script Line: ${_bcpEsc(pr.corrLine)}</div>` : ""}
                     ${pr.stageSummary ? `<div class="dv-prop-cascade">${_bcpEsc(pr.stageSummary)}</div>` : ""}
                 </div>
                 <div class="dv-prop-right">
@@ -2947,7 +3198,7 @@ function _dvRenderPropRowsHTML(propsList, sport, gameId, scriptTag) {
     }).join("");
 }
 
-function _dvRenderScriptColumnHTML(scriptObj, colTitle, colAccentCls, sport, gameId, maxProps = 4) {
+function _dvRenderScriptColumnHTML(scriptObj, colTitle, colAccentCls, sport, gameId, maxProps = 4, liveCtx = null) {
     if (!scriptObj) return "";
     const sc = scriptObj.score || { awayPts: 0, homePts: 0 };
     const lineSummary = `${scriptObj.homeTeam} ${fmtSigned(scriptObj.targetHomeSpread, 1)} · O/U ${scriptObj.targetTotal.toFixed(1)}`;
@@ -2968,20 +3219,46 @@ function _dvRenderScriptColumnHTML(scriptObj, colTitle, colAccentCls, sport, gam
                 <span>HIT %</span>
             </div>
             <div class="dv-props-list">
-                ${_dvRenderPropRowsHTML((scriptObj.props || []).slice(0, maxProps), sport, gameId, scriptObj.anchorLabel)}
+                ${_dvRenderPropRowsHTML((scriptObj.props || []).slice(0, maxProps), sport, gameId, scriptObj.anchorLabel, scriptObj, liveCtx)}
             </div>
         </div>
     `;
 }
 
-function _dvRenderCustomStageHTML(bundle) {
+function _dvRenderCustomStageHTML(bundle, liveCtx = null) {
+    const activeSc = bundle && bundle.active;
     if (!bundle || !bundle.isCustom || !bundle.custom) {
-        return `<div class="dv-custom-hint">Drag either slider above to bend the game outcome — a brand-new <strong>Custom Final Score, Player Game Script &amp; Correlated Props</strong> will generate live right here (100% isolated from Tip &amp; Balls Deep).</div>`;
+        const baseStatsHTML = activeSc ? _dvRenderCorrelatedStatsStripHTML(activeSc) : "";
+        return `
+            ${baseStatsHTML}
+            <div class="dv-custom-hint">Drag either slider above to bend the game outcome — correlated team splits, backfield committee shares, final score &amp; player props update live at 60fps (100% isolated from Tip &amp; Balls Deep).</div>
+        `;
     }
     const c = bundle.custom;
     const sc = c.score;
     const anchorName = (bundle.anchor === "vegas") ? "Vegas" : "DixPix";
     const bulletsHTML = (c.bullets || []).map(b => `<li>${_bcpEsc(b)}</li>`).join("");
+    const actualAudit = (liveCtx && liveCtx.actualBox && DixPixDaVinciEngine.gradeScriptAgainstActualBox)
+        ? DixPixDaVinciEngine.gradeScriptAgainstActualBox(c, liveCtx.actualBox)
+        : null;
+    const auditHTML = actualAudit ? `
+        <div class="dv-tol-audit" style="margin-top:4px;">
+            <div class="dv-tol-head">
+                <span>${liveCtx.isFinal ? "ACTUAL FINAL BOX" : "LIVE BOX"} vs. SLIDER PROJ (${actualAudit.withinTolCount}/${actualAudit.matchedCount})</span>
+                <span style="color:${actualAudit.withinTolPct >= 70 ? "var(--emerald)" : "var(--gold)"};">${actualAudit.withinTolPct.toFixed(0)}% IN TOL · MAE ${actualAudit.avgAbsErr}</span>
+            </div>
+            <div class="dv-tol-rows">
+                ${actualAudit.rows.slice(0, 6).map(r => `
+                    <div class="dv-tol-row">
+                        <span class="dv-tol-p"><b>${_bcpEsc(r.team)}</b> ${_bcpEsc(r.player)} <small>${_bcpEsc(r.statLabel)}</small></span>
+                        <span class="dv-tol-nums">Proj <strong>${r.projVal}</strong> · ${liveCtx.isFinal ? "Act" : "Live"} <strong>${r.actualVal}</strong> (${r.diffVal > 0 ? "+" : ""}${r.diffVal})</span>
+                        <span class="dv-tol-badge ${r.inTol ? "is-ok" : "is-drift"}">${r.status}</span>
+                    </div>
+                `).join("")}
+            </div>
+        </div>
+    ` : "";
+
     return `
         <div class="dv-custom-card">
             <div class="dv-custom-head">
@@ -2992,13 +3269,15 @@ function _dvRenderCustomStageHTML(bundle) {
                 <div class="dv-score-final">${_bcpEsc(c.awayTeam)} <span>${sc.awayPts}</span> &ndash; ${_bcpEsc(c.homeTeam)} <span>${sc.homePts}</span></div>
                 <div class="dv-score-meta">${_bcpEsc(c.archetype)} · ${_bcpEsc(c.splitLine)} · ${_bcpEsc(c.winnerTeam)} ${c.winnerTeam === c.homeTeam ? c.homeMlPct : c.awayMlPct}% ML</div>
             </div>
+            ${_dvRenderCorrelatedStatsStripHTML(c)}
+            ${auditHTML}
             <ul class="dv-bullets">${bulletsHTML}</ul>
             <div class="dv-props-hdr">
                 <span>CUSTOM-SCRIPT CORRELATED PROPS (TOP ${(c.props || []).length})</span>
                 <span>HIT %</span>
             </div>
             <div class="dv-props-list">
-                ${_dvRenderPropRowsHTML(c.props || [], bundle.sport, bundle.gameId, "CUSTOM")}
+                ${_dvRenderPropRowsHTML(c.props || [], bundle.sport, bundle.gameId, "CUSTOM", c, liveCtx)}
             </div>
         </div>
     `;
@@ -3016,6 +3295,10 @@ function renderDaVinciStudioHTML(g, sport) {
     const spMax = isHoops ? 25 : 30;
     const totMax = isHoops ? 25 : 20;
     const activeSc = bundle.active;
+    const liveCtx = _dvResolveLiveOrFinalContext(g, sport);
+    const snapActualBtnHTML = liveCtx
+        ? `<button type="button" class="dv-snap-btn" onclick="window.snapStudioDaVinciToScore('${g.gameId}', '${sport}', ${liveCtx.awayPts}, ${liveCtx.homePts}, event)" title="Snap sliders to ${liveCtx.isFinal ? "actual final" : "live"} score &amp; pull ESPN box stats">${liveCtx.isFinal ? "Snap Actual" : "Snap Live"} (${_bcpEsc(g.awayTeam)} ${liveCtx.awayPts}&ndash;${_bcpEsc(g.homeTeam)} ${liveCtx.homePts})</button>`
+        : "";
 
     return `
         <div class="dv-script-box dv-studio" data-dv-game="${g.gameId}" data-dv-sport="${sport}">
@@ -3039,6 +3322,7 @@ function renderDaVinciStudioHTML(g, sport) {
                         <button type="button" id="dv-anc-dixpix" class="dv-anc-btn ${bundle.anchor === "dixpix" ? "active" : ""}" onclick="window.setDaVinciAnchor('${g.gameId}', 'dixpix')">DixPix Line</button>
                         <button type="button" id="dv-anc-vegas" class="dv-anc-btn ${bundle.anchor === "vegas" ? "active" : ""}" onclick="window.setDaVinciAnchor('${g.gameId}', 'vegas')">Vegas Line</button>
                     </div>
+                    ${snapActualBtnHTML}
                     <span id="insp-dv-score-right" class="mono" style="font-size:10.5px; color:var(--cyan); font-weight:800; margin-left:auto;">${g.homeTeam} ${fmtSigned(activeSc.targetHomeSpread, 1)} · O/U ${activeSc.targetTotal.toFixed(1)}</span>
                 </div>
                 <div class="dv-slider-row">
@@ -3046,26 +3330,26 @@ function renderDaVinciStudioHTML(g, sport) {
                         <span>Margin Shift (${g.homeTeam} Spread · <span id="insp-dv-score-left">${g.awayTeam} ${activeSc.score.awayPts}–${g.homeTeam} ${activeSc.score.homePts}</span>)</span>
                         <strong id="insp-dv-spread-lbl" style="color:var(--gold);">${bundle.spreadDelta > 0 ? "+" : ""}${bundle.spreadDelta.toFixed(1)} pts</strong>
                     </div>
-                    <input type="range" class="dv-range" min="${-spMax}" max="${spMax}" step="0.5" value="${bundle.spreadDelta}" oninput="window.updateDaVinciGameScript('${g.gameId}', 'spreadDelta', this.value)" onchange="window.commitDaVinciGameScript()" />
+                    <input type="range" id="dv-sp-range" class="dv-range" min="${-spMax}" max="${spMax}" step="0.5" value="${bundle.spreadDelta}" oninput="window.updateDaVinciGameScript('${g.gameId}', 'spreadDelta', this.value)" onchange="window.commitDaVinciGameScript()" />
                 </div>
                 <div class="dv-slider-row">
                     <div class="dv-slider-meta">
                         <span>Total / Pace Shift</span>
                         <strong id="insp-dv-total-lbl" style="color:var(--cyan);">${bundle.totalDelta > 0 ? "+" : ""}${bundle.totalDelta.toFixed(1)} pts</strong>
                     </div>
-                    <input type="range" class="dv-range" min="${-totMax}" max="${totMax}" step="0.5" value="${bundle.totalDelta}" oninput="window.updateDaVinciGameScript('${g.gameId}', 'totalDelta', this.value)" onchange="window.commitDaVinciGameScript()" />
+                    <input type="range" id="dv-tot-range" class="dv-range" min="${-totMax}" max="${totMax}" step="0.5" value="${bundle.totalDelta}" oninput="window.updateDaVinciGameScript('${g.gameId}', 'totalDelta', this.value)" onchange="window.commitDaVinciGameScript()" />
                 </div>
             </div>
 
-            <!-- LIVE CUSTOM GAME SCRIPT & CORRELATED PROP OUTPUT -->
+            <!-- LIVE CORRELATED STATS STRIP + CUSTOM GAME SCRIPT & PROP OUTPUT -->
             <div id="insp-dv-custom-stage">
-                ${_dvRenderCustomStageHTML(bundle)}
+                ${_dvRenderCustomStageHTML(bundle, liveCtx)}
             </div>
 
             <!-- SIDE-BY-SIDE: DIXPIX LINE SCRIPT vs VEGAS LINE SCRIPT -->
             <div class="dv-compare-grid">
-                ${_dvRenderScriptColumnHTML(bundle.dixpix, "DIXPIX LINE SCRIPT", "is-dixpix", sport, g.gameId, 4)}
-                ${_dvRenderScriptColumnHTML(bundle.vegas, "VEGAS LINE SCRIPT", "is-vegas", sport, g.gameId, 4)}
+                ${_dvRenderScriptColumnHTML(bundle.dixpix, "DIXPIX LINE SCRIPT", "is-dixpix", sport, g.gameId, 4, liveCtx)}
+                ${_dvRenderScriptColumnHTML(bundle.vegas, "VEGAS LINE SCRIPT", "is-vegas", sport, g.gameId, 4, liveCtx)}
             </div>
         </div>
     `;
@@ -3081,9 +3365,12 @@ function patchDaVinciStudioCustomLive(gameId, sport) {
     const rawSc = store[gameId] || { anchor: "dixpix", spreadDelta: 0.0, totalDelta: 0.0 };
     const bundle = DixPixDaVinciEngine.buildComparisonBundle(g, sport, rawSc, _dvGetCalibration(sport));
     const activeSc = bundle.active;
+    const liveCtx = _dvResolveLiveOrFinalContext(g, sport);
 
     const spLbl = document.getElementById("insp-dv-spread-lbl");
     const totLbl = document.getElementById("insp-dv-total-lbl");
+    const spR = document.getElementById("dv-sp-range");
+    const totR = document.getElementById("dv-tot-range");
     const scLeft = document.getElementById("insp-dv-score-left");
     const scRight = document.getElementById("insp-dv-score-right");
     const stEl = document.getElementById("insp-dv-status");
@@ -3091,6 +3378,8 @@ function patchDaVinciStudioCustomLive(gameId, sport) {
 
     if (spLbl) spLbl.textContent = `${bundle.spreadDelta > 0 ? "+" : ""}${bundle.spreadDelta.toFixed(1)} pts`;
     if (totLbl) totLbl.textContent = `${bundle.totalDelta > 0 ? "+" : ""}${bundle.totalDelta.toFixed(1)} pts`;
+    if (spR && Math.abs(Number(spR.value) - bundle.spreadDelta) > 0.01) spR.value = bundle.spreadDelta;
+    if (totR && Math.abs(Number(totR.value) - bundle.totalDelta) > 0.01) totR.value = bundle.totalDelta;
     if (scLeft) scLeft.textContent = `${g.awayTeam} ${activeSc.score.awayPts}–${g.homeTeam} ${activeSc.score.homePts}`;
     if (scRight) scRight.textContent = `${g.homeTeam} ${fmtSigned(activeSc.targetHomeSpread, 1)} · O/U ${activeSc.targetTotal.toFixed(1)}`;
     if (stEl) {
@@ -3099,9 +3388,52 @@ function patchDaVinciStudioCustomLive(gameId, sport) {
             : `<span class="mono" style="font-size:10px; color:var(--text-3);">Baseline Pair</span>`;
     }
     if (stageEl) {
-        stageEl.innerHTML = _dvRenderCustomStageHTML(bundle);
+        stageEl.innerHTML = _dvRenderCustomStageHTML(bundle, liveCtx);
     }
 }
+
+window.snapStudioDaVinciToScore = function(gameId, sport, awayPts, homePts, event) {
+    if (event) { event.preventDefault(); event.stopPropagation(); }
+    const isHoops = (sport === "ncaab");
+    const gamesList = isHoops ? (HoopsState.processedGames || []) : (AppState.processedGames || []);
+    const g = gamesList.find(x => x.gameId === gameId);
+    if (!g) return;
+    const store = _dvGetScriptStore(sport);
+    const cur = store[gameId] || { anchor: "dixpix", spreadDelta: 0.0, totalDelta: 0.0 };
+    const anchor = (cur.anchor === "vegas") ? "vegas" : "dixpix";
+    const baseSp = (anchor === "vegas")
+        ? Number(g.vegasHomeSpread || 0)
+        : Number((g.m9Bd && g.m9Bd.fairHomeSpread !== undefined) ? g.m9Bd.fairHomeSpread : (g.m9Base ? g.m9Base.fairHomeSpread : 0));
+    const baseTot = (anchor === "vegas")
+        ? Number(g.vegasTotalLine || (isHoops ? 144.5 : 44.5))
+        : Number(g.baseTelemetryTotal !== undefined ? g.baseTelemetryTotal : (isHoops ? 144.5 : 44.5));
+
+    const actHomeSp = Number(awayPts) - Number(homePts); // negative = home winning
+    const actTot = Number(awayPts) + Number(homePts);
+    const spMax = isHoops ? 25 : 30;
+    const totMax = isHoops ? 25 : 20;
+    const roundHalfStep = (v) => Math.round(v * 2.0) / 2.0;
+
+    store[gameId] = {
+        anchor,
+        spreadDelta: clamp(roundHalfStep(actHomeSp - baseSp), -spMax, spMax),
+        totalDelta: clamp(roundHalfStep(actTot - baseTot), -totMax, totMax)
+    };
+    updateDaVinciCustomCountBadge();
+    patchDaVinciStudioCustomLive(gameId, sport);
+
+    // Fetch $0 ESPN box score on demand if not cached yet so Actual vs. Proj overlays immediately
+    const liveCtx = _dvResolveLiveOrFinalContext(g, sport);
+    if (liveCtx && liveCtx.espnMatch && liveCtx.espnMatch.eventId && !liveCtx.actualBox) {
+        fetchDaVinciActualBoxByEvent(isHoops ? "NCAAB" : (g.league || "NFL"), liveCtx.espnMatch, true).then(box => {
+            if (box) {
+                patchDaVinciStudioCustomLive(gameId, sport);
+                if (isHoops) renderHoopsPickInspector();
+                else renderPickInspector();
+            }
+        });
+    }
+};
 
 window.setDaVinciAnchor = function(gameId, anchor) {
     const sport = (AppState.activeSport === "ncaab") ? "ncaab" : "football";
@@ -3333,6 +3665,7 @@ function _renderLedgerDaVinciAuditBodyHTML(stateObj) {
             <div class="dv-score-final">${_bcpEsc(sc.awayTeam)} <span>${score.awayPts}</span> &ndash; ${_bcpEsc(sc.homeTeam)} <span>${score.homePts}</span></div>
             <div class="dv-score-meta">${_bcpEsc(sc.archetype)} · ${_bcpEsc(sc.splitLine)} · Regime: ${String(sc.regime || "close").toUpperCase()}</div>
         </div>
+        ${_dvRenderCorrelatedStatsStripHTML(sc)}
         ${auditTableHTML}
         <ul class="dv-bullets" style="margin-top:4px;">${(sc.bullets || []).map(b => `<li>${_bcpEsc(b)}</li>`).join("")}</ul>
         <div class="dv-props-hdr"><span>RECEIPT SCRIPT PLAYER PROJECTIONS</span><span>HIT %</span></div>
@@ -13988,4 +14321,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v275.4) ===
+// === END OF APP_CONTROLLER.JS (v275.5) ===
