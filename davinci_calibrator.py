@@ -28,7 +28,7 @@ HEADERS = {
     "Accept": "application/json",
 }
 
-CAL_VERSION = "v1.0_eb_closed_loop_davinci"
+CAL_VERSION = "v1.1_dampened_committee_closed_loop_davinci"
 EB_PRIOR_N0 = 24.0
 MULT_LO = 0.84
 MULT_HI = 1.18
@@ -37,6 +37,11 @@ MAX_ESPN_BOX_FETCHES_PER_RUN = 16
 
 def _clamp(v, lo, hi):
     return max(lo, min(hi, float(v)))
+
+
+def _soft_stack_mult(d_fib, d_def, d_ovd, cap=0.15):
+    raw_d = float(d_fib) + float(d_def) + float(d_ovd)
+    return 1.0 + cap * math.tanh(raw_d / max(0.05, float(cap)))
 
 
 def _norm_player_key(name):
@@ -114,12 +119,15 @@ def compact_davinci_players_for_snapshot(players_list, sport="football"):
                 "rec_pg": round(_safe_float(p.get("rec_pg"), 2.0), 1),
                 "rec_yds_pg": round(_safe_float(p.get("rec_yds_pg"), 15.0), 1),
                 "td_pg": round(_safe_float(p.get("td_pg"), 0.45), 2),
+                "carry_share": round(_safe_float(p.get("carry_share"), 0.0), 3),
+                "target_share": round(_safe_float(p.get("target_share"), 0.0), 3),
             })
         else:
             item.update({
                 "rec_pg": round(_safe_float(p.get("rec_pg"), 3.5), 1),
                 "rec_yds_pg": round(_safe_float(p.get("rec_yds_pg"), 46.0), 1),
                 "td_pg": round(_safe_float(p.get("td_pg"), 0.35), 2),
+                "target_share": round(_safe_float(p.get("target_share"), 0.0), 3),
             })
         out.append(item)
     return out
@@ -341,51 +349,98 @@ def _project_football_baseline_snapped(snap, league, h_pts, a_pts):
         opp_pass_soft = _clamp((opp_pass_rk - pool_n / 2.0) / (pool_n / 2.0), -1.0, 1.0)
         opp_rush_soft = _clamp((opp_rush_rk - pool_n / 2.0) / (pool_n / 2.0), -1.0, 1.0)
 
-        f_ovd = _clamp(((base_off / lg_avg) * (opp_def / lg_avg)) ** 0.34, 0.86, 1.18)
+        # v1.1 Dampened tanh Stack + Committee Pool Conservation (1:1 parity with js/davinci_engine.js v1.3)
+        f_ovd = _clamp(((base_off / lg_avg) * (opp_def / lg_avg)) ** 0.24, 0.91, 1.09)
         base_pr = _clamp(_safe_float(tel.get("pass_rate"), 0.48 if is_ncaa else 0.56), 0.16, 0.74)
         base_rr = 1.0 - base_pr
-        vol_f = _clamp(my_pts / base_off, 0.64, 1.48)
-        pr_shift = _clamp((-team_margin * 0.0085) - (1.0 - wind_pass_trim) * 0.32, -0.18, 0.18)
+        vol_f = _clamp(my_pts / base_off, 0.68, 1.40)
+        pr_shift = _clamp((-team_margin * 0.0085) - (1.0 - wind_pass_trim) * 0.30, -0.18, 0.18)
         eff_pr = _clamp(base_pr + pr_shift, 0.18, 0.78)
         eff_rr = 1.0 - eff_pr
-        pass_tilt = _clamp((eff_pr / max(0.16, base_pr)) * (vol_f ** 0.20) * wind_pass_trim, 0.68, 1.44)
-        rush_tilt = _clamp((eff_rr / max(0.22, base_rr)) * (vol_f ** 0.22) * wind_rush_boost, 0.64, 1.42)
+        pass_tilt = _clamp((eff_pr / max(0.16, base_pr)) * (vol_f ** 0.18) * wind_pass_trim, 0.72, 1.38)
+        rush_tilt = _clamp((eff_rr / max(0.22, base_rr)) * (vol_f ** 0.20) * wind_rush_boost, 0.68, 1.38)
         top_starve = (team_margin <= -10.0)
+
+        active_rbs = [p for p in roster if str(p.get("role") or "").upper() == "RB"]
+        qb_raw = next((p for p in roster if str(p.get("role") or "").upper() == "QB"), None)
+        qb_base_car = _clamp(_safe_float((qb_raw or {}).get("car_pg"), 5.5 if is_ncaa else 3.6), 1.0, 14.0)
+        base_rb_car_sum = sum(max(1.5, _safe_float(r.get("car_pg"), _safe_float(r.get("carry_share"), 0.35) * 24.0)) for r in active_rbs)
+        team_plays = _clamp(_safe_float(tel.get("pace_pg"), 68.5 if is_ncaa else 62.5) * (vol_f ** 0.24), 48.0, 86.0)
+        non_rb_rush_share = _clamp((qb_base_car + 1.4) / max(18.0, base_rb_car_sum + qb_base_car + 1.4), 0.11, 0.28)
+        rb_w = []
+        for idx_r, r in enumerate(active_rbs):
+            cs = _safe_float(r.get("carry_share"), 0.0)
+            cp = _safe_float(r.get("car_pg"), 0.0)
+            rb_w.append(cs if cs > 0.04 else (cp if cp > 0.5 else (0.58 if idx_r == 0 else (0.30 if idx_r == 1 else 0.12))))
+        rb_w_sum = sum(rb_w) or 1.0
+        rb_share_map = {}
+        for idx_r, r in enumerate(active_rbs):
+            sh = (rb_w[idx_r] / rb_w_sum) if len(active_rbs) >= 2 else _clamp(_safe_float(r.get("carry_share"), 0.66), 0.52, 0.74)
+            rb_share_map[_norm_player_key(r.get("name"))] = sh
+
+        qb_proj_y = None
+        rb_staging = []
+        rec_staging = []
 
         for p in roster:
             role = str(p.get("role") or "").upper()
-            f5_r = _clamp(1.0 + (_safe_float(p.get("fib5_form_ratio"), 1.0) - 1.0) * 0.55, 0.84, 1.18)
+            f5_r = _clamp(1.0 + (_safe_float(p.get("fib5_form_ratio"), 1.0) - 1.0) * 0.42, 0.94, 1.06)
             if role == "QB":
                 base_y = _safe_float(p.get("pass_yds_pg"), 0.0)
                 if base_y < 80.0:
                     continue
-                st1 = _clamp(f5_r * _clamp(1.0 + (0.55 * opp_pass_soft + 0.45 * opp_def_soft) * 0.075, 0.92, 1.09), 0.82, 1.24)
-                f_pvd = _clamp(1.0 + opp_pass_soft * 0.055, 0.88, 1.14)
-                f_scr = _clamp(0.50 * vol_f + 0.50 * pass_tilt, 0.66, 1.42)
-                proj = round(_clamp(base_y * _clamp(st1 * f_pvd * (f_ovd ** 0.55) * f_scr, 0.62, 1.48), 115.0, 435.0), 1)
+                f_pvd = _clamp(1.0 + opp_pass_soft * 0.050, 0.92, 1.08)
+                if f_pvd < 1.0 and (eff_pr >= 0.58 or team_margin <= -4.0):
+                    f_pvd = 1.0 - ((1.0 - f_pvd) * 0.50)
+                comp_m = _soft_stack_mult(f5_r - 1.0, f_pvd - 1.0, (f_ovd - 1.0) * 0.65, 0.15)
+                f_scr = _clamp(0.35 * (vol_f ** 0.45) + 0.65 * pass_tilt, 0.72, 1.30)
+                proj = round(_clamp(base_y * _clamp(comp_m * f_scr, 0.70, 1.32), 125.0, 395.0), 1)
+                qb_proj_y = proj
                 results.append({"side": side, "name": p["name"], "stat": "qb_pass_yds", "proj": proj, "tol_abs": 45.0, "tol_pct": 0.22, "margin": team_margin})
             elif role == "RB":
                 base_y = _safe_float(p.get("rush_yds_pg"), 0.0)
-                if base_y < 24.0:
+                if base_y < 22.0:
                     continue
-                st1 = _clamp(f5_r * _clamp(1.0 + (0.55 * opp_rush_soft + 0.45 * opp_def_soft) * 0.075, 0.92, 1.09), 0.82, 1.24)
-                f_pvd = _clamp(1.0 + opp_rush_soft * 0.065, 0.85, 1.17)
-                car_m = _clamp(rush_tilt * (vol_f ** 0.38) * (0.78 if top_starve else 1.0), 0.55, 1.48)
-                ypc_m = _clamp(st1 * f_pvd * (f_ovd ** 0.50), 0.78, 1.30)
-                proj = round(_clamp(base_y * car_m * (ypc_m ** 0.82), 12.0, 200.0), 1)
-                results.append({"side": side, "name": p["name"], "stat": "rb_rush_yds", "proj": proj, "tol_abs": 22.0, "tol_pct": 0.30, "margin": team_margin})
+                f_pvd = _clamp(1.0 + opp_rush_soft * 0.055, 0.92, 1.08)
+                comp_e = _soft_stack_mult(f5_r - 1.0, f_pvd - 1.0, (f_ovd - 1.0) * 0.55, 0.15)
+                car_m = _clamp(rush_tilt * (vol_f ** 0.26) * (0.80 if top_starve else 1.0), 0.62, 1.32)
+                raw_y = _clamp(base_y * car_m * (comp_e ** 0.85), 12.0, 175.0)
+                base_ypc = _clamp(base_y / max(3.0, _safe_float(p.get("car_pg"), 12.0)), 3.2, 5.8)
+                rb_staging.append({
+                    "name": p["name"], "raw_y": raw_y, "ypc": base_ypc, "eff": comp_e,
+                    "share": rb_share_map.get(_norm_player_key(p.get("name")), 0.50),
+                })
             elif role in ("WR", "TE"):
                 base_y = _safe_float(p.get("rec_yds_pg"), 0.0)
                 base_r = _safe_float(p.get("rec_pg"), 0.0)
-                st1 = _clamp(f5_r * _clamp(1.0 + (0.55 * opp_pass_soft + 0.45 * opp_def_soft) * 0.075, 0.92, 1.09), 0.82, 1.24)
-                f_pvd = _clamp(1.0 + opp_pass_soft * 0.06, 0.85, 1.17)
-                rec_m = _clamp(st1 * f_pvd * (f_ovd ** 0.48) * pass_tilt * (vol_f ** 0.34), 0.60, 1.54)
-                if base_y >= 26.0:
-                    proj_y = round(_clamp(base_y * rec_m * (wind_pass_trim if role == "WR" else 1.0), 10.0, 195.0), 1)
-                    results.append({"side": side, "name": p["name"], "stat": "wr_rec_yds", "proj": proj_y, "tol_abs": 22.0, "tol_pct": 0.32, "margin": team_margin})
+                f_pvd = _clamp(1.0 + opp_pass_soft * 0.055, 0.92, 1.08)
+                comp_e = _soft_stack_mult(f5_r - 1.0, f_pvd - 1.0, (f_ovd - 1.0) * 0.50, 0.15)
+                rec_m = _clamp(comp_e * pass_tilt * (vol_f ** 0.26), 0.68, 1.38)
+                if base_y >= 24.0:
+                    proj_y = round(_clamp(base_y * rec_m * (wind_pass_trim if role == "WR" else 1.0), 10.0, 175.0), 1)
+                    rec_staging.append({"side": side, "name": p["name"], "stat": "wr_rec_yds", "proj": proj_y, "tol_abs": 22.0, "tol_pct": 0.32, "margin": team_margin})
                 if base_r >= 3.0:
-                    proj_r = round(_clamp(base_r * (rec_m ** 0.82), 1.0, 14.0), 1)
+                    proj_r = round(_clamp(base_r * (rec_m ** 0.80), 1.0, 13.0), 1)
                     results.append({"side": side, "name": p["name"], "stat": "wr_rec", "proj": proj_r, "tol_abs": 2.0, "tol_pct": 0.32, "margin": team_margin})
+
+        if rb_staging:
+            team_rush_att = _clamp(team_plays * eff_rr, 14.0, 44.0)
+            rb_pool_car = max(10.0, team_rush_att * (1.0 - non_rb_rush_share))
+            sh_tot = max(0.1, sum(r["share"] for r in rb_staging))
+            avg_ypc = sum(r["ypc"] * r["share"] for r in rb_staging) / sh_tot
+            avg_eff = sum(r["eff"] * r["share"] for r in rb_staging) / sh_tot
+            pool_yds = _clamp(rb_pool_car * avg_ypc * (avg_eff ** 0.85), 42.0, 215.0)
+            for r in rb_staging:
+                py = pool_yds * r["share"] * _clamp(r["ypc"] / max(3.2, avg_ypc), 0.88, 1.14)
+                final_y = round(_clamp((0.65 * py) + (0.35 * r["raw_y"]), 12.0, 165.0), 1)
+                results.append({"side": side, "name": r["name"], "stat": "rb_rush_yds", "proj": final_y, "tol_abs": 22.0, "tol_pct": 0.30, "margin": team_margin})
+
+        if rec_staging:
+            if qb_proj_y and sum(x["proj"] for x in rec_staging) > 40.0:
+                ratio = _clamp((qb_proj_y * 0.78) / sum(x["proj"] for x in rec_staging), 0.78, 1.15)
+                for x in rec_staging:
+                    x["proj"] = round(x["proj"] * ratio, 1)
+            results.extend(rec_staging)
     return results, (eff_w >= 14.0 or heavy_storm)
 
 

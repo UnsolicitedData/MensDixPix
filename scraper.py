@@ -6279,6 +6279,25 @@ def _merge_football_davinci_players(base_players, depth_units=None, injuries_sum
             p["rec_yds_pg"] = round(float(p.get("rec_yds_pg", 0.0) or 0.0) + add_t * catch_r * ypr, 1)
             p["vacated_boost"] = True
 
+    # v254.2 Committee & Target Share Conservation: keep active RB carry_share & pass-catcher target_share normalized
+    _active_rbs = [p for p in active_list if p.get("role") == "RB"]
+    if _active_rbs:
+        _rb_car_tot = sum(max(0.5, float(p.get("car_pg", 0.0) or 0.0)) for p in _active_rbs)
+        if _rb_car_tot > 0:
+            for p in _active_rbs:
+                _sh = max(0.5, float(p.get("car_pg", 0.0) or 0.0)) / _rb_car_tot
+                if len(_active_rbs) == 1:
+                    _sh = min(0.74, max(0.54, float(p.get("carry_share", 0.66) or 0.66)))
+                p["carry_share"] = round(_sh, 3)
+
+    _active_pc = [p for p in active_list if p.get("role") in ("WR", "TE", "RB")]
+    if _active_pc:
+        _pc_tgt_tot = sum(max(0.5, float(p.get("tgts_pg", 0.0) or (float(p.get("rec_pg", 0.0) or 0.0) * 1.45))) for p in _active_pc)
+        if _pc_tgt_tot > 0:
+            for p in _active_pc:
+                _tg = max(0.5, float(p.get("tgts_pg", 0.0) or (float(p.get("rec_pg", 0.0) or 0.0) * 1.45)))
+                p["target_share"] = round(min(0.38, (_tg / _pc_tgt_tot) * 0.88), 3)
+
     return active_list
 
 
