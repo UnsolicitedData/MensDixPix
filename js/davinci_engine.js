@@ -1,5 +1,5 @@
 /**
- * DIXPIX DAVINCI GAME-SCRIPT & CORRELATED PROP ENGINE (v1.3 — DAMPENED TANH STACK + RB/WR COMMITTEE CONSERVATION + VARIANCE FLOORS + LIVE CORRELATED STATS · 100% ISOLATED FROM TIP & BALLS DEEP)
+ * DIXPIX DAVINCI GAME-SCRIPT & CORRELATED PROP ENGINE (v1.4.1 — EXACT LEAGUE UNIT RANKS [TRENCH / LB-RB / WR-SEC] + 100%-NORMALIZED RB CARRY & WR TARGET USAGE + ZERO-CLIP 2-LINE PLAYER CARDS · 100% ISOLATED FROM TIP & BALLS DEEP)
  * =================================================================================================
  * Strictly pure, stateless computation module invoked ONLY when AppState.activeMode === "davinci".
  * Zero mutations to AppState.flagshipFivePack, AppState.porkysFivePack, HoopsState packs, or Ledger.
@@ -36,6 +36,31 @@
 
     function normKey(s) {
         return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    }
+
+    function shortLastName(fullName, fallback = "Player") {
+        const cleaned = String(fullName || "")
+            .replace(/\b(Jr\.?|Sr\.?|II|III|IV|V)\b/gi, "")
+            .replace(/[.,]+$/g, "")
+            .trim();
+        const parts = cleaned.split(/\s+/).filter(Boolean);
+        return parts.length > 0 ? parts[parts.length - 1] : fallback;
+    }
+
+    function disambiguatedLabels(players, fallbackPrefix = "P") {
+        const rawLasts = players.map((p, i) => shortLastName(p && p.name, `${fallbackPrefix}${i + 1}`));
+        const counts = {};
+        rawLasts.forEach(l => { const k = l.toLowerCase(); counts[k] = (counts[k] || 0) + 1; });
+        return players.map((p, i) => {
+            const last = rawLasts[i];
+            if ((counts[last.toLowerCase()] || 0) > 1) {
+                const firstTok = String((p && p.name) || "").trim().split(/\s+/)[0] || "";
+                if (firstTok && firstTok.toLowerCase() !== last.toLowerCase()) {
+                    return `${firstTok[0].toUpperCase()}. ${last}`;
+                }
+            }
+            return last;
+        });
     }
 
     // Standard normal CDF approximation (Abramowitz & Stegun) for Gamma/Poisson fallback
@@ -665,22 +690,75 @@
             });
             const rbWeightSum = rbRawWeights.reduce((s, w) => s + w, 0) || 1.0;
             const rbShareByName = new Map();
+            const rbPctByName = new Map();
             activeRbs.forEach((r, i) => {
                 let sh = rbRawWeights[i] / rbWeightSum;
-                // If only 1 RB exists in sparse roster fallback, prevent 100% bellcow assumption (cap at 0.72 of RB pool)
+                // If only 1 RB exists in sparse roster fallback, prevent 100% bellcow assumption (cap at 0.74 of RB pool)
                 if (activeRbs.length === 1) sh = clamp(Number(r.carry_share || 0.66), 0.52, 0.74);
                 rbShareByName.set(normKey(r.name), Number(sh.toFixed(3)));
             });
+            // Exact integer-sum carry percentages (e.g., 63% / 37%, never 63% / 38% = 101%)
+            if (activeRbs.length >= 2) {
+                const topTwo = activeRbs.slice(0, 2);
+                const s0 = rbShareByName.get(normKey(topTwo[0].name)) || 0.60;
+                const s1 = rbShareByName.get(normKey(topTwo[1].name)) || 0.40;
+                const p0 = (activeRbs.length === 2)
+                    ? clamp(Math.round((s0 / Math.max(0.01, s0 + s1)) * 100), 5, 95)
+                    : clamp(Math.round(s0 * 100), 5, 90);
+                const p1 = (activeRbs.length === 2)
+                    ? (100 - p0)
+                    : clamp(Math.round(s1 * 100), 5, Math.max(5, 95 - p0));
+                rbPctByName.set(normKey(topTwo[0].name), p0);
+                rbPctByName.set(normKey(topTwo[1].name), p1);
+                activeRbs.slice(2).forEach(r => {
+                    rbPctByName.set(normKey(r.name), Math.max(1, Math.round((rbShareByName.get(normKey(r.name)) || 0.05) * 100)));
+                });
+            } else if (activeRbs.length === 1) {
+                rbPctByName.set(normKey(activeRbs[0].name), Math.round((rbShareByName.get(normKey(activeRbs[0].name)) || 0.66) * 100));
+            }
+            const rbShortLabels = disambiguatedLabels(activeRbs.slice(0, 2), "RB");
             const rbSplitLabel = activeRbs.length >= 2
-                ? activeRbs.slice(0, 2).map(r => {
-                    const last = String(r.name || "RB").split(/\s+/).slice(-1)[0];
-                    const pct = Math.round((rbShareByName.get(normKey(r.name)) || 0.5) * 100);
-                    return `${last} ${pct}%`;
-                }).join(" / ")
-                : (activeRbs.length === 1 ? `${String(activeRbs[0].name || "RB1").split(/\s+/).slice(-1)[0]} ${Math.round((rbShareByName.get(normKey(activeRbs[0].name)) || 0.66) * 100)}%` : "Committee");
+                ? activeRbs.slice(0, 2).map((r, i) => `${rbShortLabels[i]} ${rbPctByName.get(normKey(r.name))}%`).join(" / ")
+                : (activeRbs.length === 1 ? `${rbShortLabels[0]} ${rbPctByName.get(normKey(activeRbs[0].name))}%` : "Committee");
             const rbCommitteeTag = activeRbs.length >= 2
-                ? `RB1 ${Math.round((rbShareByName.get(normKey(activeRbs[0].name)) || 0.55) * 100)}%/RB2 ${Math.round((rbShareByName.get(normKey(activeRbs[1].name)) || 0.35) * 100)}%`
-                : `RB1 ${Math.round((activeRbs[0] ? (rbShareByName.get(normKey(activeRbs[0].name)) || 0.66) : 0.66) * 100)}%`;
+                ? `RB1 ${rbPctByName.get(normKey(activeRbs[0].name))}%/RB2 ${rbPctByName.get(normKey(activeRbs[1].name))}%`
+                : `RB1 ${activeRbs[0] ? rbPctByName.get(normKey(activeRbs[0].name)) : 66}%`;
+
+            // Unit-vs-Unit Matchup Rankings (1..32 NFL / 1..136 NCAA) for Trench, LB/Run-Front, and WR/Secondary
+            // Prefers exact league-wide ordinal ranks from scraper.py; falls back to live positional unit telemetry!
+            const myORush = Number(tel.o_rush !== undefined ? tel.o_rush : (tel.rush_epa_net || 0));
+            const myOWrout = Number(tel.o_wrout || 0);
+            const myOMidte = Number(tel.o_midte || 0);
+            const myLineYds = Number(tel.line_yds_net || 0);
+            const myOlRank = inferRank(tel.ol_rank, poolN, baseOffPpg + (myORush * 16.0) + (myLineYds * 6.0) + Number(tel.o_sr || 0) * 24.0, lgAvg, false);
+            const myRushOffRank = inferRank(tel.off_rush_rank, poolN, baseOffPpg + (myORush * 22.0) + (myLineYds * 4.0) + Number(tel.o_sr || 0) * 20.0, lgAvg, false);
+            const myPassOffRank = inferRank(tel.off_pass_rank, poolN, baseOffPpg + (myOWrout * 16.0 + myOMidte * 10.0) + Number(tel.qb_100 ? (tel.qb_100 - 50) * 0.14 : 0), lgAvg, false);
+            const oppDlTrenchRank = inferRank(oppTel.def_dl_rank, poolN, oppDefPpg + (oppDRush * 14.0) - (oppDStf * 10.0) - (oppDPresZ * 2.2) - ((oppHavoc - 1.0) * 10.0), lgAvg, true);
+            const oppLbRunRank = inferRank(oppTel.def_lb_rank !== undefined ? oppTel.def_lb_rank : oppTel.def_rush_rank, poolN, oppDefPpg + (oppDRush * 18.0) - (oppDStf * 14.0) + (oppDRbchk * 12.0), lgAvg, true);
+            const oppSecRank = inferRank(oppTel.def_sec_rank !== undefined ? oppTel.def_sec_rank : oppTel.def_pass_rank, poolN, oppDefPpg + (oppDWrout * 18.0) + (oppDMidte * 12.0), lgAvg, true);
+
+            const rkTone = (offRk, defRk) => {
+                // Offense advantage when opponent defense rank is much worse (higher number) than offense rank
+                const edgeGap = (defRk - offRk) / Math.max(16, poolN);
+                if (edgeGap >= 0.16) return "is-adv";
+                if (edgeGap <= -0.16) return "is-dis";
+                return "is-even";
+            };
+            const unitRanks = {
+                poolN,
+                olRank: myOlRank,
+                oppDlRank: oppDlTrenchRank,
+                rushOffRank: myRushOffRank,
+                oppLbRank: oppLbRunRank,
+                passOffRank: myPassOffRank,
+                oppSecRank: oppSecRank,
+                trenchLine: `OL #${myOlRank} vs DL #${oppDlTrenchRank}`,
+                trenchTone: rkTone(myOlRank, oppDlTrenchRank),
+                lbRbLine: `Run #${myRushOffRank} vs LB/Front #${oppLbRunRank}`,
+                lbRbTone: rkTone(myRushOffRank, oppLbRunRank),
+                wrSecLine: `Pass #${myPassOffRank} vs Sec #${oppSecRank}`,
+                wrSecTone: rkTone(myPassOffRank, oppSecRank)
+            };
 
             let qbProj = null;
             const skillProjs = [];
@@ -709,7 +787,7 @@
                     const projRushYds = Number(clamp((p.rush_yds_pg || 16) * (0.72 + 0.28 * volFactor) * (sackTrauma ? 1.12 : 1.0), 0, 108).toFixed(1));
                     const projQbCar = Number(clamp(qbBaseCar * (0.78 + 0.22 * volFactor), 1.0, 14.0).toFixed(1));
                     const stageSummary = `Fib5 ${fmtPctDelta(st1.fibForm)} · vs #${oppPassRank} PassD ${fmtPctDelta(fPvsD)} · O/D ${fmtPctDelta(fOffVsDef)} · ${passSharePct}% Pass`;
-                    const corrLine = `${projComp}/${projPassAtt} · ${Math.round(projPassYds)} Yds · ${projPassTd.toFixed(1)} TD`;
+                    const corrLine = `${projComp}/${projPassAtt} · ${Math.round(projPassYds)} yds · ${projPassTd.toFixed(1)} TD · ${Math.round(projRushYds)} rush`;
                     qbProj = {
                         team: teamCode, opp: oppCode, player: p,
                         projPassYds, projPassAtt, projComp, projPassTd, projRushYds, projQbCar,
@@ -723,7 +801,7 @@
                     const compositeRushEff = softStackMult(st1.fibForm - 1.0, rushDefMod - 1.0, (fOffVsDef - 1.0) * 0.55, 0.15);
                     const carMult = clamp(rushAttTilt * Math.pow(volFactor, 0.26) * (topStarvation ? 0.80 : 1.0), 0.62, 1.32);
                     const rbShare = rbShareByName.get(normKey(p.name)) || 0.50;
-                    const rbSharePct = Math.round(rbShare * 100);
+                    const rbSharePct = rbPctByName.has(normKey(p.name)) ? rbPctByName.get(normKey(p.name)) : Math.round(rbShare * 100);
                     const baseYpc = clamp((p.rush_yds_pg || 55) / Math.max(3.0, (p.car_pg || 12)), 3.2, 5.8);
                     const projCarRaw = clamp((p.car_pg || 12) * carMult, 3.0, 26.0);
                     const projRushRaw = clamp((p.rush_yds_pg || 55) * carMult * Math.pow(compositeRushEff * hypoxiaMult, 0.85) * calRbRush, 12.0, 175.0);
@@ -776,7 +854,6 @@
                     // Blend 65% conserved committee pool + 35% individual baseline projection so RB1 cannot monopolize team rush yards
                     r.projCar = Number(clamp((0.65 * poolCar) + (0.35 * r.projCar), 3.0, 25.0).toFixed(1));
                     r.projRushYds = Number(clamp((0.65 * poolYds) + (0.35 * r.projRushYds), 12.0, 165.0).toFixed(1));
-                    r.corrLine = `${r.projCar} car · ${r.projRushYds.toFixed(0)} rush · ${r.projRec.toFixed(1)} rec (${r.rbSharePct}% RB)`;
                 });
             }
 
@@ -791,11 +868,23 @@
                     });
                 }
             }
-            skillProjs.forEach(x => {
-                if (x.role !== "RB") {
-                    x.corrLine = `${x.projRec.toFixed(1)} rec · ${x.projRecYds.toFixed(0)} yds · ${x.tdLam.toFixed(2)} TD`;
-                }
+            // Normalize pass-catcher target shares so WR/TE usage callout mirrors RB carry usage cleanly
+            const passCatchers = skillProjs.filter(x => x.role === "WR" || x.role === "TE");
+            const rawTgtSum = passCatchers.reduce((s, x) => s + Math.max(4, Number(x.tgtSharePct || 12)), 0) || 1;
+            passCatchers.forEach(x => {
+                const normTgt = Math.round((Math.max(4, Number(x.tgtSharePct || 12)) / rawTgtSum) * 82);
+                x.tgtSharePct = clamp(normTgt, 6, 36);
+                x.corrLine = `${x.projRec.toFixed(1)} rec · ${x.projRecYds.toFixed(0)} yds · ${x.tdLam.toFixed(2)} TD`;
             });
+            rbProjs.forEach(r => {
+                r.corrLine = `${r.projCar} car · ${r.projRushYds.toFixed(0)} rush · ${r.projRec.toFixed(1)} rec`;
+            });
+
+            const topPcForLbl = passCatchers.slice(0, 3);
+            const pcShortLabels = disambiguatedLabels(topPcForLbl.map(w => w.player), "WR");
+            const wrSplitLabel = topPcForLbl.length > 0
+                ? topPcForLbl.map((w, i) => `${pcShortLabels[i]} ${w.tgtSharePct}%`).join(" / ")
+                : "";
 
             const rbSumYds = rbProjs.reduce((s, r) => s + r.projRushYds, 0);
             const teamProjRushYds = Number((rbSumYds + (qbProj ? qbProj.projRushYds : 16.0) + 9.0).toFixed(1));
@@ -803,10 +892,16 @@
             const teamProjPassAtt = qbProj ? qbProj.projPassAtt : Number((teamProjPlays * effPassRate).toFixed(1));
 
             const topPlayers = [];
-            if (qbProj) topPlayers.push({ pos: "QB1", name: qbProj.player.name, line: qbProj.corrLine });
-            rbProjs.slice(0, 2).forEach((r, idx) => topPlayers.push({ pos: `RB${idx + 1}`, name: r.player.name, line: r.corrLine }));
-            skillProjs.filter(x => x.role === "WR" || x.role === "TE").slice(0, 2).forEach(w => {
-                topPlayers.push({ pos: w.player.pos || w.role, name: w.player.name, line: w.corrLine });
+            if (qbProj) {
+                const qbTag = tel.qb_rank ? `#${tel.qb_rank} QB` : (tel.qb_100 !== undefined ? `${Math.round(Number(tel.qb_100))}/100` : `${passSharePct}% Pass`);
+                topPlayers.push({ pos: "QB1", name: qbProj.player.name, usageTag: qbTag, line: qbProj.corrLine });
+            }
+            rbProjs.slice(0, 2).forEach((r, idx) => {
+                topPlayers.push({ pos: `RB${idx + 1}`, name: r.player.name, usageTag: `${r.rbSharePct}% RB Car`, line: r.corrLine });
+            });
+            passCatchers.slice(0, 3).forEach((w, idx) => {
+                const pLbl = w.player.pos || (w.role === "TE" ? "TE1" : `WR${idx + 1}`);
+                topPlayers.push({ pos: pLbl, name: w.player.name, usageTag: `${w.tgtSharePct}% Tgt`, line: w.corrLine });
             });
 
             return {
@@ -814,7 +909,7 @@
                 passSharePct, rushSharePct, topStarvation, sackTrauma,
                 teamProjPlays, teamProjPassAtt, teamProjPassYds,
                 teamProjRushAtt, teamProjRushYds,
-                rbSplitLabel, rbCommitteeTag, topPlayers,
+                rbSplitLabel, wrSplitLabel, rbCommitteeTag, unitRanks, topPlayers,
                 qbProj, skillProjs,
                 leadRb: rbProjs[0] || null,
                 rb2: rbProjs[1] || null,
@@ -1037,6 +1132,8 @@
                     rushAtt: awaySc.teamProjRushAtt,
                     rushYds: Math.round(awaySc.teamProjRushYds),
                     rbSplitLabel: awaySc.rbSplitLabel,
+                    wrSplitLabel: awaySc.wrSplitLabel,
+                    unitRanks: awaySc.unitRanks,
                     topPlayers: awaySc.topPlayers
                 },
                 home: {
@@ -1050,6 +1147,8 @@
                     rushAtt: homeSc.teamProjRushAtt,
                     rushYds: Math.round(homeSc.teamProjRushYds),
                     rbSplitLabel: homeSc.rbSplitLabel,
+                    wrSplitLabel: homeSc.wrSplitLabel,
+                    unitRanks: homeSc.unitRanks,
                     topPlayers: homeSc.topPlayers
                 }
             },
@@ -1394,7 +1493,7 @@
     }
 
     root.DixPixDaVinciEngine = {
-        version: "v1.3_dampened_committee_live_telemetry_davinci",
+        version: "v1.4.1_exact_unit_ranks_100pct_usage_neon_davinci",
         snapFootballFinalScore,
         snapHoopsFinalScore,
         buildFootballGameScript,

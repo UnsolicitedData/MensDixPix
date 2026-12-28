@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v275.5 — DAVINCI DAMPENED STACK + RB/WR COMMITTEE SHARES + 60FPS CORRELATED STATS STRIP + LIVE/FINAL SNAP-TO-ACTUAL STUDIO + ZERO-EMOJI & WIN98 MATTE AESTHETIC HYGIENE + ISOLATED SIDE-BY-SIDE DAVINCI GAME-SCRIPT & PROP STUDIO (NFL/NCAAF/CBB) + ZERO-JUMP LIVE-PLAY SCROLL PRESERVATION + FORENSIC UNIT CARD & TEAM SNAPSHOT HIERARCHY POLISH + HOVER EXPLAINERS + EVERY-GAME BALLS-DEEP ROSTER PILL + AUTO-OPEN INSPECTOR RECEIPT + 10-MAN CBB ROTATION + BALLS-DEEP-ONLY ROTOWIRE BREAKING WIRE (NFL/NCAAF/CBB) + ZERO-LEAK TIP PAYWALL + FROZEN ACROSS-THE-BOARD FORENSIC LINEUP RECEIPTS (NFL/NCAAF/CBB) + BALLS-DEEP-LOCKED INSPECTOR & LEDGER RECEIPT LINEUPS + BALLS-DEEP-LOCKED FORENSIC LINEUP & ROSTER RECEIPT POPUP + FULL OFFENSE/DEFENSE/TRENCH UNIT BREAKDOWN + LIVE ESPN OFF/DEF/OL/ST DEPTH+BOXSCORE + M7 RAIN/DRAG SCORE + M8 CSI BAR SCALE + NCAA v1.3.1 FIB-PI/Z7 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
+ * DIXPIX QUANTITATIVE ENGINE — MASTER UI & RESEARCH CONTROLLER (v275.7 — NEON AUDIT: EXACT LEAGUE UNIT RANKS + 100%-SUM RB/WR USAGE + 0.0-SLIDER FINAL AUDIT + DAVINCI UNIT RANKS [TRENCH / LB-RB / WR-SEC] + EXPLICIT RB CARRY & WR TARGET USAGE + ZERO-CLIP PLAYER CARDS + DAVINCI DAMPENED STACK + RB/WR COMMITTEE SHARES + 60FPS CORRELATED STATS STRIP + LIVE/FINAL SNAP-TO-ACTUAL STUDIO + ZERO-EMOJI & WIN98 MATTE AESTHETIC HYGIENE + ISOLATED SIDE-BY-SIDE DAVINCI GAME-SCRIPT & PROP STUDIO (NFL/NCAAF/CBB) + ZERO-JUMP LIVE-PLAY SCROLL PRESERVATION + FORENSIC UNIT CARD & TEAM SNAPSHOT HIERARCHY POLISH + HOVER EXPLAINERS + EVERY-GAME BALLS-DEEP ROSTER PILL + AUTO-OPEN INSPECTOR RECEIPT + 10-MAN CBB ROTATION + BALLS-DEEP-ONLY ROTOWIRE BREAKING WIRE (NFL/NCAAF/CBB) + ZERO-LEAK TIP PAYWALL + FROZEN ACROSS-THE-BOARD FORENSIC LINEUP RECEIPTS (NFL/NCAAF/CBB) + BALLS-DEEP-LOCKED INSPECTOR & LEDGER RECEIPT LINEUPS + BALLS-DEEP-LOCKED FORENSIC LINEUP & ROSTER RECEIPT POPUP + FULL OFFENSE/DEFENSE/TRENCH UNIT BREAKDOWN + LIVE ESPN OFF/DEF/OL/ST DEPTH+BOXSCORE + M7 RAIN/DRAG SCORE + M8 CSI BAR SCALE + NCAA v1.3.1 FIB-PI/Z7 PARITY + ZERO-DOUBLE-COUNT AUTH PROJ LOCK + TRI-ENGINE BREAD-AND-BUTTER SMASH + UNIFIED TIP/BD PROJECTION + WHY LOCKED IN BALLS DEEP + TOL@GASO BADGE-SIDE LOCK + CBB OFF-DAY BANNER + ZERO-WEIGHT WHY THE PICK RECEIPTS (NFL/NCAAF/CBB) + T-3M BROWSER CARD LOCK FREEZE ACROSS NFL/NCAAF/CBB + MONOTONIC LIVE SCORE CACHE + STAGGERED ALL-BOARD 15S SUMMARY SYNC ACROSS NFL/NCAAF/CBB + STACKED PBP CLOCK SUBSCRIPT + NEUTRAL-SITE ALTITUDE ATTRIBUTION + LIVE PICKS BOARD CARRY-FORWARD + 15S ADAPTIVE LIVE PBP + LIVE IN-GAME ODDS SUBSCRIPTS + SURGICAL BATCH: TIER-FIRST SWEET-SPOT MENAGE CURATION + NET ROI EXEC LIFT + GRENADES DENOMINATOR + CURRENT-ENGINE ERA FILTER + CBB CLV FALLBACK + FAGQUESTIONS BADGES & MONIKERS SUB-TAB + PICKS CLICK-ON-BADGE POPUP WITH 'WHAT ARE BADGES?' LINK + CROSS-SPORT [APEX STACK] 5-10L CONVERGENCE + GOLD MINE IDENTIFIERS + EXACT n/EB% TOOLTIP DISCLOSURES + — CLASSIC 1-COL PICK BOARD + TRULY STICKY RIGHT INSPECTOR + DIAMOND/SNIPESHOT/GUARD QUALIFICATION CALLOUT + BAKED-IN OPTOUT MATH & PRE->POST ANNOTATION + GUARDRAIL VETO ENFORCEMENT & RED WARNING STYLING + WRAPPED INSPECTOR TXN/KICKER/PORTAL BANNERS + SELF-SWAP FILTER + NCAA v1.1 LCD BADGES + v253.2/v1.0 PROJ SYNC + BALLS DEEP UNFREEZE + LEAN TIER + NFL v253.2 ALL-POS 3-PATH FIB5 + NCAA v1.0 ISOLATED C4/C8 TIGHT BADGES + COMBINATORIC ANCHOR RR/PATENT/YANKEE/L15/L31/HEINZ UI + ZERO-EMOJI WIN97 SKIN LOCK + k_ML=0.140/0.105 + ALL 5 MOBILE/POPUP/WHOLE-CARD/NO-FLICKER/SCROLL-LOCK FIXES + PEER-LEVEL NFL/NCAAF/CBB TOP BAR + LEDGER LEAGUE SWITCHER & SPLIT W14+ BANNER + LIVE ROSTER TXN & DEPTH-CHART UI + UNIFIED 6-PACK ACROSS FOOTBALL & MEN'S CBB + FOOTBALL KICKER P3 FIB & SPECIAL TEAMS EPA UI + TIGHTENED CBB BLOCK 3 + FILTERABLE X5/ALL-BADGES + RAW DOG SPLIT + 60S VISIBILITY-AWARE POLLING + DYNAMIC STATUS BAR | STRICT DIVERGENCE QUARANTINE + FILTERABLE DIVERGENCES VAULT CARD #8 + THURSDAY WEEKLY 6-PACK LOCK + LATE WEATHER SHIFT BADGE + NWS/OPEN-METEO & VENUE VERIFY UI + LIVE SCORES + MEN'S CBB PARENTHETICAL NAME ALIASES + DUPLICATE CARD DEDUP + ML BLIND-SPOT & UNRATED TEAM QUARANTINE)
  * Synced 1:1 with math_engine.js (v337.1), v250_core_engine.py (v250.2) & scraper.py (v250.2)
  *  - Pure OG M1–M9 Firewall in Just the Tip | Full M11–M13 Physics, 2-Key-Rung Alts, Always-On Wong Teasers & Regime Safe Totals in Balls Deep / DaVinci
  *  - PickFinder-Style Scannable Picks Feed + Split Research Inspector (Weather & Ballistic Physics Moat)
@@ -3108,6 +3108,14 @@ function _dvRenderCorrelatedStatsStripHTML(scriptObj) {
     const isHoops = (scriptObj.sport === "ncaab");
 
     const renderTeamCol = (ts) => {
+        const ur = ts.unitRanks || null;
+        const unitRanksHTML = (!isHoops && ur) ? `
+            <div class="dv-ts-ranks">
+                <div class="dv-ts-rk-row"><span>Trench (OL vs DL):</span><strong class="${_bcpEsc(ur.trenchTone || "is-even")}">${_bcpEsc(ur.trenchLine)}</strong></div>
+                <div class="dv-ts-rk-row"><span>RB vs Opp LB/Front:</span><strong class="${_bcpEsc(ur.lbRbTone || "is-even")}">${_bcpEsc(ur.lbRbLine)}</strong></div>
+                <div class="dv-ts-rk-row"><span>WR vs Opp Sec:</span><strong class="${_bcpEsc(ur.wrSecTone || "is-even")}">${_bcpEsc(ur.wrSecLine)}</strong></div>
+            </div>
+        ` : "";
         const metaRow = isHoops
             ? `<div class="dv-ts-meta"><span>Proj <strong>${ts.pts} pts</strong></span><span>Clutch FT <strong>${ts.cftPct}%</strong></span></div>`
             : `
@@ -3119,12 +3127,19 @@ function _dvRenderCorrelatedStatsStripHTML(scriptObj) {
                     <span>Pass: <strong>${ts.passAtt} att · ${ts.passYds} yds</strong></span>
                     <span>Rush: <strong>${ts.rushAtt} car · ${ts.rushYds} yds</strong></span>
                 </div>
-                ${ts.rbSplitLabel ? `<div class="dv-ts-rb">Backfield: <strong>${_bcpEsc(ts.rbSplitLabel)}</strong></div>` : ""}
+                ${unitRanksHTML}
+                <div class="dv-ts-usage-box">
+                    ${ts.rbSplitLabel ? `<div class="dv-ts-rb">RB Carry Share: <strong>${_bcpEsc(ts.rbSplitLabel)}</strong></div>` : ""}
+                    ${ts.wrSplitLabel ? `<div class="dv-ts-wr">WR/TE Target Share: <strong>${_bcpEsc(ts.wrSplitLabel)}</strong></div>` : ""}
+                </div>
             `;
-        const plRows = (ts.topPlayers || []).slice(0, isHoops ? 3 : 4).map(pl => `
+        const plRows = (ts.topPlayers || []).slice(0, isHoops ? 3 : 6).map(pl => `
             <div class="dv-ts-pl">
-                <span class="dv-ts-pnm"><em>${_bcpEsc(pl.pos)}</em> ${_bcpEsc(pl.name)}</span>
-                <span class="dv-ts-pln">${_bcpEsc(pl.line)}</span>
+                <div class="dv-ts-pl-top">
+                    <span class="dv-ts-pnm"><em>${_bcpEsc(pl.pos)}</em> ${_bcpEsc(pl.name)}</span>
+                    ${pl.usageTag ? `<span class="dv-ts-utag">${_bcpEsc(pl.usageTag)}</span>` : ""}
+                </div>
+                <div class="dv-ts-pln">${_bcpEsc(pl.line)}</div>
             </div>
         `).join("");
         return `
@@ -3227,37 +3242,42 @@ function _dvRenderScriptColumnHTML(scriptObj, colTitle, colAccentCls, sport, gam
 
 function _dvRenderCustomStageHTML(bundle, liveCtx = null) {
     const activeSc = bundle && bundle.active;
+    const renderBoxAuditBlock = (targetSc) => {
+        if (!targetSc || !liveCtx || !liveCtx.actualBox || !DixPixDaVinciEngine.gradeScriptAgainstActualBox) return "";
+        const actualAudit = DixPixDaVinciEngine.gradeScriptAgainstActualBox(targetSc, liveCtx.actualBox);
+        if (!actualAudit) return "";
+        return `
+            <div class="dv-tol-audit" style="margin-top:4px;">
+                <div class="dv-tol-head">
+                    <span>${liveCtx.isFinal ? "ACTUAL FINAL BOX" : "LIVE BOX"} vs. PROJ (${actualAudit.withinTolCount}/${actualAudit.matchedCount})</span>
+                    <span style="color:${actualAudit.withinTolPct >= 70 ? "var(--emerald)" : "var(--gold)"};">${actualAudit.withinTolPct.toFixed(0)}% IN TOL · MAE ${actualAudit.avgAbsErr}</span>
+                </div>
+                <div class="dv-tol-rows">
+                    ${actualAudit.rows.slice(0, 6).map(r => `
+                        <div class="dv-tol-row">
+                            <span class="dv-tol-p"><b>${_bcpEsc(r.team)}</b> ${_bcpEsc(r.player)} <small>${_bcpEsc(r.statLabel)}</small></span>
+                            <span class="dv-tol-nums">Proj <strong>${r.projVal}</strong> · ${liveCtx.isFinal ? "Act" : "Live"} <strong>${r.actualVal}</strong> (${r.diffVal > 0 ? "+" : ""}${r.diffVal})</span>
+                            <span class="dv-tol-badge ${r.inTol ? "is-ok" : "is-drift"}">${r.status}</span>
+                        </div>
+                    `).join("")}
+                </div>
+            </div>
+        `;
+    };
     if (!bundle || !bundle.isCustom || !bundle.custom) {
         const baseStatsHTML = activeSc ? _dvRenderCorrelatedStatsStripHTML(activeSc) : "";
+        const baseAuditHTML = renderBoxAuditBlock(activeSc);
         return `
             ${baseStatsHTML}
-            <div class="dv-custom-hint">Drag either slider above to bend the game outcome — correlated team splits, backfield committee shares, final score &amp; player props update live at 60fps (100% isolated from Tip &amp; Balls Deep).</div>
+            ${baseAuditHTML}
+            <div class="dv-custom-hint">Drag either slider above to bend the game outcome — correlated team splits, unit matchups, RB/WR usage, final score &amp; player props update live at 60fps (100% isolated from Tip &amp; Balls Deep).</div>
         `;
     }
     const c = bundle.custom;
     const sc = c.score;
     const anchorName = (bundle.anchor === "vegas") ? "Vegas" : "DixPix";
     const bulletsHTML = (c.bullets || []).map(b => `<li>${_bcpEsc(b)}</li>`).join("");
-    const actualAudit = (liveCtx && liveCtx.actualBox && DixPixDaVinciEngine.gradeScriptAgainstActualBox)
-        ? DixPixDaVinciEngine.gradeScriptAgainstActualBox(c, liveCtx.actualBox)
-        : null;
-    const auditHTML = actualAudit ? `
-        <div class="dv-tol-audit" style="margin-top:4px;">
-            <div class="dv-tol-head">
-                <span>${liveCtx.isFinal ? "ACTUAL FINAL BOX" : "LIVE BOX"} vs. SLIDER PROJ (${actualAudit.withinTolCount}/${actualAudit.matchedCount})</span>
-                <span style="color:${actualAudit.withinTolPct >= 70 ? "var(--emerald)" : "var(--gold)"};">${actualAudit.withinTolPct.toFixed(0)}% IN TOL · MAE ${actualAudit.avgAbsErr}</span>
-            </div>
-            <div class="dv-tol-rows">
-                ${actualAudit.rows.slice(0, 6).map(r => `
-                    <div class="dv-tol-row">
-                        <span class="dv-tol-p"><b>${_bcpEsc(r.team)}</b> ${_bcpEsc(r.player)} <small>${_bcpEsc(r.statLabel)}</small></span>
-                        <span class="dv-tol-nums">Proj <strong>${r.projVal}</strong> · ${liveCtx.isFinal ? "Act" : "Live"} <strong>${r.actualVal}</strong> (${r.diffVal > 0 ? "+" : ""}${r.diffVal})</span>
-                        <span class="dv-tol-badge ${r.inTol ? "is-ok" : "is-drift"}">${r.status}</span>
-                    </div>
-                `).join("")}
-            </div>
-        </div>
-    ` : "";
+    const auditHTML = renderBoxAuditBlock(c);
 
     return `
         <div class="dv-custom-card">
@@ -14321,4 +14341,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v275.5) ===
+// === END OF APP_CONTROLLER.JS (v275.7) ===
