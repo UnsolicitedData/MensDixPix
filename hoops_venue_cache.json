@@ -227,6 +227,12 @@
     "lon": -92.45,
     "tz": -6
   },
+  "champaign|il|usa": {
+    "elev_m": 225,
+    "lat": 40.12,
+    "lon": -88.24,
+    "tz": -6
+  },
   "chapel hill|nc|usa": {
     "elev_m": 148,
     "lat": 35.91,
@@ -477,6 +483,12 @@
     "elev_m": 215,
     "lat": 36.1,
     "lon": -79.51,
+    "tz": -5
+  },
+  "emmitsburg|md|usa": {
+    "elev_m": 133,
+    "lat": 39.7,
+    "lon": -77.33,
     "tz": -5
   },
   "erie|pa|usa": {
@@ -821,6 +833,12 @@
     "lon": -115.14,
     "tz": -8
   },
+  "lawrenceville|nj|usa": {
+    "elev_m": 37,
+    "lat": 40.3,
+    "lon": -74.73,
+    "tz": -5
+  },
   "lawrence|ks|usa": {
     "elev_m": 263,
     "lat": 38.97,
@@ -1054,6 +1072,12 @@
     "lat": 35.22,
     "lon": -97.44,
     "tz": -6
+  },
+  "north andover|ma|usa": {
+    "elev_m": 29,
+    "lat": 42.7,
+    "lon": -71.14,
+    "tz": -5
   },
   "northridge|ca|usa": {
     "elev_m": 246,
