@@ -2485,7 +2485,8 @@ function buildClientWhyPayload(p, sport = "football") {
     if (!p || !p.gameRecord) return null;
     const g = p.gameRecord;
     const mk = String(p.marketType || "spread").toLowerCase();
-    const isCustomDv = Boolean(AppState.activeMode === "davinci" && g.daVinciScript && g.daVinciScript.isCustom);
+    // v274.12 ISOLATED DAVINCI: Why bullets always explain the true Tip/Balls Deep model pick; custom script lives in DaVinci Studio
+    const isCustomDv = false;
 
     // 1. Prefer server-generated human why_bullets when available and not overridden by custom DaVinci sliders
     const srvMap = g.whyBullets || null;
@@ -2894,6 +2895,15 @@ function _dvGetSlipStore(sport) {
     return (sport === "ncaab") ? HoopsState.daVinciSlipProps : AppState.daVinciSlipProps;
 }
 
+function _dvGetCalibration(sport) {
+    if (sport === "ncaab") {
+        return (typeof HoopsState !== "undefined" && HoopsState.rawPayload && HoopsState.rawPayload.davinci_calibration) || null;
+    }
+    return (AppState.rawPayload && AppState.rawPayload.davinci_calibration) || null;
+}
+
+const _dvLedgerState = {}; // Isolated slider state for Ledger Receipt Replay: { [key]: { g, sport, actualBox, finalAwayPts, finalHomePts, anchor, spreadDelta, totalDelta } }
+
 function _dvRenderPropRowsHTML(propsList, sport, gameId, scriptTag) {
     const slipStore = _dvGetSlipStore(sport) || {};
     if (!Array.isArray(propsList) || propsList.length === 0) {
@@ -3000,7 +3010,9 @@ function renderDaVinciStudioHTML(g, sport) {
     const isHoops = (sport === "ncaab");
     const store = _dvGetScriptStore(sport);
     const rawSc = store[g.gameId] || { anchor: "dixpix", spreadDelta: 0.0, totalDelta: 0.0 };
-    const bundle = DixPixDaVinciEngine.buildComparisonBundle(g, sport, rawSc);
+    const dvCal = _dvGetCalibration(sport);
+    const bundle = DixPixDaVinciEngine.buildComparisonBundle(g, sport, rawSc, dvCal);
+    const calSum = (bundle.active && bundle.active.calSummary) || (DixPixDaVinciEngine.getActiveCalibrationSummary ? DixPixDaVinciEngine.getActiveCalibrationSummary(sport, g.league, dvCal) : null);
     const spMax = isHoops ? 25 : 30;
     const totMax = isHoops ? 25 : 20;
     const activeSc = bundle.active;
@@ -3017,6 +3029,7 @@ function renderDaVinciStudioHTML(g, sport) {
                     : `<span class="mono" style="font-size:10px; color:var(--text-3);">Baseline Pair</span>`
                 }</span>
             </div>
+            ${calSum ? `<div class="dv-cal-strip ${calSum.active ? "is-active" : ""}">${_bcpEsc(calSum.pillText)}</div>` : ""}
 
             <!-- 60FPS INTERACTIVE DUAL SLIDER CONSOLE (PINNED AT TOP OF CARD — DOM-PRESERVED) -->
             <div class="dv-slider-console">
@@ -3066,7 +3079,7 @@ function patchDaVinciStudioCustomLive(gameId, sport) {
     if (!g) return;
     const store = _dvGetScriptStore(sport);
     const rawSc = store[gameId] || { anchor: "dixpix", spreadDelta: 0.0, totalDelta: 0.0 };
-    const bundle = DixPixDaVinciEngine.buildComparisonBundle(g, sport, rawSc);
+    const bundle = DixPixDaVinciEngine.buildComparisonBundle(g, sport, rawSc, _dvGetCalibration(sport));
     const activeSc = bundle.active;
 
     const spLbl = document.getElementById("insp-dv-spread-lbl");
@@ -3187,86 +3200,322 @@ function renderIsolatedDaVinciSimSlipHTML(sport) {
     `;
 }
 
+
+// ==========================================
+// LEDGER RECEIPT DAVINCI SLIDER, SNAP-TO-ACTUAL & AUTO-TUNE TOLERANCE AUDIT (v2753)
+// 100% isolated inside #dossier-drawer; teaches & audits DaVinci slopes against actual box scores.
+// ==========================================
+function _parseFinalScorePairForDv(scoreStr) {
+    if (!scoreStr || typeof scoreStr !== "string") return null;
+    const m = scoreStr.match(/\s(\d+)\s*-\s*[A-Za-z0-9().&]+\s+(\d+)/);
+    return m ? { awayPts: parseInt(m[1], 10), homePts: parseInt(m[2], 10) } : null;
+}
+
+function _buildLedgerDaVinciGameRecord(entry, snap, sport) {
+    const isHoops = (sport === "ncaab");
+    const homeTeam = isHoops ? String(entry.home_team || "HOME") : cleanTeamCode(entry.home_team || "HOME");
+    const awayTeam = isHoops ? String(entry.away_team || "AWAY") : cleanTeamCode(entry.away_team || "AWAY");
+    const tt = (snap && snap.team_telemetry) || {};
+    const homeTel = tt.home || {};
+    const awayTel = tt.away || {};
+    const vm = (snap && snap.v250_model) || {};
+    const sr = entry.spread_record || {};
+    const tr = entry.total_record || {};
+
+    let vgHomeSp = (snap && snap.vegas_home_spread !== undefined && snap.vegas_home_spread !== null)
+        ? Number(snap.vegas_home_spread)
+        : ((snap && snap.vegas_home_sp !== undefined && snap.vegas_home_sp !== null) ? Number(snap.vegas_home_sp) : null);
+    if (vgHomeSp === null && sr.vegas_closing_line !== undefined) {
+        const isH = (cleanTeamCode(sr.pick_team || "") === homeTeam);
+        vgHomeSp = isH ? Number(sr.vegas_closing_line) : -Number(sr.vegas_closing_line);
+    } else if (vgHomeSp === null && sr.vegas_line !== undefined) {
+        const isH = Boolean(sr.is_home || sr.pick_team === homeTeam);
+        vgHomeSp = isH ? Number(sr.vegas_line) : -Number(sr.vegas_line);
+    }
+    if (vgHomeSp === null || isNaN(vgHomeSp)) vgHomeSp = 0.0;
+
+    let vgTot = (snap && snap.vegas_total_line !== undefined && snap.vegas_total_line !== null)
+        ? Number(snap.vegas_total_line)
+        : ((snap && snap.vegas_tot !== undefined && snap.vegas_tot !== null) ? Number(snap.vegas_tot) : null);
+    if (vgTot === null) vgTot = Number(tr.vegas_closing_line || tr.vegas_line || (isHoops ? 144.5 : 44.5));
+
+    let dpHomeSp = (vm.fair_home_sp !== undefined && vm.fair_home_sp !== null)
+        ? Number(vm.fair_home_sp)
+        : ((vm.fair_home_bd !== undefined && vm.fair_home_bd !== null) ? Number(vm.fair_home_bd) : null);
+    if (dpHomeSp === null && sr.tip_proj !== undefined && sr.tip_proj !== null) {
+        const isH = isHoops ? Boolean(sr.is_home || sr.pick_team === homeTeam) : (cleanTeamCode(sr.pick_team || "") === homeTeam);
+        dpHomeSp = isH ? Number(sr.tip_proj) : -Number(sr.tip_proj);
+    }
+    if (dpHomeSp === null || isNaN(dpHomeSp)) dpHomeSp = vgHomeSp;
+
+    let dpTot = (vm.fair_tot !== undefined && vm.fair_tot !== null)
+        ? Number(vm.fair_tot)
+        : ((tr.tip_proj !== undefined && tr.tip_proj !== null) ? Number(tr.tip_proj) : vgTot);
+
+    return {
+        gameId: String(entry.game_id || `${awayTeam}_${homeTeam}`),
+        league: isHoops ? "NCAAB" : String(entry.league || "NFL"),
+        matchup: `${awayTeam} @ ${homeTeam}`,
+        homeTeam,
+        awayTeam,
+        vegasHomeSpread: Number(vgHomeSp.toFixed(1)),
+        vegasTotalLine: Number(vgTot.toFixed(1)),
+        baseTelemetryTotal: Number(dpTot.toFixed(1)),
+        m9Base: { fairHomeSpread: Number(dpHomeSp.toFixed(2)) },
+        m9Bd: { fairHomeSpread: Number(dpHomeSp.toFixed(2)) },
+        envPayload: (snap && snap.environmental_payload) || {},
+        circPayload: (snap && snap.circadian_payload) || {},
+        v250Model: vm,
+        homeTel,
+        awayTel,
+        m7: { sightlineType: (snap && snap.sightline_type) || ((snap && snap.environmental_payload && snap.environmental_payload.sightline_type) || "campus") },
+        m12: { homeClutchFtPct: homeTel.clutch_ft_pct || homeTel.ft_pct || 72, awayClutchFtPct: awayTel.clutch_ft_pct || awayTel.ft_pct || 72 },
+        m13Details: { netGlassHomePts: 0 }
+    };
+}
+
+function _renderLedgerDaVinciAuditBodyHTML(stateObj) {
+    if (!stateObj || typeof DixPixDaVinciEngine === "undefined") return "";
+    const cal = _dvGetCalibration(stateObj.sport);
+    const bundle = DixPixDaVinciEngine.buildComparisonBundle(stateObj.g, stateObj.sport, {
+        anchor: stateObj.anchor,
+        spreadDelta: stateObj.spreadDelta,
+        totalDelta: stateObj.totalDelta
+    }, cal);
+    const sc = bundle.active;
+    const score = sc.score || { awayPts: 0, homePts: 0 };
+    const audit = (stateObj.actualBox && DixPixDaVinciEngine.gradeScriptAgainstActualBox)
+        ? DixPixDaVinciEngine.gradeScriptAgainstActualBox(sc, stateObj.actualBox)
+        : null;
+
+    const auditTableHTML = audit ? `
+        <div class="dv-tol-audit">
+            <div class="dv-tol-head">
+                <span>ACTUAL BOX vs. DAVINCI TOLERANCE (${audit.withinTolCount}/${audit.matchedCount})</span>
+                <span style="color:${audit.withinTolPct >= 70 ? "var(--emerald)" : "var(--gold)"};">${audit.withinTolPct.toFixed(0)}% IN TOL · MAE ${audit.avgAbsErr}</span>
+            </div>
+            <div class="dv-tol-rows">
+                ${audit.rows.map(r => `
+                    <div class="dv-tol-row">
+                        <span class="dv-tol-p"><b>${_bcpEsc(r.team)}</b> ${_bcpEsc(r.player)} <small>${_bcpEsc(r.statLabel)}</small></span>
+                        <span class="dv-tol-nums">Proj <strong>${r.projVal}</strong> · Act <strong>${r.actualVal}</strong> (${r.diffVal > 0 ? "+" : ""}${r.diffVal})</span>
+                        <span class="dv-tol-badge ${r.inTol ? "is-ok" : "is-drift"}">${r.status}</span>
+                    </div>
+                `).join("")}
+            </div>
+        </div>
+    ` : `<div class="dv-custom-hint" style="margin-top:4px;">${stateObj.finalAwayPts !== null
+        ? "Snap the slider to the actual final score above to inspect the full game script &amp; player projections. Auto-tuned actual box comparisons populate automatically on all newly finalized games."
+        : "Drag the sliders to simulate game scripts on this locked receipt."}</div>`;
+
+    const propsHTML = (sc.props || []).slice(0, 6).map(pr => `
+        <div class="dv-prop-row">
+            <div class="dv-prop-main">
+                <div class="dv-prop-top">
+                    <span class="dv-prop-team">${_bcpEsc(pr.team)} ${_bcpEsc(pr.pos)}</span>
+                    <strong class="dv-prop-name">${_bcpEsc(pr.player)}</strong>
+                </div>
+                <div class="dv-prop-sub">
+                    <span class="dv-prop-line">${_bcpEsc(pr.lineStr)}</span>
+                    <span class="dv-prop-proj">Proj <strong>${_bcpEsc(pr.projStr)}</strong></span>
+                    <span class="dv-prop-reason">${_bcpEsc(pr.reasonTag)}</span>
+                </div>
+                ${pr.stageSummary ? `<div class="dv-prop-cascade">${_bcpEsc(pr.stageSummary)}</div>` : ""}
+            </div>
+            <div class="dv-prop-right">
+                <span class="dv-prop-hit" style="color:${pr.hitPct >= 62 ? "var(--emerald)" : "var(--cyan)"};">${pr.hitPct.toFixed(0)}%</span>
+            </div>
+        </div>
+    `).join("");
+
+    return `
+        <div class="dv-score-hero ${bundle.isCustom ? "is-custom" : ""}" style="margin-top:4px;">
+            <div class="dv-score-final">${_bcpEsc(sc.awayTeam)} <span>${score.awayPts}</span> &ndash; ${_bcpEsc(sc.homeTeam)} <span>${score.homePts}</span></div>
+            <div class="dv-score-meta">${_bcpEsc(sc.archetype)} · ${_bcpEsc(sc.splitLine)} · Regime: ${String(sc.regime || "close").toUpperCase()}</div>
+        </div>
+        ${auditTableHTML}
+        <ul class="dv-bullets" style="margin-top:4px;">${(sc.bullets || []).map(b => `<li>${_bcpEsc(b)}</li>`).join("")}</ul>
+        <div class="dv-props-hdr"><span>RECEIPT SCRIPT PLAYER PROJECTIONS</span><span>HIT %</span></div>
+        <div class="dv-props-list">${propsHTML}</div>
+    `;
+}
+
+function renderLedgerReceiptDaVinciHTML(entry, snap, sport, receiptId) {
+    if (!entry || !snap || typeof DixPixDaVinciEngine === "undefined") return "";
+    const isHoops = (sport === "ncaab");
+    const locked = (AppState.activeMode === "tip");
+    const dvCal = _dvGetCalibration(sport);
+    const leagueLbl = isHoops ? "NCAAB" : String(entry.league || "NFL");
+    const calSum = DixPixDaVinciEngine.getActiveCalibrationSummary
+        ? DixPixDaVinciEngine.getActiveCalibrationSummary(sport, leagueLbl, dvCal)
+        : null;
+
+    if (locked) {
+        return `
+            <div class="bd-panel locked" style="margin:8px 0; padding:11px 12px; text-align:left; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div style="flex:1; min-width:190px;">
+                    <div class="mono" style="font-size:10.5px; font-weight:800; color:var(--gold);">DAVINCI RECEIPT SLIDER &amp; AUTO-TUNE AUDIT [LOCKED]</div>
+                    <div style="font-size:11px; color:var(--text-2); margin-top:2px;">Unlock DaVinci Mode to replay this receipt's sliders, snap to actual final score, and inspect learned tolerance averages.</div>
+                </div>
+                <button type="button" class="primary-btn gold" style="width:auto; padding:6px 11px; font-size:11px;" onclick="window.setEngineMode('davinci')">Unlock DaVinci</button>
+            </div>
+        `;
+    }
+
+    const g = _buildLedgerDaVinciGameRecord(entry, snap, sport);
+    const finalPair = _parseFinalScorePairForDv(entry.final_score);
+    const stKey = `${sport}:${receiptId}`;
+    // Default FINAL receipts to snapped-to-actual on first open if final score is known, else 0/0!
+    if (!_dvLedgerState[stKey]) {
+        let initSpD = 0.0;
+        let initTotD = 0.0;
+        if (finalPair) {
+            const actHomeSp = finalPair.awayPts - finalPair.homePts; // spread convention: negative = home won
+            const actTot = finalPair.awayPts + finalPair.homePts;
+            initSpD = Number((actHomeSp - g.m9Bd.fairHomeSpread).toFixed(1));
+            initTotD = Number((actTot - g.baseTelemetryTotal).toFixed(1));
+        }
+        _dvLedgerState[stKey] = {
+            key: stKey,
+            g,
+            sport,
+            actualBox: entry.actual_player_box || null,
+            finalAwayPts: finalPair ? finalPair.awayPts : null,
+            finalHomePts: finalPair ? finalPair.homePts : null,
+            anchor: "dixpix",
+            spreadDelta: clamp(initSpD, isHoops ? -35 : -40, isHoops ? 35 : 40),
+            totalDelta: clamp(initTotD, isHoops ? -35 : -30, isHoops ? 35 : 30)
+        };
+    } else {
+        _dvLedgerState[stKey].g = g;
+        _dvLedgerState[stKey].actualBox = entry.actual_player_box || _dvLedgerState[stKey].actualBox;
+    }
+
+    const st = _dvLedgerState[stKey];
+    const spMax = isHoops ? 35 : 40;
+    const totMax = isHoops ? 35 : 30;
+    const baseSp = (st.anchor === "vegas") ? g.vegasHomeSpread : g.m9Bd.fairHomeSpread;
+    const baseTot = (st.anchor === "vegas") ? g.vegasTotalLine : g.baseTelemetryTotal;
+    const curSp = Number((baseSp + st.spreadDelta).toFixed(1));
+    const curTot = Number((baseTot + st.totalDelta).toFixed(1));
+    const safeKey = stKey.replace(/'/g, "");
+    const snapBtnHTML = (st.finalAwayPts !== null)
+        ? `<button type="button" class="chip active-gold" style="padding:2px 8px; font-size:10px;" onclick="window.snapLedgerDaVinciToFinal('${safeKey}')">Snap Actual (${g.awayTeam} ${st.finalAwayPts}–${g.homeTeam} ${st.finalHomePts})</button>`
+        : "";
+
+    return `
+        <div class="dv-script-box dv-studio dv-ledger-studio" style="margin:8px 0;" data-dv-ledger-key="${_bcpEsc(safeKey)}">
+            <div class="dv-studio-head">
+                <div>
+                    <span class="mono" style="font-size:11px; font-weight:800; color:var(--gold);">DAVINCI RECEIPT REPLAY &amp; TOLERANCE LAB</span>
+                    <span class="dv-iso-badge">AUTO-TUNE LOOP</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                    ${snapBtnHTML}
+                    <button type="button" class="chip" style="padding:2px 7px; font-size:10px;" onclick="window.resetLedgerDaVinci('${safeKey}')">0/0 Base</button>
+                </div>
+            </div>
+            ${calSum ? `<div class="dv-cal-strip ${calSum.active ? "is-active" : ""}">${_bcpEsc(calSum.pillText)}</div>` : ""}
+
+            <div class="dv-slider-console">
+                <div class="dv-anchor-bar">
+                    <span class="mono" style="font-size:10px; color:var(--text-2); font-weight:700;">ANCHOR:</span>
+                    <div class="dv-anchor-seg">
+                        <button type="button" id="ldv-anc-dixpix" class="dv-anc-btn ${st.anchor === "dixpix" ? "active" : ""}" onclick="window.setLedgerDaVinciAnchor('${safeKey}', 'dixpix')">DixPix</button>
+                        <button type="button" id="ldv-anc-vegas" class="dv-anc-btn ${st.anchor === "vegas" ? "active" : ""}" onclick="window.setLedgerDaVinciAnchor('${safeKey}', 'vegas')">Vegas</button>
+                    </div>
+                    <span id="ldv-line-readout" class="mono" style="font-size:10.5px; color:var(--cyan); font-weight:800; margin-left:auto;">${g.homeTeam} ${fmtSigned(curSp, 1)} · O/U ${curTot.toFixed(1)}</span>
+                </div>
+                <div class="dv-slider-row">
+                    <div class="dv-slider-meta">
+                        <span>Margin Shift (${g.homeTeam} Spread)</span>
+                        <strong id="ldv-sp-lbl" style="color:var(--gold);">${st.spreadDelta > 0 ? "+" : ""}${st.spreadDelta.toFixed(1)} pts</strong>
+                    </div>
+                    <input type="range" id="ldv-sp-range" class="dv-range" min="${-spMax}" max="${spMax}" step="0.5" value="${st.spreadDelta}" oninput="window.updateLedgerDaVinciSlider('${safeKey}', 'spreadDelta', this.value)" />
+                </div>
+                <div class="dv-slider-row">
+                    <div class="dv-slider-meta">
+                        <span>Total / Pace Shift</span>
+                        <strong id="ldv-tot-lbl" style="color:var(--cyan);">${st.totalDelta > 0 ? "+" : ""}${st.totalDelta.toFixed(1)} pts</strong>
+                    </div>
+                    <input type="range" id="ldv-tot-range" class="dv-range" min="${-totMax}" max="${totMax}" step="0.5" value="${st.totalDelta}" oninput="window.updateLedgerDaVinciSlider('${safeKey}', 'totalDelta', this.value)" />
+                </div>
+            </div>
+
+            <div id="ldv-audit-stage">
+                ${_renderLedgerDaVinciAuditBodyHTML(st)}
+            </div>
+        </div>
+    `;
+}
+
+function _patchLedgerDaVinciDOM(stKey) {
+    const st = _dvLedgerState[stKey];
+    if (!st) return;
+    const g = st.g;
+    const baseSp = (st.anchor === "vegas") ? g.vegasHomeSpread : g.m9Bd.fairHomeSpread;
+    const baseTot = (st.anchor === "vegas") ? g.vegasTotalLine : g.baseTelemetryTotal;
+    const curSp = Number((baseSp + st.spreadDelta).toFixed(1));
+    const curTot = Number((baseTot + st.totalDelta).toFixed(1));
+
+    const spL = document.getElementById("ldv-sp-lbl");
+    const totL = document.getElementById("ldv-tot-lbl");
+    const spR = document.getElementById("ldv-sp-range");
+    const totR = document.getElementById("ldv-tot-range");
+    const rd = document.getElementById("ldv-line-readout");
+    const bDp = document.getElementById("ldv-anc-dixpix");
+    const bVg = document.getElementById("ldv-anc-vegas");
+    const stage = document.getElementById("ldv-audit-stage");
+
+    if (spL) spL.textContent = `${st.spreadDelta > 0 ? "+" : ""}${st.spreadDelta.toFixed(1)} pts`;
+    if (totL) totL.textContent = `${st.totalDelta > 0 ? "+" : ""}${st.totalDelta.toFixed(1)} pts`;
+    if (spR && Number(spR.value) !== st.spreadDelta) spR.value = st.spreadDelta;
+    if (totR && Number(totR.value) !== st.totalDelta) totR.value = st.totalDelta;
+    if (rd) rd.textContent = `${g.homeTeam} ${fmtSigned(curSp, 1)} · O/U ${curTot.toFixed(1)}`;
+    if (bDp) bDp.classList.toggle("active", st.anchor === "dixpix");
+    if (bVg) bVg.classList.toggle("active", st.anchor === "vegas");
+    if (stage) stage.innerHTML = _renderLedgerDaVinciAuditBodyHTML(st);
+}
+
+window.updateLedgerDaVinciSlider = function(stKey, field, rawVal) {
+    const st = _dvLedgerState[stKey];
+    if (!st) return;
+    st[field] = parseFloat(rawVal) || 0.0;
+    _patchLedgerDaVinciDOM(stKey);
+};
+
+window.setLedgerDaVinciAnchor = function(stKey, anchor) {
+    const st = _dvLedgerState[stKey];
+    if (!st) return;
+    st.anchor = (anchor === "vegas") ? "vegas" : "dixpix";
+    _patchLedgerDaVinciDOM(stKey);
+};
+
+window.snapLedgerDaVinciToFinal = function(stKey) {
+    const st = _dvLedgerState[stKey];
+    if (!st || st.finalAwayPts === null) return;
+    const isHoops = (st.sport === "ncaab");
+    const g = st.g;
+    const baseSp = (st.anchor === "vegas") ? g.vegasHomeSpread : g.m9Bd.fairHomeSpread;
+    const baseTot = (st.anchor === "vegas") ? g.vegasTotalLine : g.baseTelemetryTotal;
+    const actHomeSp = st.finalAwayPts - st.finalHomePts;
+    const actTot = st.finalAwayPts + st.finalHomePts;
+    st.spreadDelta = clamp(Number((actHomeSp - baseSp).toFixed(1)), isHoops ? -35 : -40, isHoops ? 35 : 40);
+    st.totalDelta = clamp(Number((actTot - baseTot).toFixed(1)), isHoops ? -35 : -30, isHoops ? 35 : 30);
+    _patchLedgerDaVinciDOM(stKey);
+};
+
+window.resetLedgerDaVinci = function(stKey) {
+    const st = _dvLedgerState[stKey];
+    if (!st) return;
+    st.spreadDelta = 0.0;
+    st.totalDelta = 0.0;
+    _patchLedgerDaVinciDOM(stKey);
+};
+
 function patchInspectorDaVinciLive(gameId) {
-    const p = AppState.processedProps.find(x => x.propKey === AppState.selectedPropKey);
-    if (!p || !p.gameRecord || p.gameRecord.gameId !== gameId) return;
-    const g = p.gameRecord;
-    const rawSc = AppState.daVinciScripts[gameId] || { spreadDelta: 0.0, totalDelta: 0.0 };
-    const sc = (typeof calcDaVinciGameScript === "function")
-        ? calcDaVinciGameScript(g.m9Bd.fairHomeSpread, g.baseTelemetryTotal, rawSc.spreadDelta, rawSc.totalDelta, g.league)
-        : { isCustom: false, spreadDelta: rawSc.spreadDelta || 0, totalDelta: rawSc.totalDelta || 0, simHomeSpread: g.m9Bd.fairHomeSpread + (rawSc.spreadDelta || 0), simTotal: g.baseTelemetryTotal + (rawSc.totalDelta || 0), simHomePts: 21, simAwayPts: 21 };
-
-    const spLbl = document.getElementById("insp-dv-spread-lbl");
-    const totLbl = document.getElementById("insp-dv-total-lbl");
-    const scLeft = document.getElementById("insp-dv-score-left");
-    const scRight = document.getElementById("insp-dv-score-right");
-    const stEl = document.getElementById("insp-dv-status");
-    if (spLbl) spLbl.textContent = `${sc.spreadDelta > 0 ? "+" : ""}${sc.spreadDelta.toFixed(1)} pts`;
-    if (totLbl) totLbl.textContent = `${sc.totalDelta > 0 ? "+" : ""}${sc.totalDelta.toFixed(1)} pts`;
-    if (scLeft) scLeft.textContent = `Script: ${g.awayTeam} ${sc.simAwayPts} – ${g.homeTeam} ${sc.simHomePts}`;
-    if (scRight) scRight.textContent = `${g.homeTeam} ${fmtSigned(sc.simHomeSpread, 1)} · O/U ${sc.simTotal}`;
-    if (stEl) {
-        stEl.innerHTML = sc.isCustom
-            ? `<button type="button" class="chip" style="padding:2px 8px; font-size:10.5px;" onclick="window.resetDaVinciGameScript('${g.gameId}')">Reset Game</button>`
-            : `<span class="mono" style="font-size:10px; color:var(--text-3);">Model Baseline</span>`;
-    }
-
-    // Live-recalculate selected prop Proj, Win%, EV%, and Badge without rebuilding the slider DOM
-    const lgE = (typeof getLeagueEngine === "function") ? getLeagueEngine(g.league) : null;
-    const spProbFn = (gap) => (lgE && g.league === "NCAA") ? lgE.winProb(gap) : calcPointGapWinProb(gap);
-    const totProbFn = (gap) => (lgE && g.league === "NCAA" && lgE.totalWinProb) ? lgE.totalWinProb(gap) : calcPointGapWinProb(gap);
-
-    let projVal = p.projectedMean;
-    let winProb = p.activeModelProbRaw;
-    if (p.marketType === "spread") {
-        const dvSp = p.isHomeSpread ? sc.spreadDelta : -sc.spreadDelta;
-        projVal = Number((p.bdProjectedMean + dvSp).toFixed(2));
-        winProb = spProbFn(p.baseLine - projVal);
-    } else if (p.marketType === "total") {
-        projVal = Number(Math.max(17.5, Math.min(99.5, p.bdProjectedMean + sc.totalDelta)).toFixed(1));
-        winProb = Math.max(0.50, totProbFn(Math.abs(projVal - p.baseLine)));
-    } else if (p.marketType === "moneyline") {
-        const isHomeMl = (p.pickTeamCode === g.homeTeam);
-        const dvSp = isHomeMl ? sc.spreadDelta : -sc.spreadDelta;
-        projVal = Number((p.bdProjectedMean + dvSp).toFixed(2));
-        winProb = spProbFn(0.0 - projVal);
-    }
-
-    const evRes = calcExpectedValueAndKelly(winProb, p.baseOdds || -110);
-    const evPct = Number(evRes.evPercentage.toFixed(1));
-    const winPct = Number((winProb * 100.0).toFixed(1));
-    const tier = p.gatekeeperBlocked ? "PASS" : getTierFromEv(evPct);
-    const col = getTierColor(tier);
-
-    const projEl = document.getElementById("insp-proj-val");
-    const evEl = document.getElementById("insp-ev-val");
-    const badgeWrap = document.getElementById("insp-tier-badge-wrap");
-    const sigMeta = document.getElementById("insp-sig-meta");
-    if (projEl) {
-        projEl.style.color = col;
-        projEl.textContent = (p.marketType === "moneyline")
-            ? `${winPct.toFixed(1)}%`
-            : (p.marketType === "spread" ? fmtSigned(projVal, 1) : Number(projVal).toFixed(1));
-    }
-    if (evEl) {
-        evEl.style.color = col;
-        evEl.textContent = `${evPct > 0 ? "+" : ""}${evPct.toFixed(1)}%`;
-    }
-    if (badgeWrap) badgeWrap.innerHTML = renderTierBadgeHTML(tier);
-    if (sigMeta) {
-        const kStr = evRes.quarterKellyStakePct > 0
-            ? `f*: ${evRes.quarterKellyStakePct.toFixed(2)}%${evRes.isKellyCapped ? " (4% CAP)" : ""}`
-            : "0% Kelly";
-        sigMeta.textContent = `Win ${winPct.toFixed(1)}% · ${kStr}`;
-    }
-
-    // Also update Outright Winner callout live
-    const mlWrap = document.getElementById("insp-ml-winner-txt");
-    if (mlWrap) {
-        const simWinner = (sc.simHomeSpread <= 0) ? g.homeTeam : g.awayTeam;
-        const simWp = Number((spProbFn(Math.abs(sc.simHomeSpread)) * 100.0).toFixed(1));
-        mlWrap.innerHTML = `Outright Winner: <strong style="color:var(--text-1);">${simWinner}</strong> (${simWp}%)`;
-    }
+    // v274.12 TRUE ISOLATION: Sliders update ONLY the isolated DaVinci Game-Script Studio.
+    // Master Pick Board & Main Inspector Model Proj/EV/Badges remain 100% locked to Tip/Balls Deep!
     patchDaVinciStudioCustomLive(gameId, "football");
 }
 
@@ -3927,12 +4176,9 @@ function recalculateAndRenderAll(opts = {}) {
             const m9Bd = calcFullGameFairMargin(
                 gameWithLeague, m8.phiCircadianPenalty, psiCoupledBd, "balls_deep", vegasHomeSpread, elevBd.psiElevPts, elevBd, 0.0
             );
-            // v274.2 UNIFIED PROJECTION LOCK: Wire Balls Deep's full projection right into Tip so Tip & Balls Deep never disagree!
-            const m9 = (mode === "davinci")
-                ? calcFullGameFairMargin(
-                    gameWithLeague, m8.phiCircadianPenalty, psiCoupledActive, "davinci", vegasHomeSpread, elevActive.psiElevPts, elevActive, sliderVal
-                )
-                : m9Bd;
+            // v274.12 UNIFIED PROJECTION LOCK: Tip, Balls Deep & DaVinci share ONE authoritative model projection!
+            // DaVinci sliders live strictly inside the isolated DaVinci Game-Script Studio.
+            const m9 = m9Bd;
 
             const _vmAuth = game.v250_model || null;
             const _vmVer = String((_vmAuth && _vmAuth.engine_version) || "");
@@ -3948,8 +4194,7 @@ function recalculateAndRenderAll(opts = {}) {
                     const _dvOnlyDelta = Number((m9.fairHomeSpread - m9Bd.fairHomeSpread).toFixed(2));
                     m9Base.fairHomeSpread = _baseSp;
                     m9Bd.fairHomeSpread = _baseSp;
-                    if (mode === "davinci") m9.fairHomeSpread = Number((_baseSp + _dvOnlyDelta).toFixed(2));
-                    else m9.fairHomeSpread = _baseSp;
+                    m9.fairHomeSpread = _baseSp;
                 }
             } else if (gameLeague === "NCAA") {
                 // Fallback safety: bake portal_optout_pts directly into JS fairHomeSpread so ghost pre-opt-out lines can NEVER render
@@ -4059,8 +4304,7 @@ function recalculateAndRenderAll(opts = {}) {
                     return { isCustom: false, spreadDelta: 0, totalDelta: 0, simHomeSpread: baseSp, simTotal: baseTot, simHomePts: 21, simAwayPts: 21, simHomeMlPct: 50, simAwayMlPct: 50 };
                 })(),
                 ...(() => {
-                    const rawSc = (mode === "davinci" && AppState.daVinciScripts[game.game_id]) || null;
-                    const effHomeSp = (rawSc && (rawSc.spreadDelta || 0) !== 0) ? (m9Bd.fairHomeSpread + rawSc.spreadDelta) : m9.fairHomeSpread;
+                    const effHomeSp = m9Bd.fairHomeSpread;
                     const lgE = (typeof getLeagueEngine === "function") ? getLeagueEngine(gameLeague) : null;
                     const pFn = (gap) => (lgE && typeof lgE.mlWinProb === "function") ? lgE.mlWinProb(gap) : ((lgE && gameLeague === "NCAA") ? lgE.winProb(gap) : calcPointGapWinProb(gap));
                     const pickHome = (effHomeSp <= 0);
@@ -4129,18 +4373,13 @@ function recalculateAndRenderAll(opts = {}) {
                     if (prop.market_type === "spread") {
                         bdProjectedLine = isHomeSpread ? m9Bd.fairHomeSpread : Number((-m9Bd.fairHomeSpread).toFixed(2));
                         baseProjectedLine = bdProjectedLine;
-                        const dvSpDelta = (mode === "davinci" && gameRecord.daVinciScript && gameRecord.daVinciScript.isCustom)
-                            ? (isHomeSpread ? gameRecord.daVinciScript.spreadDelta : -gameRecord.daVinciScript.spreadDelta)
-                            : 0.0;
-                        finalCalculatedLine = (mode === "davinci")
-                            ? Number((bdProjectedLine + dvSpDelta).toFixed(2))
-                            : bdProjectedLine;
+                        finalCalculatedLine = bdProjectedLine;
 
                         const lgEng = (typeof getLeagueEngine === "function") ? getLeagueEngine(gameLeague) : null;
                         const probFn = (gap) => (lgEng && gameLeague === "NCAA") ? lgEng.winProb(gap) : calcPointGapWinProb(gap);
                         bdModelProb = probFn(vegasLine - bdProjectedLine);
                         tipModelProb = bdModelProb;
-                        activeModelProb = (mode === "davinci") ? probFn(vegasLine - finalCalculatedLine) : bdModelProb;
+                        activeModelProb = bdModelProb;
 
                         const keyAltObj = (lgEng && gameLeague === "NCAA")
                             ? lgEng.keyAlt(vegasLine, bdProjectedLine, prop.base_odds_over || -110)
@@ -4194,14 +4433,8 @@ function recalculateAndRenderAll(opts = {}) {
                         const totalArc = isActiveMomentumArc ? calcMomentumArc(sliderVal, 1.15) : 0.0;
                         baseProjectedLine = bdProjectedLine;
                         tipModelProb = bdModelProb;
-                        if (mode === "davinci") {
-                            const dvTotDelta = (gameRecord.daVinciScript && gameRecord.daVinciScript.isCustom) ? gameRecord.daVinciScript.totalDelta : 0.0;
-                            finalCalculatedLine = Number(Math.max(17.5, Math.min(99.5, bdProjectedLine + dvTotDelta)).toFixed(1));
-                            activeModelProb = Math.max(0.50, totProbFn(Math.abs(finalCalculatedLine - vegasLine)));
-                        } else {
-                            finalCalculatedLine = bdProjectedLine;
-                            activeModelProb = bdModelProb;
-                        }
+                        finalCalculatedLine = bdProjectedLine;
+                        activeModelProb = bdModelProb;
 
                         const isUnderActive = (mode === "tip") ? (finalCalculatedLine < vegasLine) : (bdTotObj.safeDir === "U");
                         safeFloorOdds = bdTotObj.safeOdds || -175;
@@ -4239,18 +4472,13 @@ function recalculateAndRenderAll(opts = {}) {
                         const isHomeMl = !isAwayPlayer;
                         bdProjectedLine = isHomeMl ? m9Bd.fairHomeSpread : Number((-m9Bd.fairHomeSpread).toFixed(2));
                         baseProjectedLine = bdProjectedLine;
-                        const dvMlDelta = (mode === "davinci" && gameRecord.daVinciScript && gameRecord.daVinciScript.isCustom)
-                            ? (isHomeMl ? gameRecord.daVinciScript.spreadDelta : -gameRecord.daVinciScript.spreadDelta)
-                            : 0.0;
-                        finalCalculatedLine = (mode === "davinci")
-                            ? Number((bdProjectedLine + dvMlDelta).toFixed(2))
-                            : bdProjectedLine;
+                        finalCalculatedLine = bdProjectedLine;
 
                         const lgMlEng = (typeof getLeagueEngine === "function") ? getLeagueEngine(gameLeague) : null;
                         const mlProbFn = (gap) => (lgMlEng && typeof lgMlEng.mlWinProb === "function") ? lgMlEng.mlWinProb(gap) : ((lgMlEng && gameLeague === "NCAA") ? lgMlEng.winProb(gap) : calcPointGapWinProb(gap));
                         bdModelProb = mlProbFn(0.0 - bdProjectedLine);
                         tipModelProb = bdModelProb;
-                        activeModelProb = (mode === "davinci") ? mlProbFn(0.0 - finalCalculatedLine) : bdModelProb;
+                        activeModelProb = bdModelProb;
 
                         const mlPx = Number(prop.base_odds_over || -110);
                         const mlPxStr = `${mlPx > 0 ? "+" : ""}${mlPx}`;
@@ -4310,17 +4538,13 @@ function recalculateAndRenderAll(opts = {}) {
                     let lineDisplay = fmtSigned(vegasLine);
                     const _vEngStr = String((game.v250_model && game.v250_model.engine_version) || "");
                     const _isIsolatedV253OrV1 = Boolean(_vEngStr.startsWith("v253.") || _vEngStr.startsWith("v1."));
-                    const _isCustomDvEarly = Boolean(mode === "davinci" && gameRecord.daVinciScript && gameRecord.daVinciScript.isCustom);
-                    if (_isIsolatedV253OrV1 && !_isCustomDvEarly && prop.model_win_prob !== undefined && prop.model_win_prob !== null && (prop.market_type === "spread" || prop.market_type === "total" || prop.market_type === "moneyline")) {
+                    const _isCustomDvEarly = false;
+                    if (_isIsolatedV253OrV1 && prop.model_win_prob !== undefined && prop.model_win_prob !== null && (prop.market_type === "spread" || prop.market_type === "total" || prop.market_type === "moneyline")) {
                         const _calP = Math.max(0.005, Math.min(0.995, Number(prop.model_win_prob)));
                         const _bdShift = Math.max(-0.04, Math.min(0.04, bdModelProb - tipModelProb));
                         tipModelProb = _calP;
                         bdModelProb = Math.max(0.005, Math.min(0.995, _calP + _bdShift));
-                        if (mode === "tip") {
-                            activeModelProb = tipModelProb;
-                        } else if (mode === "balls_deep") {
-                            activeModelProb = bdModelProb;
-                        }
+                        activeModelProb = (mode === "tip") ? tipModelProb : bdModelProb;
                     }
                     const mlOddsVal = Number(prop.base_odds_over || -110);
                     const isUnderdogMl = Boolean(prop.market_type === "moneyline" && (prop.is_underdog || mlOddsVal > 0));
@@ -4376,7 +4600,7 @@ function recalculateAndRenderAll(opts = {}) {
                     let tipBadge = gatekeeper.blocked ? "PASS" : ((rawTipTier === "SMASH" && !tipCredible) ? "TOO_CLOSE" : rawTipTier);
                     let activeBadge = gatekeeper.blocked ? "PASS" : ((rawActiveTier === "SMASH" && !mlCredible) ? "TOO_CLOSE" : rawActiveTier);
                     // Honor NFL v253.2 & NCAA v1.0 validated SMASH / Guardrail stamps across Spread, Total & ML when not custom DaVinci
-                    const isCustomDv = Boolean(mode === "davinci" && gameRecord.daVinciScript && gameRecord.daVinciScript.isCustom);
+                    const isCustomDv = false;
                     if (_propGuardVetoed) {
                         tipBadge = "TOO_CLOSE";
                         if (!isCustomDv) activeBadge = "TOO_CLOSE";
@@ -8349,8 +8573,9 @@ window.openModuleDossier = function(kind, id, event) {
                 homeTel: (snap.team_telemetry && snap.team_telemetry.home) || {},
                 awayTel: (snap.team_telemetry && snap.team_telemetry.away) || {}
             };
+            const _snapDvHTML = renderLedgerReceiptDaVinciHTML(entry, snap, "football", id);
             const _snapLineupHTML = `<div style="margin-bottom:10px;">${renderForensicLineupReceiptCardHTML(_snapGLike, false, { defaultOpen: true, title: "FROZEN PRE-KICK FORENSIC LINEUP RECEIPT" })}</div>`;
-            bodyEl.innerHTML = summaryBadges + _snapLineupHTML + build13ModuleDossierFromInputs({
+            bodyEl.innerHTML = summaryBadges + _snapDvHTML + _snapLineupHTML + build13ModuleDossierFromInputs({
                 league: _snapGLike.league,
                 homeTeam: _snapGLike.homeTeam,
                 awayTeam: _snapGLike.awayTeam,
@@ -10897,7 +11122,7 @@ function recalculateHoopsAndRenderAll() {
 
             const rawSc = (mode === "davinci" && HoopsState.daVinciScripts[game.game_id]) || { spreadDelta: 0.0, totalDelta: 0.0 };
             const dvScript = eng.daVinciScript(m9Bd.fairHomeSpread, m9Base.pureTipTotal, rawSc.spreadDelta, rawSc.totalDelta);
-            const effHomeSp = (mode === "davinci" && dvScript.isCustom) ? dvScript.simHomeSpread : m9.fairHomeSpread;
+            const effHomeSp = m9.fairHomeSpread;
             const pickHomeMl = (effHomeSp <= 0);
             const mlWinProb = (typeof eng.mlWinProb === "function") ? eng.mlWinProb(Math.abs(effHomeSp)) : eng.winProb(Math.abs(effHomeSp));
             const isDogMl = Boolean((pickHomeMl && vegasHomeSpread > 0) || (!pickHomeMl && vegasHomeSpread < 0));
@@ -10982,8 +11207,7 @@ function recalculateHoopsAndRenderAll() {
                     if (prop.market_type === "spread") {
                         bdProj = isHomeSpread ? m9Bd.fairHomeSpread : Number((-m9Bd.fairHomeSpread).toFixed(2));
                         tipProj = bdProj;
-                        const dvDelta = (mode === "davinci" && dvScript.isCustom) ? (isHomeSpread ? dvScript.spreadDelta : -dvScript.spreadDelta) : 0.0;
-                        activeProj = Number((bdProj + dvDelta).toFixed(2));
+                        activeProj = bdProj;
                         tipProb = eng.winProb(vegasLine - tipProj);
                         bdProb = eng.winProb(vegasLine - bdProj);
                         activeProb = eng.winProb(vegasLine - activeProj);
@@ -11005,8 +11229,7 @@ function recalculateHoopsAndRenderAll() {
                         bdProj = totObj.ballsDeepTotal;
                         tipProj = bdProj;
                         totalRegime = totObj.regime;
-                        const dvTotDelta = (mode === "davinci" && dvScript.isCustom) ? dvScript.totalDelta : 0.0;
-                        activeProj = Number(Math.max(98.5, Math.min(210.5, bdProj + dvTotDelta)).toFixed(1));
+                        activeProj = bdProj;
                         tipProb = Math.max(0.50, eng.totalWinProb(Math.abs(tipProj - vegasLine)));
                         bdProb = Math.max(0.50, eng.totalWinProb(Math.abs(bdProj - vegasLine)));
                         activeProb = Math.max(0.50, eng.totalWinProb(Math.abs(activeProj - vegasLine)));
@@ -11027,8 +11250,7 @@ function recalculateHoopsAndRenderAll() {
                         const isHomeMl = !isAwaySide;
                         bdProj = isHomeMl ? m9Bd.fairHomeSpread : Number((-m9Bd.fairHomeSpread).toFixed(2));
                         tipProj = bdProj;
-                        const dvDelta = (mode === "davinci" && dvScript.isCustom) ? (isHomeMl ? dvScript.spreadDelta : -dvScript.spreadDelta) : 0.0;
-                        activeProj = Number((bdProj + dvDelta).toFixed(2));
+                        activeProj = bdProj;
                         const mlFn = (typeof eng.mlWinProb === "function") ? (g) => eng.mlWinProb(g) : (g) => eng.winProb(g);
                         tipProb = mlFn(0.0 - tipProj);
                         bdProb = mlFn(0.0 - bdProj);
@@ -11089,7 +11311,7 @@ function recalculateHoopsAndRenderAll() {
                     const mlCredible = Boolean(prop.market_type !== "moneyline" || (!isDivQuar && (isUnderdogMl ? isRawDogSmash : (activeProb >= mlCredFloor && baseOdds <= 300))));
                     const isUpsetMlPick = Boolean(isRawDogSmash || isRawDogLean);
 
-                    const isCustomDv = Boolean(mode === "davinci" && dvScript.isCustom);
+                    const isCustomDv = false;
                     const onCoreSpreadSide = (prop.market_type === "spread") && ((isHomeSpread && (vegasHomeSpread - m9Base.fairHomeSpread) >= 0) || (!isHomeSpread && (vegasHomeSpread - m9Base.fairHomeSpread) < 0));
                     const propConvTier = (prop.market_type === "spread")
                         ? (onCoreSpreadSide ? (isDivQuar ? "DIVERGENCE" : b3.convTier) : "")
@@ -12171,6 +12393,7 @@ function renderHoopsTelemetryInspector() {
 }
 
 function openHoopsModuleDossier(kind, id) {
+    AppState.activeDossier = { kind, id };
     const drawer = document.getElementById("dossier-drawer");
     const bd = document.getElementById("drawer-backdrop");
     const titleEl = document.getElementById("dossier-drawer-title");
@@ -12272,8 +12495,9 @@ function openHoopsModuleDossier(kind, id) {
             homeTel: ht,
             v250Model: vm
         };
+        const _hSnapDvHTML = renderLedgerReceiptDaVinciHTML(entry, snap, "ncaab", id);
         const _hSnapLineupHTML = `<div style="margin-bottom:10px;">${renderForensicLineupReceiptCardHTML(_hSnapGLike, true, { defaultOpen: true, title: "FROZEN PRE-TIP STARTING 5 & ROTATION RECEIPT" })}</div>`;
-        snapDetailHTML = _hSnapLineupHTML + `
+        snapDetailHTML = _hSnapDvHTML + _hSnapLineupHTML + `
             <div class="dossier-tier-card">
                 <div class="dossier-tier-head"><span>PRE-TIP ARENA &amp; MARKET SNAPSHOT</span><span>${snap.odds_source || "SYNCED"}</span></div>
                 <div class="dossier-mod-row"><span class="dossier-mod-k">Arena &amp; Site</span><span class="dossier-mod-v">${snap.venue_name || entry.venue_name || "Campus"} (${snap.neutral_site ? "Neutral" : "Campus"}) · ${Math.round((snap.venue_elev_m || 0) * 3.28084).toLocaleString()} ft</span></div>
@@ -13586,6 +13810,12 @@ window.setActiveSport = function(sportName) {
                 const inspBody = document.querySelector("#pick-inspector .insp-body");
                 if (inspBody) inspBody.scrollTop = 0;
             }
+            if (AppState.activeDossier && AppState.activeDossier.kind && AppState.activeDossier.id) {
+                const dDrawer = document.getElementById("dossier-drawer");
+                if (dDrawer && dDrawer.classList.contains("open")) {
+                    window.openModuleDossier(AppState.activeDossier.kind, AppState.activeDossier.id);
+                }
+            }
             return;
         }
         origSetEngineMode(modeName);
@@ -13767,4 +13997,4 @@ window.setActiveSport = function(sportName) {
     };
 })();
 
-// === END OF APP_CONTROLLER.JS (v274.9) ===
+// === END OF APP_CONTROLLER.JS (v274.12) ===

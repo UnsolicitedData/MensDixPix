@@ -160,16 +160,78 @@
 
     function extractFootballTeamPlayers(teamCode, tel, isNcaa) {
         const t = tel || {};
-        if (Array.isArray(t.davinci_players) && t.davinci_players.length > 0) {
-            return t.davinci_players.map(p => Object.assign({}, p));
-        }
-
-        // Day-1 seamless fallback from forensic_lineup + team telemetry (so DaVinci works immediately before next scrape)
         const outSet = buildOutNameSet(t);
         const fl = (t.forensic_lineup && Array.isArray(t.forensic_lineup.off)) ? t.forensic_lineup.off : [];
         const offPpg = Number(t.adj_off_ppg || (isNcaa ? 27.0 : 22.5));
         const qb100 = Number(t.qb_100 || 55.0);
-        const qbName = (t.qb_starter && t.qb_starter !== "Unknown") ? String(t.qb_starter) : "";
+        const qbSlotFl = fl.find(x => x && String(x.pos || "").toUpperCase().startsWith("QB"));
+        const activeQbName = (t.qb_starter && t.qb_starter !== "Unknown")
+            ? String(t.qb_starter).trim()
+            : ((qbSlotFl && qbSlotFl.name) ? String(qbSlotFl.name).trim() : "");
+
+        if (Array.isArray(t.davinci_players) && t.davinci_players.length > 0) {
+            // Day-1 1:1 Roster Parity Guard: keep DaVinci locked to Balls Deep's active QB1 & OUT wire
+            // even on cached data.json snapshots before the next backend scrape runs!
+            const synced = [];
+            let hasQb = false;
+            t.davinci_players.forEach(rawP => {
+                if (!rawP || !rawP.name) return;
+                const p = Object.assign({}, rawP);
+                const role = String(p.role || "").toUpperCase();
+                const pKey = normKey(p.name);
+                if (role === "QB") {
+                    hasQb = true;
+                    const aqKey = normKey(activeQbName);
+                    if (aqKey && aqKey !== pKey && !outSet.has(aqKey)) {
+                        p.name = activeQbName;
+                        const curPy = Number(p.pass_yds_pg || 0);
+                        const curGp = Number(p.gp || 0);
+                        // If cached QB was a low-sample spot-start backup (e.g., Quinn Ewers 80.5 ypg),
+                        // replace with realistic starter passing volume derived from team offense & rating!
+                        if (curPy < 160.0 || curGp <= 2) {
+                            const effQ100 = (curPy < 130.0 && qb100 < 40.0) ? Math.max(55.0, qb100) : qb100;
+                            const estPassYds = clamp(185 + (effQ100 - 40) * 1.35 + (offPpg - 21.5) * 3.4, 195, 295);
+                            p.pass_yds_pg = Number(estPassYds.toFixed(1));
+                            p.pass_att_pg = isNcaa ? 31.5 : 33.0;
+                            p.comp_pg = isNcaa ? 20.0 : 21.2;
+                            p.pass_td_pg = Number(clamp(offPpg * 0.068, 1.0, 2.6).toFixed(2));
+                            p.var_yds = Math.round(Math.pow(estPassYds * 0.30, 2));
+                            p.l3_yds = Number(estPassYds.toFixed(1));
+                            p.fib5_yds = Number(estPassYds.toFixed(1));
+                            p.fib5_form_ratio = 1.0;
+                            p.l5_yds = [];
+                            p.book_props = {};
+                        }
+                        p.qb_synced_from_active = true;
+                    } else if (outSet.has(pKey)) {
+                        return;
+                    }
+                    synced.push(p);
+                    return;
+                }
+                if (outSet.has(pKey)) return;
+                synced.push(p);
+            });
+            if (!hasQb && activeQbName && !outSet.has(normKey(activeQbName))) {
+                const estPassYds = clamp(185 + (qb100 - 40) * 1.35 + (offPpg - 21.5) * 3.4, 185, 305);
+                synced.unshift({
+                    pos: "QB1", role: "QB", name: activeQbName, gp: 8,
+                    pass_yds_pg: Number(estPassYds.toFixed(1)),
+                    pass_att_pg: isNcaa ? 31.5 : 33.0,
+                    comp_pg: isNcaa ? 20.0 : 21.2,
+                    pass_td_pg: Number(clamp(offPpg * 0.068, 1.0, 2.6).toFixed(2)),
+                    int_pg: 0.72, car_pg: isNcaa ? 5.5 : 3.8,
+                    rush_yds_pg: isNcaa ? 22.0 : 17.0, td_pg: isNcaa ? 0.25 : 0.16,
+                    var_yds: Math.round(Math.pow(estPassYds * 0.30, 2)),
+                    l3_yds: Number(estPassYds.toFixed(1)), fib5_yds: Number(estPassYds.toFixed(1)),
+                    fib5_form_ratio: 1.0, l5_yds: [], share: 1.0, book_props: {}
+                });
+            }
+            if (synced.length > 0) return synced;
+        }
+
+        // Day-1 seamless fallback from forensic_lineup + team telemetry (so DaVinci works immediately before next scrape)
+        const qbName = activeQbName;
         const players = [];
         const seen = new Set();
 
@@ -274,8 +336,12 @@
 
     function extractHoopsTeamPlayers(teamCode, tel) {
         const t = tel || {};
+        const outSet = buildOutNameSet(t);
         if (Array.isArray(t.davinci_players) && t.davinci_players.length > 0) {
-            return t.davinci_players.map(p => Object.assign({}, p));
+            const filtered = t.davinci_players
+                .filter(p => p && p.name && !outSet.has(normKey(p.name)))
+                .map(p => Object.assign({}, p));
+            if (filtered.length > 0) return filtered;
         }
 
         // Day-1 seamless fallback parsing forensic_lineup "18.2p/4.1r/3.5a · 32m" strings
@@ -317,9 +383,150 @@
     }
 
     // =========================================================================
+    // 2B. CLOSED-LOOP AUTO-TUNED CALIBRATION & ACTUAL-BOX TOLERANCE ENGINE (v1.2)
+    // =========================================================================
+    function getLearnedMult(calibration, league, statKey, regime) {
+        if (!calibration || !calibration.leagues) return 1.0;
+        const lgBlk = calibration.leagues[String(league || "").toUpperCase()];
+        if (!lgBlk || !lgBlk.stats || !lgBlk.stats[statKey]) return 1.0;
+        const st = lgBlk.stats[statKey];
+        const regB = st[regime];
+        const glbB = st.global;
+        if (regB && Number(regB.n || 0) >= 8 && regB.learned_mult !== undefined) {
+            return clamp(Number(regB.learned_mult), 0.84, 1.18);
+        }
+        if (regB && Number(regB.n || 0) >= 2 && glbB && glbB.learned_mult !== undefined) {
+            const wReg = Number(regB.n) / 8.0;
+            const blended = (wReg * Number(regB.learned_mult || 1.0)) + ((1.0 - wReg) * Number(glbB.learned_mult || 1.0));
+            return clamp(blended, 0.84, 1.18);
+        }
+        if (glbB && Number(glbB.n || 0) >= 1 && glbB.learned_mult !== undefined) {
+            return clamp(Number(glbB.learned_mult), 0.84, 1.18);
+        }
+        return 1.0;
+    }
+
+    function getLearnedSlope(calibration, league, slopeKey, fallback, lo, hi) {
+        if (!calibration || !calibration.leagues) return fallback;
+        const lgBlk = calibration.leagues[String(league || "").toUpperCase()];
+        if (!lgBlk || !lgBlk.slopes || lgBlk.slopes[slopeKey] === undefined || lgBlk.slopes[slopeKey] === null) {
+            return fallback;
+        }
+        return clamp(Number(lgBlk.slopes[slopeKey]), lo, hi);
+    }
+
+    function getActiveCalibrationSummary(sport, league, calibration) {
+        const lgU = String(sport === "ncaab" ? "NCAAB" : (league || "NFL")).toUpperCase();
+        const lgBlk = (calibration && calibration.leagues && calibration.leagues[lgU]) || null;
+        if (!lgBlk || !Number(lgBlk.games || 0)) {
+            return {
+                active: false, league: lgU, gamesLearned: 0, obsLearned: 0, withinTolPct: 0,
+                pillText: "Auto-Tune: Baseline Physics (0 finalized receipts learned yet)"
+            };
+        }
+        const gN = Number(lgBlk.games || 0);
+        const oN = Number(lgBlk.obs || 0);
+        const tolPct = Number(lgBlk.within_tol_pct || 0);
+        const st = lgBlk.stats || {};
+        const fmtM = (k, lbl) => {
+            const m = st[k] && st[k].global && st[k].global.learned_mult !== undefined ? Number(st[k].global.learned_mult) : 1.0;
+            return `${lbl} ${m.toFixed(2)}x`;
+        };
+        const multSummary = (sport === "ncaab")
+            ? [fmtM("cbb_pts", "Pts"), fmtM("cbb_reb", "Reb"), fmtM("cbb_ast", "Ast")].join(" · ")
+            : [fmtM("qb_pass_yds", "Pass"), fmtM("rb_rush_yds", "Rush"), fmtM("wr_rec_yds", "Rec")].join(" · ");
+        return {
+            active: true, league: lgU, gamesLearned: gN, obsLearned: oN, withinTolPct: tolPct,
+            pillText: `Auto-Tuned (${gN}g · ${tolPct.toFixed(0)}% in tol): ${multSummary}`
+        };
+    }
+
+    function _findActualPlayerBox(playerName, sideMap) {
+        if (!playerName || !sideMap || typeof sideMap !== "object") return null;
+        if (sideMap[playerName]) return sideMap[playerName];
+        const nk = normKey(playerName);
+        const keys = Object.keys(sideMap);
+        for (let i = 0; i < keys.length; i++) {
+            if (normKey(keys[i]) === nk) return sideMap[keys[i]];
+        }
+        const toks = nk.split(" ");
+        if (toks.length >= 2 && toks[toks.length - 1].length >= 4) {
+            const last = toks[toks.length - 1];
+            const fInit = toks[0][0];
+            for (let i = 0; i < keys.length; i++) {
+                const kt = normKey(keys[i]).split(" ");
+                if (kt.length >= 2 && kt[kt.length - 1] === last && kt[0][0] === fInit) return sideMap[keys[i]];
+            }
+        }
+        return null;
+    }
+
+    function gradeScriptAgainstActualBox(scriptObj, actualBox) {
+        if (!scriptObj || !actualBox || typeof actualBox !== "object") return null;
+        const rows = [];
+        const isHoops = (scriptObj.sport === "ncaab");
+        const fieldMap = isHoops
+            ? {
+                player_points:   { key: "pts", lbl: "Pts", tolAbs: 4.5, tolPct: 0.28 },
+                player_rebounds: { key: "reb", lbl: "Reb", tolAbs: 2.5, tolPct: 0.32 },
+                player_assists:  { key: "ast", lbl: "Ast", tolAbs: 2.0, tolPct: 0.34 },
+                player_threes:   { key: "tpm", lbl: "3PM", tolAbs: 1.2, tolPct: 0.40 }
+            }
+            : {
+                player_pass_yds:      { key: "pass_yds", lbl: "Pass Yds", tolAbs: 45.0, tolPct: 0.22 },
+                player_rush_yds:      { key: "rush_yds", lbl: "Rush Yds", tolAbs: 22.0, tolPct: 0.30 },
+                player_reception_yds: { key: "rec_yds",  lbl: "Rec Yds",  tolAbs: 22.0, tolPct: 0.32 },
+                player_receptions:    { key: "rec",      lbl: "Rec",      tolAbs: 2.0,  tolPct: 0.32 }
+            };
+
+        const srcProps = Array.isArray(scriptObj.allAuditProps) && scriptObj.allAuditProps.length > 0
+            ? scriptObj.allAuditProps
+            : (scriptObj.props || []);
+
+        const seen = new Set();
+        srcProps.forEach(pr => {
+            const spec = fieldMap[pr.marketKey];
+            if (!spec) return;
+            const side = (pr.team === scriptObj.homeTeam) ? "home" : "away";
+            const dedupK = `${side}:${normKey(pr.player)}:${pr.marketKey}`;
+            if (seen.has(dedupK)) return;
+            const actP = _findActualPlayerBox(pr.player, actualBox[side]);
+            if (!actP || actP[spec.key] === undefined || actP[spec.key] === null) return;
+            seen.add(dedupK);
+            const projV = Number(pr.projNum || 0);
+            const actV = Number(actP[spec.key]);
+            const diffV = Number((actV - projV).toFixed(1));
+            const absErr = Math.abs(diffV);
+            const tolBand = Math.max(spec.tolAbs, projV * spec.tolPct);
+            const inTol = (absErr <= tolBand);
+            rows.push({
+                team: pr.team,
+                pos: pr.pos || "",
+                player: pr.player,
+                statLabel: spec.lbl,
+                projVal: Number(projV.toFixed(1)),
+                actualVal: Number(actV.toFixed(1)),
+                diffVal: diffV,
+                inTol,
+                status: inTol ? "IN TOL" : (diffV > 0 ? "HIGH" : "LOW")
+            });
+        });
+        if (rows.length === 0) return null;
+        const tolN = rows.filter(r => r.inTol).length;
+        const avgErr = rows.reduce((s, r) => s + Math.abs(r.diffVal), 0) / rows.length;
+        return {
+            rows: rows.slice(0, 10),
+            matchedCount: rows.length,
+            withinTolCount: tolN,
+            withinTolPct: Number(((tolN / rows.length) * 100).toFixed(1)),
+            avgAbsErr: Number(avgErr.toFixed(1))
+        };
+    }
+
+    // =========================================================================
     // 3. FOOTBALL GAME-SCRIPT & CORRELATED PROP ENGINE (NFL & NCAAF)
     // =========================================================================
-    function buildFootballGameScript(g, targetHomeSpread, targetTotal, anchorLabel = "DIXPIX") {
+    function buildFootballGameScript(g, targetHomeSpread, targetTotal, anchorLabel = "DIXPIX", calibration = null) {
         const homeCode = g.homeTeam || "HOME";
         const awayCode = g.awayTeam || "AWAY";
         const isNcaa = (String(g.league || "NFL").toUpperCase() === "NCAA");
@@ -344,6 +551,17 @@
             : 1.0;
         const windRushBoost = windPassTrim < 1.0 ? (1.0 + (1.0 - windPassTrim) * 0.55) : 1.0;
         const zone7RoadDrag = (elev.zoneNumber >= 7 && elev.direction !== "DESCENT") ? 0.95 : 1.0;
+        const leagueKey = isNcaa ? "NCAA" : "NFL";
+        const absMargPre = Math.abs(homeMargin);
+        const fbRegime = (effWind >= 14 || heavyStorm || targetTotal <= (isNcaa ? 45 : 40))
+            ? "grind"
+            : (targetTotal >= (isNcaa ? 58 : 50) ? "shootout" : (absMargPre >= 11 ? "blowout" : "close"));
+        const calMarginSlope = getLearnedSlope(calibration, leagueKey, "margin_pass_slope", 0.0085, 0.0055, 0.0125);
+        const calQbPass = getLearnedMult(calibration, leagueKey, "qb_pass_yds", fbRegime);
+        const calRbRush = getLearnedMult(calibration, leagueKey, "rb_rush_yds", fbRegime);
+        const calWrRecY = getLearnedMult(calibration, leagueKey, "wr_rec_yds", fbRegime);
+        const calWrRec  = getLearnedMult(calibration, leagueKey, "wr_rec", fbRegime);
+        const calSumFb  = getActiveCalibrationSummary("football", leagueKey, calibration);
 
         // Helper: format signed % delta cleanly
         const fmtPctDelta = (mult) => {
@@ -395,7 +613,7 @@
             const topStarvation = (teamMargin <= -10.0);
 
             // Margin bends actual Run/Pass rate around the team's true baseline identity (not a flat 54/46!)
-            const passRateShift = clamp((-teamMargin * 0.0085) - (1.0 - windPassTrim) * 0.32, -0.18, 0.18);
+            const passRateShift = clamp((-teamMargin * calMarginSlope) - (1.0 - windPassTrim) * 0.32, -0.18, 0.18);
             const effPassRate = clamp(basePassRate + passRateShift, 0.18, 0.78);
             const effRushRate = 1.0 - effPassRate;
             const passAttTilt = clamp((effPassRate / Math.max(0.16, basePassRate)) * Math.pow(volFactor, 0.20) * windPassTrim, 0.68, 1.44);
@@ -442,7 +660,7 @@
                     const fScript = clamp((0.50 * volFactor + 0.50 * passAttTilt) * hypoxiaMult, 0.66, 1.42);
                     const totalMult = clamp(st1.mult * fPvsD * Math.pow(fOffVsDef, 0.55) * fScript, 0.62, 1.48);
 
-                    const projPassYds = Number(clamp((p.pass_yds_pg || 225) * totalMult, 115, 435).toFixed(1));
+                    const projPassYds = Number(clamp((p.pass_yds_pg || 225) * totalMult * calQbPass, 115, 435).toFixed(1));
                     const projPassAtt = Number(clamp((p.pass_att_pg || 32) * passAttTilt * Math.pow(volFactor, 0.22), 18, 55).toFixed(1));
                     const projPassTd = Number(clamp((p.pass_td_pg || 1.4) * Math.pow(volFactor, 1.04) * Math.pow(fPvsD * fOffVsDef, 0.65) * windPassTrim, 0.35, 4.5).toFixed(2));
                     const projRushYds = Number(clamp((p.rush_yds_pg || 16) * (0.65 + 0.35 * volFactor) * (sackTrauma ? 1.15 : 1.0), 0, 118).toFixed(1));
@@ -460,7 +678,7 @@
                     const carMult = clamp(rushAttTilt * Math.pow(volFactor, 0.38) * (topStarvation ? 0.78 : 1.0), 0.55, 1.48);
                     const ypcMult = clamp(st1.mult * rushDefMod * Math.pow(fOffVsDef, 0.50) * hypoxiaMult, 0.78, 1.30);
                     const projCar = Number(clamp((p.car_pg || 12) * carMult, 3.0, 30.0).toFixed(1));
-                    const projRushYds = Number(clamp((p.rush_yds_pg || 55) * carMult * Math.pow(ypcMult, 0.82), 12.0, 200.0).toFixed(1));
+                    const projRushYds = Number(clamp((p.rush_yds_pg || 55) * carMult * Math.pow(ypcMult, 0.82) * calRbRush, 12.0, 200.0).toFixed(1));
                     const checkdownBoost = (teamMargin < -4 ? 1.16 : 1.0) * (sackTrauma ? 1.15 : 1.0) * chkDefMod;
                     const projRec = Number(clamp((p.rec_pg || 2.0) * passAttTilt * checkdownBoost, 0.4, 9.5).toFixed(1));
                     const projRecYds = Number(clamp((p.rec_yds_pg || 15) * passAttTilt * checkdownBoost, 2.0, 92.0).toFixed(1));
@@ -478,8 +696,8 @@
                     const posDefMod = clamp(1.0 + (posDefEpa * 0.45) + (oppPassSoft * 0.06) + (secEdge * 0.018), 0.85, 1.17);
                     const teUnderneath = (role === "TE" && (sackTrauma || windPassTrim < 0.94)) ? 1.12 : 1.0;
                     const recVolMult = clamp(st1.mult * posDefMod * Math.pow(fOffVsDef, 0.48) * passAttTilt * Math.pow(volFactor, 0.34) * teUnderneath * hypoxiaMult, 0.60, 1.54);
-                    const projRec = Number(clamp((p.rec_pg || 3.5) * Math.pow(recVolMult, 0.82), 1.0, 14.0).toFixed(1));
-                    const projRecYds = Number(clamp((p.rec_yds_pg || 48) * recVolMult * (role === "WR" ? windPassTrim : 1.0), 10.0, 195.0).toFixed(1));
+                    const projRec = Number(clamp((p.rec_pg || 3.5) * Math.pow(recVolMult, 0.82) * calWrRec, 1.0, 14.0).toFixed(1));
+                    const projRecYds = Number(clamp((p.rec_yds_pg || 48) * recVolMult * (role === "WR" ? windPassTrim : 1.0) * calWrRecY, 10.0, 195.0).toFixed(1));
                     const tdLam = clamp((p.td_pg || 0.35) * Math.pow(volFactor, 1.06) * Math.pow(posDefMod * fOffVsDef, 0.55) * (teamMargin < -6 ? 1.12 : 1.0), 0.08, 1.95);
                     const defZoneLbl = isMidOrTe ? "Mid/TE D" : "PassD";
                     const stageSummary = `Fib5 ${fmtPctDelta(st1.fibForm)} · vs #${oppPassRank} ${defZoneLbl} ${fmtPctDelta(posDefMod)} · O/D ${fmtPctDelta(fOffVsDef)} · ${passSharePct}% Pass`;
@@ -689,14 +907,17 @@
             archetype,
             splitLine: `${awayCode} ${awaySc.passSharePct}% Pass / ${homeCode} ${homeSc.passSharePct}% Pass`,
             bullets: bullets.slice(0, 3),
-            props: picked
+            props: picked,
+            allAuditProps: propCandidates,
+            regime: fbRegime,
+            calSummary: calSumFb
         };
     }
 
     // =========================================================================
     // 4. MEN'S CBB GAME-SCRIPT & CORRELATED PROP ENGINE (NCAAB)
     // =========================================================================
-    function buildHoopsGameScript(g, targetHomeSpread, targetTotal, anchorLabel = "DIXPIX") {
+    function buildHoopsGameScript(g, targetHomeSpread, targetTotal, anchorLabel = "DIXPIX", calibration = null) {
         const homeCode = g.homeTeam || "HOME";
         const awayCode = g.awayTeam || "AWAY";
         const homeTel = g.homeTel || {};
@@ -714,6 +935,14 @@
         const isUpTempo = (score.snappedTotal >= 152);
         const isGrind = (score.snappedTotal <= 134);
         const sightDrag = (m7.sightlineType === "dome") ? 0.90 : (m7.sightlineType === "ballroom" ? 0.92 : 1.0);
+        const bbRegime = isBlowout ? "blowout" : (isUpTempo ? "uptempo" : (isGrind ? "grind" : "close"));
+        const calBlowStarter = getLearnedSlope(calibration, "NCAAB", "blowout_starter_mult", 0.90, 0.78, 0.98);
+        const calBlowBench   = getLearnedSlope(calibration, "NCAAB", "blowout_bench_mult", 1.22, 1.08, 1.38);
+        const calCbbPts = getLearnedMult(calibration, "NCAAB", "cbb_pts", bbRegime);
+        const calCbbReb = getLearnedMult(calibration, "NCAAB", "cbb_reb", bbRegime);
+        const calCbbAst = getLearnedMult(calibration, "NCAAB", "cbb_ast", bbRegime);
+        const calCbbTpm = getLearnedMult(calibration, "NCAAB", "cbb_tpm", bbRegime);
+        const calSumBb  = getActiveCalibrationSummary("ncaab", "NCAAB", calibration);
 
         const fmtPctDeltaH = (mult) => {
             const p = Math.round((Number(mult || 1.0) - 1.0) * 100);
@@ -776,15 +1005,15 @@
 
                 // Stage 4: Slider Margin/Pace Script Elasticity (blowout starter trim vs tight closer 35+m)
                 const minMult = isBlowout
-                    ? (isStarter ? 0.90 : 1.22)
+                    ? (isStarter ? calBlowStarter : calBlowBench)
                     : (isTightCloser ? (isStarter ? 1.06 : 0.88) : 1.0);
                 const ptsMult = clamp(fStage1 * fPvsD * Math.pow(fOffVsDef, 0.45) * scoringFactor * minMult * (idx === 0 ? closerFtBoost : 1.0), 0.65, 1.48);
 
-                const projPts = Number(clamp((p.ppg || 10) * ptsMult, 2.5, 38.0).toFixed(1));
-                const projReb = Number(clamp((p.rpg || 4) * rebMult * Math.pow(fStage1, 0.35) * minMult, 0.8, 18.0).toFixed(1));
-                const projAst = Number(clamp((p.apg || 2) * astMult * Math.pow(fPvsD, 0.55) * minMult, 0.5, 13.5).toFixed(1));
+                const projPts = Number(clamp((p.ppg || 10) * ptsMult * calCbbPts, 2.5, 38.0).toFixed(1));
+                const projReb = Number(clamp((p.rpg || 4) * rebMult * Math.pow(fStage1, 0.35) * minMult * calCbbReb, 0.8, 18.0).toFixed(1));
+                const projAst = Number(clamp((p.apg || 2) * astMult * Math.pow(fPvsD, 0.55) * minMult * calCbbAst, 0.5, 13.5).toFixed(1));
                 const tpmBase = Number(p.tpm_pg || 1.2);
-                const proj3pm = Number(clamp(tpmBase * Math.pow(ptsMult, 0.85) * sightDrag * (oppZone ? 1.10 : 1.0), 0.2, 7.0).toFixed(1));
+                const proj3pm = Number(clamp(tpmBase * Math.pow(ptsMult, 0.85) * sightDrag * (oppZone ? 1.10 : 1.0) * calCbbTpm, 0.2, 7.0).toFixed(1));
                 const stageSummary = `Fib5 ${fmtPctDeltaH(fibForm)} · vs #${oppDefRank} ${defSchemeTag}D ${fmtPctDeltaH(fPvsD)} · O/D ${fmtPctDeltaH(fOffVsDef)} · ${threeRatePct}% 3PA`;
                 return {
                     team: teamCode, opp: oppCode, isStarter, idx, player: p,
@@ -948,14 +1177,17 @@
             archetype,
             splitLine: `${isBlowout ? "Bench-Heavy 2H" : (isTightCloser ? "35+ Min Starters" : "Standard Rotation")} · ${score.snappedTotal} Proj Pts`,
             bullets: bullets.slice(0, 3),
-            props: picked
+            props: picked,
+            allAuditProps: propCandidates,
+            regime: bbRegime,
+            calSummary: calSumBb
         };
     }
 
     // =========================================================================
     // 5. UNIFIED SIDE-BY-SIDE COMPARISON BUNDLE (DIXPIX vs VEGAS + CUSTOM)
     // =========================================================================
-    function buildComparisonBundle(gameRecord, sport, customState) {
+    function buildComparisonBundle(gameRecord, sport, customState, calibration = null) {
         const isHoops = (sport === "ncaab");
         const st = customState || { anchor: "dixpix", spreadDelta: 0.0, totalDelta: 0.0 };
         const anchor = (st.anchor === "vegas") ? "vegas" : "dixpix";
@@ -971,14 +1203,14 @@
         const vgTotal = Number(gameRecord.vegasTotalLine !== undefined ? gameRecord.vegasTotalLine : dpTotal);
 
         const fn = isHoops ? buildHoopsGameScript : buildFootballGameScript;
-        const dixpix = fn(gameRecord, dpHomeSp, dpTotal, "DIXPIX");
-        const vegas = fn(gameRecord, vgHomeSp, vgTotal, "VEGAS");
+        const dixpix = fn(gameRecord, dpHomeSp, dpTotal, "DIXPIX", calibration);
+        const vegas = fn(gameRecord, vgHomeSp, vgTotal, "VEGAS", calibration);
 
         const baseSp = (anchor === "vegas") ? vgHomeSp : dpHomeSp;
         const baseTot = (anchor === "vegas") ? vgTotal : dpTotal;
         const simHomeSp = clamp(baseSp + spDelta, -40, 40);
         const simTotal = clamp(baseTot + totDelta, isHoops ? 98 : 18, isHoops ? 210 : 95);
-        const custom = isCustom ? fn(gameRecord, simHomeSp, simTotal, "CUSTOM") : null;
+        const custom = isCustom ? fn(gameRecord, simHomeSp, simTotal, "CUSTOM", calibration) : null;
 
         return {
             sport: isHoops ? "ncaab" : "football",
@@ -995,11 +1227,13 @@
     }
 
     root.DixPixDaVinciEngine = {
-        version: "v1.1_4stage_fib5_cascade_davinci",
+        version: "v1.2_4stage_fib5_autotuned_davinci",
         snapFootballFinalScore,
         snapHoopsFinalScore,
         buildFootballGameScript,
         buildHoopsGameScript,
-        buildComparisonBundle
+        buildComparisonBundle,
+        getActiveCalibrationSummary,
+        gradeScriptAgainstActualBox
     };
 })(typeof window !== "undefined" ? window : globalThis);
