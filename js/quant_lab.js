@@ -1,31 +1,18 @@
 /**
- * DIXPIX NEXT-GENERATION ANALYTICAL SUITE (js/quant_lab.js v1.0)
+ * DIXPIX NEXT-GENERATION ANALYTICAL SUITE (js/quant_lab.js v1.2)
  * =============================================================================
- * Implements the three Stage 2 & Stage 3 evolution modules on top of DixPix's
- * frozen Layer-1 sport engines (NFL v253.6, NCAAF v1.3.1, Men's CBB v338.2)
- * without altering a single official Tip, Balls Deep, 6-Pack, or Ledger grade:
+ * Win98 Classic Dark 3-Tab Analytical Suite on top of DixPix's frozen Layer-1
+ * engines (NFL, NCAAF, Men's CBB) — 100% isolated from Tip, Balls Deep, 6-Pack,
+ * Porky's, DaVinci Studio & Historical Ledger:
  *
  *   1. PROBABILITY EXPLORER  (data-view="prob_explorer")
- *        - Deterministic seeded correlated joint outcome simulator (N=4,000)
- *        - Coherent Home/Away Score, Margin, Total, ML, Spread & Push probs
- *        - Interactive Spread & Total Line + Actual-Odds EV/Kelly Explorer
- *        - 4 native Win98 SVG charts (Margin Histogram, Total Curve, Score Matrix, Cover CDF)
- *        - Live Calibration & Reliability Analyzer (Brier, LogLoss, ECE, Bucket Curve)
- *
  *   2. SCENARIO LAB          (data-view="scenario_lab")
- *        - Full Scenario & Sensitivity Laboratory expanding DaVinci (isolated!)
- *        - Real-physics controls (QB/Star, OL/Def, Pace, Pass/Run, Weather/Sightline, HFA)
- *        - Part-8 Experimental Geometric Switches (PHI/PI, Fibonacci Buffer, Platt Cal)
- *        - 3-Column Comparison (Original Model vs User Scenario vs Market Baseline)
- *        - Controlled Perturbation Sensitivity Tornado Chart + localStorage Scenario Vault
- *
  *   3. DECISION INSPECTOR    (data-view="decision_inspector")
- *        - Inspects BOTH Active Slate Games AND Immutable Historical Ledger Receipts
- *        - Audit & Provenance Header (engine_version, lock_integrity, snapshot_parity, Living Meta-Gate v2.0 Shadow)
- *        - Market Intelligence & Price Evaluation (Open/Posted/Close/Steam/CLV/No-Vig/EV)
- *        - Exact Batch-2 Additive Signal Breakdown Waterfall (reconciles to <=0.02 pts)
- *        - Explicit Layer-5 BET / WATCH / PASS Decision + Reason Codes + Flip Conditions
- *        - Immutable Decision Reconstruction & Forensic Outcome Review (Decision Quality vs Result)
+ *
+ * v1.2 Upgrades:
+ *   - DOM-preserving 60fps rAF live slider patching (continuous drag without losing focus)
+ *   - Proprietary-safe Win98 hover & tap explanations (what each control/metric does & how it correlates)
+ *   - Live wind/precip propagation fix (clears cached eff_wind_mph/smooth_wind_drag in scenario tests)
  */
 (function (root) {
   "use strict";
@@ -99,6 +86,277 @@
     };
   }
 
+  // =========================================================================
+  // 2. PROPRIETARY-SAFE WIN98 HOVER / TAP EXPLAINER REGISTRY
+  //    Uses DixPix's native #dixpix-popover (registerTipHTML) — ZERO formula leakage!
+  // =========================================================================
+  function regTip(key, title, badgeTxt, whatItDoes, howItCorrelates, affectsList) {
+    const rows = [];
+    if (howItCorrelates) {
+      rows.push(`<div class="dp-pop-row"><span class="dp-pop-k">Correlation</span><span class="dp-pop-v" style="color:var(--cyan);">${esc(howItCorrelates)}</span></div>`);
+    }
+    if (affectsList) {
+      rows.push(`<div class="dp-pop-row"><span class="dp-pop-k">Ripples Into</span><span class="dp-pop-v">${esc(affectsList)}</span></div>`);
+    }
+    const html = `
+      <div class="dp-pop-head"><span>${esc(title)}</span><span style="color:var(--gold);">${esc(badgeTxt || "GUIDE")}</span></div>
+      <div class="dp-pop-why">${esc(whatItDoes)}</div>
+      ${rows.length ? `<div class="dp-pop-rows">${rows.join("")}</div>` : ""}
+    `;
+    if (typeof root.registerTipHTML === "function") {
+      return root.registerTipHTML(key, html);
+    }
+    return key;
+  }
+
+  function tipAttr(key) {
+    return `class="has-tip" data-tip-key="${esc(key)}" data-tip-tap="1"`;
+  }
+
+  function registerStaticQuantTips() {
+    // --- SCENARIO LAB TOGGLES (Proprietary-safe, zero constants/equations) ---
+    regTip(
+      "ql_tip_phi",
+      "HARMONIC SCALING LAYER",
+      "MODEL LAYER",
+      "Toggles DixPix's proprietary harmonic scaling layer on margin and scoring shifts. Turning it OFF lets you see how raw adjustments behave without geometric scaling.",
+      "Amplifies or dampens roster and matchup margin shifts cleanly across both sides of the ball.",
+      "Fair Spread, Combined Total, Win %, Spread EV%"
+    );
+    regTip(
+      "ql_tip_fib",
+      "NOISE-FILTER BUFFER",
+      "EDGE GATE",
+      "Toggles our inner noise-filtering cushion that separates genuine playable mispricings from tight sportsbook noise. Turning it OFF lowers the hurdle for marginal leans to classify as BET.",
+      "Tighter buffers demand stronger separation between Fair Line and Market before upgrading a verdict.",
+      "SCENARIO BET / WATCH / PASS Classification"
+    );
+    regTip(
+      "ql_tip_platt",
+      "PROBABILITY CALIBRATION",
+      "CALIBRATION",
+      "Toggles historical probability calibration. Raw simulation percentages can run overly confident at extreme margins; calibration tempers them so projected win rates track long-term observed outcomes.",
+      "Directly tempers Spread Cover % and Total % toward realistic hit rates without changing the projected score.",
+      "Cover %, Spread EV%, Total EV%, Verdict"
+    );
+    regTip(
+      "ql_tip_preset_base",
+      "CONVENTIONAL BASELINE PRESET",
+      "ABLA. PRESET",
+      "Switches all three experimental layers (Harmonic Scaling, Noise Buffer, and Probability Calibration) OFF simultaneously so you can benchmark the raw conventional model.",
+      "Shows uncalibrated win probabilities and raw spread/total moves for A/B comparison.",
+      "All Scenario Table & Verdict Outputs"
+    );
+    regTip(
+      "ql_tip_preset_full",
+      "FULL GEOMETRIC PRESET",
+      "DIXPIX STACK",
+      "Restores the complete DixPix multi-layer modeling stack (Harmonic Scaling, Noise Buffer, and Calibration all ON).",
+      "Matches production discipline while remaining 100% isolated inside Scenario Lab.",
+      "All Scenario Table & Verdict Outputs"
+    );
+
+    // --- SCENARIO LAB SLIDERS ---
+    regTip(
+      "ql_tip_sc_qb",
+      "QB1 / STAR AVAILABILITY SHIFT",
+      "ROSTER IMPACT",
+      "Simulates a starting quarterback or star player downgrade, injury limitation, or backup replacement relative to the home side (negative hurts Home; positive helps Home).",
+      "Moves Fair Spread and Home Win % directly while also shifting the Combined Total because offensive efficiency changes.",
+      "Fair Spread, Combined Total, Win %, EV%, Player Props"
+    );
+    regTip(
+      "ql_tip_sc_ol",
+      "TRENCH / DEFENSIVE PERSONNEL SHIFT",
+      "UNIT DEPTH",
+      "Simulates offensive line injuries, front-seven absences, or key rotation/rebounding depth swings for the matchup.",
+      "Shifts expected scoring margin and cover probability without artificially inflating game tempo.",
+      "Home/Away Score, Fair Spread, Win %, Cover %, Rush/Pass Props"
+    );
+    regTip(
+      "ql_tip_sc_pace",
+      "GAME PACE / TEMPO MULTIPLIER",
+      "POSSESSIONS",
+      "Tests a faster shootout tempo (+%) versus a slower clock-grinding game script (-%) relative to both teams' baseline pace.",
+      "Scales total plays or possessions up/down, driving Combined Total and Total EV% while keeping the point spread nearly neutral.",
+      "Combined Total, Home & Away Scores, Total EV%, Volume Props"
+    );
+    regTip(
+      "ql_tip_sc_hfa",
+      "HOME-FIELD ADVANTAGE (HFA)",
+      "VENUE EDGE",
+      "Adjusts venue/crowd advantage in points — slide down to 0.00 to simulate a neutral-site game or up for hostile primetime environments.",
+      "Shifts Home vs. Away scoring symmetrically: Fair Spread and Win % move while Combined Total stays unchanged.",
+      "Fair Spread, Home Win %, Spread Cover %, Spread EV%"
+    );
+    regTip(
+      "ql_tip_sc_wind",
+      "KICKOFF WIND & AERODYNAMIC DRAG",
+      "WEATHER PHYSICS",
+      "Tests sustained outdoor stadium wind speed using DixPix's live weather-drag engine (disabled automatically when Dome is checked).",
+      "Higher wind suppresses passing/kicking efficiency, pulling the Combined Total down (favoring Unders) and slightly compressing large favorites.",
+      "Combined Total, Total EV%, Passing & Kicking Environment"
+    );
+    regTip(
+      "ql_tip_sc_sightline",
+      "ARENA SIGHTLINE BACKDROP",
+      "SHOOTING ENV",
+      "Tests shooting backdrop changes from familiar campus gyms to neutral arenas, MTE ballrooms, or cavernous NFL domes.",
+      "Unfamiliar depth-perception backdrops suppress perimeter shooting efficiency, pulling projected Combined Total lower.",
+      "Combined Total, Total EV%, Team Scoring Projections"
+    );
+    regTip(
+      "ql_tip_sc_precip",
+      "PRECIPITATION & DOME LOCK",
+      "SURFACE / AIR",
+      "Tests wet/slick field precipitation (mm/hr) or checks Dome to lock out all outdoor wind and precipitation effects.",
+      "Increased precipitation reduces scoring efficiency and drags Combined Total downward; toggling Dome restores clean indoor scoring conditions.",
+      "Combined Total, Total EV%, Turnover / Ball-Handling Risk"
+    );
+    regTip(
+      "ql_tip_sc_override",
+      "DIRECT SPREAD & TOTAL OVERRIDE",
+      "MANUAL SCRIPT",
+      "Lets you directly nudge the simulated Spread (left slider) and Total (right slider) on top of the physics controls to test any custom 'what-if' outcome.",
+      "Propagates immediately through the joint score simulator, Win %, Cover %, EV%, and correlated player projections without altering official picks.",
+      "Projected Scores, Win %, Spread/Total EV%, Player Props"
+    );
+
+    // --- SCENARIO LAB OUTPUT PANELS ---
+    regTip(
+      "ql_tip_sc_compare",
+      "BASELINE vs SCENARIO vs MARKET",
+      "3-STATE VIEW",
+      "Compares three isolated realities side-by-side: Original (DixPix official immutable model), Scenario (your live slider adjustments), and Market (current Vegas consensus).",
+      "Official model predictions and historical ledger entries are strictly locked and never overwritten by Scenario Lab edits.",
+      "Scores, Spread, Total, Win %, Cover %, EV%, Verdict"
+    );
+    regTip(
+      "ql_tip_sc_tornado",
+      "SENSITIVITY ANALYSIS (PERTURBATIONS)",
+      "LEVERAGE RANK",
+      "Automatically bumps one input at a time from your current scenario to rank which assumption moves Win %, Total, and EV% the most.",
+      "Highlights your biggest blind-spot risk (e.g., QB news vs. weather). Measures model sensitivity, not real-world causation.",
+      "Ranked Impact on Win %, Total & Spread EV%"
+    );
+    regTip(
+      "ql_tip_sc_props",
+      "SCENARIO-ADJUSTED PLAYER PROPS",
+      "CORRELATED PROPS",
+      "Recalculates key player stat lines dynamically as your scenario shifts scoring margin, pace, and implied team totals.",
+      "Higher team totals and faster pace lift passing/scoring volume; wider leads shift football scripts toward rushing.",
+      "Projected Stat Lines & Implied Hit %"
+    );
+    regTip(
+      "ql_tip_sc_vault",
+      "LOCAL SCENARIO VAULT",
+      "ISOLATED SAVE",
+      "Snapshots your custom slider setups in local browser storage so you can reload, compare, or export JSON files later.",
+      "Saved scenarios live separately from official DixPix picks and never touch the graded ledger.",
+      "Save, Reload, Delete & JSON Export"
+    );
+
+    // --- PROB EXPLORER TOOLTIPS ---
+    regTip(
+      "ql_tip_pe_score",
+      "EXPECTED SCORE & RANGE",
+      "JOINT SIM",
+      "Mean simulated Home and Away score across thousands of deterministic seeded game outcomes, plus the P10–P90 plausible total scoring range.",
+      "Wider P10–P90 bands reflect higher scoring variance, meaning totals and margins swing more dramatically.",
+      "Margin, Total & Scoreline Probabilities"
+    );
+    regTip(
+      "ql_tip_pe_win",
+      "COHERENT WIN PROBABILITY",
+      "MONEYLINE",
+      "Exact percentage of simulated games won outright by each team, derived from the same joint score distribution as Spread and Total.",
+      "Sim SE measures Monte Carlo sampling precision only — NOT certainty that the model's premise is guaranteed.",
+      "Outright Moneyline Value & Margin Center"
+    );
+    regTip(
+      "ql_tip_pe_margin",
+      "SCORING MARGIN DISTRIBUTION",
+      "SPREAD RANGE",
+      "Median margin plus the interquartile range (middle 50% of outcomes) and P10–P90 tail bounds from the Home team's perspective.",
+      "Shows how frequently common key margins occur and how much tail risk surrounds the point spread.",
+      "Spread Cover %, Push % & Alternate Lines"
+    );
+    regTip(
+      "ql_tip_pe_fair",
+      "FAIR LINE vs VEGAS CONSENSUS",
+      "LINE GAP",
+      "Side-by-side anchor comparing DixPix's fair projection against the posted sportsbook spread and total.",
+      "Larger gaps create higher estimated edge, though extreme outliers can also trigger divergence caution.",
+      "Cover %, Over/Under % & Expected Value"
+    );
+    regTip(
+      "ql_tip_pe_sp_exp",
+      "INTERACTIVE SPREAD EXPLORER",
+      "ALT SPREADS",
+      "Slide to any main or alternate spread and enter actual sportsbook odds to evaluate Cover %, Push %, Loss %, No-Vig Edge, and Push-Adjusted EV%.",
+      "Every alternate line is queried directly from the same coherent joint simulation (Cover + Push + Loss = 100%).",
+      "Cover/Push/Loss %, No-Vig Edge, EV% & 1/4 Kelly"
+    );
+    regTip(
+      "ql_tip_pe_tot_exp",
+      "ALTERNATE TOTAL EXPLORER",
+      "ALT TOTALS",
+      "Flip between Over/Under, slide to any alternate total, and enter actual odds to compute exact push-aware probability and EV%.",
+      "Tightly linked to the Combined Total Distribution histogram directly below.",
+      "Over/Push/Under %, No-Vig Edge, EV% & 1/4 Kelly"
+    );
+    regTip(
+      "ql_tip_pe_cal",
+      "LIVE CALIBRATION & RELIABILITY",
+      "ACCURACY AUDIT",
+      "Measures whether historical DixPix predictions made at a given probability (e.g., 60%) actually hit near that frequency across finalized ledger receipts.",
+      "Calibration accuracy is distinct from profitability: Brier Score, Log Loss & ECE measure forecast honesty, while Flat ROI tracks betting return.",
+      "Brier Score, Log Loss, ECE & Reliability Curve"
+    );
+
+    // --- DECISION INSPECTOR TOOLTIPS ---
+    regTip(
+      "ql_tip_di_lock",
+      "LOCK INTEGRITY & PROVENANCE",
+      "AUDIT STAMP",
+      "Verifies whether the prediction snapshot was frozen cleanly before kickoff/tip-off or flagged as a late backfill/post-start stamp.",
+      "Protects historical transparency so post-game data can never rewrite a locked pre-game receipt.",
+      "Audit Badge & Immutable Ledger Trust"
+    );
+    regTip(
+      "ql_tip_di_mkt",
+      "MARKET INTELLIGENCE & PRICE QUALITY",
+      "VIG & CLV",
+      "Evaluates actual available price, no-vig implied probability, break-even hurdle, Opening-to-Closing line movement (CLV), and expected value.",
+      "A high win probability alone does not guarantee positive EV — actual sportsbook price and vig determine value.",
+      "No-Vig %, Break-Even %, EV%, CLV & 1/4 Kelly"
+    );
+    regTip(
+      "ql_tip_di_l5",
+      "LAYER-5 DECISION & REASON CODES",
+      "BET/WATCH/PASS",
+      "Separates raw prediction from wagering discipline. Every game receives explicit reason codes and the exact condition that would flip the verdict.",
+      "Games with insufficient edge after vig, unresolved risk, or guardrail vetoes are forced to WATCH or PASS.",
+      "Final Action Verdict & Flip Conditions"
+    );
+    regTip(
+      "ql_tip_di_wf",
+      "ADDITIVE SIGNAL BREAKDOWN WATERFALL",
+      "EXPLAINABILITY",
+      "Shows every measurable component exported by the sport engine, whether it SUPPORTS or CONTRADICTS the pick, and reconciles the sum back to the exact Fair Line.",
+      "Green bars push toward the recommended side; red bars pull against it. Legacy pre-upgrade receipts are honestly tagged as partial.",
+      "Exact Point Attribution per Component"
+    );
+    regTip(
+      "ql_tip_di_gate",
+      "LIVING META-GATE v2.0 (SHADOW)",
+      "READ-ONLY",
+      "Non-destructive shadow evaluation layer tracking top-ranked spread and total candidates without altering any official Tip, Balls Deep, or Ledger picks.",
+      "Runs passively alongside production so candidate improvements can be audited out-of-sample before promotion.",
+      "Read-Only Shadow Top-3 Tracking"
+    );
+  }
+
   // Deterministic string hash + Mulberry32 PRNG (100% reproducible per gameId & inputs)
   function hashStr(str) {
     let h = 2166136261 >>> 0;
@@ -134,12 +392,6 @@
     return { sigmaMargin: 13.4 * Math.sqrt(nflScale), sigmaTotal: 13.8 * Math.sqrt(nflScale), allowTies: true, minTeamPts: 0, isFootball: true };
   }
 
-  /**
-   * Coherent Seeded Correlated Joint Outcome Simulator:
-   * Samples Margin M ~ N(-fairHomeSpread, sigmaMargin^2) and Total T ~ N(fairTotal, sigmaTotal^2)
-   * with slight empirical skewness / football key-number attraction (3, 7, 10, 14) so Home Score
-   * H = (T + M)/2 and Away Score A = (T - M)/2 are mathematically coherent across ML, Spread, and Total!
-   */
   function simulateJointGame(opts) {
     const sportKey = String(opts.sport || "NFL").toUpperCase();
     const fairHomeSpread = Number(opts.fairHomeSpread || 0);
@@ -149,7 +401,7 @@
     const rng = mulberry32(hashStr(seedKey));
     const prm = sportDistParams(sportKey, fairTotal);
 
-    const muMargin = -fairHomeSpread; // positive = Home wins
+    const muMargin = -fairHomeSpread;
     const muTotal = fairTotal;
     const margins = new Int16Array(nDraws);
     const totals = new Int16Array(nDraws);
@@ -160,7 +412,6 @@
     let sumH = 0, sumA = 0, sumM = 0, sumT = 0;
     let homeWins = 0, awayWins = 0, ties = 0;
 
-    // Slight key-margin gravity for NFL/NCAAF (margins landing within 0.32 of +/-3 or +/-7 snap onto 3/7)
     for (let i = 0; i < nDraws; i++) {
       const u1 = Math.max(1e-12, rng());
       const u2 = rng();
@@ -181,13 +432,11 @@
       let h = Math.max(prm.minTeamPts, Math.round((tRaw + mRaw) / 2.0));
       let a = Math.max(prm.minTeamPts, Math.round((tRaw - mRaw) / 2.0));
 
-      // Prevent impossible 1-point football scores
       if (prm.isFootball) {
         if (h === 1) h = 0;
         if (a === 1) a = 0;
       }
 
-      // Overtime resolution when regulation ties
       if (h === a) {
         const otBias = 1.0 / (1.0 + Math.exp(-0.08 * muMargin));
         const rOt = rng();
@@ -209,7 +458,6 @@
       else if (m < 0) awayWins++;
       else ties++;
 
-      // Exact scoreline matrix (bucket by 1 pt in football, 2-pt band in basketball for density)
       const scKey = prm.isFootball ? `${a}-${h}` : `${Math.round(a / 2) * 2}-${Math.round(h / 2) * 2}`;
       scoreCounts.set(scKey, (scoreCounts.get(scKey) || 0) + 1);
     }
@@ -299,33 +547,35 @@
   }
 
   // =========================================================================
-  // 2. UNIFIED ACTIVE GAME & IMMUTABLE LEDGER COLLECTOR
+  // 3. UNIFIED ACTIVE GAME & IMMUTABLE LEDGER COLLECTOR
   // =========================================================================
   const QLState = {
     hydrated: false,
     loading: false,
     fbJson: null,
     bbJson: null,
-    // Shared selection
-    sportFilter: "ALL",       // "ALL" | "NFL" | "NCAA" | "NCAAB"
-    selectedGameKey: null,    // "LIVE:NFL:game_id" or "LEDGER:NCAAB:game_id"
-    // Probability Explorer
+    sportFilter: "ALL",
+    selectedGameKey: null,
     probSpreadLine: null,
     probSpreadOdds: -110,
     probTotalLine: null,
     probTotalOdds: -110,
     probTotalDir: "O",
+    probSimCache: null,
+    probGameCache: null,
     calSport: "ALL",
     calMarket: "ALL",
-    // Scenario Lab
     scGameKey: null,
     sc: null,
+    scGameCache: null,
+    scOrigEvalCache: null,
+    scMktSimCache: null,
+    scRafPending: false,
+    probRafPending: false,
     savedScenarios: [],
-    compareScenarioId: null,
-    // Decision Inspector
-    diSource: "ACTIVE",       // "ACTIVE" | "LEDGER"
+    diSource: "ACTIVE",
     diSport: "ALL",
-    diMarket: "spread",       // "spread" | "total" | "moneyline"
+    diMarket: "spread",
     diSearch: "",
     diSelectedId: null
   };
@@ -376,10 +626,8 @@
     const out = [];
     const seen = new Set();
 
-    // 1. Live processed Football games (from AppState if hydrated, else raw fbJson)
     const fbList = (typeof AppState !== "undefined" && Array.isArray(AppState.processedGames) && AppState.processedGames.length > 0)
-      ? AppState.processedGames
-      : [];
+      ? AppState.processedGames : [];
 
     if (fbList.length > 0) {
       fbList.forEach(g => {
@@ -387,12 +635,10 @@
         if (seen.has(key)) return;
         seen.add(key);
         const rawG = (QLState.fbJson && Array.isArray(QLState.fbJson.games))
-          ? QLState.fbJson.games.find(x => x.game_id === g.gameId)
-          : null;
+          ? QLState.fbJson.games.find(x => x.game_id === g.gameId) : null;
         const vm = g.v250Model || (rawG && rawG.v250_model) || {};
         const props = (typeof AppState !== "undefined" && Array.isArray(AppState.processedProps))
-          ? AppState.processedProps.filter(p => p.gameId === g.gameId)
-          : [];
+          ? AppState.processedProps.filter(p => p.gameId === g.gameId) : [];
         const spProp = props.filter(p => p.marketType === "spread").sort((a, b) => (b.tipModelPct || 0) - (a.tipModelPct || 0))[0] || null;
         const totProp = props.find(p => p.marketType === "total") || null;
         const mlProp = props.filter(p => p.marketType === "moneyline").sort((a, b) => (b.activeModelPct || 0) - (a.activeModelPct || 0))[0] || null;
@@ -460,7 +706,6 @@
       });
     }
 
-    // 2. Live Men's CBB games (HoopsState or raw bbJson)
     const bbRawGames = (QLState.bbJson && Array.isArray(QLState.bbJson.games)) ? QLState.bbJson.games : [];
     const bbProc = (typeof HoopsState !== "undefined" && Array.isArray(HoopsState.processedGames) && HoopsState.processedGames.length > 0)
       ? HoopsState.processedGames : [];
@@ -621,7 +866,7 @@
   }
 
   // =========================================================================
-  // 3. CALIBRATION & RELIABILITY COMPUTATION (REAL FINALIZED LEDGER RECEIPTS)
+  // 4. CALIBRATION & RELIABILITY COMPUTATION
   // =========================================================================
   function computeLiveCalibration(receipts, sportFilter = "ALL", marketFilter = "ALL") {
     const bins = [
@@ -691,8 +936,7 @@
     });
 
     return {
-      n,
-      wins: totalWins,
+      n, wins: totalWins,
       hitPct: n > 0 ? Number(((totalWins / n) * 100.0).toFixed(1)) : 0,
       brier: n > 0 ? Number((sumBrier / n).toFixed(4)) : null,
       logLoss: n > 0 ? Number((sumLogLoss / n).toFixed(4)) : null,
@@ -704,7 +948,7 @@
   }
 
   // =========================================================================
-  // 4. LAYER-5 EXPLICIT BET / WATCH / PASS CLASSIFIER & SIGNAL EXTRACTOR
+  // 5. LAYER-5 EXPLICIT BET / WATCH / PASS CLASSIFIER & SIGNAL EXTRACTOR
   // =========================================================================
   function extractSignalBreakdown(item, marketType) {
     const vm = item.v250Model || {};
@@ -715,7 +959,7 @@
     if (sb && sb[mkKey] && Array.isArray(sb[mkKey].items) && sb[mkKey].items.length > 0) {
       return {
         isNative: true,
-        sourceLabel: `NATIVE ENGINE EXPORT (${item.engineVersion || "v253.6/v1.3.1/v338.2"})`,
+        sourceLabel: `NATIVE ENGINE EXPORT`,
         anchorMode: sb[mkKey].anchor_mode || "ENGINE",
         anchorVal: Number(sb[mkKey].anchor_val || 0),
         primaryCore: sb[mkKey].primary_core || "",
@@ -724,65 +968,58 @@
         signNote: sb[mkKey].sign_note || "",
         items: sb[mkKey].items.map(x => ({ id: x.id, label: x.label, pts: Number(x.pts || 0), group: x.group || "base" })),
         extraItems: sb[mkKey].c4_pure_items || sb[mkKey].bd_overlay_items || null,
-        extraLabel: sb[mkKey].c4_pure_items ? "Layer-1 Pure C4 Physics Terms" : (sb[mkKey].bd_overlay_items ? "Balls Deep M11-M13 Overlay Terms" : "")
+        extraLabel: sb[mkKey].c4_pure_items ? "Layer-1 Pure Physics Terms" : (sb[mkKey].bd_overlay_items ? "Balls Deep Overlay Terms" : "")
       };
     }
 
-    // Legacy pre-Batch-2 honest reconstruction from stored fields (never fabricates missing fields!)
     const items = [];
     if (mkKey === "spread") {
       if (bd && bd.wr_te_rb_vs_sec_pts !== undefined) items.push({ id: "sec", label: "WR/TE/RB vs Secondary", pts: Number(bd.wr_te_rb_vs_sec_pts), group: "matchup" });
       if (bd && bd.run_trench_fit_pts !== undefined) items.push({ id: "run", label: "Run Trench Fit", pts: Number(bd.run_trench_fit_pts), group: "matchup" });
       if (bd && bd.pass_trench_linear_pts !== undefined) items.push({ id: "pass", label: "Pass Trench Linear", pts: Number(bd.pass_trench_linear_pts), group: "matchup" });
-      if (bd && bd.qb_home_edge !== undefined && Math.abs(Number(bd.qb_home_edge)) >= 0.05) items.push({ id: "qb", label: "3-Path QB Edge", pts: Number(bd.qb_home_edge), group: "roster" });
+      if (bd && bd.qb_home_edge !== undefined && Math.abs(Number(bd.qb_home_edge)) >= 0.05) items.push({ id: "qb", label: "QB Edge", pts: Number(bd.qb_home_edge), group: "roster" });
       if (bd && bd.trench_st_home_pts !== undefined) items.push({ id: "trst", label: "Trench + Special Teams", pts: Number(bd.trench_st_home_pts), group: "matchup" });
       if (bd && bd.talent_prior_home_pts !== undefined) items.push({ id: "tal", label: "Talent Composite Prior", pts: Number(bd.talent_prior_home_pts), group: "base" });
       if (bd && bd.verified_roster_home_pts !== undefined && Math.abs(Number(bd.verified_roster_home_pts)) >= 0.05) items.push({ id: "ros", label: "Verified Roster / Opt-Out", pts: Number(bd.verified_roster_home_pts), group: "roster" });
       if (items.length === 0) {
-        const netEdge = Number((item.vegasHomeSpread - item.fairHomeSpread).toFixed(2));
-        items.push({ id: "legacy_net", label: "Recorded Net Model Edge (Pre-Batch-2 Snapshot)", pts: netEdge, group: "base" });
+        items.push({ id: "legacy_net", label: "Recorded Net Model Edge (Legacy Snapshot)", pts: Number((item.vegasHomeSpread - item.fairHomeSpread).toFixed(2)), group: "base" });
       }
       return {
         isNative: false,
-        sourceLabel: "LEGACY SNAPSHOT RECONSTRUCTION (PRE-BATCH-2 — PARTIAL FIELDS)",
+        sourceLabel: "LEGACY SNAPSHOT RECONSTRUCTION (PARTIAL FIELDS)",
         anchorMode: "LEGACY_RECONSTRUCTED",
         anchorVal: Number(item.vegasHomeSpread || 0),
         primaryCore: "LEGACY",
         fairVal: Number(item.fairHomeSpread || 0),
         vegasVal: Number(item.vegasHomeSpread || 0),
-        signNote: "Positive pts favor HOME; exact additive reconciliation activates on Batch-2+ scrapes.",
-        items,
-        extraItems: null,
-        extraLabel: ""
+        signNote: "Positive pts favor HOME; full additive reconciliation appears on current-era scrapes.",
+        items, extraItems: null, extraLabel: ""
       };
     }
 
     if (vm.smooth_wind_drag !== undefined && Math.abs(Number(vm.smooth_wind_drag)) >= 0.05) {
-      items.push({ id: "wx", label: "M7 Kickoff Weather / Dome Drag", pts: Number(vm.smooth_wind_drag), group: "weather" });
+      items.push({ id: "wx", label: "Kickoff Weather / Dome Drag", pts: Number(vm.smooth_wind_drag), group: "weather" });
     }
     if (bd && bd.tot_pa_dyn_res !== undefined) items.push({ id: "pa", label: "Scoring Allowed Regression", pts: Number(bd.tot_pa_dyn_res), group: "base" });
     if (bd && bd.tot_div_res !== undefined && Math.abs(Number(bd.tot_div_res)) >= 0.05) items.push({ id: "div", label: "Divisional Grind Damper", pts: Number(bd.tot_div_res), group: "context" });
-    if (bd && bd.kicker_tot_delta !== undefined && Math.abs(Number(bd.kicker_tot_delta)) >= 0.05) items.push({ id: "k", label: "Kicker P3 Total Shift", pts: Number(bd.kicker_tot_delta), group: "roster" });
+    if (bd && bd.kicker_tot_delta !== undefined && Math.abs(Number(bd.kicker_tot_delta)) >= 0.05) items.push({ id: "k", label: "Kicker Total Shift", pts: Number(bd.kicker_tot_delta), group: "roster" });
     if (items.length === 0) {
-      items.push({ id: "legacy_tot", label: "Recorded Total Edge vs Vegas (Pre-Batch-2)", pts: Number((item.fairTotal - item.vegasTotal).toFixed(1)), group: "base" });
+      items.push({ id: "legacy_tot", label: "Recorded Total Edge vs Vegas (Legacy)", pts: Number((item.fairTotal - item.vegasTotal).toFixed(1)), group: "base" });
     }
     return {
       isNative: false,
-      sourceLabel: "LEGACY SNAPSHOT RECONSTRUCTION (PRE-BATCH-2 — PARTIAL FIELDS)",
+      sourceLabel: "LEGACY SNAPSHOT RECONSTRUCTION (PARTIAL FIELDS)",
       anchorMode: "LEGACY_RECONSTRUCTED",
       anchorVal: Number(item.vegasTotal || 0),
       primaryCore: "LEGACY",
       fairVal: Number(item.fairTotal || 0),
       vegasVal: Number(item.vegasTotal || 0),
-      signNote: "Positive pts push fair total OVER; exact additive reconciliation activates on Batch-2+ scrapes.",
-      items,
-      extraItems: null,
-      extraLabel: ""
+      signNote: "Positive pts push fair total OVER; full additive reconciliation appears on current-era scrapes.",
+      items, extraItems: null, extraLabel: ""
     };
   }
 
   function evaluateLayer5Decision(ctx) {
-    // Explicit measurable Layer-5 classification: BET / WATCH / PASS
     const evPct = Number(ctx.evPct || 0);
     const modelProb = Number(ctx.modelProb || 0.5);
     const breakEvenProb = Number(ctx.breakEvenProb || 0.5238);
@@ -801,25 +1038,25 @@
     if (isDiv) {
       verdict = "WATCH";
       reasons.push({ ok: false, code: "DIVERGENCE_QUARANTINE", text: "Model diverges sharply past market outlier cap — quarantined as potential blind spot." });
-      flipConditions.push("Verify active QB/star injury wire; if no unpriced injury exists and line moves within divergence cap, re-evaluate.");
+      flipConditions.push("Verify active QB/star injury wire; if no unpriced injury exists and line moves within cap, re-evaluate.");
     } else if (isGuardVeto) {
       verdict = "PASS";
-      reasons.push({ ok: false, code: "GUARDRAIL_VETO", text: ctx.guardLabel || "Blocked by sport-specific historical guardrail (NY6/CFP, Bowl Dog, Hot-Streak, or W17-18 Rest)." });
+      reasons.push({ ok: false, code: "GUARDRAIL_VETO", text: ctx.guardLabel || "Blocked by sport-specific historical guardrail." });
       flipConditions.push("Hard structural veto — does not flip to BET on price alone.");
     } else if (hasRevSteam) {
       verdict = "WATCH";
       reasons.push({ ok: false, code: "REVERSE_STEAM_CONFLICT", text: `Sharp market moved against pick (${fmtSigned(ctx.steamPts, 1)} pts) without a verified priced injury.` });
-      flipConditions.push("Confirm no unreported late scratch; require price improvement >= +2.0% EV after steam settles.");
+      flipConditions.push("Confirm no unreported late scratch; require price improvement after steam settles.");
     } else if (evPct >= 3.0 && modelProb > breakEvenProb + 0.015 && (isSmash || evPct >= 5.0)) {
       verdict = "BET";
       reasons.push({ ok: true, code: "POSITIVE_EV_AFTER_VIG", text: `Positive EV (+${evPct.toFixed(1)}%) using actual odds (${fmtOdds(ctx.odds)}) with +${edgePp.toFixed(1)} pp over break-even.` });
-      if (isSmash) reasons.push({ ok: true, code: "ENGINE_CONVERGENCE_PASS", text: "Cleared sport-specific Layer-2 convergence & Platt/EB calibration gates." });
+      if (isSmash) reasons.push({ ok: true, code: "ENGINE_CONVERGENCE_PASS", text: "Cleared sport-specific convergence and calibration gates." });
       if (!isStaleLock) reasons.push({ ok: true, code: "PROVENANCE_CLEAN", text: "Pre-start pricing verified with zero guardrail conflicts." });
-      flipConditions.push(`Downgrades to WATCH/PASS if price worsens below ${Math.round(breakEvenProb * 100 + 1.5)}% break-even or sharp steam moves >= 2.0 pts against.`);
+      flipConditions.push(`Downgrades to WATCH/PASS if price worsens below ${Math.round(breakEvenProb * 100 + 1.5)}% break-even or sharp steam moves against.`);
     } else if (evPct > -1.0 && modelProb >= breakEvenProb - 0.005) {
       verdict = "WATCH";
       reasons.push({ ok: true, code: "MARGINAL_EDGE", text: `Directional lean (${(modelProb * 100).toFixed(1)}% vs ${(breakEvenProb * 100).toFixed(1)}% BE; EV ${fmtSigned(evPct, 1)}%), below standalone BET hurdle.` });
-      flipConditions.push(`Upgrades to BET if line improves by >= 1.0 pt (or reduced-vig price pushes EV >= +3.0% and engine SMASH gate clears).`);
+      flipConditions.push("Upgrades to BET if line improves or reduced-vig price lifts expected value above threshold.");
     } else {
       verdict = "PASS";
       reasons.push({ ok: false, code: "INSUFFICIENT_EDGE", text: `Negative expected value (${fmtSigned(evPct, 1)}% EV; ${fmtSigned(edgePp, 1)} pp vs break-even) after vig.` });
@@ -830,14 +1067,14 @@
       reasons.push({ ok: false, code: "PRICE_UNAVAILABLE", text: "Live sportsbook price missing in feed — evaluated at -110 reference only." });
     }
     if (isStaleLock) {
-      reasons.push({ ok: false, code: "POST_START_LOCK_FLAG", text: "Receipt snapshot was stamped after scheduled start — flag in historical audit." });
+      reasons.push({ ok: false, code: "POST_START_LOCK_FLAG", text: "Receipt snapshot was stamped after scheduled start — flagged in historical audit." });
     }
 
     return { verdict, reasons, flipConditions };
   }
 
   // =========================================================================
-  // 5. SVG CHART BUILDERS (NATIVE WIN98 DARK MATTE, ZERO DEPENDENCIES)
+  // 6. SVG CHART BUILDERS (NATIVE WIN98 DARK MATTE, ZERO DEPENDENCIES)
   // =========================================================================
   function buildHistogramSvg(values, vegasVal, fairVal, titleLeft, titleRight, isMargin) {
     const W = 520, H = 165, padL = 36, padR = 14, padT = 18, padB = 26;
@@ -955,16 +1192,66 @@
   }
 
   // =========================================================================
-  // 6. VIEW A: PROBABILITY DISTRIBUTION EXPLORER
+  // 7. VIEW A: PROBABILITY DISTRIBUTION EXPLORER (DOM-PRESERVING SLIDERS!)
   // =========================================================================
   function getSelectablePoolForExplorer() {
     const active = buildUnifiedActiveGames().filter(g => QLState.sportFilter === "ALL" || g.sport === QLState.sportFilter);
     if (active.length > 0) return active;
-    // Graceful fallback to most recent locked ledger games when slate is empty (e.g. off-day)
     return buildUnifiedLedgerReceipts().filter(r => QLState.sportFilter === "ALL" || r.sport === QLState.sportFilter).slice(0, 30);
   }
 
+  function buildProbSpreadStatsHTML(sim, selSpread, spOdds) {
+    const spRes = sim.evalHomeSpread(selSpread);
+    const spEv = calcEvWithPush(spRes.coverProb, spRes.pushProb, spOdds);
+    const spNoVig = noVigPair(spOdds, -110);
+    const spEdgePp = Number(((spRes.coverProb - spNoVig.probA) * 100.0).toFixed(1));
+    return `
+      <div class="ql-srow"><span>Model Cover / Push / Loss</span><strong>${spRes.coverPct}% / ${spRes.pushPct}% / ${spRes.lossPct}%</strong></div>
+      <div class="ql-srow"><span>Market No-Vig Implied (${fmtOdds(spOdds)})</span><strong>${(spNoVig.probA * 100).toFixed(1)}% (BE ${spEv.breakEvenPct}%)</strong></div>
+      <div class="ql-srow"><span>Estimated Probability Edge</span><strong style="color:${spEdgePp >= 0 ? "var(--emerald)" : "var(--red)"};">${fmtSigned(spEdgePp, 1)} pp</strong></div>
+      <div class="ql-srow"><span>Actual-Price EV% · Quarter-Kelly</span><strong style="color:${spEv.evPct >= 0 ? "var(--emerald)" : "var(--red)"};">${fmtSigned(spEv.evPct, 2)}% EV · ${spEv.quarterKellyPct}% f*</strong></div>
+    `;
+  }
+
+  function buildProbTotalStatsHTML(sim, selTot, totOdds, isUnder) {
+    const totRes = sim.evalTotal(selTot);
+    const totModelProb = isUnder ? totRes.underProb : totRes.overProb;
+    const totEv = calcEvWithPush(totModelProb, totRes.pushProb, totOdds);
+    const totNoVig = noVigPair(totOdds, -110);
+    const totEdgePp = Number(((totModelProb - totNoVig.probA) * 100.0).toFixed(1));
+    return `
+      <div class="ql-srow"><span>Model Over / Push / Under</span><strong>${totRes.overPct}% / ${totRes.pushPct}% / ${totRes.underPct}%</strong></div>
+      <div class="ql-srow"><span>Market No-Vig Implied (${fmtOdds(totOdds)})</span><strong>${(totNoVig.probA * 100).toFixed(1)}% (BE ${totEv.breakEvenPct}%)</strong></div>
+      <div class="ql-srow"><span>${isUnder ? "Under" : "Over"} Edge vs No-Vig</span><strong style="color:${totEdgePp >= 0 ? "var(--emerald)" : "var(--red)"};">${fmtSigned(totEdgePp, 1)} pp</strong></div>
+      <div class="ql-srow"><span>Actual-Price EV% · Quarter-Kelly</span><strong style="color:${totEv.evPct >= 0 ? "var(--emerald)" : "var(--red)"};">${fmtSigned(totEv.evPct, 2)}% EV · ${totEv.quarterKellyPct}% f*</strong></div>
+    `;
+  }
+
+  function patchProbExplorerLive() {
+    const g = QLState.probGameCache;
+    const sim = QLState.probSimCache;
+    if (!g || !sim) return;
+    const selSpread = (QLState.probSpreadLine !== null && Number.isFinite(Number(QLState.probSpreadLine))) ? Number(QLState.probSpreadLine) : g.vegasHomeSpread;
+    const selTot = (QLState.probTotalLine !== null && Number.isFinite(Number(QLState.probTotalLine))) ? Number(QLState.probTotalLine) : g.vegasTotal;
+    const spOdds = Number(QLState.probSpreadOdds || -110);
+    const totOdds = Number(QLState.probTotalOdds || -110);
+    const isUnder = (QLState.probTotalDir === "U");
+
+    const spValEl = document.getElementById("ql-prob-sp-val");
+    const spStatsEl = document.getElementById("ql-prob-sp-stats");
+    const totValEl = document.getElementById("ql-prob-tot-val");
+    const totStatsEl = document.getElementById("ql-prob-tot-stats");
+    const cdfEl = document.getElementById("ql-prob-cdf-well");
+
+    if (spValEl) spValEl.textContent = fmtSigned(selSpread, 1);
+    if (spStatsEl) spStatsEl.innerHTML = buildProbSpreadStatsHTML(sim, selSpread, spOdds);
+    if (totValEl) totValEl.textContent = `${isUnder ? "Under" : "Over"} ${selTot.toFixed(1)}`;
+    if (totStatsEl) totStatsEl.innerHTML = buildProbTotalStatsHTML(sim, selTot, totOdds, isUnder);
+    if (cdfEl) cdfEl.innerHTML = buildCoverCdfSvg(sim, g.vegasHomeSpread, selSpread, g.homeTeam);
+  }
+
   function renderProbExplorer() {
+    registerStaticQuantTips();
     const host = document.getElementById("ql-prob-root");
     if (!host) return;
     const pool = getSelectablePoolForExplorer();
@@ -984,7 +1271,7 @@
     const cal = computeLiveCalibration(receipts, QLState.calSport, QLState.calMarket);
 
     if (!g) {
-      host.innerHTML = `<div class="empty-state">No active or archived games available yet. Click Refresh JSON to sync live feeds.</div>`;
+      host.innerHTML = `<div class="empty-state">No active or archived games available yet.</div>`;
       return;
     }
 
@@ -992,6 +1279,7 @@
     const selTot = (QLState.probTotalLine !== null && Number.isFinite(Number(QLState.probTotalLine))) ? Number(QLState.probTotalLine) : g.vegasTotal;
     const spOdds = Number(QLState.probSpreadOdds || -110);
     const totOdds = Number(QLState.probTotalOdds || -110);
+    const isUnder = (QLState.probTotalDir === "U");
 
     const sim = simulateJointGame({
       seedId: g.gameId,
@@ -1000,18 +1288,8 @@
       fairTotal: g.fairTotal,
       nDraws: SIM_N
     });
-
-    const spRes = sim.evalHomeSpread(selSpread);
-    const spEv = calcEvWithPush(spRes.coverProb, spRes.pushProb, spOdds);
-    const spNoVig = noVigPair(spOdds, -110);
-    const spEdgePp = Number(((spRes.coverProb - spNoVig.probA) * 100.0).toFixed(1));
-
-    const totRes = sim.evalTotal(selTot);
-    const isUnder = (QLState.probTotalDir === "U");
-    const totModelProb = isUnder ? totRes.underProb : totRes.overProb;
-    const totEv = calcEvWithPush(totModelProb, totRes.pushProb, totOdds);
-    const totNoVig = noVigPair(totOdds, -110);
-    const totEdgePp = Number(((totModelProb - totNoVig.probA) * 100.0).toFixed(1));
+    QLState.probGameCache = g;
+    QLState.probSimCache = sim;
 
     const optsHTML = pool.map(x =>
       `<option value="${esc(x.key)}" ${x.key === g.key ? "selected" : ""}>[${x.sport}] ${esc(x.matchup)} (${x.source === "ACTIVE" ? (x.kickoffShort || "Active") : (x.dateLabel || "Archived")})</option>`
@@ -1034,50 +1312,42 @@
           </div>
 
           <div class="ql-kpi-strip">
-            <div class="ql-kpi"><div class="ql-kpi-k">EXPECTED SCORE</div><div class="ql-kpi-v">${esc(g.awayTeam)} ${sim.meanAway} &ndash; ${esc(g.homeTeam)} ${sim.meanHome}</div><div class="ql-kpi-sub">Total ${sim.meanTotal} (P10–P90: ${sim.totalP10}–${sim.totalP90})</div></div>
-            <div class="ql-kpi"><div class="ql-kpi-k">COHERENT WIN %</div><div class="ql-kpi-v" style="color:var(--emerald);">${esc(g.homeTeam)} ${sim.homeWinPct}% / ${esc(g.awayTeam)} ${sim.awayWinPct}%</div><div class="ql-kpi-sub">${sim.tiePct > 0 ? `Tie ${sim.tiePct}% · ` : ""}Sim SE &plusmn;${sim.simSePct}% (N=${SIM_N.toLocaleString()})</div></div>
-            <div class="ql-kpi"><div class="ql-kpi-k">MARGIN RANGE (HOME)</div><div class="ql-kpi-v" style="color:var(--cyan);">Med ${fmtSigned(sim.marginP50, 0)} (IQR ${fmtSigned(sim.marginP25, 0)}..${fmtSigned(sim.marginP75, 0)})</div><div class="ql-kpi-sub">&sigma;_margin ${sim.sigmaMargin} pts · P10..P90 ${fmtSigned(sim.marginP10, 0)}..${fmtSigned(sim.marginP90, 0)}</div></div>
-            <div class="ql-kpi"><div class="ql-kpi-k">FAIR vs VEGAS</div><div class="ql-kpi-v">${esc(g.homeTeam)} ${fmtSigned(g.fairHomeSpread, 1)} vs ${fmtSigned(g.vegasHomeSpread, 1)}</div><div class="ql-kpi-sub">Total ${g.fairTotal.toFixed(1)} vs O/U ${g.vegasTotal.toFixed(1)}</div></div>
+            <div class="ql-kpi has-tip" data-tip-key="ql_tip_pe_score" data-tip-tap="1"><div class="ql-kpi-k">EXPECTED SCORE <span class="tip-hint">ⓘ</span></div><div class="ql-kpi-v">${esc(g.awayTeam)} ${sim.meanAway} &ndash; ${esc(g.homeTeam)} ${sim.meanHome}</div><div class="ql-kpi-sub">Total ${sim.meanTotal} (P10–P90: ${sim.totalP10}–${sim.totalP90})</div></div>
+            <div class="ql-kpi has-tip" data-tip-key="ql_tip_pe_win" data-tip-tap="1"><div class="ql-kpi-k">COHERENT WIN % <span class="tip-hint">ⓘ</span></div><div class="ql-kpi-v" style="color:var(--emerald);">${esc(g.homeTeam)} ${sim.homeWinPct}% / ${esc(g.awayTeam)} ${sim.awayWinPct}%</div><div class="ql-kpi-sub">${sim.tiePct > 0 ? `Tie ${sim.tiePct}% · ` : ""}Sim SE &plusmn;${sim.simSePct}% (N=${SIM_N.toLocaleString()})</div></div>
+            <div class="ql-kpi has-tip" data-tip-key="ql_tip_pe_margin" data-tip-tap="1"><div class="ql-kpi-k">MARGIN RANGE (HOME) <span class="tip-hint">ⓘ</span></div><div class="ql-kpi-v" style="color:var(--cyan);">Med ${fmtSigned(sim.marginP50, 0)} (IQR ${fmtSigned(sim.marginP25, 0)}..${fmtSigned(sim.marginP75, 0)})</div><div class="ql-kpi-sub">&sigma;_margin ${sim.sigmaMargin} pts · P10..P90 ${fmtSigned(sim.marginP10, 0)}..${fmtSigned(sim.marginP90, 0)}</div></div>
+            <div class="ql-kpi has-tip" data-tip-key="ql_tip_pe_fair" data-tip-tap="1"><div class="ql-kpi-k">FAIR vs VEGAS <span class="tip-hint">ⓘ</span></div><div class="ql-kpi-v">${esc(g.homeTeam)} ${fmtSigned(g.fairHomeSpread, 1)} vs ${fmtSigned(g.vegasHomeSpread, 1)}</div><div class="ql-kpi-sub">Total ${g.fairTotal.toFixed(1)} vs O/U ${g.vegasTotal.toFixed(1)}</div></div>
           </div>
 
-          <!-- INTERACTIVE SPREAD & TOTAL LINE EXPLORERS -->
           <div class="ql-grid-2">
             <div class="ql-panel">
-              <div class="ql-panel-head"><span>SPREAD PROBABILITY EXPLORER (${esc(g.homeTeam)})</span><span class="mono" style="color:var(--gold);">Interactive Line + Price</span></div>
+              <div class="ql-panel-head has-tip" data-tip-key="ql_tip_pe_sp_exp" data-tip-tap="1"><span>SPREAD PROBABILITY EXPLORER (${esc(g.homeTeam)}) <span class="tip-hint">ⓘ</span></span><span class="mono" style="color:var(--gold);">Interactive Line + Price</span></div>
               <div class="ql-control-row">
-                <label class="mono" style="font-size:11px;">${esc(g.homeTeam)} Line: <strong>${fmtSigned(selSpread, 1)}</strong></label>
+                <label class="mono" style="font-size:11px;">${esc(g.homeTeam)} Line: <strong id="ql-prob-sp-val">${fmtSigned(selSpread, 1)}</strong></label>
                 <input type="range" class="dv-range" min="${Math.round(g.vegasHomeSpread - 12)}" max="${Math.round(g.vegasHomeSpread + 12)}" step="0.5" value="${selSpread}" oninput="window.DixPixQuantLab.setProbSpread(this.value)" />
-                <label class="mono" style="font-size:10.5px;">Odds <input type="number" class="ql-odds-in" value="${spOdds}" step="5" onchange="window.DixPixQuantLab.setProbSpreadOdds(this.value)" /></label>
+                <label class="mono" style="font-size:10.5px;">Odds <input type="number" class="ql-odds-in" value="${spOdds}" step="5" oninput="window.DixPixQuantLab.setProbSpreadOdds(this.value)" /></label>
               </div>
-              <div class="ql-stat-rows">
-                <div class="ql-srow"><span>Model Cover / Push / Loss</span><strong>${spRes.coverPct}% / ${spRes.pushPct}% / ${spRes.lossPct}%</strong></div>
-                <div class="ql-srow"><span>Market No-Vig Implied (${fmtOdds(spOdds)})</span><strong>${(spNoVig.probA * 100).toFixed(1)}% (BE ${spEv.breakEvenPct}%)</strong></div>
-                <div class="ql-srow"><span>Estimated Probability Edge</span><strong style="color:${spEdgePp >= 0 ? "var(--emerald)" : "var(--red)"};">${fmtSigned(spEdgePp, 1)} pp</strong></div>
-                <div class="ql-srow"><span>Actual-Price EV% · Quarter-Kelly</span><strong style="color:${spEv.evPct >= 0 ? "var(--emerald)" : "var(--red)"};">${fmtSigned(spEv.evPct, 2)}% EV · ${spEv.quarterKellyPct}% f*</strong></div>
+              <div class="ql-stat-rows" id="ql-prob-sp-stats">
+                ${buildProbSpreadStatsHTML(sim, selSpread, spOdds)}
               </div>
             </div>
 
             <div class="ql-panel">
-              <div class="ql-panel-head"><span>ALTERNATE TOTAL PROBABILITY EXPLORER</span><div class="chip-group"><button type="button" class="chip ${!isUnder ? "active" : ""}" style="padding:1px 7px; font-size:10px;" onclick="window.DixPixQuantLab.setProbTotalDir('O')">Over</button><button type="button" class="chip ${isUnder ? "active" : ""}" style="padding:1px 7px; font-size:10px;" onclick="window.DixPixQuantLab.setProbTotalDir('U')">Under</button></div></div>
+              <div class="ql-panel-head has-tip" data-tip-key="ql_tip_pe_tot_exp" data-tip-tap="1"><span>ALTERNATE TOTAL PROBABILITY EXPLORER <span class="tip-hint">ⓘ</span></span><div class="chip-group"><button type="button" class="chip ${!isUnder ? "active" : ""}" style="padding:1px 7px; font-size:10px;" onclick="window.DixPixQuantLab.setProbTotalDir('O')">Over</button><button type="button" class="chip ${isUnder ? "active" : ""}" style="padding:1px 7px; font-size:10px;" onclick="window.DixPixQuantLab.setProbTotalDir('U')">Under</button></div></div>
               <div class="ql-control-row">
-                <label class="mono" style="font-size:11px;">${isUnder ? "Under" : "Over"} <strong>${selTot.toFixed(1)}</strong></label>
+                <label class="mono" style="font-size:11px;"><strong id="ql-prob-tot-val">${isUnder ? "Under" : "Over"} ${selTot.toFixed(1)}</strong></label>
                 <input type="range" class="dv-range" min="${Math.round(g.vegasTotal - 14)}" max="${Math.round(g.vegasTotal + 14)}" step="0.5" value="${selTot}" oninput="window.DixPixQuantLab.setProbTotal(this.value)" />
-                <label class="mono" style="font-size:10.5px;">Odds <input type="number" class="ql-odds-in" value="${totOdds}" step="5" onchange="window.DixPixQuantLab.setProbTotalOdds(this.value)" /></label>
+                <label class="mono" style="font-size:10.5px;">Odds <input type="number" class="ql-odds-in" value="${totOdds}" step="5" oninput="window.DixPixQuantLab.setProbTotalOdds(this.value)" /></label>
               </div>
-              <div class="ql-stat-rows">
-                <div class="ql-srow"><span>Model Over / Push / Under</span><strong>${totRes.overPct}% / ${totRes.pushPct}% / ${totRes.underPct}%</strong></div>
-                <div class="ql-srow"><span>Market No-Vig Implied (${fmtOdds(totOdds)})</span><strong>${(totNoVig.probA * 100).toFixed(1)}% (BE ${totEv.breakEvenPct}%)</strong></div>
-                <div class="ql-srow"><span>${isUnder ? "Under" : "Over"} Edge vs No-Vig</span><strong style="color:${totEdgePp >= 0 ? "var(--emerald)" : "var(--red)"};">${fmtSigned(totEdgePp, 1)} pp</strong></div>
-                <div class="ql-srow"><span>Actual-Price EV% · Quarter-Kelly</span><strong style="color:${totEv.evPct >= 0 ? "var(--emerald)" : "var(--red)"};">${fmtSigned(totEv.evPct, 2)}% EV · ${totEv.quarterKellyPct}% f*</strong></div>
+              <div class="ql-stat-rows" id="ql-prob-tot-stats">
+                ${buildProbTotalStatsHTML(sim, selTot, totOdds, isUnder)}
               </div>
             </div>
           </div>
 
-          <!-- 4 COHERENT VISUALIZATIONS -->
           <div class="ql-grid-2">
             <div class="ql-chart-well">${buildHistogramSvg(sim.margins, g.vegasHomeSpread, g.fairHomeSpread, `SCORING MARGIN HISTOGRAM (${g.homeTeam} - ${g.awayTeam})`, `Green = ${g.homeTeam} Covers ${fmtSigned(g.vegasHomeSpread, 1)}`, true)}</div>
             <div class="ql-chart-well">${buildHistogramSvg(sim.totals, g.vegasTotal, g.fairTotal, "COMBINED TOTAL DISTRIBUTION", `Green = Over ${g.vegasTotal.toFixed(1)}`, false)}</div>
-            <div class="ql-chart-well">${buildCoverCdfSvg(sim, g.vegasHomeSpread, selSpread, g.homeTeam)}</div>
+            <div class="ql-chart-well" id="ql-prob-cdf-well">${buildCoverCdfSvg(sim, g.vegasHomeSpread, selSpread, g.homeTeam)}</div>
             <div class="ql-chart-well">
               <div class="ql-chart-head"><span>TOP SIMULATED SCORELINE MATRIX</span><span style="color:var(--text-3);">${g.sport === "NCAAB" ? "2-pt Score Bands" : "Exact Scorelines"}</span></div>
               <div class="ql-score-matrix">
@@ -1094,10 +1364,9 @@
         </div>
       </div>
 
-      <!-- PART 3D: LIVE PROBABILITY CALIBRATION & RELIABILITY ANALYZER -->
       <div class="ql-win">
-        <div class="ql-titlebar">
-          <span>LIVE PROBABILITY CALIBRATION &amp; RELIABILITY AUDIT (FINALIZED RECEIPTS: N=${cal.n})</span>
+        <div class="ql-titlebar has-tip" data-tip-key="ql_tip_pe_cal" data-tip-tap="1">
+          <span>LIVE PROBABILITY CALIBRATION &amp; RELIABILITY AUDIT (FINALIZED RECEIPTS: N=${cal.n}) <span class="tip-hint">ⓘ</span></span>
           <span class="mono" style="font-size:10.5px; color:#d2dcf0;">Calibration Accuracy &ne; Profitability (Both Shown Separately)</span>
         </div>
         <div class="ql-body">
@@ -1144,16 +1413,16 @@
   }
 
   // =========================================================================
-  // 7. VIEW B: SCENARIO & SENSITIVITY LABORATORY (PART 4 + PART 8 SWITCHES)
+  // 8. VIEW B: SCENARIO & SENSITIVITY LABORATORY (60FPS DOM-PRESERVING SLIDERS!)
   // =========================================================================
   function defaultScenarioForGame(g) {
     const env = g.envPayload || {};
     const isCbb = (g.sport === "NCAAB");
     return {
-      qbDeltaHome: 0.0,     // positive favors HOME
-      olDefDeltaHome: 0.0,  // positive favors HOME
-      pacePct: 0.0,         // -12%..+12%
-      passTiltPct: 0.0,     // -15%..+15%
+      qbDeltaHome: 0.0,
+      olDefDeltaHome: 0.0,
+      pacePct: 0.0,
+      passTiltPct: 0.0,
       windMph: env.is_dome ? 0 : Math.round(Number(env.wind_mph || 5)),
       tempF: env.is_dome ? 72 : Math.round(Number(env.temperature_f !== undefined ? env.temperature_f : 58)),
       precipMm: env.is_dome ? 0 : Number(env.precipitation || 0),
@@ -1162,7 +1431,6 @@
       hfaPts: g.neutralSite ? 0.0 : (isCbb ? 3.0 : (g.sport === "NCAA" ? 2.6 : 1.75)),
       spreadOverride: 0.0,
       totalOverride: 0.0,
-      // Part 8 Experimental Geometric Switches (independently toggleable!)
       expPhiOn: true,
       expFibOn: true,
       expPlattOn: true
@@ -1175,7 +1443,6 @@
     const baseHfa = g.neutralSite ? 0.0 : (isCbb ? 3.0 : (g.sport === "NCAA" ? 2.6 : 1.75));
     const hfaDiff = Number(sc.hfaPts) - baseHfa;
 
-    // Weather / Sightline propagation through real math_engine functions!
     let wxTotDelta = 0.0;
     let wxSpDelta = 0.0;
     if (isCbb) {
@@ -1185,12 +1452,17 @@
       wxTotDelta = Number(((newSight - origSight) * 1.45).toFixed(2));
     } else if (typeof root.calcM7WeatherTotalDrag === "function") {
       const origDrag = root.calcM7WeatherTotalDrag(envOrig, g.sport, 0, false);
+      // Clear cached eff_wind_mph, smooth_wind_drag, rain, snowfall & weather_code so live wind/precip sliders truly propagate!
       const newEnv = Object.assign({}, envOrig, {
         is_dome: Boolean(sc.isDome),
         wind_mph: Number(sc.windMph),
         wind_gusts_mph: Number(sc.windMph),
+        eff_wind_mph: null,
         temperature_f: Number(sc.tempF),
         precipitation: Number(sc.precipMm),
+        rain: 0.0,
+        snowfall: 0.0,
+        weather_code: 0,
         shelter_mult: sc.isDome ? 0.0 : 1.0,
         smooth_wind_drag: null
       });
@@ -1201,7 +1473,6 @@
       }
     }
 
-    // Pace & QB/OL propagation
     const paceTotDelta = Number(((Number(sc.pacePct) / 100.0) * g.fairTotal * (isCbb ? 0.85 : 0.45)).toFixed(2));
     const qbTotDelta = Number((0.515 * Number(sc.qbDeltaHome) * (sc.expPhiOn ? 1.0 : 0.85)).toFixed(2));
     const phiMult = sc.expPhiOn ? 1.0 : 0.92;
@@ -1215,13 +1486,12 @@
       sport: g.sport,
       fairHomeSpread: scenHomeSpread,
       fairTotal: scenTotal,
-      nDraws: 3000
+      nDraws: 2500
     });
 
     const spRes = sim.evalHomeSpread(g.vegasHomeSpread);
     const totRes = sim.evalTotal(g.vegasTotal);
 
-    // Apply Platt calibration switch & Fibonacci buffer switch transparently
     const plattSp = sc.expPlattOn ? (isCbb ? 0.618 : (g.sport === "NCAA" ? 0.54 : 0.592)) : 1.0;
     const rawGapSp = g.vegasHomeSpread - scenHomeSpread;
     const pickHome = rawGapSp >= 0;
@@ -1239,7 +1509,6 @@
       : totProbRaw;
     const totEv = calcEvWithPush(totProbCal, totRes.pushProb, -110);
 
-    // Fibonacci inner noise buffer (0.618 sigma ~ 1.25 pts NFL / 1.50 pts NCAA/CBB)
     const fibMinGap = sc.expFibOn ? (g.sport === "NFL" ? 1.25 : 1.50) : 0.50;
     const decSp = evaluateLayer5Decision({
       evPct: spEv.evPct,
@@ -1250,7 +1519,6 @@
       isDivergence: Math.abs(rawGapSp) > (isCbb ? 8.5 : 7.0)
     });
 
-    // Correlated player props from DixPixDaVinciEngine (when available)
     let topProps = [];
     if (typeof root.DixPixDaVinciEngine !== "undefined" && g.gameRecord) {
       const fn = isCbb ? root.DixPixDaVinciEngine.buildHoopsGameScript : root.DixPixDaVinciEngine.buildFootballGameScript;
@@ -1274,10 +1542,10 @@
       { label: isCbb ? "Frontcourt/Bench (-1.5)" : "OL/Def Cliff (-1.5 pts)", patch: { olDefDeltaHome: baseSc.olDefDeltaHome - 1.5 } },
       { label: "Pace Surge (+6%)", patch: { pacePct: baseSc.pacePct + 6.0 } },
       isCbb
-        ? { label: "Dome Sightline (-2.8% eFG)", patch: { sightline: "dome" } }
+        ? { label: "Dome Sightline Shift", patch: { sightline: "dome" } }
         : { label: "Wind Gust (+15 mph)", patch: { isDome: false, windMph: Math.min(35, Number(baseSc.windMph) + 15) } },
       { label: "Neutral Site (HFA -> 0)", patch: { hfaPts: 0.0 } },
-      { label: "Platt Cal OFF (Raw)", patch: { expPlattOn: !baseSc.expPlattOn } }
+      { label: "Calibration Toggle", patch: { expPlattOn: !baseSc.expPlattOn } }
     ];
     return tests.map(t => {
       const alt = evaluateScenarioState(g, Object.assign({}, baseSc, t.patch));
@@ -1292,7 +1560,92 @@
     }).sort((a, b) => b.impactScore - a.impactScore);
   }
 
+  function buildScenarioCompareHTML(g, origEval, userEval, mktSim) {
+    return `
+      <div class="ql-panel-head has-tip" data-tip-key="ql_tip_sc_compare" data-tip-tap="1">
+        <span>BASELINE vs SCENARIO vs MARKET <span class="tip-hint">ⓘ</span></span>
+        <span class="badge ${userEval.verdict === "BET" ? "b-smash" : (userEval.verdict === "WATCH" ? "b-gold" : "b-pass")}">SCENARIO: ${userEval.verdict}</span>
+      </div>
+      <div class="table-box">
+        <table class="pf-table">
+          <thead><tr><th>Measurement</th><th>Original</th><th>Scenario</th><th>Market</th></tr></thead>
+          <tbody>
+            <tr><td>${esc(g.homeTeam)} Proj Score</td><td>${origEval.sim.meanHome}</td><td style="color:var(--gold); font-weight:800;">${userEval.sim.meanHome}</td><td>${mktSim.meanHome}</td></tr>
+            <tr><td>${esc(g.awayTeam)} Proj Score</td><td>${origEval.sim.meanAway}</td><td style="color:var(--gold); font-weight:800;">${userEval.sim.meanAway}</td><td>${mktSim.meanAway}</td></tr>
+            <tr><td>Combined Total</td><td>${origEval.scenTotal.toFixed(1)}</td><td style="color:var(--cyan); font-weight:800;">${userEval.scenTotal.toFixed(1)}</td><td>${g.vegasTotal.toFixed(1)}</td></tr>
+            <tr><td>Fair ${esc(g.homeTeam)} Spread</td><td>${fmtSigned(origEval.scenHomeSpread, 1)}</td><td style="color:var(--gold); font-weight:800;">${fmtSigned(userEval.scenHomeSpread, 1)}</td><td>${fmtSigned(g.vegasHomeSpread, 1)}</td></tr>
+            <tr><td>${esc(g.homeTeam)} Win %</td><td>${origEval.sim.homeWinPct}%</td><td style="font-weight:800;">${userEval.sim.homeWinPct}%</td><td>${mktSim.homeWinPct}%</td></tr>
+            <tr><td>Spread Cover % (Pick)</td><td>${(origEval.pickSpProbCal * 100).toFixed(1)}%</td><td style="color:var(--emerald); font-weight:800;">${(userEval.pickSpProbCal * 100).toFixed(1)}%</td><td>50.0%</td></tr>
+            <tr><td>Spread EV% (-110)</td><td>${fmtSigned(origEval.spEv.evPct, 1)}%</td><td style="color:${userEval.spEv.evPct >= 0 ? "var(--emerald)" : "var(--red)"}; font-weight:800;">${fmtSigned(userEval.spEv.evPct, 1)}%</td><td>-4.5%</td></tr>
+            <tr><td>Total EV% (${userEval.isUnder ? "U" : "O"} ${g.vegasTotal})</td><td>${fmtSigned(origEval.totEv.evPct, 1)}%</td><td style="color:${userEval.totEv.evPct >= 0 ? "var(--emerald)" : "var(--red)"}; font-weight:800;">${fmtSigned(userEval.totEv.evPct, 1)}%</td><td>-4.5%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      ${userEval.topProps.length > 0 ? `
+        <div style="margin-top:8px;">
+          <div class="mono has-tip" data-tip-key="ql_tip_sc_props" data-tip-tap="1" style="font-size:10px; font-weight:800; color:var(--cyan); margin-bottom:4px; display:inline-block;">SCENARIO-ADJUSTED PLAYER PROJECTIONS <span class="tip-hint">ⓘ</span></div>
+          <div class="ql-stat-rows">
+            ${userEval.topProps.map(pr => `<div class="ql-srow"><span><strong>${esc(pr.team)} ${esc(pr.player)}</strong> (${esc(pr.lineStr)})</span><strong style="color:var(--gold);">Proj ${esc(pr.projStr)} · ${pr.hitPct}%</strong></div>`).join("")}
+          </div>
+        </div>
+      ` : ""}
+    `;
+  }
+
+  function buildScenarioTornadoHTML(tornado) {
+    return tornado.map(t => {
+      const pct = clamp(Math.max(Math.abs(t.dWin) * 3.5, Math.abs(t.dTot) * 14), 4, 100);
+      const col = (t.dWin > 0 || (t.dWin === 0 && t.dTot >= 0)) ? "var(--emerald)" : "var(--red)";
+      return `
+        <div class="ql-torn-row">
+          <span class="ql-torn-lbl">${esc(t.label)}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(0)}%; background:${col};"></div></div>
+          <span class="mono" style="font-size:10px; text-align:right; color:${col};">Win ${fmtSigned(t.dWin, 1)}% · Tot ${fmtSigned(t.dTot, 1)} · EV ${fmtSigned(t.dEv, 1)}%</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // DOM-preserving live updater — NEVER destroys the <input type="range"> nodes while dragging!
+  function patchScenarioLabLive() {
+    const g = QLState.scGameCache;
+    const sc = QLState.sc;
+    const origEval = QLState.scOrigEvalCache;
+    const mktSim = QLState.scMktSimCache;
+    if (!g || !sc || !origEval || !mktSim) return;
+
+    const userEval = evaluateScenarioState(g, sc);
+    const tornado = runSensitivityTornado(g, sc);
+    const isCbb = (g.sport === "NCAAB");
+
+    const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    setText("ql-sc-val-qb", `${fmtSigned(sc.qbDeltaHome, 1)} pts`);
+    setText("ql-sc-val-ol", `${fmtSigned(sc.olDefDeltaHome, 1)} pts`);
+    setText("ql-sc-val-pace", `${fmtSigned(sc.pacePct, 0)}% (${fmtSigned(userEval.paceTotDelta, 1)} tot)`);
+    setText("ql-sc-val-hfa", `${Number(sc.hfaPts).toFixed(2)} pts`);
+    setText("ql-sc-val-ovr", `${fmtSigned(sc.spreadOverride, 1)} sp / ${fmtSigned(sc.totalOverride, 1)} tot`);
+
+    if (isCbb) {
+      setText("ql-sc-val-sight", `${sc.sightline.toUpperCase()} (${fmtSigned(userEval.wxTotDelta, 1)} tot)`);
+    } else {
+      setText("ql-sc-val-wxdrag", `(${fmtSigned(userEval.wxTotDelta, 1)} tot)`);
+      setText("ql-sc-val-wind", sc.isDome ? "DOME" : `${sc.windMph} mph`);
+      setText("ql-sc-val-precip", sc.isDome ? "72F / 0mm" : `${sc.tempF}F / ${sc.precipMm}mm`);
+      const windIn = document.getElementById("ql-sc-in-wind");
+      const precIn = document.getElementById("ql-sc-in-precip");
+      if (windIn) windIn.disabled = Boolean(sc.isDome);
+      if (precIn) precIn.disabled = Boolean(sc.isDome);
+    }
+
+    const cmpSlot = document.getElementById("ql-sc-compare-slot");
+    if (cmpSlot) cmpSlot.innerHTML = buildScenarioCompareHTML(g, origEval, userEval, mktSim);
+
+    const tornSlot = document.getElementById("ql-sc-tornado-slot");
+    if (tornSlot) tornSlot.innerHTML = buildScenarioTornadoHTML(tornado);
+  }
+
   function renderScenarioLab() {
+    registerStaticQuantTips();
     const host = document.getElementById("ql-scenario-root");
     if (!host) return;
     const pool = getSelectablePoolForExplorer();
@@ -1311,6 +1664,11 @@
     const userEval = evaluateScenarioState(g, QLState.sc);
     const mktSim = simulateJointGame({ seedId: `${g.gameId}|mkt`, sport: g.sport, fairHomeSpread: g.vegasHomeSpread, fairTotal: g.vegasTotal, nDraws: 2500 });
     const tornado = runSensitivityTornado(g, QLState.sc);
+
+    QLState.scGameCache = g;
+    QLState.scOrigEvalCache = origEval;
+    QLState.scMktSimCache = mktSim;
+
     const isCbb = (g.sport === "NCAAB");
     const sc = QLState.sc;
     const gameSaved = QLState.savedScenarios.filter(x => x.gameKey === g.key);
@@ -1333,92 +1691,89 @@
           <div class="ql-toolbar">
             <select class="search-select" style="flex:1; min-width:240px;" onchange="window.DixPixQuantLab.selectScenarioGame(this.value)">${optsHTML}</select>
             <div class="chip-group">
-              <button type="button" class="chip ${sc.expPhiOn ? "active-weather" : ""}" onclick="window.DixPixQuantLab.toggleExpFlag('expPhiOn')">PHI/PI: ${sc.expPhiOn ? "ON" : "OFF"}</button>
-              <button type="button" class="chip ${sc.expFibOn ? "active-weather" : ""}" onclick="window.DixPixQuantLab.toggleExpFlag('expFibOn')">FIB BUFFER: ${sc.expFibOn ? "ON" : "OFF"}</button>
-              <button type="button" class="chip ${sc.expPlattOn ? "active-weather" : ""}" onclick="window.DixPixQuantLab.toggleExpFlag('expPlattOn')">PLATT CAL: ${sc.expPlattOn ? "ON" : "OFF"}</button>
-              <button type="button" class="chip" onclick="window.DixPixQuantLab.applyExpPreset('baseline')">Conv. Baseline</button>
-              <button type="button" class="chip active-gold" onclick="window.DixPixQuantLab.applyExpPreset('full')">Full Geometric</button>
+              <button type="button" class="chip has-tip ${sc.expPhiOn ? "active-weather" : ""}" data-tip-key="ql_tip_phi" onclick="window.DixPixQuantLab.toggleExpFlag('expPhiOn')">PHI/PI: ${sc.expPhiOn ? "ON" : "OFF"} <span class="tip-hint">ⓘ</span></button>
+              <button type="button" class="chip has-tip ${sc.expFibOn ? "active-weather" : ""}" data-tip-key="ql_tip_fib" onclick="window.DixPixQuantLab.toggleExpFlag('expFibOn')">FIB BUFFER: ${sc.expFibOn ? "ON" : "OFF"} <span class="tip-hint">ⓘ</span></button>
+              <button type="button" class="chip has-tip ${sc.expPlattOn ? "active-weather" : ""}" data-tip-key="ql_tip_platt" onclick="window.DixPixQuantLab.toggleExpFlag('expPlattOn')">PLATT CAL: ${sc.expPlattOn ? "ON" : "OFF"} <span class="tip-hint">ⓘ</span></button>
+              <button type="button" class="chip has-tip" data-tip-key="ql_tip_preset_base" onclick="window.DixPixQuantLab.applyExpPreset('baseline')">Conv. Baseline <span class="tip-hint">ⓘ</span></button>
+              <button type="button" class="chip has-tip active-gold" data-tip-key="ql_tip_preset_full" onclick="window.DixPixQuantLab.applyExpPreset('full')">Full Geometric <span class="tip-hint">ⓘ</span></button>
             </div>
           </div>
 
           <div class="ql-grid-2">
-            <!-- LEFT: REAL-PHYSICS SCENARIO CONTROLS -->
+            <!-- LEFT: DOM-PRESERVED REAL-PHYSICS SCENARIO CONTROLS -->
             <div class="ql-panel">
-              <div class="ql-panel-head"><span>SCENARIO CONTROLS (PROPAGATES THROUGH REAL ENGINE)</span><span class="mono" style="color:var(--gold);">${esc(g.matchup)}</span></div>
+              <div class="ql-panel-head"><span>SCENARIO CONTROLS (HOVER ANY CONTROL FOR GUIDE)</span><span class="mono" style="color:var(--gold);">${esc(g.matchup)}</span></div>
               <div class="ql-sliders">
-                <div class="ql-sl-row"><span>${isCbb ? "Star Availability Shift" : "QB1 / Replacement Shift"} (${esc(g.homeTeam)})</span><strong>${fmtSigned(sc.qbDeltaHome, 1)} pts</strong><input type="range" class="dv-range" min="-7" max="3" step="0.5" value="${sc.qbDeltaHome}" oninput="window.DixPixQuantLab.updateSc('qbDeltaHome', this.value)" /></div>
-                <div class="ql-sl-row"><span>${isCbb ? "Rotation / Glass Shift" : "OL / Trench & Def Personnel"} (${esc(g.homeTeam)})</span><strong>${fmtSigned(sc.olDefDeltaHome, 1)} pts</strong><input type="range" class="dv-range" min="-3" max="3" step="0.5" value="${sc.olDefDeltaHome}" oninput="window.DixPixQuantLab.updateSc('olDefDeltaHome', this.value)" /></div>
-                <div class="ql-sl-row"><span>Game Pace / Tempo Multiplier</span><strong>${fmtSigned(sc.pacePct, 0)}% (${fmtSigned(userEval.paceTotDelta, 1)} tot)</strong><input type="range" class="dv-range" min="-12" max="12" step="1" value="${sc.pacePct}" oninput="window.DixPixQuantLab.updateSc('pacePct', this.value)" /></div>
-                <div class="ql-sl-row"><span>Home-Field Advantage (HFA)</span><strong>${Number(sc.hfaPts).toFixed(2)} pts</strong><input type="range" class="dv-range" min="0" max="4" step="0.25" value="${sc.hfaPts}" oninput="window.DixPixQuantLab.updateSc('hfaPts', this.value)" /></div>
+                <div class="ql-sl-row">
+                  <span ${tipAttr("ql_tip_sc_qb")}>${isCbb ? "Star Availability Shift" : "QB1 / Replacement Shift"} (${esc(g.homeTeam)}) <span class="tip-hint">ⓘ</span></span>
+                  <strong id="ql-sc-val-qb">${fmtSigned(sc.qbDeltaHome, 1)} pts</strong>
+                  <input type="range" class="dv-range" min="-7" max="3" step="0.5" value="${sc.qbDeltaHome}" oninput="window.DixPixQuantLab.updateSc('qbDeltaHome', this.value)" />
+                </div>
+                <div class="ql-sl-row">
+                  <span ${tipAttr("ql_tip_sc_ol")}>${isCbb ? "Rotation / Glass Shift" : "OL / Trench & Def Personnel"} (${esc(g.homeTeam)}) <span class="tip-hint">ⓘ</span></span>
+                  <strong id="ql-sc-val-ol">${fmtSigned(sc.olDefDeltaHome, 1)} pts</strong>
+                  <input type="range" class="dv-range" min="-3" max="3" step="0.5" value="${sc.olDefDeltaHome}" oninput="window.DixPixQuantLab.updateSc('olDefDeltaHome', this.value)" />
+                </div>
+                <div class="ql-sl-row">
+                  <span ${tipAttr("ql_tip_sc_pace")}>Game Pace / Tempo Multiplier <span class="tip-hint">ⓘ</span></span>
+                  <strong id="ql-sc-val-pace">${fmtSigned(sc.pacePct, 0)}% (${fmtSigned(userEval.paceTotDelta, 1)} tot)</strong>
+                  <input type="range" class="dv-range" min="-12" max="12" step="1" value="${sc.pacePct}" oninput="window.DixPixQuantLab.updateSc('pacePct', this.value)" />
+                </div>
+                <div class="ql-sl-row">
+                  <span ${tipAttr("ql_tip_sc_hfa")}>Home-Field Advantage (HFA) <span class="tip-hint">ⓘ</span></span>
+                  <strong id="ql-sc-val-hfa">${Number(sc.hfaPts).toFixed(2)} pts</strong>
+                  <input type="range" class="dv-range" min="0" max="4" step="0.25" value="${sc.hfaPts}" oninput="window.DixPixQuantLab.updateSc('hfaPts', this.value)" />
+                </div>
                 ${isCbb ? `
                   <div class="ql-sl-row">
-                    <span>Arena Sightline Backdrop</span>
-                    <strong>${esc(sc.sightline.toUpperCase())} (${fmtSigned(userEval.wxTotDelta, 1)} tot)</strong>
+                    <span ${tipAttr("ql_tip_sc_sightline")}>Arena Sightline Backdrop <span class="tip-hint">ⓘ</span></span>
+                    <strong id="ql-sc-val-sight">${esc(sc.sightline.toUpperCase())} (${fmtSigned(userEval.wxTotDelta, 1)} tot)</strong>
                     <select class="search-select" onchange="window.DixPixQuantLab.updateSc('sightline', this.value)">
-                      <option value="campus" ${sc.sightline === "campus" ? "selected" : ""}>Campus (0.0% eFG)</option>
-                      <option value="neutral_arena" ${sc.sightline === "neutral_arena" ? "selected" : ""}>Neutral Arena (-0.8% eFG)</option>
-                      <option value="ballroom" ${sc.sightline === "ballroom" ? "selected" : ""}>MTE Ballroom (-2.4% eFG)</option>
-                      <option value="dome" ${sc.sightline === "dome" ? "selected" : ""}>NFL Dome (-2.8% eFG)</option>
+                      <option value="campus" ${sc.sightline === "campus" ? "selected" : ""}>Campus</option>
+                      <option value="neutral_arena" ${sc.sightline === "neutral_arena" ? "selected" : ""}>Neutral Arena</option>
+                      <option value="ballroom" ${sc.sightline === "ballroom" ? "selected" : ""}>MTE Ballroom</option>
+                      <option value="dome" ${sc.sightline === "dome" ? "selected" : ""}>NFL Dome</option>
                     </select>
                   </div>
                 ` : `
-                  <div class="ql-sl-row"><span>Kickoff Wind (M7 Drag ${fmtSigned(userEval.wxTotDelta, 1)} tot)</span><strong>${sc.isDome ? "DOME" : sc.windMph + " mph"}</strong><input type="range" class="dv-range" min="0" max="35" step="1" value="${sc.windMph}" ${sc.isDome ? "disabled" : ""} oninput="window.DixPixQuantLab.updateSc('windMph', this.value)" /></div>
-                  <div class="ql-sl-row"><span>Kickoff Temp &amp; Precip · <label><input type="checkbox" ${sc.isDome ? "checked" : ""} onchange="window.DixPixQuantLab.updateSc('isDome', this.checked)" /> Dome</label></span><strong>${sc.isDome ? "72F / 0mm" : `${sc.tempF}F / ${sc.precipMm}mm`}</strong><input type="range" class="dv-range" min="0" max="8" step="0.5" value="${sc.precipMm}" ${sc.isDome ? "disabled" : ""} oninput="window.DixPixQuantLab.updateSc('precipMm', this.value)" /></div>
+                  <div class="ql-sl-row">
+                    <span ${tipAttr("ql_tip_sc_wind")}>Kickoff Wind <span id="ql-sc-val-wxdrag">(${fmtSigned(userEval.wxTotDelta, 1)} tot)</span> <span class="tip-hint">ⓘ</span></span>
+                    <strong id="ql-sc-val-wind">${sc.isDome ? "DOME" : sc.windMph + " mph"}</strong>
+                    <input type="range" id="ql-sc-in-wind" class="dv-range" min="0" max="35" step="1" value="${sc.windMph}" ${sc.isDome ? "disabled" : ""} oninput="window.DixPixQuantLab.updateSc('windMph', this.value)" />
+                  </div>
+                  <div class="ql-sl-row">
+                    <span ${tipAttr("ql_tip_sc_precip")}>Kickoff Temp &amp; Precip · <label><input type="checkbox" ${sc.isDome ? "checked" : ""} onchange="window.DixPixQuantLab.updateSc('isDome', this.checked)" /> Dome</label> <span class="tip-hint">ⓘ</span></span>
+                    <strong id="ql-sc-val-precip">${sc.isDome ? "72F / 0mm" : `${sc.tempF}F / ${sc.precipMm}mm`}</strong>
+                    <input type="range" id="ql-sc-in-precip" class="dv-range" min="0" max="8" step="0.5" value="${sc.precipMm}" ${sc.isDome ? "disabled" : ""} oninput="window.DixPixQuantLab.updateSc('precipMm', this.value)" />
+                  </div>
                 `}
-                <div class="ql-sl-row"><span>Direct Spread / Total Override</span><strong>${fmtSigned(sc.spreadOverride, 1)} sp / ${fmtSigned(sc.totalOverride, 1)} tot</strong><div style="display:flex; gap:6px;"><input type="range" class="dv-range" min="-15" max="15" step="0.5" value="${sc.spreadOverride}" oninput="window.DixPixQuantLab.updateSc('spreadOverride', this.value)" /><input type="range" class="dv-range" min="-15" max="15" step="0.5" value="${sc.totalOverride}" oninput="window.DixPixQuantLab.updateSc('totalOverride', this.value)" /></div></div>
+                <div class="ql-sl-row">
+                  <span ${tipAttr("ql_tip_sc_override")}>Direct Spread / Total Override <span class="tip-hint">ⓘ</span></span>
+                  <strong id="ql-sc-val-ovr">${fmtSigned(sc.spreadOverride, 1)} sp / ${fmtSigned(sc.totalOverride, 1)} tot</strong>
+                  <div style="display:flex; gap:6px;">
+                    <input type="range" class="dv-range" min="-15" max="15" step="0.5" value="${sc.spreadOverride}" oninput="window.DixPixQuantLab.updateSc('spreadOverride', this.value)" />
+                    <input type="range" class="dv-range" min="-15" max="15" step="0.5" value="${sc.totalOverride}" oninput="window.DixPixQuantLab.updateSc('totalOverride', this.value)" />
+                  </div>
+                </div>
               </div>
             </div>
 
-            <!-- RIGHT: 3-COLUMN COMPARISON (ORIGINAL vs SCENARIO vs MARKET) -->
-            <div class="ql-panel">
-              <div class="ql-panel-head"><span>BASELINE vs SCENARIO vs MARKET</span><span class="badge ${userEval.verdict === "BET" ? "b-smash" : (userEval.verdict === "WATCH" ? "b-gold" : "b-pass")}">SCENARIO: ${userEval.verdict}</span></div>
-              <div class="table-box">
-                <table class="pf-table">
-                  <thead><tr><th>Measurement</th><th>Original</th><th>Scenario</th><th>Market</th></tr></thead>
-                  <tbody>
-                    <tr><td>${esc(g.homeTeam)} Proj Score</td><td>${origEval.sim.meanHome}</td><td style="color:var(--gold); font-weight:800;">${userEval.sim.meanHome}</td><td>${mktSim.meanHome}</td></tr>
-                    <tr><td>${esc(g.awayTeam)} Proj Score</td><td>${origEval.sim.meanAway}</td><td style="color:var(--gold); font-weight:800;">${userEval.sim.meanAway}</td><td>${mktSim.meanAway}</td></tr>
-                    <tr><td>Combined Total</td><td>${origEval.scenTotal.toFixed(1)}</td><td style="color:var(--cyan); font-weight:800;">${userEval.scenTotal.toFixed(1)}</td><td>${g.vegasTotal.toFixed(1)}</td></tr>
-                    <tr><td>Fair ${esc(g.homeTeam)} Spread</td><td>${fmtSigned(origEval.scenHomeSpread, 1)}</td><td style="color:var(--gold); font-weight:800;">${fmtSigned(userEval.scenHomeSpread, 1)}</td><td>${fmtSigned(g.vegasHomeSpread, 1)}</td></tr>
-                    <tr><td>${esc(g.homeTeam)} Win %</td><td>${origEval.sim.homeWinPct}%</td><td style="font-weight:800;">${userEval.sim.homeWinPct}%</td><td>${mktSim.homeWinPct}%</td></tr>
-                    <tr><td>Spread Cover % (Pick)</td><td>${(origEval.pickSpProbCal * 100).toFixed(1)}%</td><td style="color:var(--emerald); font-weight:800;">${(userEval.pickSpProbCal * 100).toFixed(1)}%</td><td>50.0%</td></tr>
-                    <tr><td>Spread EV% (-110)</td><td>${fmtSigned(origEval.spEv.evPct, 1)}%</td><td style="color:${userEval.spEv.evPct >= 0 ? "var(--emerald)" : "var(--red)"}; font-weight:800;">${fmtSigned(userEval.spEv.evPct, 1)}%</td><td>-4.5%</td></tr>
-                    <tr><td>Total EV% (${userEval.isUnder ? "U" : "O"} ${g.vegasTotal})</td><td>${fmtSigned(origEval.totEv.evPct, 1)}%</td><td style="color:${userEval.totEv.evPct >= 0 ? "var(--emerald)" : "var(--red)"}; font-weight:800;">${fmtSigned(userEval.totEv.evPct, 1)}%</td><td>-4.5%</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              ${userEval.topProps.length > 0 ? `
-                <div style="margin-top:8px;">
-                  <div class="mono" style="font-size:10px; font-weight:800; color:var(--cyan); margin-bottom:4px;">SCENARIO-ADJUSTED PLAYER PROJECTIONS</div>
-                  <div class="ql-stat-rows">
-                    ${userEval.topProps.map(pr => `<div class="ql-srow"><span><strong>${esc(pr.team)} ${esc(pr.player)}</strong> (${esc(pr.lineStr)})</span><strong style="color:var(--gold);">Proj ${esc(pr.projStr)} · ${pr.hitPct}%</strong></div>`).join("")}
-                  </div>
-                </div>
-              ` : ""}
+            <!-- RIGHT: 3-COLUMN COMPARISON (PATCHED IN PLACE AT 60FPS) -->
+            <div class="ql-panel" id="ql-sc-compare-slot">
+              ${buildScenarioCompareHTML(g, origEval, userEval, mktSim)}
             </div>
           </div>
 
-          <!-- SENSITIVITY TORNADO + SAVED SCENARIOS -->
           <div class="ql-grid-2">
             <div class="ql-panel">
-              <div class="ql-panel-head"><span>SENSITIVITY ANALYSIS (CONTROLLED PERTURBATIONS)</span><span class="mono" style="font-size:9.5px; color:var(--text-3);">Model Sensitivity &ne; Causal Proof</span></div>
-              <div class="ql-tornado">
-                ${tornado.map(t => {
-                  const pct = clamp(Math.abs(t.dWin) * 3.5, 4, 100);
-                  const col = t.dWin >= 0 ? "var(--emerald)" : "var(--red)";
-                  return `
-                    <div class="ql-torn-row">
-                      <span class="ql-torn-lbl">${esc(t.label)}</span>
-                      <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(0)}%; background:${col};"></div></div>
-                      <span class="mono" style="font-size:10px; text-align:right; color:${col};">Win ${fmtSigned(t.dWin, 1)}% · Tot ${fmtSigned(t.dTot, 1)} · EV ${fmtSigned(t.dEv, 1)}%</span>
-                    </div>
-                  `;
-                }).join("")}
+              <div class="ql-panel-head has-tip" data-tip-key="ql_tip_sc_tornado" data-tip-tap="1"><span>SENSITIVITY ANALYSIS (CONTROLLED PERTURBATIONS) <span class="tip-hint">ⓘ</span></span><span class="mono" style="font-size:9.5px; color:var(--text-3);">Model Sensitivity &ne; Causal Proof</span></div>
+              <div class="ql-tornado" id="ql-sc-tornado-slot">
+                ${buildScenarioTornadoHTML(tornado)}
               </div>
             </div>
 
             <div class="ql-panel">
-              <div class="ql-panel-head"><span>SAVED SCENARIOS (${gameSaved.length} FOR THIS GAME)</span><span class="mono" style="font-size:9.5px; color:var(--text-3);">Stored Locally (Never Overwrites Official)</span></div>
+              <div class="ql-panel-head has-tip" data-tip-key="ql_tip_sc_vault" data-tip-tap="1"><span>SAVED SCENARIOS (${gameSaved.length} FOR THIS GAME) <span class="tip-hint">ⓘ</span></span><span class="mono" style="font-size:9.5px; color:var(--text-3);">Stored Locally (Never Overwrites Official)</span></div>
               ${gameSaved.length === 0 ? `<div class="mono" style="font-size:11px; color:var(--text-3); padding:10px 0;">Click "Save Scenario" above to snapshot and compare alternative game scripts.</div>` : `
                 <div class="ql-stat-rows">
                   ${gameSaved.map(sv => `
@@ -1440,16 +1795,15 @@
   }
 
   // =========================================================================
-  // 8. VIEW C: FORENSIC DECISION INSPECTOR (PART 5 + BATCH 1/2 EXPORTS)
+  // 9. VIEW C: FORENSIC DECISION INSPECTOR
   // =========================================================================
   function renderLockIntegrityPill(status, deltaMin) {
     const st = String(status || "LEGACY_NO_SNAPSHOT");
     const dTxt = (deltaMin !== null && deltaMin !== undefined && Number.isFinite(Number(deltaMin)))
       ? ` (${deltaMin <= 0 ? Math.abs(deltaMin).toFixed(0) + "m pre" : "+" + deltaMin.toFixed(0) + "m post"})` : "";
-    if (st === "PRE_START_VERIFIED" || st === "PRE_START_LIVE") return `<span class="badge b-smash">${st}${dTxt}</span>`;
-    if (st === "MISSED_WINDOW_CLOSING_BACKFILL") return `<span class="badge b-gold">CLOSING BACKFILL${dTxt}</span>`;
-    if (st === "POST_START_LOCK_FLAG") return `<span class="badge b-pass">POST-START LOCK FLAG${dTxt}</span>`;
-    return `<span class="badge b-muted">${esc(st)}</span>`;
+    const cls = (st === "PRE_START_VERIFIED" || st === "PRE_START_LIVE") ? "b-smash" : (st === "MISSED_WINDOW_CLOSING_BACKFILL" ? "b-gold" : (st === "POST_START_LOCK_FLAG" ? "b-pass" : "b-muted"));
+    const lbl = st === "MISSED_WINDOW_CLOSING_BACKFILL" ? "CLOSING BACKFILL" : (st === "POST_START_LOCK_FLAG" ? "POST-START LOCK FLAG" : st);
+    return `<span class="badge ${cls} has-tip" data-tip-key="ql_tip_di_lock" data-tip-tap="1">${esc(lbl)}${esc(dTxt)}</span>`;
   }
 
   function renderLivingMetaGateShadowCard() {
@@ -1458,15 +1812,15 @@
     if (!fbLg && !bbLg) {
       return `
         <div class="ql-panel">
-          <div class="ql-panel-head"><span>LIVING META-GATE v2.0 (READ-ONLY SHADOW LAYER)</span><span class="badge b-muted">AWAITING NEXT SCRAPE</span></div>
-          <div class="mono" style="font-size:11px; color:var(--text-2);">Run Batch-1/2 scrapers (<code>scraper.py</code> / <code>hoops_scraper.py</code>) to stamp live Top-3 shadow evaluations inside <code>data.json</code> &amp; <code>hoops_data.json</code>. Official Tip/Balls Deep/Ledger outputs remain 100% untouched.</div>
+          <div class="ql-panel-head has-tip" data-tip-key="ql_tip_di_gate" data-tip-tap="1"><span>LIVING META-GATE v2.0 (READ-ONLY SHADOW LAYER) <span class="tip-hint">ⓘ</span></span><span class="badge b-muted">AWAITING NEXT SCRAPE</span></div>
+          <div class="mono" style="font-size:11px; color:var(--text-2);">Shadow evaluations populate automatically on the next scrape. Official Tip, Balls Deep &amp; Ledger outputs remain untouched.</div>
         </div>
       `;
     }
     const fmtSide = (title, obj) => {
       if (!obj) return "";
-      const sp3 = (obj.top3_spread || []).map(x => `${x.matchup || x.game_id}: ${x.pick || x.side || ""} (Gate ${Number(x.gate_score || x.score || 0).toFixed(2)})`).join(" | ") || "None qualified";
-      const to3 = (obj.top3_total || []).map(x => `${x.matchup || x.game_id}: ${x.pick || x.side || ""} (Gate ${Number(x.gate_score || x.score || 0).toFixed(2)})`).join(" | ") || "None qualified";
+      const sp3 = (obj.top3_spread || []).map(x => `${x.matchup || x.game_id}: ${x.pick || x.side || ""} (Score ${Number(x.gate_score || x.score || 0).toFixed(2)})`).join(" | ") || "None qualified";
+      const to3 = (obj.top3_total || []).map(x => `${x.matchup || x.game_id}: ${x.pick || x.side || ""} (Score ${Number(x.gate_score || x.score || 0).toFixed(2)})`).join(" | ") || "None qualified";
       return `
         <div class="ql-srow"><span><strong>${esc(title)} Top-3 Spread (Shadow)</strong></span><span style="color:var(--cyan); text-align:right;">${esc(sp3)}</span></div>
         <div class="ql-srow"><span><strong>${esc(title)} Top-3 Total (Shadow)</strong></span><span style="color:var(--gold); text-align:right;">${esc(to3)}</span></div>
@@ -1474,7 +1828,7 @@
     };
     return `
       <div class="ql-panel" style="border-left:3px solid var(--purple);">
-        <div class="ql-panel-head"><span>LIVING META-GATE v2.0 (READ-ONLY SHADOW)</span><span class="badge b-purple">NON-DESTRUCTIVE SHADOW</span></div>
+        <div class="ql-panel-head has-tip" data-tip-key="ql_tip_di_gate" data-tip-tap="1"><span>LIVING META-GATE v2.0 (READ-ONLY SHADOW) <span class="tip-hint">ⓘ</span></span><span class="badge b-purple">NON-DESTRUCTIVE SHADOW</span></div>
         <div class="ql-stat-rows">
           ${fmtSide("Football", fbLg)}
           ${fmtSide("Men's CBB", bbLg)}
@@ -1515,8 +1869,8 @@
 
     return `
       <div class="ql-panel">
-        <div class="ql-panel-head">
-          <span>ADDITIVE SIGNAL BREAKDOWN WATERFALL (${marketType.toUpperCase()})</span>
+        <div class="ql-panel-head has-tip" data-tip-key="ql_tip_di_wf" data-tip-tap="1">
+          <span>ADDITIVE SIGNAL BREAKDOWN WATERFALL (${marketType.toUpperCase()}) <span class="tip-hint">ⓘ</span></span>
           <span class="badge ${reconOk ? "b-smash" : "b-gold"}">${reconOk ? `RECONCILED (${reconVal} == ${wf.fairVal})` : esc(wf.sourceLabel)}</span>
         </div>
         <div class="mono" style="font-size:10.5px; color:var(--text-2); margin-bottom:7px;">
@@ -1529,6 +1883,7 @@
   }
 
   function renderDecisionInspector() {
+    registerStaticQuantTips();
     const host = document.getElementById("ql-decision-root");
     if (!host) return;
     const isLedger = (QLState.diSource === "LEDGER");
@@ -1564,18 +1919,17 @@
       return;
     }
 
-    const mk = QLState.diMarket; // "spread" | "total" | "moneyline"
+    const mk = QLState.diMarket;
     const vm = item.v250Model || {};
     const bd = vm.unit_breakdown || vm.ncaa_breakdown || vm.cbb_breakdown || {};
     const sr = item.spreadRecord || null;
     const tr = item.totalRecord || null;
     const mr = item.mlRecord || null;
 
-    // Extract honest market & probability telemetry (never fabricate missing prices!)
     const pickHome = (item.vegasHomeSpread - item.fairHomeSpread) >= 0;
     const isUnder = (item.fairTotal < item.vegasTotal);
     let pickLabel = "", openLine = null, postedLine = null, closeLine = null, clvPts = null, odds = -110, hasOdds = true;
-    let rawProb = null, calProb = 0.5, ebProb = null, plattLam = null, badgeTier = "TOO_CLOSE", convLabel = "", isDiv = false, isGuard = false, revSteam = false, steamPts = 0;
+    let rawProb = null, calProb = 0.5, ebProb = null, badgeTier = "TOO_CLOSE", convLabel = "", isDiv = false, isGuard = false, revSteam = false, steamPts = 0;
 
     if (mk === "spread") {
       const p = item.spProp;
@@ -1590,7 +1944,6 @@
       calProb = (sr && sr.tip_win_pct) ? Number(sr.tip_win_pct) / 100.0 : ((vm.sp_win_prob !== undefined) ? Number(vm.sp_win_prob) : (p ? p.activeModelProbRaw : 0.52));
       rawProb = bd.sp_win_prob_raw || vm.sp_win_prob_raw || null;
       ebProb = vm.sp_eb_mean || bd.sp_eb_mean || null;
-      plattLam = vm.sp_platt_lambda || bd.sp_platt_lambda || null;
       badgeTier = (sr && sr.tier_badge) || vm.sp_tier || (p && p.tierBadge) || "TOO_CLOSE";
       convLabel = (sr && sr.conv_label) || vm.sp_conv_label || vm.conv_label || "";
       isDiv = Boolean(badgeTier === "DIVERGENCE" || vm.divergence_quarantined);
@@ -1609,7 +1962,6 @@
       calProb = (tr && tr.tip_win_pct) ? Number(tr.tip_win_pct) / 100.0 : ((vm.tot_win_prob !== undefined) ? Number(vm.tot_win_prob) : (p ? p.activeModelProbRaw : 0.52));
       rawProb = bd.tot_win_prob_raw || vm.tot_win_prob_raw || null;
       ebProb = vm.tot_eb_mean || bd.tot_eb_mean || null;
-      plattLam = vm.tot_platt_lambda || bd.tot_platt_lambda || null;
       badgeTier = (tr && tr.tier_badge) || vm.tot_tier || (p && p.tierBadge) || "TOO_CLOSE";
       convLabel = (tr && tr.conv_label) || vm.tot_conv_label || vm.tot_trigger_label || "";
       isDiv = Boolean(badgeTier === "DIVERGENCE" || vm.tot_divergence_quarantined);
@@ -1649,7 +2001,6 @@
 
     const wf = extractSignalBreakdown(item, mk === "total" ? "total" : "spread");
 
-    // Forensic Outcome Review (Part 5E: Process Quality vs Outcome)
     let forensicHTML = "";
     if (item.source === "LEDGER" && item.status === "FINAL") {
       const rec = (mk === "spread") ? sr : (mk === "total" ? tr : mr);
@@ -1702,7 +2053,6 @@
             <select class="search-select" style="flex:1; min-width:240px;" onchange="window.DixPixQuantLab.selectDiItem(this.value)">${optsHTML}</select>
           </div>
 
-          <!-- PANEL A: AUDIT & PROVENANCE HEADER -->
           <div class="ql-audit-banner">
             <div>
               <div style="font-size:15px; font-weight:800;">${esc(item.matchup)} &mdash; <span style="color:var(--cyan);">${esc(pickLabel)}</span></div>
@@ -1712,25 +2062,24 @@
             </div>
             <div class="chip-group">
               ${renderLockIntegrityPill(item.lockIntegrity, item.lockDeltaMin)}
-              <span class="badge ${decision.verdict === "BET" ? "b-smash" : (decision.verdict === "WATCH" ? "b-gold" : "b-pass")}">DECISION: ${decision.verdict}</span>
+              <span class="badge ${decision.verdict === "BET" ? "b-smash" : (decision.verdict === "WATCH" ? "b-gold" : "b-pass")} has-tip" data-tip-key="ql_tip_di_l5" data-tip-tap="1">DECISION: ${decision.verdict}</span>
             </div>
           </div>
 
-          <!-- PANEL B & D: MARKET INTELLIGENCE + LAYER-5 BET/WATCH/PASS REASONS -->
           <div class="ql-grid-2">
             <div class="ql-panel">
-              <div class="ql-panel-head"><span>MARKET INTELLIGENCE &amp; PRICE QUALITY</span><span class="mono" style="color:var(--gold);">${esc(badgeTier)}</span></div>
+              <div class="ql-panel-head has-tip" data-tip-key="ql_tip_di_mkt" data-tip-tap="1"><span>MARKET INTELLIGENCE &amp; PRICE QUALITY <span class="tip-hint">ⓘ</span></span><span class="mono" style="color:var(--gold);">${esc(badgeTier)}</span></div>
               <div class="ql-stat-rows">
                 <div class="ql-srow"><span>Opening &rarr; Posted &rarr; Closing</span><strong>${openLine !== null ? fmtSigned(openLine, 1) : "N/A"} &rarr; ${postedLine !== null ? (mk === "total" ? Number(postedLine).toFixed(1) : fmtSigned(postedLine, 1)) : "N/A"} &rarr; ${closeLine !== null ? (mk === "total" ? Number(closeLine).toFixed(1) : fmtSigned(closeLine, 1)) : "Pending"}</strong></div>
                 <div class="ql-srow"><span>Closing Line Value (CLV)</span><strong style="color:${clvPts > 0 ? "var(--emerald)" : (clvPts < 0 ? "var(--red)" : "var(--text-2)")};">${clvPts !== null && clvPts !== undefined ? fmtSigned(clvPts, 1) + " pts" : "Pending / N/A"}</strong></div>
                 <div class="ql-srow"><span>Price &amp; No-Vig Implied</span><strong>${hasOdds ? `${fmtOdds(odds)} · ${(nv.probA * 100).toFixed(1)}% No-Vig (BE ${evObj.breakEvenPct}%)` : "Unavailable (-110 Ref)"}</strong></div>
-                <div class="ql-srow"><span>Model Prob (Raw / Platt / EB)</span><strong style="color:var(--cyan);">${rawProb ? (Number(rawProb) * 100).toFixed(1) + "%" : "--"} / ${(calProb * 100).toFixed(1)}%${plattLam ? ` (λ=${plattLam})` : ""} / ${ebProb ? (Number(ebProb) * 100).toFixed(1) + "%" : "--"}</strong></div>
+                <div class="ql-srow"><span>Model Prob (Raw / Calibrated / EB)</span><strong style="color:var(--cyan);">${rawProb ? (Number(rawProb) * 100).toFixed(1) + "%" : "--"} / ${(calProb * 100).toFixed(1)}% / ${ebProb ? (Number(ebProb) * 100).toFixed(1) + "%" : "--"}</strong></div>
                 <div class="ql-srow"><span>Edge vs No-Vig · Actual-Price EV%</span><strong style="color:${evObj.evPct >= 0 ? "var(--emerald)" : "var(--red)"};">${fmtSigned(edgePp, 1)} pp · ${fmtSigned(evObj.evPct, 2)}% EV (${evObj.quarterKellyPct}% f*)</strong></div>
               </div>
             </div>
 
             <div class="ql-panel">
-              <div class="ql-panel-head"><span>LAYER-5 DECISION &amp; REASON CODES</span><span class="badge ${decision.verdict === "BET" ? "b-smash" : (decision.verdict === "WATCH" ? "b-gold" : "b-pass")}">${decision.verdict}</span></div>
+              <div class="ql-panel-head has-tip" data-tip-key="ql_tip_di_l5" data-tip-tap="1"><span>LAYER-5 DECISION &amp; REASON CODES <span class="tip-hint">ⓘ</span></span><span class="badge ${decision.verdict === "BET" ? "b-smash" : (decision.verdict === "WATCH" ? "b-gold" : "b-pass")}">${decision.verdict}</span></div>
               <div class="ql-reason-list">
                 ${decision.reasons.map(r => `
                   <div class="ql-reason-item ${r.ok ? "is-ok" : "is-warn"}">
@@ -1744,13 +2093,8 @@
             </div>
           </div>
 
-          <!-- PANEL C: EXACT ADDITIVE SIGNAL BREAKDOWN WATERFALL -->
           ${renderSignalWaterfallHTML(wf, pickHome, isUnder, mk === "total" ? "total" : "spread")}
-
-          <!-- PANEL E: IMMUTABLE FORENSIC OUTCOME REVIEW (FINAL RECEIPTS) -->
           ${forensicHTML}
-
-          <!-- LIVING META-GATE v2.0 READ-ONLY SHADOW CARD -->
           ${renderLivingMetaGateShadowCard()}
         </div>
       </div>
@@ -1758,7 +2102,7 @@
   }
 
   // =========================================================================
-  // 9. DOM MOUNTING & APP INTEGRATION (ZERO REGRESSION TO EXISTING TABS)
+  // 10. DOM MOUNTING & APP INTEGRATION
   // =========================================================================
   function mountViews() {
     const mainWrap = document.querySelector("main.main-wrap");
@@ -1804,10 +2148,28 @@
   }
 
   // =========================================================================
-  // 10. PUBLIC CONTROLLER API
+  // 11. PUBLIC CONTROLLER API (rAF-THROTTLED LIVE SLIDER PATCHING!)
   // =========================================================================
+  function scheduleProbPatch() {
+    if (QLState.probRafPending) return;
+    QLState.probRafPending = true;
+    requestAnimationFrame(() => {
+      QLState.probRafPending = false;
+      patchProbExplorerLive();
+    });
+  }
+
+  function scheduleScenarioPatch() {
+    if (QLState.scRafPending) return;
+    QLState.scRafPending = true;
+    requestAnimationFrame(() => {
+      QLState.scRafPending = false;
+      patchScenarioLabLive();
+    });
+  }
+
   root.DixPixQuantLab = {
-    version: "v1.0_stage2_3_prob_scenario_inspector",
+    version: "v1.2_smooth_sliders_hover_tips",
     simulateJointGame,
     computeLiveCalibration,
     evaluateLayer5Decision,
@@ -1836,10 +2198,10 @@
     },
     setProbSport(s) { QLState.sportFilter = s; QLState.selectedGameKey = null; QLState.probSpreadLine = null; QLState.probTotalLine = null; renderProbExplorer(); },
     selectProbGame(k) { QLState.selectedGameKey = k; QLState.probSpreadLine = null; QLState.probTotalLine = null; renderProbExplorer(); },
-    setProbSpread(v) { QLState.probSpreadLine = parseFloat(v); renderProbExplorer(); },
-    setProbSpreadOdds(v) { QLState.probSpreadOdds = parseInt(v, 10) || -110; renderProbExplorer(); },
-    setProbTotal(v) { QLState.probTotalLine = parseFloat(v); renderProbExplorer(); },
-    setProbTotalOdds(v) { QLState.probTotalOdds = parseInt(v, 10) || -110; renderProbExplorer(); },
+    setProbSpread(v) { QLState.probSpreadLine = parseFloat(v); scheduleProbPatch(); },
+    setProbSpreadOdds(v) { QLState.probSpreadOdds = parseInt(v, 10) || -110; scheduleProbPatch(); },
+    setProbTotal(v) { QLState.probTotalLine = parseFloat(v); scheduleProbPatch(); },
+    setProbTotalOdds(v) { QLState.probTotalOdds = parseInt(v, 10) || -110; scheduleProbPatch(); },
     setProbTotalDir(d) { QLState.probTotalDir = (d === "U") ? "U" : "O"; renderProbExplorer(); },
     setCalFilter(kind, val) { if (kind === "sport") QLState.calSport = val; else QLState.calMarket = val; renderProbExplorer(); },
 
@@ -1849,7 +2211,7 @@
       if (field === "isDome") QLState.sc.isDome = Boolean(val);
       else if (field === "sightline") QLState.sc.sightline = String(val);
       else QLState.sc[field] = parseFloat(val) || 0;
-      renderScenarioLab();
+      scheduleScenarioPatch();
     },
     toggleExpFlag(flag) { if (!QLState.sc) return; QLState.sc[flag] = !QLState.sc[flag]; renderScenarioLab(); },
     applyExpPreset(mode) {
@@ -1910,6 +2272,7 @@
 
   function boot() {
     loadSavedScenarios();
+    registerStaticQuantTips();
     mountViews();
     wrapNavigation();
     hydrateData(false);
