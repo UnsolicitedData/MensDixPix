@@ -3495,3 +3495,60 @@ body,
   .ql-sl-row .dv-range { height: 10px; }
   .ql-sl-row .dv-range::-webkit-slider-thumb { width: 18px; height: 24px; }
 }
+/* ==========================================================================
+   v34 DESKTOP & SPLIT-SCREEN 2-ROW WIN98 HEADER (ZERO CLIPPING, ZERO MOBILE IMPACT)
+========================================================================== */
+@media (min-width: 769px) {
+  .topbar-inner {
+    height: auto !important;
+    min-height: 44px;
+    flex-wrap: wrap !important;
+    align-items: center;
+    row-gap: 5px;
+    column-gap: 10px;
+    padding-top: 6px !important;
+    padding-bottom: 5px !important;
+  }
+
+  .brand-cluster {
+    order: 1;
+  }
+
+  .top-right {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .nav-pills {
+    order: 3;
+    flex: 1 0 100% !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center;
+    justify-content: flex-start;
+    overflow: visible !important;
+    gap: 2px 3px !important;
+    padding-top: 5px;
+    border-top: 1px solid #101010;
+    box-shadow: inset 0 1px 0 #4a4a4a;
+  }
+
+  .nav-btn {
+    padding: 4px 9px !important;
+    font-size: 11.5px !important;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 961px) {
+  .inspector-wrap {
+    top: 136px !important;
+  }
+  .inspector-wrap .inspector-card {
+    max-height: calc(100vh - 176px) !important;
+  }
+  .inspector-wrap .insp-body {
+    max-height: calc(100vh - 240px) !important;
+  }
+}
