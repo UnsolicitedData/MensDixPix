@@ -647,6 +647,12 @@
     "lon": -82.39,
     "tz": -5
   },
+  "hackensack|nj|usa": {
+    "elev_m": 6,
+    "lat": 40.89,
+    "lon": -74.04,
+    "tz": -5
+  },
   "hamden|ct|usa": {
     "elev_m": 31,
     "lat": 41.4,
@@ -1528,6 +1534,12 @@
     "lat": 40.04,
     "lon": -75.35,
     "tz": -5
+  },
+  "waco|tx|usa": {
+    "elev_m": 143,
+    "lat": 31.55,
+    "lon": -97.15,
+    "tz": -6
   },
   "washington|dc|usa": {
     "elev_m": 7,
