@@ -1798,7 +1798,7 @@
     }
 
   </style>
-  <link rel="stylesheet" href="./css/win97.css?v=32" />
+  <link rel="stylesheet" href="./css/win97.css?v=33" />
   <style>
     /* Layout Helpers for FAGquestions Badges Sub-Tab & Pinned Click Popup (Colors controlled by win97.css) */
     #mob-roi-btn .ico { display: none; }
@@ -2202,6 +2202,14 @@
         </button>
       </div>
     </div>
+
+    <!-- Mobile-Only Quant Lab & Modules Sub-Bar (Hidden on Desktop) -->
+    <nav class="mobile-quant-bar" id="mobile-quant-bar" aria-label="Quant Lab Views">
+      <button type="button" class="mob-ql-btn" data-view="prob_explorer" onclick="window.setAppView('prob_explorer')">Prob Explorer</button>
+      <button type="button" class="mob-ql-btn" data-view="scenario_lab" onclick="window.setAppView('scenario_lab')">Scenario Lab</button>
+      <button type="button" class="mob-ql-btn" data-view="decision_inspector" onclick="window.setAppView('decision_inspector')">Inspector</button>
+      <button type="button" class="mob-ql-btn" data-view="modules" onclick="window.setAppView('modules')">13 Modules</button>
+    </nav>
 
     <!-- Slim DaVinci Game-Script Status Bar (opens only in DaVinci mode) -->
     <div class="davinci-bar" id="davinci-bar">
@@ -2639,7 +2647,7 @@
   <script src="./js/app_controller.js?v=2760"></script>
   <script src="./js/badge_tooltips.js?v=43"></script>
   <script src="./js/roi_time_machine.js?v=4"></script>
-  <script src="./js/quant_lab.js?v=3"></script>
+  <script src="./js/quant_lab.js?v=4"></script>
 
   <!-- Self-Contained Odds Refresh Schedule & Live Last-Sync Controller (America/New_York DST-Aware) -->
   <script>
