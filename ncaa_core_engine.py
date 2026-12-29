@@ -1738,6 +1738,87 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
     home_ranked_dog = bool(int(home_rank or 99) <= 25 and int(away_rank or 99) > 25 and float(vegas_home_sp) > 0.0)
     away_ranked_dog = bool(int(away_rank or 99) <= 25 and int(home_rank or 99) > 25 and float(vegas_home_sp) < 0.0)
 
+    # Read-Only Stage-2 Decision Inspector Additive Signal Waterfall (ZERO effect on fair lines, probs, or badges)
+    _ncaa_base_ridge_home = round(h_pwr_base - a_pwr_base, 2)
+    _ncaa_base_epa_home = round((h_epa_eff - a_epa_eff) * avg_matchup_pace, 2) if has_epa else _ncaa_base_ridge_home
+    _ncaa_c2_core_no_env = round(c2_home_margin - (hfa + tz_home_pts - elev["psi_elev"]), 2)
+    _ncaa_low_tot_comp_pts = round(pre_roster_c4_margin - (c2_home_margin + trench_st_home + talent_prior_pts + ret_prior_pts), 2)
+    _c4_items = [
+        ("c2_power_epa", "55% Ridge + 45% EPA Power Core", _ncaa_c2_core_no_env, "base"),
+        ("hfa_env", "Home Field / Travel / M11 Altitude", round(hfa + tz_home_pts - elev["psi_elev"], 2), "context"),
+        ("trench_st", "Trench (Stuff/LYds/Rush) + Special Teams", round(trench_st_home, 2), "matchup"),
+        ("priors", "Talent Composite + Damped Returning Prior", round(talent_prior_pts + ret_prior_pts, 2), "base"),
+        ("low_tot_comp", "Low-Total Margin Compression", _ncaa_low_tot_comp_pts, "context"),
+        ("verified_roster", "Verified QB / Portal Opt-Outs / Kicker", round(verified_roster_home, 2), "roster"),
+    ]
+    _c4_rem = round((-fair_home_c4) - sum(x[2] for x in _c4_items), 2)
+    if abs(_c4_rem) >= 0.02:
+        _c4_items.append(("clamp_rem", "Rounding Remainder", _c4_rem, "meta"))
+
+    _c8_c4_pts = round(C8_RESIDUAL_WEIGHTS["c4_pure_edge_home"] * clamp(c4_edge_home, -14.0, 14.0), 2)
+    _c8_tal_pts = round(C8_RESIDUAL_WEIGHTS["talent_diff_home"] * clamp(tal_diff, -450.0, 450.0), 2)
+    _c8_ret_pts = round(C8_RESIDUAL_WEIGHTS["returning_all_diff_home"] * clamp(ret_diff, -0.50, 0.50), 2)
+    _c8_tr_pts = round(
+        C8_RESIDUAL_WEIGHTS["pre_stuff_diff_home"] * clamp(stuff_diff, -0.15, 0.15)
+        + C8_RESIDUAL_WEIGHTS["pre_line_yds_diff_home"] * clamp(line_yds_diff, -1.5, 1.5), 2
+    )
+    _c8_st_pts = round(C8_RESIDUAL_WEIGHTS["pre_st_epa_diff_home"] * clamp(st_epa_diff, -3.0, 3.0), 2)
+    _c8_qb_pts = round(C8_RESIDUAL_WEIGHTS["pre_qb_qbr_diff_home"] * clamp(h_qbr - a_qbr, -35.0, 35.0), 2)
+    _c8_srg_pts = round(C8_RESIDUAL_WEIGHTS["pre_recent_surge_diff"] * clamp(surge_diff, -20.0, 20.0), 2)
+    _c8_sit_pts = round(
+        C8_RESIDUAL_WEIGHTS["elev_psi"] * elev["psi_elev"]
+        + C8_RESIDUAL_WEIGHTS["rest_diff_home"] * clamp(float(rest_diff or 0), -10.0, 10.0)
+        + C8_RESIDUAL_WEIGHTS["is_conf_game"] * (1.0 if is_conf_game else 0.0)
+        + C8_RESIDUAL_WEIGHTS["neutral_site"] * (1.0 if neutral else 0.0), 2
+    )
+    _c8_ros_pts = round(0.60 * unpriced_roster_home, 2)
+    _c8_items = [
+        ("c8_c4_edge", "Layer-1 C4 Divergence vs Market", _c8_c4_pts, "base"),
+        ("c8_talent_ret", "Talent Composite & Returning Prod", round(_c8_tal_pts + _c8_ret_pts, 2), "base"),
+        ("c8_trench_st", "Stuff Rate / Line Yds / ST Residual", round(_c8_tr_pts + _c8_st_pts, 2), "matchup"),
+        ("c8_qb_surge", "Entering QB QBR & L3 Margin Surge", round(_c8_qb_pts + _c8_srg_pts, 2), "matchup"),
+        ("c8_situational", "Altitude / Rest / Conf / Neutral", _c8_sit_pts, "context"),
+        ("c8_unpriced_roster", "Unpriced Verified Roster / Opt-Out", _c8_ros_pts, "roster"),
+    ]
+    _c8_rem = round(c8_edge_home - sum(x[2] for x in _c8_items), 2)
+    if abs(_c8_rem) >= 0.02:
+        _c8_items.append(("clamp_rem", "Residual Cap / Rounding Remainder", _c8_rem, "meta"))
+
+    _ncaa_tot_items = [
+        ("tot_scoring", "SOS Off/Def Scoring Dev (0.72x)", round(0.72 * sc_dev, 2), "base"),
+        ("tot_pace", "Matchup Pace Adjustment", round(pace_adj, 2), "pace"),
+        ("tot_svc", "Service Academy Clock Bleed", round(run_bleed, 2), "context"),
+        ("tot_wx", "Kickoff Weather / Dome Drag", round(wx_drag, 2), "weather"),
+        ("tot_elev", "M11 Mountain Altitude Drag", round(elev["tot_drag"], 2), "context"),
+        ("tot_qb", "Verified QB Injury Total Shift", round(qb_tot_drag, 2), "roster"),
+        ("tot_optout", "Tiered Fib-of-Pi Opt-Out Shift", round(optout_tot_drag, 2), "roster"),
+        ("tot_kicker", "Kicker P3 Net-Replacement", round(kicker_tot_delta, 2), "roster"),
+    ]
+    _ncaa_tot_rem = round((fair_tot - lg_tot) - sum(x[2] for x in _ncaa_tot_items), 2)
+    if abs(_ncaa_tot_rem) >= 0.02:
+        _ncaa_tot_items.append(("clamp_trig_rem", "Trigger Floor / Bounds Remainder", _ncaa_tot_rem, "meta"))
+
+    _ncaa_signal_breakdown = {
+        "spread": {
+            "anchor_mode": "PURE_L1_C4" if use_c4_as_primary else "C8_VEGAS_RESIDUAL",
+            "anchor_val": 0.0 if use_c4_as_primary else round(float(vegas_home_sp), 2),
+            "primary_core": "C4_PURE" if use_c4_as_primary else "C8_RESIDUAL",
+            "fair_home_sp": fair_home_sp,
+            "vegas_home_sp": round(float(vegas_home_sp), 2),
+            "sign_note": "Positive pts favor HOME (fair_home_sp = anchor_val - sum(items))",
+            "items": [{"id": i, "label": l, "pts": p, "group": g} for i, l, p, g in (_c4_items if use_c4_as_primary else _c8_items)],
+            "c4_pure_items": [{"id": i, "label": l, "pts": p, "group": g} for i, l, p, g in _c4_items],
+        },
+        "total": {
+            "anchor_mode": "PURE_L1_LEAGUE_BASE",
+            "anchor_val": round(lg_tot, 2),
+            "fair_tot": fair_tot,
+            "vegas_tot": round(float(vegas_tot), 2),
+            "sign_note": "Positive pts push fair_tot OVER lg_tot (anchor_val + sum(items) == fair_tot)",
+            "items": [{"id": i, "label": l, "pts": p, "group": g} for i, l, p, g in _ncaa_tot_items],
+        },
+    }
+
     return {
         "league": "NCAA", "engine_version": ENGINE_VERSION_NCAA,
         "ncaa_regime": regime, "week": game_wk,
@@ -1823,6 +1904,36 @@ def evaluate_ncaa_game(ncaa_state, away_code, home_code, vegas_home_sp, vegas_to
             "tot_conv_tier": tot_conv_tier, "tot_conv_label": tot_conv_label,
             "home_qb": f"{h_qb.get('starter', 'Unknown')} (#{h_qb.get('starter_rank') or '--'}/{h_qb.get('pool_size') or '--'} | {h_qb.get('starter_100', 50.0)})",
             "away_qb": f"{a_qb.get('starter', 'Unknown')} (#{a_qb.get('starter_rank') or '--'}/{a_qb.get('pool_size') or '--'} | {a_qb.get('starter_100', 50.0)})",
+            "primary_spread_core": "C4_PURE" if use_c4_as_primary else "C8_RESIDUAL",
+            "base_ridge_home_pts": _ncaa_base_ridge_home,
+            "base_epa_home_pts": _ncaa_base_epa_home,
+            "c2_blend_home_pts": round(c2_home_margin, 2),
+            "hfa_home_pts": round(hfa, 2),
+            "tz_home_pts": round(tz_home_pts, 2),
+            "elev_home_pts": round(-elev["psi_elev"], 2),
+            "elev_zone": elev["zone"],
+            "trench_only_home_pts": round(0.55 * trench_pts, 2),
+            "st_only_home_pts": round(st_pts, 2),
+            "low_tot_comp_delta_pts": _ncaa_low_tot_comp_pts,
+            "c8_c4_edge_pts": _c8_c4_pts,
+            "c8_talent_pts": _c8_tal_pts,
+            "c8_returning_pts": _c8_ret_pts,
+            "c8_trench_pts": _c8_tr_pts,
+            "c8_st_pts": _c8_st_pts,
+            "c8_qb_qbr_pts": _c8_qb_pts,
+            "c8_surge_pts": _c8_srg_pts,
+            "c8_situational_pts": _c8_sit_pts,
+            "c8_unpriced_roster_pts": _c8_ros_pts,
+            "tot_lg_base": round(lg_tot, 2),
+            "tot_scoring_dev_pts": round(0.72 * sc_dev, 2),
+            "tot_pace_adj_pts": round(pace_adj, 2),
+            "tot_run_bleed_pts": round(run_bleed, 2),
+            "tot_wx_drag_pts": round(wx_drag, 2),
+            "tot_elev_drag_pts": round(elev["tot_drag"], 2),
+            "tot_qb_drag_pts": round(qb_tot_drag, 2),
+            "tot_optout_drag_pts": round(optout_tot_drag, 2),
+            "tot_kicker_delta_pts": round(kicker_tot_delta, 2),
+            "signal_breakdown": _ncaa_signal_breakdown,
         },
     }
 

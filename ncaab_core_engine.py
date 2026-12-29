@@ -2659,6 +2659,92 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
 
     cushion = calc_ncaab_safe_cushion(pick_line, fair_home_bd if pick_home else -fair_home_bd, -110)
 
+    # Read-Only Stage-2 Decision Inspector Additive Signal Waterfall (ZERO effect on fair lines, probs, or badges)
+    _cbb_eff_home_margin = round((proj_poss / 100.0) * net_diff, 2)
+    _cbb_hfa_home = round(hfa, 2)
+    _cbb_inj_home = round(-star_inj_diff, 2)
+    _cbb_sp_items = [
+        ("ridge_eff_margin", "Ridge Net Efficiency x Possessions", _cbb_eff_home_margin, "base"),
+        ("hfa_home", "Home Court Advantage (0.0 Neutral)", _cbb_hfa_home, "context"),
+        ("star_inj_home", "Net-Replacement Star Injury Shift", _cbb_inj_home, "roster"),
+    ]
+    _cbb_sp_rem = round((-fair_home_tip) - sum(x[2] for x in _cbb_sp_items), 2)
+    if abs(_cbb_sp_rem) >= 0.02:
+        _cbb_sp_items.append(("clamp_rem", "Rounding Remainder", _cbb_sp_rem, "meta"))
+
+    _cbb_bd_items = [
+        ("m11_elev", "M11 10-Zone Altitude", round(-m11_bd["psi_elev_pts"], 2), "context"),
+        ("m11_bench", "M11 Bench Depth Stamina", round(-m11_bd["bench_fatigue_home_pts"], 2), "matchup"),
+        ("m12_closer", "M12 Steals / Blocks / Clutch FT", round(m12_bd["net_m12_points"], 2), "matchup"),
+        ("m13_glass", "M13 Glass Control & Havoc", round(-m13_bd["rise_home_spread_adj"], 2), "matchup"),
+    ]
+    _cbb_bd_net_home = round(fair_home_tip - fair_home_bd, 2)
+    _cbb_bd_clamped = bool(abs(cand_bd - (fair_home_tip + capped_overlay)) > 1e-4 or abs(raw_overlay - capped_overlay) > 1e-4)
+
+    _cbb_tot_lg_base = round((lg_pace / 100.0) * (2.0 * lg_ppp), 2)
+    _cbb_tot_eff_dev = round((lg_pace / 100.0) * (eff_sum - 2.0 * lg_ppp), 2)
+    _cbb_tot_tempo_dev = round(((poss_asym - lg_pace) / 100.0) * eff_sum, 2)
+    _cbb_tot_inj_pts = round(star_inj_tot_sum, 2)
+    _cbb_tot_items = [
+        ("tot_eff_dev", "AdjO / AdjD Efficiency vs D-I Avg", _cbb_tot_eff_dev, "base"),
+        ("tot_tempo_dev", "Centered 55/45 Tempo vs D-I Pace", _cbb_tot_tempo_dev, "pace"),
+        ("tot_star_inj", "Star Injury Total Shift (phi/pi)", _cbb_tot_inj_pts, "roster"),
+    ]
+    _cbb_tot_rem = round((fair_tot_tip - _cbb_tot_lg_base) - sum(x[2] for x in _cbb_tot_items), 2)
+    if abs(_cbb_tot_rem) >= 0.02:
+        _cbb_tot_items.append(("clamp_rem", "Bounds / Rounding Remainder", _cbb_tot_rem, "meta"))
+
+    cbb_breakdown = {
+        "postseason_regime": b3["postseason_regime"],
+        "base_eff_home_margin": _cbb_eff_home_margin,
+        "hfa_home_pts": _cbb_hfa_home,
+        "star_inj_home_edge": _cbb_inj_home,
+        "bd_m11_elev_home_pts": round(-m11_bd["psi_elev_pts"], 2),
+        "bd_m11_bench_home_pts": round(-m11_bd["bench_fatigue_home_pts"], 2),
+        "bd_m12_closer_home_pts": round(m12_bd["net_m12_points"], 2),
+        "bd_m13_glass_home_pts": round(-m13_bd["rise_home_spread_adj"], 2),
+        "bd_overlay_net_home_pts": _cbb_bd_net_home,
+        "bd_clamped_or_guarded": _cbb_bd_clamped,
+        "clutch_ft_edge_home": m12_bd["clutch_ft_edge_home"],
+        "clutch_full_edge_home": m12_bd["clutch_full_edge_home"],
+        "pz_edge_home": b3["pz_edge_home"],
+        "sightline_type": m7["sightline_type"],
+        "sightline_efg_delta_pct": m7["sightline_efg_delta_pct"],
+        "elev_zone": m11_bd["zone"],
+        "elev_total_drag_pts": m11_bd["elevation_total_drag_pts"],
+        "tot_lg_base": _cbb_tot_lg_base,
+        "tot_eff_dev_pts": _cbb_tot_eff_dev,
+        "tot_pace_tempo_pts": _cbb_tot_tempo_dev,
+        "tot_star_inj_pts": _cbb_tot_inj_pts,
+        "tot_bd_elev_drag_pts": round(fair_tot_bd - fair_tot_tip, 2),
+        "sp_win_prob_raw": round(sp_prob_raw, 4),
+        "sp_platt_lambda": LAMBDA_OOS_NCAAB_SP,
+        "tot_win_prob_raw": round(tot_prob_raw, 4),
+        "tot_platt_lambda": LAMBDA_OOS_NCAAB_TOT,
+        "signal_breakdown": {
+            "spread": {
+                "anchor_mode": "PURE_L1_RIDGE",
+                "anchor_val": 0.0,
+                "primary_core": "C3_RIDGE_TIP",
+                "fair_home_sp": fair_home_tip,
+                "fair_home_bd": fair_home_bd,
+                "vegas_home_sp": round(float(vegas_home_sp), 2),
+                "sign_note": "Positive pts favor HOME (fair_home_sp = 0 - sum(items))",
+                "items": [{"id": i, "label": l, "pts": p, "group": g} for i, l, p, g in _cbb_sp_items],
+                "bd_overlay_items": [{"id": i, "label": l, "pts": p, "group": g} for i, l, p, g in _cbb_bd_items],
+            },
+            "total": {
+                "anchor_mode": "PURE_L1_LEAGUE_BASE",
+                "anchor_val": _cbb_tot_lg_base,
+                "fair_tot": fair_tot_tip,
+                "fair_tot_bd": fair_tot_bd,
+                "vegas_tot": round(float(vegas_tot), 2),
+                "sign_note": "Positive pts push fair_tot OVER D-I league baseline (anchor_val + sum(items) == fair_tot)",
+                "items": [{"id": i, "label": l, "pts": p, "group": g} for i, l, p, g in _cbb_tot_items],
+            },
+        },
+    }
+
     return {
         "league": "NCAAB",
         "postseason_regime": b3["postseason_regime"],
@@ -2692,6 +2778,7 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
         "tot_trigger_label": b3["tot_trigger_label"], "tot_priority": b3["tot_priority"],
         "tot_reverse_steam_veto": b3["tot_reverse_steam_veto"],
         "safe_cushion": cushion,
+        "cbb_breakdown": cbb_breakdown,
         "m7": m7, "m8": m8, "m11": m11_bd, "m12": m12_bd, "m13": m13_bd,
         "home_tel": home_tel, "away_tel": away_tel,
     }

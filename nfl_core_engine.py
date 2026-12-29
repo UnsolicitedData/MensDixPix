@@ -2613,6 +2613,97 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
     ml_home_p = round(ml_win_prob(-fair_home_c4), 4)
     ml_away_p = round(1.0 - ml_home_p, 4)
 
+    # Read-Only Stage-2 Decision Inspector Additive Signal Waterfall (ZERO effect on fair lines, probs, or badges)
+    _sp_core_used = "B0_CORE" if use_b0_as_primary else "C4_V253"
+    _sp_reg_mult = 0.60 if (regime == "R1_EARLY") else (0.35 if regime == "R4_PLAYOFFS" else 1.0)
+    _sp_tr_vol_pts = round(style_std - sec_diff - run_diff, 3)
+    if regime == "R4_PLAYOFFS":
+        _sp_anchor_mode = "PURE_RIDGE_PLAYOFFS"
+        _sp_anchor_val = round(-(rm_fast_diff * ds_fast_phi + hfa_pts), 2)
+        _sp_inj_used = b0_all_inj if use_b0_as_primary else v253_spread_inj
+        _sp_ov_used = (m12_old + st_old) if use_b0_as_primary else c4_v253_overlay
+        _sp_items_raw = [
+            ("ridge_margin", "Fast Ridge Power + HFA (Playoffs)", round(rm_fast_diff * ds_fast_phi + hfa_pts, 2), "base"),
+            ("unit_matchup", "Position-Unit Style & Pass Trench (0.35x)", round(0.35 * (style_fast + 0.20 * lin_fast), 2), "matchup"),
+            ("rest_wind", "Rest & Gale Wind Compression", round(rest_home_pts - w_comp_away, 2), "context"),
+            ("roster_inj", "Verified Roster & Cliff Shocks", round(_sp_inj_used, 2), "roster"),
+            ("overlay", "ST / TE / Pre-Snap / Dome-Cold Overlay", round(_sp_ov_used, 2), "overlay"),
+        ]
+        # Note: in spread sign, fair_home_sp = -sum(home_favoring_pts)
+        _sp_sum_home = round(sum(x[2] for x in _sp_items_raw), 2)
+        _sp_rem = round((-fair_home_sp) - _sp_sum_home, 2)
+        if abs(_sp_rem) >= 0.02:
+            _sp_items_raw.append(("clamp_rem", "Clamp / Rounding Remainder", _sp_rem, "meta"))
+    else:
+        _sp_anchor_mode = "VEGAS_RESIDUAL"
+        _sp_anchor_val = round(float(vegas_home_sp), 2)
+        _sp_inj_used = (b0_all_inj if regime != "R2_CORE" else b0_core_inj) if use_b0_as_primary else v253_spread_inj
+        _sp_items_raw = [
+            ("wr_te_rb_sec", "WR/TE/RB vs Secondary Fit", round(_sp_reg_mult * sec_diff, 2), "matchup"),
+            ("run_trench", "Run Trench Fit", round(_sp_reg_mult * run_diff, 2), "matchup"),
+            ("pass_trench", "Pass-Rush Volume & Linear Trench", round(_sp_reg_mult * (_sp_tr_vol_pts + 0.20 * lin_std), 2), "matchup"),
+            ("rest_wind", "Rest & Gale Wind Compression", round(_sp_reg_mult * (rest_home_pts - w_comp_away), 2), "context"),
+            ("overlay", "ST / TE / Pre-Snap / Dome-Cold" if not use_b0_as_primary else "B0 M12 TO & ST Overlay", round(_sp_reg_mult * ((m12_old + st_old) if use_b0_as_primary else c4_v253_overlay), 2), "overlay"),
+            ("qb_edge", "3-Path QB Net Replacement", round(qb_home_edge, 2), "roster"),
+            ("roster_cliffs", "WR1 / OL / LB Cliffs & Kicker" if not use_b0_as_primary else "B0 Skill/OL/Def & Kicker", round(_sp_inj_used - qb_home_edge, 2), "roster"),
+        ]
+        _sp_sum_home = round(sum(x[2] for x in _sp_items_raw), 2)
+        _sp_rem = round(net_home_edge - _sp_sum_home, 2)
+        if abs(_sp_rem) >= 0.02:
+            _sp_items_raw.append(("clamp_rem", "Core Cap / Clamp Remainder", _sp_rem, "meta"))
+
+    _tot_raw_pre_trig = t3_phi if regime == "R4_PLAYOFFS" else tm2_v253
+    _tot_trig_nudge = round(fair_tot - _tot_raw_pre_trig, 2)
+    if regime == "R4_PLAYOFFS":
+        _tot_anchor_mode = "PLAYOFF_T3_PHI"
+        _tot_anchor_val = round(lg_tot, 2)
+        _tot_items_raw = [
+            ("scoring_dev", "SOS Scoring Deviation (0.35x)", round(0.35 * sc_dev, 2), "base"),
+            ("sr_dev", "Success Rate Deviation (0.35x)", round(0.35 * sr_dev, 2), "base"),
+            ("pace_adj", "Combined Pace Adjustment", round(pace_adj, 2), "pace"),
+            ("wx_drag", "Kickoff Weather / Dome Drag", round(wx_drag, 2), "weather"),
+            ("roster_tot", "QB / OL / Def / Skill Total Shift", round((phi_quartet_tot - kicker_tot_delta) + phi_skill_tot, 2), "roster"),
+            ("kicker_tot", "Kicker P3 Net-Replacement", round(kicker_tot_delta, 2), "roster"),
+        ]
+    else:
+        _tot_anchor_mode = "TM2_VEGAS_RESIDUAL"
+        _tot_anchor_val = round(float(vegas_tot), 2)
+        _tot_items_raw = [
+            ("wind_res", "Outdoor Wind Drag (>=12 mph)", round(wind_only_res, 2), "weather"),
+            ("pa_dyn_res", "Dynamic Scoring Allowed Regression", round(pa_dyn_res, 2), "base"),
+            ("venue_res", "Indoor Dome / Outdoor Turf Lift", round(dome_res + turf_res, 2), "context"),
+            ("div_res", "Divisional Grind Damper", round(div_res, 2), "context"),
+            ("punt_res", "Combined Punter Net Field-Pos", round(punt_tot_res, 2), "matchup"),
+            ("lb_res", "Starting LBs Out Over Lift", round(lb_tot_res, 2), "roster"),
+            ("ext_high_res", "Extreme High-Total (>49) Damper", round(ext_high_res, 2), "context"),
+            ("qb_tot", "3-Path QB Total Shift", round(qb_tot_delta, 2), "roster"),
+            ("ol_k_tot", "OL + Kicker Clean Total Shift", round(ol_k_clean_tot, 2), "roster"),
+        ]
+    _tot_sum_raw = round(sum(x[2] for x in _tot_items_raw), 2)
+    _tot_rem = round((fair_tot - _tot_anchor_val) - _tot_sum_raw, 2)
+    if abs(_tot_rem) >= 0.02:
+        _tot_items_raw.append(("clamp_trig_rem", "Trigger Floor / Clamp Remainder", _tot_rem, "meta"))
+
+    _nfl_signal_breakdown = {
+        "spread": {
+            "anchor_mode": _sp_anchor_mode,
+            "anchor_val": _sp_anchor_val,
+            "primary_core": _sp_core_used,
+            "fair_home_sp": fair_home_sp,
+            "vegas_home_sp": round(float(vegas_home_sp), 2),
+            "sign_note": "Positive pts favor HOME (subtracted from anchor to yield fair_home_sp; Playoffs anchor=0 - sum)",
+            "items": [{"id": i, "label": l, "pts": p, "group": g} for i, l, p, g in _sp_items_raw],
+        },
+        "total": {
+            "anchor_mode": _tot_anchor_mode,
+            "anchor_val": _tot_anchor_val,
+            "fair_tot": fair_tot,
+            "vegas_tot": round(float(vegas_tot), 2),
+            "sign_note": "Positive pts push fair_tot OVER anchor_val (anchor_val + sum == fair_tot)",
+            "items": [{"id": i, "label": l, "pts": p, "group": g} for i, l, p, g in _tot_items_raw],
+        },
+    }
+
     return {
         "league": "NFL", "engine_version": ENGINE_VERSION_NFL,
         "nfl_regime": regime, "week": game_wk, "game_type": game_type,
@@ -2718,6 +2809,26 @@ def evaluate_nfl_game(nfl_state, away_code, home_code, vegas_home_sp, vegas_tot,
             "tot_conv_tier": tot_conv_tier, "tot_conv_label": tot_conv_label,
             "heavy_storm_guard": heavy_storm,
             "backup_qb_guard": has_backup_qb,
+            "primary_spread_core": _sp_core_used,
+            "spread_anchor_mode": _sp_anchor_mode,
+            "spread_anchor_val": _sp_anchor_val,
+            "ridge_fast_margin_pts": round(rm_fast_diff * ds_fast_phi, 2),
+            "hfa_pts": round(hfa_pts, 2),
+            "trench_vol_fit_pts": round(_sp_tr_vol_pts, 2),
+            "skeleton_core_pts": round(skeleton_core, 2),
+            "v253_spread_inj_pts": round(v253_spread_inj, 2),
+            "tot_anchor_mode": _tot_anchor_mode,
+            "tot_anchor_val": _tot_anchor_val,
+            "tot_wind_only_res": round(wind_only_res, 2),
+            "tot_ext_high_res": round(ext_high_res, 2),
+            "tot_qb_delta": round(qb_tot_delta, 2),
+            "tot_sc_dev_pts": round(0.35 * sc_dev, 2),
+            "tot_sr_dev_pts": round(0.35 * sr_dev, 2),
+            "tot_pace_adj_pts": round(pace_adj, 2),
+            "tot_wx_drag_pts": round(wx_drag, 2),
+            "tot_delta_l1": delta_tot_l1,
+            "tot_trigger_clamp_pts": _tot_trig_nudge,
+            "signal_breakdown": _nfl_signal_breakdown,
         },
     }
 
