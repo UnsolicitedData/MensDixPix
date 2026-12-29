@@ -1,5 +1,5 @@
 /**
- * DIXPIX NEXT-GENERATION ANALYTICAL SUITE (js/quant_lab.js v1.2)
+ * DIXPIX NEXT-GENERATION ANALYTICAL SUITE (js/quant_lab.js v1.3 — Receipt Self-Audit, Snap-to-Final, ESPN Box-Score Cross-Ref & Mobile Sync)
  * =============================================================================
  * Win98 Classic Dark 3-Tab Analytical Suite on top of DixPix's frozen Layer-1
  * engines (NFL, NCAAF, Men's CBB) — 100% isolated from Tip, Balls Deep, 6-Pack,
@@ -355,6 +355,22 @@
       "Runs passively alongside production so candidate improvements can be audited out-of-sample before promotion.",
       "Read-Only Shadow Top-3 Tracking"
     );
+    regTip(
+      "ql_tip_sc_snap_actual",
+      "SNAP TO ACTUAL FINAL (SELF-AUDIT)",
+      "RECEIPT AUDIT",
+      "Locks the Scenario Lab directly onto the completed game's actual final score and margin while keeping ORIGINAL frozen at DixPix's pre-game receipt.",
+      "Separates game-score prediction error from player-stat elasticity error by comparing Pre-Game Proj -> Actual-Script Proj -> Real Final Box Score.",
+      "4th ACTUAL Column, Correlated Player Props & Box-Score Cross-Ref"
+    );
+    regTip(
+      "ql_tip_sc_boxref",
+      "FINAL BOX-SCORE CROSS-REFERENCE",
+      "ESPN VERIFIED",
+      "Pulls the official completed ESPN game summary box score and aligns actual team and player stats directly against your locked pre-game receipt and actual-score scenario.",
+      "Shows whether snapping to the real final score tightened player projection deltas, giving a second layer of calibration confidence.",
+      "Team Box Stats, Player Stat Deltas & Prop HIT/MISS Audit"
+    );
   }
 
   // Deterministic string hash + Mulberry32 PRNG (100% reproducible per gameId & inputs)
@@ -554,7 +570,9 @@
     loading: false,
     fbJson: null,
     bbJson: null,
+    probSource: "ACTIVE",
     sportFilter: "ALL",
+    probSearch: "",
     selectedGameKey: null,
     probSpreadLine: null,
     probSpreadOdds: -110,
@@ -565,6 +583,9 @@
     probGameCache: null,
     calSport: "ALL",
     calMarket: "ALL",
+    scSource: "ACTIVE",
+    scSport: "ALL",
+    scSearch: "",
     scGameKey: null,
     sc: null,
     scGameCache: null,
@@ -577,7 +598,9 @@
     diSport: "ALL",
     diMarket: "spread",
     diSearch: "",
-    diSelectedId: null
+    diSelectedId: null,
+    boxCache: {},
+    boxPending: {}
   };
 
   function loadSavedScenarios() {
@@ -866,6 +889,536 @@
   }
 
   // =========================================================================
+  // 3B. RECEIPT SELF-AUDIT: FINAL SCORE PARSER, ESPN BOX-SCORE CROSS-REF & SHIM
+  // =========================================================================
+  const ESPN_ALIAS_MAP = {
+    WSH: "WAS", JAC: "JAX", LA: "LAR", OAK: "LV", SD: "LAC", STL: "LAR",
+    "TA&M": "TAMU", MIZ: "MIZZ", SC: "SCAR", KU: "KAN", "M-OH": "MIOH",
+    UL: "ULL", BOIS: "BSU", BUFF: "UB", UCONN: "CONN", UMASS: "MASS",
+    TLS: "TLSA", OKLA: "OU", BAMA: "ALA", SFLA: "USF", SMISS: "USM",
+    LATECH: "LT", IU: "IND", NCSU: "NCST", NU: "NW", WISC: "WIS",
+    "K-STATE": "KSU", MOSTATE: "MOST"
+  };
+
+  function normAbbr(c) {
+    const u = cleanCodeSafe(c).replace(/[^A-Z0-9&]/g, "");
+    return ESPN_ALIAS_MAP[u] || u;
+  }
+
+  function normPlayerName(n) {
+    return String(n || "")
+      .toLowerCase()
+      .replace(/\b(jr|sr|ii|iii|iv|v)\b/g, "")
+      .replace(/[^a-z0-9]/g, "");
+  }
+
+  function getEspnSportPath(sport) {
+    const s = String(sport || "NFL").toUpperCase();
+    if (s === "NCAAB" || s === "CBB") return "basketball/mens-college-basketball";
+    if (s === "NCAA" || s === "NCAAF") return "football/college-football";
+    return "football/nfl";
+  }
+
+  function parseActualFinalScore(item) {
+    if (!item) return { hasFinal: false };
+    const cachedBox = QLState.boxCache[item.key];
+    if (cachedBox && cachedBox.status === "ok" && Number.isFinite(cachedBox.awayPts) && Number.isFinite(cachedBox.homePts)) {
+      const a = Number(cachedBox.awayPts), h = Number(cachedBox.homePts);
+      return {
+        hasFinal: true,
+        awayPts: a, homePts: h,
+        actualMargin: h - a,
+        actualHomeSpread: a - h,
+        actualTotal: a + h,
+        scoreText: `${item.awayTeam} ${a} - ${item.homeTeam} ${h}`
+      };
+    }
+
+    const e = item.entry || {};
+    const numPair = [
+      [e.away_score, e.home_score],
+      [e.final_away_score, e.final_home_score],
+      [e.actual_away_score, e.actual_home_score],
+      [e.away_pts, e.home_pts]
+    ].find(pair => pair[0] !== undefined && pair[0] !== null && pair[1] !== undefined && pair[1] !== null && Number.isFinite(Number(pair[0])) && Number.isFinite(Number(pair[1])));
+
+    if (numPair) {
+      const a = Number(numPair[0]), h = Number(numPair[1]);
+      return {
+        hasFinal: true,
+        awayPts: a, homePts: h,
+        actualMargin: h - a,
+        actualHomeSpread: a - h,
+        actualTotal: a + h,
+        scoreText: `${item.awayTeam} ${a} - ${item.homeTeam} ${h}`
+      };
+    }
+
+    const fs = String(item.finalScore || (e && e.final_score) || "").trim();
+    if (fs && (item.status === "FINAL" || item.source === "LEDGER" || /\d+\s*[-–—,]\s*\d+/.test(fs))) {
+      const hc = normAbbr(item.homeTeam);
+      const ac = normAbbr(item.awayTeam);
+      const tagged = [];
+      const reTag = /([A-Za-z0-9&'.]{2,10})\s+(\d{1,3})\b/g;
+      let m;
+      while ((m = reTag.exec(fs)) !== null) {
+        const tok = normAbbr(m[1]);
+        if (tok === "FINAL" || tok === "OT" || tok === "Q4" || tok === "H2") continue;
+        tagged.push({ code: tok, pts: Number(m[2]) });
+      }
+      if (tagged.length >= 2) {
+        let awayPts = null, homePts = null;
+        tagged.forEach(t => {
+          if (t.code === ac && awayPts === null) awayPts = t.pts;
+          else if (t.code === hc && homePts === null) homePts = t.pts;
+        });
+        if (awayPts === null || homePts === null) {
+          awayPts = tagged[0].pts;
+          homePts = tagged[1].pts;
+        }
+        return {
+          hasFinal: true,
+          awayPts, homePts,
+          actualMargin: homePts - awayPts,
+          actualHomeSpread: awayPts - homePts,
+          actualTotal: awayPts + homePts,
+          scoreText: `${item.awayTeam} ${awayPts} - ${item.homeTeam} ${homePts}`
+        };
+      }
+      const mBare = fs.match(/(\d{1,3})\s*[-–—,]\s*(\d{1,3})/);
+      if (mBare) {
+        const a = Number(mBare[1]), h = Number(mBare[2]);
+        return {
+          hasFinal: true,
+          awayPts: a, homePts: h,
+          actualMargin: h - a,
+          actualHomeSpread: a - h,
+          actualTotal: a + h,
+          scoreText: `${item.awayTeam} ${a} - ${item.homeTeam} ${h}`
+        };
+      }
+    }
+
+    return { hasFinal: false };
+  }
+
+  function buildScenarioGameRecord(g) {
+    if (!g) return null;
+    if (g.gameRecord) return g.gameRecord;
+    const snap = g.snapshot || {};
+    return {
+      gameId: g.gameId,
+      league: g.sport,
+      matchup: g.matchup,
+      homeTeam: g.homeTeam,
+      awayTeam: g.awayTeam,
+      homeFullName: g.homeFullName || g.homeTeam,
+      awayFullName: g.awayFullName || g.awayTeam,
+      commenceTime: g.commenceTime || "",
+      vegasHomeSpread: g.vegasHomeSpread,
+      vegasTotalLine: g.vegasTotal,
+      baseTelemetryTotal: g.fairTotal,
+      m9Base: { fairHomeSpread: g.fairHomeSpread },
+      m9Bd: { fairHomeSpread: g.fairHomeSpread },
+      envPayload: g.envPayload || {},
+      circPayload: g.circPayload || {},
+      homeTel: g.homeTel || {},
+      awayTel: g.awayTel || {},
+      v250Model: g.v250Model || {},
+      playerProps: snap.player_props || snap.props_board || [],
+      neutralSite: Boolean(g.neutralSite || snap.neutral_site)
+    };
+  }
+
+  function parseEspnSummaryPayload(data, item) {
+    const isCbb = (item.sport === "NCAAB");
+    const hc = normAbbr(item.homeTeam);
+    const ac = normAbbr(item.awayTeam);
+    const box = (data && data.boxscore) || {};
+    const header = (data && data.header) || {};
+    const comp = (header.competitions && header.competitions[0]) || {};
+    const competitors = Array.isArray(comp.competitors) ? comp.competitors : [];
+
+    let awayPts = null, homePts = null;
+    competitors.forEach(c => {
+      const sc = Number(c.score);
+      if (!Number.isFinite(sc)) return;
+      if (c.homeAway === "home") homePts = sc;
+      else if (c.homeAway === "away") awayPts = sc;
+    });
+
+    const teamStats = { away: {}, home: {} };
+    (box.teams || []).forEach(tObj => {
+      const ab = normAbbr((tObj.team && tObj.team.abbreviation) || "");
+      const side = (tObj.homeAway === "home" || ab === hc) ? "home" : ((tObj.homeAway === "away" || ab === ac) ? "away" : null);
+      if (!side) return;
+      const statsMap = {};
+      (tObj.statistics || []).forEach(st => {
+        if (!st || !st.name) return;
+        statsMap[st.name] = st.displayValue !== undefined ? String(st.displayValue) : "";
+      });
+      teamStats[side] = statsMap;
+    });
+
+    const playersByNorm = {};
+    const playerList = [];
+    (box.players || []).forEach(teamBlock => {
+      const ab = normAbbr((teamBlock.team && teamBlock.team.abbreviation) || "");
+      const side = (ab === hc) ? "home" : ((ab === ac) ? "away" : ab);
+      const teamCode = (side === "home") ? item.homeTeam : ((side === "away") ? item.awayTeam : ab);
+      (teamBlock.statistics || []).forEach(cat => {
+        const catName = String(cat.name || "").toLowerCase();
+        const keys = Array.isArray(cat.keys) ? cat.keys : [];
+        const labels = Array.isArray(cat.labels) ? cat.labels : [];
+        (cat.athletes || []).forEach(athRow => {
+          const ath = athRow.athlete || {};
+          const fullName = String(ath.displayName || ath.shortName || "").trim();
+          if (!fullName) return;
+          const nk = normPlayerName(fullName);
+          if (!playersByNorm[nk]) {
+            playersByNorm[nk] = {
+              name: fullName,
+              team: teamCode,
+              side,
+              pos: (ath.position && ath.position.abbreviation) || "",
+              stats: {}
+            };
+            playerList.push(playersByNorm[nk]);
+          }
+          const rec = playersByNorm[nk].stats;
+          const vals = Array.isArray(athRow.stats) ? athRow.stats : [];
+          vals.forEach((rawV, idx) => {
+            const kName = String(keys[idx] || labels[idx] || idx).toLowerCase();
+            const lName = String(labels[idx] || "").toLowerCase();
+            const vStr = String(rawV || "");
+            if (isCbb) {
+              if (lName === "pts" || kName === "points") rec.pts = Number(vStr) || 0;
+              else if (lName === "reb" || kName === "rebounds") rec.reb = Number(vStr) || 0;
+              else if (lName === "ast" || kName === "assists") rec.ast = Number(vStr) || 0;
+              else if (lName === "stl" || kName === "steals") rec.stl = Number(vStr) || 0;
+              else if (lName === "blk" || kName === "blocks") rec.blk = Number(vStr) || 0;
+              else if (lName === "min" || kName === "minutes") rec.min = Number(vStr) || 0;
+              else if (lName === "3pt" || kName.includes("threepoint")) {
+                rec.tpStr = vStr;
+                const p3 = vStr.split("-");
+                if (p3.length >= 1) rec.tpm = Number(p3[0]) || 0;
+              } else if (lName === "fg") rec.fgStr = vStr;
+              else if (lName === "ft") rec.ftStr = vStr;
+            } else {
+              if (catName === "passing") {
+                if (lName === "c/att" || kName.includes("completions")) {
+                  const cp = vStr.split("/");
+                  rec.passComp = Number(cp[0]) || 0;
+                  rec.passAtt = Number(cp[1]) || 0;
+                } else if (lName === "yds" || kName.includes("passingyards")) rec.passYds = Number(vStr) || 0;
+                else if (lName === "td" || kName.includes("touchdowns")) rec.passTd = Number(vStr) || 0;
+                else if (lName === "int" || kName.includes("interceptions")) rec.passInt = Number(vStr) || 0;
+              } else if (catName === "rushing") {
+                if (lName === "car" || kName.includes("rushingattempts")) rec.rushCar = Number(vStr) || 0;
+                else if (lName === "yds" || kName.includes("rushingyards")) rec.rushYds = Number(vStr) || 0;
+                else if (lName === "td" || kName.includes("rushingtouchdowns")) rec.rushTd = Number(vStr) || 0;
+              } else if (catName === "receiving") {
+                if (lName === "rec" || kName.includes("receptions")) rec.rec = Number(vStr) || 0;
+                else if (lName === "yds" || kName.includes("receivingyards")) rec.recYds = Number(vStr) || 0;
+                else if (lName === "td" || kName.includes("receivingtouchdowns")) rec.recTd = Number(vStr) || 0;
+                else if (lName === "tgts" || kName.includes("targets")) rec.targets = Number(vStr) || 0;
+              }
+            }
+          });
+        });
+      });
+    });
+
+    const leaders = [];
+    if (isCbb) {
+      playerList.sort((a, b) => ((b.stats.pts || 0) * 1.2 + (b.stats.reb || 0) + (b.stats.ast || 0)) - ((a.stats.pts || 0) * 1.2 + (a.stats.reb || 0) + (a.stats.ast || 0)));
+      playerList.slice(0, 8).forEach(p => {
+        const s = p.stats;
+        leaders.push({
+          team: p.team, name: p.name, pos: p.pos || "G/F",
+          summary: `${s.pts || 0} pts · ${s.reb || 0} reb · ${s.ast || 0} ast${s.tpm !== undefined ? ` · ${s.tpm} 3PM` : ""}`
+        });
+      });
+    } else {
+      const scoreWeight = (s) => (s.passYds || 0) * 0.45 + (s.rushYds || 0) * 1.3 + (s.recYds || 0) * 1.3 + ((s.passTd || 0) + (s.rushTd || 0) + (s.recTd || 0)) * 22;
+      playerList.sort((a, b) => scoreWeight(b.stats) - scoreWeight(a.stats));
+      playerList.slice(0, 8).forEach(p => {
+        const s = p.stats;
+        const parts = [];
+        if (s.passAtt > 0 || s.passYds > 0) parts.push(`${s.passComp || 0}/${s.passAtt || 0}, ${s.passYds || 0} pass yds, ${s.passTd || 0} TD`);
+        if (s.rushCar > 0 || s.rushYds > 0) parts.push(`${s.rushCar || 0} car, ${s.rushYds || 0} rush yds${s.rushTd ? `, ${s.rushTd} TD` : ""}`);
+        if (s.rec > 0 || s.recYds > 0) parts.push(`${s.rec || 0} rec, ${s.recYds || 0} rec yds${s.recTd ? `, ${s.recTd} TD` : ""}`);
+        if (parts.length) leaders.push({ team: p.team, name: p.name, pos: p.pos || "", summary: parts.join(" · ") });
+      });
+    }
+
+    return {
+      status: "ok",
+      awayPts, homePts,
+      teamStats,
+      playersByNorm,
+      playerList,
+      leaders,
+      fetchedAt: Date.now()
+    };
+  }
+
+  async function resolveEspnEventId(item) {
+    const e = item.entry || {};
+    const snap = item.snapshot || {};
+    const raw = item.rawGame || {};
+    const candidates = [e.espn_event_id, e.espn_id, snap.espn_event_id, raw.espn_event_id, item.gameId];
+    for (let i = 0; i < candidates.length; i++) {
+      const s = String(candidates[i] || "").replace(/\.0$/, "").trim();
+      if (/^\d{6,}$/.test(s)) return s;
+    }
+
+    const sportPath = getEspnSportPath(item.sport);
+    const dtRaw = item.commenceTime || item.dateLabel || (e && e.commence_time) || "";
+    const dt = new Date(dtRaw);
+    if (isNaN(dt.getTime())) return null;
+
+    const hc = normAbbr(item.homeTeam);
+    const ac = normAbbr(item.awayTeam);
+    const fmtYmd = (d) => `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
+    const datesToTry = [fmtYmd(dt), fmtYmd(new Date(dt.getTime() - 86400000)), fmtYmd(new Date(dt.getTime() + 86400000))];
+
+    for (let i = 0; i < datesToTry.length; i++) {
+      try {
+        const url = `https://site.api.espn.com/apis/site/v2/sports/${sportPath}/scoreboard?dates=${datesToTry[i]}&limit=250`;
+        const resp = await fetch(url);
+        if (!resp.ok) continue;
+        const j = await resp.json();
+        const evs = Array.isArray(j && j.events) ? j.events : [];
+        for (let k = 0; k < evs.length; k++) {
+          const ev = evs[k];
+          const comps = (ev.competitions && ev.competitions[0] && ev.competitions[0].competitors) || [];
+          const abbrs = comps.map(c => normAbbr((c.team && c.team.abbreviation) || ""));
+          if (abbrs.includes(hc) && abbrs.includes(ac)) {
+            return String(ev.id);
+          }
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  async function ensureEspnBoxScore(item, rerenderFn) {
+    if (!item) return null;
+    const k = item.key;
+    if (QLState.boxCache[k]) return QLState.boxCache[k];
+
+    const ssKey = `dixpix_espn_box_v1:${k}`;
+    try {
+      const saved = sessionStorage.getItem(ssKey);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.status === "ok") {
+          QLState.boxCache[k] = parsed;
+          return parsed;
+        }
+      }
+    } catch (_) {}
+
+    if (QLState.boxPending[k]) return null;
+    QLState.boxPending[k] = true;
+
+    try {
+      const espnId = await resolveEspnEventId(item);
+      if (!espnId) {
+        QLState.boxCache[k] = { status: "unavailable", reason: "ESPN event ID not matched for this historical receipt." };
+      } else {
+        const sportPath = getEspnSportPath(item.sport);
+        const resp = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${sportPath}/summary?event=${encodeURIComponent(espnId)}`);
+        if (!resp.ok) {
+          QLState.boxCache[k] = { status: "unavailable", reason: `ESPN box score unavailable (HTTP ${resp.status}).` };
+        } else {
+          const payload = await resp.json();
+          const parsed = parseEspnSummaryPayload(payload, item);
+          parsed.espnId = espnId;
+          QLState.boxCache[k] = parsed;
+          try { sessionStorage.setItem(ssKey, JSON.stringify(parsed)); } catch (_) {}
+        }
+      }
+    } catch (err) {
+      QLState.boxCache[k] = { status: "unavailable", reason: "Network/CORS prevented live ESPN box-score sync." };
+    } finally {
+      delete QLState.boxPending[k];
+      if (typeof rerenderFn === "function") rerenderFn();
+    }
+    return QLState.boxCache[k];
+  }
+
+  function matchPropToActualStat(prop, box, isCbb) {
+    if (!prop || !box || box.status !== "ok") return null;
+    const targetNorm = normPlayerName(prop.player || "");
+    if (!targetNorm) return null;
+    let pRec = box.playersByNorm[targetNorm] || null;
+    if (!pRec && Array.isArray(box.playerList)) {
+      const parts = String(prop.player || "").trim().toLowerCase().split(/\s+/);
+      const last = parts[parts.length - 1] || "";
+      const tm = normAbbr(prop.team || "");
+      pRec = box.playerList.find(p => normAbbr(p.team) === tm && p.name.toLowerCase().includes(last)) || null;
+    }
+    if (!pRec) return null;
+
+    const lineTxt = String(prop.lineStr || prop.statLabel || "").toLowerCase();
+    const s = pRec.stats || {};
+    let actualVal = null, unit = "", tol = 10;
+
+    if (isCbb) {
+      if (lineTxt.includes("pra")) { actualVal = (s.pts || 0) + (s.reb || 0) + (s.ast || 0); unit = "PRA"; tol = 6; }
+      else if (lineTxt.includes("reb")) { actualVal = s.reb || 0; unit = "reb"; tol = 2.5; }
+      else if (lineTxt.includes("ast")) { actualVal = s.ast || 0; unit = "ast"; tol = 2.0; }
+      else if (lineTxt.includes("3pm") || lineTxt.includes("3pt")) { actualVal = s.tpm || 0; unit = "3PM"; tol = 1.2; }
+      else { actualVal = s.pts || 0; unit = "pts"; tol = 4.5; }
+    } else {
+      if (lineTxt.includes("pass td")) { actualVal = s.passTd || 0; unit = "TD"; tol = 0.8; }
+      else if (lineTxt.includes("pass yd")) { actualVal = s.passYds || 0; unit = "yds"; tol = 38; }
+      else if (lineTxt.includes("rush yd")) { actualVal = s.rushYds || 0; unit = "yds"; tol = 22; }
+      else if (lineTxt.includes("rec yd")) { actualVal = s.recYds || 0; unit = "yds"; tol = 22; }
+      else if (lineTxt.includes("rec") || lineTxt.includes("catch")) { actualVal = s.rec || 0; unit = "rec"; tol = 1.8; }
+      else if (lineTxt.includes("car") || lineTxt.includes("att")) { actualVal = s.rushCar || s.passAtt || 0; unit = "att"; tol = 4.0; }
+      else if (lineTxt.includes("td")) { actualVal = (s.rushTd || 0) + (s.recTd || 0); unit = "TD"; tol = 0.8; }
+    }
+
+    if (actualVal === null) return null;
+
+    const mLine = String(prop.lineStr || "").match(/^\s*([OU])\s+(\d+(?:\.\d+)?)/i);
+    let propOutcome = null;
+    if (mLine) {
+      const dir = mLine[1].toUpperCase();
+      const ln = Number(mLine[2]);
+      if (actualVal === ln) propOutcome = "PUSH";
+      else if ((dir === "O" && actualVal > ln) || (dir === "U" && actualVal < ln)) propOutcome = "HIT";
+      else propOutcome = "MISS";
+    }
+
+    return { actualVal, unit, tol, propOutcome };
+  }
+
+  function renderActualBoxScoreSection(g, origEval, userEval, isSnapped) {
+    const actual = parseActualFinalScore(g);
+    if (!actual.hasFinal) return "";
+    const box = QLState.boxCache[g.key];
+    const isPending = Boolean(QLState.boxPending[g.key]);
+    const isCbb = (g.sport === "NCAAB");
+
+    let innerHTML = "";
+    if (!box && isPending) {
+      innerHTML = `<div class="mono" style="font-size:11px; color:var(--cyan); padding:8px 0;">Syncing official completed ESPN box score for ${esc(g.matchup)}...</div>`;
+    } else if (!box) {
+      innerHTML = `<div class="mono" style="font-size:11px; color:var(--text-2); padding:8px 0;">Click "Sync Final Box Score" to pull completed team &amp; player stats from ESPN for self-audit cross-referencing.</div>`;
+    } else if (box.status !== "ok") {
+      innerHTML = `<div class="mono" style="font-size:11px; color:var(--gold); padding:8px 0;">${esc(box.reason || "Box score unavailable.")} (Score-level receipt audit above remains 100% active.)</div>`;
+    } else {
+      const tsA = (box.teamStats && box.teamStats.away) || {};
+      const tsH = (box.teamStats && box.teamStats.home) || {};
+      const pickStats = (ts) => isCbb ? [
+        ["FG%", ts.fieldGoalPct || "--"],
+        ["3P%", ts.threePointFieldGoalPct || "--"],
+        ["FT%", ts.freeThrowPct || "--"],
+        ["Reb", ts.totalRebounds || "--"],
+        ["Ast", ts.assists || "--"],
+        ["TO", ts.turnovers || "--"]
+      ] : [
+        ["Total Yds", ts.totalYards || "--"],
+        ["Pass Yds", ts.netPassingYards || "--"],
+        ["Rush Yds", ts.rushingYards || "--"],
+        ["1st Downs", ts.firstDowns || "--"],
+        ["3rd Down", ts.thirdDownEff || "--"],
+        ["Turnovers", ts.turnovers || "--"]
+      ];
+
+      const teamGrid = `
+        <div class="ql-box-team-grid">
+          <div class="ql-box-team-card">
+            <div class="ql-box-team-hdr"><span>${esc(g.awayTeam)} (AWAY ACTUAL)</span><span style="color:var(--gold);">${actual.awayPts} pts</span></div>
+            <div class="ql-box-stat-grid">
+              ${pickStats(tsA).map(([k, v]) => `<div class="ql-box-stat-cell"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join("")}
+            </div>
+          </div>
+          <div class="ql-box-team-card">
+            <div class="ql-box-team-hdr"><span>${esc(g.homeTeam)} (HOME ACTUAL)</span><span style="color:var(--gold);">${actual.homePts} pts</span></div>
+            <div class="ql-box-stat-grid">
+              ${pickStats(tsH).map(([k, v]) => `<div class="ql-box-stat-cell"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const origProps = (origEval && Array.isArray(origEval.topProps)) ? origEval.topProps : [];
+      const scenProps = (userEval && Array.isArray(userEval.topProps)) ? userEval.topProps : [];
+      const crossRows = [];
+
+      scenProps.forEach((sp, idx) => {
+        const op = origProps.find(x => x.player === sp.player && x.lineStr === sp.lineStr) || origProps[idx] || sp;
+        const matched = matchPropToActualStat(sp, box, isCbb);
+        const origNum = parseFloat(op.projStr);
+        const scenNum = parseFloat(sp.projStr);
+        if (matched) {
+          const dPre = Number.isFinite(origNum) ? (matched.actualVal - origNum) : null;
+          const dScen = Number.isFinite(scenNum) ? (matched.actualVal - scenNum) : null;
+          const inTol = dScen !== null && Math.abs(dScen) <= matched.tol;
+          const tighter = (dPre !== null && dScen !== null && Math.abs(dScen) < Math.abs(dPre));
+          crossRows.push(`
+            <tr>
+              <td><strong>${esc(sp.team)} ${esc(sp.player)}</strong><div style="font-size:9.5px; color:var(--text-3);">${esc(sp.lineStr)}</div></td>
+              <td>${esc(op.projStr)}</td>
+              <td style="color:var(--gold); font-weight:800;">${esc(sp.projStr)}</td>
+              <td style="color:var(--cyan); font-weight:800;">${matched.actualVal} ${esc(matched.unit)}</td>
+              <td>
+                <span style="color:${inTol ? "var(--emerald)" : "var(--text-2)"};">${dScen !== null ? fmtSigned(dScen, 1) : "--"}</span>
+                ${matched.propOutcome ? `<span class="ql-tol-pill ${matched.propOutcome === "HIT" ? "is-hit" : (matched.propOutcome === "PUSH" ? "is-gold" : "is-miss")}">${matched.propOutcome}</span>` : ""}
+                <span class="ql-tol-pill ${inTol ? "is-hit" : (tighter ? "is-cyan" : "is-gold")}">${inTol ? "IN TOL" : (tighter ? "CLOSER" : "DRIFT")}</span>
+              </td>
+            </tr>
+          `);
+        }
+      });
+
+      const playerSection = crossRows.length > 0 ? `
+        <div class="ql-table-scroll">
+          <table class="pf-table">
+            <thead>
+              <tr>
+                <th>Player &amp; Receipt Line</th>
+                <th>Pre-Game Proj</th>
+                <th>${isSnapped ? "Actual-Script Proj" : "Scenario Proj"}</th>
+                <th>Final Box</th>
+                <th>Delta &amp; Audit</th>
+              </tr>
+            </thead>
+            <tbody>${crossRows.join("")}</tbody>
+          </table>
+        </div>
+      ` : (box.leaders && box.leaders.length > 0 ? `
+        <div>
+          <div class="mono" style="font-size:10px; font-weight:800; color:var(--gold); margin-bottom:5px;">COMPLETED GAME BOX-SCORE LEADERS (ESPN VERIFIED)</div>
+          <div class="ql-stat-rows">
+            ${box.leaders.map(ld => `<div class="ql-srow"><span><strong>${esc(ld.team)} ${esc(ld.name)}</strong> ${ld.pos ? `(${esc(ld.pos)})` : ""}</span><strong style="color:var(--cyan);">${esc(ld.summary)}</strong></div>`).join("")}
+          </div>
+        </div>
+      ` : "");
+
+      innerHTML = `<div class="ql-box-wrap">${teamGrid}${playerSection}</div>`;
+    }
+
+    return `
+      <div class="ql-panel" id="ql-sc-boxref-slot">
+        <div class="ql-panel-head has-tip" data-tip-key="ql_tip_sc_boxref" data-tip-tap="1">
+          <span>FINAL BOX-SCORE &amp; RECEIPT CROSS-REFERENCE <span class="tip-hint">ⓘ</span></span>
+          <div class="chip-group">
+            ${box && box.espnId ? `<span class="badge b-smash">ESPN #${esc(box.espnId)}</span>` : ""}
+            <button type="button" class="chip" style="padding:1px 7px; font-size:10px;" onclick="window.DixPixQuantLab.syncActiveBoxScore('${esc(g.key)}')">${isPending ? "Syncing..." : (box && box.status === "ok" ? "Re-Sync Box" : "Sync Final Box Score")}</button>
+          </div>
+        </div>
+        ${innerHTML}
+      </div>
+    `;
+  }
+
+  // =========================================================================
   // 4. CALIBRATION & RELIABILITY COMPUTATION
   // =========================================================================
   function computeLiveCalibration(receipts, sportFilter = "ALL", marketFilter = "ALL") {
@@ -1076,10 +1629,11 @@
   // =========================================================================
   // 6. SVG CHART BUILDERS (NATIVE WIN98 DARK MATTE, ZERO DEPENDENCIES)
   // =========================================================================
-  function buildHistogramSvg(values, vegasVal, fairVal, titleLeft, titleRight, isMargin) {
+  function buildHistogramSvg(values, vegasVal, fairVal, titleLeft, titleRight, isMargin, actualVal = null) {
     const W = 520, H = 165, padL = 36, padR = 14, padT = 18, padB = 26;
-    const minV = isMargin ? -36 : Math.floor(Math.min(vegasVal, fairVal) - 28);
-    const maxV = isMargin ? 36 : Math.ceil(Math.max(vegasVal, fairVal) + 28);
+    const hasAct = (actualVal !== null && actualVal !== undefined && Number.isFinite(Number(actualVal)));
+    const minV = isMargin ? Math.min(-36, hasAct ? Math.floor(Number(actualVal) - 4) : -36) : Math.floor(Math.min(vegasVal, fairVal, hasAct ? Number(actualVal) : vegasVal) - 24);
+    const maxV = isMargin ? Math.max(36, hasAct ? Math.ceil(Number(actualVal) + 4) : 36) : Math.ceil(Math.max(vegasVal, fairVal, hasAct ? Number(actualVal) : vegasVal) + 24);
     const nBins = 24;
     const step = (maxV - minV) / nBins;
     const counts = new Array(nBins).fill(0);
@@ -1122,12 +1676,14 @@
         <text x="${Math.min(W - 46, Math.max(padL + 26, xV)).toFixed(1)}" y="12" fill="#d6b45a" font-size="8.5" font-family="Consolas, monospace" text-anchor="middle">Vegas</text>
         <line x1="${xF.toFixed(1)}" y1="${padT}" x2="${xF.toFixed(1)}" y2="${H - padB}" stroke="#5fb8c4" stroke-width="1.8" />
         <text x="${Math.min(W - 46, Math.max(padL + 26, xF)).toFixed(1)}" y="${(padT + 10)}" fill="#5fb8c4" font-size="8.5" font-family="Consolas, monospace" text-anchor="middle">DixPix</text>
+        ${hasAct ? `<line x1="${xOf(Number(actualVal)).toFixed(1)}" y1="${padT}" x2="${xOf(Number(actualVal)).toFixed(1)}" y2="${H - padB}" stroke="#ef4444" stroke-width="2.2" />
+        <text x="${Math.min(W - 46, Math.max(padL + 28, xOf(Number(actualVal)))).toFixed(1)}" y="${(padT + 20)}" fill="#ef4444" font-size="8.5" font-weight="bold" font-family="Consolas, monospace" text-anchor="middle">ACTUAL ${isMargin ? fmtSigned(Number(actualVal), 0) : Math.round(Number(actualVal))}</text>` : ""}
         ${ticks}
       </svg>
     `;
   }
 
-  function buildCoverCdfSvg(sim, vegasHomeSpread, selectedHomeLine, homeCode) {
+  function buildCoverCdfSvg(sim, vegasHomeSpread, selectedHomeLine, homeCode, actualHomeSpread = null) {
     const W = 520, H = 155, padL = 38, padR = 14, padT = 16, padB = 26;
     const minL = Math.round(vegasHomeSpread - 12);
     const maxL = Math.round(vegasHomeSpread + 12);
@@ -1160,6 +1716,8 @@
         <polyline points="${poly}" fill="none" stroke="#5fb8c4" stroke-width="2" />
         <line x1="${xSel.toFixed(1)}" y1="${padT}" x2="${xSel.toFixed(1)}" y2="${H - padB}" stroke="#d6b45a" stroke-width="1.2" stroke-dasharray="3 2" />
         <rect x="${(xSel - 3.5).toFixed(1)}" y="${(ySel - 3.5).toFixed(1)}" width="7" height="7" fill="#52c47a" stroke="#000" stroke-width="1" />
+        ${(actualHomeSpread !== null && actualHomeSpread !== undefined && Number.isFinite(Number(actualHomeSpread))) ? `<line x1="${xOf(Number(actualHomeSpread)).toFixed(1)}" y1="${padT}" x2="${xOf(Number(actualHomeSpread)).toFixed(1)}" y2="${H - padB}" stroke="#ef4444" stroke-width="1.8" />
+        <text x="${Math.min(W - 44, Math.max(padL + 28, xOf(Number(actualHomeSpread)))).toFixed(1)}" y="${padT + 9}" fill="#ef4444" font-size="8.2" font-weight="bold" font-family="Consolas, monospace" text-anchor="middle">ACTUAL</text>` : ""}
         ${xTicks}
       </svg>
     `;
@@ -1194,10 +1752,29 @@
   // =========================================================================
   // 7. VIEW A: PROBABILITY DISTRIBUTION EXPLORER (DOM-PRESERVING SLIDERS!)
   // =========================================================================
+  function getPoolForView(source, sportFilter, searchQuery = "") {
+    const q = String(searchQuery || "").trim().toLowerCase();
+    const raw = (source === "LEDGER") ? buildUnifiedLedgerReceipts() : buildUnifiedActiveGames();
+    return raw.filter(x => {
+      if (sportFilter !== "ALL" && x.sport !== sportFilter) return false;
+      if (q && !`${x.matchup} ${x.homeFullName} ${x.awayFullName} ${x.gameId} ${x.dateLabel || ""}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
   function getSelectablePoolForExplorer() {
-    const active = buildUnifiedActiveGames().filter(g => QLState.sportFilter === "ALL" || g.sport === QLState.sportFilter);
-    if (active.length > 0) return active;
-    return buildUnifiedLedgerReceipts().filter(r => QLState.sportFilter === "ALL" || r.sport === QLState.sportFilter).slice(0, 30);
+    return getPoolForView(QLState.probSource, QLState.sportFilter, QLState.probSearch);
+  }
+
+  function getSelectablePoolForScenario() {
+    return getPoolForView(QLState.scSource, QLState.scSport, QLState.scSearch);
+  }
+
+  function calcEmpiricalPctile(arr, val) {
+    if (!arr || !arr.length || !Number.isFinite(Number(val))) return null;
+    let le = 0;
+    for (let i = 0; i < arr.length; i++) if (arr[i] <= val) le++;
+    return Math.round((le / arr.length) * 100);
   }
 
   function buildProbSpreadStatsHTML(sim, selSpread, spOdds) {
@@ -1247,14 +1824,23 @@
     if (spStatsEl) spStatsEl.innerHTML = buildProbSpreadStatsHTML(sim, selSpread, spOdds);
     if (totValEl) totValEl.textContent = `${isUnder ? "Under" : "Over"} ${selTot.toFixed(1)}`;
     if (totStatsEl) totStatsEl.innerHTML = buildProbTotalStatsHTML(sim, selTot, totOdds, isUnder);
-    if (cdfEl) cdfEl.innerHTML = buildCoverCdfSvg(sim, g.vegasHomeSpread, selSpread, g.homeTeam);
+    const actObj = parseActualFinalScore(g);
+    if (cdfEl) cdfEl.innerHTML = buildCoverCdfSvg(sim, g.vegasHomeSpread, selSpread, g.homeTeam, actObj.hasFinal ? actObj.actualHomeSpread : null);
   }
 
   function renderProbExplorer() {
     registerStaticQuantTips();
     const host = document.getElementById("ql-prob-root");
     if (!host) return;
-    const pool = getSelectablePoolForExplorer();
+    let pool = getSelectablePoolForExplorer();
+    if (pool.length === 0 && QLState.probSource === "ACTIVE" && !QLState.probSearch) {
+      const fallbackLedger = getPoolForView("LEDGER", QLState.sportFilter, "");
+      if (fallbackLedger.length > 0) {
+        QLState.probSource = "LEDGER";
+        pool = fallbackLedger;
+      }
+    }
+    const isLedger = (QLState.probSource === "LEDGER");
     const receipts = buildUnifiedLedgerReceipts();
     let g = pool.find(x => x.key === QLState.selectedGameKey) || pool[0] || null;
     if (g && QLState.selectedGameKey !== g.key) {
@@ -1271,7 +1857,21 @@
     const cal = computeLiveCalibration(receipts, QLState.calSport, QLState.calMarket);
 
     if (!g) {
-      host.innerHTML = `<div class="empty-state">No active or archived games available yet.</div>`;
+      host.innerHTML = `
+        <div class="ql-win">
+          <div class="ql-titlebar"><span>PROBABILITY DISTRIBUTION EXPLORER</span></div>
+          <div class="ql-body">
+            <div class="ql-toolbar">
+              <div class="chip-group">
+                <button type="button" class="chip ${!isLedger ? "active" : ""}" onclick="window.DixPixQuantLab.setProbSource('ACTIVE')">Active Slate</button>
+                <button type="button" class="chip ${isLedger ? "active" : ""}" onclick="window.DixPixQuantLab.setProbSource('LEDGER')">Immutable Ledger</button>
+              </div>
+              <div class="chip-group">${spChips}</div>
+              <input type="text" class="search-input" placeholder="Search team / ID..." value="${esc(QLState.probSearch)}" oninput="window.DixPixQuantLab.setProbSearch(this.value)" />
+            </div>
+            <div class="empty-state">No games match this filter. Try switching between Active Slate and Immutable Ledger.</div>
+          </div>
+        </div>`;
       return;
     }
 
@@ -1291,8 +1891,30 @@
     QLState.probGameCache = g;
     QLState.probSimCache = sim;
 
-    const optsHTML = pool.map(x =>
-      `<option value="${esc(x.key)}" ${x.key === g.key ? "selected" : ""}>[${x.sport}] ${esc(x.matchup)} (${x.source === "ACTIVE" ? (x.kickoffShort || "Active") : (x.dateLabel || "Archived")})</option>`
+    const actual = parseActualFinalScore(g);
+    const actMarginPctile = actual.hasFinal ? calcEmpiricalPctile(sim.margins, actual.actualMargin) : null;
+    const actTotalPctile = actual.hasFinal ? calcEmpiricalPctile(sim.totals, actual.actualTotal) : null;
+    const inMarginEnv = actual.hasFinal && actual.actualMargin >= sim.marginP10 && actual.actualMargin <= sim.marginP90;
+    const inTotalEnv = actual.hasFinal && actual.actualTotal >= sim.totalP10 && actual.actualTotal <= sim.totalP90;
+    const spGrade = (g.spreadRecord && g.spreadRecord.result_tip) ? String(g.spreadRecord.result_tip).toUpperCase() : null;
+    const totGrade = (g.totalRecord && g.totalRecord.result_tip) ? String(g.totalRecord.result_tip).toUpperCase() : null;
+
+    const actualAuditBannerHTML = actual.hasFinal ? `
+      <div class="ql-actual-strip">
+        <div class="ql-actual-metrics">
+          <span class="badge b-gold">FINAL RECEIPT AUDIT</span>
+          <span class="ql-actual-pill">Final: <strong>${esc(actual.scoreText)}</strong></span>
+          <span class="ql-actual-pill">Margin: <strong>${fmtSigned(actual.actualMargin, 0)}</strong> (${actMarginPctile}th %ile · <span style="color:${inMarginEnv ? "var(--emerald)" : "var(--gold)"};">${inMarginEnv ? "IN P10-P90" : "TAIL"}</span>)</span>
+          <span class="ql-actual-pill">Total: <strong>${actual.actualTotal}</strong> (${actTotalPctile}th %ile · <span style="color:${inTotalEnv ? "var(--emerald)" : "var(--gold)"};">${inTotalEnv ? "IN P10-P90" : "TAIL"}</span>)</span>
+          ${spGrade ? `<span class="badge ${spGrade === "HIT" ? "b-smash" : (spGrade === "BLUE_BALLS" ? "b-blue" : "b-pass")}">SP: ${esc(spGrade)}</span>` : ""}
+          ${totGrade ? `<span class="badge ${totGrade === "HIT" ? "b-smash" : (totGrade === "BLUE_BALLS" ? "b-blue" : "b-pass")}">TOT: ${esc(totGrade)}</span>` : ""}
+        </div>
+        <button type="button" class="chip active-gold" style="padding:2px 9px; font-size:10.5px;" onclick="window.DixPixQuantLab.openGameIn('scenario_lab', '${esc(g.key)}', 'spread', '${g.source}', true)">Snap to Final in Scenario Lab &rarr;</button>
+      </div>
+    ` : "";
+
+    const optsHTML = pool.slice(0, 150).map(x =>
+      `<option value="${esc(x.key)}" ${x.key === g.key ? "selected" : ""}>[${x.sport}] ${esc(x.matchup)} (${x.source === "ACTIVE" ? (x.kickoffShort || "Active") : `${x.dateLabel || "Archived"} · ${x.status || "FINAL"}`})</option>`
     ).join("");
 
     host.innerHTML = `
@@ -1300,16 +1922,22 @@
         <div class="ql-titlebar">
           <span>PROBABILITY DISTRIBUTION EXPLORER // SEEDED CORRELATED JOINT MODEL (N=${SIM_N.toLocaleString()})</span>
           <div class="chip-group">
-            <button type="button" class="chip" style="padding:2px 8px; font-size:10.5px;" onclick="window.DixPixQuantLab.openGameIn('scenario_lab', '${esc(g.key)}')">Open in Scenario Lab &rarr;</button>
-            <button type="button" class="chip active-gold" style="padding:2px 8px; font-size:10.5px;" onclick="window.DixPixQuantLab.openGameIn('decision_inspector', '${esc(g.key)}')">Decision Inspector &rarr;</button>
+            <button type="button" class="chip" style="padding:2px 8px; font-size:10.5px;" onclick="window.DixPixQuantLab.openGameIn('scenario_lab', '${esc(g.key)}', 'spread', '${g.source}', ${actual.hasFinal ? "true" : "false"})">${actual.hasFinal ? "Snap Final in Scenario Lab" : "Open in Scenario Lab"} &rarr;</button>
+            <button type="button" class="chip active-gold" style="padding:2px 8px; font-size:10.5px;" onclick="window.DixPixQuantLab.openGameIn('decision_inspector', '${esc(g.key)}', 'spread', '${g.source}')">Decision Inspector &rarr;</button>
           </div>
         </div>
         <div class="ql-body">
           <div class="ql-toolbar">
+            <div class="chip-group">
+              <button type="button" class="chip ${!isLedger ? "active" : ""}" onclick="window.DixPixQuantLab.setProbSource('ACTIVE')">Active Slate</button>
+              <button type="button" class="chip ${isLedger ? "active" : ""}" onclick="window.DixPixQuantLab.setProbSource('LEDGER')">Immutable Ledger</button>
+            </div>
             <div class="chip-group">${spChips}</div>
-            <select class="search-select" style="flex:1; min-width:240px;" onchange="window.DixPixQuantLab.selectProbGame(this.value)">${optsHTML}</select>
-            <span class="badge b-cyan">${g.source === "ACTIVE" ? "LIVE SLATE" : "LOCKED ARCHIVE"} · ${esc(g.engineVersion || g.sport)}</span>
+            <input type="text" class="search-input" placeholder="Search team..." value="${esc(QLState.probSearch)}" oninput="window.DixPixQuantLab.setProbSearch(this.value)" />
+            <select class="search-select ql-game-select" onchange="window.DixPixQuantLab.selectProbGame(this.value)">${optsHTML}</select>
+            <span class="badge b-cyan">${g.source === "ACTIVE" ? "LIVE SLATE" : "LOCKED RECEIPT"} · ${esc(g.engineVersion || g.sport)}</span>
           </div>
+          ${actualAuditBannerHTML}
 
           <div class="ql-kpi-strip">
             <div class="ql-kpi has-tip" data-tip-key="ql_tip_pe_score" data-tip-tap="1"><div class="ql-kpi-k">EXPECTED SCORE <span class="tip-hint">ⓘ</span></div><div class="ql-kpi-v">${esc(g.awayTeam)} ${sim.meanAway} &ndash; ${esc(g.homeTeam)} ${sim.meanHome}</div><div class="ql-kpi-sub">Total ${sim.meanTotal} (P10–P90: ${sim.totalP10}–${sim.totalP90})</div></div>
@@ -1345,9 +1973,9 @@
           </div>
 
           <div class="ql-grid-2">
-            <div class="ql-chart-well">${buildHistogramSvg(sim.margins, g.vegasHomeSpread, g.fairHomeSpread, `SCORING MARGIN HISTOGRAM (${g.homeTeam} - ${g.awayTeam})`, `Green = ${g.homeTeam} Covers ${fmtSigned(g.vegasHomeSpread, 1)}`, true)}</div>
-            <div class="ql-chart-well">${buildHistogramSvg(sim.totals, g.vegasTotal, g.fairTotal, "COMBINED TOTAL DISTRIBUTION", `Green = Over ${g.vegasTotal.toFixed(1)}`, false)}</div>
-            <div class="ql-chart-well" id="ql-prob-cdf-well">${buildCoverCdfSvg(sim, g.vegasHomeSpread, selSpread, g.homeTeam)}</div>
+            <div class="ql-chart-well">${buildHistogramSvg(sim.margins, g.vegasHomeSpread, g.fairHomeSpread, `SCORING MARGIN HISTOGRAM (${g.homeTeam} - ${g.awayTeam})`, `Green = ${g.homeTeam} Covers ${fmtSigned(g.vegasHomeSpread, 1)}`, true, actual.hasFinal ? actual.actualMargin : null)}</div>
+            <div class="ql-chart-well">${buildHistogramSvg(sim.totals, g.vegasTotal, g.fairTotal, "COMBINED TOTAL DISTRIBUTION", `Green = Over ${g.vegasTotal.toFixed(1)}`, false, actual.hasFinal ? actual.actualTotal : null)}</div>
+            <div class="ql-chart-well" id="ql-prob-cdf-well">${buildCoverCdfSvg(sim, g.vegasHomeSpread, selSpread, g.homeTeam, actual.hasFinal ? actual.actualHomeSpread : null)}</div>
             <div class="ql-chart-well">
               <div class="ql-chart-head"><span>TOP SIMULATED SCORELINE MATRIX</span><span style="color:var(--text-3);">${g.sport === "NCAAB" ? "2-pt Score Bands" : "Exact Scorelines"}</span></div>
               <div class="ql-score-matrix">
@@ -1433,7 +2061,8 @@
       totalOverride: 0.0,
       expPhiOn: true,
       expFibOn: true,
-      expPlattOn: true
+      expPlattOn: true,
+      snappedActual: false
     };
   }
 
@@ -1478,8 +2107,11 @@
     const phiMult = sc.expPhiOn ? 1.0 : 0.92;
 
     const rawHomeMarginShift = (Number(sc.qbDeltaHome) + Number(sc.olDefDeltaHome)) * phiMult + hfaDiff - wxSpDelta - Number(sc.spreadOverride);
-    const scenHomeSpread = Number(clamp(g.fairHomeSpread - rawHomeMarginShift, -42, 42).toFixed(2));
-    const scenTotal = Number(clamp(g.fairTotal + wxTotDelta + paceTotDelta + qbTotDelta + Number(sc.totalOverride), isCbb ? 96 : 18, isCbb ? 210 : 94).toFixed(1));
+    const spLim = sc.snappedActual ? 70 : 42;
+    const totLo = sc.snappedActual ? (isCbb ? 60 : 0) : (isCbb ? 96 : 18);
+    const totHi = sc.snappedActual ? (isCbb ? 260 : 140) : (isCbb ? 210 : 94);
+    const scenHomeSpread = Number(clamp(g.fairHomeSpread - rawHomeMarginShift, -spLim, spLim).toFixed(2));
+    const scenTotal = Number(clamp(g.fairTotal + wxTotDelta + paceTotDelta + qbTotDelta + Number(sc.totalOverride), totLo, totHi).toFixed(1));
 
     const sim = simulateJointGame({
       seedId: `${g.gameId}|scen`,
@@ -1520,10 +2152,15 @@
     });
 
     let topProps = [];
-    if (typeof root.DixPixDaVinciEngine !== "undefined" && g.gameRecord) {
-      const fn = isCbb ? root.DixPixDaVinciEngine.buildHoopsGameScript : root.DixPixDaVinciEngine.buildFootballGameScript;
-      const script = fn(g.gameRecord, scenHomeSpread, scenTotal, "SCENARIO", null);
-      if (script && Array.isArray(script.props)) topProps = script.props.slice(0, 4);
+    if (typeof root.DixPixDaVinciEngine !== "undefined") {
+      try {
+        const gRec = buildScenarioGameRecord(g);
+        const fn = isCbb ? root.DixPixDaVinciEngine.buildHoopsGameScript : root.DixPixDaVinciEngine.buildFootballGameScript;
+        if (gRec && typeof fn === "function") {
+          const script = fn(gRec, scenHomeSpread, scenTotal, "SCENARIO", null);
+          if (script && Array.isArray(script.props)) topProps = script.props.slice(0, 6);
+        }
+      } catch (_) {}
     }
 
     return {
@@ -1561,23 +2198,35 @@
   }
 
   function buildScenarioCompareHTML(g, origEval, userEval, mktSim) {
+    const actual = parseActualFinalScore(g);
+    const hasAct = actual.hasFinal;
+    const isSnapped = Boolean(QLState.sc && QLState.sc.snappedActual);
+    const actHomeCover = hasAct ? (actual.actualMargin + g.vegasHomeSpread) : 0;
+    const actAtsStr = !hasAct ? "" : (actHomeCover > 0 ? `${g.homeTeam} COV` : (actHomeCover < 0 ? `${g.awayTeam} COV` : "PUSH"));
+    const actTotStr = !hasAct ? "" : (actual.actualTotal > g.vegasTotal ? `OVER (${actual.actualTotal})` : (actual.actualTotal < g.vegasTotal ? `UNDER (${actual.actualTotal})` : "PUSH"));
+    const spRecRes = (g.spreadRecord && g.spreadRecord.result_tip) ? String(g.spreadRecord.result_tip).toUpperCase() : "";
+    const totRecRes = (g.totalRecord && g.totalRecord.result_tip) ? String(g.totalRecord.result_tip).toUpperCase() : "";
+
     return `
       <div class="ql-panel-head has-tip" data-tip-key="ql_tip_sc_compare" data-tip-tap="1">
-        <span>BASELINE vs SCENARIO vs MARKET <span class="tip-hint">ⓘ</span></span>
-        <span class="badge ${userEval.verdict === "BET" ? "b-smash" : (userEval.verdict === "WATCH" ? "b-gold" : "b-pass")}">SCENARIO: ${userEval.verdict}</span>
+        <span>BASELINE vs SCENARIO vs MARKET${hasAct ? " vs ACTUAL" : ""} <span class="tip-hint">ⓘ</span></span>
+        <div class="chip-group">
+          ${isSnapped ? `<span class="badge b-smash">SNAPPED TO FINAL</span>` : ""}
+          <span class="badge ${userEval.verdict === "BET" ? "b-smash" : (userEval.verdict === "WATCH" ? "b-gold" : "b-pass")}">SCENARIO: ${userEval.verdict}</span>
+        </div>
       </div>
-      <div class="table-box">
+      <div class="table-box ql-table-scroll">
         <table class="pf-table">
-          <thead><tr><th>Measurement</th><th>Original</th><th>Scenario</th><th>Market</th></tr></thead>
+          <thead><tr><th>Measurement</th><th>Original</th><th>Scenario</th><th>Market</th>${hasAct ? `<th style="color:var(--emerald);">Actual</th>` : ""}</tr></thead>
           <tbody>
-            <tr><td>${esc(g.homeTeam)} Proj Score</td><td>${origEval.sim.meanHome}</td><td style="color:var(--gold); font-weight:800;">${userEval.sim.meanHome}</td><td>${mktSim.meanHome}</td></tr>
-            <tr><td>${esc(g.awayTeam)} Proj Score</td><td>${origEval.sim.meanAway}</td><td style="color:var(--gold); font-weight:800;">${userEval.sim.meanAway}</td><td>${mktSim.meanAway}</td></tr>
-            <tr><td>Combined Total</td><td>${origEval.scenTotal.toFixed(1)}</td><td style="color:var(--cyan); font-weight:800;">${userEval.scenTotal.toFixed(1)}</td><td>${g.vegasTotal.toFixed(1)}</td></tr>
-            <tr><td>Fair ${esc(g.homeTeam)} Spread</td><td>${fmtSigned(origEval.scenHomeSpread, 1)}</td><td style="color:var(--gold); font-weight:800;">${fmtSigned(userEval.scenHomeSpread, 1)}</td><td>${fmtSigned(g.vegasHomeSpread, 1)}</td></tr>
-            <tr><td>${esc(g.homeTeam)} Win %</td><td>${origEval.sim.homeWinPct}%</td><td style="font-weight:800;">${userEval.sim.homeWinPct}%</td><td>${mktSim.homeWinPct}%</td></tr>
-            <tr><td>Spread Cover % (Pick)</td><td>${(origEval.pickSpProbCal * 100).toFixed(1)}%</td><td style="color:var(--emerald); font-weight:800;">${(userEval.pickSpProbCal * 100).toFixed(1)}%</td><td>50.0%</td></tr>
-            <tr><td>Spread EV% (-110)</td><td>${fmtSigned(origEval.spEv.evPct, 1)}%</td><td style="color:${userEval.spEv.evPct >= 0 ? "var(--emerald)" : "var(--red)"}; font-weight:800;">${fmtSigned(userEval.spEv.evPct, 1)}%</td><td>-4.5%</td></tr>
-            <tr><td>Total EV% (${userEval.isUnder ? "U" : "O"} ${g.vegasTotal})</td><td>${fmtSigned(origEval.totEv.evPct, 1)}%</td><td style="color:${userEval.totEv.evPct >= 0 ? "var(--emerald)" : "var(--red)"}; font-weight:800;">${fmtSigned(userEval.totEv.evPct, 1)}%</td><td>-4.5%</td></tr>
+            <tr><td>${esc(g.homeTeam)} Score</td><td>${origEval.sim.meanHome}</td><td style="color:var(--gold); font-weight:800;">${isSnapped && hasAct ? actual.homePts : userEval.sim.meanHome}</td><td>${mktSim.meanHome}</td>${hasAct ? `<td style="color:var(--emerald); font-weight:800;">${actual.homePts}</td>` : ""}</tr>
+            <tr><td>${esc(g.awayTeam)} Score</td><td>${origEval.sim.meanAway}</td><td style="color:var(--gold); font-weight:800;">${isSnapped && hasAct ? actual.awayPts : userEval.sim.meanAway}</td><td>${mktSim.meanAway}</td>${hasAct ? `<td style="color:var(--emerald); font-weight:800;">${actual.awayPts}</td>` : ""}</tr>
+            <tr><td>Combined Total</td><td>${origEval.scenTotal.toFixed(1)}</td><td style="color:var(--cyan); font-weight:800;">${userEval.scenTotal.toFixed(1)}</td><td>${g.vegasTotal.toFixed(1)}</td>${hasAct ? `<td style="color:var(--emerald); font-weight:800;">${actual.actualTotal}</td>` : ""}</tr>
+            <tr><td>${esc(g.homeTeam)} Spread / Margin</td><td>${fmtSigned(origEval.scenHomeSpread, 1)}</td><td style="color:var(--gold); font-weight:800;">${fmtSigned(userEval.scenHomeSpread, 1)}</td><td>${fmtSigned(g.vegasHomeSpread, 1)}</td>${hasAct ? `<td style="color:var(--emerald); font-weight:800;">${fmtSigned(actual.actualHomeSpread, 0)} (${fmtSigned(actual.actualMargin, 0)}m)</td>` : ""}</tr>
+            <tr><td>${esc(g.homeTeam)} Win %</td><td>${origEval.sim.homeWinPct}%</td><td style="font-weight:800;">${userEval.sim.homeWinPct}%</td><td>${mktSim.homeWinPct}%</td>${hasAct ? `<td>${actual.actualMargin > 0 ? "100% (W)" : (actual.actualMargin < 0 ? "0% (L)" : "TIE")}</td>` : ""}</tr>
+            <tr><td>Spread Cover % (Pick)</td><td>${(origEval.pickSpProbCal * 100).toFixed(1)}%</td><td style="color:var(--emerald); font-weight:800;">${(userEval.pickSpProbCal * 100).toFixed(1)}%</td><td>50.0%</td>${hasAct ? `<td style="color:var(--cyan); font-weight:700;">${esc(actAtsStr)}</td>` : ""}</tr>
+            <tr><td>Spread EV% (-110)</td><td>${fmtSigned(origEval.spEv.evPct, 1)}%</td><td style="color:${userEval.spEv.evPct >= 0 ? "var(--emerald)" : "var(--red)"}; font-weight:800;">${fmtSigned(userEval.spEv.evPct, 1)}%</td><td>-4.5%</td>${hasAct ? `<td style="color:${spRecRes === "HIT" ? "var(--emerald)" : (spRecRes === "BLUE_BALLS" ? "var(--blue)" : "var(--red)")}; font-weight:800;">${esc(spRecRes || "--")}</td>` : ""}</tr>
+            <tr><td>Total EV% (${userEval.isUnder ? "U" : "O"} ${g.vegasTotal})</td><td>${fmtSigned(origEval.totEv.evPct, 1)}%</td><td style="color:${userEval.totEv.evPct >= 0 ? "var(--emerald)" : "var(--red)"}; font-weight:800;">${fmtSigned(userEval.totEv.evPct, 1)}%</td><td>-4.5%</td>${hasAct ? `<td style="color:${totRecRes === "HIT" ? "var(--emerald)" : (totRecRes === "BLUE_BALLS" ? "var(--blue)" : "var(--red)")}; font-weight:800;">${esc(totRecRes || actTotStr)}</td>` : ""}</tr>
           </tbody>
         </table>
       </div>
@@ -1585,7 +2234,7 @@
         <div style="margin-top:8px;">
           <div class="mono has-tip" data-tip-key="ql_tip_sc_props" data-tip-tap="1" style="font-size:10px; font-weight:800; color:var(--cyan); margin-bottom:4px; display:inline-block;">SCENARIO-ADJUSTED PLAYER PROJECTIONS <span class="tip-hint">ⓘ</span></div>
           <div class="ql-stat-rows">
-            ${userEval.topProps.map(pr => `<div class="ql-srow"><span><strong>${esc(pr.team)} ${esc(pr.player)}</strong> (${esc(pr.lineStr)})</span><strong style="color:var(--gold);">Proj ${esc(pr.projStr)} · ${pr.hitPct}%</strong></div>`).join("")}
+            ${userEval.topProps.slice(0, 4).map(pr => `<div class="ql-srow"><span><strong>${esc(pr.team)} ${esc(pr.player)}</strong> (${esc(pr.lineStr)})</span><strong style="color:var(--gold);">Proj ${esc(pr.projStr)} · ${pr.hitPct}%</strong></div>`).join("")}
           </div>
         </div>
       ` : ""}
@@ -1642,21 +2291,57 @@
 
     const tornSlot = document.getElementById("ql-sc-tornado-slot");
     if (tornSlot) tornSlot.innerHTML = buildScenarioTornadoHTML(tornado);
+
+    const boxWrap = document.getElementById("ql-sc-boxref-host");
+    if (boxWrap) boxWrap.innerHTML = renderActualBoxScoreSection(g, origEval, userEval, Boolean(sc.snappedActual));
   }
 
   function renderScenarioLab() {
     registerStaticQuantTips();
     const host = document.getElementById("ql-scenario-root");
     if (!host) return;
-    const pool = getSelectablePoolForExplorer();
+    let pool = getSelectablePoolForScenario();
+    if (pool.length === 0 && QLState.scSource === "ACTIVE" && !QLState.scSearch) {
+      const fbLed = getPoolForView("LEDGER", QLState.scSport, "");
+      if (fbLed.length > 0) {
+        QLState.scSource = "LEDGER";
+        pool = fbLed;
+      }
+    }
+    const isLedger = (QLState.scSource === "LEDGER");
+    const scSportChips = ["ALL", "NFL", "NCAA", "NCAAB"].map(s =>
+      `<button type="button" class="chip ${QLState.scSport === s ? "active" : ""}" onclick="window.DixPixQuantLab.setScSport('${s}')">${s === "NCAA" ? "NCAAF" : s}</button>`
+    ).join("");
+
     let g = pool.find(x => x.key === (QLState.scGameKey || QLState.selectedGameKey)) || pool[0] || null;
     if (!g) {
-      host.innerHTML = `<div class="empty-state">No games loaded for Scenario Lab.</div>`;
+      host.innerHTML = `
+        <div class="ql-win">
+          <div class="ql-titlebar amber"><span>SCENARIO &amp; SENSITIVITY LABORATORY</span></div>
+          <div class="ql-body">
+            <div class="ql-toolbar">
+              <div class="chip-group">
+                <button type="button" class="chip ${!isLedger ? "active" : ""}" onclick="window.DixPixQuantLab.setScSource('ACTIVE')">Active Slate</button>
+                <button type="button" class="chip ${isLedger ? "active" : ""}" onclick="window.DixPixQuantLab.setScSource('LEDGER')">Immutable Ledger</button>
+              </div>
+              <div class="chip-group">${scSportChips}</div>
+              <input type="text" class="search-input" placeholder="Search team / ID..." value="${esc(QLState.scSearch)}" oninput="window.DixPixQuantLab.setScSearch(this.value)" />
+            </div>
+            <div class="empty-state">No games match this filter. Try switching between Active Slate and Immutable Ledger.</div>
+          </div>
+        </div>`;
       return;
     }
     if (QLState.scGameKey !== g.key || !QLState.sc) {
       QLState.scGameKey = g.key;
       QLState.sc = defaultScenarioForGame(g);
+    }
+
+    const actual = parseActualFinalScore(g);
+    if (actual.hasFinal && !QLState.boxCache[g.key] && !QLState.boxPending[g.key]) {
+      ensureEspnBoxScore(g, () => {
+        if (QLState.scGameKey === g.key) renderScenarioLab();
+      });
     }
 
     const baseSc = defaultScenarioForGame(g);
@@ -1672,16 +2357,34 @@
     const isCbb = (g.sport === "NCAAB");
     const sc = QLState.sc;
     const gameSaved = QLState.savedScenarios.filter(x => x.gameKey === g.key);
+    const spMaxRange = Math.max(15, Math.ceil(Math.abs(Number(sc.spreadOverride || 0)) + 4));
+    const totMaxRange = Math.max(15, Math.ceil(Math.abs(Number(sc.totalOverride || 0)) + 4));
 
-    const optsHTML = pool.map(x =>
-      `<option value="${esc(x.key)}" ${x.key === g.key ? "selected" : ""}>[${x.sport}] ${esc(x.matchup)}</option>`
+    const optsHTML = pool.slice(0, 150).map(x =>
+      `<option value="${esc(x.key)}" ${x.key === g.key ? "selected" : ""}>[${x.sport}] ${esc(x.matchup)} (${x.source === "ACTIVE" ? (x.kickoffShort || "Active") : `${x.dateLabel || "Archived"} · ${x.status || "FINAL"}`})</option>`
     ).join("");
+
+    const actualStripHTML = actual.hasFinal ? `
+      <div class="ql-actual-strip ${sc.snappedActual ? "is-snapped" : ""}">
+        <div class="ql-actual-metrics">
+          <span class="badge ${sc.snappedActual ? "b-smash" : "b-gold"}">${sc.snappedActual ? "SCENARIO LOCKED TO ACTUAL FINAL" : "COMPLETED RECEIPT AVAILABLE"}</span>
+          <span class="ql-actual-pill">Final: <strong>${esc(actual.scoreText)}</strong></span>
+          <span class="ql-actual-pill">Actual Margin: <strong>${fmtSigned(actual.actualMargin, 0)}</strong> (Sp ${fmtSigned(actual.actualHomeSpread, 0)})</span>
+          <span class="ql-actual-pill">Actual Total: <strong>${actual.actualTotal}</strong></span>
+        </div>
+        <div class="chip-group">
+          <button type="button" class="chip has-tip ${sc.snappedActual ? "active-smash" : "active-gold"}" data-tip-key="ql_tip_sc_snap_actual" style="padding:2px 9px; font-size:10.5px;" onclick="window.DixPixQuantLab.snapScenarioToActual()">${sc.snappedActual ? "Snapped to Actual Final" : "Snap to Actual Final"} <span class="tip-hint">ⓘ</span></button>
+          <button type="button" class="chip" style="padding:2px 8px; font-size:10.5px;" onclick="window.DixPixQuantLab.openGameIn('decision_inspector', '${esc(g.key)}', 'spread', '${g.source}')">Decision Inspector &rarr;</button>
+        </div>
+      </div>
+    ` : "";
 
     host.innerHTML = `
       <div class="ql-win">
         <div class="ql-titlebar amber">
           <span>SCENARIO &amp; SENSITIVITY LABORATORY // ISOLATED REAL-PHYSICS SIMULATOR (ZERO EFFECT ON OFFICIAL PICKS)</span>
           <div class="chip-group">
+            ${actual.hasFinal ? `<button type="button" class="chip ${sc.snappedActual ? "active-smash" : "active-gold"}" style="padding:2px 8px; font-size:10.5px;" onclick="window.DixPixQuantLab.snapScenarioToActual()">Snap to Actual Final</button>` : ""}
             <button type="button" class="chip" style="padding:2px 8px; font-size:10.5px;" onclick="window.DixPixQuantLab.resetScenario()">Restore Baseline</button>
             <button type="button" class="chip active-gold" style="padding:2px 8px; font-size:10.5px;" onclick="window.DixPixQuantLab.saveCurrentScenario()">Save Scenario</button>
             <button type="button" class="chip" style="padding:2px 8px; font-size:10.5px;" onclick="window.DixPixQuantLab.exportScenarioJson()">Export JSON</button>
@@ -1689,7 +2392,13 @@
         </div>
         <div class="ql-body">
           <div class="ql-toolbar">
-            <select class="search-select" style="flex:1; min-width:240px;" onchange="window.DixPixQuantLab.selectScenarioGame(this.value)">${optsHTML}</select>
+            <div class="chip-group">
+              <button type="button" class="chip ${!isLedger ? "active" : ""}" onclick="window.DixPixQuantLab.setScSource('ACTIVE')">Active Slate</button>
+              <button type="button" class="chip ${isLedger ? "active" : ""}" onclick="window.DixPixQuantLab.setScSource('LEDGER')">Immutable Ledger</button>
+            </div>
+            <div class="chip-group">${scSportChips}</div>
+            <input type="text" class="search-input" placeholder="Search team..." value="${esc(QLState.scSearch)}" oninput="window.DixPixQuantLab.setScSearch(this.value)" />
+            <select class="search-select ql-game-select" onchange="window.DixPixQuantLab.selectScenarioGame(this.value)">${optsHTML}</select>
             <div class="chip-group">
               <button type="button" class="chip has-tip ${sc.expPhiOn ? "active-weather" : ""}" data-tip-key="ql_tip_phi" onclick="window.DixPixQuantLab.toggleExpFlag('expPhiOn')">PHI/PI: ${sc.expPhiOn ? "ON" : "OFF"} <span class="tip-hint">ⓘ</span></button>
               <button type="button" class="chip has-tip ${sc.expFibOn ? "active-weather" : ""}" data-tip-key="ql_tip_fib" onclick="window.DixPixQuantLab.toggleExpFlag('expFibOn')">FIB BUFFER: ${sc.expFibOn ? "ON" : "OFF"} <span class="tip-hint">ⓘ</span></button>
@@ -1698,6 +2407,7 @@
               <button type="button" class="chip has-tip active-gold" data-tip-key="ql_tip_preset_full" onclick="window.DixPixQuantLab.applyExpPreset('full')">Full Geometric <span class="tip-hint">ⓘ</span></button>
             </div>
           </div>
+          ${actualStripHTML}
 
           <div class="ql-grid-2">
             <!-- LEFT: DOM-PRESERVED REAL-PHYSICS SCENARIO CONTROLS -->
@@ -1751,8 +2461,8 @@
                   <span ${tipAttr("ql_tip_sc_override")}>Direct Spread / Total Override <span class="tip-hint">ⓘ</span></span>
                   <strong id="ql-sc-val-ovr">${fmtSigned(sc.spreadOverride, 1)} sp / ${fmtSigned(sc.totalOverride, 1)} tot</strong>
                   <div style="display:flex; gap:6px;">
-                    <input type="range" class="dv-range" min="-15" max="15" step="0.5" value="${sc.spreadOverride}" oninput="window.DixPixQuantLab.updateSc('spreadOverride', this.value)" />
-                    <input type="range" class="dv-range" min="-15" max="15" step="0.5" value="${sc.totalOverride}" oninput="window.DixPixQuantLab.updateSc('totalOverride', this.value)" />
+                    <input type="range" class="dv-range" min="${-spMaxRange}" max="${spMaxRange}" step="0.5" value="${sc.spreadOverride}" oninput="window.DixPixQuantLab.updateSc('spreadOverride', this.value)" />
+                    <input type="range" class="dv-range" min="${-totMaxRange}" max="${totMaxRange}" step="0.5" value="${sc.totalOverride}" oninput="window.DixPixQuantLab.updateSc('totalOverride', this.value)" />
                   </div>
                 </div>
               </div>
@@ -1789,6 +2499,7 @@
               `}
             </div>
           </div>
+          <div id="ql-sc-boxref-host">${renderActualBoxScoreSection(g, origEval, userEval, Boolean(sc.snappedActual))}</div>
         </div>
       </div>
     `;
@@ -2015,9 +2726,21 @@
         ? (Number(clvPts) > 0.05 ? `Market moved TOWARD DixPix (${fmtSigned(clvPts, 1)} CLV)` : (Number(clvPts) < -0.05 ? `Market moved AWAY from DixPix (${fmtSigned(clvPts, 1)} CLV)` : "Market closed flat (0.0 CLV)"))
         : "Closing line unavailable in feed";
 
+      if (!QLState.boxCache[item.key] && !QLState.boxPending[item.key]) {
+        ensureEspnBoxScore(item, () => {
+          if (QLState.diSelectedId === item.key) renderDecisionInspector();
+        });
+      }
+      const diBox = renderActualBoxScoreSection(item, null, null, false);
       forensicHTML = `
         <div class="ql-panel" style="border-left:3px solid ${quadCol};">
-          <div class="ql-panel-head"><span>FORENSIC OUTCOME REVIEW (IMMUTABLE RECONSTRUCTION)</span><span class="badge ${resStr === "HIT" ? "b-smash" : (resStr === "BLUE_BALLS" ? "b-blue" : "b-pass")}">${esc(item.finalScore || "FINAL")} · ${esc(resStr)}</span></div>
+          <div class="ql-panel-head">
+            <span>FORENSIC OUTCOME REVIEW (IMMUTABLE RECONSTRUCTION)</span>
+            <div class="chip-group">
+              <span class="badge ${resStr === "HIT" ? "b-smash" : (resStr === "BLUE_BALLS" ? "b-blue" : "b-pass")}">${esc(item.finalScore || "FINAL")} · ${esc(resStr)}</span>
+              <button type="button" class="chip active-gold" style="padding:1px 7px; font-size:10px;" onclick="window.DixPixQuantLab.openGameIn('scenario_lab', '${esc(item.key)}', '${esc(mk)}', 'LEDGER', true)">Snap to Final in Scenario Lab &rarr;</button>
+            </div>
+          </div>
           <div class="ql-stat-rows">
             <div class="ql-srow"><span>Process vs. Outcome Classification</span><strong style="color:${quadCol};">${quadLabel}</strong></div>
             <div class="ql-srow"><span>Closing Line Movement (CLV)</span><strong>${esc(clvRead)}</strong></div>
@@ -2025,6 +2748,7 @@
           </div>
           <div class="mono" style="font-size:10px; color:var(--text-3); margin-top:6px;">Historical receipts are immutable — current stats never rewrite locked pre-start snapshots.</div>
         </div>
+        ${diBox}
       `;
     }
 
@@ -2033,8 +2757,8 @@
         <div class="ql-titlebar">
           <span>FORENSIC DECISION INSPECTOR // AUDITABLE EVIDENCE &amp; PROVENANCE</span>
           <div class="chip-group">
-            <button type="button" class="chip" style="padding:2px 8px; font-size:10.5px;" onclick="window.DixPixQuantLab.openGameIn('prob_explorer', '${esc(item.key)}')">Prob Explorer &rarr;</button>
-            <button type="button" class="chip" style="padding:2px 8px; font-size:10.5px;" onclick="window.DixPixQuantLab.openGameIn('scenario_lab', '${esc(item.key)}')">Scenario Lab &rarr;</button>
+            <button type="button" class="chip" style="padding:2px 8px; font-size:10.5px;" onclick="window.DixPixQuantLab.openGameIn('prob_explorer', '${esc(item.key)}', '${esc(mk)}', '${item.source}')">Prob Explorer &rarr;</button>
+            <button type="button" class="chip active-gold" style="padding:2px 8px; font-size:10.5px;" onclick="window.DixPixQuantLab.openGameIn('scenario_lab', '${esc(item.key)}', '${esc(mk)}', '${item.source}', ${item.status === "FINAL" ? "true" : "false"})">${item.status === "FINAL" ? "Snap Final in Scenario Lab" : "Scenario Lab"} &rarr;</button>
           </div>
         </div>
         <div class="ql-body">
@@ -2050,7 +2774,7 @@
               ${["spread", "total", "moneyline"].map(m => `<button type="button" class="chip ${mk === m ? "active-weather" : ""}" onclick="window.DixPixQuantLab.setDiMarket('${m}')">${m.toUpperCase()}</button>`).join("")}
             </div>
             <input type="text" class="search-input" placeholder="Search team / ID..." value="${esc(QLState.diSearch)}" oninput="window.DixPixQuantLab.setDiSearch(this.value)" />
-            <select class="search-select" style="flex:1; min-width:240px;" onchange="window.DixPixQuantLab.selectDiItem(this.value)">${optsHTML}</select>
+            <select class="search-select ql-game-select" onchange="window.DixPixQuantLab.selectDiItem(this.value)">${optsHTML}</select>
           </div>
 
           <div class="ql-audit-banner">
@@ -2125,18 +2849,78 @@
     });
   }
 
+  function syncMobileQuantNav(viewName) {
+    document.querySelectorAll("#mobile-quant-bar .mob-ql-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-view") === viewName);
+    });
+  }
+
+  function injectDossierReceiptAuditBar() {
+    const drawer = document.getElementById("dossier-drawer");
+    const foot = document.getElementById("dossier-drawer-foot");
+    const titleEl = document.getElementById("dossier-drawer-title");
+    if (!drawer || !foot || !drawer.classList.contains("open")) return;
+    const titleTxt = String((titleEl && titleEl.textContent) || "");
+    const mMatchup = titleTxt.match(/([A-Z0-9&'.]{2,8})\s*@\s*([A-Z0-9&'.]{2,8})/i);
+    if (!mMatchup) return;
+    const ac = normAbbr(mMatchup[1]);
+    const hc = normAbbr(mMatchup[2]);
+    const sig = `${ac}@${hc}`;
+    const existing = document.getElementById("ql-dossier-audit-bar");
+    if (existing && existing.getAttribute("data-sig") === sig) return;
+    if (existing) existing.remove();
+
+    const ledgerPool = buildUnifiedLedgerReceipts();
+    const activePool = buildUnifiedActiveGames();
+    const hitLed = ledgerPool.find(x => normAbbr(x.awayTeam) === ac && normAbbr(x.homeTeam) === hc);
+    const hitAct = activePool.find(x => normAbbr(x.awayTeam) === ac && normAbbr(x.homeTeam) === hc);
+    const hit = hitLed || hitAct;
+    if (!hit) return;
+
+    const act = parseActualFinalScore(hit);
+    const bar = document.createElement("div");
+    bar.id = "ql-dossier-audit-bar";
+    bar.className = "ql-dossier-audit-bar";
+    bar.setAttribute("data-sig", sig);
+    bar.innerHTML = `
+      <span class="mono" style="font-size:10px; font-weight:800; color:var(--gold);">${act.hasFinal ? "RECEIPT SELF-AUDIT:" : "QUANT LAB:"}</span>
+      <div class="chip-group">
+        <button type="button" class="chip" style="padding:2px 7px; font-size:10px;" onclick="window.DixPixQuantLab.openGameIn('prob_explorer', '${esc(hit.key)}', 'spread', '${hit.source}')">Prob</button>
+        <button type="button" class="chip active-gold" style="padding:2px 7px; font-size:10px;" onclick="window.DixPixQuantLab.openGameIn('scenario_lab', '${esc(hit.key)}', 'spread', '${hit.source}', ${act.hasFinal ? "true" : "false"})">${act.hasFinal ? "Scenario (Snap Final)" : "Scenario"}</button>
+        <button type="button" class="chip" style="padding:2px 7px; font-size:10px;" onclick="window.DixPixQuantLab.openGameIn('decision_inspector', '${esc(hit.key)}', 'spread', '${hit.source}')">Inspector</button>
+      </div>
+    `;
+    foot.insertBefore(bar, foot.firstChild);
+  }
+
+  function observeDossierDrawer() {
+    const drawer = document.getElementById("dossier-drawer");
+    if (!drawer || drawer._qlObserved) return;
+    drawer._qlObserved = true;
+    const mo = new MutationObserver(() => {
+      if (drawer.classList.contains("open")) {
+        hydrateData(false).then(injectDossierReceiptAuditBar);
+      }
+    });
+    mo.observe(drawer, { attributes: true, attributeFilter: ["class"], childList: true, subtree: true });
+  }
+
   function wrapNavigation() {
     if (typeof root.setAppView === "function" && !root._qlWrappedView) {
       root._qlWrappedView = true;
       const origSetView = root.setAppView;
       root.setAppView = function (viewName) {
         origSetView.apply(this, arguments);
+        syncMobileQuantNav(viewName);
         const isQl = (viewName === "prob_explorer" || viewName === "scenario_lab" || viewName === "decision_inspector");
         if (isQl) {
           const pBar = document.getElementById("picks-filter-bar");
           const hBar = document.getElementById("hoops-filter-bar");
           if (pBar) pBar.style.display = "none";
           if (hBar) hBar.style.display = "none";
+          if (typeof window !== "undefined" && window.innerWidth <= 768) {
+            try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (_) {}
+          }
           hydrateData(false).then(() => {
             if (viewName === "prob_explorer") renderProbExplorer();
             else if (viewName === "scenario_lab") renderScenarioLab();
@@ -2169,11 +2953,11 @@
   }
 
   root.DixPixQuantLab = {
-    version: "v1.2_smooth_sliders_hover_tips",
+    version: "v1.3_receipt_self_audit_mobile_sync",
     simulateJointGame,
     computeLiveCalibration,
     evaluateLayer5Decision,
-    openGameIn(viewName, keyOrId, marketHint = "spread", sourceHint = "ACTIVE") {
+    openGameIn(viewName, keyOrId, marketHint = "spread", sourceHint = "ACTIVE", autoSnapFinal = false) {
       hydrateData(false).then(() => {
         let resolvedKey = keyOrId;
         if (keyOrId && !String(keyOrId).includes(":")) {
@@ -2181,6 +2965,18 @@
           const hit = pool.find(x => x.gameId === keyOrId);
           if (hit) resolvedKey = hit.key;
         }
+        const isLed = (sourceHint === "LEDGER" || String(resolvedKey || "").startsWith("LEDGER:"));
+        const src = isLed ? "LEDGER" : "ACTIVE";
+        QLState.probSource = src;
+        QLState.scSource = src;
+        QLState.diSource = src;
+        QLState.sportFilter = "ALL";
+        QLState.scSport = "ALL";
+        QLState.diSport = "ALL";
+        QLState.probSearch = "";
+        QLState.scSearch = "";
+        QLState.diSearch = "";
+
         if (resolvedKey) {
           QLState.selectedGameKey = resolvedKey;
           QLState.scGameKey = resolvedKey;
@@ -2188,15 +2984,18 @@
           QLState.probSpreadLine = null;
           QLState.probTotalLine = null;
           QLState.diSelectedId = resolvedKey;
-          if (String(resolvedKey).startsWith("LEDGER:")) QLState.diSource = "LEDGER";
-          else if (String(resolvedKey).startsWith("LIVE:")) QLState.diSource = "ACTIVE";
         }
         if (marketHint) QLState.diMarket = marketHint;
         if (typeof root.closeAllOverlays === "function") root.closeAllOverlays();
         if (typeof root.setAppView === "function") root.setAppView(viewName);
+        if (autoSnapFinal && viewName === "scenario_lab") {
+          setTimeout(() => { root.DixPixQuantLab.snapScenarioToActual(); }, 40);
+        }
       });
     },
+    setProbSource(src) { QLState.probSource = src; QLState.selectedGameKey = null; QLState.probSpreadLine = null; QLState.probTotalLine = null; renderProbExplorer(); },
     setProbSport(s) { QLState.sportFilter = s; QLState.selectedGameKey = null; QLState.probSpreadLine = null; QLState.probTotalLine = null; renderProbExplorer(); },
+    setProbSearch(v) { QLState.probSearch = String(v || ""); QLState.selectedGameKey = null; renderProbExplorer(); },
     selectProbGame(k) { QLState.selectedGameKey = k; QLState.probSpreadLine = null; QLState.probTotalLine = null; renderProbExplorer(); },
     setProbSpread(v) { QLState.probSpreadLine = parseFloat(v); scheduleProbPatch(); },
     setProbSpreadOdds(v) { QLState.probSpreadOdds = parseInt(v, 10) || -110; scheduleProbPatch(); },
@@ -2205,9 +3004,46 @@
     setProbTotalDir(d) { QLState.probTotalDir = (d === "U") ? "U" : "O"; renderProbExplorer(); },
     setCalFilter(kind, val) { if (kind === "sport") QLState.calSport = val; else QLState.calMarket = val; renderProbExplorer(); },
 
+    setScSource(src) { QLState.scSource = src; QLState.scGameKey = null; QLState.sc = null; renderScenarioLab(); },
+    setScSport(s) { QLState.scSport = s; QLState.scGameKey = null; QLState.sc = null; renderScenarioLab(); },
+    setScSearch(v) { QLState.scSearch = String(v || ""); QLState.scGameKey = null; QLState.sc = null; renderScenarioLab(); },
     selectScenarioGame(k) { QLState.scGameKey = k; QLState.sc = null; renderScenarioLab(); },
+    snapScenarioToActual() {
+      const pool = getSelectablePoolForScenario();
+      const g = pool.find(x => x.key === QLState.scGameKey) || QLState.scGameCache;
+      if (!g) return;
+      const actual = parseActualFinalScore(g);
+      if (!actual.hasFinal) return;
+      const baseSc = defaultScenarioForGame(g);
+      baseSc.spreadOverride = Number((actual.actualHomeSpread - g.fairHomeSpread).toFixed(2));
+      baseSc.totalOverride = Number((actual.actualTotal - g.fairTotal).toFixed(1));
+      baseSc.snappedActual = true;
+      QLState.sc = baseSc;
+      if (!QLState.boxCache[g.key] && !QLState.boxPending[g.key]) {
+        ensureEspnBoxScore(g, () => {
+          if (QLState.scGameKey === g.key) renderScenarioLab();
+        });
+      }
+      renderScenarioLab();
+    },
+    syncActiveBoxScore(explicitKey) {
+      const allItems = buildUnifiedLedgerReceipts().concat(buildUnifiedActiveGames());
+      const g = (explicitKey && allItems.find(x => x.key === explicitKey))
+        || QLState.scGameCache
+        || allItems.find(x => x.key === QLState.diSelectedId);
+      if (!g) return;
+      delete QLState.boxCache[g.key];
+      try { sessionStorage.removeItem(`dixpix_espn_box_v1:${g.key}`); } catch (_) {}
+      ensureEspnBoxScore(g, () => {
+        if (QLState.scGameKey === g.key) renderScenarioLab();
+        if (QLState.diSelectedId === g.key) renderDecisionInspector();
+      });
+      if (QLState.scGameKey === g.key) renderScenarioLab();
+      if (QLState.diSelectedId === g.key) renderDecisionInspector();
+    },
     updateSc(field, val) {
       if (!QLState.sc) return;
+      QLState.sc.snappedActual = false;
       if (field === "isDome") QLState.sc.isDome = Boolean(val);
       else if (field === "sightline") QLState.sc.sightline = String(val);
       else QLState.sc[field] = parseFloat(val) || 0;
@@ -2222,7 +3058,7 @@
     },
     resetScenario() { QLState.sc = null; renderScenarioLab(); },
     saveCurrentScenario() {
-      const pool = getSelectablePoolForExplorer();
+      const pool = getSelectablePoolForScenario();
       const g = pool.find(x => x.key === QLState.scGameKey);
       if (!g || !QLState.sc) return;
       const name = prompt("Name this scenario:", `${g.matchup} Scenario #${QLState.savedScenarios.length + 1}`);
@@ -2252,7 +3088,7 @@
       renderScenarioLab();
     },
     exportScenarioJson() {
-      const pool = getSelectablePoolForExplorer();
+      const pool = getSelectablePoolForScenario();
       const g = pool.find(x => x.key === QLState.scGameKey);
       if (!g || !QLState.sc) return;
       const ev = evaluateScenarioState(g, QLState.sc);
@@ -2275,6 +3111,7 @@
     registerStaticQuantTips();
     mountViews();
     wrapNavigation();
+    observeDossierDrawer();
     hydrateData(false);
   }
 
