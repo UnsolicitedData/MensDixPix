@@ -3157,3 +3157,133 @@ body,
 .dp-insp-callout.is-diamond { border-left-color: var(--cyan); }
 .dp-insp-callout.is-diamond .dp-insp-callout-head,
 .dp-insp-callout.is-diamond .dp-insp-callout-proof { color: var(--cyan); }
+
+/* ==========================================================================
+   v30 STAGE 2 & 3 ANALYTICAL SUITE (PROB EXPLORER / SCENARIO LAB / INSPECTOR)
+   Authentic Win98 Classic Dark Matte Chrome — Zero Glare, Zero Emojis
+========================================================================== */
+.ql-shell { display: flex; flex-direction: column; gap: 12px; }
+.ql-win {
+  background: var(--w97-face);
+  border: 1px solid #000000;
+  box-shadow: var(--bevel-out);
+  padding: 2px;
+}
+.ql-titlebar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 7px 11px;
+  background: var(--w97-title-grad);
+  border-bottom: 1px solid #000000;
+  color: #ffffff;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
+}
+.ql-titlebar.amber {
+  background: linear-gradient(90deg, #3b2d0c 0%, #5e4714 100%);
+}
+.ql-body {
+  padding: 12px;
+  background: #1b1b1b;
+  display: flex; flex-direction: column; gap: 11px;
+}
+.ql-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 8px 10px;
+  background: var(--w97-face);
+  border: 1px solid #000000;
+  box-shadow: var(--bevel-etch);
+}
+.ql-kpi-strip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+}
+.ql-kpi {
+  background: var(--w97-well);
+  border: 1px solid #000000;
+  box-shadow: var(--bevel-well);
+  padding: 9px 11px;
+}
+.ql-kpi-k { font-family: var(--font-mono); font-size: 9.5px; font-weight: 800; color: var(--text-3); letter-spacing: 0.04em; }
+.ql-kpi-v { font-family: var(--font-mono); font-size: 14px; font-weight: 800; color: var(--text-1); margin-top: 3px; }
+.ql-kpi-sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-2); margin-top: 2px; }
+.ql-grid-2 {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; align-items: start;
+}
+.ql-panel, .ql-chart-well {
+  background: #161616;
+  border: 1px solid #000000;
+  box-shadow: var(--bevel-well);
+  padding: 10px 12px;
+  min-width: 0;
+}
+.ql-panel-head, .ql-chart-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding-bottom: 6px; margin-bottom: 8px;
+  border-bottom: 1px solid #2c2c2c;
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 800; color: var(--cyan);
+}
+.ql-control-row {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px;
+}
+.ql-odds-in {
+  width: 66px; background: var(--w97-well); color: var(--gold);
+  border: 1px solid #555555; padding: 3px 6px;
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 800;
+}
+.ql-stat-rows { display: flex; flex-direction: column; gap: 5px; }
+.ql-srow {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  padding: 4px 0; border-bottom: 1px solid #222222;
+  font-family: var(--font-mono); font-size: 11px;
+}
+.ql-srow:last-child { border-bottom: none; padding-bottom: 0; }
+.ql-srow > span:first-child { color: var(--text-2); }
+.ql-score-matrix {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+}
+.ql-sc-cell {
+  background: var(--w97-well); border: 1px solid #2e2e2e; padding: 7px 8px; text-align: center;
+}
+.ql-sliders { display: flex; flex-direction: column; gap: 8px; }
+.ql-sl-row {
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center;
+  font-family: var(--font-mono); font-size: 10.5px; color: var(--text-2);
+}
+.ql-sl-row > input, .ql-sl-row > select, .ql-sl-row > div { grid-column: 1 / -1; }
+.ql-sl-row strong { color: var(--gold); text-align: right; }
+.ql-tornado { display: flex; flex-direction: column; gap: 7px; }
+.ql-torn-row {
+  display: grid; grid-template-columns: 148px 1fr 185px; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 10.5px;
+}
+.ql-torn-lbl { color: var(--text-1); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ql-audit-banner {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  padding: 10px 12px; background: var(--w97-well); border: 1px solid #000000;
+  border-left: 3px solid var(--cyan); box-shadow: var(--bevel-well);
+}
+.ql-reason-list { display: flex; flex-direction: column; gap: 6px; }
+.ql-reason-item {
+  padding: 6px 8px; background: var(--w97-well); border: 1px solid #2b2b2b;
+  border-left: 3px solid var(--emerald); font-size: 11.5px; color: var(--text-1); line-height: 1.4;
+}
+.ql-reason-item.is-warn { border-left-color: var(--gold); color: #ded3b5; }
+.ql-wf-list { display: flex; flex-direction: column; gap: 6px; }
+.ql-wf-row {
+  display: grid; grid-template-columns: minmax(150px, 1.15fr) minmax(90px, 1fr) minmax(130px, 0.85fr);
+  align-items: center; gap: 10px; font-size: 11px;
+}
+.ql-wf-lbl { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; min-width: 0; color: var(--text-1); }
+.ql-wf-grp { font-family: var(--font-mono); font-size: 9px; text-transform: uppercase; color: var(--text-3); flex-shrink: 0; }
+.ql-wf-val { text-align: right; font-weight: 700; font-size: 10.5px; white-space: nowrap; }
+.ql-wf-val small { font-size: 9px; opacity: 0.85; }
+.ql-deeplink-bar {
+  display: flex; gap: 6px; flex-wrap: nowrap; width: 100%;
+}
+@media (max-width: 960px) {
+  .ql-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ql-grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .ql-torn-row, .ql-wf-row { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .ql-wf-val { text-align: left; }
+}
+@media (max-width: 600px) {
+  .ql-kpi-strip, .ql-score-matrix { grid-template-columns: minmax(0, 1fr); }
+}
