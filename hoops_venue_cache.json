@@ -1013,6 +1013,12 @@
     "lon": -88.31,
     "tz": -6
   },
+  "nacogdoches|tx|usa": {
+    "elev_m": 92,
+    "lat": 31.6,
+    "lon": -94.66,
+    "tz": -6
+  },
   "nashville|tn|usa": {
     "elev_m": 170,
     "lat": 36.17,
