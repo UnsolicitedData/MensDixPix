@@ -5975,6 +5975,12 @@ function renderPickInspector() {
                 </div>
             `}
 
+            <div class="ql-deeplink-bar">
+                <button type="button" class="chip active-weather" style="flex:1; justify-content:center; font-size:10.5px;" onclick="if(window.DixPixQuantLab) window.DixPixQuantLab.openGameIn('decision_inspector', '${g.gameId}', '${p.marketType}', 'ACTIVE')">Decision Inspector</button>
+                <button type="button" class="chip" style="flex:1; justify-content:center; font-size:10.5px;" onclick="if(window.DixPixQuantLab) window.DixPixQuantLab.openGameIn('prob_explorer', '${g.gameId}', '${p.marketType}', 'ACTIVE')">Prob Explorer</button>
+                <button type="button" class="chip" style="flex:1; justify-content:center; font-size:10.5px;" onclick="if(window.DixPixQuantLab) window.DixPixQuantLab.openGameIn('scenario_lab', '${g.gameId}', '${p.marketType}', 'ACTIVE')">Scenario Lab</button>
+            </div>
+
             <button type="button" class="primary-btn ${inSlip ? "cyan" : ""}" onclick="window.toggleParlayLeg('${p.propKey}', event)">
                 ${inSlip ? "✓ In Slip (Click to Remove)" : "+ Add to Bet Slip"}
             </button>
@@ -8905,6 +8911,7 @@ window.openModuleDossier = function(kind, id, event) {
                 ${sr ? `<div class="dossier-mod-row"><span class="dossier-mod-k">Spread: ${cleanLabelCodes(sr.pick_label || "")}</span><span class="dossier-mod-v">Proj ${sr.tip_proj} · ${sr.result_tip || "GRADED"}</span></div>` : ""}
                 ${tr ? `<div class="dossier-mod-row"><span class="dossier-mod-k">Total: ${cleanLabelCodes(tr.pick_label || "")}</span><span class="dossier-mod-v">Proj ${tr.tip_proj} · ${tr.result_tip || "GRADED"}</span></div>` : ""}
                 ${mr ? `<div class="dossier-mod-row"><span class="dossier-mod-k">ML Winner: ${cleanTeamCode(mr.pick_team || "")} ML</span><span class="dossier-mod-v">${Number(mr.tip_win_pct || 50).toFixed(1)}% · ${mr.result_tip || "GRADED"}</span></div>` : ""}
+                <div class="dossier-mod-row"><span class="dossier-mod-k">Provenance / Engine</span><span class="dossier-mod-v" style="color:${entry.lock_integrity === "POST_START_LOCK_FLAG" ? "var(--red)" : "var(--cyan)"};">${entry.lock_integrity || "VERIFIED"} · ${entry.engine_version || (snap && snap.engine_version) || "LEGACY"}</span></div>
             </div>
         `;
 
@@ -8941,7 +8948,7 @@ window.openModuleDossier = function(kind, id, event) {
             `;
         }
         if (footEl) {
-            footEl.innerHTML = `<button type="button" class="primary-btn cyan" onclick="window.closeModuleDossier()">Close Receipt</button>`;
+            footEl.innerHTML = `<div style="display:flex; gap:8px;"><button type="button" class="primary-btn gold" style="flex:2;" onclick="window.closeModuleDossier(); if(window.DixPixQuantLab) window.DixPixQuantLab.openGameIn('decision_inspector', '${id}', 'spread', 'LEDGER');">Forensic Decision Inspector</button><button type="button" class="chip" style="flex:1; justify-content:center;" onclick="window.closeModuleDossier()">Close</button></div>`;
         }
     }
 
@@ -12505,6 +12512,12 @@ function renderHoopsPickInspector() {
                 </div>
             `}
 
+            <div class="ql-deeplink-bar">
+                <button type="button" class="chip active-weather" style="flex:1; justify-content:center; font-size:10.5px;" onclick="if(window.DixPixQuantLab) window.DixPixQuantLab.openGameIn('decision_inspector', '${g.gameId}', '${p.marketType}', 'ACTIVE')">Decision Inspector</button>
+                <button type="button" class="chip" style="flex:1; justify-content:center; font-size:10.5px;" onclick="if(window.DixPixQuantLab) window.DixPixQuantLab.openGameIn('prob_explorer', '${g.gameId}', '${p.marketType}', 'ACTIVE')">Prob Explorer</button>
+                <button type="button" class="chip" style="flex:1; justify-content:center; font-size:10.5px;" onclick="if(window.DixPixQuantLab) window.DixPixQuantLab.openGameIn('scenario_lab', '${g.gameId}', '${p.marketType}', 'ACTIVE')">Scenario Lab</button>
+            </div>
+
             <button type="button" class="primary-btn ${inSlip ? "cyan" : ""}" onclick="window.toggleParlayLeg('${p.propKey}', event)">
                 ${inSlip ? "✓ In Hoops Slip (Click to Remove)" : "+ Add to Hoops Bet Slip"}
             </button>
@@ -12823,6 +12836,7 @@ function openHoopsModuleDossier(kind, id) {
             ${sr && sr.safe_floor_label ? `<div class="dossier-mod-row"><span class="dossier-mod-k">Safe Cushion / Ceiling</span><span class="dossier-mod-v">${sr.safe_floor_label} (${sr.result_floor || "PENDING"}) · Ceil (${sr.result_ceiling || "PENDING"})</span></div>` : ""}
             ${tr ? `<div class="dossier-mod-row"><span class="dossier-mod-k">Total: ${tr.pick_label || ""}</span><span class="dossier-mod-v">Proj ${tr.tip_proj} (${tr.tip_ev_pct > 0 ? "+" : ""}${tr.tip_ev_pct}%) · ${tr.result_tip || "PENDING"}${tr.clv_pts !== null && tr.clv_pts !== undefined ? ` · ${tr.clv_pts > 0 ? "+" : ""}${Number(tr.clv_pts).toFixed(1)} CLV` : ""}</span></div>` : ""}
             ${mr ? `<div class="dossier-mod-row"><span class="dossier-mod-k">ML Winner: ${mr.pick_team} ML</span><span class="dossier-mod-v">${Number(mr.tip_win_pct || 50).toFixed(1)}% · ${mr.result_tip || "PENDING"}</span></div>` : ""}
+            <div class="dossier-mod-row"><span class="dossier-mod-k">Provenance / Engine</span><span class="dossier-mod-v" style="color:${entry.lock_integrity === "POST_START_LOCK_FLAG" ? "var(--red)" : "var(--cyan)"};">${entry.lock_integrity || "VERIFIED"} · ${entry.engine_version || (snap && snap.engine_version) || "LEGACY"}</span></div>
         </div>
     `;
 
@@ -12864,7 +12878,7 @@ function openHoopsModuleDossier(kind, id) {
     }
 
     bodyEl.innerHTML = summaryHTML + snapDetailHTML;
-    if (footEl) footEl.innerHTML = `<button type="button" class="primary-btn cyan" onclick="window.closeModuleDossier()">Close Receipt</button>`;
+    if (footEl) footEl.innerHTML = `<div style="display:flex; gap:8px;"><button type="button" class="primary-btn gold" style="flex:2;" onclick="window.closeModuleDossier(); if(window.DixPixQuantLab) window.DixPixQuantLab.openGameIn('decision_inspector', '${id}', 'spread', 'LEDGER');">Forensic Decision Inspector</button><button type="button" class="chip" style="flex:1; justify-content:center;" onclick="window.closeModuleDossier()">Close</button></div>`;
     drawer.classList.add("open");
     if (bd) bd.classList.add("open");
 }
