@@ -1,5 +1,5 @@
 /**
- * DIXPIX NEXT-GENERATION ANALYTICAL SUITE (js/quant_lab.js v1.3 — Receipt Self-Audit, Snap-to-Final, ESPN Box-Score Cross-Ref & Mobile Sync)
+ * DIXPIX NEXT-GENERATION ANALYTICAL SUITE (js/quant_lab.js v1.4 — Interactive Draggable CDF + Receipt Self-Audit + Mobile Sync)
  * =============================================================================
  * Win98 Classic Dark 3-Tab Analytical Suite on top of DixPix's frozen Layer-1
  * engines (NFL, NCAAF, Men's CBB) — 100% isolated from Tip, Balls Deep, 6-Pack,
@@ -1683,21 +1683,37 @@
     `;
   }
 
-  function buildCoverCdfSvg(sim, vegasHomeSpread, selectedHomeLine, homeCode, actualHomeSpread = null) {
+  function computeCdfGeom(vegasHomeSpread) {
     const W = 520, H = 155, padL = 38, padR = 14, padT = 16, padB = 26;
     const minL = Math.round(vegasHomeSpread - 12);
     const maxL = Math.round(vegasHomeSpread + 12);
+    const xOf = (ln) => padL + clamp((ln - minL) / Math.max(1, maxL - minL), 0, 1) * (W - padL - padR);
+    const yOf = (p) => padT + (1.0 - clamp(p / 100.0, 0, 1)) * (H - padT - padB);
+    return { W, H, padL, padR, padT, padB, minL, maxL, xOf, yOf };
+  }
+
+  function computeCdfPillCoords(xSel, ySel, W, padL, padR, padT) {
+    const pillW = 86, pillH = 16;
+    let px = xSel + 8;
+    if (px + pillW > W - padR) px = xSel - pillW - 8;
+    px = Math.max(padL + 2, Math.min(W - padR - pillW, px));
+    let py = ySel - pillH - 6;
+    if (py < padT) py = ySel + 8;
+    return { px, py, pillW, pillH };
+  }
+
+  function buildCoverCdfSvg(sim, vegasHomeSpread, selectedHomeLine, homeCode, actualHomeSpread = null) {
+    const { W, H, padL, padR, padT, padB, minL, maxL, xOf, yOf } = computeCdfGeom(vegasHomeSpread);
     const pts = [];
-    for (let ln = minL; ln <= maxL; ln += 1) {
+    for (let ln = minL; ln <= maxL + 0.001; ln += 0.5) {
       const r = sim.evalHomeSpread(ln);
       pts.push({ ln, p: r.coverPct });
     }
-    const xOf = (ln) => padL + clamp((ln - minL) / Math.max(1, maxL - minL), 0, 1) * (W - padL - padR);
-    const yOf = (p) => padT + (1.0 - clamp(p / 100.0, 0, 1)) * (H - padT - padB);
     const poly = pts.map(d => `${xOf(d.ln).toFixed(1)},${yOf(d.p).toFixed(1)}`).join(" ");
     const xSel = xOf(selectedHomeLine);
     const selCov = sim.evalHomeSpread(selectedHomeLine).coverPct;
     const ySel = yOf(selCov);
+    const { px, py, pillW, pillH } = computeCdfPillCoords(xSel, ySel, W, padL, padR, padT);
 
     const grid = [25, 50, 75].map(p => {
       const y = yOf(p);
@@ -1710,17 +1726,154 @@
     `).join("");
 
     return `
-      <div class="ql-chart-head"><span>CUMULATIVE SPREAD COVER CDF (${esc(homeCode)})</span><span style="color:var(--cyan);">At ${fmtSigned(selectedHomeLine, 1)}: ${selCov.toFixed(1)}%</span></div>
-      <svg viewBox="0 0 ${W} ${H}" width="100%" height="155" style="display:block;">
+      <div class="ql-chart-head">
+        <span>CUMULATIVE SPREAD COVER CDF (${esc(homeCode)})<span class="ql-cdf-hint">· Click or drag curve</span></span>
+        <span id="ql-cdf-readout" style="color:var(--cyan);">At ${fmtSigned(selectedHomeLine, 1)}: ${selCov.toFixed(1)}%</span>
+      </div>
+      <svg id="ql-cdf-svg" class="ql-cdf-svg" tabindex="0" role="slider" aria-label="Interactive Spread Cover CDF" aria-valuemin="${minL}" aria-valuemax="${maxL}" aria-valuenow="${selectedHomeLine}" viewBox="0 0 ${W} ${H}" width="100%" height="155" style="display:block;" data-min-l="${minL}" data-max-l="${maxL}" data-pad-l="${padL}" data-pad-r="${padR}" data-w="${W}" data-vegas="${vegasHomeSpread}">
+        <rect x="${padL}" y="${padT}" width="${W - padL - padR}" height="${H - padT - padB}" fill="transparent" />
         ${grid}
         <polyline points="${poly}" fill="none" stroke="#5fb8c4" stroke-width="2" />
-        <line x1="${xSel.toFixed(1)}" y1="${padT}" x2="${xSel.toFixed(1)}" y2="${H - padB}" stroke="#d6b45a" stroke-width="1.2" stroke-dasharray="3 2" />
-        <rect x="${(xSel - 3.5).toFixed(1)}" y="${(ySel - 3.5).toFixed(1)}" width="7" height="7" fill="#52c47a" stroke="#000" stroke-width="1" />
+        <line id="ql-cdf-hguide" x1="${padL}" y1="${ySel.toFixed(1)}" x2="${xSel.toFixed(1)}" y2="${ySel.toFixed(1)}" stroke="#52c47a" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="2 2" />
+        <line id="ql-cdf-vguide" x1="${xSel.toFixed(1)}" y1="${padT}" x2="${xSel.toFixed(1)}" y2="${H - padB}" stroke="#d6b45a" stroke-width="1.3" stroke-dasharray="3 2" />
         ${(actualHomeSpread !== null && actualHomeSpread !== undefined && Number.isFinite(Number(actualHomeSpread))) ? `<line x1="${xOf(Number(actualHomeSpread)).toFixed(1)}" y1="${padT}" x2="${xOf(Number(actualHomeSpread)).toFixed(1)}" y2="${H - padB}" stroke="#ef4444" stroke-width="1.8" />
         <text x="${Math.min(W - 44, Math.max(padL + 28, xOf(Number(actualHomeSpread)))).toFixed(1)}" y="${padT + 9}" fill="#ef4444" font-size="8.2" font-weight="bold" font-family="Consolas, monospace" text-anchor="middle">ACTUAL</text>` : ""}
+        <rect id="ql-cdf-halo" x="${(xSel - 8).toFixed(1)}" y="${(ySel - 8).toFixed(1)}" width="16" height="16" fill="rgba(82,196,122,0.14)" stroke="#52c47a" stroke-opacity="0.55" stroke-width="1" />
+        <rect id="ql-cdf-dot" x="${(xSel - 4.5).toFixed(1)}" y="${(ySel - 4.5).toFixed(1)}" width="9" height="9" fill="#52c47a" stroke="#000" stroke-width="1.2" />
+        <rect id="ql-cdf-pill-bg" x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${pillW}" height="${pillH}" fill="#0c0c0c" stroke="#5fb8c4" stroke-width="0.9" />
+        <text id="ql-cdf-pill-txt" x="${(px + pillW / 2).toFixed(1)}" y="${(py + 11).toFixed(1)}" fill="#f0f0f0" font-size="8.5" font-weight="bold" font-family="Consolas, monospace" text-anchor="middle">${fmtSigned(selectedHomeLine, 1)} · ${selCov.toFixed(1)}%</text>
         ${xTicks}
       </svg>
     `;
+  }
+
+  function updateCoverCdfInPlace(sim, vegasHomeSpread, selectedHomeLine) {
+    const svg = document.getElementById("ql-cdf-svg");
+    const vGuide = document.getElementById("ql-cdf-vguide");
+    const hGuide = document.getElementById("ql-cdf-hguide");
+    const halo = document.getElementById("ql-cdf-halo");
+    const dot = document.getElementById("ql-cdf-dot");
+    const pillBg = document.getElementById("ql-cdf-pill-bg");
+    const pillTxt = document.getElementById("ql-cdf-pill-txt");
+    const readout = document.getElementById("ql-cdf-readout");
+    if (!svg || !vGuide || !dot) return false;
+
+    const { W, padL, padR, padT, xOf, yOf } = computeCdfGeom(vegasHomeSpread);
+    const xSel = xOf(selectedHomeLine);
+    const selCov = sim.evalHomeSpread(selectedHomeLine).coverPct;
+    const ySel = yOf(selCov);
+    const { px, py, pillW } = computeCdfPillCoords(xSel, ySel, W, padL, padR, padT);
+
+    vGuide.setAttribute("x1", xSel.toFixed(1));
+    vGuide.setAttribute("x2", xSel.toFixed(1));
+    if (hGuide) {
+      hGuide.setAttribute("y1", ySel.toFixed(1));
+      hGuide.setAttribute("y2", ySel.toFixed(1));
+      hGuide.setAttribute("x2", xSel.toFixed(1));
+    }
+    if (halo) {
+      halo.setAttribute("x", (xSel - 8).toFixed(1));
+      halo.setAttribute("y", (ySel - 8).toFixed(1));
+    }
+    dot.setAttribute("x", (xSel - 4.5).toFixed(1));
+    dot.setAttribute("y", (ySel - 4.5).toFixed(1));
+    if (pillBg) {
+      pillBg.setAttribute("x", px.toFixed(1));
+      pillBg.setAttribute("y", py.toFixed(1));
+    }
+    if (pillTxt) {
+      pillTxt.setAttribute("x", (px + pillW / 2).toFixed(1));
+      pillTxt.setAttribute("y", (py + 11).toFixed(1));
+      pillTxt.textContent = `${fmtSigned(selectedHomeLine, 1)} · ${selCov.toFixed(1)}%`;
+    }
+    if (readout) readout.textContent = `At ${fmtSigned(selectedHomeLine, 1)}: ${selCov.toFixed(1)}%`;
+    svg.setAttribute("aria-valuenow", String(selectedHomeLine));
+    return true;
+  }
+
+  function bindInteractiveCdf() {
+    const svg = document.getElementById("ql-cdf-svg");
+    if (!svg || svg._qlBound) return;
+    svg._qlBound = true;
+
+    const clientXToSpreadLine = (clientX, clientY) => {
+      const minL = Number(svg.getAttribute("data-min-l"));
+      const maxL = Number(svg.getAttribute("data-max-l"));
+      const padL = Number(svg.getAttribute("data-pad-l"));
+      const padR = Number(svg.getAttribute("data-pad-r"));
+      const W = Number(svg.getAttribute("data-w"));
+
+      let svgX = null;
+      try {
+        const ctm = svg.getScreenCTM();
+        if (ctm && typeof svg.createSVGPoint === "function") {
+          const pt = svg.createSVGPoint();
+          pt.x = clientX;
+          pt.y = clientY || 0;
+          svgX = pt.matrixTransform(ctm.inverse()).x;
+        }
+      } catch (_) {}
+      if (!Number.isFinite(svgX)) {
+        const rect = svg.getBoundingClientRect();
+        svgX = rect.width > 0 ? ((clientX - rect.left) / rect.width) * W : padL;
+      }
+
+      const frac = clamp((svgX - padL) / Math.max(1, W - padL - padR), 0, 1);
+      const rawLine = minL + frac * (maxL - minL);
+      return clamp(Math.round(rawLine * 2.0) / 2.0, minL, maxL);
+    };
+
+    const applyPointer = (e) => {
+      const nextLine = clientXToSpreadLine(e.clientX, e.clientY);
+      if (QLState.probSpreadLine !== nextLine) {
+        QLState.probSpreadLine = nextLine;
+        scheduleProbPatch();
+      }
+    };
+
+    svg.addEventListener("pointerdown", (e) => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+      e.preventDefault();
+      svg._qlDragging = true;
+      svg.classList.add("is-dragging");
+      try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+      applyPointer(e);
+    });
+
+    svg.addEventListener("pointermove", (e) => {
+      if (!svg._qlDragging) return;
+      e.preventDefault();
+      applyPointer(e);
+    });
+
+    const endDrag = (e) => {
+      if (!svg._qlDragging) return;
+      svg._qlDragging = false;
+      svg.classList.remove("is-dragging");
+      try { if (e && e.pointerId !== undefined) svg.releasePointerCapture(e.pointerId); } catch (_) {}
+    };
+
+    svg.addEventListener("pointerup", endDrag);
+    svg.addEventListener("pointercancel", endDrag);
+
+    svg.addEventListener("dblclick", () => {
+      const vg = Number(svg.getAttribute("data-vegas"));
+      if (Number.isFinite(vg)) {
+        QLState.probSpreadLine = vg;
+        scheduleProbPatch();
+      }
+    });
+
+    svg.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      const minL = Number(svg.getAttribute("data-min-l"));
+      const maxL = Number(svg.getAttribute("data-max-l"));
+      const cur = Number.isFinite(Number(QLState.probSpreadLine)) ? Number(QLState.probSpreadLine) : Number(svg.getAttribute("data-vegas") || 0);
+      const step = (e.key === "ArrowRight") ? 0.5 : -0.5;
+      QLState.probSpreadLine = clamp(Math.round((cur + step) * 2.0) / 2.0, minL, maxL);
+      scheduleProbPatch();
+    });
   }
 
   function buildCalibrationSvg(cal) {
@@ -1815,17 +1968,22 @@
     const isUnder = (QLState.probTotalDir === "U");
 
     const spValEl = document.getElementById("ql-prob-sp-val");
+    const spRangeEl = document.getElementById("ql-prob-sp-range");
     const spStatsEl = document.getElementById("ql-prob-sp-stats");
     const totValEl = document.getElementById("ql-prob-tot-val");
     const totStatsEl = document.getElementById("ql-prob-tot-stats");
     const cdfEl = document.getElementById("ql-prob-cdf-well");
 
     if (spValEl) spValEl.textContent = fmtSigned(selSpread, 1);
+    if (spRangeEl && Number(spRangeEl.value) !== selSpread) spRangeEl.value = String(selSpread);
     if (spStatsEl) spStatsEl.innerHTML = buildProbSpreadStatsHTML(sim, selSpread, spOdds);
     if (totValEl) totValEl.textContent = `${isUnder ? "Under" : "Over"} ${selTot.toFixed(1)}`;
     if (totStatsEl) totStatsEl.innerHTML = buildProbTotalStatsHTML(sim, selTot, totOdds, isUnder);
-    const actObj = parseActualFinalScore(g);
-    if (cdfEl) cdfEl.innerHTML = buildCoverCdfSvg(sim, g.vegasHomeSpread, selSpread, g.homeTeam, actObj.hasFinal ? actObj.actualHomeSpread : null);
+    if (!updateCoverCdfInPlace(sim, g.vegasHomeSpread, selSpread) && cdfEl) {
+      const actObj = parseActualFinalScore(g);
+      cdfEl.innerHTML = buildCoverCdfSvg(sim, g.vegasHomeSpread, selSpread, g.homeTeam, actObj.hasFinal ? actObj.actualHomeSpread : null);
+      bindInteractiveCdf();
+    }
   }
 
   function renderProbExplorer() {
@@ -1951,7 +2109,7 @@
               <div class="ql-panel-head has-tip" data-tip-key="ql_tip_pe_sp_exp" data-tip-tap="1"><span>SPREAD PROBABILITY EXPLORER (${esc(g.homeTeam)}) <span class="tip-hint">ⓘ</span></span><span class="mono" style="color:var(--gold);">Interactive Line + Price</span></div>
               <div class="ql-control-row">
                 <label class="mono" style="font-size:11px;">${esc(g.homeTeam)} Line: <strong id="ql-prob-sp-val">${fmtSigned(selSpread, 1)}</strong></label>
-                <input type="range" class="dv-range" min="${Math.round(g.vegasHomeSpread - 12)}" max="${Math.round(g.vegasHomeSpread + 12)}" step="0.5" value="${selSpread}" oninput="window.DixPixQuantLab.setProbSpread(this.value)" />
+                <input type="range" id="ql-prob-sp-range" class="dv-range" min="${Math.round(g.vegasHomeSpread - 12)}" max="${Math.round(g.vegasHomeSpread + 12)}" step="0.5" value="${selSpread}" oninput="window.DixPixQuantLab.setProbSpread(this.value)" />
                 <label class="mono" style="font-size:10.5px;">Odds <input type="number" class="ql-odds-in" value="${spOdds}" step="5" oninput="window.DixPixQuantLab.setProbSpreadOdds(this.value)" /></label>
               </div>
               <div class="ql-stat-rows" id="ql-prob-sp-stats">
@@ -2038,6 +2196,7 @@
         </div>
       </div>
     `;
+    bindInteractiveCdf();
   }
 
   // =========================================================================
@@ -2953,7 +3112,7 @@
   }
 
   root.DixPixQuantLab = {
-    version: "v1.3_receipt_self_audit_mobile_sync",
+    version: "v1.4_interactive_cdf_receipt_audit_mobile",
     simulateJointGame,
     computeLiveCalibration,
     evaluateLayer5Decision,
