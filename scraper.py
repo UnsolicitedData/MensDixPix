@@ -1,5 +1,5 @@
 """
-DIXPIX QUANTITATIVE ENGINE -- DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v254.2 -- PRE-FREEZE RECEIPT PARITY + WX-REFRESH SYNC + IMMUTABLE THURSDAY 6-PACK LOCK + SMASH-ONLY VAULT GUARD + SELF-HEALING 6-PACK AUDIT + ALL-3-LEAGUE BREAKING WIRE (NFL + NCAAF PER-TEAM ESPN NEWS + GOOGLE NEWS RSS + ACTIVE CLEARED OVERRIDE + MARKET-SANITY QB GUARD) (PER-TEAM ESPN NEWS + GOOGLE NEWS RSS + ACTIVE CLEARED OVERRIDE + MARKET-SANITY QB GUARD) + TRADE-WIND/SHOWER WEATHER FIX + TRI-ENGINE BREAD-AND-BUTTER SMASH + TOL@GASO BADGE-SIDE LOCK + APEX/GM PROPS FORWARD + T-3M PRE-KICKOFF CARD & LEDGER LOCK FIREWALL + PRESERVED PRE-KICK LOCK TIMESTAMPS + TIER-FIRST SWEET-SPOT 6-PACK & ZERO-DUP SLOT LOCK +  30-MIN NOAA METAR/SPECI & NWS ALERTS LOCAL WEATHER VERIFY + 2.3MM/HR STORM RULE + --WEATHER-REFRESH | FAIL-CLOSED ESPN-ROSTER BOWL WIRE + STALE GHOST PURGE + ZERO-BLEED FOOTBALL FIREWALL | 25-YR EB CLIFFS + CALIBRATED DIAMOND DOG ML + COMBINATORIC ANCHOR + k_ML=0.140 | NCAAF v253.1 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
+DIXPIX QUANTITATIVE ENGINE -- DUAL-LEAGUE NFL + NCAA LIVE TELEMETRY MASTER SCRAPER (v254.3 -- BACKEND TRUTH PARITY + FOOTBALL CLV + LOCK INTEGRITY + LIVING META-GATE SHADOW + PRE-FREEZE RECEIPT PARITY + WX-REFRESH SYNC + IMMUTABLE THURSDAY 6-PACK LOCK + SMASH-ONLY VAULT GUARD + SELF-HEALING 6-PACK AUDIT + ALL-3-LEAGUE BREAKING WIRE (NFL + NCAAF PER-TEAM ESPN NEWS + GOOGLE NEWS RSS + ACTIVE CLEARED OVERRIDE + MARKET-SANITY QB GUARD) (PER-TEAM ESPN NEWS + GOOGLE NEWS RSS + ACTIVE CLEARED OVERRIDE + MARKET-SANITY QB GUARD) + TRADE-WIND/SHOWER WEATHER FIX + TRI-ENGINE BREAD-AND-BUTTER SMASH + TOL@GASO BADGE-SIDE LOCK + APEX/GM PROPS FORWARD + T-3M PRE-KICKOFF CARD & LEDGER LOCK FIREWALL + PRESERVED PRE-KICK LOCK TIMESTAMPS + TIER-FIRST SWEET-SPOT 6-PACK & ZERO-DUP SLOT LOCK +  30-MIN NOAA METAR/SPECI & NWS ALERTS LOCAL WEATHER VERIFY + 2.3MM/HR STORM RULE + --WEATHER-REFRESH | FAIL-CLOSED ESPN-ROSTER BOWL WIRE + STALE GHOST PURGE + ZERO-BLEED FOOTBALL FIREWALL | 25-YR EB CLIFFS + CALIBRATED DIAMOND DOG ML + COMBINATORIC ANCHOR + k_ML=0.140 | NCAAF v253.1 UNTOUCHED + PLAYER-VERIFIED TIERED BOWL WIRE + BAROMETRIC STATION PRESSURE + SYMMETRIC NEUTRAL M11 + LIVE ROSTER TRANSACTIONS & DEPTH-CHART DIFFS + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA)
 Zero-MD5-Hash, Zero-Vegas-Crutch Live Data Architecture:
   1. The Odds API: Live NFL (2 credits) & NCAA (2 credits) spreads & totals (4 credits/run).
   2. Live 2026 NFL EPA/Play & Turnovers: Pulls real 2026 weekly team stats CSV directly from nflverse-data
@@ -71,6 +71,14 @@ except Exception as _dv_cal_err:
     dv_cal = None
     HAS_DV_CAL = False
     print(f"[DaVinci Calibrator Notice] davinci_calibrator unavailable ({_dv_cal_err}); live baseline slopes active.")
+
+try:
+    import living_meta_gate as living_gate
+    HAS_LIVING_GATE = True
+except Exception as _lg_err:
+    living_gate = None
+    HAS_LIVING_GATE = False
+    print(f"[Living Meta-Gate Notice] living_meta_gate unavailable ({_lg_err}); shadow Layer-2 skipped.")
 
 DATA_FILE = "data.json"
 POLL_INTERVAL_SECONDS = 14400  # 4 hours
@@ -6396,6 +6404,169 @@ def _attach_league_unit_ranks(teams_iterable, is_ncaa=False):
         _rank_by("def_sec_rank", lambda u: -_sf(u, "def_pass_epa") * 1.25 + _sf(u, "def_havoc_rate") * 0.9 - (_sf(u, "def_pass_rank", pool_n / 2.0) / float(pool_n)) * 0.35)
 
 
+
+def calc_fb_spread_clv(ref_pick_line, closing_pick_line):
+    """Positive CLV = locked a better spread number than close (same sign convention as Men's CBB)."""
+    if ref_pick_line is None or closing_pick_line is None:
+        return None
+    return round(float(ref_pick_line) - float(closing_pick_line), 2)
+
+
+def calc_fb_total_clv(direction, ref_tot, closing_tot):
+    """Positive CLV = beat closing total (Under: locked > close; Over: close > locked)."""
+    if ref_tot is None or closing_tot is None:
+        return None
+    if str(direction or "").upper().startswith("U"):
+        return round(float(ref_tot) - float(closing_tot), 2)
+    return round(float(closing_tot) - float(ref_tot), 2)
+
+
+def _calc_platt_prob(gap, base_k, platt_lambda=1.0):
+    lam = float(platt_lambda) if (platt_lambda is not None and float(platt_lambda) > 0.0) else 1.0
+    z = float(base_k) * lam * float(gap)
+    z = max(-30.0, min(30.0, z))
+    return max(0.01, min(0.99, 1.0 / (1.0 + math.exp(-z))))
+
+
+def _classify_fb_lock_integrity(commence_str, locked_at_str, has_snapshot, is_closing_backfill=False):
+    """Classifies snapshot lock provenance strictly from UTC timestamps without altering historical timestamps."""
+    if not has_snapshot:
+        return "LEGACY_NO_SNAPSHOT", None
+    dt_k = _parse_iso_dt_utc(commence_str)
+    dt_l = _parse_iso_dt_utc(locked_at_str)
+    if not dt_k or not dt_l:
+        return "TIMESTAMP_UNVERIFIED", None
+    delta_min = round((dt_l - dt_k).total_seconds() / 60.0, 2)
+    if is_closing_backfill:
+        return "MISSED_WINDOW_CLOSING_BACKFILL", delta_min
+    if delta_min <= 0.0:
+        return "PRE_START_VERIFIED", delta_min
+    return "POST_START_LOCK_FLAG", delta_min
+
+
+def _audit_football_entry_provenance(entry):
+    """Non-destructive read-only forensic audit stamped onto every Football ledger entry.
+    NEVER mutates graded results or rewrites historical receipts; flags drift honestly for Decision Inspector."""
+    if not isinstance(entry, dict):
+        return
+    snap = entry.get("pre_kick_snapshot")
+    has_snap = isinstance(snap, dict) and bool(snap)
+    lock_status, lock_delta = _classify_fb_lock_integrity(
+        entry.get("commence_time"),
+        snap.get("locked_at_utc") if has_snap else None,
+        has_snap,
+        is_closing_backfill=bool(snap.get("is_closing_backfill")) if has_snap else False,
+    )
+    entry["lock_integrity"] = lock_status
+    entry["lock_delta_min"] = lock_delta
+    if has_snap:
+        snap["lock_integrity"] = lock_status
+        snap["lock_delta_min"] = lock_delta
+
+    if not has_snap:
+        entry["snapshot_parity_status"] = "NO_SNAPSHOT"
+        entry["snapshot_parity_notes"] = []
+        return
+
+    vm = snap.get("v250_model") if isinstance(snap.get("v250_model"), dict) else None
+    notes = []
+    sr = entry.get("spread_record") if isinstance(entry.get("spread_record"), dict) else None
+    tr = entry.get("total_record") if isinstance(entry.get("total_record"), dict) else None
+
+    if sr and vm and vm.get("fair_home_sp") is not None:
+        h_code = _norm_fb_code(entry.get("home_team", ""))
+        a_code = _norm_fb_code(entry.get("away_team", ""))
+        rec_tm = _norm_fb_code(sr.get("pick_team", ""))
+        rec_is_home = (rec_tm == h_code)
+        rec_proj_home = float(sr["tip_proj"]) if rec_is_home else -float(sr["tip_proj"])
+        snap_fair_home = float(vm["fair_home_sp"])
+        snap_v_home = _f(snap.get("vegas_home_spread"), _f(vm.get("vegas_home_sp"), 0.0))
+        snap_pick_home = bool(vm["pick_home"]) if ("pick_home" in vm) else ((snap_v_home - snap_fair_home) >= 0.0)
+        snap_tm = h_code if snap_pick_home else a_code
+        if rec_tm and snap_tm and rec_tm != snap_tm:
+            notes.append(f"SPREAD_SIDE_MISMATCH: receipt={rec_tm} ({sr.get('tier_badge')}) vs snapshot={snap_tm} ({vm.get('sp_tier')})")
+        elif abs(rec_proj_home - snap_fair_home) > 0.35:
+            notes.append(f"SPREAD_PROJ_DRIFT: receipt_home={rec_proj_home:+.2f} vs snapshot_home={snap_fair_home:+.2f}")
+        rec_wp = _f(sr.get("tip_win_pct"), None)
+        snap_wp = (_f(vm.get("sp_win_prob"), None) * 100.0) if vm.get("sp_win_prob") is not None else None
+        if rec_wp is not None and snap_wp is not None and abs(rec_wp - snap_wp) > 3.5:
+            notes.append(f"SPREAD_PROB_DRIFT: receipt={rec_wp:.1f}% vs snapshot={snap_wp:.1f}%")
+
+    if tr and vm and vm.get("fair_tot") is not None:
+        rec_dir = str(tr.get("tip_direction") or tr.get("direction") or "").upper()[:1]
+        snap_dir = str(vm.get("tot_dir") or ("U" if float(vm["fair_tot"]) < _f(vm.get("vegas_tot"), 45.0) else "O")).upper()[:1]
+        if rec_dir and snap_dir and rec_dir != snap_dir:
+            notes.append(f"TOTAL_DIR_MISMATCH: receipt={rec_dir} ({tr.get('tip_proj')}) vs snapshot={snap_dir} ({vm.get('fair_tot')})")
+        elif tr.get("tip_proj") is not None and abs(float(tr["tip_proj"]) - float(vm["fair_tot"])) > 0.35:
+            notes.append(f"TOTAL_PROJ_DRIFT: receipt={tr.get('tip_proj')} vs snapshot={vm.get('fair_tot')}")
+        rec_twp = _f(tr.get("tip_win_pct"), None)
+        snap_twp = (_f(vm.get("tot_win_prob"), None) * 100.0) if vm.get("tot_win_prob") is not None else None
+        if rec_twp is not None and snap_twp is not None and abs(rec_twp - snap_twp) > 3.5:
+            notes.append(f"TOTAL_PROB_DRIFT: receipt={rec_twp:.1f}% vs snapshot={snap_twp:.1f}%")
+
+    entry["snapshot_parity_status"] = "SNAPSHOT_DRIFT_FLAG" if notes else "VERIFIED"
+    entry["snapshot_parity_notes"] = notes
+
+
+def _reconcile_active_game_parity(g):
+    """Enforces single-source consistency between v250_model and props_board on active Football games
+    (prevents ECU@SCAR-style total/guardrail split-brain across preserved, carried, or weather-refreshed cards)."""
+    if not isinstance(g, dict):
+        return
+    vm = g.get("v250_model")
+    props = g.get("props_board")
+    if not isinstance(vm, dict) or not isinstance(props, list):
+        return
+    hc = str(g.get("home_team") or "")
+    ac = str(g.get("away_team") or "")
+    lg = str(g.get("league") or "NFL").upper()
+    lg_eng = get_dedicated_engine(lg)
+    sp_lam = _f(vm.get("sp_platt_lambda"), 1.0)
+    tot_lam = _f(vm.get("tot_platt_lambda"), 1.0)
+
+    # 1. Total parity: sync v250_model <-> total prop cleanly (use total prop as authoritative if weather-refreshed)
+    tot_p = next((p for p in props if isinstance(p, dict) and p.get("market_type") == "total"), None)
+    if tot_p and tot_p.get("projected_mean_mu") is not None and tot_p.get("base_line") is not None:
+        p_ft = round(float(tot_p["projected_mean_mu"]), 1)
+        p_vt = float(tot_p["base_line"])
+        p_dir = "U" if p_ft < p_vt else "O"
+        vm_ft = _f(vm.get("fair_tot"), p_ft)
+        if abs(vm_ft - p_ft) >= 0.05 or str(vm.get("tot_dir") or "").upper() != p_dir:
+            vm["fair_tot"] = p_ft
+            vm["vegas_tot"] = p_vt
+            vm["tot_dir"] = p_dir
+            vm["tot_pick"] = f"{p_dir} {p_vt}"
+            ht_g = (g.get("team_telemetry") or {}).get("home")
+            if isinstance(ht_g, dict):
+                ht_g["v250_fair_total"] = p_ft
+            p_cal = max(0.50, _calc_platt_prob(abs(p_ft - p_vt), lg_eng.total_logistic_k, tot_lam))
+            if not (tot_p.get("is_apex_stack") or tot_p.get("is_gold_mine") or tot_p.get("is_diamond")):
+                tot_p["model_win_prob"] = round(p_cal, 4)
+                tot_p["ev_pct"] = calc_ev_pct(p_cal, int(tot_p.get("base_odds_over", -110) or -110))
+                vm["tot_win_prob"] = round(p_cal, 4)
+                vm["tot_ev_pct"] = tot_p["ev_pct"]
+        # Guarantee player label matches p_dir
+        if f"({p_dir} " not in str(tot_p.get("player") or ""):
+            tot_p["player"] = f"{ac}@{hc} Total ({p_dir} {p_vt}) ({ac} @ {hc})"
+
+    # 2. Spread guardrail parity: if model-side spread prop triggered BOWL_DOG_GUARD / NY6_CFP_GUARD, sync v250_model
+    sp_props = [p for p in props if isinstance(p, dict) and p.get("market_type") == "spread"]
+    if sp_props:
+        best_sp = max(
+            sp_props,
+            key=lambda x: (1 if float(x.get("model_win_prob", 0.0)) >= 0.50 else 0, float(x.get("model_win_prob", 0.0)), float(x.get("ev_pct", -100.0)))
+        )
+        if best_sp.get("conv_tier") == "BOWL_DOG_GUARD" and not vm.get("bowl_dog_guard"):
+            vm.setdefault("sp_pre_guard_tier", vm.get("sp_tier", ""))
+            vm.setdefault("sp_pre_guard_conv_tier", vm.get("sp_conv_tier", ""))
+            vm["bowl_dog_guard"] = True
+            vm["sp_tier"] = "TOO_CLOSE"
+            vm["sp_is_diamond"] = False
+            vm["sp_is_gold_mine"] = False
+            vm["sp_is_apex_stack"] = False
+            vm["sp_conv_tier"] = "BOWL_DOG_GUARD"
+            vm["sp_conv_label"] = best_sp.get("conv_label", "")
+
 def _build_pre_kick_snapshot(g, locked_at_iso):
     """Freezes a compact (~0.7 KB) pre-kickoff snapshot of raw weather, travel, EPA, injury,
     and market inputs so clicking any completed Ledger receipt replays all 13 modules live."""
@@ -6446,18 +6617,23 @@ def _build_pre_kick_snapshot(g, locked_at_iso):
             out_t["davinci_players"] = dv_cal.compact_davinci_players_for_snapshot(t["davinci_players"], "football") if HAS_DV_CAL else list(t["davinci_players"])[:6]
         return out_t
 
+    _lk_stat, _lk_dmin = _classify_fb_lock_integrity(g.get("commence_time"), locked_at_iso, True)
     return {
         "locked_at_utc": locked_at_iso,
+        "lock_integrity": _lk_stat,
+        "lock_delta_min": _lk_dmin,
         "kickoff_local_hour": g.get("kickoff_local_hour", 13),
         "hfa_base": g.get("hfa_base", PI_OVER_PHI_HFA),
         "expected_plays": g.get("expected_plays", 126),
         "vegas_home_spread": vegas_home_sp,
         "vegas_total_line": vegas_tot,
+        "opening_home_spread": g.get("opening_home_spread"),
+        "opening_total": g.get("opening_total"),
         "home_ml_odds": home_ml,
         "away_ml_odds": away_ml,
         "spread_divergence_pts": g.get("spread_divergence_pts"),
         "divergence_alert": bool(g.get("divergence_alert", False)),
-        "v250_model": g.get("v250_model"),
+        "v250_model": json.loads(json.dumps(g.get("v250_model"))) if isinstance(g.get("v250_model"), dict) else g.get("v250_model"),
         "environmental_payload": dict(g.get("environmental_payload") or {}),
         "circadian_payload": dict(g.get("circadian_payload") or {}),
         "team_telemetry": {
@@ -6675,13 +6851,33 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 existing["away_full_name"] = g.get("away_full_name", "")
 
         if not existing.get("is_locked", False):
+            _prev_sr_fb = existing.get("spread_record") if isinstance(existing.get("spread_record"), dict) else {}
+            _prev_tr_fb = existing.get("total_record") if isinstance(existing.get("total_record"), dict) else {}
+            _sp_pick_tm = g["home_team"] if best_spread["player"].startswith(f"{g['home_team']} ") else g["away_team"]
+            _sp_is_home = (_norm_fb_code(_sp_pick_tm) == _norm_fb_code(g["home_team"]))
+            _open_h_sp = g.get("opening_home_spread")
+            _sp_open_pick = round(float(_open_h_sp) if _sp_is_home else -float(_open_h_sp), 2) if _open_h_sp is not None else None
+            _same_sp_side_fb = bool(_prev_sr_fb and _norm_fb_code(_prev_sr_fb.get("pick_team", "")) == _norm_fb_code(_sp_pick_tm))
+            _sp_posted_ln = (
+                _prev_sr_fb.get("posted_line") if (_same_sp_side_fb and _prev_sr_fb.get("posted_line") is not None)
+                else (_prev_sr_fb.get("vegas_closing_line") if (_same_sp_side_fb and _prev_sr_fb.get("vegas_closing_line") is not None)
+                      else (_sp_open_pick if _sp_open_pick is not None else float(best_spread["base_line"])))
+            )
+            _sp_cur_close = best_spread.get("live_closing_line") if best_spread.get("live_closing_line") is not None else float(best_spread["base_line"])
+            _sp_steam_pick = calc_fb_spread_clv(_sp_open_pick, float(best_spread["base_line"])) if _sp_open_pick is not None else None
+
             existing["commence_time"] = commence_str
             existing["is_locked"] = is_past_kickoff
             existing["status"] = "IN_PLAY" if is_past_kickoff else "PRE_GAME"
             existing["spread_record"] = {
                 "pick_label": best_spread["player"],
-                "pick_team": g["home_team"] if best_spread["player"].startswith(f"{g['home_team']} ") else g["away_team"],
+                "pick_team": _sp_pick_tm,
                 "vegas_closing_line": best_spread["base_line"],
+                "open_line": _sp_open_pick,
+                "posted_line": round(float(_sp_posted_ln), 2) if _sp_posted_ln is not None else None,
+                "steam_pts": _sp_steam_pick,
+                "closing_line": round(float(_sp_cur_close), 2) if is_past_kickoff else None,
+                "clv_pts": calc_fb_spread_clv(_sp_posted_ln, _sp_cur_close) if is_past_kickoff else None,
                 "odds": best_spread["base_odds_over"],
                 "tip_proj": best_spread["projected_mean_mu"],
                 "tip_win_pct": round(best_spread["model_win_prob"] * 100, 2),
@@ -6709,15 +6905,30 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 "result_key_alt": "PENDING"
             }
             _live_v_ev = ((g.get("v250_model") or {}).get("engine_version") or "").strip()
-            existing["engine_version"] = _live_v_ev or ("v253.2_nfl_allpos3p_fib5_sniper_diamond" if g.get("league") == "NFL" else "v1.0_ncaa_c4c8_allpos3p_fib5_tight_badges")
+            existing["engine_version"] = _live_v_ev or ("v253.6_nfl_bread_butter_breaking_wire_cleared" if g.get("league") == "NFL" else "v1.3.1_ncaa_l4form_pace_comp_fibpi_optout_z7guard")
             if best_total:
+                _t_dir_cur = "U" if best_total["projected_mean_mu"] < best_total["base_line"] else "O"
+                _t_open = round(float(g["opening_total"]), 2) if g.get("opening_total") is not None else None
+                _same_tot_dir_fb = bool(_prev_tr_fb and str(_prev_tr_fb.get("tip_direction") or _prev_tr_fb.get("direction") or "").upper()[:1] == _t_dir_cur)
+                _t_posted = (
+                    _prev_tr_fb.get("posted_line") if (_same_tot_dir_fb and _prev_tr_fb.get("posted_line") is not None)
+                    else (_prev_tr_fb.get("vegas_closing_line") if (_same_tot_dir_fb and _prev_tr_fb.get("vegas_closing_line") is not None)
+                          else (_t_open if _t_open is not None else float(best_total["base_line"])))
+                )
+                _t_cur_close = best_total.get("live_closing_line") if best_total.get("live_closing_line") is not None else float(best_total["base_line"])
+                _t_steam_pick = calc_fb_total_clv(_t_dir_cur, _t_open, float(best_total["base_line"])) if _t_open is not None else None
                 existing["total_record"] = {
                     "pick_label": best_total["player"],
                     "vegas_closing_line": best_total["base_line"],
+                    "open_line": _t_open,
+                    "posted_line": round(float(_t_posted), 2) if _t_posted is not None else None,
+                    "steam_pts": _t_steam_pick,
+                    "closing_line": round(float(_t_cur_close), 2) if is_past_kickoff else None,
+                    "clv_pts": calc_fb_total_clv(_t_dir_cur, _t_posted, _t_cur_close) if is_past_kickoff else None,
                     "odds": best_total["base_odds_over"],
                     "tip_proj": best_total["projected_mean_mu"],
-                    "tip_direction": "U" if best_total["projected_mean_mu"] < best_total["base_line"] else "O",
-                    "direction": "U" if best_total["projected_mean_mu"] < best_total["base_line"] else "O",
+                    "tip_direction": _t_dir_cur,
+                    "direction": _t_dir_cur,
                     "tip_win_pct": round(best_total["model_win_prob"] * 100, 2),
                     "tip_ev_pct": best_total.get("ev_pct", 0.0),
                     "balls_deep_proj": best_total.get("balls_deep_proj", best_total["projected_mean_mu"]),
@@ -6766,9 +6977,31 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                     "result_tip": "PENDING",
                     "result_balls_deep": "PENDING"
                 }
-
-        if not existing.get("is_locked", False):
-            existing["pre_kick_snapshot"] = _build_pre_kick_snapshot(g, g.get("locked_at_utc") or now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"))
+            # ATOMIC SNAPSHOT LOCK (v254.3): Always build pre_kick_snapshot in the exact same lock pass as the receipts
+            # so spread_record, total_record, ml_record, and pre_kick_snapshot.v250_model can NEVER drift apart!
+            _snap_atomic = _build_pre_kick_snapshot(g, g.get("locked_at_utc") or now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"))
+            if isinstance(_snap_atomic.get("v250_model"), dict):
+                _svm = _snap_atomic["v250_model"]
+                _sr_a = existing.get("spread_record")
+                if isinstance(_sr_a, dict):
+                    _sp_h_a = (_norm_fb_code(_sr_a.get("pick_team", "")) == _norm_fb_code(g["home_team"]))
+                    _svm["pick_home"] = _sp_h_a
+                    _svm["sp_tier"] = _sr_a.get("tier_badge", _svm.get("sp_tier"))
+                    _svm["sp_win_prob"] = round(float(_sr_a.get("tip_win_pct", 50.0)) / 100.0, 4)
+                    _svm["sp_ev_pct"] = float(_sr_a.get("tip_ev_pct", 0.0))
+                    if _sr_a.get("late_side_flip"):
+                        _svm.setdefault("live_closing_fair_home_sp", _svm.get("fair_home_sp"))
+                        _svm["fair_home_sp"] = round(float(_sr_a["tip_proj"]) if _sp_h_a else -float(_sr_a["tip_proj"]), 2)
+                _tr_a = existing.get("total_record")
+                if isinstance(_tr_a, dict):
+                    _svm["fair_tot"] = float(_tr_a["tip_proj"])
+                    _svm["vegas_tot"] = float(_tr_a["vegas_closing_line"])
+                    _svm["tot_dir"] = _tr_a.get("tip_direction", _svm.get("tot_dir"))
+                    _svm["tot_pick"] = f"{_tr_a.get('tip_direction', 'O')} {_tr_a['vegas_closing_line']}"
+                    _svm["tot_tier"] = _tr_a.get("tier_badge", _svm.get("tot_tier"))
+                    _svm["tot_win_prob"] = round(float(_tr_a.get("tip_win_pct", 50.0)) / 100.0, 4)
+                    _svm["tot_ev_pct"] = float(_tr_a.get("tip_ev_pct", 0.0))
+            existing["pre_kick_snapshot"] = _snap_atomic
             if gid in porkys_by_gid:
                 existing["porkys_record"] = porkys_by_gid[gid]
             elif "porkys_record" in existing:
@@ -7011,7 +7244,9 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
 
     for gid, entry in entries.items():
         _ent_ev_s = str(entry.get("engine_version") or "")
-        if _ent_ev_s in ("v237_2key_rung_perpetuity", "v241_quant_core_revamp", "v250_pure_football_core", "v252.0_nfl_lcd_sniper_diamond") or _ent_ev_s.startswith(("v251.", "v252.", "v253.", "v1.0_ncaa")) or entry.get("status") == "FINAL" or gid == "nfl_mnf_lac_bal_2026_w10":
+        # v254.3 CRITICAL BUG FIX: Protect ALL modern v1.x NCAA & v250+ NFL engines (previously "v1.0_ncaa" missed v1.1/v1.2/v1.3.1, causing ancient v237 fallback math to overwrite live NCAA bowl receipts like ARMY@VT!)
+        _has_modern_snap_vm = isinstance((entry.get("pre_kick_snapshot") or {}).get("v250_model"), dict)
+        if _ent_ev_s in ("v237_2key_rung_perpetuity", "v241_quant_core_revamp", "v250_pure_football_core", "v252.0_nfl_lcd_sniper_diamond") or _ent_ev_s.startswith(("v250", "v251.", "v252.", "v253.", "v254.", "v1.", "v2.")) or _has_modern_snap_vm or entry.get("status") == "FINAL" or gid == "nfl_mnf_lac_bal_2026_w10":
             continue
         try:
             src_g = game_lookup_by_gid.get(gid)
@@ -7665,6 +7900,51 @@ def update_and_grade_ledger(ledger, games_slate, espn_scores, now_utc, porkys_by
                 m_rec["result_tip"] = ml_grade
                 m_rec["result_balls_deep"] = ml_grade
 
+            # v254.3 Football Closing Line & CLV Finalization (honest: only calculates CLV when a real posted/open reference exists)
+            if isinstance(s_rec, dict) and s_rec.get("vegas_closing_line") is not None:
+                _s_cls = s_rec.get("closing_line")
+                if _s_cls is None:
+                    _s_cls = s_rec.get("live_closing_line") if s_rec.get("live_closing_line") is not None else s_rec.get("vegas_closing_line")
+                    s_rec["closing_line"] = round(float(_s_cls), 2)
+                _snap_c = entry.get("pre_kick_snapshot") or {}
+                if s_rec.get("open_line") is None and _snap_c.get("opening_home_spread") is not None:
+                    _s_is_h = (_norm_fb_code(s_rec.get("pick_team", "")) == _norm_fb_code(entry.get("home_team", "")))
+                    _oh = float(_snap_c["opening_home_spread"])
+                    s_rec["open_line"] = round(_oh if _s_is_h else -_oh, 2)
+                if s_rec.get("clv_pts") is None:
+                    _s_ref = s_rec.get("posted_line") if s_rec.get("posted_line") is not None else s_rec.get("open_line")
+                    if _s_ref is None and s_rec.get("live_closing_line") is not None:
+                        _s_ref = s_rec.get("vegas_closing_line")
+                    if _s_ref is not None and s_rec.get("closing_line") is not None:
+                        s_rec["clv_pts"] = calc_fb_spread_clv(_s_ref, s_rec["closing_line"])
+
+            if isinstance(t_rec, dict) and t_rec.get("vegas_closing_line") is not None:
+                _t_cls = t_rec.get("closing_line")
+                if _t_cls is None:
+                    _t_cls = t_rec.get("live_closing_line") if t_rec.get("live_closing_line") is not None else t_rec.get("vegas_closing_line")
+                    t_rec["closing_line"] = round(float(_t_cls), 2)
+                _snap_ct = entry.get("pre_kick_snapshot") or {}
+                if t_rec.get("open_line") is None and _snap_ct.get("opening_total") is not None:
+                    t_rec["open_line"] = round(float(_snap_ct["opening_total"]), 2)
+                if t_rec.get("clv_pts") is None:
+                    _t_ref = t_rec.get("posted_line") if t_rec.get("posted_line") is not None else t_rec.get("open_line")
+                    if _t_ref is None and t_rec.get("live_closing_line") is not None:
+                        _t_ref = t_rec.get("vegas_closing_line")
+                    if _t_ref is not None and t_rec.get("closing_line") is not None:
+                        t_rec["clv_pts"] = calc_fb_total_clv(t_rec.get("tip_direction") or t_rec.get("direction") or "O", _t_ref, t_rec["closing_line"])
+
+    # v254.3 Non-Destructive Forensic Provenance Audit across ALL Football ledger entries
+    _drift_cnt = 0
+    _post_start_cnt = 0
+    for _pgid, _pent in entries.items():
+        _audit_football_entry_provenance(_pent)
+        if _pent.get("snapshot_parity_status") == "SNAPSHOT_DRIFT_FLAG":
+            _drift_cnt += 1
+        if _pent.get("lock_integrity") == "POST_START_LOCK_FLAG":
+            _post_start_cnt += 1
+    if _drift_cnt or _post_start_cnt:
+        print(f"[Forensic Provenance Audit - Football] Snapshot drift flags: {_drift_cnt} | Post-start lock flags: {_post_start_cnt} (read-only audit; historical records preserved).")
+
     counters = {
         "overall_smash": {"hits": 0, "total": 0},
         "spread_smash": {"hits": 0, "total": 0},
@@ -8300,12 +8580,19 @@ def build_master_payload(free_only=False, pull_props=False):
                     bd_edge_pts = point - model_bd_spread
 
                     lg_eng = get_dedicated_engine(game_league)
+                    _sp_platt_l = _f(v250_res.get("sp_platt_lambda"), 1.0) if (v250_res and str(v250_res.get("engine_version", "")).startswith(("v253", "v1."))) else 1.0
                     if game_league in ("NFL", "NCAA") and v250_res and v250_res.get("sp_win_prob") is not None and str(v250_res.get("engine_version", "")).startswith(("v253", "v1.")):
                         _v253_sp_p = float(v250_res["sp_win_prob"])
                         win_prob_tip = _v253_sp_p if tip_edge_pts >= 0.0 else round(1.0 - _v253_sp_p, 4)
+                        if abs(bd_edge_pts - tip_edge_pts) < 1e-4:
+                            win_prob_bd = win_prob_tip
+                        else:
+                            _p_tip_curve = _calc_platt_prob(tip_edge_pts, lg_eng.logistic_k, _sp_platt_l)
+                            _p_bd_curve = _calc_platt_prob(bd_edge_pts, lg_eng.logistic_k, _sp_platt_l)
+                            win_prob_bd = max(0.01, min(0.99, win_prob_tip + (_p_bd_curve - _p_tip_curve)))
                     else:
                         win_prob_tip = lg_eng.win_prob(tip_edge_pts)
-                    win_prob_bd = lg_eng.win_prob(bd_edge_pts)
+                        win_prob_bd = lg_eng.win_prob(bd_edge_pts)
 
                     ev_tip = calc_ev_pct(win_prob_tip, price)
                     ev_bd = calc_ev_pct(win_prob_bd, price)
@@ -8350,6 +8637,18 @@ def build_master_payload(free_only=False, pull_props=False):
                             _sp_conv_tier_out = _g_code
                             _sp_conv_lbl_out = _g_lbl
                             _bowl_guard_alert_note = _g_lbl
+                            # v254.3 Single-Source Sync: mirror BOWL_DOG_GUARD onto v250_res (preserve pre-guard audit fields)
+                            if isinstance(v250_res, dict):
+                                v250_res.setdefault("sp_pre_guard_tier", v250_res.get("sp_tier", ""))
+                                v250_res.setdefault("sp_pre_guard_conv_tier", v250_res.get("sp_conv_tier", ""))
+                                v250_res.setdefault("sp_pre_guard_conv_label", v250_res.get("sp_conv_label", ""))
+                                v250_res["bowl_dog_guard"] = True
+                                v250_res["sp_tier"] = "TOO_CLOSE"
+                                v250_res["sp_is_diamond"] = False
+                                v250_res["sp_is_gold_mine"] = False
+                                v250_res["sp_is_apex_stack"] = False
+                                v250_res["sp_conv_tier"] = _g_code
+                                v250_res["sp_conv_label"] = _g_lbl
 
                     props_board.append({
                         "player": f"{t_code} Spread ({'+' if point > 0 else ''}{point}) ({t_code} {prefix} {opp_code})",
@@ -8420,11 +8719,18 @@ def build_master_payload(free_only=False, pull_props=False):
                     total_diff_bd = abs(proj_total_bd - t_point)
 
                     lg_tot_eng = get_dedicated_engine(game_league)
+                    _tot_platt_l = _f(v250_res.get("tot_platt_lambda"), 1.0) if (v250_res and str(v250_res.get("engine_version", "")).startswith(("v253", "v1."))) else 1.0
                     if game_league in ("NFL", "NCAA") and v250_res and v250_res.get("tot_win_prob") is not None and str(v250_res.get("engine_version", "")).startswith(("v253", "v1.")):
                         calc_prob_tip = max(0.50, float(v250_res["tot_win_prob"]))
+                        if abs(total_diff_bd - total_diff_tip) < 1e-4:
+                            calc_prob_bd = calc_prob_tip
+                        else:
+                            _pt_tip_c = _calc_platt_prob(total_diff_tip, lg_tot_eng.total_logistic_k, _tot_platt_l)
+                            _pt_bd_c = _calc_platt_prob(total_diff_bd, lg_tot_eng.total_logistic_k, _tot_platt_l)
+                            calc_prob_bd = max(0.50, min(0.99, calc_prob_tip + (_pt_bd_c - _pt_tip_c)))
                     else:
                         calc_prob_tip = max(0.50, lg_tot_eng.total_win_prob(total_diff_tip))
-                    calc_prob_bd = max(0.50, lg_tot_eng.total_win_prob(total_diff_bd))
+                        calc_prob_bd = max(0.50, lg_tot_eng.total_win_prob(total_diff_bd))
 
                     ev_tip = calc_ev_pct(calc_prob_tip, active_price)
                     ev_bd = calc_ev_pct(calc_prob_bd, bd_price)
@@ -8580,6 +8886,9 @@ def build_master_payload(free_only=False, pull_props=False):
                                     ml_conv_label = _g_ml_lbl
                                     if not _bowl_guard_alert_note:
                                         _bowl_guard_alert_note = _g_ml_lbl
+                                    if isinstance(v250_res, dict):
+                                        v250_res["bowl_dog_guard"] = True
+                                        v250_res["ml_bowl_dog_guard"] = True
                         ml_pfx = "@" if is_away_ml else "vs"
                         props_board.append({
                             "player": f"{ml_code} ML ({'+' if ml_px > 0 else ''}{ml_px}) ({ml_code} {ml_pfx} {ml_opp})",
@@ -9574,6 +9883,10 @@ def build_master_payload(free_only=False, pull_props=False):
             if isinstance(t_blk, dict):
                 t_blk["qb_replacement_delta"] = get_verified_qb_delta(t_blk)
 
+    # Single-Source Active Game Consistency Check (ensures v250_model <-> props_board <-> why_bullets agree 1:1)
+    for _pg_par in games_slate:
+        _reconcile_active_game_parity(_pg_par)
+
     # Zero-weight WHY THE PICK receipts (strictly read-only attribution; zero effect on fair lines)
     if HAS_WHY_ENGINE:
         _why_cnt = why_eng.attach_football_why_bullets(games_slate)
@@ -9604,12 +9917,12 @@ def build_master_payload(free_only=False, pull_props=False):
 
     dynamic_week = dynamic_week_cur
 
-    return {
+    master_payload = {
         "slate_info": {
             "league": "NFL_NCAA",
             "week": dynamic_week,
             "last_updated": now_iso,
-            "telemetry_version": "v254.2_prefreeze_receipt_parity_wx_sync_nfl2536_ncaa131",
+            "telemetry_version": "v254.3_truth_parity_fb_clv_lock_integrity_living_gate_nfl2536_ncaa131",
             "odds_api_key_slot": ODDS_API_STATUS.get("key_slot"),
             "odds_api_credits_remaining": ODDS_API_STATUS.get("credits_remaining"),
             "key_1_credits_remaining": ODDS_API_STATUS.get("key_1_remaining"),
@@ -9625,6 +9938,19 @@ def build_master_payload(free_only=False, pull_props=False):
         "historical_ledger": updated_ledger,
         "davinci_calibration": updated_dv_cal
     }
+    if HAS_LIVING_GATE:
+        try:
+            _lg_fb = living_gate.attach_football_living_gate(master_payload) or {}
+            _nfl_lg = _lg_fb.get("NFL") or {}
+            _ncaa_lg = _lg_fb.get("NCAA") or {}
+            _nfl_sp = len((_nfl_lg.get("top3_spread") or []))
+            _nfl_to = len((_nfl_lg.get("top3_total") or []))
+            _ncaa_sp = len((_ncaa_lg.get("top3_spread") or []))
+            _ncaa_to = len((_ncaa_lg.get("top3_total") or []))
+            print(f"[Living Meta-Gate v2.0 Shadow] NFL Top-3 (SP:{_nfl_sp}, TO:{_nfl_to}) | NCAA Top-3 (SP:{_ncaa_sp}, TO:{_ncaa_to}) [read-only].", flush=True)
+        except Exception as _lg_run_err:
+            print(f"[Living Meta-Gate Shadow Notice] {_lg_run_err}", flush=True)
+    return master_payload
 
 def write_atomic_json(payload, filepath=DATA_FILE):
     assert os.path.basename(str(filepath)) == "data.json", f"ISOLATION VIOLATION: Football scraper cannot write {filepath}"
@@ -9738,11 +10064,15 @@ def refresh_imminent_local_weather_only():
                     p["balls_deep_proj"] = round(new_bd, 1)
                 p["player"] = f"{g['away_team']}@{g['home_team']} Total ({t_dir} {v_tot}) ({g['away_team']} @ {g['home_team']})"
                 lg_e = get_dedicated_engine(g.get("league", "NFL"))
-                p_prob = max(0.50, lg_e.total_win_prob(abs(new_ft - v_tot)))
+                _wx_platt = _f((vm or {}).get("tot_platt_lambda"), 1.0)
+                p_prob = max(0.50, _calc_platt_prob(abs(new_ft - v_tot), lg_e.total_logistic_k, _wx_platt))
                 p["model_win_prob"] = round(p_prob, 4)
                 p["ev_pct"] = calc_ev_pct(p_prob, int(p.get("base_odds_over", -110) or -110))
-                s_ln = (math.floor(v_tot + 4.0) + 0.5) if t_dir == "U" else (math.floor(v_tot - 4.0) + 0.5)
                 bd_use = float(p.get("balls_deep_proj", new_ft))
+                p_bd_prob = p_prob if abs(bd_use - new_ft) < 1e-4 else max(0.50, _calc_platt_prob(abs(bd_use - v_tot), lg_e.total_logistic_k, _wx_platt))
+                p["balls_deep_win_prob"] = round(p_bd_prob, 4)
+                p["balls_deep_ev_pct"] = calc_ev_pct(p_bd_prob, int(p.get("base_odds_over", -110) or -110))
+                s_ln = (math.floor(v_tot + 4.0) + 0.5) if t_dir == "U" else (math.floor(v_tot - 4.0) + 0.5)
                 s_prob = min(0.94, max(0.55, lg_e.total_win_prob((s_ln - bd_use) if t_dir == "U" else (bd_use - s_ln))))
                 p["key_alt_dir"] = t_dir
                 p["key_alt_line"] = s_ln
@@ -9750,8 +10080,11 @@ def refresh_imminent_local_weather_only():
                 p["key_alt_win_pct"] = round(s_prob * 100.0, 1)
                 p["key_alt_ev_pct"] = calc_ev_pct(s_prob, -175)
                 if isinstance(vm, dict):
+                    vm["fair_tot"] = new_ft
                     vm["tot_dir"] = t_dir
                     vm["tot_pick"] = f"{t_dir} {v_tot}"
+                    vm["tot_win_prob"] = round(p_prob, 4)
+                    vm["tot_ev_pct"] = p["ev_pct"]
             if new_hs_dia and not old_hs_dia:
                 p["tier_badge"] = "SMASH"
                 p["is_diamond"] = True
@@ -9816,6 +10149,11 @@ def refresh_imminent_local_weather_only():
     if updated_count > 0:
         payload.setdefault("slate_info", {})["last_weather_verified"] = now_iso
         payload["slate_info"]["last_updated"] = now_iso
+        if HAS_LIVING_GATE:
+            try:
+                living_gate.attach_football_living_gate(payload)
+            except Exception as _lg_wx_err:
+                print(f"[Living Meta-Gate Weather Refresh Notice] {_lg_wx_err}")
         write_atomic_json(payload, DATA_FILE)
         print(f"[30m Weather Refresh] Updated {updated_count} imminent outdoor game(s) ($0 Odds API credits).")
         return True

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v338.2 — CENTERED 55/45 TEMPO + OOS PLATT + UNIFIED RECEIPT PARITY + 4-SOURCE MEN'S CBB BREAKING WIRE (ESPN INJ + PER-TEAM NEWS + GOOGLE NEWS RSS + ACTIVE CLEARED + MARKET-SANITY STAR GUARD) + T-3M PRE-TIP CARD & LEDGER LOCK FIREWALL + PRESERVED PRE-TIP LOCK TIMESTAMPS + POSTED-TO-CLOSE CLV + SWEET-SPOT MENAGE CURATION + GWR/FLOI ALIASES + FEED-GHOST PURGE + ZERO-BLEED SPORT FIREWALL + AUTO ROSTER TRANSACTIONS/INCOMING RETURNS + UNIFIED 6-PACK + TIGHTENED BLOCK 3 + FIB NET-REPLACEMENT)
+DIXPIX MEN'S COLLEGE BASKETBALL (NCAAB) — ISOLATED LIVE SCRAPER & AUTO-GRADER (v338.3 — PER-GAME ENGINE VERSIONING + LOCK INTEGRITY + LIVING META-GATE SHADOW + CENTERED 55/45 TEMPO + OOS PLATT + UNIFIED RECEIPT PARITY + 4-SOURCE MEN'S CBB BREAKING WIRE (ESPN INJ + PER-TEAM NEWS + GOOGLE NEWS RSS + ACTIVE CLEARED + MARKET-SANITY STAR GUARD) + T-3M PRE-TIP CARD & LEDGER LOCK FIREWALL + PRESERVED PRE-TIP LOCK TIMESTAMPS + POSTED-TO-CLOSE CLV + SWEET-SPOT MENAGE CURATION + GWR/FLOI ALIASES + FEED-GHOST PURGE + ZERO-BLEED SPORT FIREWALL + AUTO ROSTER TRANSACTIONS/INCOMING RETURNS + UNIFIED 6-PACK + TIGHTENED BLOCK 3 + FIB NET-REPLACEMENT)
 100% Isolated from Football (NEVER reads or writes data.json, scraper.py, or v250_core_engine.py).
 Target Feed: ./hoops_data.json  |  Consumed by: js/app_controller.js (v268.7 HoopsState) & js/math_engine.js (v336.0)
 
@@ -51,6 +51,14 @@ except Exception as _dv_cal_err:
     dv_cal = None
     HAS_DV_CAL = False
     print(f"[DaVinci Calibrator Notice] davinci_calibrator unavailable ({_dv_cal_err}); live baseline slopes active.")
+
+try:
+    import living_meta_gate as living_gate
+    HAS_LIVING_GATE = True
+except Exception as _lg_err:
+    living_gate = None
+    HAS_LIVING_GATE = False
+    print(f"[Living Meta-Gate Notice] living_meta_gate unavailable ({_lg_err}); shadow Layer-2 skipped.")
 
 HOOPS_DATA_FILE = "hoops_data.json"
 ROSTER_OVERRIDES_FILE = "hoops_roster_overrides.json"
@@ -1725,6 +1733,74 @@ def _find_matching_hoops_entry(entries, gid, away_code, home_code, away_full, ho
     return None, None
 
 
+
+def _classify_hoops_lock_integrity(commence_str, locked_at_str, has_snapshot, is_closing_backfill=False):
+    """Classifies CBB snapshot lock timing honestly without altering historical timestamps."""
+    if not has_snapshot:
+        return "LEGACY_NO_SNAPSHOT", None
+    dt_k = _parse_utc_iso(commence_str)
+    dt_l = _parse_utc_iso(locked_at_str)
+    if not dt_k or not dt_l:
+        return "TIMESTAMP_UNVERIFIED", None
+    delta_min = round((dt_l - dt_k).total_seconds() / 60.0, 2)
+    if is_closing_backfill:
+        return "MISSED_WINDOW_CLOSING_BACKFILL", delta_min
+    if delta_min <= 0.0:
+        return "PRE_START_VERIFIED", delta_min
+    return "POST_START_LOCK_FLAG", delta_min
+
+
+def _audit_hoops_entry_provenance(ent):
+    """Non-destructive read-only forensic provenance audit for every Men's CBB ledger entry."""
+    if not isinstance(ent, dict):
+        return
+    snap = ent.get("pre_tip_snapshot")
+    has_snap = isinstance(snap, dict) and bool(snap)
+    is_cb = bool(snap.get("is_closing_backfill")) if has_snap else False
+    lock_status, lock_delta = _classify_hoops_lock_integrity(
+        ent.get("commence_time") or ent.get("date_label"),
+        snap.get("locked_at_utc") if has_snap else None,
+        has_snap,
+        is_closing_backfill=is_cb,
+    )
+    ent["lock_integrity"] = lock_status
+    ent["lock_delta_min"] = lock_delta
+    if has_snap:
+        snap["lock_integrity"] = lock_status
+        snap["lock_delta_min"] = lock_delta
+    if not ent.get("engine_version"):
+        _snap_ev = ((snap.get("v250_model") or {}).get("engine_version")) if has_snap else None
+        if _snap_ev:
+            ent["engine_version"] = str(_snap_ev)
+        else:
+            ent["engine_version_status"] = "LEGACY_UNSTAMPED"
+    else:
+        ent["engine_version_status"] = "VERIFIED"
+
+    if not has_snap:
+        ent["snapshot_parity_status"] = "NO_SNAPSHOT"
+        ent["snapshot_parity_notes"] = []
+        return
+
+    vm = snap.get("v250_model") if isinstance(snap.get("v250_model"), dict) else None
+    notes = []
+    sr = ent.get("spread_record") if isinstance(ent.get("spread_record"), dict) else None
+    tr = ent.get("total_record") if isinstance(ent.get("total_record"), dict) else None
+    if sr and vm:
+        if sr.get("pick_team") and vm.get("pick_team") and canon_hoops_code(sr["pick_team"]) != canon_hoops_code(vm["pick_team"]):
+            notes.append(f"SPREAD_SIDE_MISMATCH: receipt={sr.get('pick_team')} vs snapshot={vm.get('pick_team')}")
+        if sr.get("tip_proj") is not None and vm.get("pick_fair") is not None and abs(float(sr["tip_proj"]) - float(vm["pick_fair"])) > 0.35:
+            notes.append(f"SPREAD_PROJ_DRIFT: receipt={sr.get('tip_proj')} vs snapshot={vm.get('pick_fair')}")
+    if tr and vm:
+        r_dir = str(tr.get("tip_direction") or tr.get("direction") or "").upper()[:1]
+        s_dir = str(vm.get("tot_dir") or "").upper()[:1]
+        if r_dir and s_dir and r_dir != s_dir:
+            notes.append(f"TOTAL_DIR_MISMATCH: receipt={r_dir} vs snapshot={s_dir}")
+        if tr.get("tip_proj") is not None and vm.get("fair_tot") is not None and abs(float(tr["tip_proj"]) - float(vm["fair_tot"])) > 0.35:
+            notes.append(f"TOTAL_PROJ_DRIFT: receipt={tr.get('tip_proj')} vs snapshot={vm.get('fair_tot')}")
+    ent["snapshot_parity_status"] = "SNAPSHOT_DRIFT_FLAG" if notes else "VERIFIED"
+    ent["snapshot_parity_notes"] = notes
+
 def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts_lookup, now_utc, flagship_slots, porkys_by_gid):
     raw_entries = dict((existing_ledger or {}).get("entries") or {})
     entries = {}
@@ -1934,9 +2010,17 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
                 "trap_dodged": False,
             }
 
+        _cbb_eng_ver = str(vm.get("engine_version") or g.get("engine_version") or getattr(ncaab, "ENGINE_VERSION_NCAAB", "v338.2_ncaab_centered55_platt_cal"))
+        _snap_lock_ts = g.get("locked_at_utc") or now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+        _is_cb_snap = bool(g.get("is_closing_backfill", False))
+        _lk_stat_h, _lk_dmin_h = _classify_hoops_lock_integrity(g.get("commence_time"), _snap_lock_ts, True, is_closing_backfill=_is_cb_snap)
         entry_obj = {
             "game_id": gid,
             "league": "NCAAB",
+            "engine_version": _cbb_eng_ver,
+            "engine_version_status": "VERIFIED",
+            "lock_integrity": _lk_stat_h,
+            "lock_delta_min": _lk_dmin_h,
             "date_label": dt_s,
             "commence_time": g["commence_time"],
             "matchup": f"{g['away_team']} @ {g['home_team']}",
@@ -2006,7 +2090,11 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
                 "tip_win_pct": ml_win_pct, "result_tip": "PENDING",
             },
             "pre_tip_snapshot": {
-                "locked_at_utc": g.get("locked_at_utc") or now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "locked_at_utc": _snap_lock_ts,
+                "lock_integrity": _lk_stat_h,
+                "lock_delta_min": _lk_dmin_h,
+                "is_closing_backfill": _is_cb_snap,
+                "engine_version": _cbb_eng_ver,
                 "vegas_home_sp": vm["vegas_home_sp"], "vegas_tot": vm["vegas_tot"],
                 "open_home_sp": open_home_sp, "open_tot": open_tot,
                 "odds_source": g.get("odds_source", ""),
@@ -2262,7 +2350,18 @@ def update_and_grade_hoops_ledger(existing_ledger, active_games, espn_lookup, ts
             if _cdt and (now_utc - _cdt).total_seconds() >= 4 * 3600:
                 stale_locked.append(f"{_ent.get('matchup')} ({_ent.get('date_label')})")
     stale_msg = f" | Ungraded >4h Locked: {len(stale_locked)} {stale_locked[:5]}" if stale_locked else ""
-    print(f"[Hoops Ledger Sync] Total Entries: {len(entries)} | Newly Locked: {locked_cnt} | Newly Graded FINAL: {graded_cnt}{stale_msg}", flush=True)
+    _cbb_post_cnt = 0
+    _cbb_cb_cnt = 0
+    _cbb_drift_cnt = 0
+    for _h_ent in entries.values():
+        _audit_hoops_entry_provenance(_h_ent)
+        if _h_ent.get("lock_integrity") == "POST_START_LOCK_FLAG":
+            _cbb_post_cnt += 1
+        elif _h_ent.get("lock_integrity") == "MISSED_WINDOW_CLOSING_BACKFILL":
+            _cbb_cb_cnt += 1
+        if _h_ent.get("snapshot_parity_status") == "SNAPSHOT_DRIFT_FLAG":
+            _cbb_drift_cnt += 1
+    print(f"[Hoops Ledger Sync] Total Entries: {len(entries)} | Newly Locked: {locked_cnt} | Newly Graded FINAL: {graded_cnt} | Provenance(PostStart:{_cbb_post_cnt}, Backfill:{_cbb_cb_cnt}, Drift:{_cbb_drift_cnt}){stale_msg}", flush=True)
     return {"entries": entries}
 
 
@@ -2870,6 +2969,7 @@ def build_hoops_payload(free_only=False, pull_props=False):
         # T-3M PRE-TIP LOCK FIREWALL: Freeze cards 3 min before tip-off (live wall-clock check) so
         # mid-scrape straddles & halftime odds NEVER overwrite pre-tip lines!
         is_started = bool(_is_inside_tip_lock_window(comm_dt, now_utc) or (espn_ev and espn_ev["state"] in ("in", "post")))
+        is_closing_backfill = False
         if is_started:
             preserved = old_games_by_id.get(game_id)
             if not preserved:
@@ -2911,6 +3011,7 @@ def build_hoops_payload(free_only=False, pull_props=False):
             mkt = extract_consensus_markets([], home_full, away_full, ts_odds=ts_od)
             if not mkt:
                 continue
+            is_closing_backfill = True
             print(f"[theScore Closing Backfill] Captured missed-window closing receipt for {game_id}")
         else:
             mkt = extract_consensus_markets(og.get("bookmakers"), home_full, away_full, ts_odds=ts_od)
@@ -3119,10 +3220,16 @@ def build_hoops_payload(free_only=False, pull_props=False):
         ht, at = ev["home_tel"], ev["away_tel"]
         if pull_props and not free_only and og.get("id"):
             pull_live_hoops_book_props(og.get("id"), (ht.get("davinci_players") or []) + (at.get("davinci_players") or []))
+        _active_cbb_ev = str(ev.get("engine_version") or getattr(ncaab, "ENGINE_VERSION_NCAAB", "v338.2_ncaab_centered55_platt_cal"))
+        _act_lk_stat, _act_lk_dmin = _classify_hoops_lock_integrity(commence_str, now_iso, True, is_closing_backfill=is_closing_backfill)
         games_slate.append({
             "game_id": game_id,
             "league": "NCAAB",
+            "engine_version": _active_cbb_ev,
             "is_card_locked": bool(is_started),
+            "is_closing_backfill": bool(is_closing_backfill),
+            "lock_integrity": _act_lk_stat,
+            "lock_delta_min": _act_lk_dmin,
             "locked_at_utc": now_iso,
             "away_team": away_code, "home_team": home_code,
             "away_full_name": eval_away_name, "home_full_name": eval_home_name,
@@ -3212,6 +3319,7 @@ def build_hoops_payload(free_only=False, pull_props=False):
                 },
             },
             "v250_model": {
+                "engine_version": _active_cbb_ev,
                 "postseason_regime": ev["postseason_regime"],
                 "fair_home_sp": ev["fair_home_sp"], "fair_home_bd": ev["fair_home_bd"],
                 "vegas_home_sp": ev["vegas_home_sp"], "fair_tot": ev["fair_tot"],
@@ -3511,12 +3619,12 @@ def build_hoops_payload(free_only=False, pull_props=False):
         )
     ncaab.save_venue_cache()
 
-    return {
+    hoops_payload = {
         "slate_info": {
             "league": "NCAAB",
             "season": season_yr,
             "last_updated": now_iso,
-            "telemetry_version": "v338.2_ncaab_centered55_platt_cal_receipt_parity",
+            "telemetry_version": "v338.3_ncaab_versioned_lock_integrity_living_gate_shadow",
             "odds_api_key_slot": key_slot,
             "odds_api_credits_remaining": credits_rem,
             "key_1_credits_remaining": key_balances.get("key_1_remaining"),
@@ -3532,6 +3640,15 @@ def build_hoops_payload(free_only=False, pull_props=False):
         "historical_ledger": updated_ledger,
         "davinci_calibration": updated_dv_cal,
     }
+    if HAS_LIVING_GATE:
+        try:
+            _lg_cbb = living_gate.attach_hoops_living_gate(hoops_payload) or {}
+            _cbb_sp = len(_lg_cbb.get("top3_spread") or [])
+            _cbb_to = len(_lg_cbb.get("top3_total") or [])
+            print(f"[Living Meta-Gate v2.0 Shadow - NCAAB] Top-3 (SP:{_cbb_sp}, TO:{_cbb_to}) across {len(games_slate)} active games [read-only].", flush=True)
+        except Exception as _lg_h_err:
+            print(f"[Living Meta-Gate Shadow Notice - NCAAB] {_lg_h_err}", flush=True)
+    return hoops_payload
 
 
 def write_atomic_json(payload, filepath=HOOPS_DATA_FILE):

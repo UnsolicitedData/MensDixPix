@@ -16,7 +16,7 @@ import math
 import re
 import zlib
 
-WHY_ENGINE_VERSION = "v2.0.1_sharp_storyteller_dual_backup_fix"
+WHY_ENGINE_VERSION = "v2.0.2_single_source_guardrail_total_parity"
 
 _TWO_WORD_MASCOTS = {
     "crimson tide", "fighting irish", "demon deacons", "red raiders", "golden bears",
@@ -639,6 +639,11 @@ def _build_ncaa_why_bullets(game):
         gap = abs(v_line - proj)
         tier = str(sp_prop.get("tier_badge") or "TOO_CLOSE").upper()
         conv_t = str(sp_prop.get("conv_tier") or "").upper()
+        if not conv_t:
+            if vm.get("ny6_cfp_guard"):
+                conv_t = "NY6_CFP_GUARD"
+            elif vm.get("bowl_dog_guard") and v_line > 0.0:
+                conv_t = "BOWL_DOG_GUARD"
         sign_mult = 1.0 if is_home else -1.0
 
         if conv_t in ("BOWL_DOG_GUARD", "NY6_CFP_GUARD"):
@@ -763,8 +768,8 @@ def _build_ncaa_why_bullets(game):
     tot_headline = f"Scoreboard read: {a_lbl} vs. {h_lbl}"
     tot_mode = "pick"
     if tot_prop:
-        v_tot = _f(tot_prop.get("base_line"), 51.5) or 51.5
-        f_tot = _f(tot_prop.get("projected_mean_mu"), v_tot) or v_tot
+        v_tot = _f(tot_prop.get("base_line"), _f(vm.get("vegas_tot"), 51.5)) or 51.5
+        f_tot = _f(tot_prop.get("projected_mean_mu"), _f(vm.get("fair_tot"), v_tot)) or v_tot
         is_u = f_tot < v_tot
         dir_word = "Under" if is_u else "Over"
         gap = abs(f_tot - v_tot)
