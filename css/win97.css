@@ -3287,3 +3287,10 @@ body,
 @media (max-width: 600px) {
   .ql-kpi-strip, .ql-score-matrix { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* v32 Nav spacing polish (prevents "Decision Inspector" right-edge clip) + Scenario hover cues */
+.nav-btn { padding: 5px 8px; font-size: 11.5px; }
+.ql-sl-row > span.has-tip,
+.ql-panel-head.has-tip,
+.ql-kpi.has-tip { cursor: help; }
+.ql-kpi.has-tip:hover { border-color: var(--cyan-bd); }
