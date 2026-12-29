@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NFL_NCAA",
     "week": 17,
-    "last_updated": "2026-12-29T18:41:21Z",
+    "last_updated": "2026-12-29T19:11:24Z",
     "telemetry_version": "v254.3_truth_parity_fb_clv_lock_integrity_living_gate_nfl2536_ncaa131",
     "odds_api_key_slot": "THESCORE_FREE_MODE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -49,7 +49,7 @@
       "Kentucky Wildcats",
       "Wisconsin Badgers"
     ],
-    "last_weather_verified": "2026-12-29T18:41:21Z"
+    "last_weather_verified": "2026-12-29T19:11:24Z"
   },
   "weekly_6pack_lock": {
     "week_key": "2026_W17",
@@ -1532,9 +1532,9 @@
         "ml_home_prob": 0.5964,
         "ml_away_prob": 0.4036,
         "lg_tot": 52.09,
-        "smooth_wind_drag": 0.0,
+        "smooth_wind_drag": -0.05,
         "heavy_storm": false,
-        "wx_tag": "55F/7mph",
+        "wx_tag": "56F/7mph",
         "elev_1q_signal": "",
         "optout_baked_in": true,
         "bowl_overrides": {
@@ -1798,12 +1798,12 @@
       "expected_plays": 139,
       "hfa_base": 0.0,
       "environmental_payload": {
-        "temperature_f": 55.4,
-        "wind_mph": 6.9,
-        "wind_gusts_mph": 6.9,
-        "eff_wind_mph": 6.9,
+        "temperature_f": 56.0,
+        "wind_mph": 6.8,
+        "wind_gusts_mph": 9.7,
+        "eff_wind_mph": 7.4,
         "shelter_mult": 1.0,
-        "pressure_hpa": 1009.65,
+        "pressure_hpa": 1015.1,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
@@ -1812,20 +1812,20 @@
         "is_dome": false,
         "heavy_storm": false,
         "elevation_m": 30,
-        "smooth_wind_drag": 0.0,
+        "smooth_wind_drag": -0.05,
         "weather_source": "NWS+OpenMeteo (80/20)",
         "heavy_storm_diamond_eligible": false,
         "weather_crosscheck": {
           "primary": "NWS+OpenMeteo",
           "nws_weight_pct": 80,
-          "nws_temp_f": 55.7,
-          "om_temp_f": 54.0,
+          "nws_temp_f": 57.0,
+          "om_temp_f": 52.1,
           "nws_wind_mph": 7.0,
-          "om_wind_mph": 6.5,
+          "om_wind_mph": 6.2,
           "nws_pop_pct": 0,
           "nws_short": "Sunny",
-          "temp_diff_f": 1.7,
-          "wind_diff_mph": 0.5,
+          "temp_diff_f": 4.9,
+          "wind_diff_mph": 0.8,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
         "neutral_site": true
@@ -1863,7 +1863,7 @@
           "adj_def_ppg": 19.62,
           "pace_pg": 67.3,
           "epa_scaled_62": true,
-          "weather_total_drag": 0.0,
+          "weather_total_drag": -0.05,
           "v250_fair_home_spread": -3.72,
           "v250_fair_total": 55.8,
           "rating_100": 51.8,
@@ -2647,7 +2647,7 @@
             },
             {
               "tag": "Open playbook weather",
-              "text": "Zero weather drama (55\u00b0F, 7 mph wind) \u2014 purely a scoreboard clash between the play-callers.",
+              "text": "Zero weather drama (56\u00b0F, 7 mph wind) \u2014 purely a scoreboard clash between the play-callers.",
               "tone": "neutral"
             }
           ]
@@ -86121,7 +86121,7 @@
             "sp_conv_tier": "BOWL_DOG_GUARD",
             "sp_conv_label": "[GUARD] Non-CFP Bowl Portal/HC Veto",
             "sp_win_prob": 0.5084,
-            "sp_ev_pct": -2.94,
+            "sp_ev_pct": -2.95,
             "sp_eb_mean": 0.5238,
             "sp_eb_cap_mult": 0.85,
             "sp_platt_lambda": 0.54,
@@ -86150,9 +86150,9 @@
             "ml_home_prob": 0.5964,
             "ml_away_prob": 0.4036,
             "lg_tot": 52.09,
-            "smooth_wind_drag": 0.0,
+            "smooth_wind_drag": -0.05,
             "heavy_storm": false,
-            "wx_tag": "55F/7mph",
+            "wx_tag": "56F/7mph",
             "elev_1q_signal": "",
             "optout_baked_in": true,
             "bowl_overrides": {
@@ -86401,16 +86401,15 @@
             "tot_dir": "O",
             "tot_win_prob_raw": 0.631,
             "sp_pre_guard_tier": "TOO_CLOSE",
-            "sp_pre_guard_conv_tier": "BOWL_DOG_GUARD",
-            "pick_home": false
+            "sp_pre_guard_conv_tier": "BOWL_DOG_GUARD"
           },
           "environmental_payload": {
-            "temperature_f": 55.4,
-            "wind_mph": 6.9,
-            "wind_gusts_mph": 6.9,
-            "eff_wind_mph": 6.9,
+            "temperature_f": 56.0,
+            "wind_mph": 6.8,
+            "wind_gusts_mph": 9.7,
+            "eff_wind_mph": 7.4,
             "shelter_mult": 1.0,
-            "pressure_hpa": 1009.65,
+            "pressure_hpa": 1015.1,
             "precipitation": 0.0,
             "rain": 0.0,
             "snowfall": 0.0,
@@ -86419,20 +86418,20 @@
             "is_dome": false,
             "heavy_storm": false,
             "elevation_m": 30,
-            "smooth_wind_drag": 0.0,
+            "smooth_wind_drag": -0.05,
             "weather_source": "NWS+OpenMeteo (80/20)",
             "heavy_storm_diamond_eligible": false,
             "weather_crosscheck": {
               "primary": "NWS+OpenMeteo",
               "nws_weight_pct": 80,
-              "nws_temp_f": 55.7,
-              "om_temp_f": 54.0,
+              "nws_temp_f": 57.0,
+              "om_temp_f": 52.1,
               "nws_wind_mph": 7.0,
-              "om_wind_mph": 6.5,
+              "om_wind_mph": 6.2,
               "nws_pop_pct": 0,
               "nws_short": "Sunny",
-              "temp_diff_f": 1.7,
-              "wind_diff_mph": 0.5,
+              "temp_diff_f": 4.9,
+              "wind_diff_mph": 0.8,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
             "neutral_site": true
