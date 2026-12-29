@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NFL_NCAA",
     "week": 17,
-    "last_updated": "2026-12-29T13:32:22Z",
+    "last_updated": "2026-12-29T14:32:21Z",
     "telemetry_version": "v254.3_truth_parity_fb_clv_lock_integrity_living_gate_nfl2536_ncaa131",
     "odds_api_key_slot": "THESCORE_FREE_MODE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -56,7 +56,7 @@
     "is_locked": true,
     "status": "LOCKED_THURSDAY_DROP",
     "locked_at_utc": "2026-12-25T04:32:20Z",
-    "last_checked_utc": "2026-12-29T13:32:22Z",
+    "last_checked_utc": "2026-12-29T14:32:21Z",
     "picks": [
       {
         "slot": "M\u00c9NAGE \u00c0 TROIS #1",
@@ -208,15 +208,15 @@
         "home_ranked_dog_only": false,
         "away_ranked_dog_only": false,
         "trench_st_home": 0.67,
-        "fair_tot": 46.6,
+        "fair_tot": 46.5,
         "vegas_tot": 47.5,
         "tot_pick": "U 47.5",
         "tot_tier": "TOO_CLOSE",
         "tot_is_diamond": false,
         "tot_conv_tier": "TEASE",
         "tot_conv_label": "",
-        "tot_win_prob": 0.5127,
-        "tot_ev_pct": -2.11,
+        "tot_win_prob": 0.5142,
+        "tot_ev_pct": -1.84,
         "tot_eb_mean": 0.5238,
         "tot_eb_cap_mult": 0.85,
         "tot_platt_lambda": 0.56,
@@ -225,7 +225,7 @@
         "ml_home_prob": 0.7796,
         "ml_away_prob": 0.2204,
         "lg_tot": 52.09,
-        "smooth_wind_drag": -0.51,
+        "smooth_wind_drag": -0.57,
         "heavy_storm": false,
         "wx_tag": "51F/10mph",
         "elev_1q_signal": "",
@@ -251,7 +251,7 @@
           "c4_pure_fair_home": -1.56,
           "c8_residual_fair_home": -12.03,
           "l4_form_home_pts": -1.26,
-          "low_tot_comp_mult": 0.8946,
+          "low_tot_comp_mult": 0.8927,
           "avg_matchup_pace": 68.0,
           "optout_tot_fib_pi": 0.12,
           "trench_st_home_pts": 0.67,
@@ -318,7 +318,7 @@
           "tot_scoring_dev_pts": -5.0,
           "tot_pace_adj_pts": -0.13,
           "tot_run_bleed_pts": 0.0,
-          "tot_wx_drag_pts": -0.51,
+          "tot_wx_drag_pts": -0.57,
           "tot_elev_drag_pts": 0.0,
           "tot_qb_drag_pts": 0.0,
           "tot_optout_drag_pts": 0.12,
@@ -411,7 +411,7 @@
             "total": {
               "anchor_mode": "PURE_L1_LEAGUE_BASE",
               "anchor_val": 52.09,
-              "fair_tot": 46.6,
+              "fair_tot": 46.5,
               "vegas_tot": 47.5,
               "sign_note": "Positive pts push fair_tot OVER lg_tot (anchor_val + sum(items) == fair_tot)",
               "items": [
@@ -436,7 +436,7 @@
                 {
                   "id": "tot_wx",
                   "label": "Kickoff Weather / Dome Drag",
-                  "pts": -0.51,
+                  "pts": -0.57,
                   "group": "weather"
                 },
                 {
@@ -462,12 +462,6 @@
                   "label": "Kicker P3 Net-Replacement",
                   "pts": 0.0,
                   "group": "roster"
-                },
-                {
-                  "id": "clamp_trig_rem",
-                  "label": "Trigger Floor / Bounds Remainder",
-                  "pts": 0.03,
-                  "group": "meta"
                 }
               ]
             }
@@ -478,7 +472,7 @@
       "game_id": "NCAA_ECU_SCAR_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "SCAR",
       "away_team": "ECU",
       "home_full_name": "South Carolina Gamecocks",
@@ -489,20 +483,22 @@
       "hfa_base": 0.0,
       "environmental_payload": {
         "temperature_f": 50.7,
-        "wind_mph": 9.7,
-        "wind_gusts_mph": 12.3,
-        "eff_wind_mph": 10.2,
+        "wind_mph": 9.8,
+        "wind_gusts_mph": 13.2,
+        "eff_wind_mph": 10.5,
         "shelter_mult": 1.0,
-        "pressure_hpa": 997.42,
+        "pressure_hpa": 997.19,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
         "weather_code": 0,
-        "weather_badges": [],
+        "weather_badges": [
+          "WIND"
+        ],
         "is_dome": false,
         "heavy_storm": false,
         "elevation_m": 185,
-        "smooth_wind_drag": -0.51,
+        "smooth_wind_drag": -0.57,
         "weather_source": "NWS+OpenMeteo (80/20)",
         "heavy_storm_diamond_eligible": false,
         "weather_crosscheck": {
@@ -511,11 +507,11 @@
           "nws_temp_f": 51.6,
           "om_temp_f": 46.9,
           "nws_wind_mph": 10.0,
-          "om_wind_mph": 8.6,
+          "om_wind_mph": 9.2,
           "nws_pop_pct": 0,
           "nws_short": "Sunny",
           "temp_diff_f": 4.7,
-          "wind_diff_mph": 1.4,
+          "wind_diff_mph": 0.8,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
         "neutral_site": true
@@ -552,9 +548,9 @@
           "adj_def_ppg": 26.55,
           "pace_pg": 67.5,
           "epa_scaled_62": true,
-          "weather_total_drag": -0.51,
+          "weather_total_drag": -0.57,
           "v250_fair_home_spread": -12.03,
-          "v250_fair_total": 46.6,
+          "v250_fair_total": 46.5,
           "rating_100": 53.1,
           "power_pts": 1.413,
           "off_rank": 50,
@@ -1241,21 +1237,21 @@
         {
           "player": "ECU@SCAR Total (U 47.5) (ECU @ SCAR)",
           "market_type": "total",
-          "model_win_prob": 0.5127,
-          "projected_mean_mu": 46.6,
-          "balls_deep_proj": 46.6,
-          "balls_deep_win_prob": 0.5127,
-          "ev_pct": -2.11,
-          "balls_deep_ev_pct": -2.12,
+          "model_win_prob": 0.5142,
+          "projected_mean_mu": 46.5,
+          "balls_deep_proj": 46.5,
+          "balls_deep_win_prob": 0.5142,
+          "ev_pct": -1.84,
+          "balls_deep_ev_pct": -1.83,
           "total_regime": "TIP_ALIGNED_SAFE",
           "key_alt_line": 51.5,
           "key_alt_dir": "U",
           "key_alt_odds": -175,
           "key_alt_label": "Alt U 51.5 (-175)",
-          "key_alt_win_pct": 62.1,
-          "key_alt_ev_pct": -2.34,
+          "key_alt_win_pct": 62.4,
+          "key_alt_ev_pct": -1.96,
           "bd_alt_label": "Alt U 44.5 (+155)",
-          "bd_alt_ev_pct": 14.0,
+          "bd_alt_ev_pct": 14.64,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_gold_mine": false,
@@ -1362,12 +1358,12 @@
           "bullets": [
             {
               "tag": "Tempo & firepower",
-              "text": "Our fair total sits at 46.6 against 47.5. East Carolina (18.7 for / 24.3 allowed) meets South Carolina (27.8 / 26.6) at a steady pace (~68 plays/gm).",
+              "text": "Our fair total sits at 46.5 against 47.5. East Carolina (18.7 for / 24.3 allowed) meets South Carolina (27.8 / 26.6) at a steady pace (~68 plays/gm).",
               "tone": "cyan"
             },
             {
               "tag": "Breezy crosswind",
-              "text": "Mild 51\u00b0F, but a steady 10 mph breeze adds just enough resistance on deep shots and long field goals (~0.5 pts of drag).",
+              "text": "Mild 51\u00b0F, but a steady 10 mph breeze adds just enough resistance on deep shots and long field goals (~0.6 pts of drag).",
               "tone": "cyan"
             }
           ]
@@ -1514,7 +1510,7 @@
         "ml_home_prob": 0.4929,
         "ml_away_prob": 0.5071,
         "lg_tot": 52.09,
-        "smooth_wind_drag": -0.01,
+        "smooth_wind_drag": -0.05,
         "heavy_storm": false,
         "wx_tag": "55F/7mph",
         "elev_1q_signal": "",
@@ -1607,7 +1603,7 @@
           "tot_scoring_dev_pts": 3.76,
           "tot_pace_adj_pts": 0.21,
           "tot_run_bleed_pts": 0.0,
-          "tot_wx_drag_pts": -0.01,
+          "tot_wx_drag_pts": -0.05,
           "tot_elev_drag_pts": 0.0,
           "tot_qb_drag_pts": -2.45,
           "tot_optout_drag_pts": -0.28,
@@ -1725,7 +1721,7 @@
                 {
                   "id": "tot_wx",
                   "label": "Kickoff Weather / Dome Drag",
-                  "pts": -0.01,
+                  "pts": -0.05,
                   "group": "weather"
                 },
                 {
@@ -1755,7 +1751,7 @@
                 {
                   "id": "clamp_trig_rem",
                   "label": "Trigger Floor / Bounds Remainder",
-                  "pts": -0.02,
+                  "pts": 0.02,
                   "group": "meta"
                 }
               ]
@@ -1767,7 +1763,7 @@
       "game_id": "NCAA_OKST_CLEM_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "CLEM",
       "away_team": "OKST",
       "home_full_name": "Clemson Tigers",
@@ -1777,12 +1773,12 @@
       "expected_plays": 139,
       "hfa_base": 0.0,
       "environmental_payload": {
-        "temperature_f": 54.9,
-        "wind_mph": 6.6,
-        "wind_gusts_mph": 8.9,
-        "eff_wind_mph": 7.1,
+        "temperature_f": 54.7,
+        "wind_mph": 6.7,
+        "wind_gusts_mph": 10.0,
+        "eff_wind_mph": 7.4,
         "shelter_mult": 1.0,
-        "pressure_hpa": 1015.75,
+        "pressure_hpa": 1015.32,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
@@ -1791,20 +1787,20 @@
         "is_dome": false,
         "heavy_storm": false,
         "elevation_m": 30,
-        "smooth_wind_drag": -0.01,
+        "smooth_wind_drag": -0.05,
         "weather_source": "NWS+OpenMeteo (80/20)",
         "heavy_storm_diamond_eligible": false,
         "weather_crosscheck": {
           "primary": "NWS+OpenMeteo",
           "nws_weight_pct": 80,
           "nws_temp_f": 55.7,
-          "om_temp_f": 51.8,
+          "om_temp_f": 50.8,
           "nws_wind_mph": 7.0,
-          "om_wind_mph": 5.2,
+          "om_wind_mph": 5.7,
           "nws_pop_pct": 0,
           "nws_short": "Sunny",
-          "temp_diff_f": 3.9,
-          "wind_diff_mph": 1.8,
+          "temp_diff_f": 4.9,
+          "wind_diff_mph": 1.3,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
         "neutral_site": true
@@ -1842,7 +1838,7 @@
           "adj_def_ppg": 19.62,
           "pace_pg": 67.3,
           "epa_scaled_62": true,
-          "weather_total_drag": -0.01,
+          "weather_total_drag": -0.05,
           "v250_fair_home_spread": 0.27,
           "v250_fair_total": 53.3,
           "rating_100": 51.8,
@@ -3031,7 +3027,7 @@
       "game_id": "NCAA_HOU_ORE_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "ORE",
       "away_team": "HOU",
       "home_full_name": "Oregon Ducks",
@@ -4072,7 +4068,7 @@
         "lg_tot": 52.09,
         "smooth_wind_drag": 0.0,
         "heavy_storm": false,
-        "wx_tag": "49F/7mph",
+        "wx_tag": "50F/7mph",
         "elev_1q_signal": "",
         "optout_baked_in": true,
         "bowl_overrides": {
@@ -4325,7 +4321,7 @@
       "game_id": "NCAA_LOU_AUB_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "AUB",
       "away_team": "LOU",
       "home_full_name": "Auburn Tigers",
@@ -4335,12 +4331,12 @@
       "expected_plays": 135,
       "hfa_base": 0.0,
       "environmental_payload": {
-        "temperature_f": 49.4,
-        "wind_mph": 6.6,
-        "wind_gusts_mph": 7.8,
-        "eff_wind_mph": 6.8,
+        "temperature_f": 49.5,
+        "wind_mph": 6.5,
+        "wind_gusts_mph": 7.5,
+        "eff_wind_mph": 6.7,
         "shelter_mult": 1.0,
-        "pressure_hpa": 1023.48,
+        "pressure_hpa": 1024.01,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
@@ -4356,13 +4352,13 @@
           "primary": "NWS+OpenMeteo",
           "nws_weight_pct": 80,
           "nws_temp_f": 49.5,
-          "om_temp_f": 49.1,
+          "om_temp_f": 49.3,
           "nws_wind_mph": 7.2,
-          "om_wind_mph": 4.3,
+          "om_wind_mph": 3.9,
           "nws_pop_pct": 0,
           "nws_short": "Mostly Cloudy",
-          "temp_diff_f": 0.4,
-          "wind_diff_mph": 2.9,
+          "temp_diff_f": 0.2,
+          "wind_diff_mph": 3.3,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
         "neutral_site": true
@@ -5187,7 +5183,7 @@
             },
             {
               "tag": "No weather excuses",
-              "text": "Comfortable 49\u00b0F with barely a breeze (7 mph) \u2014 full playbook open for both offenses.",
+              "text": "Comfortable 50\u00b0F with barely a breeze (7 mph) \u2014 full playbook open for both offenses.",
               "tone": "neutral"
             }
           ]
@@ -5338,7 +5334,7 @@
         "lg_tot": 52.09,
         "smooth_wind_drag": 0.0,
         "heavy_storm": false,
-        "wx_tag": "46F/1mph",
+        "wx_tag": "47F/0mph",
         "elev_1q_signal": "",
         "optout_baked_in": true,
         "bowl_overrides": {
@@ -5595,7 +5591,7 @@
       "game_id": "NCAA_PSU_UK_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "UK",
       "away_team": "PSU",
       "home_full_name": "Kentucky Wildcats",
@@ -5605,12 +5601,12 @@
       "expected_plays": 127,
       "hfa_base": 0.0,
       "environmental_payload": {
-        "temperature_f": 45.6,
-        "wind_mph": 0.4,
-        "wind_gusts_mph": 1.5,
-        "eff_wind_mph": 0.6,
+        "temperature_f": 47.4,
+        "wind_mph": 0.3,
+        "wind_gusts_mph": 1.2,
+        "eff_wind_mph": 0.5,
         "shelter_mult": 1.0,
-        "pressure_hpa": 1009.48,
+        "pressure_hpa": 1009.75,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
@@ -5620,18 +5616,18 @@
         "heavy_storm": false,
         "elevation_m": 130,
         "smooth_wind_drag": 0.0,
-        "weather_source": "NWS+OpenMeteo (70/30)",
+        "weather_source": "NWS+OpenMeteo (80/20)",
         "heavy_storm_diamond_eligible": false,
         "weather_crosscheck": {
           "primary": "NWS+OpenMeteo",
-          "nws_weight_pct": 70,
+          "nws_weight_pct": 80,
           "nws_temp_f": 48.8,
-          "om_temp_f": 38.2,
+          "om_temp_f": 41.7,
           "nws_wind_mph": 0.0,
           "om_wind_mph": 1.3,
           "nws_pop_pct": 0,
           "nws_short": "Mostly Sunny",
-          "temp_diff_f": 10.6,
+          "temp_diff_f": 7.1,
           "wind_diff_mph": 1.3,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
@@ -6510,7 +6506,7 @@
             },
             {
               "tag": "Open playbook weather",
-              "text": "Comfortable 46\u00b0F with barely a breeze (1 mph) \u2014 full playbook open for both offenses.",
+              "text": "Comfortable 47\u00b0F with barely a breeze (0 mph) \u2014 full playbook open for both offenses.",
               "tone": "neutral"
             }
           ]
@@ -6913,7 +6909,7 @@
       "game_id": "NCAA_MIA_UTAH_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "UTAH",
       "away_team": "MIA",
       "home_full_name": "Utah Utes",
@@ -7929,9 +7925,9 @@
         "ml_home_prob": 0.5257,
         "ml_away_prob": 0.4743,
         "lg_tot": 52.09,
-        "smooth_wind_drag": -0.06,
+        "smooth_wind_drag": 0.0,
         "heavy_storm": false,
-        "wx_tag": "62F/8mph",
+        "wx_tag": "60F/7mph",
         "elev_1q_signal": "Z6 NEUTRAL ASCENT (Net +1017ft): 2H Hypoxia Edge",
         "optout_baked_in": true,
         "bowl_overrides": {
@@ -8022,7 +8018,7 @@
           "tot_scoring_dev_pts": -5.11,
           "tot_pace_adj_pts": -0.73,
           "tot_run_bleed_pts": 0.0,
-          "tot_wx_drag_pts": -0.06,
+          "tot_wx_drag_pts": 0.0,
           "tot_elev_drag_pts": 0.0,
           "tot_qb_drag_pts": 0.0,
           "tot_optout_drag_pts": -0.22,
@@ -8146,7 +8142,7 @@
                 {
                   "id": "tot_wx",
                   "label": "Kickoff Weather / Dome Drag",
-                  "pts": -0.06,
+                  "pts": 0.0,
                   "group": "weather"
                 },
                 {
@@ -8176,7 +8172,7 @@
                 {
                   "id": "clamp_trig_rem",
                   "label": "Trigger Floor / Bounds Remainder",
-                  "pts": 0.03,
+                  "pts": -0.03,
                   "group": "meta"
                 }
               ]
@@ -8188,7 +8184,7 @@
       "game_id": "NCAA_FLA_NEB_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "NEB",
       "away_team": "FLA",
       "home_full_name": "Nebraska Cornhuskers",
@@ -8198,12 +8194,12 @@
       "expected_plays": 131,
       "hfa_base": 0.0,
       "environmental_payload": {
-        "temperature_f": 61.5,
-        "wind_mph": 7.4,
-        "wind_gusts_mph": 8.0,
-        "eff_wind_mph": 7.5,
+        "temperature_f": 59.8,
+        "wind_mph": 6.9,
+        "wind_gusts_mph": 6.9,
+        "eff_wind_mph": 6.9,
         "shelter_mult": 1.0,
-        "pressure_hpa": 1020.63,
+        "pressure_hpa": 1011.81,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
@@ -8212,20 +8208,20 @@
         "is_dome": false,
         "heavy_storm": false,
         "elevation_m": 12,
-        "smooth_wind_drag": -0.06,
+        "smooth_wind_drag": 0.0,
         "weather_source": "NWS+OpenMeteo (80/20)",
         "heavy_storm_diamond_eligible": false,
         "weather_crosscheck": {
           "primary": "NWS+OpenMeteo",
           "nws_weight_pct": 80,
           "nws_temp_f": 61.3,
-          "om_temp_f": 62.5,
+          "om_temp_f": 54.0,
           "nws_wind_mph": 7.0,
-          "om_wind_mph": 9.2,
+          "om_wind_mph": 6.5,
           "nws_pop_pct": 0,
           "nws_short": "Sunny",
-          "temp_diff_f": 1.2,
-          "wind_diff_mph": 2.2,
+          "temp_diff_f": 7.3,
+          "wind_diff_mph": 0.5,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
         "neutral_site": true
@@ -8261,7 +8257,7 @@
           "adj_def_ppg": 19.06,
           "pace_pg": 65.3,
           "epa_scaled_62": true,
-          "weather_total_drag": -0.06,
+          "weather_total_drag": 0.0,
           "v250_fair_home_spread": -0.98,
           "v250_fair_total": 46.0,
           "rating_100": 68.0,
@@ -9143,7 +9139,7 @@
             },
             {
               "tag": "No weather excuses",
-              "text": "Comfortable 62\u00b0F with barely a breeze (8 mph) \u2014 full playbook open for both offenses.",
+              "text": "Comfortable 60\u00b0F with barely a breeze (7 mph) \u2014 full playbook open for both offenses.",
               "tone": "neutral"
             }
           ]
@@ -9301,7 +9297,7 @@
         "lg_tot": 52.09,
         "smooth_wind_drag": 0.0,
         "heavy_storm": false,
-        "wx_tag": "62F/3mph",
+        "wx_tag": "60F/4mph",
         "elev_1q_signal": "Z8 DUAL ASCENT (Away +3350ft / Home +3077ft): 4Q Thin-Air Stamina Drag",
         "optout_baked_in": true,
         "bowl_overrides": {
@@ -9552,7 +9548,7 @@
       "game_id": "NCAA_SMU_UCLA_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "UCLA",
       "away_team": "SMU",
       "home_full_name": "UCLA Bruins",
@@ -9562,12 +9558,12 @@
       "expected_plays": 132,
       "hfa_base": 0.0,
       "environmental_payload": {
-        "temperature_f": 62.1,
-        "wind_mph": 2.8,
-        "wind_gusts_mph": 3.9,
-        "eff_wind_mph": 3.0,
+        "temperature_f": 60.1,
+        "wind_mph": 3.8,
+        "wind_gusts_mph": 3.8,
+        "eff_wind_mph": 3.8,
         "shelter_mult": 1.0,
-        "pressure_hpa": 883.0,
+        "pressure_hpa": 878.33,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
@@ -9577,19 +9573,19 @@
         "heavy_storm": false,
         "elevation_m": 1189,
         "smooth_wind_drag": 0.0,
-        "weather_source": "NWS+OpenMeteo (80/20)",
+        "weather_source": "NWS+OpenMeteo (70/30)",
         "heavy_storm_diamond_eligible": false,
         "weather_crosscheck": {
           "primary": "NWS+OpenMeteo",
-          "nws_weight_pct": 80,
+          "nws_weight_pct": 70,
           "nws_temp_f": 62.7,
-          "om_temp_f": 59.5,
+          "om_temp_f": 54.0,
           "nws_wind_mph": 2.6,
-          "om_wind_mph": 3.6,
+          "om_wind_mph": 6.5,
           "nws_pop_pct": 0,
           "nws_short": "Mostly Sunny",
-          "temp_diff_f": 3.2,
-          "wind_diff_mph": 1.0,
+          "temp_diff_f": 8.7,
+          "wind_diff_mph": 3.9,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
         "neutral_site": true
@@ -10817,7 +10813,7 @@
       "game_id": "NCAA_USC_MISS_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "MISS",
       "away_team": "USC",
       "home_full_name": "Ole Miss Rebels",
@@ -12135,7 +12131,7 @@
       "game_id": "NCAA_BAY_MIZZ_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "MIZZ",
       "away_team": "BAY",
       "home_full_name": "Missouri Tigers",
@@ -13122,7 +13118,7 @@
         "lg_tot": 45.67,
         "smooth_wind_drag": 0.0,
         "heavy_storm": false,
-        "wx_tag": "34F/2mph",
+        "wx_tag": "40F/3mph",
         "unit_breakdown": {
           "nfl_regime": "R3_STRETCH",
           "wr_te_rb_vs_sec_pts": -0.03,
@@ -13357,7 +13353,7 @@
       "game_id": "NFL_BAL_CIN_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "CIN",
       "away_team": "BAL",
       "home_full_name": "Cincinnati Bengals",
@@ -13367,12 +13363,12 @@
       "expected_plays": 124,
       "hfa_base": 1.9416110252,
       "environmental_payload": {
-        "temperature_f": 34.3,
-        "wind_mph": 1.7,
-        "wind_gusts_mph": 4.3,
-        "eff_wind_mph": 2.2,
+        "temperature_f": 40.4,
+        "wind_mph": 2.7,
+        "wind_gusts_mph": 2.7,
+        "eff_wind_mph": 2.7,
         "shelter_mult": 1.0,
-        "pressure_hpa": 1002.74,
+        "pressure_hpa": 995.6,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
@@ -13382,19 +13378,19 @@
         "heavy_storm": false,
         "elevation_m": 148,
         "smooth_wind_drag": 0.0,
-        "weather_source": "NWS+OpenMeteo (80/20)",
+        "weather_source": "NWS+OpenMeteo (70/30)",
         "heavy_storm_diamond_eligible": false,
         "weather_crosscheck": {
           "primary": "NWS+OpenMeteo",
-          "nws_weight_pct": 80,
+          "nws_weight_pct": 70,
           "nws_temp_f": 34.5,
-          "om_temp_f": 33.7,
+          "om_temp_f": 54.0,
           "nws_wind_mph": 1.0,
-          "om_wind_mph": 4.4,
+          "om_wind_mph": 6.5,
           "nws_pop_pct": 0,
           "nws_short": "Mostly Clear",
-          "temp_diff_f": 0.8,
-          "wind_diff_mph": 3.4,
+          "temp_diff_f": 19.5,
+          "wind_diff_mph": 5.5,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
         "neutral_site": false
@@ -14384,9 +14380,9 @@
               "tone": "emerald"
             },
             {
-              "tag": "Cold & dense air",
-              "text": "Brisk 34\u00b0F with 2 mph wind \u2014 heavy cold air trims ball flight and kicking distance.",
-              "tone": "cyan"
+              "tag": "Clean conditions",
+              "text": "Clean outdoor track (40\u00b0F and light 3 mph air), so nobody gets a weather excuse here.",
+              "tone": "neutral"
             },
             {
               "tag": "Chain-moving pulse",
@@ -14777,7 +14773,7 @@
       "game_id": "NCAA_IOWA_ND_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "ND",
       "away_team": "IOWA",
       "home_full_name": "Notre Dame Fighting Irish",
@@ -16032,7 +16028,7 @@
       "game_id": "NCAA_BYU_UGA_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "UGA",
       "away_team": "BYU",
       "home_full_name": "Georgia Bulldogs",
@@ -17283,7 +17279,7 @@
       "game_id": "NCAA_TEX_WAKE_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "WAKE",
       "away_team": "TEX",
       "home_full_name": "Wake Forest Demon Deacons",
@@ -18554,7 +18550,7 @@
       "game_id": "NCAA_OU_WIS_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "WIS",
       "away_team": "OU",
       "home_full_name": "Wisconsin Badgers",
@@ -19613,15 +19609,15 @@
         "home_ranked_dog_only": false,
         "away_ranked_dog_only": false,
         "trench_st_home": 2.54,
-        "fair_tot": 58.0,
+        "fair_tot": 58.5,
         "vegas_tot": 55.5,
         "tot_pick": "O 55.5",
         "tot_tier": "TOO_CLOSE",
         "tot_is_diamond": false,
         "tot_conv_tier": "TEASE",
         "tot_conv_label": "",
-        "tot_win_prob": 0.5354,
-        "tot_ev_pct": 2.21,
+        "tot_win_prob": 0.5424,
+        "tot_ev_pct": 3.55,
         "tot_eb_mean": 0.5238,
         "tot_eb_cap_mult": 0.85,
         "tot_platt_lambda": 0.56,
@@ -19630,9 +19626,9 @@
         "ml_home_prob": 0.3278,
         "ml_away_prob": 0.6722,
         "lg_tot": 52.09,
-        "smooth_wind_drag": -1.43,
+        "smooth_wind_drag": -0.9,
         "heavy_storm": false,
-        "wx_tag": "72F/14mph",
+        "wx_tag": "67F/12mph",
         "elev_1q_signal": "",
         "optout_baked_in": true,
         "bowl_overrides": {
@@ -19726,7 +19722,7 @@
           "tot_scoring_dev_pts": 13.04,
           "tot_pace_adj_pts": -0.33,
           "tot_run_bleed_pts": 0.0,
-          "tot_wx_drag_pts": -1.43,
+          "tot_wx_drag_pts": -0.9,
           "tot_elev_drag_pts": 0.0,
           "tot_qb_drag_pts": -3.22,
           "tot_optout_drag_pts": -0.85,
@@ -19819,7 +19815,7 @@
             "total": {
               "anchor_mode": "PURE_L1_LEAGUE_BASE",
               "anchor_val": 52.09,
-              "fair_tot": 58.0,
+              "fair_tot": 58.5,
               "vegas_tot": 55.5,
               "sign_note": "Positive pts push fair_tot OVER lg_tot (anchor_val + sum(items) == fair_tot)",
               "items": [
@@ -19844,7 +19840,7 @@
                 {
                   "id": "tot_wx",
                   "label": "Kickoff Weather / Dome Drag",
-                  "pts": -1.43,
+                  "pts": -0.9,
                   "group": "weather"
                 },
                 {
@@ -19870,6 +19866,12 @@
                   "label": "Kicker P3 Net-Replacement",
                   "pts": -1.31,
                   "group": "roster"
+                },
+                {
+                  "id": "clamp_trig_rem",
+                  "label": "Trigger Floor / Bounds Remainder",
+                  "pts": -0.02,
+                  "group": "meta"
                 }
               ]
             }
@@ -19880,7 +19882,7 @@
       "game_id": "NCAA_MEM_LT_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "LT",
       "away_team": "MEM",
       "home_full_name": "Louisiana Tech Bulldogs",
@@ -19890,12 +19892,12 @@
       "expected_plays": 134,
       "hfa_base": 0.0,
       "environmental_payload": {
-        "temperature_f": 72.0,
-        "wind_mph": 13.2,
-        "wind_gusts_mph": 17.0,
-        "eff_wind_mph": 14.0,
+        "temperature_f": 66.7,
+        "wind_mph": 12.0,
+        "wind_gusts_mph": 12.0,
+        "eff_wind_mph": 12.0,
         "shelter_mult": 1.0,
-        "pressure_hpa": 990.61,
+        "pressure_hpa": 993.23,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
@@ -19906,20 +19908,20 @@
         "is_dome": false,
         "heavy_storm": false,
         "elevation_m": 168,
-        "smooth_wind_drag": -1.43,
+        "smooth_wind_drag": -0.9,
         "weather_source": "NWS+OpenMeteo (65/35)",
         "heavy_storm_diamond_eligible": false,
         "weather_crosscheck": {
           "primary": "NWS+OpenMeteo",
           "nws_weight_pct": 65,
           "nws_temp_f": 73.6,
-          "om_temp_f": 69.0,
+          "om_temp_f": 54.0,
           "nws_wind_mph": 15.0,
-          "om_wind_mph": 10.0,
+          "om_wind_mph": 6.5,
           "nws_pop_pct": 11,
           "nws_short": "Mostly Cloudy",
-          "temp_diff_f": 4.6,
-          "wind_diff_mph": 5.0,
+          "temp_diff_f": 19.6,
+          "wind_diff_mph": 8.5,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
         "neutral_site": true
@@ -19962,9 +19964,9 @@
           "adj_def_ppg": 26.57,
           "pace_pg": 64.6,
           "epa_scaled_62": true,
-          "weather_total_drag": -1.43,
+          "weather_total_drag": -0.9,
           "v250_fair_home_spread": 6.84,
-          "v250_fair_total": 58.0,
+          "v250_fair_total": 58.5,
           "rating_100": 59.2,
           "power_pts": 4.27,
           "off_rank": 30,
@@ -20596,21 +20598,21 @@
         {
           "player": "MEM@LT Total (O 55.5) (MEM @ LT)",
           "market_type": "total",
-          "model_win_prob": 0.5354,
-          "projected_mean_mu": 58.0,
-          "balls_deep_proj": 58.0,
-          "balls_deep_win_prob": 0.5354,
-          "ev_pct": 2.21,
-          "balls_deep_ev_pct": 2.21,
+          "model_win_prob": 0.5424,
+          "projected_mean_mu": 58.5,
+          "balls_deep_proj": 58.5,
+          "balls_deep_win_prob": 0.5424,
+          "ev_pct": 3.55,
+          "balls_deep_ev_pct": 3.55,
           "total_regime": "TIP_ALIGNED_SAFE",
           "key_alt_line": 51.5,
           "key_alt_dir": "O",
           "key_alt_odds": -175,
           "key_alt_label": "Alt O 51.5 (-175)",
-          "key_alt_win_pct": 65.9,
-          "key_alt_ev_pct": 3.52,
+          "key_alt_win_pct": 67.0,
+          "key_alt_ev_pct": 5.29,
           "bd_alt_label": "Alt O 58.5 (+155)",
-          "bd_alt_ev_pct": 24.27,
+          "bd_alt_ev_pct": 27.5,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_gold_mine": false,
@@ -20712,17 +20714,17 @@
           ]
         },
         "total": {
-          "headline": "Points lean Over 55.5 (58.0 fair)",
+          "headline": "Points lean Over 55.5 (58.5 fair)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Scoreboard math",
-              "text": "Our fair total sits at 58.0 against 55.5. Memphis (34.0 for / 31.5 allowed) meets Louisiana Tech (30.2 / 26.6) at a steady pace (~67 plays/gm).",
+              "text": "Our fair total sits at 58.5 against 55.5. Memphis (34.0 for / 31.5 allowed) meets Louisiana Tech (30.2 / 26.6) at a steady pace (~67 plays/gm).",
               "tone": "cyan"
             },
             {
               "tag": "Breezy crosswind",
-              "text": "Mild 72\u00b0F, but a steady 14 mph breeze adds just enough resistance on deep shots and long field goals (~1.4 pts of drag).",
+              "text": "Mild 67\u00b0F, but a steady 12 mph breeze adds just enough resistance on deep shots and long field goals (~0.9 pts of drag).",
               "tone": "cyan"
             },
             {
@@ -20780,8 +20782,8 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 59.38,
-          "p_est": 0.5938,
+          "score": 59.76,
+          "p_est": 0.5976,
           "tier": "LIVING_SMASH",
           "sigs": [
             "TOT_OVER",
@@ -21141,7 +21143,7 @@
       "game_id": "NFL_WAS_JAX_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "JAX",
       "away_team": "WAS",
       "home_full_name": "Jacksonville Jaguars",
@@ -22558,7 +22560,7 @@
       "game_id": "NCAA_OHIO_NDSU_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "NDSU",
       "away_team": "OHIO",
       "home_full_name": "North Dakota State Bison",
@@ -23813,7 +23815,7 @@
       "game_id": "NCAA_ISU_LSU_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "LSU",
       "away_team": "ISU",
       "home_full_name": "LSU Tigers",
@@ -25084,7 +25086,7 @@
       "game_id": "NFL_KC_LAC_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "LAC",
       "away_team": "KC",
       "home_full_name": "Los Angeles Chargers",
@@ -26483,7 +26485,7 @@
       "game_id": "NFL_NYG_DAL_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "DAL",
       "away_team": "NYG",
       "home_full_name": "Dallas Cowboys",
@@ -27882,7 +27884,7 @@
       "game_id": "NFL_SEA_CAR_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "CAR",
       "away_team": "SEA",
       "home_full_name": "Carolina Panthers",
@@ -29060,9 +29062,9 @@
         "rest_diff": -2,
         "short_week_flag": 0,
         "lg_tot": 45.67,
-        "smooth_wind_drag": 0.0,
+        "smooth_wind_drag": -0.06,
         "heavy_storm": false,
-        "wx_tag": "70F/7mph",
+        "wx_tag": "64F/8mph",
         "unit_breakdown": {
           "nfl_regime": "R3_STRETCH",
           "wr_te_rb_vs_sec_pts": 0.25,
@@ -29171,7 +29173,7 @@
           "tot_sc_dev_pts": -1.93,
           "tot_sr_dev_pts": 0.09,
           "tot_pace_adj_pts": -0.33,
-          "tot_wx_drag_pts": 0.0,
+          "tot_wx_drag_pts": -0.06,
           "tot_delta_l1": 0.4,
           "tot_trigger_clamp_pts": 0.0,
           "signal_breakdown": {
@@ -29297,7 +29299,7 @@
       "game_id": "NFL_LAR_TB_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "TB",
       "away_team": "LAR",
       "home_full_name": "Tampa Bay Buccaneers",
@@ -29307,12 +29309,12 @@
       "expected_plays": 122,
       "hfa_base": 1.9416110252,
       "environmental_payload": {
-        "temperature_f": 70.5,
-        "wind_mph": 6.6,
-        "wind_gusts_mph": 6.7,
-        "eff_wind_mph": 6.6,
+        "temperature_f": 64.5,
+        "wind_mph": 7.5,
+        "wind_gusts_mph": 7.5,
+        "eff_wind_mph": 7.5,
         "shelter_mult": 1.0,
-        "pressure_hpa": 1018.12,
+        "pressure_hpa": 1011.81,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
@@ -29321,20 +29323,20 @@
         "is_dome": false,
         "heavy_storm": false,
         "elevation_m": 12,
-        "smooth_wind_drag": 0.0,
+        "smooth_wind_drag": -0.06,
         "weather_source": "NWS+OpenMeteo (65/35)",
         "heavy_storm_diamond_eligible": false,
         "weather_crosscheck": {
           "primary": "NWS+OpenMeteo",
           "nws_weight_pct": 65,
           "nws_temp_f": 70.2,
-          "om_temp_f": 71.2,
+          "om_temp_f": 54.0,
           "nws_wind_mph": 8.0,
-          "om_wind_mph": 3.9,
+          "om_wind_mph": 6.5,
           "nws_pop_pct": 0,
           "nws_short": "Mostly Sunny",
-          "temp_diff_f": 1.0,
-          "wind_diff_mph": 4.1,
+          "temp_diff_f": 16.2,
+          "wind_diff_mph": 1.5,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
         "neutral_site": false
@@ -29367,7 +29369,7 @@
           "adj_def_ppg": 22.38,
           "pace_pg": 61.2,
           "epa_scaled_62": true,
-          "weather_total_drag": 0.0,
+          "weather_total_drag": -0.06,
           "v250_fair_home_spread": 4.17,
           "v250_fair_total": 40.9,
           "rating_100": 50.3,
@@ -30319,7 +30321,7 @@
             },
             {
               "tag": "No weather excuses",
-              "text": "Zero weather drama (70\u00b0F, 7 mph wind) \u2014 purely a scoreboard clash between the play-callers.",
+              "text": "Zero weather drama (64\u00b0F, 8 mph wind) \u2014 purely a scoreboard clash between the play-callers.",
               "tone": "neutral"
             },
             {
@@ -30711,7 +30713,7 @@
       "game_id": "NFL_PIT_TEN_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "TEN",
       "away_team": "PIT",
       "home_full_name": "Tennessee Titans",
@@ -31938,7 +31940,7 @@
           "home_active_qb": "Cade Klubnik",
           "away_active_qb": "Kirk Cousins",
           "home_txn_notes": [
-            "QB1 Geno Smith CLEARED/expected to play [BreakingRSS]"
+            "QB1 Geno Smith CLEARED/expected to play [ESPN-NFL-News]"
           ],
           "away_txn_notes": [],
           "home_txn_alert": true,
@@ -32124,7 +32126,7 @@
       "game_id": "NFL_MIN_NYJ_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "NYJ",
       "away_team": "MIN",
       "home_full_name": "New York Jets",
@@ -32574,7 +32576,7 @@
           "kicker_note": "",
           "backup_kicker_alert": false,
           "txn_notes": [
-            "QB1 Geno Smith CLEARED/expected to play [BreakingRSS]"
+            "QB1 Geno Smith CLEARED/expected to play [ESPN-NFL-News]"
           ],
           "txn_alert": true
         },
@@ -33535,7 +33537,7 @@
       "game_id": "NFL_BUF_MIA_2026_W18",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "MIA",
       "away_team": "BUF",
       "home_full_name": "Miami Dolphins",
@@ -34962,7 +34964,7 @@
       "game_id": "NFL_NO_ATL_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "ATL",
       "away_team": "NO",
       "home_full_name": "Atlanta Falcons",
@@ -36366,7 +36368,7 @@
       "game_id": "NFL_IND_CLE_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "CLE",
       "away_team": "IND",
       "home_full_name": "Cleveland Browns",
@@ -37780,7 +37782,7 @@
       "game_id": "NFL_LV_ARI_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "ARI",
       "away_team": "LV",
       "home_full_name": "Arizona Cardinals",
@@ -39173,7 +39175,7 @@
       "game_id": "NFL_DET_CHI_2026_W18",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "CHI",
       "away_team": "DET",
       "home_full_name": "Chicago Bears",
@@ -40586,7 +40588,7 @@
       "game_id": "NFL_PHI_SF_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "SF",
       "away_team": "PHI",
       "home_full_name": "San Francisco 49ers",
@@ -42021,7 +42023,7 @@
       "game_id": "NFL_DEN_NE_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "NE",
       "away_team": "DEN",
       "home_full_name": "New England Patriots",
@@ -43440,7 +43442,7 @@
       "game_id": "NFL_HOU_GB_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-29T13:32:22Z",
+      "locked_at_utc": "2026-12-29T14:32:21Z",
       "home_team": "GB",
       "away_team": "HOU",
       "home_full_name": "Green Bay Packers",
@@ -44926,9 +44928,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -7467.63,
+          "lock_delta_min": -7407.65,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 120,
@@ -45848,7 +45850,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -7467.63,
+        "lock_delta_min": -7407.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -53335,9 +53337,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -7672.63,
+          "lock_delta_min": -7612.65,
           "kickoff_local_hour": 15,
           "hfa_base": 1.9416110252,
           "expected_plays": 126,
@@ -54253,7 +54255,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -7672.63,
+        "lock_delta_min": -7612.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -85883,9 +85885,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -537.63,
+          "lock_delta_min": -477.65,
           "kickoff_local_hour": 17,
           "hfa_base": 0.0,
           "expected_plays": 139,
@@ -85958,7 +85960,7 @@
             "ml_home_prob": 0.4929,
             "ml_away_prob": 0.5071,
             "lg_tot": 52.09,
-            "smooth_wind_drag": -0.01,
+            "smooth_wind_drag": -0.05,
             "heavy_storm": false,
             "wx_tag": "55F/7mph",
             "elev_1q_signal": "",
@@ -86051,7 +86053,7 @@
               "tot_scoring_dev_pts": 3.76,
               "tot_pace_adj_pts": 0.21,
               "tot_run_bleed_pts": 0.0,
-              "tot_wx_drag_pts": -0.01,
+              "tot_wx_drag_pts": -0.05,
               "tot_elev_drag_pts": 0.0,
               "tot_qb_drag_pts": -2.45,
               "tot_optout_drag_pts": -0.28,
@@ -86169,7 +86171,7 @@
                     {
                       "id": "tot_wx",
                       "label": "Kickoff Weather / Dome Drag",
-                      "pts": -0.01,
+                      "pts": -0.05,
                       "group": "weather"
                     },
                     {
@@ -86199,7 +86201,7 @@
                     {
                       "id": "clamp_trig_rem",
                       "label": "Trigger Floor / Bounds Remainder",
-                      "pts": -0.02,
+                      "pts": 0.02,
                       "group": "meta"
                     }
                   ]
@@ -86210,12 +86212,12 @@
             "pick_home": false
           },
           "environmental_payload": {
-            "temperature_f": 54.9,
-            "wind_mph": 6.6,
-            "wind_gusts_mph": 8.9,
-            "eff_wind_mph": 7.1,
+            "temperature_f": 54.7,
+            "wind_mph": 6.7,
+            "wind_gusts_mph": 10.0,
+            "eff_wind_mph": 7.4,
             "shelter_mult": 1.0,
-            "pressure_hpa": 1015.75,
+            "pressure_hpa": 1015.32,
             "precipitation": 0.0,
             "rain": 0.0,
             "snowfall": 0.0,
@@ -86224,20 +86226,20 @@
             "is_dome": false,
             "heavy_storm": false,
             "elevation_m": 30,
-            "smooth_wind_drag": -0.01,
+            "smooth_wind_drag": -0.05,
             "weather_source": "NWS+OpenMeteo (80/20)",
             "heavy_storm_diamond_eligible": false,
             "weather_crosscheck": {
               "primary": "NWS+OpenMeteo",
               "nws_weight_pct": 80,
               "nws_temp_f": 55.7,
-              "om_temp_f": 51.8,
+              "om_temp_f": 50.8,
               "nws_wind_mph": 7.0,
-              "om_wind_mph": 5.2,
+              "om_wind_mph": 5.7,
               "nws_pop_pct": 0,
               "nws_short": "Sunny",
-              "temp_diff_f": 3.9,
-              "wind_diff_mph": 1.8,
+              "temp_diff_f": 4.9,
+              "wind_diff_mph": 1.3,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
             "neutral_site": true
@@ -86259,7 +86261,7 @@
               "adj_off_ppg": 20.32,
               "adj_def_ppg": 19.62,
               "pace_pg": 67.3,
-              "weather_total_drag": -0.01,
+              "weather_total_drag": -0.05,
               "v250_fair_home_spread": 0.27,
               "v250_fair_total": 53.3,
               "rating_100": 51.8,
@@ -86676,7 +86678,7 @@
         },
         "espn_event_id": "401874425",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -537.63,
+        "lock_delta_min": -477.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -86787,9 +86789,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -747.63,
+          "lock_delta_min": -687.65,
           "kickoff_local_hour": 20,
           "hfa_base": 0.0,
           "expected_plays": 136,
@@ -87598,7 +87600,7 @@
         },
         "espn_event_id": "401874426",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -747.63,
+        "lock_delta_min": -687.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -87709,9 +87711,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -1617.63,
+          "lock_delta_min": -1557.65,
           "kickoff_local_hour": 11,
           "hfa_base": 0.0,
           "expected_plays": 135,
@@ -87786,7 +87788,7 @@
             "lg_tot": 52.09,
             "smooth_wind_drag": 0.0,
             "heavy_storm": false,
-            "wx_tag": "49F/7mph",
+            "wx_tag": "50F/7mph",
             "elev_1q_signal": "",
             "optout_baked_in": true,
             "bowl_overrides": {
@@ -88038,12 +88040,12 @@
             "pick_home": true
           },
           "environmental_payload": {
-            "temperature_f": 49.4,
-            "wind_mph": 6.6,
-            "wind_gusts_mph": 7.8,
-            "eff_wind_mph": 6.8,
+            "temperature_f": 49.5,
+            "wind_mph": 6.5,
+            "wind_gusts_mph": 7.5,
+            "eff_wind_mph": 6.7,
             "shelter_mult": 1.0,
-            "pressure_hpa": 1023.48,
+            "pressure_hpa": 1024.01,
             "precipitation": 0.0,
             "rain": 0.0,
             "snowfall": 0.0,
@@ -88059,13 +88061,13 @@
               "primary": "NWS+OpenMeteo",
               "nws_weight_pct": 80,
               "nws_temp_f": 49.5,
-              "om_temp_f": 49.1,
+              "om_temp_f": 49.3,
               "nws_wind_mph": 7.2,
-              "om_wind_mph": 4.3,
+              "om_wind_mph": 3.9,
               "nws_pop_pct": 0,
               "nws_short": "Mostly Cloudy",
-              "temp_diff_f": 0.4,
-              "wind_diff_mph": 2.9,
+              "temp_diff_f": 0.2,
+              "wind_diff_mph": 3.3,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
             "neutral_site": true
@@ -88513,7 +88515,7 @@
         },
         "espn_event_id": "401874427",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -1617.63,
+        "lock_delta_min": -1557.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -88624,9 +88626,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -1827.63,
+          "lock_delta_min": -1767.65,
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 127,
@@ -88701,7 +88703,7 @@
             "lg_tot": 52.09,
             "smooth_wind_drag": 0.0,
             "heavy_storm": false,
-            "wx_tag": "46F/1mph",
+            "wx_tag": "47F/0mph",
             "elev_1q_signal": "",
             "optout_baked_in": true,
             "bowl_overrides": {
@@ -88957,12 +88959,12 @@
             "pick_home": false
           },
           "environmental_payload": {
-            "temperature_f": 45.6,
-            "wind_mph": 0.4,
-            "wind_gusts_mph": 1.5,
-            "eff_wind_mph": 0.6,
+            "temperature_f": 47.4,
+            "wind_mph": 0.3,
+            "wind_gusts_mph": 1.2,
+            "eff_wind_mph": 0.5,
             "shelter_mult": 1.0,
-            "pressure_hpa": 1009.48,
+            "pressure_hpa": 1009.75,
             "precipitation": 0.0,
             "rain": 0.0,
             "snowfall": 0.0,
@@ -88972,18 +88974,18 @@
             "heavy_storm": false,
             "elevation_m": 130,
             "smooth_wind_drag": 0.0,
-            "weather_source": "NWS+OpenMeteo (70/30)",
+            "weather_source": "NWS+OpenMeteo (80/20)",
             "heavy_storm_diamond_eligible": false,
             "weather_crosscheck": {
               "primary": "NWS+OpenMeteo",
-              "nws_weight_pct": 70,
+              "nws_weight_pct": 80,
               "nws_temp_f": 48.8,
-              "om_temp_f": 38.2,
+              "om_temp_f": 41.7,
               "nws_wind_mph": 0.0,
               "om_wind_mph": 1.3,
               "nws_pop_pct": 0,
               "nws_short": "Mostly Sunny",
-              "temp_diff_f": 10.6,
+              "temp_diff_f": 7.1,
               "wind_diff_mph": 1.3,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
@@ -89471,7 +89473,7 @@
         },
         "espn_event_id": "401874428",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -1827.63,
+        "lock_delta_min": -1767.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -89582,9 +89584,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -2097.63,
+          "lock_delta_min": -2037.65,
           "kickoff_local_hour": 17,
           "hfa_base": 0.0,
           "expected_plays": 135,
@@ -90355,7 +90357,7 @@
         },
         "espn_event_id": "401874299",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -2097.63,
+        "lock_delta_min": -2037.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -90466,9 +90468,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -3087.63,
+          "lock_delta_min": -3027.65,
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 131,
@@ -90541,9 +90543,9 @@
             "ml_home_prob": 0.5257,
             "ml_away_prob": 0.4743,
             "lg_tot": 52.09,
-            "smooth_wind_drag": -0.06,
+            "smooth_wind_drag": 0.0,
             "heavy_storm": false,
-            "wx_tag": "62F/8mph",
+            "wx_tag": "60F/7mph",
             "elev_1q_signal": "Z6 NEUTRAL ASCENT (Net +1017ft): 2H Hypoxia Edge",
             "optout_baked_in": true,
             "bowl_overrides": {
@@ -90634,7 +90636,7 @@
               "tot_scoring_dev_pts": -5.11,
               "tot_pace_adj_pts": -0.73,
               "tot_run_bleed_pts": 0.0,
-              "tot_wx_drag_pts": -0.06,
+              "tot_wx_drag_pts": 0.0,
               "tot_elev_drag_pts": 0.0,
               "tot_qb_drag_pts": 0.0,
               "tot_optout_drag_pts": -0.22,
@@ -90758,7 +90760,7 @@
                     {
                       "id": "tot_wx",
                       "label": "Kickoff Weather / Dome Drag",
-                      "pts": -0.06,
+                      "pts": 0.0,
                       "group": "weather"
                     },
                     {
@@ -90788,7 +90790,7 @@
                     {
                       "id": "clamp_trig_rem",
                       "label": "Trigger Floor / Bounds Remainder",
-                      "pts": 0.03,
+                      "pts": -0.03,
                       "group": "meta"
                     }
                   ]
@@ -90799,12 +90801,12 @@
             "pick_home": true
           },
           "environmental_payload": {
-            "temperature_f": 61.5,
-            "wind_mph": 7.4,
-            "wind_gusts_mph": 8.0,
-            "eff_wind_mph": 7.5,
+            "temperature_f": 59.8,
+            "wind_mph": 6.9,
+            "wind_gusts_mph": 6.9,
+            "eff_wind_mph": 6.9,
             "shelter_mult": 1.0,
-            "pressure_hpa": 1020.63,
+            "pressure_hpa": 1011.81,
             "precipitation": 0.0,
             "rain": 0.0,
             "snowfall": 0.0,
@@ -90813,20 +90815,20 @@
             "is_dome": false,
             "heavy_storm": false,
             "elevation_m": 12,
-            "smooth_wind_drag": -0.06,
+            "smooth_wind_drag": 0.0,
             "weather_source": "NWS+OpenMeteo (80/20)",
             "heavy_storm_diamond_eligible": false,
             "weather_crosscheck": {
               "primary": "NWS+OpenMeteo",
               "nws_weight_pct": 80,
               "nws_temp_f": 61.3,
-              "om_temp_f": 62.5,
+              "om_temp_f": 54.0,
               "nws_wind_mph": 7.0,
-              "om_wind_mph": 9.2,
+              "om_wind_mph": 6.5,
               "nws_pop_pct": 0,
               "nws_short": "Sunny",
-              "temp_diff_f": 1.2,
-              "wind_diff_mph": 2.2,
+              "temp_diff_f": 7.3,
+              "wind_diff_mph": 0.5,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
             "neutral_site": true
@@ -90848,7 +90850,7 @@
               "adj_off_ppg": 26.42,
               "adj_def_ppg": 19.06,
               "pace_pg": 65.3,
-              "weather_total_drag": -0.06,
+              "weather_total_drag": 0.0,
               "v250_fair_home_spread": -0.98,
               "v250_fair_total": 46.0,
               "rating_100": 68.0,
@@ -91351,7 +91353,7 @@
         },
         "espn_event_id": "401874429",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -3087.63,
+        "lock_delta_min": -3027.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -91462,9 +91464,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -4527.63,
+          "lock_delta_min": -4467.65,
           "kickoff_local_hour": 11,
           "hfa_base": 0.0,
           "expected_plays": 127,
@@ -92232,7 +92234,7 @@
         },
         "espn_event_id": "401874320",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -4527.63,
+        "lock_delta_min": -4467.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -92590,9 +92592,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -4767.63,
+          "lock_delta_min": -4707.65,
           "kickoff_local_hour": 16,
           "hfa_base": 0.0,
           "expected_plays": 126,
@@ -93360,7 +93362,7 @@
         },
         "espn_event_id": "401874342",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -4767.63,
+        "lock_delta_min": -4707.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -93960,9 +93962,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -5007.63,
+          "lock_delta_min": -4947.65,
           "kickoff_local_hour": 17,
           "hfa_base": 0.0,
           "expected_plays": 131,
@@ -94750,7 +94752,7 @@
         },
         "espn_event_id": "401874321",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -5007.63,
+        "lock_delta_min": -4947.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -94861,9 +94863,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -5967.63,
+          "lock_delta_min": -5907.65,
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 124,
@@ -95720,7 +95722,7 @@
         },
         "espn_event_id": "401874432",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -5967.63,
+        "lock_delta_min": -5907.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -95831,9 +95833,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -6417.63,
+          "lock_delta_min": -6357.65,
           "kickoff_local_hour": 18,
           "hfa_base": 0.0,
           "expected_plays": 135,
@@ -96628,7 +96630,7 @@
         },
         "espn_event_id": "401874395",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -6417.63,
+        "lock_delta_min": -6357.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -103718,24 +103720,24 @@
           "closing_line": null,
           "clv_pts": null,
           "odds": -110,
-          "tip_proj": 46.6,
+          "tip_proj": 46.5,
           "tip_direction": "U",
           "direction": "U",
-          "tip_win_pct": 51.27,
-          "tip_ev_pct": -2.11,
-          "balls_deep_proj": 46.6,
+          "tip_win_pct": 51.42,
+          "tip_ev_pct": -1.84,
+          "balls_deep_proj": 46.5,
           "balls_deep_direction": "U",
-          "balls_deep_win_pct": 52.28,
-          "balls_deep_ev_pct": -0.2,
+          "balls_deep_win_pct": 52.53,
+          "balls_deep_ev_pct": 0.28,
           "total_regime": "TIP_ALIGNED_SAFE",
           "safe_total_line": 51.5,
           "safe_total_dir": "U",
           "safe_total_odds": -175,
           "safe_total_label": "Alt U 51.5 (-175)",
-          "safe_total_win_pct": 62.1,
-          "safe_total_ev_pct": -2.34,
+          "safe_total_win_pct": 62.4,
+          "safe_total_ev_pct": -1.96,
           "bd_alt_label": "Alt U 44.5 (+155)",
-          "bd_alt_ev_pct": 14.0,
+          "bd_alt_ev_pct": 14.64,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "conv_tier": "TEASE",
@@ -103769,9 +103771,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -327.63,
+          "lock_delta_min": -267.65,
           "kickoff_local_hour": 13,
           "hfa_base": 0.0,
           "expected_plays": 136,
@@ -103827,15 +103829,15 @@
             "home_ranked_dog_only": false,
             "away_ranked_dog_only": false,
             "trench_st_home": 0.67,
-            "fair_tot": 46.6,
+            "fair_tot": 46.5,
             "vegas_tot": 47.5,
             "tot_pick": "U 47.5",
             "tot_tier": "TOO_CLOSE",
             "tot_is_diamond": false,
             "tot_conv_tier": "TEASE",
             "tot_conv_label": "",
-            "tot_win_prob": 0.5127,
-            "tot_ev_pct": -2.11,
+            "tot_win_prob": 0.5142,
+            "tot_ev_pct": -1.84,
             "tot_eb_mean": 0.5238,
             "tot_eb_cap_mult": 0.85,
             "tot_platt_lambda": 0.56,
@@ -103844,7 +103846,7 @@
             "ml_home_prob": 0.7796,
             "ml_away_prob": 0.2204,
             "lg_tot": 52.09,
-            "smooth_wind_drag": -0.51,
+            "smooth_wind_drag": -0.57,
             "heavy_storm": false,
             "wx_tag": "51F/10mph",
             "elev_1q_signal": "",
@@ -103870,7 +103872,7 @@
               "c4_pure_fair_home": -1.56,
               "c8_residual_fair_home": -12.03,
               "l4_form_home_pts": -1.26,
-              "low_tot_comp_mult": 0.8946,
+              "low_tot_comp_mult": 0.8927,
               "avg_matchup_pace": 68.0,
               "optout_tot_fib_pi": 0.12,
               "trench_st_home_pts": 0.67,
@@ -103937,7 +103939,7 @@
               "tot_scoring_dev_pts": -5.0,
               "tot_pace_adj_pts": -0.13,
               "tot_run_bleed_pts": 0.0,
-              "tot_wx_drag_pts": -0.51,
+              "tot_wx_drag_pts": -0.57,
               "tot_elev_drag_pts": 0.0,
               "tot_qb_drag_pts": 0.0,
               "tot_optout_drag_pts": 0.12,
@@ -104030,7 +104032,7 @@
                 "total": {
                   "anchor_mode": "PURE_L1_LEAGUE_BASE",
                   "anchor_val": 52.09,
-                  "fair_tot": 46.6,
+                  "fair_tot": 46.5,
                   "vegas_tot": 47.5,
                   "sign_note": "Positive pts push fair_tot OVER lg_tot (anchor_val + sum(items) == fair_tot)",
                   "items": [
@@ -104055,7 +104057,7 @@
                     {
                       "id": "tot_wx",
                       "label": "Kickoff Weather / Dome Drag",
-                      "pts": -0.51,
+                      "pts": -0.57,
                       "group": "weather"
                     },
                     {
@@ -104081,12 +104083,6 @@
                       "label": "Kicker P3 Net-Replacement",
                       "pts": 0.0,
                       "group": "roster"
-                    },
-                    {
-                      "id": "clamp_trig_rem",
-                      "label": "Trigger Floor / Bounds Remainder",
-                      "pts": 0.03,
-                      "group": "meta"
                     }
                   ]
                 }
@@ -104097,20 +104093,22 @@
           },
           "environmental_payload": {
             "temperature_f": 50.7,
-            "wind_mph": 9.7,
-            "wind_gusts_mph": 12.3,
-            "eff_wind_mph": 10.2,
+            "wind_mph": 9.8,
+            "wind_gusts_mph": 13.2,
+            "eff_wind_mph": 10.5,
             "shelter_mult": 1.0,
-            "pressure_hpa": 997.42,
+            "pressure_hpa": 997.19,
             "precipitation": 0.0,
             "rain": 0.0,
             "snowfall": 0.0,
             "weather_code": 0,
-            "weather_badges": [],
+            "weather_badges": [
+              "WIND"
+            ],
             "is_dome": false,
             "heavy_storm": false,
             "elevation_m": 185,
-            "smooth_wind_drag": -0.51,
+            "smooth_wind_drag": -0.57,
             "weather_source": "NWS+OpenMeteo (80/20)",
             "heavy_storm_diamond_eligible": false,
             "weather_crosscheck": {
@@ -104119,11 +104117,11 @@
               "nws_temp_f": 51.6,
               "om_temp_f": 46.9,
               "nws_wind_mph": 10.0,
-              "om_wind_mph": 8.6,
+              "om_wind_mph": 9.2,
               "nws_pop_pct": 0,
               "nws_short": "Sunny",
               "temp_diff_f": 4.7,
-              "wind_diff_mph": 1.4,
+              "wind_diff_mph": 0.8,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
             "neutral_site": true
@@ -104145,9 +104143,9 @@
               "adj_off_ppg": 27.75,
               "adj_def_ppg": 26.55,
               "pace_pg": 67.5,
-              "weather_total_drag": -0.51,
+              "weather_total_drag": -0.57,
               "v250_fair_home_spread": -12.03,
-              "v250_fair_total": 46.6,
+              "v250_fair_total": 46.5,
               "rating_100": 53.1,
               "power_pts": 1.413,
               "qb_100": 62.9,
@@ -104579,7 +104577,7 @@
         },
         "espn_event_id": "401874424",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -327.63,
+        "lock_delta_min": -267.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -104690,9 +104688,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -3207.63,
+          "lock_delta_min": -3147.65,
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 132,
@@ -104767,7 +104765,7 @@
             "lg_tot": 52.09,
             "smooth_wind_drag": 0.0,
             "heavy_storm": false,
-            "wx_tag": "62F/3mph",
+            "wx_tag": "60F/4mph",
             "elev_1q_signal": "Z8 DUAL ASCENT (Away +3350ft / Home +3077ft): 4Q Thin-Air Stamina Drag",
             "optout_baked_in": true,
             "bowl_overrides": {
@@ -105017,12 +105015,12 @@
             "pick_home": true
           },
           "environmental_payload": {
-            "temperature_f": 62.1,
-            "wind_mph": 2.8,
-            "wind_gusts_mph": 3.9,
-            "eff_wind_mph": 3.0,
+            "temperature_f": 60.1,
+            "wind_mph": 3.8,
+            "wind_gusts_mph": 3.8,
+            "eff_wind_mph": 3.8,
             "shelter_mult": 1.0,
-            "pressure_hpa": 883.0,
+            "pressure_hpa": 878.33,
             "precipitation": 0.0,
             "rain": 0.0,
             "snowfall": 0.0,
@@ -105032,19 +105030,19 @@
             "heavy_storm": false,
             "elevation_m": 1189,
             "smooth_wind_drag": 0.0,
-            "weather_source": "NWS+OpenMeteo (80/20)",
+            "weather_source": "NWS+OpenMeteo (70/30)",
             "heavy_storm_diamond_eligible": false,
             "weather_crosscheck": {
               "primary": "NWS+OpenMeteo",
-              "nws_weight_pct": 80,
+              "nws_weight_pct": 70,
               "nws_temp_f": 62.7,
-              "om_temp_f": 59.5,
+              "om_temp_f": 54.0,
               "nws_wind_mph": 2.6,
-              "om_wind_mph": 3.6,
+              "om_wind_mph": 6.5,
               "nws_pop_pct": 0,
               "nws_short": "Mostly Sunny",
-              "temp_diff_f": 3.2,
-              "wind_diff_mph": 1.0,
+              "temp_diff_f": 8.7,
+              "wind_diff_mph": 3.9,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
             "neutral_site": true
@@ -105494,7 +105492,7 @@
         },
         "espn_event_id": "401874396",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -3207.63,
+        "lock_delta_min": -3147.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -105605,9 +105603,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -3312.63,
+          "lock_delta_min": -3252.65,
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 134,
@@ -106462,7 +106460,7 @@
         },
         "espn_event_id": "401874430",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -3312.63,
+        "lock_delta_min": -3252.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -106573,9 +106571,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -3537.63,
+          "lock_delta_min": -3477.65,
           "kickoff_local_hour": 18,
           "hfa_base": 0.0,
           "expected_plays": 137,
@@ -107357,7 +107355,7 @@
         },
         "espn_event_id": "401874431",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -3537.63,
+        "lock_delta_min": -3477.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -107417,24 +107415,24 @@
           "closing_line": null,
           "clv_pts": null,
           "odds": -110,
-          "tip_proj": 58.0,
+          "tip_proj": 58.5,
           "tip_direction": "O",
           "direction": "O",
-          "tip_win_pct": 53.54,
-          "tip_ev_pct": 2.21,
-          "balls_deep_proj": 58.0,
+          "tip_win_pct": 54.24,
+          "tip_ev_pct": 3.55,
+          "balls_deep_proj": 58.5,
           "balls_deep_direction": "O",
-          "balls_deep_win_pct": 56.29,
-          "balls_deep_ev_pct": 7.47,
+          "balls_deep_win_pct": 57.53,
+          "balls_deep_ev_pct": 9.83,
           "total_regime": "TIP_ALIGNED_SAFE",
           "safe_total_line": 51.5,
           "safe_total_dir": "O",
           "safe_total_odds": -175,
           "safe_total_label": "Alt O 51.5 (-175)",
-          "safe_total_win_pct": 65.9,
-          "safe_total_ev_pct": 3.52,
+          "safe_total_win_pct": 67.0,
+          "safe_total_ev_pct": 5.29,
           "bd_alt_label": "Alt O 58.5 (+155)",
-          "bd_alt_ev_pct": 24.27,
+          "bd_alt_ev_pct": 27.5,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "conv_tier": "TEASE",
@@ -107468,9 +107466,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -6177.63,
+          "lock_delta_min": -6117.65,
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 134,
@@ -107526,15 +107524,15 @@
             "home_ranked_dog_only": false,
             "away_ranked_dog_only": false,
             "trench_st_home": 2.54,
-            "fair_tot": 58.0,
+            "fair_tot": 58.5,
             "vegas_tot": 55.5,
             "tot_pick": "O 55.5",
             "tot_tier": "TOO_CLOSE",
             "tot_is_diamond": false,
             "tot_conv_tier": "TEASE",
             "tot_conv_label": "",
-            "tot_win_prob": 0.5354,
-            "tot_ev_pct": 2.21,
+            "tot_win_prob": 0.5424,
+            "tot_ev_pct": 3.55,
             "tot_eb_mean": 0.5238,
             "tot_eb_cap_mult": 0.85,
             "tot_platt_lambda": 0.56,
@@ -107543,9 +107541,9 @@
             "ml_home_prob": 0.3278,
             "ml_away_prob": 0.6722,
             "lg_tot": 52.09,
-            "smooth_wind_drag": -1.43,
+            "smooth_wind_drag": -0.9,
             "heavy_storm": false,
-            "wx_tag": "72F/14mph",
+            "wx_tag": "67F/12mph",
             "elev_1q_signal": "",
             "optout_baked_in": true,
             "bowl_overrides": {
@@ -107639,7 +107637,7 @@
               "tot_scoring_dev_pts": 13.04,
               "tot_pace_adj_pts": -0.33,
               "tot_run_bleed_pts": 0.0,
-              "tot_wx_drag_pts": -1.43,
+              "tot_wx_drag_pts": -0.9,
               "tot_elev_drag_pts": 0.0,
               "tot_qb_drag_pts": -3.22,
               "tot_optout_drag_pts": -0.85,
@@ -107732,7 +107730,7 @@
                 "total": {
                   "anchor_mode": "PURE_L1_LEAGUE_BASE",
                   "anchor_val": 52.09,
-                  "fair_tot": 58.0,
+                  "fair_tot": 58.5,
                   "vegas_tot": 55.5,
                   "sign_note": "Positive pts push fair_tot OVER lg_tot (anchor_val + sum(items) == fair_tot)",
                   "items": [
@@ -107757,7 +107755,7 @@
                     {
                       "id": "tot_wx",
                       "label": "Kickoff Weather / Dome Drag",
-                      "pts": -1.43,
+                      "pts": -0.9,
                       "group": "weather"
                     },
                     {
@@ -107783,6 +107781,12 @@
                       "label": "Kicker P3 Net-Replacement",
                       "pts": -1.31,
                       "group": "roster"
+                    },
+                    {
+                      "id": "clamp_trig_rem",
+                      "label": "Trigger Floor / Bounds Remainder",
+                      "pts": -0.02,
+                      "group": "meta"
                     }
                   ]
                 }
@@ -107792,12 +107796,12 @@
             "pick_home": true
           },
           "environmental_payload": {
-            "temperature_f": 72.0,
-            "wind_mph": 13.2,
-            "wind_gusts_mph": 17.0,
-            "eff_wind_mph": 14.0,
+            "temperature_f": 66.7,
+            "wind_mph": 12.0,
+            "wind_gusts_mph": 12.0,
+            "eff_wind_mph": 12.0,
             "shelter_mult": 1.0,
-            "pressure_hpa": 990.61,
+            "pressure_hpa": 993.23,
             "precipitation": 0.0,
             "rain": 0.0,
             "snowfall": 0.0,
@@ -107808,20 +107812,20 @@
             "is_dome": false,
             "heavy_storm": false,
             "elevation_m": 168,
-            "smooth_wind_drag": -1.43,
+            "smooth_wind_drag": -0.9,
             "weather_source": "NWS+OpenMeteo (65/35)",
             "heavy_storm_diamond_eligible": false,
             "weather_crosscheck": {
               "primary": "NWS+OpenMeteo",
               "nws_weight_pct": 65,
               "nws_temp_f": 73.6,
-              "om_temp_f": 69.0,
+              "om_temp_f": 54.0,
               "nws_wind_mph": 15.0,
-              "om_wind_mph": 10.0,
+              "om_wind_mph": 6.5,
               "nws_pop_pct": 11,
               "nws_short": "Mostly Cloudy",
-              "temp_diff_f": 4.6,
-              "wind_diff_mph": 5.0,
+              "temp_diff_f": 19.6,
+              "wind_diff_mph": 8.5,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
             "neutral_site": true
@@ -107843,9 +107847,9 @@
               "adj_off_ppg": 30.18,
               "adj_def_ppg": 26.57,
               "pace_pg": 64.6,
-              "weather_total_drag": -1.43,
+              "weather_total_drag": -0.9,
               "v250_fair_home_spread": 6.84,
-              "v250_fair_total": 58.0,
+              "v250_fair_total": 58.5,
               "rating_100": 59.2,
               "power_pts": 4.27,
               "qb_100": 88.6,
@@ -108301,7 +108305,7 @@
         },
         "espn_event_id": "401874433",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -6177.63,
+        "lock_delta_min": -6117.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -108412,9 +108416,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -6237.63,
+          "lock_delta_min": -6177.65,
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 127,
@@ -109220,7 +109224,7 @@
         },
         "espn_event_id": "401923399",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -6237.63,
+        "lock_delta_min": -6177.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -126061,9 +126065,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -3582.63,
+          "lock_delta_min": -3522.65,
           "kickoff_local_hour": 20,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -126160,7 +126164,7 @@
             "lg_tot": 45.67,
             "smooth_wind_drag": 0.0,
             "heavy_storm": false,
-            "wx_tag": "34F/2mph",
+            "wx_tag": "40F/3mph",
             "unit_breakdown": {
               "nfl_regime": "R3_STRETCH",
               "wr_te_rb_vs_sec_pts": -0.03,
@@ -126394,12 +126398,12 @@
             "pick_home": true
           },
           "environmental_payload": {
-            "temperature_f": 34.3,
-            "wind_mph": 1.7,
-            "wind_gusts_mph": 4.3,
-            "eff_wind_mph": 2.2,
+            "temperature_f": 40.4,
+            "wind_mph": 2.7,
+            "wind_gusts_mph": 2.7,
+            "eff_wind_mph": 2.7,
             "shelter_mult": 1.0,
-            "pressure_hpa": 1002.74,
+            "pressure_hpa": 995.6,
             "precipitation": 0.0,
             "rain": 0.0,
             "snowfall": 0.0,
@@ -126409,19 +126413,19 @@
             "heavy_storm": false,
             "elevation_m": 148,
             "smooth_wind_drag": 0.0,
-            "weather_source": "NWS+OpenMeteo (80/20)",
+            "weather_source": "NWS+OpenMeteo (70/30)",
             "heavy_storm_diamond_eligible": false,
             "weather_crosscheck": {
               "primary": "NWS+OpenMeteo",
-              "nws_weight_pct": 80,
+              "nws_weight_pct": 70,
               "nws_temp_f": 34.5,
-              "om_temp_f": 33.7,
+              "om_temp_f": 54.0,
               "nws_wind_mph": 1.0,
-              "om_wind_mph": 4.4,
+              "om_wind_mph": 6.5,
               "nws_pop_pct": 0,
               "nws_short": "Mostly Clear",
-              "temp_diff_f": 0.8,
-              "wind_diff_mph": 3.4,
+              "temp_diff_f": 19.5,
+              "wind_diff_mph": 5.5,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
             "neutral_site": false
@@ -126988,7 +126992,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -3582.63,
+        "lock_delta_min": -3522.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -127099,9 +127103,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -6237.63,
+          "lock_delta_min": -6177.65,
           "kickoff_local_hour": 16,
           "hfa_base": 1.9416110252,
           "expected_plays": 122,
@@ -128025,7 +128029,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -6237.63,
+        "lock_delta_min": -6177.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -128136,9 +128140,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -6447.63,
+          "lock_delta_min": -6387.65,
           "kickoff_local_hour": 17,
           "hfa_base": 1.9416110252,
           "expected_plays": 123,
@@ -129044,7 +129048,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -6447.63,
+        "lock_delta_min": -6387.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -129155,9 +129159,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -7467.63,
+          "lock_delta_min": -7407.65,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -130073,7 +130077,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -7467.63,
+        "lock_delta_min": -7407.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -130184,9 +130188,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -7467.63,
+          "lock_delta_min": -7407.65,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -131100,7 +131104,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -7467.63,
+        "lock_delta_min": -7407.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -131211,9 +131215,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -7467.63,
+          "lock_delta_min": -7407.65,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 122,
@@ -132127,7 +132131,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -7467.63,
+        "lock_delta_min": -7407.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -132238,9 +132242,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -7467.63,
+          "lock_delta_min": -7407.65,
           "kickoff_local_hour": 12,
           "hfa_base": 1.9416110252,
           "expected_plays": 123,
@@ -133146,7 +133150,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -7467.63,
+        "lock_delta_min": -7407.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -133257,9 +133261,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -7467.63,
+          "lock_delta_min": -7407.65,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 122,
@@ -133343,9 +133347,9 @@
             "rest_diff": -2,
             "short_week_flag": 0,
             "lg_tot": 45.67,
-            "smooth_wind_drag": 0.0,
+            "smooth_wind_drag": -0.06,
             "heavy_storm": false,
-            "wx_tag": "70F/7mph",
+            "wx_tag": "64F/8mph",
             "unit_breakdown": {
               "nfl_regime": "R3_STRETCH",
               "wr_te_rb_vs_sec_pts": 0.25,
@@ -133454,7 +133458,7 @@
               "tot_sc_dev_pts": -1.93,
               "tot_sr_dev_pts": 0.09,
               "tot_pace_adj_pts": -0.33,
-              "tot_wx_drag_pts": 0.0,
+              "tot_wx_drag_pts": -0.06,
               "tot_delta_l1": 0.4,
               "tot_trigger_clamp_pts": 0.0,
               "signal_breakdown": {
@@ -133579,12 +133583,12 @@
             "pick_home": false
           },
           "environmental_payload": {
-            "temperature_f": 70.5,
-            "wind_mph": 6.6,
-            "wind_gusts_mph": 6.7,
-            "eff_wind_mph": 6.6,
+            "temperature_f": 64.5,
+            "wind_mph": 7.5,
+            "wind_gusts_mph": 7.5,
+            "eff_wind_mph": 7.5,
             "shelter_mult": 1.0,
-            "pressure_hpa": 1018.12,
+            "pressure_hpa": 1011.81,
             "precipitation": 0.0,
             "rain": 0.0,
             "snowfall": 0.0,
@@ -133593,20 +133597,20 @@
             "is_dome": false,
             "heavy_storm": false,
             "elevation_m": 12,
-            "smooth_wind_drag": 0.0,
+            "smooth_wind_drag": -0.06,
             "weather_source": "NWS+OpenMeteo (65/35)",
             "heavy_storm_diamond_eligible": false,
             "weather_crosscheck": {
               "primary": "NWS+OpenMeteo",
               "nws_weight_pct": 65,
               "nws_temp_f": 70.2,
-              "om_temp_f": 71.2,
+              "om_temp_f": 54.0,
               "nws_wind_mph": 8.0,
-              "om_wind_mph": 3.9,
+              "om_wind_mph": 6.5,
               "nws_pop_pct": 0,
               "nws_short": "Mostly Sunny",
-              "temp_diff_f": 1.0,
-              "wind_diff_mph": 4.1,
+              "temp_diff_f": 16.2,
+              "wind_diff_mph": 1.5,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
             "neutral_site": false
@@ -133628,7 +133632,7 @@
               "adj_off_ppg": 22.43,
               "adj_def_ppg": 22.38,
               "pace_pg": 61.2,
-              "weather_total_drag": 0.0,
+              "weather_total_drag": -0.06,
               "v250_fair_home_spread": 4.17,
               "v250_fair_total": 40.9,
               "rating_100": 50.3,
@@ -134173,7 +134177,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -7467.63,
+        "lock_delta_min": -7407.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -134284,9 +134288,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -7467.63,
+          "lock_delta_min": -7407.65,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 120,
@@ -134429,7 +134433,7 @@
               "home_active_qb": "Cade Klubnik",
               "away_active_qb": "Kirk Cousins",
               "home_txn_notes": [
-                "QB1 Geno Smith CLEARED/expected to play [BreakingRSS]"
+                "QB1 Geno Smith CLEARED/expected to play [ESPN-NFL-News]"
               ],
               "away_txn_notes": [],
               "home_txn_alert": true,
@@ -134698,7 +134702,7 @@
               "st_epa_pg": 1.26,
               "txn_alert": true,
               "txn_notes": [
-                "QB1 Geno Smith CLEARED/expected to play [BreakingRSS]"
+                "QB1 Geno Smith CLEARED/expected to play [ESPN-NFL-News]"
               ],
               "epa_rank": 11,
               "forensic_lineup": {
@@ -135210,7 +135214,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -7467.63,
+        "lock_delta_min": -7407.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -135321,9 +135325,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -7467.63,
+          "lock_delta_min": -7407.65,
           "kickoff_local_hour": 12,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -136249,7 +136253,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -7467.63,
+        "lock_delta_min": -7407.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -136360,9 +136364,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -7652.63,
+          "lock_delta_min": -7592.65,
           "kickoff_local_hour": 14,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -137272,7 +137276,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -7652.63,
+        "lock_delta_min": -7592.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -137383,9 +137387,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -7672.63,
+          "lock_delta_min": -7612.65,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 121,
@@ -138306,7 +138310,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -7672.63,
+        "lock_delta_min": -7612.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -138417,9 +138421,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -7907.63,
+          "lock_delta_min": -7847.65,
           "kickoff_local_hour": 20,
           "hfa_base": 1.9416110252,
           "expected_plays": 122,
@@ -139345,7 +139349,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -7907.63,
+        "lock_delta_min": -7847.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -139456,9 +139460,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-29T13:32:22Z",
+          "locked_at_utc": "2026-12-29T14:32:21Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -9342.63,
+          "lock_delta_min": -9282.65,
           "kickoff_local_hour": 19,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -140380,7 +140384,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -9342.63,
+        "lock_delta_min": -9282.65,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       }
@@ -140459,7 +140463,7 @@
     "games_learned": 4,
     "obs_learned": 53,
     "overall_within_tol_pct": 52.8,
-    "last_updated": "2026-12-29T13:32:22Z",
+    "last_updated": "2026-12-29T14:32:21Z",
     "calibrated_game_ids": [
       "NCAA_ARMY_VT_2026",
       "NCAA_DUKE_ARIZ_2026",
@@ -141477,6 +141481,20 @@
           "tot_topk": false
         },
         {
+          "game_id": "NCAA_MEM_LT_2026",
+          "matchup": "MEM @ LT",
+          "sp_pick": "LT +10.5",
+          "sp_static": "DIVERGENCE",
+          "sp_score": 51.95,
+          "sp_tier": "LIVING_QUARANTINED",
+          "sp_topk": false,
+          "tot_pick": "O 55.5",
+          "tot_static": "TOO_CLOSE",
+          "tot_score": 59.76,
+          "tot_tier": "LIVING_SMASH",
+          "tot_topk": false
+        },
+        {
           "game_id": "NCAA_OKST_CLEM_2026",
           "matchup": "OKST @ CLEM",
           "sp_pick": "OKST +3.5",
@@ -141501,20 +141519,6 @@
           "tot_pick": "O 37.5",
           "tot_static": "TOO_CLOSE",
           "tot_score": 59.46,
-          "tot_tier": "LIVING_SMASH",
-          "tot_topk": false
-        },
-        {
-          "game_id": "NCAA_MEM_LT_2026",
-          "matchup": "MEM @ LT",
-          "sp_pick": "LT +10.5",
-          "sp_static": "DIVERGENCE",
-          "sp_score": 51.95,
-          "sp_tier": "LIVING_QUARANTINED",
-          "sp_topk": false,
-          "tot_pick": "O 55.5",
-          "tot_static": "TOO_CLOSE",
-          "tot_score": 59.38,
           "tot_tier": "LIVING_SMASH",
           "tot_topk": false
         },
