@@ -65,7 +65,7 @@ NCAAB_DIV_CAP_UNRANKED_SP = 8.5
 NCAAB_DIV_CAP_TOTAL = 8.0
 NCAAB_BLOWOUT_CAP = 22.5
 
-ENGINE_VERSION_NCAAB = "v338.2_ncaab_centered55_platt_cal"
+ENGINE_VERSION_NCAAB = "v338.3_ncaab_canonical_ml_signal_export"
 
 APEX_STACK_META_NCAAB = {
     "APEX_CBB_MARCH_R1_R2_P1": {
@@ -2777,6 +2777,9 @@ def evaluate_ncaab_game(ncaab_state, away_code, home_code, vegas_home_sp, vegas_
         "tot_apex_label": b3["tot_apex_label"], "tot_apex_meta": b3["tot_apex_meta"], "tot_apex_layers": b3["tot_apex_layers"],
         "tot_trigger_label": b3["tot_trigger_label"], "tot_priority": b3["tot_priority"],
         "tot_reverse_steam_veto": b3["tot_reverse_steam_veto"],
+        "k_ml": NCAAB_ML_LOGISTIC_K,
+        "ml_home_prob": round(clamp(1.0 / (1.0 + math.exp(NCAAB_ML_LOGISTIC_K * fair_home_tip)), 0.005, 0.995), 4),
+        "ml_away_prob": round(1.0 - round(clamp(1.0 / (1.0 + math.exp(NCAAB_ML_LOGISTIC_K * fair_home_tip)), 0.005, 0.995), 4), 4),
         "safe_cushion": cushion,
         "cbb_breakdown": cbb_breakdown,
         "m7": m7, "m8": m8, "m11": m11_bd, "m12": m12_bd, "m13": m13_bd,

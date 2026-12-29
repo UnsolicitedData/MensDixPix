@@ -6508,9 +6508,20 @@ def _audit_football_entry_provenance(entry):
     entry["snapshot_parity_notes"] = notes
 
 
-def _reconcile_active_game_parity(g):
-    """Enforces single-source consistency between v250_model and props_board on active Football games
-    (prevents ECU@SCAR-style total/guardrail split-brain across preserved, carried, or weather-refreshed cards)."""
+def _reconcile_active_game_parity(g, prefer_prop_total=False):
+    """Enforces single-source 1:1 consistency between the authoritative sport engine
+    (NFL nfl_core_engine / NCAA ncaa_core_engine), props_board, team_telemetry, and why_bullets
+    WITHOUT ever overwriting an authoritative sport-engine fair line with a stale fallback.
+
+    Forensic Verification Rule (Phase 2):
+      - For NCAA games, cross-checks vm.fair_tot vs props_board[total].projected_mean_mu using
+        ncaa_breakdown.low_tot_comp_mult, vm.tot_win_prob (Platt k=0.101205, lam=0.56), and
+        ncaa_breakdown.tot_conv_tier so the true ncaa_core_engine.py v1.3.1 total is preserved.
+      - For NFL games, nfl_core_engine.py fair_tot is authoritative unless prefer_prop_total=True
+        after a weather-only refresh.
+      - Synchronizes BOWL_DOG_GUARD / NY6_CFP_GUARD / W17_18_REST_GUARD bidirectionally so
+        v250_model and props_board never split-brain (e.g. ECU @ SCAR).
+    """
     if not isinstance(g, dict):
         return
     vm = g.get("v250_model")
@@ -6521,51 +6532,179 @@ def _reconcile_active_game_parity(g):
     ac = str(g.get("away_team") or "")
     lg = str(g.get("league") or "NFL").upper()
     lg_eng = get_dedicated_engine(lg)
-    sp_lam = _f(vm.get("sp_platt_lambda"), 1.0)
-    tot_lam = _f(vm.get("tot_platt_lambda"), 1.0)
+    tot_lam = _f(vm.get("tot_platt_lambda"), 0.532 if lg == "NFL" else 0.56)
 
-    # 1. Total parity: sync v250_model <-> total prop cleanly (use total prop as authoritative if weather-refreshed)
+    # 1. Authoritative Sport-Engine Total Resolution
     tot_p = next((p for p in props if isinstance(p, dict) and p.get("market_type") == "total"), None)
-    if tot_p and tot_p.get("projected_mean_mu") is not None and tot_p.get("base_line") is not None:
-        p_ft = round(float(tot_p["projected_mean_mu"]), 1)
-        p_vt = float(tot_p["base_line"])
-        p_dir = "U" if p_ft < p_vt else "O"
-        vm_ft = _f(vm.get("fair_tot"), p_ft)
-        if abs(vm_ft - p_ft) >= 0.05 or str(vm.get("tot_dir") or "").upper() != p_dir:
-            vm["fair_tot"] = p_ft
-            vm["vegas_tot"] = p_vt
-            vm["tot_dir"] = p_dir
-            vm["tot_pick"] = f"{p_dir} {p_vt}"
-            ht_g = (g.get("team_telemetry") or {}).get("home")
-            if isinstance(ht_g, dict):
-                ht_g["v250_fair_total"] = p_ft
-            p_cal = max(0.50, _calc_platt_prob(abs(p_ft - p_vt), lg_eng.total_logistic_k, tot_lam))
-            if not (tot_p.get("is_apex_stack") or tot_p.get("is_gold_mine") or tot_p.get("is_diamond")):
+    if tot_p and tot_p.get("base_line") is not None:
+        p_vt = round(float(tot_p["base_line"]), 1)
+        vm_ft_raw = vm.get("fair_tot")
+        p_ft_raw = tot_p.get("projected_mean_mu")
+
+        if prefer_prop_total and p_ft_raw is not None:
+            canon_ft = round(float(p_ft_raw), 1)
+        elif vm_ft_raw is not None and p_ft_raw is not None and abs(float(vm_ft_raw) - float(p_ft_raw)) >= 0.05:
+            # Forensic disambiguation: check which total mathematically matches the sport engine's
+            # own tot_win_prob and (for NCAA) low_tot_comp_mult = clamp(fair_tot / lg_tot, 0.82, 1.00)
+            v_cand = round(float(vm_ft_raw), 1)
+            p_cand = round(float(p_ft_raw), 1)
+            score_v = 0.0
+            score_p = 0.0
+            if vm.get("tot_win_prob") is not None:
+                obs_wp = float(vm["tot_win_prob"])
+                wp_v = max(0.50, _calc_platt_prob(abs(v_cand - p_vt), lg_eng.total_logistic_k, tot_lam))
+                wp_p = max(0.50, _calc_platt_prob(abs(p_cand - p_vt), lg_eng.total_logistic_k, tot_lam))
+                if abs(wp_p - obs_wp) + 1e-4 < abs(wp_v - obs_wp):
+                    score_p += 2.0
+                elif abs(wp_v - obs_wp) + 1e-4 < abs(wp_p - obs_wp):
+                    score_v += 2.0
+            if lg == "NCAA":
+                nbd = vm.get("ncaa_breakdown") or {}
+                ltc = nbd.get("low_tot_comp_mult")
+                lg_t = _f(vm.get("lg_tot"), 52.0)
+                if ltc is not None and lg_t > 38.0:
+                    ltc_v = round(max(0.82, min(1.00, v_cand / lg_t)), 4) if v_cand < lg_t else 1.0
+                    ltc_p = round(max(0.82, min(1.00, p_cand / lg_t)), 4) if p_cand < lg_t else 1.0
+                    if abs(ltc_p - float(ltc)) + 1e-4 < abs(ltc_v - float(ltc)):
+                        score_p += 3.0
+                    elif abs(ltc_v - float(ltc)) + 1e-4 < abs(ltc_p - float(ltc)):
+                        score_v += 3.0
+                conv_t = str(nbd.get("tot_conv_tier") or vm.get("tot_conv_tier") or "").upper()
+                if "UNDER" in conv_t:
+                    if p_cand < p_vt:
+                        score_p += 2.0
+                    if v_cand < p_vt:
+                        score_v += 2.0
+            canon_ft = p_cand if score_p > score_v else v_cand
+        elif vm_ft_raw is not None:
+            canon_ft = round(float(vm_ft_raw), 1)
+        elif p_ft_raw is not None:
+            canon_ft = round(float(p_ft_raw), 1)
+        else:
+            canon_ft = p_vt
+
+        canon_dir = "U" if canon_ft < p_vt else "O"
+        tot_gap = round(abs(canon_ft - p_vt), 2)
+        needs_sync = (
+            vm_ft_raw is None
+            or p_ft_raw is None
+            or abs(float(vm_ft_raw) - canon_ft) >= 0.05
+            or abs(float(p_ft_raw) - canon_ft) >= 0.05
+            or str(vm.get("tot_dir") or "").upper() != canon_dir
+            or str(tot_p.get("direction") or "").upper() != canon_dir
+            or str(tot_p.get("tip_direction") or "").upper() != canon_dir
+            or f"({canon_dir} " not in str(tot_p.get("player") or "")
+        )
+
+        vm["fair_tot"] = canon_ft
+        vm["vegas_tot"] = p_vt
+        vm["tot_dir"] = canon_dir
+        vm["tot_pick"] = f"{canon_dir} {p_vt}"
+        ht_g = (g.get("team_telemetry") or {}).get("home")
+        if isinstance(ht_g, dict):
+            ht_g["v250_fair_total"] = canon_ft
+
+        tot_p["projected_mean_mu"] = canon_ft
+        tot_p["direction"] = canon_dir
+        tot_p["tip_direction"] = canon_dir
+        tot_p["player"] = f"{ac}@{hc} Total ({canon_dir} {p_vt}) ({ac} @ {hc})"
+
+        bd_ft = tot_p.get("balls_deep_proj")
+        if bd_ft is None or (canon_dir == "U" and float(bd_ft) >= p_vt) or (canon_dir == "O" and float(bd_ft) <= p_vt):
+            tot_p["balls_deep_proj"] = canon_ft
+        tot_p["key_alt_dir"] = canon_dir
+
+        if needs_sync:
+            active_tot_odds = int(
+                (tot_p.get("base_odds_under") if canon_dir == "U" else tot_p.get("base_odds_over"))
+                or tot_p.get("base_odds_over")
+                or -110
+            )
+            p_raw = max(0.50, lg_eng.total_win_prob(tot_gap))
+            p_cal = max(0.50, _calc_platt_prob(tot_gap, lg_eng.total_logistic_k, tot_lam))
+            is_elevated = bool(
+                vm.get("tot_is_apex_stack") or vm.get("tot_is_gold_mine") or vm.get("tot_is_diamond")
+                or tot_p.get("is_apex_stack") or tot_p.get("is_gold_mine") or tot_p.get("is_diamond")
+            )
+            if not is_elevated:
+                tot_p["model_win_prob_raw"] = round(p_raw, 4)
                 tot_p["model_win_prob"] = round(p_cal, 4)
-                tot_p["ev_pct"] = calc_ev_pct(p_cal, int(tot_p.get("base_odds_over", -110) or -110))
+                tot_p["ev_pct"] = calc_ev_pct(p_cal, active_tot_odds)
+                vm["tot_win_prob_raw"] = round(p_raw, 4)
                 vm["tot_win_prob"] = round(p_cal, 4)
                 vm["tot_ev_pct"] = tot_p["ev_pct"]
-        # Guarantee player label matches p_dir
-        if f"({p_dir} " not in str(tot_p.get("player") or ""):
-            tot_p["player"] = f"{ac}@{hc} Total ({p_dir} {p_vt}) ({ac} @ {hc})"
+                bd_gap = abs(float(tot_p["balls_deep_proj"]) - p_vt)
+                p_bd_cal = p_cal if abs(bd_gap - tot_gap) < 1e-4 else max(0.50, _calc_platt_prob(bd_gap, lg_eng.total_logistic_k, tot_lam))
+                tot_p["balls_deep_win_prob"] = round(p_bd_cal, 4)
+                tot_p["balls_deep_ev_pct"] = calc_ev_pct(p_bd_cal, active_tot_odds)
+            else:
+                p_keep = round(max(p_cal, float(vm.get("tot_win_prob", tot_p.get("model_win_prob", p_cal)))), 4)
+                ev_keep = calc_ev_pct(p_keep, active_tot_odds)
+                tot_p["model_win_prob"] = p_keep
+                tot_p["ev_pct"] = ev_keep
+                vm["tot_win_prob"] = p_keep
+                vm["tot_ev_pct"] = ev_keep
 
-    # 2. Spread guardrail parity: if model-side spread prop triggered BOWL_DOG_GUARD / NY6_CFP_GUARD, sync v250_model
+            if vm.get("tot_divergence_quarantined") or tot_p.get("divergence_quarantined"):
+                vm["tot_tier"] = "DIVERGENCE"
+                tot_p["tier_badge"] = "DIVERGENCE"
+            elif vm.get("tot_tier"):
+                tot_p["tier_badge"] = str(vm["tot_tier"])
+
+            wb = g.get("why_bullets")
+            if isinstance(wb, dict) and isinstance(wb.get("total"), dict):
+                w_tot = wb["total"]
+                dir_word = "Under" if canon_dir == "U" else "Over"
+                opp_word = "Over" if canon_dir == "U" else "Under"
+                hl = str(w_tot.get("headline") or "")
+                if opp_word in hl:
+                    w_tot["headline"] = hl.replace(opp_word, dir_word)
+                for _b in (w_tot.get("bullets") or []):
+                    if isinstance(_b, dict) and "fair total sits at" in str(_b.get("text") or ""):
+                        _b["text"] = re.sub(r"fair total sits at\s+[\d.]+", f"fair total sits at {canon_ft:.1f}", str(_b["text"]))
+
+    # 2. Spread guardrail parity: synchronize BOWL_DOG_GUARD / NY6_CFP_GUARD / W17_18_REST_GUARD bidirectionally
     sp_props = [p for p in props if isinstance(p, dict) and p.get("market_type") == "spread"]
     if sp_props:
         best_sp = max(
             sp_props,
             key=lambda x: (1 if float(x.get("model_win_prob", 0.0)) >= 0.50 else 0, float(x.get("model_win_prob", 0.0)), float(x.get("ev_pct", -100.0)))
         )
-        if best_sp.get("conv_tier") == "BOWL_DOG_GUARD" and not vm.get("bowl_dog_guard"):
+        ct_sp = str(best_sp.get("conv_tier") or "").upper()
+        vm_ct = str(vm.get("sp_conv_tier") or "").upper()
+        guard_triggered = (
+            ct_sp in ("BOWL_DOG_GUARD", "NY6_CFP_GUARD", "W17_18_REST_GUARD")
+            or vm_ct in ("BOWL_DOG_GUARD", "NY6_CFP_GUARD", "W17_18_REST_GUARD")
+            or bool(vm.get("bowl_dog_guard") or vm.get("ny6_cfp_guard") or vm.get("w17_18_rest_guard"))
+        )
+        if guard_triggered:
+            eff_guard = ct_sp if ct_sp in ("BOWL_DOG_GUARD", "NY6_CFP_GUARD", "W17_18_REST_GUARD") else (
+                vm_ct if vm_ct in ("BOWL_DOG_GUARD", "NY6_CFP_GUARD", "W17_18_REST_GUARD") else (
+                    "BOWL_DOG_GUARD" if vm.get("bowl_dog_guard") else ("NY6_CFP_GUARD" if vm.get("ny6_cfp_guard") else "W17_18_REST_GUARD")
+                )
+            )
+            eff_lbl = best_sp.get("conv_label") or vm.get("sp_conv_label") or f"[GUARD] {eff_guard}"
             vm.setdefault("sp_pre_guard_tier", vm.get("sp_tier", ""))
             vm.setdefault("sp_pre_guard_conv_tier", vm.get("sp_conv_tier", ""))
-            vm["bowl_dog_guard"] = True
+            if eff_guard == "BOWL_DOG_GUARD":
+                vm["bowl_dog_guard"] = True
+            elif eff_guard == "NY6_CFP_GUARD":
+                vm["ny6_cfp_guard"] = True
+            elif eff_guard == "W17_18_REST_GUARD":
+                vm["w17_18_rest_guard"] = True
             vm["sp_tier"] = "TOO_CLOSE"
             vm["sp_is_diamond"] = False
             vm["sp_is_gold_mine"] = False
             vm["sp_is_apex_stack"] = False
-            vm["sp_conv_tier"] = "BOWL_DOG_GUARD"
-            vm["sp_conv_label"] = best_sp.get("conv_label", "")
+            vm["sp_conv_tier"] = eff_guard
+            vm["sp_conv_label"] = eff_lbl
+            best_sp["tier_badge"] = "TOO_CLOSE"
+            best_sp["is_diamond"] = False
+            best_sp["is_gold_mine"] = False
+            best_sp["is_apex_stack"] = False
+            best_sp["conv_tier"] = eff_guard
+            best_sp["conv_label"] = eff_lbl
+
 
 def _build_pre_kick_snapshot(g, locked_at_iso):
     """Freezes a compact (~0.7 KB) pre-kickoff snapshot of raw weather, travel, EPA, injury,
@@ -8745,6 +8884,8 @@ def build_master_payload(free_only=False, pull_props=False):
                     props_board.append({
                         "player": f"{away_code}@{home_code} Total ({'U' if is_under else 'O'} {t_point}) ({away_code} @ {home_code})",
                         "market_type": "total",
+                        "direction": "U" if is_under else "O",
+                        "tip_direction": "U" if is_under else "O",
                         "model_win_prob": round(calc_prob_tip, 4),
                         "projected_mean_mu": proj_total_tip,
                         "balls_deep_proj": proj_total_bd,
@@ -10085,6 +10226,7 @@ def refresh_imminent_local_weather_only():
                     vm["tot_pick"] = f"{t_dir} {v_tot}"
                     vm["tot_win_prob"] = round(p_prob, 4)
                     vm["tot_ev_pct"] = p["ev_pct"]
+                _reconcile_active_game_parity(g, prefer_prop_total=True)
             if new_hs_dia and not old_hs_dia:
                 p["tier_badge"] = "SMASH"
                 p["is_diamond"] = True
