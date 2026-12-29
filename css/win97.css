@@ -3294,3 +3294,204 @@ body,
 .ql-panel-head.has-tip,
 .ql-kpi.has-tip { cursor: help; }
 .ql-kpi.has-tip:hover { border-color: var(--cyan-bd); }
+/* ==========================================================================
+   v33 MOBILE QUANT BAR, DESKTOP TOPBAR ANTI-CLIP & RECEIPT SELF-AUDIT STYLES
+========================================================================== */
+@media (min-width: 769px) {
+  .topbar-inner { gap: 8px; }
+  .nav-pills { gap: 1px; }
+  .nav-btn { padding: 4px 6.5px; font-size: 11px; }
+}
+
+.mobile-quant-bar {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-quant-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+    padding: 4px 8px 5px 8px;
+    background: #1b1b1b;
+    border-top: 1px solid #444444;
+    border-bottom: 1px solid #000000;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .mob-ql-btn {
+    background: var(--w97-face-alt);
+    color: var(--text-1);
+    border: 1px solid #000000;
+    box-shadow: var(--bevel-btn);
+    padding: 5px 3px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+  }
+  .mob-ql-btn:active {
+    box-shadow: var(--bevel-in);
+    transform: translate(1px, 1px);
+  }
+  .mob-ql-btn.active {
+    background: var(--w97-sel-bg);
+    color: #ffffff;
+    box-shadow: var(--bevel-in);
+    outline: 1px dotted #d4d4d4;
+    outline-offset: -3px;
+  }
+}
+
+.ql-shell,
+.ql-win,
+.ql-body,
+.ql-toolbar,
+.ql-panel,
+.ql-chart-well,
+.ql-audit-banner,
+.ql-actual-strip,
+.ql-box-wrap {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.ql-game-select {
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 100%;
+}
+.ql-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ql-actual-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 11px;
+  background: #141218;
+  border: 1px solid #000000;
+  border-left: 3px solid var(--gold);
+  box-shadow: var(--bevel-well);
+}
+.ql-actual-strip.is-snapped {
+  border-left-color: var(--emerald);
+  background: #101c15;
+}
+.ql-actual-metrics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+.ql-actual-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  background: var(--w97-well);
+  border: 1px solid #3c3c3c;
+  color: var(--text-2);
+}
+.ql-actual-pill strong { color: var(--text-1); }
+
+.ql-box-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.ql-box-team-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ql-box-team-card {
+  background: var(--w97-well);
+  border: 1px solid #2c2c2c;
+  padding: 8px 10px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+.ql-box-team-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 4px;
+  margin-bottom: 5px;
+  border-bottom: 1px solid #2b2b2b;
+  color: var(--cyan);
+  font-weight: 800;
+}
+.ql-box-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+}
+.ql-box-stat-cell {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--text-2);
+}
+.ql-box-stat-cell strong { color: var(--text-1); }
+.ql-tol-pill {
+  display: inline-block;
+  padding: 1px 5px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  border: 1px solid #444444;
+  white-space: nowrap;
+}
+.ql-tol-pill.is-hit  { background: var(--emerald-bg); border-color: var(--emerald-bd); color: var(--emerald); }
+.ql-tol-pill.is-miss { background: var(--red-bg);     border-color: var(--red-bd);     color: var(--red); }
+.ql-tol-pill.is-gold { background: var(--gold-bg);    border-color: var(--gold-bd);    color: var(--gold); }
+.ql-tol-pill.is-cyan { background: var(--cyan-bg);    border-color: var(--cyan-bd);    color: var(--cyan); }
+
+.ql-dossier-audit-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 7px 9px;
+  background: #141414;
+  border: 1px solid #000000;
+  border-left: 3px solid var(--gold);
+  box-shadow: var(--bevel-well);
+}
+
+@media (max-width: 768px) {
+  .ql-body { padding: 8px; gap: 8px; }
+  .ql-titlebar { padding: 6px 8px; font-size: 10.5px; gap: 6px; }
+  .ql-toolbar { padding: 7px 8px; gap: 6px; }
+  .ql-toolbar .chip-group { width: 100%; flex-wrap: wrap; }
+  .ql-toolbar .search-input,
+  .ql-toolbar .search-select,
+  .ql-game-select { width: 100% !important; min-width: 0 !important; flex: 1 1 100% !important; }
+  .ql-panel, .ql-chart-well { padding: 8px 9px; }
+  .ql-kpi { padding: 7px 8px; }
+  .ql-kpi-v { font-size: 12.5px; }
+  .ql-control-row { flex-direction: column; align-items: stretch; gap: 6px; }
+  .ql-control-row .dv-range { width: 100%; }
+  .ql-srow { font-size: 10px; gap: 6px; flex-wrap: wrap; }
+  .ql-box-team-grid { grid-template-columns: minmax(0, 1fr); }
+  .ql-audit-banner { padding: 8px 9px; }
+  .ql-sl-row .dv-range { height: 10px; }
+  .ql-sl-row .dv-range::-webkit-slider-thumb { width: 18px; height: 24px; }
+}
