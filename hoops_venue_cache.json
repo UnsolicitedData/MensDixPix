@@ -101,6 +101,12 @@
     "lon": -122.27,
     "tz": -8
   },
+  "bethlehem|pa|usa": {
+    "elev_m": 109,
+    "lat": 40.63,
+    "lon": -75.37,
+    "tz": -5
+  },
   "biloxi|ms|usa": {
     "elev_m": 6,
     "lat": 30.4,
@@ -869,6 +875,12 @@
     "lon": -84.48,
     "tz": -5
   },
+  "lexington|va|usa": {
+    "elev_m": 324,
+    "lat": 37.78,
+    "lon": -79.44,
+    "tz": -5
+  },
   "lincoln|ne|usa": {
     "elev_m": 367,
     "lat": 40.8,
@@ -921,6 +933,12 @@
     "elev_m": 192,
     "lat": 37.41,
     "lon": -79.14,
+    "tz": -5
+  },
+  "macon|ga|usa": {
+    "elev_m": 112,
+    "lat": 32.84,
+    "lon": -83.63,
     "tz": -5
   },
   "madison|wi|usa": {
@@ -1593,6 +1611,12 @@
     "elev_m": 147,
     "lat": 42.26,
     "lon": -71.8,
+    "tz": -5
+  },
+  "youngstown|oh|usa": {
+    "elev_m": 259,
+    "lat": 41.1,
+    "lon": -80.65,
     "tz": -5
   },
   "ypsilanti|mi|usa": {
