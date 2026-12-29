@@ -725,6 +725,12 @@
     "lon": -80.01,
     "tz": -5
   },
+  "highland heights|ky|usa": {
+    "elev_m": 260,
+    "lat": 39.03,
+    "lon": -84.45,
+    "tz": -5
+  },
   "homewood|al|usa": {
     "elev_m": 203,
     "lat": 33.47,
@@ -1288,6 +1294,12 @@
     "lat": 33.95,
     "lon": -117.4,
     "tz": -8
+  },
+  "rochester|mi|usa": {
+    "elev_m": 229,
+    "lat": 42.68,
+    "lon": -83.13,
+    "tz": -5
   },
   "ruston|la|usa": {
     "elev_m": 102,
