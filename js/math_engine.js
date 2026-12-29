@@ -1,5 +1,5 @@
 /**
- * DIXPIX QUANTITATIVE ENGINE — 13-MODULE MASTER COMPENDIUM ENGINE (v338.3 — ZERO-EMOJI WIN98 PARITY + SYMMETRIC SHORT-WEEK CSI + NCAA v1.3.1 ML SLOPE (0.105) + 2.3MM/HR STORM + DIRECTIONAL KICKER RUST + TRI-ENGINE BREAD-AND-BUTTER SMASH + CBB v338.0 BLOCK 3 PARITY + NFL v252.0 k_ML=0.140 PARITY + BAROMETRIC STATION PRESSURE GUARD + SYMMETRIC NEUTRAL-SITE M11 ELEVATION + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA + ISOLATED MEN'S CBB [NCAAB] BLOCK 3 PBP CONVERGENCE ENGINE | M12 STEALS+BLOCKS+FT & M13 OREB/DREB GLASS + SYNCED VENUE/NEUTRAL ELEVATION | HEAVY-STORM PRECIP/WMO PARITY + LOCKED PURE-FOOTBALL CORE: NFL POSITION-UNIT MATCHUPS + T3 SR/PACE/DAMPED-SHELTERED-WIND TOTALS + NCAA ZERO-TIER RIDGE)
+ * DIXPIX QUANTITATIVE ENGINE — 13-MODULE MASTER COMPENDIUM ENGINE (v338.4 — CBB CENTERED 55/45 TEMPO + OOS PLATT DAMPER + ZERO-EMOJI WIN98 PARITY + SYMMETRIC SHORT-WEEK CSI + NCAA v1.3.1 ML SLOPE (0.105) + 2.3MM/HR STORM + DIRECTIONAL KICKER RUST + TRI-ENGINE BREAD-AND-BUTTER SMASH + CBB v338.0 BLOCK 3 PARITY + NFL v252.0 k_ML=0.140 PARITY + BAROMETRIC STATION PRESSURE GUARD + SYMMETRIC NEUTRAL-SITE M11 ELEVATION + KICKER P3 FIB NET-REPLACEMENT + SPECIAL TEAMS EPA + ISOLATED MEN'S CBB [NCAAB] BLOCK 3 PBP CONVERGENCE ENGINE | M12 STEALS+BLOCKS+FT & M13 OREB/DREB GLASS + SYNCED VENUE/NEUTRAL ELEVATION | HEAVY-STORM PRECIP/WMO PARITY + LOCKED PURE-FOOTBALL CORE: NFL POSITION-UNIT MATCHUPS + T3 SR/PACE/DAMPED-SHELTERED-WIND TOTALS + NCAA ZERO-TIER RIDGE)
  * Synced 1:1 with scraper.py & v250_core_engine.py (v250.14 — 322-game 2-Year NFL + 133-game NCAA validated core)
  *  - v332 Storm Parity: Concave precip/snow curve (-min(5.0, 1.10*effP^0.65)) + WMO storm floors (-3.2/-1.8) +
  *    wet-wind synergy + warm-rain heavyGrindEnv & heavy-storm Over gatekeeper (0% change on dry/windy games)
@@ -1453,6 +1453,11 @@ function calcIndependentTotalTip(homeTel = {}, awayTel = {}, gameLeague = "NFL",
 //                       hostile campus HFA (+2.6180), full 136-team FBS + FCS coverage,
 //                       rank-differential M_rise & college key-number / teaser routing.
 // ==============================================================================
+const NFL_PLATT_LAMBDA_SP = 0.592;       // Layer-2 OOS Platt damper (1:1 with nfl_core_engine.py v253.6)
+const NFL_PLATT_LAMBDA_TOT = 0.532;      // Layer-2 OOS Platt damper for NFL Totals (1:1 with nfl_core_engine.py v253.6)
+const NCAA_PLATT_LAMBDA_SP = 0.54;       // Layer-2 OOS Platt damper (1:1 with ncaa_core_engine.py v1.3.1)
+const NCAA_PLATT_LAMBDA_TOT = 0.56;      // Layer-2 OOS Platt damper for NCAA Totals (1:1 with ncaa_core_engine.py v1.3.1)
+
 const DixPixNflEngine = {
     league: "NFL",
     hfaBase: PI_OVER_PHI_HFA,
@@ -1461,12 +1466,28 @@ const DixPixNflEngine = {
     mlLogisticK: NFL_ML_LOGISTIC_K,
     playScaler: GOLDEN_PLAY_SCALER,
     totalLogisticK: LOGISTIC_K_TIGHT,
+    plattLambdaSp: NFL_PLATT_LAMBDA_SP,
+    plattLambdaTot: NFL_PLATT_LAMBDA_TOT,
+    rawWinProb(pointGap) {
+        return calcPointGapWinProb(pointGap);
+    },
+    calibratedWinProb(pointGap) {
+        const p = 1.0 / (1.0 + Math.exp(-this.logisticK * this.plattLambdaSp * pointGap));
+        return Math.max(0.01, Math.min(0.99, p));
+    },
     winProb(pointGap) {
         return calcPointGapWinProb(pointGap);
     },
     mlWinProb(pointGap) {
         const p = 1.0 / (1.0 + Math.exp(-this.mlLogisticK * pointGap));
         return Math.max(0.005, Math.min(0.995, p));
+    },
+    rawTotalWinProb(pointGap) {
+        return calcPointGapWinProb(pointGap);
+    },
+    calibratedTotalWinProb(pointGap) {
+        const p = 1.0 / (1.0 + Math.exp(-this.totalLogisticK * this.plattLambdaTot * pointGap));
+        return Math.max(0.01, Math.min(0.99, p));
     },
     totalWinProb(pointGap) {
         return calcPointGapWinProb(pointGap);
@@ -1489,7 +1510,17 @@ const DixPixNcaaEngine = {
     logisticK: Number((LOGISTIC_K_TIGHT * (1.0 / GOLDEN_RATIO_PHI)).toFixed(6)),
     mlLogisticK: 0.105, // 1:1 parity with ncaa_core_engine.py K_NCAA_ML = 0.105
     totalLogisticK: Number((LOGISTIC_K_TIGHT * 0.786).toFixed(6)),
+    plattLambdaSp: NCAA_PLATT_LAMBDA_SP,
+    plattLambdaTot: NCAA_PLATT_LAMBDA_TOT,
     playScaler: GOLDEN_PLAY_SCALER,
+    rawWinProb(pointGap) {
+        const p = 1.0 / (1.0 + Math.exp(-this.logisticK * pointGap));
+        return Math.max(0.01, Math.min(0.99, p));
+    },
+    calibratedWinProb(pointGap) {
+        const p = 1.0 / (1.0 + Math.exp(-this.logisticK * this.plattLambdaSp * pointGap));
+        return Math.max(0.01, Math.min(0.99, p));
+    },
     winProb(pointGap) {
         const p = 1.0 / (1.0 + Math.exp(-this.logisticK * pointGap));
         return Math.max(0.01, Math.min(0.99, p));
@@ -1497,6 +1528,14 @@ const DixPixNcaaEngine = {
     mlWinProb(pointGap) {
         const p = 1.0 / (1.0 + Math.exp(-this.mlLogisticK * pointGap));
         return Math.max(0.005, Math.min(0.995, p));
+    },
+    rawTotalWinProb(pointGap) {
+        const p = 1.0 / (1.0 + Math.exp(-this.totalLogisticK * pointGap));
+        return Math.max(0.01, Math.min(0.99, p));
+    },
+    calibratedTotalWinProb(pointGap) {
+        const p = 1.0 / (1.0 + Math.exp(-this.totalLogisticK * this.plattLambdaTot * pointGap));
+        return Math.max(0.01, Math.min(0.99, p));
     },
     totalWinProb(pointGap) {
         const p = 1.0 / (1.0 + Math.exp(-this.totalLogisticK * pointGap));
@@ -1642,6 +1681,9 @@ const NCAAB_TOTAL_INTERCEPT = 144.5;
 const NCAAB_SPREAD_LOGISTIC_K = 0.088; // Empirically calibrated against 2,419 D-I closing spreads
 const NCAAB_ML_LOGISTIC_K = 0.140;     // Exact Brier/LogLoss minimum (0.18820 / 0.55193) across 2,419 D-I games
 const NCAAB_TOTAL_LOGISTIC_K = 0.082;  // Empirically calibrated against 2,419 D-I closing totals
+const NCAAB_PLATT_LAMBDA_SP = 0.618;   // Layer-2 OOS Platt damper (1/phi; matches ncaab_core_engine.py v338.2)
+const NCAAB_PLATT_LAMBDA_TOT = 0.550;  // Layer-2 OOS Platt damper for CBB Totals (matches ncaab_core_engine.py v338.2)
+const NCAAB_PACE_DIFF_MEAN = 3.8;      // D-I mean |home_pace - away_pace| for zero-mean centered 55/45 tempo
 const NCAAB_DIV_CAP_TOP25_SP = 6.5;
 const NCAAB_DIV_CAP_UNRANKED_SP = 8.5;
 const NCAAB_DIV_CAP_TOTAL = 8.0;
@@ -2227,14 +2269,14 @@ function calcNcaabFairMargin(gameData = {}, m7 = {}, m8 = {}, m11 = {}, m12 = {}
         fairHomeSpread = candidateBd;
     }
 
-    // Layer 1 T1 Asymmetric Box Tempo Total (slower team dictates 65% of pace deviation)
+    // Layer 1 T1 Centered 55/45 Box Tempo Total (v338.4 — 1:1 with ncaab_core_engine.py v338.2; kills phantom Under bias)
     const lgPpp100 = Number((gameData.v250_model && gameData.v250_model.lg_ppp100) || 105.5);
     const lockedFairTot = (gameData.v250_model && gameData.v250_model.fair_tot !== undefined && gameData.v250_model.fair_tot !== null)
         ? Number(gameData.v250_model.fair_tot)
         : null;
     const slowP = Math.min(hPace, aPace);
     const fastP = Math.max(hPace, aPace);
-    const possAsym = Math.max(56.0, Math.min(82.0, lgPace + 1.30 * (slowP - lgPace) + 0.70 * (fastP - lgPace)));
+    const possAsym = Math.max(56.0, Math.min(82.0, (hPace + aPace - lgPace) - 0.10 * (Math.abs(fastP - slowP) - NCAAB_PACE_DIFF_MEAN)));
     const rawTotAsym = (possAsym / 100.0) * (hAdjO + aAdjD + aAdjO + hAdjD - (2.0 * lgPpp100));
     const homeInjTot = Number(home.star_injury_total_delta !== undefined ? home.star_injury_total_delta : (Number(home.star_injury_delta || 0) * NCAAB_INJ_TOT_MULT));
     const awayInjTot = Number(away.star_injury_total_delta !== undefined ? away.star_injury_total_delta : (Number(away.star_injury_delta || 0) * NCAAB_INJ_TOT_MULT));
@@ -2385,17 +2427,33 @@ const DixPixNcaabEngine = {
     logisticK: NCAAB_SPREAD_LOGISTIC_K,
     mlLogisticK: NCAAB_ML_LOGISTIC_K,
     totalLogisticK: NCAAB_TOTAL_LOGISTIC_K,
-    winProb(pointGap) {
+    plattLambdaSp: NCAAB_PLATT_LAMBDA_SP,
+    plattLambdaTot: NCAAB_PLATT_LAMBDA_TOT,
+    rawWinProb(pointGap) {
         const p = 1.0 / (1.0 + Math.exp(-this.logisticK * pointGap));
         return Math.max(0.01, Math.min(0.99, p));
+    },
+    calibratedWinProb(pointGap) {
+        const p = 1.0 / (1.0 + Math.exp(-this.logisticK * this.plattLambdaSp * pointGap));
+        return Math.max(0.01, Math.min(0.99, p));
+    },
+    winProb(pointGap) {
+        return this.calibratedWinProb(pointGap);
     },
     mlWinProb(pointGap) {
         const p = 1.0 / (1.0 + Math.exp(-this.mlLogisticK * pointGap));
         return Math.max(0.005, Math.min(0.995, p));
     },
-    totalWinProb(pointGap) {
+    rawTotalWinProb(pointGap) {
         const p = 1.0 / (1.0 + Math.exp(-this.totalLogisticK * pointGap));
         return Math.max(0.01, Math.min(0.99, p));
+    },
+    calibratedTotalWinProb(pointGap) {
+        const p = 1.0 / (1.0 + Math.exp(-this.totalLogisticK * this.plattLambdaTot * pointGap));
+        return Math.max(0.01, Math.min(0.99, p));
+    },
+    totalWinProb(pointGap) {
+        return this.calibratedTotalWinProb(pointGap);
     },
     arenaPhysics(envPayload, venueMeta) {
         return calcNcaabArenaPhysics(envPayload, venueMeta);
@@ -2432,4 +2490,4 @@ const DixPixNcaabEngine = {
     }
 };
 
-// === END OF MATH_ENGINE.JS (v338.3) ===
+// === END OF MATH_ENGINE.JS (v338.4) ===

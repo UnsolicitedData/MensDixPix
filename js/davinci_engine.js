@@ -1411,8 +1411,11 @@
             picked.push(c);
         }
 
-        const mlProb = 1.0 / (1.0 + Math.exp(0.140 * targetHomeSpread));
-        const homeMlPct = Number((clamp(mlProb, 0.01, 0.99) * 100).toFixed(1));
+        const lgCbb = (typeof root.getLeagueEngine === "function") ? root.getLeagueEngine("NCAAB") : null;
+        const mlProb = (lgCbb && typeof lgCbb.mlWinProb === "function")
+            ? lgCbb.mlWinProb(-targetHomeSpread)
+            : (1.0 / (1.0 + Math.exp(0.140 * targetHomeSpread)));
+        const homeMlPct = Number((clamp(mlProb, 0.005, 0.995) * 100).toFixed(1));
 
         return {
             sport: "ncaab",
