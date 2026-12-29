@@ -3552,3 +3552,33 @@ body,
     max-height: calc(100vh - 240px) !important;
   }
 }
+/* ==========================================================================
+   v35 INTERACTIVE DRAGGABLE CDF CHART STYLES (DESKTOP MOUSE + MOBILE TOUCH)
+========================================================================== */
+.ql-cdf-svg {
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+.ql-cdf-svg:focus-visible {
+  outline: 1px dotted var(--cyan);
+}
+.ql-cdf-svg #ql-cdf-dot {
+  transition: transform 0.08s ease;
+}
+.ql-cdf-svg:hover #ql-cdf-halo,
+.ql-cdf-svg.is-dragging #ql-cdf-halo {
+  stroke: var(--gold);
+  fill: rgba(214, 180, 90, 0.22);
+}
+.ql-cdf-svg.is-dragging {
+  cursor: grabbing;
+}
+.ql-cdf-hint {
+  font-size: 9px;
+  color: var(--text-3);
+  font-weight: 600;
+  margin-left: 6px;
+}
