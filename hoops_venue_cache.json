@@ -389,6 +389,12 @@
     "lon": -123.26,
     "tz": -8
   },
+  "cullowhee|nc|usa": {
+    "elev_m": 645,
+    "lat": 35.31,
+    "lon": -83.18,
+    "tz": -5
+  },
   "dallas|tx|usa": {
     "elev_m": 128,
     "lat": 32.78,
