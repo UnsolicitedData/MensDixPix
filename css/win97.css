@@ -3582,3 +3582,140 @@ body,
   font-weight: 600;
   margin-left: 6px;
 }
+
+
+/* ============================================================================
+   PHASE 2 CANONICAL PROBABILITY CONTRACT & RECONCILIATION STYLES (v36)
+   ============================================================================ */
+.ql-canon-bar {
+  background: #14181f;
+  border: 1px solid #2b3545;
+  border-left: 3px solid var(--cyan);
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ql-canon-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ql-parity-note {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--gold);
+  background: rgba(214, 180, 90, 0.08);
+  border: 1px solid rgba(214, 180, 90, 0.28);
+  padding: 4px 7px;
+}
+.ql-prob7-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.ql-prob7-cell {
+  background: #12151b;
+  border: 1px solid #282f3a;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ql-prob7-cell.is-primary {
+  border-color: var(--cyan);
+  background: rgba(56, 189, 248, 0.08);
+}
+.ql-prob7-cell span {
+  font-size: 9.5px;
+  color: var(--text-3);
+  line-height: 1.2;
+}
+.ql-prob7-cell strong {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-1);
+}
+.ql-prob7-cell.is-primary strong {
+  color: var(--cyan);
+}
+.ql-uncert-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.ql-uncert-pill {
+  background: #12151b;
+  border: 1px solid #282f3a;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ql-uncert-pill.is-total {
+  border-color: var(--gold);
+  background: rgba(214, 180, 90, 0.08);
+}
+.ql-uncert-pill span {
+  font-size: 9px;
+  color: var(--text-3);
+}
+.ql-uncert-pill strong {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-1);
+}
+.ql-uncert-pill.is-total strong {
+  color: var(--gold);
+}
+.ql-integ-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.ql-integ-chip {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 5px;
+  border: 1px solid #2e3a2f;
+  background: rgba(52, 211, 153, 0.08);
+  color: var(--emerald);
+}
+.ql-integ-chip.is-fail {
+  border-color: #5b2525;
+  background: rgba(248, 113, 113, 0.12);
+  color: var(--red);
+}
+.ql-evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid #2b2b2b;
+}
+.ql-ev-col {
+  background: #12151b;
+  border: 1px solid #262c36;
+  padding: 5px 7px;
+  font-size: 10px;
+  color: var(--text-2);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ql-ev-col strong {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--cyan);
+  text-transform: uppercase;
+}
+@media (max-width: 900px) {
+  .ql-prob7-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ql-uncert-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ql-evidence-grid { grid-template-columns: 1fr; }
+}
