@@ -1,0 +1,155 @@
+name: DixPix Prospective Shadow Capture (SHADOW_RESEARCH)
+
+# Priority 2 — Hardened Durable Recurring Shadow Capture Workflow
+# Target Repository: UnsolicitedData/MensDixPix (branch: main)
+# Target Path: .github/workflows/prospective_shadow_capture.yml
+# Status: CONFIGURED_NOT_DEPLOYED (sandbox has no git/gh/GITHUB_TOKEN/outbound HTTPS)
+#
+# Verified Repository Conventions (UnsolicitedData/MensDixPix):
+#   - Football workflow name : "DixPix Football Auto-Scraper" (.github/workflows/auto_scrape.yml)
+#   - Men's CBB workflow name: "DixPix Men's CBB Auto-Scraper" (.github/workflows/hoops_scraper.yml)
+#   - Durable persistence    : Append-only Git-backed storage on main branch with conflict-proof
+#                              fetch -> reset -> re-append -> integrity-verify -> push retry loop
+#                              (matches conflict-proof pattern adopted by auto_scrape.yml & hoops_scraper.yml,
+#                              upgraded so predictions.jsonl is ALWAYS re-appended on top of latest origin/main
+#                              and byte-prefix-verified before push — NEVER silently overwritten!).
+
+on:
+  workflow_run:
+    workflows:
+      - "DixPix Football Auto-Scraper"
+      - "DixPix Men's CBB Auto-Scraper"
+    types:
+      - completed
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Authorized manual trigger reason (e.g., initial_activation_test)'
+        required: false
+        default: 'manual_shadow_capture'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dixpix-prospective-shadow-capture
+  cancel-in-progress: false
+
+jobs:
+  shadow-capture:
+    # Strictly reject failed, cancelled, or skipped prerequisite scraper runs
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout repository (full main tip)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install minimal validation dependency
+        run: pip install --quiet jsonschema
+
+      - name: Validate Canonical Source Timestamps & Model Versions (No Secrets Printed)
+        run: |
+          python -u - <<'PY'
+          import json, os, sys
+          from datetime import datetime, timezone
+          now = datetime.now(timezone.utc)
+          summary = {"checked_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "sources": {}}
+          for fn in ("data.json", "hoops_data.json"):
+              if not os.path.isfile(fn):
+                  summary["sources"][fn] = {"present": False}
+                  continue
+              with open(fn, "r", encoding="utf-8") as f:
+                  blob = json.load(f)
+              si = blob.get("slate_info") or {}
+              lu = si.get("last_updated")
+              tv = si.get("telemetry_version")
+              if not lu or not tv:
+                  print(f"ERROR: {fn} missing slate_info.last_updated or telemetry_version", file=sys.stderr)
+                  sys.exit(1)
+              dt = datetime.fromisoformat(lu.replace("Z", "+00:00")).astimezone(timezone.utc)
+              age_h = round((now - dt).total_seconds() / 3600.0, 4)
+              summary["sources"][fn] = {
+                  "present": True,
+                  "last_updated": lu,
+                  "telemetry_version": tv,
+                  "age_hours": age_h,
+                  "games_count": len(blob.get("games") or []),
+              }
+          os.makedirs("prospective_shadow_store_real", exist_ok=True)
+          with open("/tmp/source_preflight.json", "w", encoding="utf-8") as f:
+              json.dump(summary, f, indent=2)
+          print(json.dumps(summary, indent=2))
+          PY
+
+      - name: Conflict-Proof Atomic Append, Independent Integrity Verification & Durable Push
+        run: |
+          set -euo pipefail
+          git config user.name "DixPix Shadow Capture Bot"
+          git config user.email "actions@github.com"
+
+          ADAPTER="phase3_3_defect_patch/validation_activation/priority_c_prospective_capture/live_shadow_capture_adapter.py"
+          VERIFIER="phase3_3_defect_patch/validation_activation_v2/priority_2_workflow_deployment/verify_shadow_store_integrity.py"
+          STORE="prospective_shadow_store_real"
+
+          for attempt in 1 2 3 4; do
+            echo "=== Durable append attempt ${attempt}/4 ==="
+            git fetch origin main
+            git reset --hard origin/main
+            mkdir -p "${STORE}"
+
+            # Snapshot pre-run predictions.jsonl from origin/main for byte-prefix immutability proof
+            rm -f /tmp/prior_predictions.jsonl
+            if [ -f "${STORE}/predictions.jsonl" ]; then
+              cp "${STORE}/predictions.jsonl" /tmp/prior_predictions.jsonl
+            fi
+
+            # Run canonical shadow capture adapter (SHADOW_RESEARCH / PROSPECTIVE_REAL only)
+            python -u "${ADAPTER}"               --data-json data.json               --hoops-json hoops_data.json               --store-dir "${STORE}"               --cohort-type PROSPECTIVE_REAL               --report-out "${STORE}/last_capture_run.json"
+
+            # Independent durability & integrity verification BEFORE committing
+            if [ -f /tmp/prior_predictions.jsonl ]; then
+              python -u "${VERIFIER}"                 --store-dir "${STORE}"                 --prior-snapshot /tmp/prior_predictions.jsonl                 --cohort-type PROSPECTIVE_REAL                 --out "${STORE}/last_integrity_verification.json"
+            else
+              python -u "${VERIFIER}"                 --store-dir "${STORE}"                 --cohort-type PROSPECTIVE_REAL                 --out "${STORE}/last_integrity_verification.json"
+            fi
+
+            # Stage ONLY isolated prospective shadow store files — NEVER touch data.json / hoops_data.json
+            git add "${STORE}/predictions.jsonl" "${STORE}/store_metadata.json" "${STORE}/last_capture_run.json" "${STORE}/last_integrity_verification.json"
+            if git diff --staged --quiet; then
+              echo "No new pregame predictions to append (idempotent NOOP verified)."
+              exit 0
+            fi
+
+            git commit -m "Shadow capture: append verified pregame predictions (PROSPECTIVE_REAL)"
+            if git push origin main; then
+              echo "Durable append-only push succeeded on attempt ${attempt}."
+              exit 0
+            fi
+            echo "Push raced with concurrent main commit; retrying cleanly from latest origin/main..."
+            sleep 5
+          done
+          echo "ERROR: Durable push failed after 4 attempts." >&2
+          exit 1
+
+      - name: Upload Machine-Readable Execution & Integrity Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prospective-shadow-capture-run-${{ github.run_id }}
+          path: |
+            /tmp/source_preflight.json
+            prospective_shadow_store_real/last_capture_run.json
+            prospective_shadow_store_real/last_integrity_verification.json
+          retention-days: 90
