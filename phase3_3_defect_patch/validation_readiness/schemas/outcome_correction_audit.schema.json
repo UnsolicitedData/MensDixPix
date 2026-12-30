@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dixpix.local/schemas/outcome_correction_audit.v1.json",
+  "title": "DixPix Append-Only Outcome Correction Audit Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "audit_id",
+    "prediction_id",
+    "prior_outcome_id",
+    "prior_outcome_version",
+    "new_outcome_id",
+    "new_outcome_version",
+    "corrected_fields",
+    "reason",
+    "recorded_by",
+    "recorded_utc",
+    "audit_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "audit_id": {
+      "type": "string",
+      "minLength": 10
+    },
+    "prediction_id": {
+      "type": "string",
+      "minLength": 10
+    },
+    "prior_outcome_id": {
+      "type": "string",
+      "minLength": 10
+    },
+    "prior_outcome_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "new_outcome_id": {
+      "type": "string",
+      "minLength": 10
+    },
+    "new_outcome_version": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "corrected_fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 5
+    },
+    "recorded_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "recorded_utc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "audit_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "generated_utc": "2026-12-30T07:28:02Z",
+  "governance_rule": "No claim of predictive superiority, profitability, or promotion authorization may be issued until ALL applicable sample-adequacy and uncertainty gates pass on genuinely prospective, locked, immutable pre-kickoff predictions.",
+  "minimum_sample_requirements": {
+    "overall_decisive_predictions": 300,
+    "per_sport_decisive_predictions": {
+      "NFL": 100,
+      "NCAA": 100,
+      "NCAAB": 150
+    },
+    "per_market_decisive_predictions": {
+      "SPREAD": 150,
+      "TOTAL": 150,
+      "MONEYLINE": 100
+    },
+    "actionable_bets_minimum": 150,
+    "two_way_observed_market_benchmark_pairs": 200,
+    "closing_line_value_observations": 150,
+    "empirical_overtime_events_per_sport": 30,
+    "def_c3_c8_roster_0_6000x_affected_ncaa_games": 120
+  },
+  "statistical_confidence_criteria": {
+    "confidence_level": 0.95,
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 20261230,
+    "brier_superiority_rule": "Paired (Model_Brier - Market_NoVig_Brier) 95% CI upper bound < 0.0 on two-way observed market pairs",
+    "logloss_superiority_rule": "Paired (Model_LogLoss - Market_NoVig_LogLoss) 95% CI upper bound < 0.0 on two-way observed market pairs",
+    "calibration_ece_max": 0.035,
+    "clv_positive_rule": "Mean CLV 95% CI lower bound > 0.0 pts on actionable bets",
+    "roi_profitability_rule": "Flat-stake ROI 95% CI lower bound > 0.0% on >= 150 actionable bets at observed executable odds"
+  },
+  "explicit_uncalibrated_factors": {
+    "DEF-C3_C8_ROSTER_0_6000X": {
+      "status": "UNCALIBRATED_PENDING_PROSPECTIVE_POWER",
+      "current_value": 0.6,
+      "required_prospective_n": 120,
+      "rule": "Must NOT be tuned or claimed empirically calibrated until >= 120 prospective affected NCAA games are captured and evaluated."
+    },
+    "DEF-C1_C2_QB_REPLACEMENT_RESEARCH": {
+      "status": "UNWIRED_EXPERIMENTAL",
+      "required_prospective_n": 150,
+      "rule": "Must NOT be wired into production until prospective + verified pregame historical OOS backtest clears paired Brier/MAE superiority."
+    }
+  }
+}

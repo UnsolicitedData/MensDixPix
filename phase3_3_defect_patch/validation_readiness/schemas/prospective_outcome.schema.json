@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dixpix.local/schemas/prospective_outcome.v1.json",
+  "title": "DixPix Versioned Outcome Capture Record (Separate From Pregame Prediction)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "outcome_id",
+    "prediction_id",
+    "game_id",
+    "sport",
+    "market_type",
+    "outcome_version",
+    "final_away_score",
+    "final_home_score",
+    "final_score_str",
+    "spread_settlement",
+    "total_settlement",
+    "market_settlement",
+    "is_push",
+    "went_to_ot",
+    "ot_periods",
+    "closing_spread",
+    "closing_total",
+    "closing_side_odds",
+    "closing_opposing_odds",
+    "clv_pts",
+    "outcome_source",
+    "retrieved_utc",
+    "data_quality_status",
+    "reconciliation_notes",
+    "record_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "outcome_id": {
+      "type": "string",
+      "minLength": 10
+    },
+    "prediction_id": {
+      "type": "string",
+      "minLength": 10
+    },
+    "game_id": {
+      "type": "string",
+      "minLength": 3
+    },
+    "sport": {
+      "type": "string",
+      "enum": [
+        "NFL",
+        "NCAA",
+        "NCAAB"
+      ]
+    },
+    "market_type": {
+      "type": "string",
+      "enum": [
+        "SPREAD",
+        "TOTAL",
+        "MONEYLINE"
+      ]
+    },
+    "outcome_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "final_away_score": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "final_home_score": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "final_score_str": {
+      "type": "string",
+      "minLength": 3
+    },
+    "spread_settlement": {
+      "type": "string",
+      "enum": [
+        "HIT",
+        "MISS",
+        "PUSH",
+        "UNGRADED"
+      ]
+    },
+    "total_settlement": {
+      "type": "string",
+      "enum": [
+        "HIT",
+        "MISS",
+        "PUSH",
+        "UNGRADED"
+      ]
+    },
+    "market_settlement": {
+      "type": "string",
+      "enum": [
+        "HIT",
+        "MISS",
+        "PUSH",
+        "UNGRADED"
+      ]
+    },
+    "is_push": {
+      "type": "boolean"
+    },
+    "went_to_ot": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "ot_periods": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "closing_spread": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "closing_total": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "closing_side_odds": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "closing_opposing_odds": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "clv_pts": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "outcome_source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "retrieved_utc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "data_quality_status": {
+      "type": "string",
+      "enum": [
+        "VERIFIED",
+        "PARTIAL",
+        "MANUAL_REVIEW",
+        "SUPERSEDED"
+      ]
+    },
+    "reconciliation_notes": {
+      "type": "string"
+    },
+    "record_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

@@ -1,0 +1,343 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dixpix.local/schemas/prospective_prediction.v1.json",
+  "title": "DixPix Prospective Immutable Prediction Capture Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "prediction_id",
+    "cohort_type",
+    "execution_mode",
+    "record_provenance_class",
+    "game_id",
+    "sport",
+    "market_type",
+    "regime",
+    "home_team",
+    "away_team",
+    "model_version",
+    "engine_version",
+    "calculation_version",
+    "config_version",
+    "prediction_generated_utc",
+    "pregame_status",
+    "commence_time_utc",
+    "fair_spread",
+    "fair_total",
+    "model_probabilities",
+    "market_snapshot",
+    "decision",
+    "player_availability_provenance",
+    "input_snapshot_id",
+    "input_snapshot_sha256",
+    "output_payload_sha256",
+    "locked",
+    "locked_utc"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "prediction_id": {
+      "type": "string",
+      "minLength": 10
+    },
+    "cohort_type": {
+      "type": "string",
+      "enum": [
+        "PROSPECTIVE_REAL",
+        "SYNTHETIC_TEST"
+      ]
+    },
+    "execution_mode": {
+      "type": "string",
+      "enum": [
+        "SHADOW_RESEARCH"
+      ]
+    },
+    "record_provenance_class": {
+      "type": "string",
+      "enum": [
+        "CANONICAL_PROSPECTIVE",
+        "RECONSTRUCTED_HISTORICAL",
+        "NONCANONICAL_OVERLAY"
+      ]
+    },
+    "game_id": {
+      "type": "string",
+      "minLength": 3
+    },
+    "sport": {
+      "type": "string",
+      "enum": [
+        "NFL",
+        "NCAA",
+        "NCAAB"
+      ]
+    },
+    "market_type": {
+      "type": "string",
+      "enum": [
+        "SPREAD",
+        "TOTAL",
+        "MONEYLINE"
+      ]
+    },
+    "regime": {
+      "type": "string",
+      "minLength": 1
+    },
+    "home_team": {
+      "type": "string",
+      "minLength": 1
+    },
+    "away_team": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "engine_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "calculation_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "config_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prediction_generated_utc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "pregame_status": {
+      "type": "string",
+      "const": "PRE_GAME"
+    },
+    "commence_time_utc": {
+      "type": "string",
+      "minLength": 20
+    },
+    "fair_spread": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "fair_total": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "model_probabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "raw_win_prob",
+        "calibrated_win_prob",
+        "calibration_method",
+        "platt_lambda",
+        "pick_side",
+        "pick_label"
+      ],
+      "properties": {
+        "raw_win_prob": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "calibrated_win_prob": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "calibration_method": {
+          "type": "string"
+        },
+        "platt_lambda": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "pick_side": {
+          "type": "string",
+          "enum": [
+            "HOME",
+            "AWAY",
+            "OVER",
+            "UNDER",
+            "NONE"
+          ]
+        },
+        "pick_label": {
+          "type": "string"
+        }
+      }
+    },
+    "market_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sportsbook",
+        "line",
+        "side_price_american",
+        "opposing_price_american",
+        "price_class",
+        "snapshot_timestamp_utc"
+      ],
+      "properties": {
+        "sportsbook": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "line": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "side_price_american": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "opposing_price_american": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "price_class": {
+          "type": "string",
+          "enum": [
+            "TWO_WAY_OBSERVED",
+            "SINGLE_SIDED_OBSERVED",
+            "MISSING_MARKET_PRICE"
+          ]
+        },
+        "snapshot_timestamp_utc": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ev_pct",
+        "tier",
+        "recommendation",
+        "veto_reasons",
+        "is_actionable"
+      ],
+      "properties": {
+        "ev_pct": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tier": {
+          "type": "string"
+        },
+        "recommendation": {
+          "type": "string",
+          "enum": [
+            "BET",
+            "WATCH",
+            "PASS",
+            "VETO"
+          ]
+        },
+        "veto_reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "is_actionable": {
+          "type": "boolean"
+        }
+      }
+    },
+    "player_availability_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "source",
+        "retrieved_utc",
+        "notes",
+        "qb_change_flag",
+        "c8_roster_factor_active"
+      ],
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "retrieved_utc": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        },
+        "qb_change_flag": {
+          "type": "boolean"
+        },
+        "c8_roster_factor_active": {
+          "type": "boolean"
+        }
+      }
+    },
+    "input_snapshot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_snapshot_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "output_payload_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "locked": {
+      "type": "boolean",
+      "const": true
+    },
+    "locked_utc": {
+      "type": "string",
+      "minLength": 20
+    }
+  }
+}
