@@ -131,6 +131,12 @@
     "lon": -86.53,
     "tz": -5
   },
+  "boca raton|fl|usa": {
+    "elev_m": 4,
+    "lat": 26.36,
+    "lon": -80.08,
+    "tz": -5
+  },
   "boiling springs|nc|usa": {
     "elev_m": 269,
     "lat": 35.25,
@@ -833,6 +839,12 @@
     "lon": -94.58,
     "tz": -6
   },
+  "kennesaw|ga|usa": {
+    "elev_m": 332,
+    "lat": 34.02,
+    "lon": -84.62,
+    "tz": -5
+  },
   "kingston|ri|usa": {
     "elev_m": 75,
     "lat": 41.48,
@@ -855,6 +867,12 @@
     "elev_m": 2184,
     "lat": 41.31,
     "lon": -105.59,
+    "tz": -7
+  },
+  "las cruces|nm|usa": {
+    "elev_m": 1191,
+    "lat": 32.31,
+    "lon": -106.78,
     "tz": -7
   },
   "las vegas|nv|usa": {
@@ -1144,6 +1162,12 @@
     "lat": 41.26,
     "lon": -95.94,
     "tz": -6
+  },
+  "orem|ut|usa": {
+    "elev_m": 1455,
+    "lat": 40.3,
+    "lon": -111.69,
+    "tz": -7
   },
   "orlando|fl|usa": {
     "elev_m": 30,
