@@ -651,14 +651,21 @@
     probSearch: "",
     selectedGameKey: null,
     probSpreadLine: null,
-    probSpreadOdds: -110,
+    probSpreadSide: "MODEL",       // "MODEL" | "HOME" | "AWAY" (DEF-05A)
+    probSpreadOdds: null,          // null = use actual market odds; user override stored in userOddsOverrides (DEF-05B)
     probTotalLine: null,
-    probTotalOdds: -110,
+    probTotalOdds: null,
     probTotalDir: "O",
+    probTotalViz: "heatmap2d",     // "heatmap2d" | "strip1d" | "hist_fixed"
+    probTotalHmPalette: "thermal", // "thermal" | "ou"
+    probTotalHmSpread: true,       // show Vegas/Alt Spread diagonal + 4-quadrant split
+    userOddsOverrides: {},         // keyed by `${gameKey}:spread` / `${gameKey}:total` — zero cross-game leakage
     probSimCache: null,
     probGameCache: null,
     calSport: "ALL",
     calMarket: "ALL",
+    calCohort: "STRICT_VERIFIED",  // "STRICT_VERIFIED" | "PRE_START_ALL" | "ALL_MIXED" (DEF-04)
+    calVersion: "ALL",
     scSource: "ACTIVE",
     scSport: "ALL",
     scSearch: "",
@@ -721,6 +728,65 @@
     return String(c || "").trim().toUpperCase();
   }
 
+  function hydrateRawPropsMarketData(rawG, hc, ac) {
+    const props = (rawG && Array.isArray(rawG.props_board)) ? rawG.props_board : [];
+    const validPx = (v) => {
+      if (v === null || v === undefined || v === "") return null;
+      const n = Number(v);
+      return (Number.isFinite(n) && n !== 0 && (n <= -100 || n >= 100)) ? Math.round(n) : null;
+    };
+    const spList = props.filter(p => p && p.market_type === "spread");
+    const bestRawSp = spList.length > 0
+      ? [...spList].sort((a, b) => Number(b.model_win_prob || 0) - Number(a.model_win_prob || 0))[0]
+      : null;
+    const otherRawSp = bestRawSp ? spList.find(p => p !== bestRawSp) : null;
+    const spProp = bestRawSp ? {
+      marketType: "spread",
+      isHomeSpread: Boolean(bestRawSp.is_home_spread || (String(bestRawSp.team || "").toUpperCase() === hc) || String(bestRawSp.player || "").toUpperCase().startsWith(hc + " ") || bestRawSp.is_away_player === false),
+      baseLine: bestRawSp.base_line !== undefined ? Number(bestRawSp.base_line) : null,
+      baseOdds: validPx(bestRawSp.base_odds_over),
+      oppOdds: validPx(bestRawSp.base_odds_under) || (otherRawSp ? validPx(otherRawSp.base_odds_over) : null),
+      rawOddsOver: validPx(bestRawSp.base_odds_over),
+      rawOddsUnder: validPx(bestRawSp.base_odds_under),
+      tierBadge: bestRawSp.tier_badge || "TOO_CLOSE",
+      convLabel: bestRawSp.conv_label || "",
+      convTier: bestRawSp.conv_tier || "",
+      activeModelProbRaw: bestRawSp.model_win_prob !== undefined ? Number(bestRawSp.model_win_prob) : null
+    } : null;
+
+    const rawTot = props.find(p => p && p.market_type === "total") || null;
+    const totProp = rawTot ? {
+      marketType: "total",
+      baseLine: rawTot.base_line !== undefined ? Number(rawTot.base_line) : null,
+      baseOdds: validPx(rawTot.base_odds_over),
+      oppOdds: validPx(rawTot.base_odds_under),
+      rawOddsOver: validPx(rawTot.base_odds_over),
+      rawOddsUnder: validPx(rawTot.base_odds_under),
+      tierBadge: rawTot.tier_badge || "TOO_CLOSE",
+      convLabel: rawTot.conv_label || "",
+      convTier: rawTot.conv_tier || "",
+      activeModelProbRaw: rawTot.model_win_prob !== undefined ? Number(rawTot.model_win_prob) : null
+    } : null;
+
+    const mlList = props.filter(p => p && p.market_type === "moneyline");
+    const homeMlRaw = mlList.find(p => String(p.team || "").toUpperCase() === hc || p.is_away_player === false) || null;
+    const awayMlRaw = mlList.find(p => String(p.team || "").toUpperCase() === ac || p.is_away_player === true) || null;
+    const homeMlOdds = (homeMlRaw ? validPx(homeMlRaw.base_odds_over) : null) || (awayMlRaw ? validPx(awayMlRaw.base_odds_under) : null);
+    const awayMlOdds = (awayMlRaw ? validPx(awayMlRaw.base_odds_over) : null) || (homeMlRaw ? validPx(homeMlRaw.base_odds_under) : null);
+    const bestMl = mlList.length > 0 ? [...mlList].sort((a, b) => Number(b.model_win_prob || 0) - Number(a.model_win_prob || 0))[0] : null;
+    const mlProp = bestMl ? {
+      marketType: "moneyline",
+      pickTeamCode: bestMl.team || "",
+      baseOdds: validPx(bestMl.base_odds_over),
+      oppOdds: validPx(bestMl.base_odds_under),
+      tierBadge: bestMl.tier_badge || "TOO_CLOSE",
+      convLabel: bestMl.conv_label || "",
+      activeModelProbRaw: bestMl.model_win_prob !== undefined ? Number(bestMl.model_win_prob) : null
+    } : null;
+
+    return { spProp, totProp, mlProp, homeMlOdds, awayMlOdds };
+  }
+
   function buildUnifiedActiveGames() {
     const out = [];
     const seen = new Set();
@@ -767,7 +833,8 @@
           venueName: g.venueName || ""
         });
       });
-    } else if (QLState.fbJson && Array.isArray(QLState.fbJson.games)) {
+    }
+    if (QLState.fbJson && Array.isArray(QLState.fbJson.games)) {
       QLState.fbJson.games.forEach(rawG => {
         const lg = String(rawG.league || "NFL").toUpperCase();
         const hc = cleanCodeSafe(rawG.home_team);
@@ -776,6 +843,7 @@
         if (seen.has(key)) return;
         seen.add(key);
         const vm = rawG.v250_model || {};
+        const hyd = hydrateRawPropsMarketData(rawG, hc, ac);
         out.push({
           key, source: "ACTIVE", sport: lg, gameId: rawG.game_id,
           matchup: `${ac} @ ${hc}`, homeTeam: hc, awayTeam: ac,
@@ -785,16 +853,16 @@
           vegasHomeSpread: Number(vm.vegas_home_sp !== undefined ? vm.vegas_home_sp : 0),
           fairTotal: Number(vm.fair_tot !== undefined ? vm.fair_tot : 44.5),
           vegasTotal: Number(vm.vegas_tot !== undefined ? vm.vegas_tot : 44.5),
-          openHomeSpread: rawG.open_home_spread !== undefined ? rawG.open_home_spread : null,
-          openTotal: rawG.open_total_line !== undefined ? rawG.open_total_line : null,
+          openHomeSpread: rawG.open_home_spread !== undefined ? rawG.open_home_spread : (rawG.opening_home_spread !== undefined ? rawG.opening_home_spread : null),
+          openTotal: rawG.open_total_line !== undefined ? rawG.open_total_line : (rawG.opening_total !== undefined ? rawG.opening_total : null),
           spreadSteamHome: Number(rawG.spread_steam_home || 0),
           totalSteam: Number(rawG.total_steam || 0),
-          homeMlOdds: null, awayMlOdds: null,
+          homeMlOdds: hyd.homeMlOdds, awayMlOdds: hyd.awayMlOdds,
           envPayload: rawG.environmental_payload || {}, circPayload: rawG.circadian_payload || {},
           homeTel: (rawG.team_telemetry && rawG.team_telemetry.home) || {},
           awayTel: (rawG.team_telemetry && rawG.team_telemetry.away) || {},
           v250Model: vm, rawGame: rawG, gameRecord: null,
-          spProp: null, totProp: null, mlProp: null,
+          spProp: hyd.spProp, totProp: hyd.totProp, mlProp: hyd.mlProp,
           engineVersion: String(rawG.engine_version || vm.engine_version || ""),
           lockIntegrity: rawG.lock_integrity || "PRE_START_LIVE",
           lockDeltaMin: rawG.lock_delta_min !== undefined ? rawG.lock_delta_min : null,
@@ -853,6 +921,9 @@
         if (seen.has(key)) return;
         seen.add(key);
         const vm = rawG.v250_model || {};
+        const hcB = cleanCodeSafe(rawG.home_team);
+        const acB = cleanCodeSafe(rawG.away_team);
+        const hydB = hydrateRawPropsMarketData(rawG, hcB, acB);
         out.push({
           key, source: "ACTIVE", sport: "NCAAB", gameId: rawG.game_id,
           matchup: `${rawG.away_team} @ ${rawG.home_team}`, homeTeam: rawG.home_team, awayTeam: rawG.away_team,
@@ -866,12 +937,12 @@
           openTotal: rawG.open_tot !== undefined ? rawG.open_tot : null,
           spreadSteamHome: Number(rawG.spread_steam_home || 0),
           totalSteam: Number(rawG.total_steam || 0),
-          homeMlOdds: null, awayMlOdds: null,
+          homeMlOdds: hydB.homeMlOdds, awayMlOdds: hydB.awayMlOdds,
           envPayload: rawG.environmental_payload || {}, circPayload: rawG.circadian_payload || {},
           homeTel: (rawG.team_telemetry && rawG.team_telemetry.home) || {},
           awayTel: (rawG.team_telemetry && rawG.team_telemetry.away) || {},
           v250Model: vm, rawGame: rawG, gameRecord: null,
-          spProp: null, totProp: null, mlProp: null,
+          spProp: hydB.spProp, totProp: hydB.totProp, mlProp: hydB.mlProp,
           engineVersion: String(rawG.engine_version || vm.engine_version || ""),
           lockIntegrity: rawG.lock_integrity || "PRE_START_LIVE",
           lockDeltaMin: rawG.lock_delta_min !== undefined ? rawG.lock_delta_min : null,
@@ -1497,7 +1568,30 @@
   // =========================================================================
   // 4. CALIBRATION & RELIABILITY COMPUTATION
   // =========================================================================
-  function computeLiveCalibration(receipts, sportFilter = "ALL", marketFilter = "ALL") {
+  function computeLiveCalibration(receipts, sportFilter = "ALL", marketFilter = "ALL", cohortFilter = "STRICT_VERIFIED", versionFilter = "ALL") {
+    const primaryCounts = {
+      PRESTART_VERIFIED_CURRENT_VERSION: 0,
+      PRESTART_LEGACY_VERSION: 0,
+      POSTSTART_FLAGGED: 0,
+      MISSING_SNAPSHOT: 0,
+      MISSING_OR_INVALID_ODDS: 0,
+      OTHER_UNVERIFIED: 0
+    };
+    const secondaryFlags = {
+      missing_snapshot: 0,
+      missing_timestamp: 0,
+      post_start_timestamp: 0,
+      missing_odds: 0,
+      legacy_version: 0,
+      single_sided_odds_estimated_hold: 0
+    };
+
+    const allUniqueGames = new Set();
+    const cohortUniqueGames = new Set();
+    const pairedUniqueGames = new Set();
+    const versionCounts = {};
+    let totalObs = 0, decisiveObs = 0, pushObs = 0, pendingObs = 0, excludedObs = 0;
+
     const bins = [
       { label: "50–55%", lo: 0.50, hi: 0.55, n: 0, sumP: 0, wins: 0, units: 0 },
       { label: "55–60%", lo: 0.55, hi: 0.60, n: 0, sumP: 0, wins: 0, units: 0 },
@@ -1505,49 +1599,135 @@
       { label: "65–70%", lo: 0.65, hi: 0.70, n: 0, sumP: 0, wins: 0, units: 0 },
       { label: "70%+",   lo: 0.70, hi: 1.01, n: 0, sumP: 0, wins: 0, units: 0 }
     ];
+
     let n = 0, sumBrier = 0, sumLogLoss = 0, totalWins = 0, totalUnits = 0;
+    let pairedN = 0, pairedModelBrier = 0, pairedMktBrier = 0, pairedModelLL = 0, pairedMktLL = 0;
+    let pairedObserved2WayN = 0, pairedAssumedSym110N = 0, pairedEstimatedHoldN = 0;
+    let cumU = 0, peakU = 0, maxDd = 0;
+    const clvVals = [];
 
-    function addObs(probPct, resultStr, odds) {
-      const res = String(resultStr || "").toUpperCase();
-      if (res !== "HIT" && res !== "MISS" && res !== "BLUE_BALLS") return;
-      const pRaw = Number(probPct);
-      if (!Number.isFinite(pRaw) || pRaw < 50.0 || pRaw > 99.5) return;
-      const p = clamp(pRaw / 100.0, 0.01, 0.99);
-      const y = (res === "HIT") ? 1.0 : 0.0;
-      const brier = (p - y) * (p - y);
-      const ll = -(y * Math.log(p) + (1.0 - y) * Math.log(1.0 - p));
-      const dec = americanToDecimal(odds || -110);
-      const u = y === 1.0 ? (dec - 1.0) : -1.0;
-
-      n++;
-      sumBrier += brier;
-      sumLogLoss += ll;
-      totalWins += y;
-      totalUnits += u;
-
-      for (let i = 0; i < bins.length; i++) {
-        if (p >= bins[i].lo && p < bins[i].hi) {
-          bins[i].n++;
-          bins[i].sumP += p;
-          bins[i].wins += y;
-          bins[i].units += u;
-          break;
-        }
-      }
-    }
+    const parseTs = (s) => {
+      if (!s) return null;
+      const ms = Date.parse(String(s));
+      return Number.isFinite(ms) ? ms : null;
+    };
+    const isValidAmericanOdds = (v) => {
+      if (v === null || v === undefined || v === "") return false;
+      const num = Number(v);
+      return Number.isFinite(num) && num !== 0 && (num <= -100 || num >= 100);
+    };
 
     receipts.forEach(r => {
-      if (r.status !== "FINAL") return;
       if (sportFilter !== "ALL" && r.sport !== sportFilter) return;
-      if ((marketFilter === "ALL" || marketFilter === "SPREAD") && r.spreadRecord) {
-        addObs(r.spreadRecord.tip_win_pct, r.spreadRecord.result_tip, r.spreadRecord.odds || -110);
-      }
-      if ((marketFilter === "ALL" || marketFilter === "TOTAL") && r.totalRecord) {
-        addObs(r.totalRecord.tip_win_pct, r.totalRecord.result_tip, r.totalRecord.odds || -110);
-      }
-      if ((marketFilter === "ALL" || marketFilter === "ML") && r.mlRecord) {
-        addObs(r.mlRecord.tip_win_pct, r.mlRecord.result_tip, r.mlRecord.ml_odds || -110);
-      }
+      allUniqueGames.add(r.key);
+      const hasSnap = Boolean(r.snapshot && typeof r.snapshot === "object" && Object.keys(r.snapshot).length > 0);
+      const commMs = parseTs(r.commenceTime || (r.snapshot && r.snapshot.commence_time));
+      const lockMs = parseTs(r.lockedAtUtc || (r.entry && r.entry.locked_at_utc));
+      const deltaMin = (commMs !== null && lockMs !== null) ? ((lockMs - commMs) / 60000.0) : null;
+      const engVer = String(r.engineVersion || "LEGACY_UNSTAMPED");
+      const isLegacyVer = (engVer === "LEGACY_UNSTAMPED" || /v237|v241|v242|v250|legacy/i.test(engVer));
+
+      const mkList = [];
+      if ((marketFilter === "ALL" || marketFilter === "SPREAD") && r.spreadRecord) mkList.push({ mk: "SPREAD", rec: r.spreadRecord, rawOdds: r.spreadRecord.odds, oppOdds: r.spreadRecord.opp_odds });
+      if ((marketFilter === "ALL" || marketFilter === "TOTAL") && r.totalRecord) mkList.push({ mk: "TOTAL", rec: r.totalRecord, rawOdds: r.totalRecord.odds, oppOdds: r.totalRecord.opp_odds });
+      if ((marketFilter === "ALL" || marketFilter === "ML") && r.mlRecord) mkList.push({ mk: "ML", rec: r.mlRecord, rawOdds: r.mlRecord.ml_odds, oppOdds: r.mlRecord.opp_odds });
+
+      mkList.forEach(({ mk, rec, rawOdds, oppOdds }) => {
+        totalObs++;
+        versionCounts[engVer] = (versionCounts[engVer] || 0) + 1;
+        const hasOdds = isValidAmericanOdds(rawOdds);
+        const hasOppOdds = isValidAmericanOdds(oppOdds);
+
+        // Independent secondary flags (may overlap)
+        if (!hasSnap) secondaryFlags.missing_snapshot++;
+        if (deltaMin === null) secondaryFlags.missing_timestamp++;
+        else if (deltaMin > 0) secondaryFlags.post_start_timestamp++;
+        if (!hasOdds) secondaryFlags.missing_odds++;
+        if (isLegacyVer) secondaryFlags.legacy_version++;
+        if (hasOdds && !hasOppOdds && !(mk !== "ML" && Math.abs(Number(rawOdds) + 110) < 1e-6)) {
+          secondaryFlags.single_sided_odds_estimated_hold++;
+        }
+
+        // Strictly mutually exclusive primary classification (sum === totalObs)
+        let primaryClass = "OTHER_UNVERIFIED";
+        if (!hasSnap) primaryClass = "MISSING_SNAPSHOT";
+        else if (deltaMin === null) primaryClass = "OTHER_UNVERIFIED";
+        else if (deltaMin > 0) primaryClass = "POSTSTART_FLAGGED";
+        else if (!hasOdds) primaryClass = "MISSING_OR_INVALID_ODDS";
+        else if (isLegacyVer) primaryClass = "PRESTART_LEGACY_VERSION";
+        else primaryClass = "PRESTART_VERIFIED_CURRENT_VERSION";
+        primaryCounts[primaryClass]++;
+
+        const res = String(rec.result_tip || rec.result || "PENDING").toUpperCase();
+        if (res === "PUSH") { pushObs++; return; }
+        if (res !== "HIT" && res !== "MISS" && res !== "BLUE_BALLS") { pendingObs++; return; }
+        decisiveObs++;
+
+        if (versionFilter !== "ALL" && engVer !== versionFilter) { excludedObs++; return; }
+        if (cohortFilter === "STRICT_VERIFIED" && primaryClass !== "PRESTART_VERIFIED_CURRENT_VERSION") { excludedObs++; return; }
+        if (cohortFilter === "PRE_START_ALL" && !(hasSnap && deltaMin !== null && deltaMin <= 0)) { excludedObs++; return; }
+
+        const pRaw = Number(rec.tip_win_pct);
+        if (!Number.isFinite(pRaw) || pRaw < 50.0 || pRaw > 99.5) { excludedObs++; return; }
+        const p = clamp(pRaw / 100.0, 0.01, 0.99);
+        const y = (res === "HIT") ? 1.0 : 0.0;
+        const brier = (p - y) * (p - y);
+        const ll = -(y * Math.log(p) + (1.0 - y) * Math.log(1.0 - p));
+
+        cohortUniqueGames.add(r.key);
+        n++;
+        sumBrier += brier;
+        sumLogLoss += ll;
+        totalWins += y;
+
+        // Profit & Paired Market Baseline ONLY on observations with real recorded odds (NEVER fabricate -110!)
+        if (hasOdds) {
+          const oNum = Number(rawOdds);
+          const dec = americanToDecimal(oNum);
+          const u = (y === 1.0) ? (dec - 1.0) : -1.0;
+          totalUnits += u;
+          cumU += u;
+          if (cumU > peakU) peakU = cumU;
+          if (peakU - cumU > maxDd) maxDd = peakU - cumU;
+
+          let qMkt = 0.5;
+          if (hasOppOdds) {
+            const nv = noVigPair(oNum, Number(oppOdds));
+            qMkt = clamp(nv.probA, 0.02, 0.98);
+            pairedObserved2WayN++;
+          } else if (mk !== "ML" && Math.abs(oNum + 110) < 1e-6) {
+            // Single-sided -110 without stored opp_odds: explicitly tracked as ASSUMED_SYMMETRIC_110 (not observed 2-way)
+            qMkt = 0.50;
+            pairedAssumedSym110N++;
+          } else {
+            // Single-sided price: explicitly labeled estimated 4.5% hold no-vig
+            qMkt = clamp(impliedProb(oNum) / 1.045, 0.02, 0.98);
+            pairedEstimatedHoldN++;
+          }
+          pairedUniqueGames.add(r.key);
+          pairedN++;
+          pairedModelBrier += brier;
+          pairedMktBrier += (qMkt - y) * (qMkt - y);
+          pairedModelLL += ll;
+          pairedMktLL += -(y * Math.log(qMkt) + (1.0 - y) * Math.log(1.0 - qMkt));
+
+          for (let i = 0; i < bins.length; i++) {
+            if (p >= bins[i].lo && p < bins[i].hi) { bins[i].units += u; break; }
+          }
+        }
+        if (rec.clv_pts !== undefined && rec.clv_pts !== null && Number.isFinite(Number(rec.clv_pts))) {
+          clvVals.push(Number(rec.clv_pts));
+        }
+
+        for (let i = 0; i < bins.length; i++) {
+          if (p >= bins[i].lo && p < bins[i].hi) {
+            bins[i].n++;
+            bins[i].sumP += p;
+            bins[i].wins += y;
+            break;
+          }
+        }
+      });
     });
 
     let ece = 0;
@@ -1564,14 +1744,41 @@
       };
     });
 
+    const primarySum = Object.values(primaryCounts).reduce((a, b) => a + b, 0);
     return {
-      n, wins: totalWins,
+      n,
+      uniqueGamesInCohort: cohortUniqueGames.size,
+      totalUniqueGames: allUniqueGames.size,
+      totalObs,
+      decisiveObs,
+      pushObs,
+      pendingObs,
+      excludedObs,
+      primaryCounts,
+      primarySumReconciled: (primarySum === totalObs),
+      secondaryFlags,
+      versionCounts,
+      availableVersions: Object.keys(versionCounts).sort((a, b) => (versionCounts[b] || 0) - (versionCounts[a] || 0)),
+      wins: totalWins,
       hitPct: n > 0 ? Number(((totalWins / n) * 100.0).toFixed(1)) : 0,
       brier: n > 0 ? Number((sumBrier / n).toFixed(4)) : null,
       logLoss: n > 0 ? Number((sumLogLoss / n).toFixed(4)) : null,
       ece: n > 0 ? Number((ece * 100.0).toFixed(2)) : null,
-      flatRoiPct: n > 0 ? Number(((totalUnits / n) * 100.0).toFixed(1)) : 0,
+      pairedN,
+      pairedUniqueGames: pairedUniqueGames.size,
+      pairedModelBrier: pairedN > 0 ? Number((pairedModelBrier / pairedN).toFixed(4)) : null,
+      pairedMktBrier: pairedN > 0 ? Number((pairedMktBrier / pairedN).toFixed(4)) : null,
+      pairedModelLL: pairedN > 0 ? Number((pairedModelLL / pairedN).toFixed(4)) : null,
+      pairedMktLL: pairedN > 0 ? Number((pairedMktLL / pairedN).toFixed(4)) : null,
+      pairedObserved2WayN,
+      pairedAssumedSym110N,
+      pairedEstimatedHoldN,
+      flatRoiPct: pairedN > 0 ? Number(((totalUnits / pairedN) * 100.0).toFixed(1)) : null,
       netUnits: Number(totalUnits.toFixed(2)),
+      maxDrawdownUnits: Number(maxDd.toFixed(2)),
+      avgClv: clvVals.length > 0 ? Number((clvVals.reduce((a, b) => a + b, 0) / clvVals.length).toFixed(2)) : null,
+      clvN: clvVals.length,
+      insufficientSample: cohortUniqueGames.size < 250,
       rows
     };
   }
@@ -1769,6 +1976,504 @@
         ${ticks}
       </svg>
     `;
+  }
+
+  function ensureTotalHeatmapStyles() {
+    if (typeof document === "undefined" || document.getElementById("ql-tot-hm-css")) return;
+    const st = document.createElement("style");
+    st.id = "ql-tot-hm-css";
+    st.textContent = `
+      .ql-hm-head-row { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:5px; }
+      .ql-hm-tabs { display:inline-flex; gap:3px; flex-wrap:wrap; align-items:center; }
+      .ql-hm-tab {
+        font-family:Consolas, monospace; font-size:9.5px; font-weight:700;
+        padding:1px 6px; cursor:pointer; background:#1b1f28; color:#9fb0c8;
+        border:1px solid #353d4f; line-height:1.45;
+      }
+      .ql-hm-tab:hover { background:#242b38; color:#e6edf7; }
+      .ql-hm-tab.is-active { background:#18333a; color:#5fb8c4; border-color:#5fb8c4; }
+      .ql-hm-tab.is-gold { background:#2e2614; color:#d6b45a; border-color:#d6b45a; }
+      .ql-hm-tab.is-purple { background:#271d36; color:#b388ff; border-color:#b388ff; }
+      .ql-hm-stage { position:relative; width:100%; }
+      .ql-hm-svg { display:block; width:100%; height:auto; user-select:none; }
+      .ql-hm-cell { cursor:crosshair; }
+      .ql-hm-cell:hover { stroke:#f0f0f0 !important; stroke-width:1.4px !important; }
+      .ql-hm-tip {
+        position:absolute; pointer-events:none; z-index:25; display:none;
+        background:#0d1016; border:1px solid #5fb8c4; padding:6px 8px;
+        min-width:176px; max-width:240px; box-shadow:2px 2px 0 #000;
+        font-family:Consolas, monospace; font-size:10px; color:#e6edf7; line-height:1.35;
+      }
+      .ql-hm-tip-hdr {
+        display:flex; justify-content:space-between; gap:8px; font-weight:800;
+        color:#d6b45a; border-bottom:1px solid #2a3140; padding-bottom:3px; margin-bottom:4px;
+      }
+      .ql-hm-tip-row { display:flex; justify-content:space-between; gap:8px; }
+      .ql-hm-tip-k { color:#94a0b8; }
+      .ql-hm-quads {
+        display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px;
+        margin-top:6px;
+      }
+      @media (max-width: 640px) { .ql-hm-quads { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+      .ql-hm-quad {
+        background:#11151d; border:1px solid #283040; padding:4px 6px;
+        font-family:Consolas, monospace; font-size:9.5px; line-height:1.25;
+      }
+      .ql-hm-quad-k { color:#94a0b8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .ql-hm-quad-v { font-size:11px; font-weight:800; margin-top:1px; }
+      .ql-hm-legend {
+        display:flex; align-items:center; justify-content:space-between; gap:8px;
+        flex-wrap:wrap; margin-top:5px; font-family:Consolas, monospace; font-size:9px; color:#94a0b8;
+      }
+      .ql-hm-grad {
+        display:inline-block; width:86px; height:7px; vertical-align:middle; margin:0 4px;
+        border:1px solid #353d4f;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function hmLerpRgb(stops, t) {
+    const u = clamp(t, 0, 1);
+    if (u <= stops[0][0]) return `rgb(${stops[0][1]},${stops[0][2]},${stops[0][3]})`;
+    for (let i = 1; i < stops.length; i++) {
+      if (u <= stops[i][0]) {
+        const a = stops[i - 1], b = stops[i];
+        const f = (u - a[0]) / Math.max(1e-6, b[0] - a[0]);
+        const r = Math.round(a[1] + (b[1] - a[1]) * f);
+        const g = Math.round(a[2] + (b[2] - a[2]) * f);
+        const bl = Math.round(a[3] + (b[3] - a[3]) * f);
+        return `rgb(${r},${g},${bl})`;
+      }
+    }
+    const last = stops[stops.length - 1];
+    return `rgb(${last[1]},${last[2]},${last[3]})`;
+  }
+
+  const HM_STOPS_THERMAL = [
+    [0.00, 16, 20, 28],
+    [0.14, 24, 38, 56],
+    [0.34, 29, 78, 94],
+    [0.60, 44, 134, 96],
+    [0.84, 128, 174, 72],
+    [1.00, 214, 180, 90]
+  ];
+  const HM_STOPS_OVER = [
+    [0.00, 15, 22, 19],
+    [0.25, 25, 62, 42],
+    [0.65, 48, 138, 84],
+    [1.00, 96, 218, 138]
+  ];
+  const HM_STOPS_UNDER = [
+    [0.00, 16, 20, 29],
+    [0.25, 34, 48, 72],
+    [0.65, 62, 102, 146],
+    [1.00, 95, 184, 196]
+  ];
+
+  function hmClipLineRect(x0, y0, x1, y1, xmin, ymin, xmax, ymax) {
+    let t0 = 0, t1 = 1;
+    const dx = x1 - x0, dy = y1 - y0;
+    const p = [-dx, dx, -dy, dy];
+    const q = [x0 - xmin, xmax - x0, y0 - ymin, ymax - y0];
+    for (let i = 0; i < 4; i++) {
+      if (Math.abs(p[i]) < 1e-9) {
+        if (q[i] < 0) return null;
+      } else {
+        const r = q[i] / p[i];
+        if (p[i] < 0) {
+          if (r > t1) return null;
+          if (r > t0) t0 = r;
+        } else {
+          if (r < t0) return null;
+          if (r < t1) t1 = r;
+        }
+      }
+    }
+    return [x0 + t0 * dx, y0 + t0 * dy, x0 + t1 * dx, y0 + t1 * dy];
+  }
+
+  function buildCombinedTotalVizHTML(sim, g, fairTotal, selTot, selSpread, actualObj = null) {
+    ensureTotalHeatmapStyles();
+    const mode = QLState.probTotalViz || "heatmap2d";
+    const pal = QLState.probTotalHmPalette || "thermal";
+    const showSp = QLState.probTotalHmSpread !== false;
+    const isCbb = String(g.sport || "").toUpperCase() === "NCAAB";
+    const hasAct = Boolean(actualObj && actualObj.hasFinal && Number.isFinite(Number(actualObj.actualTotal)));
+    const isAltTot = Math.abs(Number(selTot) - Number(g.vegasTotal)) > 0.04;
+    const totTag = isAltTot ? `Alt ${Number(selTot).toFixed(1)}` : `Vegas ${Number(g.vegasTotal).toFixed(1)}`;
+    const totRes = sim.evalTotal(selTot);
+
+    const nDraws = sim.totals ? sim.totals.length : Number(sim.nDraws || 1);
+    const hasHA = Boolean(sim.homes && sim.aways && sim.homes.length === nDraws && sim.aways.length === nDraws);
+    const getH = (i) => hasHA ? sim.homes[i] : Math.round((sim.totals[i] + sim.margins[i]) / 2);
+    const getA = (i) => hasHA ? sim.aways[i] : Math.round((sim.totals[i] - sim.margins[i]) / 2);
+
+    const headerControls = `
+      <div class="ql-hm-head-row">
+        <div class="ql-chart-head" style="margin:0; gap:8px;">
+          <span>COMBINED TOTAL DISTRIBUTION</span>
+          <span style="color:var(--emerald); font-size:10px;">O ${totRes.overPct}% · U ${totRes.underPct}%${totRes.pushPct > 0 ? ` · P ${totRes.pushPct}%` : ""} (${esc(totTag)})</span>
+        </div>
+        <div class="ql-hm-tabs">
+          <button type="button" class="ql-hm-tab ${mode === "heatmap2d" ? "is-active" : ""}" onclick="window.DixPixQuantLab.setProbTotalViz('heatmap2d')">2D Heatmap</button>
+          <button type="button" class="ql-hm-tab ${mode === "strip1d" ? "is-active" : ""}" onclick="window.DixPixQuantLab.setProbTotalViz('strip1d')">1D Strip</button>
+          <button type="button" class="ql-hm-tab ${mode === "hist_fixed" ? "is-active" : ""}" onclick="window.DixPixQuantLab.setProbTotalViz('hist_fixed')">Histogram</button>
+          ${mode === "heatmap2d" ? `
+            <button type="button" class="ql-hm-tab ${pal === "ou" ? "is-gold" : ""}" onclick="window.DixPixQuantLab.setProbTotalHmPalette('${pal === "thermal" ? "ou" : "thermal"}')">${pal === "thermal" ? "Thermal" : "O/U Split"}</button>
+            <button type="button" class="ql-hm-tab ${showSp ? "is-purple" : ""}" onclick="window.DixPixQuantLab.toggleProbTotalHmSpread()">Spread ${showSp ? "ON" : "OFF"}</button>
+          ` : ""}
+        </div>
+      </div>
+    `;
+
+    let bodyHTML = "";
+
+    if (mode === "heatmap2d") {
+      const step = isCbb ? 5 : 3;
+      const halfSpan = isCbb ? 30 : 21;
+      const hMinBase = Math.max(0, Math.floor((sim.meanHome - halfSpan) / step) * step);
+      const aMinBase = Math.max(0, Math.floor((sim.meanAway - halfSpan) / step) * step);
+      const hMaxBase = Math.ceil((sim.meanHome + halfSpan) / step) * step;
+      const aMaxBase = Math.ceil((sim.meanAway + halfSpan) / step) * step;
+
+      const hMin = hasAct ? Math.min(hMinBase, Math.max(0, Math.floor((actualObj.homePts - step) / step) * step)) : hMinBase;
+      const aMin = hasAct ? Math.min(aMinBase, Math.max(0, Math.floor((actualObj.awayPts - step) / step) * step)) : aMinBase;
+      const hMax = Math.max(hMin + step * 8, hasAct ? Math.max(hMaxBase, Math.ceil((actualObj.homePts + step) / step) * step) : hMaxBase);
+      const aMax = Math.max(aMin + step * 8, hasAct ? Math.max(aMaxBase, Math.ceil((actualObj.awayPts + step) / step) * step) : aMaxBase);
+
+      const nCols = Math.max(8, Math.min(18, Math.round((hMax - hMin) / step)));
+      const nRows = Math.max(8, Math.min(16, Math.round((aMax - aMin) / step)));
+      const hTop = hMin + nCols * step;
+      const aTop = aMin + nRows * step;
+
+      const grid = new Int32Array(nRows * nCols);
+      let qHO = 0, qHU = 0, qAO = 0, qAU = 0;
+      const refSp = Number.isFinite(Number(selSpread)) ? Number(selSpread) : Number(g.vegasHomeSpread);
+
+      for (let i = 0; i < nDraws; i++) {
+        const h = getH(i);
+        const a = getA(i);
+        const t = h + a;
+        const m = h - a;
+        const ci = Math.floor((h - hMin) / step);
+        const ri = Math.floor((a - aMin) / step);
+        if (ci >= 0 && ci < nCols && ri >= 0 && ri < nRows) {
+          grid[ri * nCols + ci]++;
+        }
+        const homeCov = (m + refSp) > 0;
+        const isOv = t > selTot;
+        const isUn = t < selTot;
+        if (homeCov && isOv) qHO++;
+        else if (homeCov && isUn) qHU++;
+        else if (!homeCov && (m + refSp) < 0 && isOv) qAO++;
+        else if (!homeCov && (m + refSp) < 0 && isUn) qAU++;
+      }
+
+      let maxCell = 1;
+      for (let k = 0; k < grid.length; k++) if (grid[k] > maxCell) maxCell = grid[k];
+
+      const W = 520, H = 228, padL = 42, padR = 14, padT = 18, padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const cw = plotW / nCols;
+      const ch = plotH / nRows;
+
+      const xOfH = (hv) => padL + ((hv - hMin) / (hTop - hMin)) * plotW;
+      const yOfA = (av) => padT + (1.0 - (av - aMin) / (aTop - aMin)) * plotH;
+
+      const cells = [];
+      for (let ri = 0; ri < nRows; ri++) {
+        const aLo = aMin + ri * step;
+        const aHi = aLo + step - 1;
+        const aMid = aLo + step * 0.5;
+        const y = padT + (nRows - 1 - ri) * ch;
+        for (let ci = 0; ci < nCols; ci++) {
+          const cnt = grid[ri * nCols + ci];
+          const hLo = hMin + ci * step;
+          const hHi = hLo + step - 1;
+          const hMid = hLo + step * 0.5;
+          const x = padL + ci * cw;
+          const pct = (cnt / nDraws) * 100.0;
+          const norm = cnt > 0 ? Math.pow(cnt / maxCell, 0.72) : 0;
+          const totMid = hMid + aMid;
+          const mMid = hMid - aMid;
+          const isOverCell = totMid > selTot;
+          let fill = "#10141c";
+          if (cnt > 0) {
+            fill = pal === "ou"
+              ? hmLerpRgb(isOverCell ? HM_STOPS_OVER : HM_STOPS_UNDER, 0.14 + 0.86 * norm)
+              : hmLerpRgb(HM_STOPS_THERMAL, norm);
+          }
+          const lblTxt = (pct >= 1.8 && cw >= 24 && ch >= 14)
+            ? `<text x="${(x + cw / 2).toFixed(1)}" y="${(y + ch / 2 + 3).toFixed(1)}" fill="${norm > 0.78 ? "#0b0e13" : "#e6edf7"}" font-size="8" font-weight="bold" font-family="Consolas, monospace" text-anchor="middle" pointer-events="none">${pct.toFixed(1)}</text>`
+            : "";
+          cells.push(
+            `<rect class="ql-hm-cell" x="${(x + 0.5).toFixed(1)}" y="${(y + 0.5).toFixed(1)}" width="${Math.max(1, cw - 1).toFixed(1)}" height="${Math.max(1, ch - 1).toFixed(1)}" fill="${fill}" stroke="#1c2230" stroke-width="0.6"` +
+            ` data-hm-title="${esc(g.awayTeam)} ${aLo}-${aHi} · ${esc(g.homeTeam)} ${hLo}-${hHi}"` +
+            ` data-hm-tot="${aLo + hLo}–${aHi + hHi} (avg ${totMid.toFixed(0)})"` +
+            ` data-hm-mar="${esc(g.homeTeam)} ${fmtSigned(mMid, 0)}"` +
+            ` data-hm-prob="${pct.toFixed(2)}% (${cnt}/${nDraws})"` +
+            ` data-hm-ou="${isOverCell ? "OVER" : "UNDER"} ${Number(selTot).toFixed(1)}"` +
+            ` data-hm-sp="${(mMid + refSp) >= 0 ? esc(g.homeTeam) + " COV" : esc(g.awayTeam) + " COV"}" />${lblTxt}`
+          );
+        }
+      }
+
+      // Clipped diagonal lines: h + a = selTot (Vegas/Alt), h + a = fairTotal (DixPix), h - a = -refSp (Spread)
+      const diagTotV = hmClipLineRect(hMin, selTot - hMin, hTop, selTot - hTop, hMin, aMin, hTop, aTop);
+      const diagTotF = hmClipLineRect(hMin, fairTotal - hMin, hTop, fairTotal - hTop, hMin, aMin, hTop, aTop);
+      const diagSp = showSp ? hmClipLineRect(hMin, hMin + refSp, hTop, hTop + refSp, hMin, aMin, hTop, aTop) : null;
+
+      const lineSvg = (seg, stroke, width, dash) => seg
+        ? `<line x1="${xOfH(seg[0]).toFixed(1)}" y1="${yOfA(seg[1]).toFixed(1)}" x2="${xOfH(seg[2]).toFixed(1)}" y2="${yOfA(seg[3]).toFixed(1)}" stroke="${stroke}" stroke-width="${width}" ${dash ? `stroke-dasharray="${dash}"` : ""} pointer-events="none" />`
+        : "";
+
+      const xTicks = [];
+      const xStride = nCols > 12 ? 2 : 1;
+      for (let ci = 0; ci < nCols; ci += xStride) {
+        const hv = hMin + ci * step + Math.floor(step / 2);
+        xTicks.push(`<text x="${(padL + (ci + 0.5) * cw).toFixed(1)}" y="${H - 15}" fill="#949494" font-size="8.2" font-family="Consolas, monospace" text-anchor="middle">${hv}</text>`);
+      }
+      const yTicks = [];
+      const yStride = nRows > 10 ? 2 : 1;
+      for (let ri = 0; ri < nRows; ri += yStride) {
+        const av = aMin + ri * step + Math.floor(step / 2);
+        const cy = padT + (nRows - 1 - ri + 0.5) * ch + 3;
+        yTicks.push(`<text x="${padL - 5}" y="${cy.toFixed(1)}" fill="#949494" font-size="8.2" font-family="Consolas, monospace" text-anchor="end">${av}</text>`);
+      }
+
+      const cxMean = xOfH(sim.meanHome), cyMean = yOfA(sim.meanAway);
+      const meanMarker = (sim.meanHome >= hMin && sim.meanHome <= hTop && sim.meanAway >= aMin && sim.meanAway <= aTop)
+        ? `<g pointer-events="none">
+             <circle cx="${cxMean.toFixed(1)}" cy="${cyMean.toFixed(1)}" r="4.5" fill="none" stroke="#ffffff" stroke-width="1.3" />
+             <line x1="${(cxMean - 6).toFixed(1)}" y1="${cyMean.toFixed(1)}" x2="${(cxMean + 6).toFixed(1)}" y2="${cyMean.toFixed(1)}" stroke="#ffffff" stroke-width="1" />
+             <line x1="${cxMean.toFixed(1)}" y1="${(cyMean - 6).toFixed(1)}" x2="${cxMean.toFixed(1)}" y2="${(cyMean + 6).toFixed(1)}" stroke="#ffffff" stroke-width="1" />
+           </g>` : "";
+
+      const actMarker = hasAct
+        ? `<g pointer-events="none">
+             <rect x="${(xOfH(actualObj.homePts) - 4.5).toFixed(1)}" y="${(yOfA(actualObj.awayPts) - 4.5).toFixed(1)}" width="9" height="9" fill="#ef4444" stroke="#fff" stroke-width="1.2" />
+             <text x="${Math.min(W - 44, Math.max(padL + 30, xOfH(actualObj.homePts))).toFixed(1)}" y="${Math.max(padT + 9, yOfA(actualObj.awayPts) - 7).toFixed(1)}" fill="#ef4444" font-size="8.2" font-weight="bold" font-family="Consolas, monospace" text-anchor="middle">ACTUAL ${actualObj.awayPts}-${actualObj.homePts}</text>
+           </g>` : "";
+
+      const gradStyle = pal === "ou"
+        ? "background:linear-gradient(90deg, #3e6692 0%, #5fb8c4 48%, #2e6b44 52%, #60da8a 100%);"
+        : "background:linear-gradient(90deg, #10141c 0%, #1d4e5e 34%, #2c8660 62%, #d6b45a 100%);";
+
+      bodyHTML = `
+        <div class="ql-hm-stage">
+          <svg class="ql-hm-svg" viewBox="0 0 ${W} ${H}">
+            <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#0d1016" stroke="#30384a" stroke-width="0.8" />
+            ${cells.join("")}
+            ${lineSvg(diagTotF, "#5fb8c4", 1.7, null)}
+            ${lineSvg(diagTotV, "#d6b45a", 1.8, "4 2")}
+            ${lineSvg(diagSp, "#b388ff", 1.3, "3 3")}
+            ${meanMarker}
+            ${actMarker}
+            ${xTicks.join("")}
+            ${yTicks.join("")}
+            <text x="${(padL + plotW / 2).toFixed(1)}" y="${H - 3}" fill="#9fb0c8" font-size="8.5" font-weight="bold" font-family="Consolas, monospace" text-anchor="middle">${esc(g.homeTeam)} SCORE (HOME, ${step}-PT BANDS)</text>
+            <text x="11" y="${(padT + plotH / 2).toFixed(1)}" fill="#9fb0c8" font-size="8.5" font-weight="bold" font-family="Consolas, monospace" text-anchor="middle" transform="rotate(-90 11 ${(padT + plotH / 2).toFixed(1)})">${esc(g.awayTeam)} (AWAY)</text>
+            <text x="${padL + 4}" y="11" fill="#d6b45a" font-size="8.2" font-family="Consolas, monospace">-- ${esc(totTag)}</text>
+            <text x="${padL + 114}" y="11" fill="#5fb8c4" font-size="8.2" font-family="Consolas, monospace">— DixPix ${Number(fairTotal).toFixed(1)}</text>
+            ${showSp ? `<text x="${padL + 220}" y="11" fill="#b388ff" font-size="8.2" font-family="Consolas, monospace">-- Sp ${esc(g.homeTeam)} ${fmtSigned(refSp, 1)}</text>` : ""}
+            <text x="${W - padR}" y="11" fill="#c7d2e4" font-size="8.2" font-family="Consolas, monospace" text-anchor="end">&oplus; E[${sim.meanAway}-${sim.meanHome}]</text>
+          </svg>
+          <div class="ql-hm-tip" id="ql-hm-tip"></div>
+        </div>
+        <div class="ql-hm-legend">
+          <span>Density: Low <span class="ql-hm-grad" style="${gradStyle}"></span> High (Hover cell for exact odds &amp; script)</span>
+          <span>Above-right of gold diagonal = <strong style="color:var(--emerald);">OVER</strong></span>
+        </div>
+        ${showSp ? `
+          <div class="ql-hm-quads">
+            <div class="ql-hm-quad"><div class="ql-hm-quad-k">${esc(g.homeTeam)} ${fmtSigned(refSp, 1)} + O</div><div class="ql-hm-quad-v" style="color:var(--emerald);">${((qHO / nDraws) * 100).toFixed(1)}%</div></div>
+            <div class="ql-hm-quad"><div class="ql-hm-quad-k">${esc(g.homeTeam)} ${fmtSigned(refSp, 1)} + U</div><div class="ql-hm-quad-v" style="color:var(--cyan);">${((qHU / nDraws) * 100).toFixed(1)}%</div></div>
+            <div class="ql-hm-quad"><div class="ql-hm-quad-k">${esc(g.awayTeam)} ${fmtSigned(-refSp, 1)} + O</div><div class="ql-hm-quad-v" style="color:var(--gold);">${((qAO / nDraws) * 100).toFixed(1)}%</div></div>
+            <div class="ql-hm-quad"><div class="ql-hm-quad-k">${esc(g.awayTeam)} ${fmtSigned(-refSp, 1)} + U</div><div class="ql-hm-quad-v" style="color:#9fb0c8;">${((qAU / nDraws) * 100).toFixed(1)}%</div></div>
+          </div>
+        ` : ""}
+      `;
+    } else if (mode === "strip1d") {
+      const span = isCbb ? 36 : 26;
+      const tMin = Math.max(0, Math.floor(Math.min(selTot, fairTotal, hasAct ? actualObj.actualTotal : selTot) - span));
+      const tMax = Math.ceil(Math.max(selTot, fairTotal, hasAct ? actualObj.actualTotal : selTot) + span);
+      const nInt = Math.max(10, tMax - tMin + 1);
+      const counts = new Int32Array(nInt);
+      for (let i = 0; i < nDraws; i++) {
+        const idx = sim.totals[i] - tMin;
+        if (idx >= 0 && idx < nInt) counts[idx]++;
+      }
+      let maxC = 1;
+      for (let i = 0; i < nInt; i++) if (counts[i] > maxC) maxC = counts[i];
+
+      const W = 520, H = 165, padL = 28, padR = 14, padT = 22, stripY = 66, stripH = 54, padB = 34;
+      const plotW = W - padL - padR;
+      const cw = plotW / nInt;
+      const xOf = (v) => padL + clamp((v - tMin) / Math.max(1, tMax - tMin), 0, 1) * plotW;
+
+      const cols = [];
+      const sparkPts = [];
+      for (let i = 0; i < nInt; i++) {
+        const tv = tMin + i;
+        const c = counts[i];
+        const pct = (c / nDraws) * 100.0;
+        const norm = c > 0 ? Math.pow(c / maxC, 0.78) : 0;
+        const isOv = tv > selTot;
+        const fill = c > 0 ? hmLerpRgb(isOv ? HM_STOPS_OVER : HM_STOPS_UNDER, 0.14 + 0.86 * norm) : "#10141c";
+        const x = padL + i * cw;
+        const sy = stripY - 6 - (c / maxC) * (stripY - padT - 10);
+        sparkPts.push(`${(x + cw / 2).toFixed(1)},${sy.toFixed(1)}`);
+        cols.push(
+          `<rect class="ql-hm-cell" x="${x.toFixed(1)}" y="${stripY}" width="${Math.max(1, cw - 0.4).toFixed(1)}" height="${stripH}" fill="${fill}" stroke="#161b24" stroke-width="0.35"` +
+          ` data-hm-title="Exact Total = ${tv} pts"` +
+          ` data-hm-tot="${tv} combined pts"` +
+          ` data-hm-mar="P10..P90: ${sim.totalP10}–${sim.totalP90}"` +
+          ` data-hm-prob="${pct.toFixed(2)}% (${c}/${nDraws})"` +
+          ` data-hm-ou="${tv > selTot ? "OVER" : (tv < selTot ? "UNDER" : "PUSH")} ${Number(selTot).toFixed(1)}"` +
+          ` data-hm-sp="Median ${sim.totalP50}" />`
+        );
+      }
+
+      const xV = xOf(selTot), xF = xOf(fairTotal);
+      const pctTicks = [
+        ["P10", sim.totalP10], ["P25", sim.totalP25], ["P50", sim.totalP50], ["P75", sim.totalP75], ["P90", sim.totalP90]
+      ].map(([lbl, v]) => {
+        const xv = xOf(v);
+        return `<line x1="${xv.toFixed(1)}" y1="${stripY + stripH}" x2="${xv.toFixed(1)}" y2="${stripY + stripH + 6}" stroke="#6c7890" stroke-width="1" />` +
+               `<text x="${xv.toFixed(1)}" y="${stripY + stripH + 17}" fill="#9fb0c8" font-size="8" font-family="Consolas, monospace" text-anchor="middle">${lbl}:${v}</text>`;
+      }).join("");
+
+      bodyHTML = `
+        <div class="ql-hm-stage">
+          <svg class="ql-hm-svg" viewBox="0 0 ${W} ${H}">
+            <polyline points="${sparkPts.join(" ")}" fill="none" stroke="#5fb8c4" stroke-width="1.5" opacity="0.9" pointer-events="none" />
+            ${cols.join("")}
+            <line x1="${xF.toFixed(1)}" y1="${padT}" x2="${xF.toFixed(1)}" y2="${stripY + stripH + 2}" stroke="#5fb8c4" stroke-width="1.8" pointer-events="none" />
+            <text x="${Math.min(W - 44, Math.max(padL + 26, xF)).toFixed(1)}" y="14" fill="#5fb8c4" font-size="8.4" font-family="Consolas, monospace" text-anchor="middle">DixPix ${Number(fairTotal).toFixed(1)}</text>
+            <line x1="${xV.toFixed(1)}" y1="${padT}" x2="${xV.toFixed(1)}" y2="${stripY + stripH + 2}" stroke="#d6b45a" stroke-width="1.8" stroke-dasharray="3 2" pointer-events="none" />
+            <text x="${Math.min(W - 44, Math.max(padL + 26, xV)).toFixed(1)}" y="${H - 4}" fill="#d6b45a" font-size="8.4" font-family="Consolas, monospace" text-anchor="middle">${esc(totTag)}</text>
+            ${hasAct ? `<line x1="${xOf(actualObj.actualTotal).toFixed(1)}" y1="${padT}" x2="${xOf(actualObj.actualTotal).toFixed(1)}" y2="${stripY + stripH + 2}" stroke="#ef4444" stroke-width="2" pointer-events="none" />` : ""}
+            ${pctTicks}
+          </svg>
+          <div class="ql-hm-tip" id="ql-hm-tip"></div>
+        </div>
+        <div class="ql-hm-legend">
+          <span>Exact 1-pt integer density (Zero bin-width distortion)</span>
+          <span>Teal = Under · Emerald = Over</span>
+        </div>
+      `;
+    } else {
+      // Integer-aligned 2-pt histogram (fixes fractional bin spike artifact!)
+      const binW = isCbb ? 4 : 2;
+      const span = isCbb ? 36 : 24;
+      const minV = Math.max(0, Math.floor((Math.min(selTot, fairTotal, hasAct ? actualObj.actualTotal : selTot) - span) / binW) * binW);
+      const maxV = Math.ceil((Math.max(selTot, fairTotal, hasAct ? actualObj.actualTotal : selTot) + span) / binW) * binW;
+      const nBins = Math.max(8, Math.round((maxV - minV) / binW));
+      const counts = new Int32Array(nBins);
+      for (let i = 0; i < nDraws; i++) {
+        const idx = Math.floor((sim.totals[i] - minV) / binW);
+        if (idx >= 0 && idx < nBins) counts[idx]++;
+      }
+      let maxC = 1;
+      for (let i = 0; i < nBins; i++) if (counts[i] > maxC) maxC = counts[i];
+
+      const W = 520, H = 165, padL = 36, padR = 14, padT = 18, padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const xOf = (v) => padL + clamp((v - minV) / Math.max(1, maxV - minV), 0, 1) * plotW;
+      const bw = Math.max(3, (plotW / nBins) - 2);
+
+      const bars = [];
+      for (let idx = 0; idx < nBins; idx++) {
+        const c = counts[idx];
+        const bLo = minV + idx * binW;
+        const bHi = bLo + binW - 1;
+        const bMid = bLo + binW * 0.5;
+        const h = (c / maxC) * plotH;
+        const x = padL + idx * (plotW / nBins) + 1;
+        const y = H - padB - h;
+        const onOver = bMid >= selTot;
+        const pct = (c / nDraws) * 100.0;
+        bars.push(
+          `<rect class="ql-hm-cell" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${onOver ? "#2e6b44" : "#3a4558"}" stroke="${onOver ? "#52c47a" : "#5a6882"}" stroke-width="0.7"` +
+          ` data-hm-title="Total Band: ${bLo}–${bHi} pts"` +
+          ` data-hm-tot="${bLo}–${bHi} (${binW}-pt aligned)"` +
+          ` data-hm-mar="P10..P90: ${sim.totalP10}–${sim.totalP90}"` +
+          ` data-hm-prob="${pct.toFixed(2)}% (${c}/${nDraws})"` +
+          ` data-hm-ou="${onOver ? "OVER" : "UNDER"} ${Number(selTot).toFixed(1)}"` +
+          ` data-hm-sp="Zero spike bias" />`
+        );
+      }
+
+      const xV = xOf(selTot), xF = xOf(fairTotal);
+      const ticks = [0, 0.25, 0.5, 0.75, 1].map(f => {
+        const tv = Math.round(minV + f * (maxV - minV));
+        const x = padL + f * plotW;
+        return `<text x="${x.toFixed(1)}" y="${H - 8}" fill="#949494" font-size="9" font-family="Consolas, monospace" text-anchor="middle">${tv}</text>`;
+      }).join("");
+
+      bodyHTML = `
+        <div class="ql-hm-stage">
+          <svg class="ql-hm-svg" viewBox="0 0 ${W} ${H}">
+            <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#444" stroke-width="1" />
+            ${bars.join("")}
+            <line x1="${xV.toFixed(1)}" y1="${padT}" x2="${xV.toFixed(1)}" y2="${H - padB}" stroke="#d6b45a" stroke-width="1.6" stroke-dasharray="3 2" pointer-events="none" />
+            <text x="${Math.min(W - 46, Math.max(padL + 26, xV)).toFixed(1)}" y="12" fill="#d6b45a" font-size="8.5" font-family="Consolas, monospace" text-anchor="middle">${isAltTot ? "Alt" : "Vegas"}</text>
+            <line x1="${xF.toFixed(1)}" y1="${padT}" x2="${xF.toFixed(1)}" y2="${H - padB}" stroke="#5fb8c4" stroke-width="1.8" pointer-events="none" />
+            <text x="${Math.min(W - 46, Math.max(padL + 26, xF)).toFixed(1)}" y="${padT + 10}" fill="#5fb8c4" font-size="8.5" font-family="Consolas, monospace" text-anchor="middle">DixPix</text>
+            ${hasAct ? `<line x1="${xOf(actualObj.actualTotal).toFixed(1)}" y1="${padT}" x2="${xOf(actualObj.actualTotal).toFixed(1)}" y2="${H - padB}" stroke="#ef4444" stroke-width="2.2" pointer-events="none" />` : ""}
+            ${ticks}
+          </svg>
+          <div class="ql-hm-tip" id="ql-hm-tip"></div>
+        </div>
+      `;
+    }
+
+    return `${headerControls}${bodyHTML}`;
+  }
+
+  function bindTotalHeatmapTooltip() {
+    const well = document.getElementById("ql-prob-tot-well");
+    if (!well) return;
+    const stage = well.querySelector(".ql-hm-stage");
+    const tip = well.querySelector("#ql-hm-tip");
+    if (!stage || !tip || stage._qlHmBound) return;
+    stage._qlHmBound = true;
+
+    const showTip = (e) => {
+      const cell = e.target && e.target.closest ? e.target.closest(".ql-hm-cell") : null;
+      if (!cell) { tip.style.display = "none"; return; }
+      const title = cell.getAttribute("data-hm-title") || "";
+      const tot = cell.getAttribute("data-hm-tot") || "";
+      const mar = cell.getAttribute("data-hm-mar") || "";
+      const prob = cell.getAttribute("data-hm-prob") || "";
+      const ou = cell.getAttribute("data-hm-ou") || "";
+      const sp = cell.getAttribute("data-hm-sp") || "";
+      const ouCol = ou.startsWith("OVER") ? "#52c47a" : "#5fb8c4";
+      tip.innerHTML = `
+        <div class="ql-hm-tip-hdr"><span>${esc(title)}</span><span style="color:${ouCol};">${esc(ou)}</span></div>
+        <div class="ql-hm-tip-row"><span class="ql-hm-tip-k">Sim Prob</span><strong style="color:#f0f0f0;">${esc(prob)}</strong></div>
+        <div class="ql-hm-tip-row"><span class="ql-hm-tip-k">Combined</span><span>${esc(tot)}</span></div>
+        <div class="ql-hm-tip-row"><span class="ql-hm-tip-k">Margin / Split</span><span>${esc(mar)} · ${esc(sp)}</span></div>
+      `;
+      tip.style.display = "block";
+      const rect = stage.getBoundingClientRect();
+      const tw = tip.offsetWidth || 190;
+      const th = tip.offsetHeight || 74;
+      let lx = e.clientX - rect.left + 12;
+      let ly = e.clientY - rect.top - th - 10;
+      if (lx + tw > rect.width - 4) lx = e.clientX - rect.left - tw - 12;
+      if (lx < 4) lx = 4;
+      if (ly < 4) ly = e.clientY - rect.top + 14;
+      tip.style.left = lx.toFixed(0) + "px";
+      tip.style.top = ly.toFixed(0) + "px";
+    };
+
+    stage.addEventListener("pointermove", showTip);
+    stage.addEventListener("pointerdown", showTip);
+    stage.addEventListener("pointerleave", () => { tip.style.display = "none"; });
   }
 
   function computeCdfGeom(vegasHomeSpread) {
@@ -2018,8 +2723,8 @@
     const histStr = (p.historicalObserved !== null && p.historicalObserved !== undefined) ? fmtPct(p.historicalObserved, 1) : "See Cal Audit";
     const scenStr = (p.scenarioAdjusted !== null && p.scenarioAdjusted !== undefined) ? fmtPct(p.scenarioAdjusted, 2) : "Official (N/A)";
     const otDisclosure = sim.otRecentered
-      ? `OT-Inclusive Final Score (OT rate ${sim.otRatePct}%, recentered to engine fair total; net OT drift ${fmtSigned(sim.otMeanLiftPts, 2)} pts)`
-      : `Regulation-Trained Engine -> OT Settlement (OT rate ${sim.otRatePct}%, expected OT lift ${fmtSigned(sim.otMeanLiftPts, 2)} pts)`;
+      ? `OT-Inclusive (${sim.otRuleRegime || "RULE_BASED"} · OT ${sim.otRatePct}%, 2OT+ ${sim.multiOtRatePct || 0}%, cond +${sim.condOtAddedPts || 0} pts, total resid ${fmtSigned(sim.totalResidualVsFairPts !== undefined ? sim.totalResidualVsFairPts : sim.otMeanLiftPts, 2)} pts · ${sim.otValidationStatus || "UNVALIDATED_EMPIRICALLY"})`
+      : `Reg-Engine -> OT Settlement (${sim.otRuleRegime || "5MIN_BOTH_TEAMS"} · OT ${sim.otRatePct}%, 2OT+ ${sim.multiOtRatePct || 0}%, cond +${sim.condOtAddedPts || 0} pts, lift ${fmtSigned(sim.otMeanLiftPts, 2)} pts · ${sim.otValidationStatus || "UNVALIDATED_EMPIRICALLY"})`;
 
     return `
       <div class="ql-canon-bar">
@@ -2042,11 +2747,11 @@
             <span class="mono" style="font-size:9.5px; color:var(--cyan);">${esc(canon.calculationMethod)}</span>
           </div>
           <div class="ql-prob7-grid">
-            <div class="ql-prob7-cell"><span>1. Raw Model</span><strong>${fmtPct(p.rawModel, 2)}</strong></div>
-            <div class="ql-prob7-cell is-primary"><span>2. Calibrated Engine</span><strong>${fmtPct(p.calibratedModel, 2)}</strong></div>
-            <div class="ql-prob7-cell"><span>3. Monte Carlo Joint</span><strong>${fmtPct(p.monteCarlo, 2)}</strong></div>
-            <div class="ql-prob7-cell"><span>4. Market Implied (${fmtOdds(canon.marketPrice.selectedOdds)})</span><strong>${fmtPct(p.marketImplied, 2)}</strong></div>
-            <div class="ql-prob7-cell"><span>5. Paired No-Vig (Hold ${canon.marketPrice.holdPct}%)</span><strong>${fmtPct(p.noVigMarket, 2)}</strong></div>
+            <div class="ql-prob7-cell"><span>1. Raw Model (Uncond / Cond)</span><strong>${fmtPct(p.rawModel, 2)} / ${fmtPct(p.rawModelCond, 2)}</strong></div>
+            <div class="ql-prob7-cell is-primary"><span>2. Calibrated (Uncond / Cond)</span><strong>${fmtPct(p.calibratedModel, 2)} / ${fmtPct(p.calibratedModelCond, 2)}</strong></div>
+            <div class="ql-prob7-cell"><span>3. Monte Carlo (Uncond / Cond)</span><strong>${fmtPct(p.monteCarlo, 2)} / ${fmtPct(p.monteCarloCond, 2)}</strong></div>
+            <div class="ql-prob7-cell"><span>4. Market Implied (${canon.marketPrice.hasSelectedPrice ? fmtOdds(canon.marketPrice.selectedOdds) : "UNAVAIL"})</span><strong>${p.marketImplied !== null ? fmtPct(p.marketImplied, 2) : "Unavailable"}</strong></div>
+            <div class="ql-prob7-cell"><span>5. No-Vig (${canon.marketPrice.hasTwoWayObserved ? "Observed 2-Way" : (canon.marketPrice.hasSelectedPrice ? "Est. 4.5% Hold" : "Unavail.")})</span><strong>${p.noVigMarket !== null ? fmtPct(p.noVigMarket, 2) : "Unavailable"}</strong></div>
             <div class="ql-prob7-cell"><span>6. Scenario-Adjusted</span><strong>${esc(scenStr)}</strong></div>
             <div class="ql-prob7-cell"><span>7. Historical Observed</span><strong>${esc(histStr)}</strong></div>
             <div class="ql-prob7-cell"><span>Push / Loss Mass</span><strong>${fmtPct(p.push, 2)} / ${fmtPct(p.loss, 2)}</strong></div>
@@ -2079,7 +2784,7 @@
 
   function renderReconciliationTableHTML(recon) {
     if (!recon || !Array.isArray(recon.rows)) return "";
-    const fmtVal = (v, isEv) => isEv ? `${fmtSigned(v, 2)}%` : `${(Number(v) * 100.0).toFixed(2)}%`;
+    const fmtVal = (v, isEv) => (v === null || v === undefined) ? "Unavail." : (isEv ? `${fmtSigned(v, 2)}%` : `${(Number(v) * 100.0).toFixed(2)}%`);
     const fmtDiff = (d, isEv) => isEv ? `${Number(d).toFixed(3)}%` : `${(Number(d) * 100.0).toFixed(3)} pp`;
     return `
       <div class="ql-panel" style="margin-top:8px;">
@@ -2149,25 +2854,62 @@
     return Math.round((le / arr.length) * 100);
   }
 
-  function buildProbSpreadStatsHTML(sim, selSpread, spOdds, g = null) {
+  function resolveProbSpreadSide(g) {
+    const C = getCanonical();
+    const auth = (C && g) ? C.resolveAuthoritativeSportOutput(g) : null;
+    const fsp = auth ? auth.fairHomeSpread : Number(g ? g.fairHomeSpread : 0);
+    const vsp = auth ? auth.vegasHomeSpread : Number(g ? g.vegasHomeSpread : 0);
+    const modelSide = (vsp - fsp) >= 0 ? "HOME" : "AWAY";
+    if (QLState.probSpreadSide === "HOME" || QLState.probSpreadSide === "AWAY") return QLState.probSpreadSide;
+    return modelSide;
+  }
+
+  function getProbMarketOddsState(g, marketType) {
+    const ovKey = `${g.key}:${marketType}`;
+    const userOvr = QLState.userOddsOverrides[ovKey];
+    const hasUserOvr = (userOvr !== undefined && userOvr !== null && Number.isFinite(Number(userOvr)) && Math.abs(Number(userOvr)) >= 100);
+    const C = getCanonical();
+    let livePx = null;
+    if (C && typeof C.resolveActualMarketOdds === "function") {
+      const sideFlag = (marketType === "total") ? (QLState.probTotalDir === "U") : (resolveProbSpreadSide(g) === "HOME");
+      const info = C.resolveActualMarketOdds(g, marketType, sideFlag, {});
+      livePx = info.liveSelectedOdds;
+    }
+    return {
+      odds: hasUserOvr ? Number(userOvr) : livePx,
+      liveOdds: livePx,
+      isHypothetical: hasUserOvr
+    };
+  }
+
+  function buildProbSpreadStatsHTML(sim, selSpread, spOddsState, g = null) {
     const spRes = sim.evalHomeSpread(selSpread);
     const C = getCanonical();
+    const spOdds = (spOddsState && typeof spOddsState === "object") ? spOddsState.odds : spOddsState;
+    const isHypo = Boolean(spOddsState && typeof spOddsState === "object" && spOddsState.isHypothetical);
+    const activeSide = resolveProbSpreadSide(g);
+    const isHome = (activeSide === "HOME");
     if (C && g) {
       const rec = C.buildCanonicalProbability(g, "spread", {
         sim,
         selectedLine: selSpread,
         selectedOdds: spOdds,
-        forceSide: "HOME",
+        isHypotheticalOdds: isHypo,
+        forceSide: activeSide,
         isScenario: false
       });
       const p = rec.probabilities;
       const ev = rec.ev;
+      const mp = rec.marketPrice;
+      const mcSideCov = isHome ? spRes.coverPct : spRes.lossPct;
+      const mcSideFail = isHome ? spRes.lossPct : spRes.coverPct;
+      const pxTag = mp.hasSelectedPrice ? `${fmtOdds(mp.selectedOdds)}${mp.isHypotheticalOdds ? " HYPOTH." : ""}` : "UNAVAILABLE";
       return `
-        <div class="ql-srow"><span>Joint MC Cover / Push / Loss (95% CI)</span><strong>${spRes.coverPct}% / ${spRes.pushPct}% / ${spRes.lossPct}% (&plusmn;${(1.96 * spRes.simSePct).toFixed(2)}%)</strong></div>
-        <div class="ql-srow"><span>Calibrated Engine vs Raw Model</span><strong style="color:var(--cyan);">${fmtPct(p.calibratedModel, 2)} Cal · ${fmtPct(p.rawModel, 2)} Raw</strong></div>
-        <div class="ql-srow"><span>Market Implied / Paired No-Vig (${fmtOdds(spOdds)})</span><strong>${fmtPct(p.marketImplied, 2)} Imp · ${fmtPct(p.noVigMarket, 2)} No-Vig (BE ${ev.breakEvenPct}%)</strong></div>
-        <div class="ql-srow"><span>Edge vs No-Vig (Cal / MC)</span><strong style="color:${rec.edgeVsNoVigPp >= 0 ? "var(--emerald)" : "var(--red)"};">${fmtSigned(rec.edgeVsNoVigPp, 2)} pp Cal · ${fmtSigned(rec.mcEdgeVsNoVigPp, 2)} pp MC</strong></div>
-        <div class="ql-srow"><span>Push-Aware EV% · Quarter-Kelly · Verdict</span><strong style="color:${ev.evPct >= 0 ? "var(--emerald)" : "var(--red)"};">${fmtSigned(ev.evPct, 2)}% EV · ${ev.quarterKellyPct}% f* · ${rec.decision.verdict}</strong></div>
+        <div class="ql-srow"><span>Selected Side (${esc(rec.sideLabel)}) MC Win / Push / Loss</span><strong>${mcSideCov}% / ${spRes.pushPct}% / ${mcSideFail}% (&plusmn;${(1.96 * spRes.simSePct).toFixed(2)}%)</strong></div>
+        <div class="ql-srow"><span>Calibrated vs Raw (Uncond / Cond)</span><strong style="color:var(--cyan);">${fmtPct(p.calibratedModel, 2)} (${fmtPct(p.calibratedModelCond, 2)} c.) · ${fmtPct(p.rawModel, 2)} Raw</strong></div>
+        <div class="ql-srow"><span>Market Implied / No-Vig (${esc(pxTag)})</span><strong>${p.marketImplied !== null ? `${fmtPct(p.marketImplied, 2)} Imp · ${fmtPct(p.noVigMarket, 2)} No-Vig (BE ${ev.breakEvenPct}%)` : `Price Unavailable (${esc(mp.missingPriceReason || "MISSING")})`}</strong></div>
+        <div class="ql-srow"><span>Cond. Edge vs No-Vig (Cal / MC)</span><strong style="color:${rec.edgeVsNoVigPp === null ? "var(--text-3)" : (rec.edgeVsNoVigPp >= 0 ? "var(--emerald)" : "var(--red)")};">${rec.edgeVsNoVigPp !== null ? `${fmtSigned(rec.edgeVsNoVigPp, 2)} pp Cal · ${fmtSigned(rec.mcEdgeVsNoVigPp, 2)} pp MC` : "Unavailable (No Live Price)"}</strong></div>
+        <div class="ql-srow"><span>Push-Aware EV% · Quarter-Kelly · Verdict</span><strong style="color:${!ev.available ? "var(--gold)" : (ev.evPct >= 0 ? "var(--emerald)" : "var(--red)")};">${ev.available ? `${fmtSigned(ev.evPct, 2)}% EV · ${ev.quarterKellyPct}% f*` : "EV Suppressed"} · ${rec.decision.verdict}</strong></div>
       `;
     }
     const spEv = calcEvWithPush(spRes.coverProb, spRes.pushProb, spOdds);
@@ -2181,25 +2923,30 @@
     `;
   }
 
-  function buildProbTotalStatsHTML(sim, selTot, totOdds, isUnder, g = null) {
+  function buildProbTotalStatsHTML(sim, selTot, totOddsState, isUnder, g = null) {
     const totRes = sim.evalTotal(selTot);
     const C = getCanonical();
+    const totOdds = (totOddsState && typeof totOddsState === "object") ? totOddsState.odds : totOddsState;
+    const isHypo = Boolean(totOddsState && typeof totOddsState === "object" && totOddsState.isHypothetical);
     if (C && g) {
       const rec = C.buildCanonicalProbability(g, "total", {
         sim,
         selectedLine: selTot,
         selectedOdds: totOdds,
+        isHypotheticalOdds: isHypo,
         totalDir: isUnder ? "U" : "O",
         isScenario: false
       });
       const p = rec.probabilities;
       const ev = rec.ev;
+      const mp = rec.marketPrice;
+      const pxTag = mp.hasSelectedPrice ? `${fmtOdds(mp.selectedOdds)}${mp.isHypotheticalOdds ? " HYPOTH." : ""}` : "UNAVAILABLE";
       return `
         <div class="ql-srow"><span>Joint MC Over / Push / Under (95% CI)</span><strong>${totRes.overPct}% / ${totRes.pushPct}% / ${totRes.underPct}% (&plusmn;${(1.96 * totRes.simSePct).toFixed(2)}%)</strong></div>
-        <div class="ql-srow"><span>Calibrated Engine vs Raw Model (${isUnder ? "Under" : "Over"})</span><strong style="color:var(--cyan);">${fmtPct(p.calibratedModel, 2)} Cal · ${fmtPct(p.rawModel, 2)} Raw</strong></div>
-        <div class="ql-srow"><span>Market Implied / Paired No-Vig (${fmtOdds(totOdds)})</span><strong>${fmtPct(p.marketImplied, 2)} Imp · ${fmtPct(p.noVigMarket, 2)} No-Vig (BE ${ev.breakEvenPct}%)</strong></div>
-        <div class="ql-srow"><span>${isUnder ? "Under" : "Over"} Edge vs No-Vig (Cal / MC)</span><strong style="color:${rec.edgeVsNoVigPp >= 0 ? "var(--emerald)" : "var(--red)"};">${fmtSigned(rec.edgeVsNoVigPp, 2)} pp Cal · ${fmtSigned(rec.mcEdgeVsNoVigPp, 2)} pp MC</strong></div>
-        <div class="ql-srow"><span>Push-Aware EV% · Quarter-Kelly · Verdict</span><strong style="color:${ev.evPct >= 0 ? "var(--emerald)" : "var(--red)"};">${fmtSigned(ev.evPct, 2)}% EV · ${ev.quarterKellyPct}% f* · ${rec.decision.verdict}</strong></div>
+        <div class="ql-srow"><span>Calibrated vs Raw (${isUnder ? "Under" : "Over"} Uncond / Cond)</span><strong style="color:var(--cyan);">${fmtPct(p.calibratedModel, 2)} (${fmtPct(p.calibratedModelCond, 2)} c.) · ${fmtPct(p.rawModel, 2)} Raw</strong></div>
+        <div class="ql-srow"><span>Market Implied / No-Vig (${esc(pxTag)})</span><strong>${p.marketImplied !== null ? `${fmtPct(p.marketImplied, 2)} Imp · ${fmtPct(p.noVigMarket, 2)} No-Vig (BE ${ev.breakEvenPct}%)` : `Price Unavailable (${esc(mp.missingPriceReason || "MISSING")})`}</strong></div>
+        <div class="ql-srow"><span>${isUnder ? "Under" : "Over"} Cond. Edge vs No-Vig (Cal / MC)</span><strong style="color:${rec.edgeVsNoVigPp === null ? "var(--text-3)" : (rec.edgeVsNoVigPp >= 0 ? "var(--emerald)" : "var(--red)")};">${rec.edgeVsNoVigPp !== null ? `${fmtSigned(rec.edgeVsNoVigPp, 2)} pp Cal · ${fmtSigned(rec.mcEdgeVsNoVigPp, 2)} pp MC` : "Unavailable (No Live Price)"}</strong></div>
+        <div class="ql-srow"><span>Push-Aware EV% · Quarter-Kelly · Verdict</span><strong style="color:${!ev.available ? "var(--gold)" : (ev.evPct >= 0 ? "var(--emerald)" : "var(--red)")};">${ev.available ? `${fmtSigned(ev.evPct, 2)}% EV · ${ev.quarterKellyPct}% f*` : "EV Suppressed"} · ${rec.decision.verdict}</strong></div>
       `;
     }
     const totModelProb = isUnder ? totRes.underProb : totRes.overProb;
@@ -2220,9 +2967,12 @@
     if (!g || !sim) return;
     const selSpread = (QLState.probSpreadLine !== null && Number.isFinite(Number(QLState.probSpreadLine))) ? Number(QLState.probSpreadLine) : g.vegasHomeSpread;
     const selTot = (QLState.probTotalLine !== null && Number.isFinite(Number(QLState.probTotalLine))) ? Number(QLState.probTotalLine) : g.vegasTotal;
-    const spOdds = Number(QLState.probSpreadOdds || -110);
-    const totOdds = Number(QLState.probTotalOdds || -110);
+    const spOddsState = getProbMarketOddsState(g, "spread");
+    const totOddsState = getProbMarketOddsState(g, "total");
     const isUnder = (QLState.probTotalDir === "U");
+    const activeSide = resolveProbSpreadSide(g);
+    const dispSideLine = (activeSide === "HOME") ? selSpread : -selSpread;
+    const dispTeam = (activeSide === "HOME") ? g.homeTeam : g.awayTeam;
 
     const spValEl = document.getElementById("ql-prob-sp-val");
     const spRangeEl = document.getElementById("ql-prob-sp-range");
@@ -2231,15 +2981,24 @@
     const totStatsEl = document.getElementById("ql-prob-tot-stats");
     const cdfEl = document.getElementById("ql-prob-cdf-well");
 
-    if (spValEl) spValEl.textContent = fmtSigned(selSpread, 1);
+    if (spValEl) spValEl.textContent = `${dispTeam} ${fmtSigned(dispSideLine, 1)}`;
     if (spRangeEl && Number(spRangeEl.value) !== selSpread) spRangeEl.value = String(selSpread);
-    if (spStatsEl) spStatsEl.innerHTML = buildProbSpreadStatsHTML(sim, selSpread, spOdds, g);
+    if (spStatsEl) spStatsEl.innerHTML = buildProbSpreadStatsHTML(sim, selSpread, spOddsState, g);
     if (totValEl) totValEl.textContent = `${isUnder ? "Under" : "Over"} ${selTot.toFixed(1)}`;
-    if (totStatsEl) totStatsEl.innerHTML = buildProbTotalStatsHTML(sim, selTot, totOdds, isUnder, g);
+    if (totStatsEl) totStatsEl.innerHTML = buildProbTotalStatsHTML(sim, selTot, totOddsState, isUnder, g);
     if (!updateCoverCdfInPlace(sim, g.vegasHomeSpread, selSpread) && cdfEl) {
       const actObj = parseActualFinalScore(g);
       cdfEl.innerHTML = buildCoverCdfSvg(sim, g.vegasHomeSpread, selSpread, g.homeTeam, actObj.hasFinal ? actObj.actualHomeSpread : null);
       bindInteractiveCdf();
+    }
+    const totWellEl = document.getElementById("ql-prob-tot-well");
+    if (totWellEl) {
+      const C = getCanonical();
+      const auth = C ? C.resolveAuthoritativeSportOutput(g) : null;
+      const effFairTot = auth ? auth.fairTotal : g.fairTotal;
+      const actObj = parseActualFinalScore(g);
+      totWellEl.innerHTML = buildCombinedTotalVizHTML(sim, g, effFairTot, selTot, selSpread, actObj);
+      bindTotalHeatmapTooltip();
     }
   }
 
@@ -2269,7 +3028,7 @@
       `<button type="button" class="chip ${QLState.sportFilter === s ? "active" : ""}" onclick="window.DixPixQuantLab.setProbSport('${s}')">${s === "NCAA" ? "NCAAF" : s}</button>`
     ).join("");
 
-    const cal = computeLiveCalibration(receipts, QLState.calSport, QLState.calMarket);
+    const cal = computeLiveCalibration(receipts, QLState.calSport, QLState.calMarket, QLState.calCohort, QLState.calVersion);
 
     if (!g) {
       host.innerHTML = `
@@ -2296,8 +3055,11 @@
     const effFairTotal = resolvedAuth ? resolvedAuth.fairTotal : g.fairTotal;
     const selSpread = (QLState.probSpreadLine !== null && Number.isFinite(Number(QLState.probSpreadLine))) ? Number(QLState.probSpreadLine) : g.vegasHomeSpread;
     const selTot = (QLState.probTotalLine !== null && Number.isFinite(Number(QLState.probTotalLine))) ? Number(QLState.probTotalLine) : g.vegasTotal;
-    const spOdds = Number(QLState.probSpreadOdds || (g.spreadRecord && g.spreadRecord.odds) || (g.spProp && g.spProp.baseOdds) || -110);
-    const totOdds = Number(QLState.probTotalOdds || (g.totalRecord && g.totalRecord.odds) || (g.totProp && g.totProp.baseOdds) || -110);
+    const spOddsState = getProbMarketOddsState(g, "spread");
+    const totOddsState = getProbMarketOddsState(g, "total");
+    const activeSpSide = resolveProbSpreadSide(g);
+    const dispSpLine = (activeSpSide === "HOME") ? selSpread : -selSpread;
+    const dispSpTeam = (activeSpSide === "HOME") ? g.homeTeam : g.awayTeam;
     const isUnder = (QLState.probTotalDir === "U");
 
     const canonSp = C ? C.buildCanonicalProbability(g, "spread", { isScenario: false }) : null;
@@ -2376,33 +3138,47 @@
 
           <div class="ql-grid-2">
             <div class="ql-panel">
-              <div class="ql-panel-head has-tip" data-tip-key="ql_tip_pe_sp_exp" data-tip-tap="1"><span>SPREAD PROBABILITY EXPLORER (${esc(g.homeTeam)}) <span class="tip-hint">ⓘ</span></span><span class="mono" style="color:var(--gold);">Interactive Line + Price</span></div>
+              <div class="ql-panel-head has-tip" data-tip-key="ql_tip_pe_sp_exp" data-tip-tap="1">
+                <span>SPREAD PROBABILITY EXPLORER (${esc(dispSpTeam)} ${activeSpSide}) <span class="tip-hint">ⓘ</span></span>
+                <div class="chip-group">
+                  <button type="button" class="chip ${activeSpSide === "HOME" ? "active" : ""}" style="padding:1px 6px; font-size:10px;" onclick="window.DixPixQuantLab.setProbSpreadSide('HOME')">${esc(g.homeTeam)} (H)</button>
+                  <button type="button" class="chip ${activeSpSide === "AWAY" ? "active" : ""}" style="padding:1px 6px; font-size:10px;" onclick="window.DixPixQuantLab.setProbSpreadSide('AWAY')">${esc(g.awayTeam)} (A)</button>
+                  ${spOddsState.isHypothetical ? `<button type="button" class="chip active-gold" style="padding:1px 6px; font-size:9.5px;" onclick="window.DixPixQuantLab.restoreProbOdds('spread')">Restore Market</button>` : ""}
+                </div>
+              </div>
               <div class="ql-control-row">
-                <label class="mono" style="font-size:11px;">${esc(g.homeTeam)} Line: <strong id="ql-prob-sp-val">${fmtSigned(selSpread, 1)}</strong></label>
+                <label class="mono" style="font-size:11px;">Line: <strong id="ql-prob-sp-val">${esc(dispSpTeam)} ${fmtSigned(dispSpLine, 1)}</strong></label>
                 <input type="range" id="ql-prob-sp-range" class="dv-range" min="${Math.round(g.vegasHomeSpread - 12)}" max="${Math.round(g.vegasHomeSpread + 12)}" step="0.5" value="${selSpread}" oninput="window.DixPixQuantLab.setProbSpread(this.value)" />
-                <label class="mono" style="font-size:10.5px;">Odds <input type="number" class="ql-odds-in" value="${spOdds}" step="5" oninput="window.DixPixQuantLab.setProbSpreadOdds(this.value)" /></label>
+                <label class="mono" style="font-size:10.5px;">${spOddsState.isHypothetical ? "Hypoth." : "Odds"} <input type="number" id="ql-prob-sp-odds" class="ql-odds-in" placeholder="N/A" value="${spOddsState.odds !== null ? spOddsState.odds : ""}" step="5" oninput="window.DixPixQuantLab.setProbSpreadOdds(this.value)" /></label>
               </div>
               <div class="ql-stat-rows" id="ql-prob-sp-stats">
-                ${buildProbSpreadStatsHTML(sim, selSpread, spOdds, g)}
+                ${buildProbSpreadStatsHTML(sim, selSpread, spOddsState, g)}
               </div>
             </div>
 
             <div class="ql-panel">
-              <div class="ql-panel-head has-tip" data-tip-key="ql_tip_pe_tot_exp" data-tip-tap="1"><span>ALTERNATE TOTAL PROBABILITY EXPLORER <span class="tip-hint">ⓘ</span></span><div class="chip-group"><button type="button" class="chip ${!isUnder ? "active" : ""}" style="padding:1px 7px; font-size:10px;" onclick="window.DixPixQuantLab.setProbTotalDir('O')">Over</button><button type="button" class="chip ${isUnder ? "active" : ""}" style="padding:1px 7px; font-size:10px;" onclick="window.DixPixQuantLab.setProbTotalDir('U')">Under</button></div></div>
+              <div class="ql-panel-head has-tip" data-tip-key="ql_tip_pe_tot_exp" data-tip-tap="1">
+                <span>ALTERNATE TOTAL PROBABILITY EXPLORER <span class="tip-hint">ⓘ</span></span>
+                <div class="chip-group">
+                  <button type="button" class="chip ${!isUnder ? "active" : ""}" style="padding:1px 7px; font-size:10px;" onclick="window.DixPixQuantLab.setProbTotalDir('O')">Over</button>
+                  <button type="button" class="chip ${isUnder ? "active" : ""}" style="padding:1px 7px; font-size:10px;" onclick="window.DixPixQuantLab.setProbTotalDir('U')">Under</button>
+                  ${totOddsState.isHypothetical ? `<button type="button" class="chip active-gold" style="padding:1px 6px; font-size:9.5px;" onclick="window.DixPixQuantLab.restoreProbOdds('total')">Restore Market</button>` : ""}
+                </div>
+              </div>
               <div class="ql-control-row">
                 <label class="mono" style="font-size:11px;"><strong id="ql-prob-tot-val">${isUnder ? "Under" : "Over"} ${selTot.toFixed(1)}</strong></label>
                 <input type="range" class="dv-range" min="${Math.round(g.vegasTotal - 14)}" max="${Math.round(g.vegasTotal + 14)}" step="0.5" value="${selTot}" oninput="window.DixPixQuantLab.setProbTotal(this.value)" />
-                <label class="mono" style="font-size:10.5px;">Odds <input type="number" class="ql-odds-in" value="${totOdds}" step="5" oninput="window.DixPixQuantLab.setProbTotalOdds(this.value)" /></label>
+                <label class="mono" style="font-size:10.5px;">${totOddsState.isHypothetical ? "Hypoth." : "Odds"} <input type="number" id="ql-prob-tot-odds" class="ql-odds-in" placeholder="N/A" value="${totOddsState.odds !== null ? totOddsState.odds : ""}" step="5" oninput="window.DixPixQuantLab.setProbTotalOdds(this.value)" /></label>
               </div>
               <div class="ql-stat-rows" id="ql-prob-tot-stats">
-                ${buildProbTotalStatsHTML(sim, selTot, totOdds, isUnder, g)}
+                ${buildProbTotalStatsHTML(sim, selTot, totOddsState, isUnder, g)}
               </div>
             </div>
           </div>
 
           <div class="ql-grid-2">
             <div class="ql-chart-well">${buildHistogramSvg(sim.margins, g.vegasHomeSpread, effFairSpread, `SCORING MARGIN HISTOGRAM (${g.homeTeam} - ${g.awayTeam})`, `Green = ${g.homeTeam} Covers ${fmtSigned(g.vegasHomeSpread, 1)}`, true, actual.hasFinal ? actual.actualMargin : null)}</div>
-            <div class="ql-chart-well">${buildHistogramSvg(sim.totals, g.vegasTotal, effFairTotal, "COMBINED TOTAL DISTRIBUTION", `Green = Over ${g.vegasTotal.toFixed(1)}`, false, actual.hasFinal ? actual.actualTotal : null)}</div>
+            <div class="ql-chart-well" id="ql-prob-tot-well">${buildCombinedTotalVizHTML(sim, g, effFairTotal, selTot, selSpread, actual)}</div>
             <div class="ql-chart-well" id="ql-prob-cdf-well">${buildCoverCdfSvg(sim, g.vegasHomeSpread, selSpread, g.homeTeam, actual.hasFinal ? actual.actualHomeSpread : null)}</div>
             <div class="ql-chart-well">
               <div class="ql-chart-head"><span>TOP SIMULATED SCORELINE MATRIX</span><span style="color:var(--text-3);">${g.sport === "NCAAB" ? "2-pt Score Bands" : "Exact Scorelines"}</span></div>
@@ -2422,23 +3198,55 @@
 
       <div class="ql-win">
         <div class="ql-titlebar has-tip" data-tip-key="ql_tip_pe_cal" data-tip-tap="1">
-          <span>LIVE PROBABILITY CALIBRATION &amp; RELIABILITY AUDIT (FINALIZED RECEIPTS: N=${cal.n}) <span class="tip-hint">ⓘ</span></span>
-          <span class="mono" style="font-size:10.5px; color:#d2dcf0;">Calibration Accuracy &ne; Profitability (Both Shown Separately)</span>
+          <span>CALIBRATION &amp; PROVENANCE AUDIT (${cal.uniqueGamesInCohort} UNIQUE GAMES · ${cal.n} MARKET OBS) <span class="tip-hint">ⓘ</span></span>
+          <span class="mono" style="font-size:10.5px; color:#d2dcf0;">Unique Games &ne; Market Obs · Calibration &ne; Profitability</span>
         </div>
         <div class="ql-body">
           <div class="ql-toolbar">
+            <div class="chip-group">
+              ${[
+                ["STRICT_VERIFIED", "Strict Verified (Current Ver + Pre-Start)"],
+                ["PRE_START_ALL", "Pre-Start All Versions"],
+                ["ALL_MIXED", "All-Time Mixed [Unfiltered]"]
+              ].map(([k, lbl]) => `<button type="button" class="chip ${QLState.calCohort === k ? "active-gold" : ""}" onclick="window.DixPixQuantLab.setCalFilter('cohort','${k}')">${lbl}</button>`).join("")}
+            </div>
             <div class="chip-group">
               ${["ALL", "NFL", "NCAA", "NCAAB"].map(s => `<button type="button" class="chip ${QLState.calSport === s ? "active" : ""}" onclick="window.DixPixQuantLab.setCalFilter('sport','${s}')">${s === "NCAA" ? "NCAAF" : s}</button>`).join("")}
             </div>
             <div class="chip-group">
               ${["ALL", "SPREAD", "TOTAL", "ML"].map(m => `<button type="button" class="chip ${QLState.calMarket === m ? "active" : ""}" onclick="window.DixPixQuantLab.setCalFilter('market','${m}')">${m}</button>`).join("")}
             </div>
+            <select class="search-select" onchange="window.DixPixQuantLab.setCalFilter('version', this.value)">
+              <option value="ALL" ${QLState.calVersion === "ALL" ? "selected" : ""}>Model Version: ALL (${cal.availableVersions.length})</option>
+              ${cal.availableVersions.map(v => `<option value="${esc(v)}" ${QLState.calVersion === v ? "selected" : ""}>${esc(v)} (${cal.versionCounts[v]} obs)</option>`).join("")}
+            </select>
           </div>
+
+          ${QLState.calCohort === "ALL_MIXED" ? `<div class="ql-parity-note">WARNING: Mixed-Model Unfiltered View combines legacy unstamped engines, post-start locks, and missing snapshots. Switch to "Strict Verified" for clean provenance.</div>` : ""}
+          ${cal.insufficientSample ? `<div class="ql-parity-note">RESEARCH-MODE DISCLOSURE: Cohort contains ${cal.uniqueGamesInCohort} unique games (${cal.n} market obs) — insufficient sample size to claim predictive superiority or long-term profitability.</div>` : ""}
+
+          <div class="ql-prov-strip">
+            <div class="mono" style="font-size:10px; color:var(--text-2); margin-bottom:5px;">
+              <strong>MUTUALLY EXCLUSIVE PRIMARY CLASSIFICATION</strong> (Total ${cal.totalObs} market obs across ${cal.totalUniqueGames} unique games · Decisive: ${cal.decisiveObs} · Push: ${cal.pushObs} · Pending: ${cal.pendingObs} · Excluded by filter: ${cal.excludedObs} · Sum Reconciled: ${cal.primarySumReconciled ? "EXACT" : "CHECK"}):
+            </div>
+            <div class="ql-prov-grid">
+              <div class="ql-prov-pill is-ok"><span>1. Pre-Start Verified (Current)</span><strong>${cal.primaryCounts.PRESTART_VERIFIED_CURRENT_VERSION}</strong></div>
+              <div class="ql-prov-pill"><span>2. Pre-Start Legacy Ver</span><strong>${cal.primaryCounts.PRESTART_LEGACY_VERSION}</strong></div>
+              <div class="ql-prov-pill is-warn"><span>3. Post-Start Flagged</span><strong>${cal.primaryCounts.POSTSTART_FLAGGED}</strong></div>
+              <div class="ql-prov-pill is-warn"><span>4. Missing Snapshot</span><strong>${cal.primaryCounts.MISSING_SNAPSHOT}</strong></div>
+              <div class="ql-prov-pill is-warn"><span>5. Missing/Invalid Odds</span><strong>${cal.primaryCounts.MISSING_OR_INVALID_ODDS}</strong></div>
+              <div class="ql-prov-pill"><span>6. Other Unverified</span><strong>${cal.primaryCounts.OTHER_UNVERIFIED}</strong></div>
+            </div>
+            <div class="mono" style="font-size:9.5px; color:var(--text-3); margin-top:4px;">
+              Overlapping Secondary Flags: LegacyVer=${cal.secondaryFlags.legacy_version} · PostStartTS=${cal.secondaryFlags.post_start_timestamp} · MissingSnap=${cal.secondaryFlags.missing_snapshot} · MissingTS=${cal.secondaryFlags.missing_timestamp} · MissingOdds=${cal.secondaryFlags.missing_odds} · SingleSidedEstHold=${cal.secondaryFlags.single_sided_odds_estimated_hold}
+            </div>
+          </div>
+
           <div class="ql-kpi-strip">
-            <div class="ql-kpi"><div class="ql-kpi-k">BRIER SCORE</div><div class="ql-kpi-v" style="color:var(--cyan);">${cal.brier !== null ? cal.brier.toFixed(4) : "--"}</div><div class="ql-kpi-sub">Coin flip = 0.2500 (Lower better)</div></div>
-            <div class="ql-kpi"><div class="ql-kpi-k">LOG LOSS</div><div class="ql-kpi-v" style="color:var(--cyan);">${cal.logLoss !== null ? cal.logLoss.toFixed(4) : "--"}</div><div class="ql-kpi-sub">Coin flip = 0.6931 (Lower better)</div></div>
-            <div class="ql-kpi"><div class="ql-kpi-k">EXPECTED CAL ERROR (ECE)</div><div class="ql-kpi-v" style="color:${cal.ece !== null && cal.ece <= 4 ? "var(--emerald)" : "var(--gold)"};">${cal.ece !== null ? cal.ece.toFixed(2) + "%" : "--"}</div><div class="ql-kpi-sub">Avg |Predicted - Observed|</div></div>
-            <div class="ql-kpi"><div class="ql-kpi-k">OBSERVED HIT% / FLAT ROI</div><div class="ql-kpi-v" style="color:${cal.flatRoiPct >= 0 ? "var(--emerald)" : "var(--red)"};">${cal.hitPct}% (${fmtSigned(cal.flatRoiPct, 1)}%)</div><div class="ql-kpi-sub">${cal.wins}/${cal.n} (${fmtSigned(cal.netUnits, 2)}u flat)</div></div>
+            <div class="ql-kpi"><div class="ql-kpi-k">MODEL vs MARKET BRIER (PAIRED N=${cal.pairedN})</div><div class="ql-kpi-v" style="color:var(--cyan);">${cal.pairedModelBrier !== null ? cal.pairedModelBrier.toFixed(4) : "--"} vs ${cal.pairedMktBrier !== null ? cal.pairedMktBrier.toFixed(4) : "--"}</div><div class="ql-kpi-sub">${cal.pairedN} obs (${cal.pairedUniqueGames} games) · 2-Way Obs: ${cal.pairedObserved2WayN}, Assumed -110: ${cal.pairedAssumedSym110N}, EstHold: ${cal.pairedEstimatedHoldN}</div></div>
+            <div class="ql-kpi"><div class="ql-kpi-k">MODEL vs MARKET LOG LOSS (PAIRED)</div><div class="ql-kpi-v" style="color:var(--cyan);">${cal.pairedModelLL !== null ? cal.pairedModelLL.toFixed(4) : "--"} vs ${cal.pairedMktLL !== null ? cal.pairedMktLL.toFixed(4) : "--"}</div><div class="ql-kpi-sub">Lower is better (identical odds-verified sample)</div></div>
+            <div class="ql-kpi"><div class="ql-kpi-k">EXPECTED CAL ERROR (ECE)</div><div class="ql-kpi-v" style="color:${cal.ece !== null && cal.ece <= 4 ? "var(--emerald)" : "var(--gold)"};">${cal.ece !== null ? cal.ece.toFixed(2) + "%" : "--"}</div><div class="ql-kpi-sub">Avg |Predicted - Observed| across ${cal.n} obs</div></div>
+            <div class="ql-kpi"><div class="ql-kpi-k">SEPARATED PROFITABILITY (ODDS-VERIFIED)</div><div class="ql-kpi-v" style="color:${cal.flatRoiPct === null ? "var(--text-3)" : (cal.flatRoiPct >= 0 ? "var(--emerald)" : "var(--red)")};">${cal.hitPct}% · ${cal.flatRoiPct !== null ? fmtSigned(cal.flatRoiPct, 1) + "% ROI" : "N/A"}</div><div class="ql-kpi-sub">${cal.wins}/${cal.n} (${fmtSigned(cal.netUnits, 2)}u · MaxDD ${cal.maxDrawdownUnits}u · CLV ${cal.avgClv !== null ? fmtSigned(cal.avgClv, 2) : "N/A"})</div></div>
           </div>
           <div class="ql-grid-2">
             <div class="ql-chart-well">
@@ -2447,7 +3255,7 @@
             </div>
             <div class="table-box">
               <table class="pf-table">
-                <thead><tr><th>Prob Bucket</th><th>N</th><th>Pred Avg</th><th>Observed</th><th>Cal Gap</th><th>Flat ROI</th></tr></thead>
+                <thead><tr><th>Prob Bucket</th><th>Obs N</th><th>Pred Avg</th><th>Observed</th><th>Cal Gap</th><th>Odds-Ver ROI</th></tr></thead>
                 <tbody>
                   ${cal.rows.map(r => `
                     <tr>
@@ -2467,6 +3275,7 @@
       </div>
     `;
     bindInteractiveCdf();
+    bindTotalHeatmapTooltip();
   }
 
   // =========================================================================
@@ -2587,6 +3396,8 @@
           fairHomeSpread: scenHomeSpread,
           fairTotal: scenTotal,
           expPlattOn: Boolean(sc.expPlattOn),
+          expFibOn: Boolean(sc.expFibOn),
+          expPhiOn: Boolean(sc.expPhiOn),
           sim
         });
         canonTot = C.buildCanonicalProbability(g, "total", {
@@ -2594,6 +3405,8 @@
           fairHomeSpread: scenHomeSpread,
           fairTotal: scenTotal,
           expPlattOn: Boolean(sc.expPlattOn),
+          expFibOn: Boolean(sc.expFibOn),
+          expPhiOn: Boolean(sc.expPhiOn),
           sim
         });
         canonMl = C.buildCanonicalProbability(g, "moneyline", {
@@ -2710,8 +3523,8 @@
             <tr><td>${esc(g.homeTeam)} Spread / Margin</td><td>${fmtSigned(origEval.scenHomeSpread, 1)}</td><td style="color:var(--gold); font-weight:800;">${fmtSigned(userEval.scenHomeSpread, 1)}</td><td>${fmtSigned(g.vegasHomeSpread, 1)}</td>${hasAct ? `<td style="color:var(--emerald); font-weight:800;">${fmtSigned(actual.actualHomeSpread, 0)} (${fmtSigned(actual.actualMargin, 0)}m)</td>` : ""}</tr>
             <tr><td>${esc(g.homeTeam)} Win % (Cal / MC)</td><td>${origEval.canonMl ? ((origEval.canonMl.pickHome ? origEval.canonMl.probabilities.calibratedModel : (1 - origEval.canonMl.probabilities.calibratedModel - origEval.canonMl.probabilities.push)) * 100).toFixed(2) : origEval.sim.homeWinPct}%</td><td style="font-weight:800;">${userEval.canonMl ? ((userEval.canonMl.pickHome ? userEval.canonMl.probabilities.calibratedModel : (1 - userEval.canonMl.probabilities.calibratedModel - userEval.canonMl.probabilities.push)) * 100).toFixed(2) : userEval.sim.homeWinPct}% (MC ${userEval.sim.homeWinPct}%)</td><td>${mktSim.homeWinPct}%</td>${hasAct ? `<td>${actual.actualMargin > 0 ? "100% (W)" : (actual.actualMargin < 0 ? "0% (L)" : "TIE")}</td>` : ""}</tr>
             <tr><td>Spread Calibrated Cover % (Push ${origEval.spRes.pushPct}%)</td><td>${(origEval.pickSpProbCal * 100).toFixed(2)}%</td><td style="color:var(--emerald); font-weight:800;">${(userEval.pickSpProbCal * 100).toFixed(2)}%</td><td>${origEval.canonSp ? (origEval.canonSp.probabilities.noVigMarket * 100).toFixed(2) : "50.00"}%</td>${hasAct ? `<td style="color:var(--cyan); font-weight:700;">${esc(actAtsStr)}</td>` : ""}</tr>
-            <tr><td>Spread Push-Aware EV% (${origEval.canonSp ? fmtOdds(origEval.canonSp.marketPrice.selectedOdds) : "-110"})</td><td>${fmtSigned(origEval.spEv.evPct, 2)}%</td><td style="color:${userEval.spEv.evPct >= 0 ? "var(--emerald)" : "var(--red)"}; font-weight:800;">${fmtSigned(userEval.spEv.evPct, 2)}%</td><td>-4.55%</td>${hasAct ? `<td style="color:${spRecRes === "HIT" ? "var(--emerald)" : (spRecRes === "BLUE_BALLS" ? "var(--blue)" : "var(--red)")}; font-weight:800;">${esc(spRecRes || "--")}</td>` : ""}</tr>
-            <tr><td>Total Push-Aware EV% (${userEval.isUnder ? "U" : "O"} ${g.vegasTotal} @ ${origEval.canonTot ? fmtOdds(origEval.canonTot.marketPrice.selectedOdds) : "-110"})</td><td>${fmtSigned(origEval.totEv.evPct, 2)}%</td><td style="color:${userEval.totEv.evPct >= 0 ? "var(--emerald)" : "var(--red)"}; font-weight:800;">${fmtSigned(userEval.totEv.evPct, 2)}%</td><td>-4.55%</td>${hasAct ? `<td style="color:${totRecRes === "HIT" ? "var(--emerald)" : (totRecRes === "BLUE_BALLS" ? "var(--blue)" : "var(--red)")}; font-weight:800;">${esc(totRecRes || actTotStr)}</td>` : ""}</tr>
+            <tr><td>Spread Push-Aware EV% (${origEval.canonSp && origEval.canonSp.marketPrice.hasSelectedPrice ? fmtOdds(origEval.canonSp.marketPrice.selectedOdds) : "N/A"})</td><td>${origEval.spEv.available === false ? "Unavail." : fmtSigned(origEval.spEv.evPct, 2) + "%"}</td><td style="color:${userEval.spEv.available === false ? "var(--gold)" : (userEval.spEv.evPct >= 0 ? "var(--emerald)" : "var(--red)")}; font-weight:800;">${userEval.spEv.available === false ? "Unavail." : fmtSigned(userEval.spEv.evPct, 2) + "%"}</td><td>-4.55%</td>${hasAct ? `<td style="color:${spRecRes === "HIT" ? "var(--emerald)" : (spRecRes === "BLUE_BALLS" ? "var(--blue)" : "var(--red)")}; font-weight:800;">${esc(spRecRes || "--")}</td>` : ""}</tr>
+            <tr><td>Total Push-Aware EV% (${userEval.isUnder ? "U" : "O"} ${g.vegasTotal} @ ${origEval.canonTot && origEval.canonTot.marketPrice.hasSelectedPrice ? fmtOdds(origEval.canonTot.marketPrice.selectedOdds) : "N/A"})</td><td>${origEval.totEv.available === false ? "Unavail." : fmtSigned(origEval.totEv.evPct, 2) + "%"}</td><td style="color:${userEval.totEv.available === false ? "var(--gold)" : (userEval.totEv.evPct >= 0 ? "var(--emerald)" : "var(--red)")}; font-weight:800;">${userEval.totEv.available === false ? "Unavail." : fmtSigned(userEval.totEv.evPct, 2) + "%"}</td><td>-4.55%</td>${hasAct ? `<td style="color:${totRecRes === "HIT" ? "var(--emerald)" : (totRecRes === "BLUE_BALLS" ? "var(--blue)" : "var(--red)")}; font-weight:800;">${esc(totRecRes || actTotStr)}</td>` : ""}</tr>
           </tbody>
         </table>
       </div>
@@ -3259,9 +4072,10 @@
               <div class="ql-stat-rows">
                 <div class="ql-srow"><span>Opening &rarr; Posted &rarr; Closing</span><strong>${openLine !== null ? (mk === "total" ? Number(openLine).toFixed(1) : fmtSigned(openLine, 1)) : "N/A"} &rarr; ${postedLine !== null ? (mk === "total" ? Number(postedLine).toFixed(1) : fmtSigned(postedLine, 1)) : "N/A"} &rarr; ${closeLine !== null ? (mk === "total" ? Number(closeLine).toFixed(1) : fmtSigned(closeLine, 1)) : "Pending"}</strong></div>
                 <div class="ql-srow"><span>Closing Line Value (CLV)</span><strong style="color:${clvPts > 0 ? "var(--emerald)" : (clvPts < 0 ? "var(--red)" : "var(--text-2)")};">${clvPts !== null && clvPts !== undefined ? fmtSigned(clvPts, 1) + " pts" : "Pending / N/A"}</strong></div>
-                <div class="ql-srow"><span>Price &amp; Paired 2-Way No-Vig</span><strong>${hasOdds ? `${fmtOdds(odds)} vs ${fmtOdds(nv.oddsB)} · ${(nv.probA * 100).toFixed(2)}% No-Vig (Hold ${nv.holdPct}%, BE ${evObj.breakEvenPct}%)` : "Unavailable (BET Blocked)"}</strong></div>
-                <div class="ql-srow"><span>Prob (Raw / Calibrated / Push / EB)</span><strong style="color:var(--cyan);">${rawProb ? (Number(rawProb) * 100).toFixed(2) + "%" : "--"} / ${(calProb * 100).toFixed(2)}% / ${(pushProb * 100).toFixed(2)}% / ${ebProb ? (Number(ebProb) * 100).toFixed(1) + "%" : "--"}</strong></div>
-                <div class="ql-srow"><span>Cond. Edge vs No-Vig · Push-Aware EV%</span><strong style="color:${evObj.evPct >= 0 ? "var(--emerald)" : "var(--red)"};">${fmtSigned(edgePp, 2)} pp · ${fmtSigned(evObj.evPct, 2)}% EV (${evObj.quarterKellyPct}% f*)</strong></div>
+                <div class="ql-srow"><span>Price &amp; Paired 2-Way No-Vig</span><strong>${hasOdds && canon && canon.marketPrice.hasSelectedPrice ? `${fmtOdds(odds)} vs ${nv.oddsB !== null ? fmtOdds(nv.oddsB) : "N/A"} (${canon.marketPrice.hasTwoWayObserved ? "Observed 2-Way" : "Est. 4.5% Hold"}) · ${(nv.probA * 100).toFixed(2)}% No-Vig (BE ${evObj.breakEvenPct}%)` : `Unavailable (${esc(canon && canon.marketPrice.missingPriceReason || "NO_LIVE_PRICE")} — BET Blocked)`}</strong></div>
+                <div class="ql-srow"><span>Prob (Raw / Calibrated / Push / EB — Uncond.)</span><strong style="color:var(--cyan);">${rawProb !== null ? (Number(rawProb) * 100).toFixed(2) + "%" : "--"} / ${(calProb * 100).toFixed(2)}% / ${(pushProb * 100).toFixed(2)}% / ${ebProb ? (Number(ebProb) * 100).toFixed(1) + "%" : "--"}</strong></div>
+                <div class="ql-srow"><span>Cond. Edge vs No-Vig · Push-Aware EV%</span><strong style="color:${evObj.available === false ? "var(--gold)" : (evObj.evPct >= 0 ? "var(--emerald)" : "var(--red)")};">${evObj.available === false ? "EV Suppressed (Missing Price)" : `${fmtSigned(edgePp, 2)} pp · ${fmtSigned(evObj.evPct, 2)}% EV (${evObj.quarterKellyPct}% f*)`}</strong></div>
+                ${(decision.activeRestrictions && decision.activeRestrictions.length > 0) ? `<div class="ql-srow"><span>Active Independent Guardrails</span><strong style="color:var(--gold);">${decision.activeRestrictions.map(x => esc(x)).join(" + ")}</strong></div>` : ""}
               </div>
             </div>
 
@@ -3424,7 +4238,7 @@
   }
 
   root.DixPixQuantLab = {
-    version: "v2.1_canonical_contract_reconciled",
+    version: "v2.2_phase3_1_remediated",
     simulateJointGame,
     computeLiveCalibration,
     evaluateLayer5Decision,
@@ -3454,6 +4268,7 @@
           QLState.sc = null;
           QLState.probSpreadLine = null;
           QLState.probTotalLine = null;
+          QLState.probSpreadSide = "MODEL";
           QLState.diSelectedId = resolvedKey;
         }
         if (marketHint) QLState.diMarket = marketHint;
@@ -3464,16 +4279,48 @@
         }
       });
     },
-    setProbSource(src) { QLState.probSource = src; QLState.selectedGameKey = null; QLState.probSpreadLine = null; QLState.probTotalLine = null; renderProbExplorer(); },
-    setProbSport(s) { QLState.sportFilter = s; QLState.selectedGameKey = null; QLState.probSpreadLine = null; QLState.probTotalLine = null; renderProbExplorer(); },
-    setProbSearch(v) { QLState.probSearch = String(v || ""); QLState.selectedGameKey = null; renderProbExplorer(); },
-    selectProbGame(k) { QLState.selectedGameKey = k; QLState.probSpreadLine = null; QLState.probTotalLine = null; renderProbExplorer(); },
+    setProbSource(src) { QLState.probSource = src; QLState.selectedGameKey = null; QLState.probSpreadLine = null; QLState.probTotalLine = null; QLState.probSpreadSide = "MODEL"; renderProbExplorer(); },
+    setProbSport(s) { QLState.sportFilter = s; QLState.selectedGameKey = null; QLState.probSpreadLine = null; QLState.probTotalLine = null; QLState.probSpreadSide = "MODEL"; renderProbExplorer(); },
+    setProbSearch(v) { QLState.probSearch = String(v || ""); QLState.selectedGameKey = null; QLState.probSpreadSide = "MODEL"; renderProbExplorer(); },
+    selectProbGame(k) { QLState.selectedGameKey = k; QLState.probSpreadLine = null; QLState.probTotalLine = null; QLState.probSpreadSide = "MODEL"; renderProbExplorer(); },
+    setProbSpreadSide(side) { QLState.probSpreadSide = (side === "HOME" || side === "AWAY") ? side : "MODEL"; renderProbExplorer(); },
     setProbSpread(v) { QLState.probSpreadLine = parseFloat(v); scheduleProbPatch(); },
-    setProbSpreadOdds(v) { QLState.probSpreadOdds = parseInt(v, 10) || -110; scheduleProbPatch(); },
+    setProbSpreadOdds(v) {
+      const g = QLState.probGameCache;
+      if (!g) return;
+      const n = parseInt(v, 10);
+      const ovKey = `${g.key}:spread`;
+      if (Number.isFinite(n) && Math.abs(n) >= 100) QLState.userOddsOverrides[ovKey] = n;
+      else delete QLState.userOddsOverrides[ovKey];
+      scheduleProbPatch();
+    },
     setProbTotal(v) { QLState.probTotalLine = parseFloat(v); scheduleProbPatch(); },
-    setProbTotalOdds(v) { QLState.probTotalOdds = parseInt(v, 10) || -110; scheduleProbPatch(); },
+    setProbTotalOdds(v) {
+      const g = QLState.probGameCache;
+      if (!g) return;
+      const n = parseInt(v, 10);
+      const ovKey = `${g.key}:total`;
+      if (Number.isFinite(n) && Math.abs(n) >= 100) QLState.userOddsOverrides[ovKey] = n;
+      else delete QLState.userOddsOverrides[ovKey];
+      scheduleProbPatch();
+    },
+    restoreProbOdds(mkt) {
+      const g = QLState.probGameCache;
+      if (!g) return;
+      delete QLState.userOddsOverrides[`${g.key}:${mkt}`];
+      renderProbExplorer();
+    },
     setProbTotalDir(d) { QLState.probTotalDir = (d === "U") ? "U" : "O"; renderProbExplorer(); },
-    setCalFilter(kind, val) { if (kind === "sport") QLState.calSport = val; else QLState.calMarket = val; renderProbExplorer(); },
+    setProbTotalViz(mode) { QLState.probTotalViz = (mode === "strip1d" || mode === "hist_fixed") ? mode : "heatmap2d"; patchProbExplorerLive(); },
+    setProbTotalHmPalette(pal) { QLState.probTotalHmPalette = (pal === "ou") ? "ou" : "thermal"; patchProbExplorerLive(); },
+    toggleProbTotalHmSpread() { QLState.probTotalHmSpread = !QLState.probTotalHmSpread; patchProbExplorerLive(); },
+    setCalFilter(kind, val) {
+      if (kind === "sport") QLState.calSport = val;
+      else if (kind === "market") QLState.calMarket = val;
+      else if (kind === "cohort") QLState.calCohort = val;
+      else if (kind === "version") QLState.calVersion = val;
+      renderProbExplorer();
+    },
 
     setScSource(src) { QLState.scSource = src; QLState.scGameKey = null; QLState.sc = null; renderScenarioLab(); },
     setScSport(s) { QLState.scSport = s; QLState.scGameKey = null; QLState.sc = null; renderScenarioLab(); },
