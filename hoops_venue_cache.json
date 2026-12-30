@@ -455,6 +455,12 @@
     "lon": -93.61,
     "tz": -6
   },
+  "detroit|mi|usa": {
+    "elev_m": 183,
+    "lat": 42.33,
+    "lon": -83.05,
+    "tz": -5
+  },
   "durham|nc|usa": {
     "elev_m": 123,
     "lat": 35.99,
