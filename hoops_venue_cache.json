@@ -11,6 +11,12 @@
     "lon": -81.52,
     "tz": -5
   },
+  "albany|ny|usa": {
+    "elev_m": 45,
+    "lat": 42.65,
+    "lon": -73.76,
+    "tz": -5
+  },
   "albuquerque|nm|usa": {
     "elev_m": 1511,
     "lat": 35.08,
@@ -1258,6 +1264,12 @@
     "lat": 45.52,
     "lon": -122.68,
     "tz": -8
+  },
+  "poughkeepsie|ny|usa": {
+    "elev_m": 62,
+    "lat": 41.7,
+    "lon": -73.92,
+    "tz": -5
   },
   "prairie view|tx|usa": {
     "elev_m": 82,
