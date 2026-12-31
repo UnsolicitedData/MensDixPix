@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NFL_NCAA",
     "week": 17,
-    "last_updated": "2026-12-31T02:32:20Z",
+    "last_updated": "2026-12-31T03:32:17Z",
     "telemetry_version": "v254.3_truth_parity_fb_clv_lock_integrity_living_gate_nfl2536_ncaa131",
     "odds_api_key_slot": "THESCORE_FREE_MODE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -56,7 +56,7 @@
     "is_locked": true,
     "status": "LOCKED_THURSDAY_DROP",
     "locked_at_utc": "2026-12-25T04:32:20Z",
-    "last_checked_utc": "2026-12-31T02:32:20Z",
+    "last_checked_utc": "2026-12-31T03:32:17Z",
     "picks": [
       {
         "slot": "M\u00c9NAGE \u00c0 TROIS #1",
@@ -162,7 +162,7 @@
       "optout_baked_in": true,
       "portal_optout_summary": [
         "NEB: Auto: 2 opt-out/portal (CB/WR): Blye Hill (CB), Keelan Smith (WR) [RosterWatch] (-1.8 pts \u00b7 BAKED IN)",
-        "FLA: Auto: 10 opt-out/portal (CB/DL/OT/S): CJ Bronaugh (CB), CJ Hester (CB), Dijon Johnson (CB), JaReylan McCoy (DL), Kendall Guervil (DL), Caden Jones (OT), +4 more + HC changed [RosterWatch/SBD] (-6.0 pts \u00b7 BAKED IN) [HC CHANGED]"
+        "FLA: Auto: 10 opt-out/portal (CB/DL/OT/S): CJ Bronaugh (CB), CJ Hester (CB), Dijon Johnson (CB), JaReylan McCoy (DL), Kendall Guervil (DL), Caden Jones (OT), +4 more + HC changed [BreakingRSS/RosterWatch/SBD] (-6.0 pts \u00b7 BAKED IN) [HC CHANGED]"
       ],
       "v250_model": {
         "league": "NCAA",
@@ -225,7 +225,7 @@
         "ml_home_prob": 0.5265,
         "ml_away_prob": 0.4735,
         "lg_tot": 52.15,
-        "smooth_wind_drag": -0.22,
+        "smooth_wind_drag": -0.24,
         "heavy_storm": false,
         "wx_tag": "60F/9mph",
         "elev_1q_signal": "Z6 NEUTRAL ASCENT (Net +1017ft): 2H Hypoxia Edge",
@@ -244,7 +244,7 @@
           "home_hc_changed": false,
           "away_hc_changed": true,
           "home_note": "Auto: 2 opt-out/portal (CB/WR): Blye Hill (CB), Keelan Smith (WR) [RosterWatch]",
-          "away_note": "Auto: 10 opt-out/portal (CB/DL/OT/S): CJ Bronaugh (CB), CJ Hester (CB), Dijon Johnson (CB), JaReylan McCoy (DL), Kendall Guervil (DL), Caden Jones (OT), +4 more + HC changed [RosterWatch/SBD]"
+          "away_note": "Auto: 10 opt-out/portal (CB/DL/OT/S): CJ Bronaugh (CB), CJ Hester (CB), Dijon Johnson (CB), JaReylan McCoy (DL), Kendall Guervil (DL), Caden Jones (OT), +4 more + HC changed [BreakingRSS/RosterWatch/SBD]"
         },
         "ncaa_breakdown": {
           "ncaa_regime": "NON_CFP_BOWL",
@@ -318,7 +318,7 @@
           "tot_scoring_dev_pts": -5.25,
           "tot_pace_adj_pts": -0.73,
           "tot_run_bleed_pts": 0.0,
-          "tot_wx_drag_pts": -0.22,
+          "tot_wx_drag_pts": -0.24,
           "tot_elev_drag_pts": 0.0,
           "tot_qb_drag_pts": 0.0,
           "tot_optout_drag_pts": -0.22,
@@ -436,7 +436,7 @@
                 {
                   "id": "tot_wx",
                   "label": "Kickoff Weather / Dome Drag",
-                  "pts": -0.22,
+                  "pts": -0.24,
                   "group": "weather"
                 },
                 {
@@ -462,12 +462,6 @@
                   "label": "Kicker P3 Net-Replacement",
                   "pts": 0.0,
                   "group": "roster"
-                },
-                {
-                  "id": "clamp_trig_rem",
-                  "label": "Trigger Floor / Bounds Remainder",
-                  "pts": -0.03,
-                  "group": "meta"
                 }
               ]
             }
@@ -481,7 +475,7 @@
       "game_id": "NCAA_FLA_NEB_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "NEB",
       "away_team": "FLA",
       "home_full_name": "Nebraska Cornhuskers",
@@ -491,12 +485,12 @@
       "expected_plays": 131,
       "hfa_base": 0.0,
       "environmental_payload": {
-        "temperature_f": 60.0,
-        "wind_mph": 8.3,
+        "temperature_f": 60.1,
+        "wind_mph": 8.4,
         "wind_gusts_mph": 10.0,
-        "eff_wind_mph": 8.6,
+        "eff_wind_mph": 8.7,
         "shelter_mult": 1.0,
-        "pressure_hpa": 1020.2,
+        "pressure_hpa": 1020.08,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
@@ -505,20 +499,20 @@
         "is_dome": false,
         "heavy_storm": false,
         "elevation_m": 12,
-        "smooth_wind_drag": -0.22,
+        "smooth_wind_drag": -0.24,
         "weather_source": "NWS+OpenMeteo (80/20)",
         "heavy_storm_diamond_eligible": false,
         "weather_crosscheck": {
           "primary": "NWS+OpenMeteo",
           "nws_weight_pct": 80,
           "nws_temp_f": 59.9,
-          "om_temp_f": 60.4,
+          "om_temp_f": 61.0,
           "nws_wind_mph": 8.0,
-          "om_wind_mph": 9.7,
+          "om_wind_mph": 10.0,
           "nws_pop_pct": 0,
           "nws_short": "Sunny",
-          "temp_diff_f": 0.5,
-          "wind_diff_mph": 1.7,
+          "temp_diff_f": 1.1,
+          "wind_diff_mph": 2.0,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
         "neutral_site": true
@@ -554,7 +548,7 @@
           "adj_def_ppg": 18.94,
           "pace_pg": 65.3,
           "epa_scaled_62": true,
-          "weather_total_drag": -0.22,
+          "weather_total_drag": -0.24,
           "v250_fair_home_spread": -1.01,
           "v250_fair_total": 45.7,
           "rating_100": 68.7,
@@ -1213,7 +1207,7 @@
           "portal_optout_pts": -6.0,
           "hc_changed": true,
           "coach_roster_verified": false,
-          "portal_optout_note": "Auto: 10 opt-out/portal (CB/DL/OT/S): CJ Bronaugh (CB), CJ Hester (CB), Dijon Johnson (CB), JaReylan McCoy (DL), Kendall Guervil (DL), Caden Jones (OT), +4 more + HC changed [RosterWatch/SBD]"
+          "portal_optout_note": "Auto: 10 opt-out/portal (CB/DL/OT/S): CJ Bronaugh (CB), CJ Hester (CB), Dijon Johnson (CB), JaReylan McCoy (DL), Kendall Guervil (DL), Caden Jones (OT), +4 more + HC changed [BreakingRSS/RosterWatch/SBD]"
         }
       },
       "props_board": [
@@ -1532,7 +1526,7 @@
       "optout_baked_in": true,
       "portal_optout_summary": [
         "UCLA: Auto: 3 opt-out/portal (CB/LB/S): Chase Coleman (CB), Jalen Woods (LB), Cole Martin (S) [Covers/RosterWatch] (-2.7 pts \u00b7 BAKED IN)",
-        "SMU: Auto: 5 opt-out/portal (DL/EDGE/RB/S): Kevin Allen (DL), Jahkai Lang (EDGE), Kendrick Raphael (RB), Jarvis Lee (S), Yannick Smith (WR) + WATCH: QB1 Kevin Jennings undecided/questionable [BreakingRSS] [BreakingRSS/RosterWatch] (-4.5 pts \u00b7 BAKED IN)"
+        "SMU: Auto: 5 opt-out/portal (DL/EDGE/RB/S): Kevin Allen (DL), Jahkai Lang (EDGE), Kendrick Raphael (RB), Jarvis Lee (S), Yannick Smith (WR) [RosterWatch] (-4.5 pts \u00b7 BAKED IN)"
       ],
       "v250_model": {
         "league": "NCAA",
@@ -1614,7 +1608,7 @@
           "home_hc_changed": false,
           "away_hc_changed": false,
           "home_note": "Auto: 3 opt-out/portal (CB/LB/S): Chase Coleman (CB), Jalen Woods (LB), Cole Martin (S) [Covers/RosterWatch]",
-          "away_note": "Auto: 5 opt-out/portal (DL/EDGE/RB/S): Kevin Allen (DL), Jahkai Lang (EDGE), Kendrick Raphael (RB), Jarvis Lee (S), Yannick Smith (WR) + WATCH: QB1 Kevin Jennings undecided/questionable [BreakingRSS] [BreakingRSS/RosterWatch]"
+          "away_note": "Auto: 5 opt-out/portal (DL/EDGE/RB/S): Kevin Allen (DL), Jahkai Lang (EDGE), Kendrick Raphael (RB), Jarvis Lee (S), Yannick Smith (WR) [RosterWatch]"
         },
         "ncaa_breakdown": {
           "ncaa_regime": "NON_CFP_BOWL",
@@ -1845,7 +1839,7 @@
       "game_id": "NCAA_SMU_UCLA_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "UCLA",
       "away_team": "SMU",
       "home_full_name": "UCLA Bruins",
@@ -1855,12 +1849,12 @@
       "expected_plays": 132,
       "hfa_base": 0.0,
       "environmental_payload": {
-        "temperature_f": 61.9,
+        "temperature_f": 62.0,
         "wind_mph": 2.0,
-        "wind_gusts_mph": 3.9,
+        "wind_gusts_mph": 4.0,
         "eff_wind_mph": 2.4,
         "shelter_mult": 1.0,
-        "pressure_hpa": 885.05,
+        "pressure_hpa": 885.01,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
@@ -1876,13 +1870,13 @@
           "primary": "NWS+OpenMeteo",
           "nws_weight_pct": 80,
           "nws_temp_f": 61.3,
-          "om_temp_f": 64.4,
+          "om_temp_f": 64.7,
           "nws_wind_mph": 2.0,
-          "om_wind_mph": 2.1,
+          "om_wind_mph": 1.8,
           "nws_pop_pct": 0,
           "nws_short": "Mostly Sunny",
-          "temp_diff_f": 3.1,
-          "wind_diff_mph": 0.1,
+          "temp_diff_f": 3.4,
+          "wind_diff_mph": 0.2,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
         "neutral_site": true
@@ -2478,10 +2472,7 @@
             }
           ],
           "portal_optout_pts": -4.5,
-          "portal_watch_notes": [
-            "QB1 Kevin Jennings undecided/questionable [BreakingRSS]"
-          ],
-          "portal_optout_note": "Auto: 5 opt-out/portal (DL/EDGE/RB/S): Kevin Allen (DL), Jahkai Lang (EDGE), Kendrick Raphael (RB), Jarvis Lee (S), Yannick Smith (WR) + WATCH: QB1 Kevin Jennings undecided/questionable [BreakingRSS] [BreakingRSS/RosterWatch]"
+          "portal_optout_note": "Auto: 5 opt-out/portal (DL/EDGE/RB/S): Kevin Allen (DL), Jahkai Lang (EDGE), Kendrick Raphael (RB), Jarvis Lee (S), Yannick Smith (WR) [RosterWatch]"
         }
       },
       "props_board": [
@@ -3113,7 +3104,7 @@
       "game_id": "NCAA_USC_MISS_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "MISS",
       "away_team": "USC",
       "home_full_name": "Ole Miss Rebels",
@@ -4118,7 +4109,7 @@
       "optout_baked_in": true,
       "portal_optout_summary": [
         "MIZZ: Auto: QB1 Austin Simmons out/portal + 4 opt-out/portal (CB/EDGE/OT/RB): Cameron Keys (CB), Darris Smith (EDGE), Cayden Green (OT), Malae Fonoti (RB) + HC changed [ESPN-TeamNews/RosterWatch/SBD] (-10.5 pts \u00b7 BAKED IN) [HC CHANGED]",
-        "BAY: Auto: QB1 DJ Lagway out/portal + 3 opt-out/portal (CB/EDGE/RB): Devon Jordan (CB), Garrick Ponder (EDGE), Caden Knighten (RB) + HC changed [ESPN-TeamNews/PFN/RosterWatch/SBD] (-8.9 pts \u00b7 BAKED IN) [HC CHANGED]"
+        "BAY: Auto: QB1 DJ Lagway out/portal + 3 opt-out/portal (CB/EDGE/RB): Devon Jordan (CB), Garrick Ponder (EDGE), Caden Knighten (RB) + HC changed [BreakingRSS/ESPN-TeamNews/PFN/RosterWatch/SBD] (-8.9 pts \u00b7 BAKED IN) [HC CHANGED]"
       ],
       "v250_model": {
         "league": "NCAA",
@@ -4200,7 +4191,7 @@
           "home_hc_changed": true,
           "away_hc_changed": true,
           "home_note": "Auto: QB1 Austin Simmons out/portal + 4 opt-out/portal (CB/EDGE/OT/RB): Cameron Keys (CB), Darris Smith (EDGE), Cayden Green (OT), Malae Fonoti (RB) + HC changed [ESPN-TeamNews/RosterWatch/SBD]",
-          "away_note": "Auto: QB1 DJ Lagway out/portal + 3 opt-out/portal (CB/EDGE/RB): Devon Jordan (CB), Garrick Ponder (EDGE), Caden Knighten (RB) + HC changed [ESPN-TeamNews/PFN/RosterWatch/SBD]"
+          "away_note": "Auto: QB1 DJ Lagway out/portal + 3 opt-out/portal (CB/EDGE/RB): Devon Jordan (CB), Garrick Ponder (EDGE), Caden Knighten (RB) + HC changed [BreakingRSS/ESPN-TeamNews/PFN/RosterWatch/SBD]"
         },
         "ncaa_breakdown": {
           "ncaa_regime": "NON_CFP_BOWL",
@@ -4437,7 +4428,7 @@
       "game_id": "NCAA_BAY_MIZZ_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "MIZZ",
       "away_team": "BAY",
       "home_full_name": "Missouri Tigers",
@@ -5031,7 +5022,7 @@
           "portal_optout_pts": -4.7,
           "hc_changed": true,
           "coach_roster_verified": false,
-          "portal_optout_note": "Auto: QB1 DJ Lagway out/portal + 3 opt-out/portal (CB/EDGE/RB): Devon Jordan (CB), Garrick Ponder (EDGE), Caden Knighten (RB) + HC changed [ESPN-TeamNews/PFN/RosterWatch/SBD]"
+          "portal_optout_note": "Auto: QB1 DJ Lagway out/portal + 3 opt-out/portal (CB/EDGE/RB): Devon Jordan (CB), Garrick Ponder (EDGE), Caden Knighten (RB) + HC changed [BreakingRSS/ESPN-TeamNews/PFN/RosterWatch/SBD]"
         }
       },
       "props_board": [
@@ -5675,7 +5666,7 @@
       "game_id": "NFL_BAL_CIN_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "CIN",
       "away_team": "BAL",
       "home_full_name": "Cincinnati Bengals",
@@ -6695,7 +6686,7 @@
           "alt_odds_over": 155
         },
         {
-          "player": "CIN ML (-575) (CIN vs BAL)",
+          "player": "CIN ML (-578) (CIN vs BAL)",
           "market_type": "moneyline",
           "team": "CIN",
           "is_away_player": false,
@@ -6712,17 +6703,17 @@
           "projected_mean_mu": -12.54,
           "balls_deep_proj": -12.88,
           "balls_deep_win_prob": 0.8585,
-          "ev_pct": 0.09,
-          "balls_deep_ev_pct": 0.78,
+          "ev_pct": 0.02,
+          "balls_deep_ev_pct": 0.71,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": -575,
-          "base_odds_under": 431
+          "base_odds_over": -578,
+          "base_odds_under": 433
         },
         {
-          "player": "BAL ML (+431) (BAL @ CIN)",
+          "player": "BAL ML (+433) (BAL @ CIN)",
           "market_type": "moneyline",
           "team": "BAL",
           "is_away_player": true,
@@ -6739,14 +6730,14 @@
           "projected_mean_mu": 12.54,
           "balls_deep_proj": 12.88,
           "balls_deep_win_prob": 0.1415,
-          "ev_pct": -21.76,
-          "balls_deep_ev_pct": -24.88,
+          "ev_pct": -21.47,
+          "balls_deep_ev_pct": -24.6,
           "tier_badge": "PASS",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": 431,
-          "base_odds_under": -575
+          "base_odds_over": 433,
+          "base_odds_under": -578
         }
       ],
       "why_bullets": {
@@ -6788,12 +6779,12 @@
           ]
         },
         "moneyline": {
-          "headline": "Straight-up winner: Cincinnati (-575)",
+          "headline": "Straight-up winner: Cincinnati (-578)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Price vs. true odds",
-              "text": "We give Cincinnati a 85% shot outright (by ~12.5 pts) against a 85% break-even at -575 \u2014 right in the sportsbook's pocket.",
+              "text": "We give Cincinnati a 85% shot outright (by ~12.5 pts) against a 85% break-even at -578 \u2014 right in the sportsbook's pocket.",
               "tone": "cyan"
             },
             {
@@ -7184,7 +7175,7 @@
       "game_id": "NCAA_IOWA_ND_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "ND",
       "away_team": "IOWA",
       "home_full_name": "Notre Dame Fighting Irish",
@@ -8445,7 +8436,7 @@
       "game_id": "NCAA_BYU_UGA_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "UGA",
       "away_team": "BYU",
       "home_full_name": "Georgia Bulldogs",
@@ -9701,7 +9692,7 @@
       "game_id": "NCAA_TEX_WAKE_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "WAKE",
       "away_team": "TEX",
       "home_full_name": "Wake Forest Demon Deacons",
@@ -10985,7 +10976,7 @@
       "game_id": "NCAA_OU_WIS_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "WIS",
       "away_team": "OU",
       "home_full_name": "Wisconsin Badgers",
@@ -11998,7 +11989,7 @@
       "optout_baked_in": true,
       "portal_optout_summary": [
         "LT: Auto: QB1 Blake Baker out/portal + 8 opt-out/portal (CB/RB/S/TE): Jordan McRae (CB), Harrison Williams (RB), Rayshun Hurt (RB), Ty Jones (S), Brayden Bockler (TE), Eli Finley (TE), +2 more + HC changed [BreakingRSS/RosterWatch/SBD] (-11.0 pts \u00b7 BAKED IN) [HC CHANGED]",
-        "MEM: Auto: QB1 Marcus Stokes out/portal + 8 opt-out/portal (CB/LB/OT/S): Beni Mwamba (CB), JJ Clayton (LB), Richard Thigpen (OT), Xavier Allen (OT), Dylan Smith (S), Jonathan Harding (TE), +2 more + K Philippe LaForge out/portal [RosterWatch] | MKT-SANITY: stale QB1 shock cleared (Vegas steamed +3.0 toward MEM) (-6.0 pts \u00b7 BAKED IN)"
+        "MEM: Auto: QB1 Marcus Stokes out/portal + 8 opt-out/portal (CB/LB/OT/S): Beni Mwamba (CB), JJ Clayton (LB), Richard Thigpen (OT), Xavier Allen (OT), Dylan Smith (S), Jonathan Harding (TE), +2 more + HC changed + K Philippe LaForge out/portal [BreakingRSS/RosterWatch] | MKT-SANITY: stale QB1 shock cleared (Vegas steamed +3.0 toward MEM) (-6.0 pts \u00b7 BAKED IN) [HC CHANGED]"
       ],
       "v250_model": {
         "league": "NCAA",
@@ -12078,9 +12069,9 @@
           "optout_net_home_spread_shift": -0.0,
           "optout_tot_drag": -0.85,
           "home_hc_changed": true,
-          "away_hc_changed": false,
+          "away_hc_changed": true,
           "home_note": "Auto: QB1 Blake Baker out/portal + 8 opt-out/portal (CB/RB/S/TE): Jordan McRae (CB), Harrison Williams (RB), Rayshun Hurt (RB), Ty Jones (S), Brayden Bockler (TE), Eli Finley (TE), +2 more + HC changed [BreakingRSS/RosterWatch/SBD]",
-          "away_note": "Auto: QB1 Marcus Stokes out/portal + 8 opt-out/portal (CB/LB/OT/S): Beni Mwamba (CB), JJ Clayton (LB), Richard Thigpen (OT), Xavier Allen (OT), Dylan Smith (S), Jonathan Harding (TE), +2 more + K Philippe LaForge out/portal [RosterWatch] | MKT-SANITY: stale QB1 shock cleared (Vegas steamed +3.0 toward MEM)"
+          "away_note": "Auto: QB1 Marcus Stokes out/portal + 8 opt-out/portal (CB/LB/OT/S): Beni Mwamba (CB), JJ Clayton (LB), Richard Thigpen (OT), Xavier Allen (OT), Dylan Smith (S), Jonathan Harding (TE), +2 more + HC changed + K Philippe LaForge out/portal [BreakingRSS/RosterWatch] | MKT-SANITY: stale QB1 shock cleared (Vegas steamed +3.0 toward MEM)"
         },
         "ncaa_breakdown": {
           "ncaa_regime": "NON_CFP_BOWL",
@@ -12320,7 +12311,7 @@
       "game_id": "NCAA_MEM_LT_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "LT",
       "away_team": "MEM",
       "home_full_name": "Louisiana Tech Bulldogs",
@@ -12939,7 +12930,9 @@
             }
           ],
           "portal_optout_pts": -6.0,
-          "portal_optout_note": "Auto: QB1 Marcus Stokes out/portal + 8 opt-out/portal (CB/LB/OT/S): Beni Mwamba (CB), JJ Clayton (LB), Richard Thigpen (OT), Xavier Allen (OT), Dylan Smith (S), Jonathan Harding (TE), +2 more + K Philippe LaForge out/portal [RosterWatch] | MKT-SANITY: stale QB1 shock cleared (Vegas steamed +3.0 toward MEM)"
+          "hc_changed": true,
+          "coach_roster_verified": false,
+          "portal_optout_note": "Auto: QB1 Marcus Stokes out/portal + 8 opt-out/portal (CB/LB/OT/S): Beni Mwamba (CB), JJ Clayton (LB), Richard Thigpen (OT), Xavier Allen (OT), Dylan Smith (S), Jonathan Harding (TE), +2 more + HC changed + K Philippe LaForge out/portal [BreakingRSS/RosterWatch] | MKT-SANITY: stale QB1 shock cleared (Vegas steamed +3.0 toward MEM)"
         }
       },
       "props_board": [
@@ -13587,7 +13580,7 @@
       "game_id": "NFL_WAS_JAX_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "JAX",
       "away_team": "WAS",
       "home_full_name": "Jacksonville Jaguars",
@@ -14581,7 +14574,7 @@
           "model_win_prob_raw": 0.5064
         },
         {
-          "player": "JAX ML (-311) (JAX vs WAS)",
+          "player": "JAX ML (-310) (JAX vs WAS)",
           "market_type": "moneyline",
           "team": "JAX",
           "is_away_player": false,
@@ -14598,17 +14591,17 @@
           "projected_mean_mu": -6.83,
           "balls_deep_proj": -7.21,
           "balls_deep_win_prob": 0.7329,
-          "ev_pct": -4.54,
-          "balls_deep_ev_pct": -3.14,
+          "ev_pct": -4.46,
+          "balls_deep_ev_pct": -3.07,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": -311,
-          "base_odds_under": 252
+          "base_odds_over": -310,
+          "base_odds_under": 251
         },
         {
-          "player": "WAS ML (+252) (WAS @ JAX)",
+          "player": "WAS ML (+251) (WAS @ JAX)",
           "market_type": "moneyline",
           "team": "WAS",
           "is_away_player": true,
@@ -14625,14 +14618,14 @@
           "projected_mean_mu": 6.83,
           "balls_deep_proj": 7.21,
           "balls_deep_win_prob": 0.2671,
-          "ev_pct": -2.27,
-          "balls_deep_ev_pct": -5.98,
+          "ev_pct": -2.55,
+          "balls_deep_ev_pct": -6.25,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": 252,
-          "base_odds_under": -311
+          "base_odds_over": 251,
+          "base_odds_under": -310
         }
       ],
       "why_bullets": {
@@ -14679,12 +14672,12 @@
           ]
         },
         "moneyline": {
-          "headline": "Straight-up winner: Jacksonville (-311)",
+          "headline": "Straight-up winner: Jacksonville (-310)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Price vs. true odds",
-              "text": "We give Jacksonville a 72% shot outright (by ~6.8 pts) against a 76% break-even at -311 \u2014 right in the sportsbook's pocket.",
+              "text": "We give Jacksonville a 72% shot outright (by ~6.8 pts) against a 76% break-even at -310 \u2014 right in the sportsbook's pocket.",
               "tone": "cyan"
             },
             {
@@ -14737,7 +14730,7 @@
       "steam_against_home_pts": 0.0,
       "is_non_cfp_bowl": true,
       "bowl_dog_guard_note": "",
-      "spread_divergence_pts": 1.55,
+      "spread_divergence_pts": 0.48,
       "divergence_alert": false,
       "top25_spread_quarantined": false,
       "neutral_site": true,
@@ -14755,7 +14748,7 @@
       "venue_mismatch_alert": false,
       "optout_baked_in": true,
       "portal_optout_summary": [
-        "NDSU: Auto: 5 opt-out/portal (CB/DL/EDGE/S): Marion Moore (CB), Keenan Wilson (DL), Matthew Stenbroten (EDGE), Mikhale Ford (S), Reis Kessel (TE) [Covers/RosterWatch] (-4.5 pts \u00b7 BAKED IN)",
+        "NDSU: Auto: 5 opt-out/portal (CB/DL/EDGE/S): Marion Moore (CB), Keenan Wilson (DL), Matthew Stenbroten (EDGE), Mikhale Ford (S), Reis Kessel (TE) + HC changed [BreakingRSS/Covers/RosterWatch] (-6.0 pts \u00b7 BAKED IN) [HC CHANGED]",
         "OHIO: Auto: QB1 Nick Poulos out/portal + 4 opt-out/portal (CB/LB/OT/S): Kendall Bannister (CB), Michael Molnar (LB), Jarian Shelby (OT), DJ Walker (S) + HC changed [BreakingRSS/Covers/RosterWatch] (-10.1 pts \u00b7 BAKED IN) [HC CHANGED]"
       ],
       "v250_model": {
@@ -14766,16 +14759,16 @@
         "away": "OHIO",
         "home": "NDSU",
         "neutral": true,
-        "fair_home_sp": -12.05,
-        "fair_home_c4": -11.62,
-        "fair_home_c8": -12.05,
+        "fair_home_sp": -10.98,
+        "fair_home_c4": -10.12,
+        "fair_home_c8": -10.98,
         "vegas_home_sp": -10.5,
         "sp_pick": "NDSU -10.5",
-        "pick_fair": -12.05,
-        "sp_gap": 1.55,
-        "c4_gap": 1.12,
-        "c8_gap": 1.55,
-        "dual_core_agree": true,
+        "pick_fair": -10.98,
+        "sp_gap": 0.48,
+        "c4_gap": 0.38,
+        "c8_gap": 0.48,
+        "dual_core_agree": false,
         "sp_tier": "TOO_CLOSE",
         "sp_is_diamond": false,
         "sp_is_gold_mine": false,
@@ -14789,8 +14782,8 @@
         "sp_apex_layers": 0,
         "sp_conv_tier": "TEASE",
         "sp_conv_label": "",
-        "sp_win_prob": 0.5166,
-        "sp_ev_pct": -1.37,
+        "sp_win_prob": 0.5052,
+        "sp_ev_pct": -3.56,
         "sp_eb_mean": 0.5238,
         "sp_eb_cap_mult": 0.85,
         "sp_platt_lambda": 0.54,
@@ -14816,8 +14809,8 @@
         "tot_platt_lambda": 0.56,
         "tot_divergence_quarantined": false,
         "k_ml": 0.105,
-        "ml_home_prob": 0.7799,
-        "ml_away_prob": 0.2201,
+        "ml_home_prob": 0.76,
+        "ml_away_prob": 0.24,
         "lg_tot": 52.15,
         "smooth_wind_drag": -5.86,
         "heavy_storm": true,
@@ -14828,22 +14821,22 @@
           "has_override": true,
           "optout_baked_in": true,
           "pre_roster_fair_home_c4": -5.98,
-          "post_roster_fair_home_c4": -11.62,
+          "post_roster_fair_home_c4": -10.12,
           "home_qb_delta": 0.0,
           "away_qb_delta": -4.54,
-          "home_optout_pts": -4.5,
+          "home_optout_pts": -6.0,
           "away_optout_pts": -5.6,
-          "optout_net_home_spread_shift": -1.1,
+          "optout_net_home_spread_shift": 0.4,
           "optout_tot_drag": 0.63,
-          "home_hc_changed": false,
+          "home_hc_changed": true,
           "away_hc_changed": true,
-          "home_note": "Auto: 5 opt-out/portal (CB/DL/EDGE/S): Marion Moore (CB), Keenan Wilson (DL), Matthew Stenbroten (EDGE), Mikhale Ford (S), Reis Kessel (TE) [Covers/RosterWatch]",
+          "home_note": "Auto: 5 opt-out/portal (CB/DL/EDGE/S): Marion Moore (CB), Keenan Wilson (DL), Matthew Stenbroten (EDGE), Mikhale Ford (S), Reis Kessel (TE) + HC changed [BreakingRSS/Covers/RosterWatch]",
           "away_note": "Auto: QB1 Nick Poulos out/portal + 4 opt-out/portal (CB/LB/OT/S): Kendall Bannister (CB), Michael Molnar (LB), Jarian Shelby (OT), DJ Walker (S) + HC changed [BreakingRSS/Covers/RosterWatch]"
         },
         "ncaa_breakdown": {
           "ncaa_regime": "NON_CFP_BOWL",
-          "c4_pure_fair_home": -11.62,
-          "c8_residual_fair_home": -12.05,
+          "c4_pure_fair_home": -10.12,
+          "c8_residual_fair_home": -10.98,
           "l4_form_home_pts": -0.17,
           "low_tot_comp_mult": 0.8284,
           "avg_matchup_pace": 63.6,
@@ -14855,9 +14848,9 @@
           "both_unranked": true,
           "talent_prior_home_pts": -0.35,
           "returning_prior_home_pts": 0.06,
-          "verified_roster_home_pts": 5.64,
+          "verified_roster_home_pts": 4.14,
           "qb_inj_home_edge": 4.54,
-          "optout_home_diff": -1.1,
+          "optout_home_diff": 0.4,
           "kicker_home_edge": 0.0,
           "kicker_tot_delta": 0.0,
           "home_kicker_delta": 0.0,
@@ -14899,7 +14892,7 @@
           "trench_only_home_pts": 0.47,
           "st_only_home_pts": -0.09,
           "low_tot_comp_delta_pts": -1.24,
-          "c8_c4_edge_pts": 0.3,
+          "c8_c4_edge_pts": -0.1,
           "c8_talent_pts": -0.43,
           "c8_returning_pts": 0.11,
           "c8_trench_pts": 0.21,
@@ -14907,7 +14900,7 @@
           "c8_qb_qbr_pts": 0.49,
           "c8_surge_pts": 0.03,
           "c8_situational_pts": 0.22,
-          "c8_unpriced_roster_pts": 0.67,
+          "c8_unpriced_roster_pts": 0.0,
           "tot_lg_base": 52.15,
           "tot_scoring_dev_pts": 0.32,
           "tot_pace_adj_pts": -1.12,
@@ -14922,14 +14915,14 @@
               "anchor_mode": "C8_VEGAS_RESIDUAL",
               "anchor_val": -10.5,
               "primary_core": "C8_RESIDUAL",
-              "fair_home_sp": -12.05,
+              "fair_home_sp": -10.98,
               "vegas_home_sp": -10.5,
               "sign_note": "Positive pts favor HOME (fair_home_sp = anchor_val - sum(items))",
               "items": [
                 {
                   "id": "c8_c4_edge",
                   "label": "Layer-1 C4 Divergence vs Market",
-                  "pts": 0.3,
+                  "pts": -0.1,
                   "group": "base"
                 },
                 {
@@ -14959,7 +14952,7 @@
                 {
                   "id": "c8_unpriced_roster",
                   "label": "Unpriced Verified Roster / Opt-Out",
-                  "pts": 0.67,
+                  "pts": 0.0,
                   "group": "roster"
                 }
               ],
@@ -14997,7 +14990,7 @@
                 {
                   "id": "verified_roster",
                   "label": "Verified QB / Portal Opt-Outs / Kicker",
-                  "pts": 5.64,
+                  "pts": 4.14,
                   "group": "roster"
                 }
               ]
@@ -15072,7 +15065,7 @@
       "game_id": "NCAA_OHIO_NDSU_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "NDSU",
       "away_team": "OHIO",
       "home_full_name": "North Dakota State Bison",
@@ -15152,7 +15145,7 @@
           "pace_pg": 63.8,
           "epa_scaled_62": true,
           "weather_total_drag": -5.86,
-          "v250_fair_home_spread": -12.05,
+          "v250_fair_home_spread": -10.98,
           "v250_fair_total": 43.2,
           "rating_100": 63.8,
           "power_pts": 6.496,
@@ -15421,8 +15414,10 @@
               "weight": 1.0
             }
           ],
-          "portal_optout_pts": -4.5,
-          "portal_optout_note": "Auto: 5 opt-out/portal (CB/DL/EDGE/S): Marion Moore (CB), Keenan Wilson (DL), Matthew Stenbroten (EDGE), Mikhale Ford (S), Reis Kessel (TE) [Covers/RosterWatch]"
+          "portal_optout_pts": -6.0,
+          "hc_changed": true,
+          "coach_roster_verified": false,
+          "portal_optout_note": "Auto: 5 opt-out/portal (CB/DL/EDGE/S): Marion Moore (CB), Keenan Wilson (DL), Matthew Stenbroten (EDGE), Mikhale Ford (S), Reis Kessel (TE) + HC changed [BreakingRSS/Covers/RosterWatch]"
         },
         "away": {
           "net_epa_per_play": 0.0471,
@@ -15715,24 +15710,24 @@
         {
           "player": "NDSU Spread (-10.5) (NDSU vs OHIO)",
           "market_type": "spread",
-          "model_win_prob": 0.5166,
-          "projected_mean_mu": -12.05,
-          "balls_deep_proj": -12.41,
-          "balls_deep_win_prob": 0.5205,
-          "ev_pct": -1.38,
-          "balls_deep_ev_pct": -0.64,
+          "model_win_prob": 0.5052,
+          "projected_mean_mu": -10.98,
+          "balls_deep_proj": -11.34,
+          "balls_deep_win_prob": 0.5091,
+          "ev_pct": -3.55,
+          "balls_deep_ev_pct": -2.81,
           "key_alt_line": -6.5,
           "key_alt_odds": -185,
           "key_alt_label": "Alt -6.5 (-185)",
           "key_alt_note": "2-Key Buy (#10/#7 -> -6.5)",
           "key_alt_mer": 1.1,
-          "key_alt_win_pct": 67.5,
-          "key_alt_ev_pct": 4.06,
+          "key_alt_win_pct": 65.5,
+          "key_alt_ev_pct": 0.92,
           "bd_alt_label": "Alt -13.5 (+145)",
-          "bd_alt_ev_pct": 17.19,
+          "bd_alt_ev_pct": 12.0,
           "tier2_line": -4.5,
           "tier2_mode": "WONG_6PT",
-          "tier2_label": "[WONG TEASER] -4.5 (6-pt | 71.2% Win | -6.96% 2L EV)",
+          "tier2_label": "[WONG TEASER] -4.5 (6-pt | 69.3% Win | -12.0% 2L EV)",
           "tier2_approved": true,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
@@ -15760,24 +15755,24 @@
         {
           "player": "OHIO Spread (+10.5) (OHIO @ NDSU)",
           "market_type": "spread",
-          "model_win_prob": 0.4834,
-          "projected_mean_mu": 12.05,
-          "balls_deep_proj": 12.41,
-          "balls_deep_win_prob": 0.4795,
-          "ev_pct": -7.71,
-          "balls_deep_ev_pct": -8.45,
+          "model_win_prob": 0.4948,
+          "projected_mean_mu": 10.98,
+          "balls_deep_proj": 11.34,
+          "balls_deep_win_prob": 0.4909,
+          "ev_pct": -5.54,
+          "balls_deep_ev_pct": -6.28,
           "key_alt_line": 17.5,
           "key_alt_odds": -265,
           "key_alt_label": "Alt +17.5 (-265)",
           "key_alt_note": "2-Key Buy (#14/#17 -> +17.5)",
-          "key_alt_mer": 0.97,
-          "key_alt_win_pct": 65.8,
-          "key_alt_ev_pct": -9.38,
+          "key_alt_mer": 0.96,
+          "key_alt_win_pct": 67.8,
+          "key_alt_ev_pct": -6.59,
           "bd_alt_label": "Alt +7.5 (+145)",
-          "bd_alt_ev_pct": -1.13,
+          "bd_alt_ev_pct": 3.93,
           "tier2_line": 17.5,
           "tier2_mode": "WONG_7PT",
-          "tier2_label": "[WONG TEASER] +17.5 (7-pt | 65.8% Win | -24.66% 2L EV)",
+          "tier2_label": "[WONG TEASER] +17.5 (7-pt | 67.8% Win | -19.95% 2L EV)",
           "tier2_approved": false,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
@@ -15859,12 +15854,12 @@
           "anchor_vehicles": [],
           "conv_tier": "TEASE",
           "conv_label": "",
-          "model_win_prob": 0.7799,
-          "projected_mean_mu": -12.05,
-          "balls_deep_proj": -12.41,
-          "balls_deep_win_prob": 0.7286,
-          "ev_pct": -2.26,
-          "balls_deep_ev_pct": -8.69,
+          "model_win_prob": 0.76,
+          "projected_mean_mu": -10.98,
+          "balls_deep_proj": -11.34,
+          "balls_deep_win_prob": 0.7114,
+          "ev_pct": -4.75,
+          "balls_deep_ev_pct": -10.84,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
@@ -15886,12 +15881,12 @@
           "anchor_vehicles": [],
           "conv_tier": "BOWL_ML_GUARD",
           "conv_label": "[GUARD] Bowl Raw Dog ML Veto (37.9% SU Hist)",
-          "model_win_prob": 0.2201,
-          "projected_mean_mu": 12.05,
-          "balls_deep_proj": 12.41,
-          "balls_deep_win_prob": 0.2714,
-          "ev_pct": -9.77,
-          "balls_deep_ev_pct": 11.27,
+          "model_win_prob": 0.24,
+          "projected_mean_mu": 10.98,
+          "balls_deep_proj": 11.34,
+          "balls_deep_win_prob": 0.2886,
+          "ev_pct": -1.62,
+          "balls_deep_ev_pct": 18.31,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
@@ -15902,7 +15897,7 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Soft lean to North Dakota State -10.5",
+          "headline": "Books nailed North Dakota State -10.5 \u2014 coin-flip territory",
           "mode": "pick",
           "bullets": [
             {
@@ -15917,7 +15912,7 @@
             },
             {
               "tag": "Bowl roster pulse",
-              "text": "North Dakota State has 5 opt-outs/portal exits (CB/DL/EDGE/S): Marion Moore (CB), Keenan Wilson (DL), Matthew Stenbroten (EDGE), Mikhale Ford (S), Reis Kessel (TE) \u2014 already baked into our number (1.1-pt swing).",
+              "text": "North Dakota State has 5 opt-outs/portal exits (CB/DL/EDGE/S): Marion Moore (CB), Keenan Wilson (DL), Matthew Stenbroten (EDGE), Mikhale Ford (S), Reis Kessel (TE) plus HC changed \u2014 already baked into our number (0.4-pt swing).",
               "tone": "gold"
             }
           ]
@@ -15949,8 +15944,8 @@
           "bullets": [
             {
               "tag": "Price vs. win odds",
-              "text": "We give North Dakota State a 78% shot straight up (~12.1 pts better) vs. the 80% break-even at -395 \u2014 fairly priced by the books.",
-              "tone": "cyan"
+              "text": "We give North Dakota State a 76% shot straight up (~11.0 pts better) vs. the 80% break-even at -395 \u2014 way too steep a vig tax at -395 \u2014 skip the ML.",
+              "tone": "gold"
             },
             {
               "tag": "Full-season tape",
@@ -15964,26 +15959,18 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 53.13,
-          "p_est": 0.5313,
-          "tier": "TEASE",
+          "score": 0.0,
+          "p_est": 0.5,
+          "tier": "PASS",
           "sigs": [
-            "SP_GAP_SWEET",
             "SP_FAV",
-            "SP_MID_SPREAD",
-            "SP_DUAL_AGREE"
+            "SP_MID_SPREAD"
           ],
-          "sig_posteriors": {
-            "SP_GAP_SWEET": 48.3,
-            "SP_FAV": 51.9,
-            "SP_MID_SPREAD": 52.7,
-            "SP_DUAL_AGREE": 55.6
-          },
-          "pos_sigs": 1,
+          "pos_sigs": 0,
           "eff_floor": 57.0,
           "eff_sniper": 61.0,
           "quarantined": false,
-          "reason": "Below dynamic conviction floor",
+          "reason": "Sub-threshold edge",
           "is_slate_topk": false
         },
         "total": {
@@ -16010,7 +15997,7 @@
       "steam_against_home_pts": 1.0,
       "is_non_cfp_bowl": true,
       "bowl_dog_guard_note": "",
-      "spread_divergence_pts": 3.27,
+      "spread_divergence_pts": 3.8,
       "divergence_alert": false,
       "top25_spread_quarantined": false,
       "neutral_site": true,
@@ -16029,7 +16016,7 @@
       "optout_baked_in": true,
       "portal_optout_summary": [
         "LSU: Auto: 5 opt-out/portal (LB/OT/RB/S): Zach Weeks (LB), Solomon Thomas (OT), Harlem Berry (RB), Jhase Thomas (S), Jayce Brown (WR) [RosterWatch] (-4.5 pts \u00b7 BAKED IN)",
-        "ISU: Auto: 1 opt-out/portal (EDGE): Isaac Terrell (EDGE) [Covers] (-0.9 pts \u00b7 BAKED IN)"
+        "ISU: Auto: 1 opt-out/portal (EDGE): Isaac Terrell (EDGE) + HC changed [BreakingRSS/Covers] (-2.9 pts \u00b7 BAKED IN) [HC CHANGED]"
       ],
       "v250_model": {
         "league": "NCAA",
@@ -16039,15 +16026,15 @@
         "away": "ISU",
         "home": "LSU",
         "neutral": true,
-        "fair_home_sp": -9.77,
-        "fair_home_c4": -9.32,
-        "fair_home_c8": -9.77,
+        "fair_home_sp": -10.3,
+        "fair_home_c4": -11.32,
+        "fair_home_c8": -10.3,
         "vegas_home_sp": -6.5,
         "sp_pick": "LSU -6.5",
-        "pick_fair": -9.77,
-        "sp_gap": 3.27,
-        "c4_gap": 2.82,
-        "c8_gap": 3.27,
+        "pick_fair": -10.3,
+        "sp_gap": 3.8,
+        "c4_gap": 4.82,
+        "c8_gap": 3.8,
         "dual_core_agree": true,
         "sp_tier": "TOO_CLOSE",
         "sp_is_diamond": false,
@@ -16062,8 +16049,8 @@
         "sp_apex_layers": 0,
         "sp_conv_tier": "TEASE",
         "sp_conv_label": "",
-        "sp_win_prob": 0.5351,
-        "sp_ev_pct": 2.15,
+        "sp_win_prob": 0.5407,
+        "sp_ev_pct": 3.23,
         "sp_eb_mean": 0.5238,
         "sp_eb_cap_mult": 0.85,
         "sp_platt_lambda": 0.54,
@@ -16089,8 +16076,8 @@
         "tot_platt_lambda": 0.56,
         "tot_divergence_quarantined": false,
         "k_ml": 0.105,
-        "ml_home_prob": 0.7361,
-        "ml_away_prob": 0.2639,
+        "ml_home_prob": 0.7468,
+        "ml_away_prob": 0.2532,
         "lg_tot": 52.15,
         "smooth_wind_drag": 0.0,
         "heavy_storm": false,
@@ -16101,22 +16088,22 @@
           "has_override": true,
           "optout_baked_in": true,
           "pre_roster_fair_home_c4": -12.92,
-          "post_roster_fair_home_c4": -9.32,
+          "post_roster_fair_home_c4": -11.32,
           "home_qb_delta": 0.0,
           "away_qb_delta": 0.0,
           "home_optout_pts": -4.5,
-          "away_optout_pts": -0.9,
-          "optout_net_home_spread_shift": 3.6,
+          "away_optout_pts": -2.9,
+          "optout_net_home_spread_shift": 1.6,
           "optout_tot_drag": -0.07,
           "home_hc_changed": false,
-          "away_hc_changed": false,
+          "away_hc_changed": true,
           "home_note": "Auto: 5 opt-out/portal (LB/OT/RB/S): Zach Weeks (LB), Solomon Thomas (OT), Harlem Berry (RB), Jhase Thomas (S), Jayce Brown (WR) [RosterWatch]",
-          "away_note": "Auto: 1 opt-out/portal (EDGE): Isaac Terrell (EDGE) [Covers]"
+          "away_note": "Auto: 1 opt-out/portal (EDGE): Isaac Terrell (EDGE) + HC changed [BreakingRSS/Covers]"
         },
         "ncaa_breakdown": {
           "ncaa_regime": "NON_CFP_BOWL",
-          "c4_pure_fair_home": -9.32,
-          "c8_residual_fair_home": -9.77,
+          "c4_pure_fair_home": -11.32,
+          "c8_residual_fair_home": -10.3,
           "l4_form_home_pts": -1.38,
           "low_tot_comp_mult": 1.0,
           "avg_matchup_pace": 67.5,
@@ -16128,9 +16115,9 @@
           "both_unranked": true,
           "talent_prior_home_pts": 1.73,
           "returning_prior_home_pts": 0.09,
-          "verified_roster_home_pts": -3.6,
+          "verified_roster_home_pts": -1.6,
           "qb_inj_home_edge": 0.0,
-          "optout_home_diff": 3.6,
+          "optout_home_diff": 1.6,
           "kicker_home_edge": 0.0,
           "kicker_tot_delta": 0.0,
           "home_kicker_delta": 0.0,
@@ -16172,7 +16159,7 @@
           "trench_only_home_pts": 1.18,
           "st_only_home_pts": -1.5,
           "low_tot_comp_delta_pts": 0.0,
-          "c8_c4_edge_pts": 0.75,
+          "c8_c4_edge_pts": 1.28,
           "c8_talent_pts": 2.14,
           "c8_returning_pts": 0.15,
           "c8_trench_pts": 0.93,
@@ -16195,14 +16182,14 @@
               "anchor_mode": "C8_VEGAS_RESIDUAL",
               "anchor_val": -6.5,
               "primary_core": "C8_RESIDUAL",
-              "fair_home_sp": -9.77,
+              "fair_home_sp": -10.3,
               "vegas_home_sp": -6.5,
               "sign_note": "Positive pts favor HOME (fair_home_sp = anchor_val - sum(items))",
               "items": [
                 {
                   "id": "c8_c4_edge",
                   "label": "Layer-1 C4 Divergence vs Market",
-                  "pts": 0.75,
+                  "pts": 1.28,
                   "group": "base"
                 },
                 {
@@ -16270,7 +16257,7 @@
                 {
                   "id": "verified_roster",
                   "label": "Verified QB / Portal Opt-Outs / Kicker",
-                  "pts": -3.6,
+                  "pts": -1.6,
                   "group": "roster"
                 }
               ]
@@ -16346,7 +16333,7 @@
       "game_id": "NCAA_ISU_LSU_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "LSU",
       "away_team": "ISU",
       "home_full_name": "LSU Tigers",
@@ -16423,7 +16410,7 @@
           "pace_pg": 71.3,
           "epa_scaled_62": true,
           "weather_total_drag": 0.0,
-          "v250_fair_home_spread": -9.77,
+          "v250_fair_home_spread": -10.3,
           "v250_fair_total": 54.1,
           "rating_100": 76.9,
           "power_pts": 13.93,
@@ -16997,32 +16984,34 @@
               "weight": 1.0
             }
           ],
-          "portal_optout_pts": -0.9,
-          "portal_optout_note": "Auto: 1 opt-out/portal (EDGE): Isaac Terrell (EDGE) [Covers]"
+          "portal_optout_pts": -2.9,
+          "hc_changed": true,
+          "coach_roster_verified": false,
+          "portal_optout_note": "Auto: 1 opt-out/portal (EDGE): Isaac Terrell (EDGE) + HC changed [BreakingRSS/Covers]"
         }
       },
       "props_board": [
         {
           "player": "LSU Spread (-6.5) (LSU vs ISU)",
           "market_type": "spread",
-          "model_win_prob": 0.5351,
-          "projected_mean_mu": -9.77,
-          "balls_deep_proj": -9.81,
-          "balls_deep_win_prob": 0.5355,
-          "ev_pct": 2.16,
-          "balls_deep_ev_pct": 2.24,
+          "model_win_prob": 0.5407,
+          "projected_mean_mu": -10.3,
+          "balls_deep_proj": -10.34,
+          "balls_deep_win_prob": 0.5411,
+          "ev_pct": 3.22,
+          "balls_deep_ev_pct": 3.31,
           "key_alt_line": 0.5,
           "key_alt_odds": -265,
           "key_alt_label": "Alt +0.5 (-265)",
           "key_alt_note": "2-Key Buy (#3/#0 -> +0.5)",
           "key_alt_mer": 0.93,
-          "key_alt_win_pct": 75.4,
-          "key_alt_ev_pct": 3.9,
+          "key_alt_win_pct": 76.3,
+          "key_alt_ev_pct": 5.12,
           "bd_alt_label": "Alt -9.5 (+145)",
-          "bd_alt_ev_pct": 24.01,
+          "bd_alt_ev_pct": 26.59,
           "tier2_line": 0.5,
           "tier2_mode": "WONG_7PT",
-          "tier2_label": "[WONG TEASER] +0.5 (7-pt | 75.4% Win | -0.95% 2L EV)",
+          "tier2_label": "[WONG TEASER] +0.5 (7-pt | 76.3% Win | +1.4% 2L EV)",
           "tier2_approved": true,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
@@ -17050,24 +17039,24 @@
         {
           "player": "ISU Spread (+6.5) (ISU @ LSU)",
           "market_type": "spread",
-          "model_win_prob": 0.4649,
-          "projected_mean_mu": 9.77,
-          "balls_deep_proj": 9.81,
-          "balls_deep_win_prob": 0.4645,
-          "ev_pct": -11.25,
-          "balls_deep_ev_pct": -11.33,
+          "model_win_prob": 0.4593,
+          "projected_mean_mu": 10.3,
+          "balls_deep_proj": 10.34,
+          "balls_deep_win_prob": 0.4589,
+          "ev_pct": -12.32,
+          "balls_deep_ev_pct": -12.4,
           "key_alt_line": 10.5,
           "key_alt_odds": -185,
           "key_alt_label": "Alt +10.5 (-185)",
           "key_alt_note": "2-Key Buy (#7/#10 -> +10.5)",
           "key_alt_mer": 1.11,
-          "key_alt_win_pct": 57.4,
-          "key_alt_ev_pct": -11.62,
+          "key_alt_win_pct": 56.3,
+          "key_alt_ev_pct": -13.24,
           "bd_alt_label": "Alt +3.5 (+145)",
-          "bd_alt_ev_pct": -7.63,
+          "bd_alt_ev_pct": -10.04,
           "tier2_line": 12.5,
           "tier2_mode": "WONG_6PT",
-          "tier2_label": "[WONG TEASER] +12.5 (6-pt | 61.3% Win | -31.04% 2L EV)",
+          "tier2_label": "[WONG TEASER] +12.5 (6-pt | 60.3% Win | -33.37% 2L EV)",
           "tier2_approved": false,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
@@ -17150,12 +17139,12 @@
           "anchor_vehicles": [],
           "conv_tier": "TEASE",
           "conv_label": "",
-          "model_win_prob": 0.7361,
-          "projected_mean_mu": -9.77,
-          "balls_deep_proj": -9.81,
-          "balls_deep_win_prob": 0.6858,
-          "ev_pct": 0.09,
-          "balls_deep_ev_pct": -6.75,
+          "model_win_prob": 0.7468,
+          "projected_mean_mu": -10.3,
+          "balls_deep_proj": -10.34,
+          "balls_deep_win_prob": 0.6948,
+          "ev_pct": 1.54,
+          "balls_deep_ev_pct": -5.52,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
@@ -17177,12 +17166,12 @@
           "anchor_vehicles": [],
           "conv_tier": "BOWL_ML_GUARD",
           "conv_label": "[GUARD] Bowl Raw Dog ML Veto (37.9% SU Hist)",
-          "model_win_prob": 0.2639,
-          "projected_mean_mu": 9.77,
-          "balls_deep_proj": 9.81,
-          "balls_deep_win_prob": 0.3142,
-          "ev_pct": -14.24,
-          "balls_deep_ev_pct": 2.11,
+          "model_win_prob": 0.2532,
+          "projected_mean_mu": 10.3,
+          "balls_deep_proj": 10.34,
+          "balls_deep_win_prob": 0.3052,
+          "ev_pct": -17.7,
+          "balls_deep_ev_pct": -0.82,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
@@ -17197,11 +17186,6 @@
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Who's actually suiting up",
-              "text": "LSU has 5 opt-outs/portal exits (LB/OT/RB/S): Zach Weeks (LB), Solomon Thomas (OT), Harlem Berry (RB), Jhase Thomas (S), Jayce Brown (WR) \u2014 already baked into our number (3.6-pt swing).",
-              "tone": "gold"
-            },
-            {
               "tag": "Scoreboard mismatch",
               "text": "Adjusted for schedule, LSU (#15 FBS) puts up 31.3 PPG and allows 19.5 behind Dilin Jones (128 ypg), vs. Iowa State (#63) at 28.9 scored and 27.8 allowed.",
               "tone": "cyan"
@@ -17210,6 +17194,11 @@
               "tag": "Under center",
               "text": "Quarterback duel pits Sam Leavitt (#58) (LSU) against Jaylen Raynor (#56) (Iowa State).",
               "tone": "cyan"
+            },
+            {
+              "tag": "Bowl roster pulse",
+              "text": "LSU has 5 opt-outs/portal exits (LB/OT/RB/S): Zach Weeks (LB), Solomon Thomas (OT), Harlem Berry (RB), Jhase Thomas (S), Jayce Brown (WR) \u2014 already baked into our number (1.6-pt swing).",
+              "tone": "gold"
             }
           ]
         },
@@ -17235,13 +17224,13 @@
           "bullets": [
             {
               "tag": "Price vs. win odds",
-              "text": "We give LSU a 74% shot straight up (~9.8 pts better) vs. the 74% break-even at -278 \u2014 fairly priced by the books.",
+              "text": "We give LSU a 75% shot straight up (~10.3 pts better) vs. the 74% break-even at -278 \u2014 fairly priced by the books.",
               "tone": "cyan"
             },
             {
-              "tag": "Who's actually suiting up",
-              "text": "LSU has 5 opt-outs/portal exits (LB/OT/RB/S): Zach Weeks (LB), Solomon Thomas (OT), Harlem Berry (RB), Jhase Thomas (S), Jayce Brown (WR) \u2014 already baked into our number (3.6-pt swing).",
-              "tone": "gold"
+              "tag": "Scoreboard mismatch",
+              "text": "Adjusted for schedule, LSU (#15 FBS) puts up 31.3 PPG and allows 19.5 behind Dilin Jones (128 ypg), vs. Iowa State (#63) at 28.9 scored and 27.8 allowed.",
+              "tone": "cyan"
             }
           ]
         }
@@ -17250,8 +17239,8 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 56.56,
-          "p_est": 0.5656,
+          "score": 56.98,
+          "p_est": 0.5698,
           "tier": "TEASE",
           "sigs": [
             "SP_GAP_STRONG",
@@ -17630,7 +17619,7 @@
       "game_id": "NFL_KC_LAC_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "LAC",
       "away_team": "KC",
       "home_full_name": "Los Angeles Chargers",
@@ -18614,7 +18603,7 @@
           "model_win_prob_raw": 0.5064
         },
         {
-          "player": "LAC ML (+309) (LAC vs KC)",
+          "player": "LAC ML (+320) (LAC vs KC)",
           "market_type": "moneyline",
           "team": "LAC",
           "is_away_player": false,
@@ -18631,17 +18620,17 @@
           "projected_mean_mu": 7.61,
           "balls_deep_proj": 7.55,
           "balls_deep_win_prob": 0.2579,
-          "ev_pct": 4.82,
-          "balls_deep_ev_pct": 5.47,
+          "ev_pct": 7.64,
+          "balls_deep_ev_pct": 8.31,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": 309,
-          "base_odds_under": -390
+          "base_odds_over": 320,
+          "base_odds_under": -406
         },
         {
-          "player": "KC ML (-390) (KC @ LAC)",
+          "player": "KC ML (-406) (KC @ LAC)",
           "market_type": "moneyline",
           "team": "KC",
           "is_away_player": true,
@@ -18658,14 +18647,14 @@
           "projected_mean_mu": -7.61,
           "balls_deep_proj": -7.55,
           "balls_deep_win_prob": 0.7421,
-          "ev_pct": -6.56,
-          "balls_deep_ev_pct": -6.76,
+          "ev_pct": -7.31,
+          "balls_deep_ev_pct": -7.51,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": -390,
-          "base_odds_under": 309
+          "base_odds_over": -406,
+          "base_odds_under": 320
         }
       ],
       "why_bullets": {
@@ -18712,12 +18701,12 @@
           ]
         },
         "moneyline": {
-          "headline": "Straight-up winner: Kansas City (-390)",
+          "headline": "Straight-up winner: Kansas City (-406)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Price vs. true odds",
-              "text": "We give Kansas City a 74% shot outright (by ~7.6 pts) against a 80% break-even at -390 \u2014 too steep a tax at -390 \u2014 we'd skip paying that vig.",
+              "text": "We give Kansas City a 74% shot outright (by ~7.6 pts) against a 80% break-even at -406 \u2014 too steep a tax at -406 \u2014 we'd skip paying that vig.",
               "tone": "gold"
             },
             {
@@ -19104,7 +19093,7 @@
       "game_id": "NFL_NYG_DAL_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "DAL",
       "away_team": "NYG",
       "home_full_name": "Dallas Cowboys",
@@ -20576,7 +20565,7 @@
       "game_id": "NFL_SEA_CAR_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "CAR",
       "away_team": "SEA",
       "home_full_name": "Carolina Panthers",
@@ -21044,7 +21033,9 @@
           "opp_rz_dvoa": -0.093,
           "lt_or_rb_pass_pro_out": false,
           "is_third_string_qb": false,
-          "injuries_summary": [],
+          "injuries_summary": [
+            "George Holani (RB, INJURED RESERVE)"
+          ],
           "telemetry_source": "v253.6_nfl_bread_butter_breaking_wire_cleared",
           "epa_rank": 5,
           "off_epa_per_play": 0.0387,
@@ -21771,15 +21762,15 @@
         "home": "TB",
         "neutral": false,
         "fair_home_sp": 4.17,
-        "fair_home_b0": 4.0,
+        "fair_home_b0": 4.17,
         "fair_home_c4": 4.17,
         "vegas_home_sp": 4.0,
         "sp_pick": "LAR -4.0",
         "pick_fair": -4.17,
         "sp_gap": 0.17,
-        "b0_gap": 0.0,
+        "b0_gap": 0.17,
         "c4_gap": 0.17,
-        "dual_core_agree": false,
+        "dual_core_agree": true,
         "sp_tier": "TOO_CLOSE",
         "sp_is_diamond": false,
         "sp_is_gold_mine": false,
@@ -21850,7 +21841,7 @@
           "lb_cluster_cliff_pts": 0.0,
           "ol_trench_home_edge": 0.0,
           "def_havoc_home_edge": -0.099,
-          "skill_home_edge": 0.0,
+          "skill_home_edge": -0.169,
           "st_home_edge": 0.19,
           "te_rec_epa_edge": -0.05,
           "presnap_disc_pts": -0.11,
@@ -21892,6 +21883,7 @@
           "home_active_qb": "Baker Mayfield",
           "away_active_qb": "Matthew Stafford",
           "home_txn_notes": [
+            "RB Bucky Irving (-0.17 f=0.38)",
             "LB-ST Josiah Trotter OUT(f=0.62)"
           ],
           "away_txn_notes": [],
@@ -22079,7 +22071,7 @@
       "game_id": "NFL_LAR_TB_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "TB",
       "away_team": "LAR",
       "home_full_name": "Tampa Bay Buccaneers",
@@ -22141,6 +22133,7 @@
           "lt_or_rb_pass_pro_out": false,
           "is_third_string_qb": false,
           "injuries_summary": [
+            "Bucky Irving (RB, OUT)",
             "Josiah Trotter (LB, INJURED RESERVE)"
           ],
           "telemetry_source": "v253.6_nfl_bread_butter_breaking_wire_cleared",
@@ -22229,11 +22222,6 @@
                 "pos": "RB",
                 "name": "Sean Tucker",
                 "meta": "48 ypg"
-              },
-              {
-                "pos": "RB1",
-                "name": "Bucky Irving",
-                "meta": "105 ypg"
               }
             ],
             "ol": [
@@ -22347,44 +22335,18 @@
               "book_props": {}
             },
             {
-              "pos": "RB1",
-              "role": "RB",
-              "name": "Bucky Irving",
-              "gp": 13,
-              "car_pg": 19.0,
-              "rush_yds_pg": 90.0,
-              "tgts_pg": 3.2,
-              "rec_pg": 2.6,
-              "rec_yds_pg": 14.9,
-              "td_pg": 0.92,
-              "carry_share": 0.655,
-              "target_share": 0.105,
-              "var_yds": 2021.5,
-              "l3_yds": 92.3,
-              "fib5_yds": 78.1,
-              "fib5_form_ratio": 0.899,
-              "l5_yds": [
-                97.0,
-                68.0,
-                144.0,
-                85.0,
-                48.0
-              ],
-              "book_props": {}
-            },
-            {
               "pos": "RB2",
               "role": "RB",
               "name": "Sean Tucker",
               "gp": 7,
-              "car_pg": 10.0,
-              "rush_yds_pg": 46.0,
-              "tgts_pg": 1.0,
-              "rec_pg": 0.6,
-              "rec_yds_pg": 1.9,
+              "car_pg": 22.4,
+              "rush_yds_pg": 102.8,
+              "tgts_pg": 1.1,
+              "rec_pg": 0.7,
+              "rec_yds_pg": 2.3,
               "td_pg": 0.71,
-              "carry_share": 0.345,
-              "target_share": 0.033,
+              "carry_share": 0.54,
+              "target_share": 0.038,
               "var_yds": 2194.3,
               "l3_yds": 80.7,
               "fib5_yds": 83.6,
@@ -22396,7 +22358,8 @@
                 93.0,
                 125.0
               ],
-              "book_props": {}
+              "book_props": {},
+              "vacated_boost": true
             },
             {
               "pos": "WR1",
@@ -22405,12 +22368,12 @@
               "gp": 13,
               "car_pg": 0.2,
               "rush_yds_pg": 0.9,
-              "tgts_pg": 7.2,
-              "rec_pg": 4.6,
-              "rec_yds_pg": 44.3,
+              "tgts_pg": 7.8,
+              "rec_pg": 5.0,
+              "rec_yds_pg": 48.2,
               "td_pg": 0.38,
               "carry_share": 0.007,
-              "target_share": 0.237,
+              "target_share": 0.268,
               "var_yds": 570.1,
               "l3_yds": 49.7,
               "fib5_yds": 59.3,
@@ -22422,7 +22385,8 @@
                 21.0,
                 89.0
               ],
-              "book_props": {}
+              "book_props": {},
+              "vacated_boost": true
             },
             {
               "pos": "WR2",
@@ -22431,12 +22395,12 @@
               "gp": 14,
               "car_pg": 0.4,
               "rush_yds_pg": 3.0,
-              "tgts_pg": 4.3,
-              "rec_pg": 3.1,
-              "rec_yds_pg": 27.9,
+              "tgts_pg": 4.7,
+              "rec_pg": 3.4,
+              "rec_yds_pg": 30.4,
               "td_pg": 0.0,
               "carry_share": 0.012,
-              "target_share": 0.142,
+              "target_share": 0.162,
               "var_yds": 235.9,
               "l3_yds": 26.7,
               "fib5_yds": 29.4,
@@ -22448,7 +22412,8 @@
                 0.0,
                 46.0
               ],
-              "book_props": {}
+              "book_props": {},
+              "vacated_boost": true
             },
             {
               "pos": "WR3",
@@ -22457,12 +22422,12 @@
               "gp": 14,
               "car_pg": 0.0,
               "rush_yds_pg": 0.0,
-              "tgts_pg": 4.6,
-              "rec_pg": 2.5,
-              "rec_yds_pg": 33.0,
+              "tgts_pg": 5.0,
+              "rec_pg": 2.7,
+              "rec_yds_pg": 35.9,
               "td_pg": 0.36,
               "carry_share": 0.0,
-              "target_share": 0.152,
+              "target_share": 0.172,
               "var_yds": 484.0,
               "l3_yds": 51.7,
               "fib5_yds": 47.5,
@@ -22474,7 +22439,8 @@
                 29.0,
                 51.0
               ],
-              "book_props": {}
+              "book_props": {},
+              "vacated_boost": true
             },
             {
               "pos": "TE1",
@@ -22483,12 +22449,12 @@
               "gp": 14,
               "car_pg": 0.0,
               "rush_yds_pg": 0.0,
-              "tgts_pg": 4.7,
-              "rec_pg": 3.3,
-              "rec_yds_pg": 32.9,
+              "tgts_pg": 5.1,
+              "rec_pg": 3.6,
+              "rec_yds_pg": 35.8,
               "td_pg": 0.07,
               "carry_share": 0.0,
-              "target_share": 0.155,
+              "target_share": 0.175,
               "var_yds": 440.7,
               "l3_yds": 41.0,
               "fib5_yds": 39.1,
@@ -22500,7 +22466,8 @@
                 32.0,
                 26.0
               ],
-              "book_props": {}
+              "book_props": {},
+              "vacated_boost": true
             },
             {
               "pos": "TE2",
@@ -22509,12 +22476,12 @@
               "gp": 7,
               "car_pg": 0.0,
               "rush_yds_pg": 0.0,
-              "tgts_pg": 1.7,
-              "rec_pg": 1.3,
-              "rec_yds_pg": 14.9,
+              "tgts_pg": 1.9,
+              "rec_pg": 1.4,
+              "rec_yds_pg": 16.2,
               "td_pg": 0.0,
               "carry_share": 0.0,
-              "target_share": 0.056,
+              "target_share": 0.065,
               "var_yds": 225.0,
               "l3_yds": 10.7,
               "fib5_yds": 9.3,
@@ -22526,7 +22493,8 @@
                 4.0,
                 0.0
               ],
-              "book_props": {}
+              "book_props": {},
+              "vacated_boost": true
             }
           ],
           "kicker_delta_pts": 0.0,
@@ -22534,6 +22502,7 @@
           "kicker_note": "",
           "backup_kicker_alert": false,
           "txn_notes": [
+            "RB Bucky Irving (-0.17 f=0.38)",
             "LB-ST Josiah Trotter OUT(f=0.62)"
           ],
           "txn_alert": true
@@ -23200,7 +23169,8 @@
           "tier": "PASS",
           "sigs": [
             "SP_FAV",
-            "SP_SHORT_SPREAD"
+            "SP_SHORT_SPREAD",
+            "SP_DUAL_AGREE"
           ],
           "pos_sigs": 0,
           "eff_floor": 56.5,
@@ -23570,7 +23540,7 @@
       "game_id": "NFL_PIT_TEN_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "TEN",
       "away_team": "PIT",
       "home_full_name": "Tennessee Titans",
@@ -24565,7 +24535,7 @@
           "model_win_prob_raw": 0.5225
         },
         {
-          "player": "TEN ML (+116) (TEN vs PIT)",
+          "player": "TEN ML (+114) (TEN vs PIT)",
           "market_type": "moneyline",
           "team": "TEN",
           "is_away_player": false,
@@ -24582,17 +24552,17 @@
           "projected_mean_mu": 1.97,
           "balls_deep_proj": 1.9,
           "balls_deep_win_prob": 0.4339,
-          "ev_pct": -6.8,
-          "balls_deep_ev_pct": -6.28,
+          "ev_pct": -7.66,
+          "balls_deep_ev_pct": -7.15,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": 116,
-          "base_odds_under": -138
+          "base_odds_over": 114,
+          "base_odds_under": -135
         },
         {
-          "player": "PIT ML (-138) (PIT @ TEN)",
+          "player": "PIT ML (-135) (PIT @ TEN)",
           "market_type": "moneyline",
           "team": "PIT",
           "is_away_player": true,
@@ -24609,14 +24579,14 @@
           "projected_mean_mu": -1.97,
           "balls_deep_proj": -1.9,
           "balls_deep_win_prob": 0.5661,
-          "ev_pct": -1.95,
-          "balls_deep_ev_pct": -2.37,
+          "ev_pct": -1.04,
+          "balls_deep_ev_pct": -1.45,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": -138,
-          "base_odds_under": 116
+          "base_odds_over": -135,
+          "base_odds_under": 114
         }
       ],
       "why_bullets": {
@@ -24663,12 +24633,12 @@
           ]
         },
         "moneyline": {
-          "headline": "Straight-up winner: Pittsburgh (-138)",
+          "headline": "Straight-up winner: Pittsburgh (-135)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Price vs. true odds",
-              "text": "We give Pittsburgh a 57% shot outright (by ~2.0 pts) against a 58% break-even at -138 \u2014 right in the sportsbook's pocket.",
+              "text": "We give Pittsburgh a 57% shot outright (by ~2.0 pts) against a 57% break-even at -135 \u2014 right in the sportsbook's pocket.",
               "tone": "cyan"
             },
             {
@@ -24722,7 +24692,7 @@
       "steam_against_home_pts": -0.5,
       "is_non_cfp_bowl": false,
       "bowl_dog_guard_note": "",
-      "spread_divergence_pts": 0.05,
+      "spread_divergence_pts": 0.7,
       "divergence_alert": false,
       "top25_spread_quarantined": false,
       "neutral_site": false,
@@ -24749,16 +24719,16 @@
         "away": "MIN",
         "home": "NYJ",
         "neutral": false,
-        "fair_home_sp": 4.05,
+        "fair_home_sp": 3.3,
         "fair_home_b0": 4.55,
-        "fair_home_c4": 4.05,
+        "fair_home_c4": 3.3,
         "vegas_home_sp": 4.0,
-        "sp_pick": "MIN -4.0",
-        "pick_fair": -4.05,
-        "sp_gap": 0.05,
+        "sp_pick": "NYJ +4.0",
+        "pick_fair": 3.3,
+        "sp_gap": 0.7,
         "b0_gap": 0.55,
-        "c4_gap": 0.05,
-        "dual_core_agree": true,
+        "c4_gap": 0.7,
+        "dual_core_agree": false,
         "sp_tier": "TOO_CLOSE",
         "sp_is_diamond": false,
         "sp_is_gold_mine": false,
@@ -24772,8 +24742,8 @@
         "sp_apex_layers": 0,
         "sp_conv_tier": "TEASE",
         "sp_conv_label": "",
-        "sp_win_prob": 0.501,
-        "sp_ev_pct": -4.36,
+        "sp_win_prob": 0.5133,
+        "sp_ev_pct": -2.0,
         "sp_eb_mean": 0.5232,
         "sp_eb_cap_mult": 1.0,
         "sp_platt_lambda": 0.592,
@@ -24798,8 +24768,8 @@
         "tot_platt_lambda": 0.532,
         "tot_divergence_quarantined": false,
         "k_ml": 0.14,
-        "ml_home_prob": 0.3619,
-        "ml_away_prob": 0.6381,
+        "ml_home_prob": 0.3865,
+        "ml_away_prob": 0.6135,
         "layer2_alt_max_odds": {
           "onto_3": -137,
           "through_3": -162,
@@ -24812,9 +24782,9 @@
         "rest_diff": -1,
         "short_week_flag": 0,
         "lg_tot": 45.67,
-        "smooth_wind_drag": -0.09,
+        "smooth_wind_drag": -0.55,
         "heavy_storm": false,
-        "wx_tag": "45F/8mph",
+        "wx_tag": "40F/10mph",
         "unit_breakdown": {
           "nfl_regime": "R3_STRETCH",
           "wr_te_rb_vs_sec_pts": 0.17,
@@ -24833,12 +24803,12 @@
           "st_home_edge": -0.0,
           "te_rec_epa_edge": 0.06,
           "presnap_disc_pts": -0.06,
-          "dome_cold_edge_pts": 0.0,
-          "c4_v253_overlay_pts": -0.005,
+          "dome_cold_edge_pts": 0.75,
+          "c4_v253_overlay_pts": 0.745,
           "has_roster_cliff": false,
           "is_short_spread": true,
-          "sp_win_prob_raw": 0.5016,
-          "sp_win_prob_platt": 0.501,
+          "sp_win_prob_raw": 0.5225,
+          "sp_win_prob_platt": 0.5133,
           "sp_eb_mean": 0.5232,
           "sp_eb_cap_mult": 1.0,
           "phi_ol_tot": -0.271,
@@ -24876,7 +24846,7 @@
           "away_txn_notes": [],
           "home_txn_alert": true,
           "away_txn_alert": false,
-          "net_home_edge": -0.05,
+          "net_home_edge": 0.7,
           "sp_is_diamond": false,
           "tot_is_diamond": false,
           "sp_is_gold_mine": false,
@@ -24925,7 +24895,7 @@
           "tot_sc_dev_pts": -3.29,
           "tot_sr_dev_pts": 0.51,
           "tot_pace_adj_pts": -0.52,
-          "tot_wx_drag_pts": -0.09,
+          "tot_wx_drag_pts": -0.55,
           "tot_delta_l1": 0.54,
           "tot_trigger_clamp_pts": 0.0,
           "signal_breakdown": {
@@ -24933,7 +24903,7 @@
               "anchor_mode": "VEGAS_RESIDUAL",
               "anchor_val": 4.0,
               "primary_core": "C4_V253",
-              "fair_home_sp": 4.05,
+              "fair_home_sp": 3.3,
               "vegas_home_sp": 4.0,
               "sign_note": "Positive pts favor HOME (subtracted from anchor to yield fair_home_sp; Playoffs anchor=0 - sum)",
               "items": [
@@ -24964,7 +24934,7 @@
                 {
                   "id": "overlay",
                   "label": "ST / TE / Pre-Snap / Dome-Cold",
-                  "pts": -0.01,
+                  "pts": 0.74,
                   "group": "overlay"
                 },
                 {
@@ -25058,7 +25028,7 @@
       "game_id": "NFL_MIN_NYJ_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "NYJ",
       "away_team": "MIN",
       "home_full_name": "New York Jets",
@@ -25068,12 +25038,12 @@
       "expected_plays": 120,
       "hfa_base": 1.9416110252,
       "environmental_payload": {
-        "temperature_f": 44.6,
-        "wind_mph": 7.7,
-        "wind_gusts_mph": 7.7,
-        "eff_wind_mph": 7.7,
+        "temperature_f": 40.3,
+        "wind_mph": 9.7,
+        "wind_gusts_mph": 13.2,
+        "eff_wind_mph": 10.4,
         "shelter_mult": 1.0,
-        "pressure_hpa": 1013.01,
+        "pressure_hpa": 1022.75,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
@@ -25082,20 +25052,20 @@
         "is_dome": false,
         "heavy_storm": false,
         "elevation_m": 2,
-        "smooth_wind_drag": -0.09,
+        "smooth_wind_drag": -0.55,
         "weather_source": "NWS+OpenMeteo (65/35)",
         "heavy_storm_diamond_eligible": false,
         "weather_crosscheck": {
           "primary": "NWS+OpenMeteo",
           "nws_weight_pct": 65,
           "nws_temp_f": 39.6,
-          "om_temp_f": 54.0,
+          "om_temp_f": 41.5,
           "nws_wind_mph": 8.4,
-          "om_wind_mph": 6.5,
+          "om_wind_mph": 12.0,
           "nws_pop_pct": 2,
           "nws_short": "Sunny",
-          "temp_diff_f": 14.4,
-          "wind_diff_mph": 1.9,
+          "temp_diff_f": 1.9,
+          "wind_diff_mph": 3.6,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
         "neutral_site": false
@@ -25131,8 +25101,8 @@
           "adj_def_ppg": 22.07,
           "pace_pg": 60.8,
           "epa_scaled_62": true,
-          "weather_total_drag": -0.09,
-          "v250_fair_home_spread": 4.05,
+          "weather_total_drag": -0.55,
+          "v250_fair_home_spread": 3.3,
           "v250_fair_total": 39.0,
           "rating_100": 53.5,
           "power_pts": 0.616,
@@ -25923,24 +25893,24 @@
         {
           "player": "NYJ Spread (+4.0) (NYJ vs MIN)",
           "market_type": "spread",
-          "model_win_prob": 0.499,
-          "projected_mean_mu": 4.05,
-          "balls_deep_proj": 4.05,
-          "balls_deep_win_prob": 0.499,
-          "ev_pct": -4.74,
-          "balls_deep_ev_pct": -4.74,
+          "model_win_prob": 0.5133,
+          "projected_mean_mu": 3.3,
+          "balls_deep_proj": 2.44,
+          "balls_deep_win_prob": 0.5297,
+          "ev_pct": -2.01,
+          "balls_deep_ev_pct": 1.12,
           "key_alt_line": 10.5,
           "key_alt_odds": -265,
           "key_alt_label": "Alt +10.5 (-265)",
           "key_alt_note": "2-Key Buy (#7/#10 -> +10.5)",
-          "key_alt_mer": 1.28,
-          "key_alt_win_pct": 75.6,
-          "key_alt_ev_pct": 4.19,
+          "key_alt_mer": 1.23,
+          "key_alt_win_pct": 79.8,
+          "key_alt_ev_pct": 9.97,
           "bd_alt_label": "Alt +1.5 (+145)",
-          "bd_alt_ev_pct": 2.57,
+          "bd_alt_ev_pct": 15.1,
           "tier2_line": 11.0,
           "tier2_mode": "WONG_7PT",
-          "tier2_label": "[WONG TEASER] +11.0 (7-pt | 77.0% Win | +3.18% 2L EV)",
+          "tier2_label": "[WONG TEASER] +11.0 (7-pt | 81.1% Win | +14.4% 2L EV)",
           "tier2_approved": true,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
@@ -25953,7 +25923,7 @@
           "apex_label": "",
           "apex_meta": null,
           "apex_layers": 0,
-          "conv_tier": "",
+          "conv_tier": "TEASE",
           "conv_label": "",
           "eb_stake_cap": 1.0,
           "divergence_quarantined": false,
@@ -25968,25 +25938,25 @@
         {
           "player": "MIN Spread (-4.0) (MIN @ NYJ)",
           "market_type": "spread",
-          "model_win_prob": 0.501,
-          "projected_mean_mu": -4.05,
-          "balls_deep_proj": -4.05,
-          "balls_deep_win_prob": 0.501,
-          "ev_pct": -4.35,
-          "balls_deep_ev_pct": -4.35,
+          "model_win_prob": 0.4867,
+          "projected_mean_mu": -3.3,
+          "balls_deep_proj": -2.44,
+          "balls_deep_win_prob": 0.4703,
+          "ev_pct": -7.08,
+          "balls_deep_ev_pct": -10.21,
           "key_alt_line": 0.5,
           "key_alt_odds": -210,
           "key_alt_label": "Alt +0.5 (-210)",
           "key_alt_note": "2-Key Buy (#3/#0 -> +0.5)",
-          "key_alt_mer": 1.31,
-          "key_alt_win_pct": 70.2,
-          "key_alt_ev_pct": 3.69,
+          "key_alt_mer": 1.33,
+          "key_alt_win_pct": 65.4,
+          "key_alt_ev_pct": -3.53,
           "bd_alt_label": "Alt -6.5 (+145)",
-          "bd_alt_ev_pct": 3.34,
+          "bd_alt_ev_pct": -8.81,
           "tier2_line": 2.0,
           "tier2_mode": "WONG_6PT",
-          "tier2_label": "[WONG TEASER] +2.0 (6-pt | 74.5% Win | +1.88% 2L EV)",
-          "tier2_approved": true,
+          "tier2_label": "[WONG TEASER] +2.0 (6-pt | 69.9% Win | -10.38% 2L EV)",
+          "tier2_approved": false,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_gold_mine": false,
@@ -25998,7 +25968,7 @@
           "apex_label": "",
           "apex_meta": null,
           "apex_layers": 0,
-          "conv_tier": "TEASE",
+          "conv_tier": "",
           "conv_label": "",
           "eb_stake_cap": 1.0,
           "divergence_quarantined": false,
@@ -26068,12 +26038,12 @@
           "anchor_vehicles": [],
           "conv_tier": "TEASE",
           "conv_label": "",
-          "model_win_prob": 0.3619,
-          "projected_mean_mu": 4.05,
-          "balls_deep_proj": 4.05,
-          "balls_deep_win_prob": 0.3619,
-          "ev_pct": -3.0,
-          "balls_deep_ev_pct": -3.0,
+          "model_win_prob": 0.3865,
+          "projected_mean_mu": 3.3,
+          "balls_deep_proj": 2.44,
+          "balls_deep_win_prob": 0.4154,
+          "ev_pct": 3.59,
+          "balls_deep_ev_pct": 11.33,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
@@ -26095,12 +26065,12 @@
           "anchor_vehicles": [],
           "conv_tier": "TEASE",
           "conv_label": "",
-          "model_win_prob": 0.6381,
-          "projected_mean_mu": -4.05,
-          "balls_deep_proj": -4.05,
-          "balls_deep_win_prob": 0.6381,
-          "ev_pct": -4.45,
-          "balls_deep_ev_pct": -4.45,
+          "model_win_prob": 0.6135,
+          "projected_mean_mu": -3.3,
+          "balls_deep_proj": -2.44,
+          "balls_deep_win_prob": 0.5846,
+          "ev_pct": -8.13,
+          "balls_deep_ev_pct": -12.46,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
@@ -26111,17 +26081,22 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Vegas nailed this one \u2014 tiny nod to Minnesota -4.0",
+          "headline": "Vegas nailed this one \u2014 tiny nod to the Jets +4.0",
           "mode": "pick",
           "bullets": [
             {
-              "tag": "Resume check",
-              "text": "Schedule-adjusted, Minnesota puts up 19.6 PPG while allowing 17.6 \u2014 powered by Justin Jefferson (74 ypg), compared to the Jets at 22.7 scored and 22.1 allowed.",
+              "tag": "Dome squad in the cold",
+              "text": "Minnesota leaves indoor turf to step straight into cold, windy football (+0.8 pts on our card).",
+              "tone": "emerald"
+            },
+            {
+              "tag": "Too many points",
+              "text": "Minnesota carries the heavier resume (19.6 for / 17.6 allowed), just not by 4.0 pts; the Jets (22.7 / 22.1) \u2014 powered by Braelon Allen (80 ypg) can hang inside this number.",
               "tone": "cyan"
             },
             {
               "tag": "Quarterback duel",
-              "text": "Backing Kirk Cousins (#18) opposite Cade Klubnik (#26).",
+              "text": "Backing Cade Klubnik (#26) opposite Kirk Cousins (#18).",
               "tone": "neutral"
             }
           ]
@@ -26136,9 +26111,9 @@
               "tone": "cyan"
             },
             {
-              "tag": "Open playbook weather",
-              "text": "Comfortable 45\u00b0F with barely a breeze (8 mph) \u2014 full playbook open for both offenses.",
-              "tone": "neutral"
+              "tag": "Cold & dense air",
+              "text": "Brisk 40\u00b0F with 10 mph wind \u2014 heavy cold air trims ball flight and kicking distance (~0.6 pts of drag).",
+              "tone": "cyan"
             },
             {
               "tag": "Chain-moving pulse",
@@ -26153,13 +26128,13 @@
           "bullets": [
             {
               "tag": "Price vs. true odds",
-              "text": "We give Minnesota a 64% shot outright (by ~4.0 pts) against a 67% break-even at -201 \u2014 right in the sportsbook's pocket.",
-              "tone": "cyan"
+              "text": "We give Minnesota a 61% shot outright (by ~3.3 pts) against a 67% break-even at -201 \u2014 too steep a tax at -201 \u2014 we'd skip paying that vig.",
+              "tone": "gold"
             },
             {
-              "tag": "Resume check",
-              "text": "Schedule-adjusted, Minnesota puts up 19.6 PPG while allowing 17.6 \u2014 powered by Justin Jefferson (74 ypg), compared to the Jets at 22.7 scored and 22.1 allowed.",
-              "tone": "cyan"
+              "tag": "Dome squad in the cold",
+              "text": "Minnesota leaves indoor turf to step straight into cold, windy football (+0.8 pts on our card).",
+              "tone": "emerald"
             }
           ]
         }
@@ -26172,9 +26147,8 @@
           "p_est": 0.5,
           "tier": "PASS",
           "sigs": [
-            "SP_FAV",
-            "SP_SHORT_SPREAD",
-            "SP_DUAL_AGREE"
+            "SP_DOG",
+            "SP_SHORT_SPREAD"
           ],
           "pos_sigs": 0,
           "eff_floor": 56.5,
@@ -26298,7 +26272,7 @@
         "lg_tot": 45.67,
         "smooth_wind_drag": 0.0,
         "heavy_storm": false,
-        "wx_tag": "67F/6mph",
+        "wx_tag": "74F/6mph",
         "unit_breakdown": {
           "nfl_regime": "R3_STRETCH",
           "wr_te_rb_vs_sec_pts": 0.15,
@@ -26542,7 +26516,7 @@
       "game_id": "NFL_BUF_MIA_2026_W18",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "MIA",
       "away_team": "BUF",
       "home_full_name": "Miami Dolphins",
@@ -26552,12 +26526,12 @@
       "expected_plays": 120,
       "hfa_base": 1.9416110252,
       "environmental_payload": {
-        "temperature_f": 67.4,
-        "wind_mph": 7.5,
-        "wind_gusts_mph": 7.5,
-        "eff_wind_mph": 5.6,
+        "temperature_f": 73.5,
+        "wind_mph": 8.3,
+        "wind_gusts_mph": 8.3,
+        "eff_wind_mph": 6.2,
         "shelter_mult": 0.75,
-        "pressure_hpa": 1012.89,
+        "pressure_hpa": 1018.09,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
@@ -26573,13 +26547,13 @@
           "primary": "NWS+OpenMeteo",
           "nws_weight_pct": 65,
           "nws_temp_f": 74.6,
-          "om_temp_f": 54.0,
+          "om_temp_f": 71.6,
           "nws_wind_mph": 8.0,
-          "om_wind_mph": 6.5,
+          "om_wind_mph": 8.9,
           "nws_pop_pct": 1,
           "nws_short": "Sunny",
-          "temp_diff_f": 20.6,
-          "wind_diff_mph": 1.5,
+          "temp_diff_f": 3.0,
+          "wind_diff_mph": 0.9,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
         "neutral_site": false
@@ -27615,7 +27589,7 @@
             },
             {
               "tag": "Open playbook weather",
-              "text": "Clean outdoor track (67\u00b0F and light 6 mph air), so nobody gets a weather excuse here.",
+              "text": "Clean outdoor track (74\u00b0F and light 6 mph air), so nobody gets a weather excuse here.",
               "tone": "neutral"
             },
             {
@@ -28032,7 +28006,7 @@
       "game_id": "NFL_NO_ATL_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "ATL",
       "away_team": "NO",
       "home_full_name": "Atlanta Falcons",
@@ -29516,7 +29490,7 @@
       "game_id": "NFL_IND_CLE_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "CLE",
       "away_team": "IND",
       "home_full_name": "Cleveland Browns",
@@ -30725,9 +30699,9 @@
         "sp_platt_lambda": 0.592,
         "divergence_quarantined": false,
         "w17_18_rest_guard": true,
-        "fair_tot": 46.2,
-        "vegas_tot": 46.5,
-        "tot_pick": "U 46.5",
+        "fair_tot": 47.2,
+        "vegas_tot": 47.5,
+        "tot_pick": "U 47.5",
         "tot_tier": "TOO_CLOSE",
         "tot_is_diamond": false,
         "tot_is_apex_stack": false,
@@ -30866,7 +30840,7 @@
           "skeleton_core_pts": -0.14,
           "v253_spread_inj_pts": 0.0,
           "tot_anchor_mode": "TM2_VEGAS_RESIDUAL",
-          "tot_anchor_val": 46.5,
+          "tot_anchor_val": 47.5,
           "tot_wind_only_res": 0.0,
           "tot_ext_high_res": -0.0,
           "tot_qb_delta": 0.0,
@@ -30931,9 +30905,9 @@
             },
             "total": {
               "anchor_mode": "TM2_VEGAS_RESIDUAL",
-              "anchor_val": 46.5,
-              "fair_tot": 46.2,
-              "vegas_tot": 46.5,
+              "anchor_val": 47.5,
+              "fair_tot": 47.2,
+              "vegas_tot": 47.5,
               "sign_note": "Positive pts push fair_tot OVER anchor_val (anchor_val + sum == fair_tot)",
               "items": [
                 {
@@ -31008,7 +30982,7 @@
       "game_id": "NFL_LV_ARI_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "ARI",
       "away_team": "LV",
       "home_full_name": "Arizona Cardinals",
@@ -31066,7 +31040,7 @@
           "epa_scaled_62": true,
           "weather_total_drag": 0.85,
           "v250_fair_home_spread": 7.12,
-          "v250_fair_total": 46.2,
+          "v250_fair_total": 47.2,
           "rating_100": 11.1,
           "power_pts": -9.581,
           "o_sr": -0.0204,
@@ -31946,24 +31920,24 @@
           "alt_odds_over": 145
         },
         {
-          "player": "LV@ARI Total (U 46.5) (LV @ ARI)",
+          "player": "LV@ARI Total (U 47.5) (LV @ ARI)",
           "market_type": "total",
           "direction": "U",
           "tip_direction": "U",
           "model_win_prob": 0.5051,
-          "projected_mean_mu": 46.2,
-          "balls_deep_proj": 46.2,
+          "projected_mean_mu": 47.2,
+          "balls_deep_proj": 47.2,
           "balls_deep_win_prob": 0.5051,
           "ev_pct": -3.56,
           "balls_deep_ev_pct": -3.56,
           "total_regime": "TIP_ALIGNED_SAFE",
-          "key_alt_line": 50.5,
+          "key_alt_line": 51.5,
           "key_alt_dir": "U",
           "key_alt_odds": -175,
-          "key_alt_label": "Alt U 50.5 (-175)",
+          "key_alt_label": "Alt U 51.5 (-175)",
           "key_alt_win_pct": 63.5,
           "key_alt_ev_pct": -0.22,
-          "bd_alt_label": "Alt U 43.5 (+155)",
+          "bd_alt_label": "Alt U 44.5 (+155)",
           "bd_alt_ev_pct": 5.56,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
@@ -31982,15 +31956,15 @@
           "divergence_quarantined": false,
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
-          "base_line": 46.5,
+          "base_line": 47.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
-          "alt_line": 43.0,
+          "alt_line": 44.0,
           "alt_odds_over": 155,
           "model_win_prob_raw": 0.5097
         },
         {
-          "player": "ARI ML (+216) (ARI vs LV)",
+          "player": "ARI ML (+220) (ARI vs LV)",
           "market_type": "moneyline",
           "team": "ARI",
           "is_away_player": false,
@@ -32007,17 +31981,17 @@
           "projected_mean_mu": 7.12,
           "balls_deep_proj": 7.03,
           "balls_deep_win_prob": 0.2721,
-          "ev_pct": -14.82,
-          "balls_deep_ev_pct": -14.03,
+          "ev_pct": -13.74,
+          "balls_deep_ev_pct": -12.94,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": 216,
-          "base_odds_under": -263
+          "base_odds_over": 220,
+          "base_odds_under": -268
         },
         {
-          "player": "LV ML (-263) (LV @ ARI)",
+          "player": "LV ML (-268) (LV @ ARI)",
           "market_type": "moneyline",
           "team": "LV",
           "is_away_player": true,
@@ -32034,14 +32008,14 @@
           "projected_mean_mu": -7.12,
           "balls_deep_proj": -7.03,
           "balls_deep_win_prob": 0.7279,
-          "ev_pct": 0.82,
-          "balls_deep_ev_pct": 0.47,
+          "ev_pct": 0.3,
+          "balls_deep_ev_pct": -0.04,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": -263,
-          "base_odds_under": 216
+          "base_odds_over": -268,
+          "base_odds_under": 220
         }
       ],
       "why_bullets": {
@@ -32067,12 +32041,12 @@
           ]
         },
         "total": {
-          "headline": "Dead-on the 46.5 total \u2014 zero daylight",
+          "headline": "Dead-on the 47.5 total \u2014 zero daylight",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Points on the board",
-              "text": "Our projection (46.2) sits dead-on the posted 46.5. Las Vegas (23.2 PPG) and Arizona (20.1 PPG) meet defenses yielding 27.1 and 29.6 at a balanced clip (~62 plays each).",
+              "text": "Our projection (47.2) sits dead-on the posted 47.5. Las Vegas (23.2 PPG) and Arizona (20.1 PPG) meet defenses yielding 27.1 and 29.6 at a balanced clip (~62 plays each).",
               "tone": "cyan"
             },
             {
@@ -32088,12 +32062,12 @@
           ]
         },
         "moneyline": {
-          "headline": "Straight-up winner: Las Vegas (-263)",
+          "headline": "Straight-up winner: Las Vegas (-268)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Price vs. true odds",
-              "text": "We give Las Vegas a 73% shot outright (by ~7.1 pts) against a 72% break-even at -263 \u2014 right in the sportsbook's pocket.",
+              "text": "We give Las Vegas a 73% shot outright (by ~7.1 pts) against a 73% break-even at -268 \u2014 right in the sportsbook's pocket.",
               "tone": "cyan"
             },
             {
@@ -32482,7 +32456,7 @@
       "game_id": "NFL_DET_CHI_2026_W18",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "CHI",
       "away_team": "DET",
       "home_full_name": "Chicago Bears",
@@ -33477,7 +33451,7 @@
           "alt_odds_over": 155
         },
         {
-          "player": "CHI ML (-235) (CHI vs DET)",
+          "player": "CHI ML (-234) (CHI vs DET)",
           "market_type": "moneyline",
           "team": "CHI",
           "is_away_player": false,
@@ -33494,17 +33468,17 @@
           "projected_mean_mu": -7.75,
           "balls_deep_proj": -7.09,
           "balls_deep_win_prob": 0.7296,
-          "ev_pct": 6.55,
-          "balls_deep_ev_pct": 4.01,
+          "ev_pct": 6.69,
+          "balls_deep_ev_pct": 4.14,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": -235,
-          "base_odds_under": 195
+          "base_odds_over": -234,
+          "base_odds_under": 194
         },
         {
-          "player": "DET ML (+195) (DET @ CHI)",
+          "player": "DET ML (+194) (DET @ CHI)",
           "market_type": "moneyline",
           "team": "DET",
           "is_away_player": true,
@@ -33521,14 +33495,14 @@
           "projected_mean_mu": 7.75,
           "balls_deep_proj": 7.09,
           "balls_deep_win_prob": 0.2704,
-          "ev_pct": -25.49,
-          "balls_deep_ev_pct": -20.23,
+          "ev_pct": -25.75,
+          "balls_deep_ev_pct": -20.5,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": 195,
-          "base_odds_under": -235
+          "base_odds_over": 194,
+          "base_odds_under": -234
         }
       ],
       "why_bullets": {
@@ -33575,12 +33549,12 @@
           ]
         },
         "moneyline": {
-          "headline": "Straight-up winner: Chicago (-235)",
+          "headline": "Straight-up winner: Chicago (-234)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Price vs. true odds",
-              "text": "We give Chicago a 75% shot outright (by ~7.8 pts) against a 70% break-even at -235 \u2014 real plus-EV value on the ticket.",
+              "text": "We give Chicago a 75% shot outright (by ~7.8 pts) against a 70% break-even at -234 \u2014 real plus-EV value on the ticket.",
               "tone": "emerald"
             },
             {
@@ -33803,11 +33777,9 @@
           "home_active_qb": "Brock Purdy",
           "away_active_qb": "Tanner McKee",
           "home_txn_notes": [],
-          "away_txn_notes": [
-            "QB1 Tanner McKee CLEARED/expected to play [BreakingRSS]"
-          ],
+          "away_txn_notes": [],
           "home_txn_alert": false,
-          "away_txn_alert": true,
+          "away_txn_alert": false,
           "net_home_edge": -1.26,
           "sp_is_diamond": false,
           "tot_is_diamond": false,
@@ -33986,7 +33958,7 @@
       "game_id": "NFL_PHI_SF_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "SF",
       "away_team": "PHI",
       "home_full_name": "San Francisco 49ers",
@@ -34841,10 +34813,8 @@
           "kicker_tot_delta_pts": 0.0,
           "kicker_note": "",
           "backup_kicker_alert": false,
-          "txn_notes": [
-            "QB1 Tanner McKee CLEARED/expected to play [BreakingRSS]"
-          ],
-          "txn_alert": true
+          "txn_notes": [],
+          "txn_alert": false
         }
       },
       "props_board": [
@@ -34983,7 +34953,7 @@
           "model_win_prob_raw": 0.5161
         },
         {
-          "player": "SF ML (-1800) (SF vs PHI)",
+          "player": "SF ML (-1780) (SF vs PHI)",
           "market_type": "moneyline",
           "team": "SF",
           "is_away_player": false,
@@ -35000,13 +34970,13 @@
           "projected_mean_mu": -15.24,
           "balls_deep_proj": -15.31,
           "balls_deep_win_prob": 0.8951,
-          "ev_pct": -5.62,
-          "balls_deep_ev_pct": -5.52,
+          "ev_pct": -5.56,
+          "balls_deep_ev_pct": -5.47,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": -1800,
+          "base_odds_over": -1780,
           "base_odds_under": 970
         },
         {
@@ -35034,7 +35004,7 @@
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
           "base_odds_over": 970,
-          "base_odds_under": -1800
+          "base_odds_under": -1780
         }
       ],
       "why_bullets": {
@@ -35081,12 +35051,12 @@
           ]
         },
         "moneyline": {
-          "headline": "Straight-up winner: San Francisco (-1800)",
+          "headline": "Straight-up winner: San Francisco (-1780)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Price vs. true odds",
-              "text": "We give San Francisco a 89% shot outright (by ~15.2 pts) against a 95% break-even at -1800 \u2014 too steep a tax at -1800 \u2014 we'd skip paying that vig.",
+              "text": "We give San Francisco a 89% shot outright (by ~15.2 pts) against a 95% break-even at -1780 \u2014 too steep a tax at -1780 \u2014 we'd skip paying that vig.",
               "tone": "gold"
             },
             {
@@ -35483,7 +35453,7 @@
       "game_id": "NFL_DEN_NE_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "NE",
       "away_team": "DEN",
       "home_full_name": "New England Patriots",
@@ -36977,7 +36947,7 @@
       "game_id": "NFL_HOU_GB_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2026-12-31T02:32:20Z",
+      "locked_at_utc": "2026-12-31T03:32:17Z",
       "home_team": "GB",
       "away_team": "HOU",
       "home_full_name": "Green Bay Packers",
@@ -40134,9 +40104,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -5247.67,
+          "lock_delta_min": -5187.72,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 120,
@@ -40222,7 +40192,7 @@
             "lg_tot": 45.67,
             "smooth_wind_drag": 0.0,
             "heavy_storm": false,
-            "wx_tag": "67F/6mph",
+            "wx_tag": "74F/6mph",
             "unit_breakdown": {
               "nfl_regime": "R3_STRETCH",
               "wr_te_rb_vs_sec_pts": 0.15,
@@ -40465,12 +40435,12 @@
             "pick_home": false
           },
           "environmental_payload": {
-            "temperature_f": 67.4,
-            "wind_mph": 7.5,
-            "wind_gusts_mph": 7.5,
-            "eff_wind_mph": 5.6,
+            "temperature_f": 73.5,
+            "wind_mph": 8.3,
+            "wind_gusts_mph": 8.3,
+            "eff_wind_mph": 6.2,
             "shelter_mult": 0.75,
-            "pressure_hpa": 1012.89,
+            "pressure_hpa": 1018.09,
             "precipitation": 0.0,
             "rain": 0.0,
             "snowfall": 0.0,
@@ -40486,13 +40456,13 @@
               "primary": "NWS+OpenMeteo",
               "nws_weight_pct": 65,
               "nws_temp_f": 74.6,
-              "om_temp_f": 54.0,
+              "om_temp_f": 71.6,
               "nws_wind_mph": 8.0,
-              "om_wind_mph": 6.5,
+              "om_wind_mph": 8.9,
               "nws_pop_pct": 1,
               "nws_short": "Sunny",
-              "temp_diff_f": 20.6,
-              "wind_diff_mph": 1.5,
+              "temp_diff_f": 3.0,
+              "wind_diff_mph": 0.9,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
             "neutral_site": false
@@ -41061,7 +41031,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -5247.67,
+        "lock_delta_min": -5187.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873161"
@@ -48529,15 +48499,15 @@
         },
         "engine_version": "v253.6_nfl_bread_butter_breaking_wire_cleared",
         "ml_record": {
-          "pick_label": "CHI ML (-235) (CHI vs DET)",
+          "pick_label": "CHI ML (-234) (CHI vs DET)",
           "pick_team": "CHI",
-          "ml_odds": -235,
+          "ml_odds": -234,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 74.74,
-          "tip_ev_pct": 6.55,
+          "tip_ev_pct": 6.69,
           "balls_deep_win_pct": 72.96,
-          "balls_deep_ev_pct": 4.01,
+          "balls_deep_ev_pct": 4.14,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_fav_anchor": false,
@@ -48549,9 +48519,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -5452.67,
+          "lock_delta_min": -5392.72,
           "kickoff_local_hour": 15,
           "hfa_base": 1.9416110252,
           "expected_plays": 126,
@@ -48559,8 +48529,8 @@
           "vegas_total_line": 50.5,
           "opening_home_spread": -3.5,
           "opening_total": 51.5,
-          "home_ml_odds": -235,
-          "away_ml_odds": 195,
+          "home_ml_odds": -234,
+          "away_ml_odds": 194,
           "spread_divergence_pts": 1.75,
           "divergence_alert": false,
           "v250_model": {
@@ -49477,7 +49447,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -5452.67,
+        "lock_delta_min": -5392.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873169"
@@ -86266,9 +86236,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -867.67,
+          "lock_delta_min": -807.72,
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 131,
@@ -86341,7 +86311,7 @@
             "ml_home_prob": 0.5265,
             "ml_away_prob": 0.4735,
             "lg_tot": 52.15,
-            "smooth_wind_drag": -0.22,
+            "smooth_wind_drag": -0.24,
             "heavy_storm": false,
             "wx_tag": "60F/9mph",
             "elev_1q_signal": "Z6 NEUTRAL ASCENT (Net +1017ft): 2H Hypoxia Edge",
@@ -86360,7 +86330,7 @@
               "home_hc_changed": false,
               "away_hc_changed": true,
               "home_note": "Auto: 2 opt-out/portal (CB/WR): Blye Hill (CB), Keelan Smith (WR) [RosterWatch]",
-              "away_note": "Auto: 10 opt-out/portal (CB/DL/OT/S): CJ Bronaugh (CB), CJ Hester (CB), Dijon Johnson (CB), JaReylan McCoy (DL), Kendall Guervil (DL), Caden Jones (OT), +4 more + HC changed [RosterWatch/SBD]"
+              "away_note": "Auto: 10 opt-out/portal (CB/DL/OT/S): CJ Bronaugh (CB), CJ Hester (CB), Dijon Johnson (CB), JaReylan McCoy (DL), Kendall Guervil (DL), Caden Jones (OT), +4 more + HC changed [BreakingRSS/RosterWatch/SBD]"
             },
             "ncaa_breakdown": {
               "ncaa_regime": "NON_CFP_BOWL",
@@ -86434,7 +86404,7 @@
               "tot_scoring_dev_pts": -5.25,
               "tot_pace_adj_pts": -0.73,
               "tot_run_bleed_pts": 0.0,
-              "tot_wx_drag_pts": -0.22,
+              "tot_wx_drag_pts": -0.24,
               "tot_elev_drag_pts": 0.0,
               "tot_qb_drag_pts": 0.0,
               "tot_optout_drag_pts": -0.22,
@@ -86552,7 +86522,7 @@
                     {
                       "id": "tot_wx",
                       "label": "Kickoff Weather / Dome Drag",
-                      "pts": -0.22,
+                      "pts": -0.24,
                       "group": "weather"
                     },
                     {
@@ -86578,12 +86548,6 @@
                       "label": "Kicker P3 Net-Replacement",
                       "pts": 0.0,
                       "group": "roster"
-                    },
-                    {
-                      "id": "clamp_trig_rem",
-                      "label": "Trigger Floor / Bounds Remainder",
-                      "pts": -0.03,
-                      "group": "meta"
                     }
                   ]
                 }
@@ -86596,12 +86560,12 @@
             "pick_home": true
           },
           "environmental_payload": {
-            "temperature_f": 60.0,
-            "wind_mph": 8.3,
+            "temperature_f": 60.1,
+            "wind_mph": 8.4,
             "wind_gusts_mph": 10.0,
-            "eff_wind_mph": 8.6,
+            "eff_wind_mph": 8.7,
             "shelter_mult": 1.0,
-            "pressure_hpa": 1020.2,
+            "pressure_hpa": 1020.08,
             "precipitation": 0.0,
             "rain": 0.0,
             "snowfall": 0.0,
@@ -86610,20 +86574,20 @@
             "is_dome": false,
             "heavy_storm": false,
             "elevation_m": 12,
-            "smooth_wind_drag": -0.22,
+            "smooth_wind_drag": -0.24,
             "weather_source": "NWS+OpenMeteo (80/20)",
             "heavy_storm_diamond_eligible": false,
             "weather_crosscheck": {
               "primary": "NWS+OpenMeteo",
               "nws_weight_pct": 80,
               "nws_temp_f": 59.9,
-              "om_temp_f": 60.4,
+              "om_temp_f": 61.0,
               "nws_wind_mph": 8.0,
-              "om_wind_mph": 9.7,
+              "om_wind_mph": 10.0,
               "nws_pop_pct": 0,
               "nws_short": "Sunny",
-              "temp_diff_f": 0.5,
-              "wind_diff_mph": 1.7,
+              "temp_diff_f": 1.1,
+              "wind_diff_mph": 2.0,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
             "neutral_site": true
@@ -86645,7 +86609,7 @@
               "adj_off_ppg": 26.58,
               "adj_def_ppg": 18.94,
               "pace_pg": 65.3,
-              "weather_total_drag": -0.22,
+              "weather_total_drag": -0.24,
               "v250_fair_home_spread": -1.01,
               "v250_fair_total": 45.7,
               "rating_100": 68.7,
@@ -86903,7 +86867,7 @@
               ],
               "hc_changed": true,
               "coach_roster_verified": false,
-              "portal_optout_note": "Auto: 10 opt-out/portal (CB/DL/OT/S): CJ Bronaugh (CB), CJ Hester (CB), Dijon Johnson (CB), JaReylan McCoy (DL), Kendall Guervil (DL), Caden Jones (OT), +4 more + HC changed [RosterWatch/SBD]",
+              "portal_optout_note": "Auto: 10 opt-out/portal (CB/DL/OT/S): CJ Bronaugh (CB), CJ Hester (CB), Dijon Johnson (CB), JaReylan McCoy (DL), Kendall Guervil (DL), Caden Jones (OT), +4 more + HC changed [BreakingRSS/RosterWatch/SBD]",
               "portal_optout_pts": -6.0,
               "portal_optout_players": [
                 {
@@ -87148,7 +87112,7 @@
         },
         "espn_event_id": "401874429",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -867.67,
+        "lock_delta_min": -807.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -87259,9 +87223,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -2307.67,
+          "lock_delta_min": -2247.72,
           "kickoff_local_hour": 11,
           "hfa_base": 0.0,
           "expected_plays": 127,
@@ -88026,7 +87990,7 @@
         },
         "espn_event_id": "401874320",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -2307.67,
+        "lock_delta_min": -2247.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -88384,9 +88348,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -2547.67,
+          "lock_delta_min": -2487.72,
           "kickoff_local_hour": 16,
           "hfa_base": 0.0,
           "expected_plays": 126,
@@ -89157,7 +89121,7 @@
         },
         "espn_event_id": "401874342",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -2547.67,
+        "lock_delta_min": -2487.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -89757,9 +89721,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -2787.67,
+          "lock_delta_min": -2727.72,
           "kickoff_local_hour": 17,
           "hfa_base": 0.0,
           "expected_plays": 131,
@@ -90551,7 +90515,7 @@
         },
         "espn_event_id": "401874321",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -2787.67,
+        "lock_delta_min": -2727.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -90662,9 +90626,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -3747.67,
+          "lock_delta_min": -3687.72,
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 124,
@@ -91532,7 +91496,7 @@
         },
         "espn_event_id": "401874432",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -3747.67,
+        "lock_delta_min": -3687.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -91558,20 +91522,20 @@
           "closing_line": null,
           "clv_pts": null,
           "odds": -110,
-          "tip_proj": -9.77,
-          "tip_win_pct": 53.51,
-          "tip_ev_pct": 2.16,
-          "balls_deep_proj": -9.81,
-          "balls_deep_win_pct": 53.55,
-          "balls_deep_ev_pct": 2.24,
+          "tip_proj": -10.3,
+          "tip_win_pct": 54.07,
+          "tip_ev_pct": 3.22,
+          "balls_deep_proj": -10.34,
+          "balls_deep_win_pct": 54.11,
+          "balls_deep_ev_pct": 3.31,
           "key_alt_line": 0.5,
           "key_alt_odds": -265,
           "key_alt_label": "Alt +0.5 (-265)",
           "key_alt_mer": 0.93,
-          "key_alt_win_pct": 75.4,
-          "key_alt_ev_pct": 3.9,
+          "key_alt_win_pct": 76.3,
+          "key_alt_ev_pct": 5.12,
           "bd_alt_label": "Alt -9.5 (+145)",
-          "bd_alt_ev_pct": 24.01,
+          "bd_alt_ev_pct": 26.59,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "conv_tier": "TEASE",
@@ -91628,10 +91592,10 @@
           "ml_odds": -278,
           "is_underdog": false,
           "is_upset_pick": false,
-          "tip_win_pct": 73.61,
-          "tip_ev_pct": 0.09,
-          "balls_deep_win_pct": 68.58,
-          "balls_deep_ev_pct": -6.75,
+          "tip_win_pct": 74.68,
+          "tip_ev_pct": 1.54,
+          "balls_deep_win_pct": 69.48,
+          "balls_deep_ev_pct": -5.52,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_fav_anchor": false,
@@ -91643,9 +91607,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -4197.67,
+          "lock_delta_min": -4137.72,
           "kickoff_local_hour": 18,
           "hfa_base": 0.0,
           "expected_plays": 135,
@@ -91655,7 +91619,7 @@
           "opening_total": 52.5,
           "home_ml_odds": -278,
           "away_ml_odds": 225,
-          "spread_divergence_pts": 3.27,
+          "spread_divergence_pts": 3.8,
           "divergence_alert": false,
           "v250_model": {
             "league": "NCAA",
@@ -91665,15 +91629,15 @@
             "away": "ISU",
             "home": "LSU",
             "neutral": true,
-            "fair_home_sp": -9.77,
-            "fair_home_c4": -9.32,
-            "fair_home_c8": -9.77,
+            "fair_home_sp": -10.3,
+            "fair_home_c4": -11.32,
+            "fair_home_c8": -10.3,
             "vegas_home_sp": -6.5,
             "sp_pick": "LSU -6.5",
-            "pick_fair": -9.77,
-            "sp_gap": 3.27,
-            "c4_gap": 2.82,
-            "c8_gap": 3.27,
+            "pick_fair": -10.3,
+            "sp_gap": 3.8,
+            "c4_gap": 4.82,
+            "c8_gap": 3.8,
             "dual_core_agree": true,
             "sp_tier": "TOO_CLOSE",
             "sp_is_diamond": false,
@@ -91688,8 +91652,8 @@
             "sp_apex_layers": 0,
             "sp_conv_tier": "TEASE",
             "sp_conv_label": "",
-            "sp_win_prob": 0.5351,
-            "sp_ev_pct": 2.16,
+            "sp_win_prob": 0.5407,
+            "sp_ev_pct": 3.22,
             "sp_eb_mean": 0.5238,
             "sp_eb_cap_mult": 0.85,
             "sp_platt_lambda": 0.54,
@@ -91715,8 +91679,8 @@
             "tot_platt_lambda": 0.56,
             "tot_divergence_quarantined": false,
             "k_ml": 0.105,
-            "ml_home_prob": 0.7361,
-            "ml_away_prob": 0.2639,
+            "ml_home_prob": 0.7468,
+            "ml_away_prob": 0.2532,
             "lg_tot": 52.15,
             "smooth_wind_drag": 0.0,
             "heavy_storm": false,
@@ -91727,22 +91691,22 @@
               "has_override": true,
               "optout_baked_in": true,
               "pre_roster_fair_home_c4": -12.92,
-              "post_roster_fair_home_c4": -9.32,
+              "post_roster_fair_home_c4": -11.32,
               "home_qb_delta": 0.0,
               "away_qb_delta": 0.0,
               "home_optout_pts": -4.5,
-              "away_optout_pts": -0.9,
-              "optout_net_home_spread_shift": 3.6,
+              "away_optout_pts": -2.9,
+              "optout_net_home_spread_shift": 1.6,
               "optout_tot_drag": -0.07,
               "home_hc_changed": false,
-              "away_hc_changed": false,
+              "away_hc_changed": true,
               "home_note": "Auto: 5 opt-out/portal (LB/OT/RB/S): Zach Weeks (LB), Solomon Thomas (OT), Harlem Berry (RB), Jhase Thomas (S), Jayce Brown (WR) [RosterWatch]",
-              "away_note": "Auto: 1 opt-out/portal (EDGE): Isaac Terrell (EDGE) [Covers]"
+              "away_note": "Auto: 1 opt-out/portal (EDGE): Isaac Terrell (EDGE) + HC changed [BreakingRSS/Covers]"
             },
             "ncaa_breakdown": {
               "ncaa_regime": "NON_CFP_BOWL",
-              "c4_pure_fair_home": -9.32,
-              "c8_residual_fair_home": -9.77,
+              "c4_pure_fair_home": -11.32,
+              "c8_residual_fair_home": -10.3,
               "l4_form_home_pts": -1.38,
               "low_tot_comp_mult": 1.0,
               "avg_matchup_pace": 67.5,
@@ -91754,9 +91718,9 @@
               "both_unranked": true,
               "talent_prior_home_pts": 1.73,
               "returning_prior_home_pts": 0.09,
-              "verified_roster_home_pts": -3.6,
+              "verified_roster_home_pts": -1.6,
               "qb_inj_home_edge": 0.0,
-              "optout_home_diff": 3.6,
+              "optout_home_diff": 1.6,
               "kicker_home_edge": 0.0,
               "kicker_tot_delta": 0.0,
               "home_kicker_delta": 0.0,
@@ -91798,7 +91762,7 @@
               "trench_only_home_pts": 1.18,
               "st_only_home_pts": -1.5,
               "low_tot_comp_delta_pts": 0.0,
-              "c8_c4_edge_pts": 0.75,
+              "c8_c4_edge_pts": 1.28,
               "c8_talent_pts": 2.14,
               "c8_returning_pts": 0.15,
               "c8_trench_pts": 0.93,
@@ -91821,14 +91785,14 @@
                   "anchor_mode": "C8_VEGAS_RESIDUAL",
                   "anchor_val": -6.5,
                   "primary_core": "C8_RESIDUAL",
-                  "fair_home_sp": -9.77,
+                  "fair_home_sp": -10.3,
                   "vegas_home_sp": -6.5,
                   "sign_note": "Positive pts favor HOME (fair_home_sp = anchor_val - sum(items))",
                   "items": [
                     {
                       "id": "c8_c4_edge",
                       "label": "Layer-1 C4 Divergence vs Market",
-                      "pts": 0.75,
+                      "pts": 1.28,
                       "group": "base"
                     },
                     {
@@ -91896,7 +91860,7 @@
                     {
                       "id": "verified_roster",
                       "label": "Verified QB / Portal Opt-Outs / Kicker",
-                      "pts": -3.6,
+                      "pts": -1.6,
                       "group": "roster"
                     }
                   ]
@@ -92021,7 +91985,7 @@
               "adj_def_ppg": 19.48,
               "pace_pg": 71.3,
               "weather_total_drag": 0.0,
-              "v250_fair_home_spread": -9.77,
+              "v250_fair_home_spread": -10.3,
               "v250_fair_total": 54.1,
               "rating_100": 76.9,
               "power_pts": 13.93,
@@ -92269,8 +92233,10 @@
               "injuries_summary": [
                 "Isaac Terrell (EDGE, OPT-OUT/PORTAL)"
               ],
-              "portal_optout_note": "Auto: 1 opt-out/portal (EDGE): Isaac Terrell (EDGE) [Covers]",
-              "portal_optout_pts": -0.9,
+              "hc_changed": true,
+              "coach_roster_verified": false,
+              "portal_optout_note": "Auto: 1 opt-out/portal (EDGE): Isaac Terrell (EDGE) + HC changed [BreakingRSS/Covers]",
+              "portal_optout_pts": -2.9,
               "portal_optout_players": [
                 {
                   "name": "Isaac Terrell",
@@ -92454,7 +92420,7 @@
         },
         "espn_event_id": "401874395",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -4197.67,
+        "lock_delta_min": -4137.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -100683,9 +100649,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -987.67,
+          "lock_delta_min": -927.72,
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 132,
@@ -100777,7 +100743,7 @@
               "home_hc_changed": false,
               "away_hc_changed": false,
               "home_note": "Auto: 3 opt-out/portal (CB/LB/S): Chase Coleman (CB), Jalen Woods (LB), Cole Martin (S) [Covers/RosterWatch]",
-              "away_note": "Auto: 5 opt-out/portal (DL/EDGE/RB/S): Kevin Allen (DL), Jahkai Lang (EDGE), Kendrick Raphael (RB), Jarvis Lee (S), Yannick Smith (WR) + WATCH: QB1 Kevin Jennings undecided/questionable [BreakingRSS] [BreakingRSS/RosterWatch]"
+              "away_note": "Auto: 5 opt-out/portal (DL/EDGE/RB/S): Kevin Allen (DL), Jahkai Lang (EDGE), Kendrick Raphael (RB), Jarvis Lee (S), Yannick Smith (WR) [RosterWatch]"
             },
             "ncaa_breakdown": {
               "ncaa_regime": "NON_CFP_BOWL",
@@ -101007,12 +100973,12 @@
             "pick_home": false
           },
           "environmental_payload": {
-            "temperature_f": 61.9,
+            "temperature_f": 62.0,
             "wind_mph": 2.0,
-            "wind_gusts_mph": 3.9,
+            "wind_gusts_mph": 4.0,
             "eff_wind_mph": 2.4,
             "shelter_mult": 1.0,
-            "pressure_hpa": 885.05,
+            "pressure_hpa": 885.01,
             "precipitation": 0.0,
             "rain": 0.0,
             "snowfall": 0.0,
@@ -101028,13 +100994,13 @@
               "primary": "NWS+OpenMeteo",
               "nws_weight_pct": 80,
               "nws_temp_f": 61.3,
-              "om_temp_f": 64.4,
+              "om_temp_f": 64.7,
               "nws_wind_mph": 2.0,
-              "om_wind_mph": 2.1,
+              "om_wind_mph": 1.8,
               "nws_pop_pct": 0,
               "nws_short": "Mostly Sunny",
-              "temp_diff_f": 3.1,
-              "wind_diff_mph": 0.1,
+              "temp_diff_f": 3.4,
+              "wind_diff_mph": 0.2,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
             "neutral_site": true
@@ -101310,7 +101276,7 @@
                 "Jarvis Lee (S, OPT-OUT/PORTAL)",
                 "Yannick Smith (WR, OPT-OUT/PORTAL)"
               ],
-              "portal_optout_note": "Auto: 5 opt-out/portal (DL/EDGE/RB/S): Kevin Allen (DL), Jahkai Lang (EDGE), Kendrick Raphael (RB), Jarvis Lee (S), Yannick Smith (WR) + WATCH: QB1 Kevin Jennings undecided/questionable [BreakingRSS] [BreakingRSS/RosterWatch]",
+              "portal_optout_note": "Auto: 5 opt-out/portal (DL/EDGE/RB/S): Kevin Allen (DL), Jahkai Lang (EDGE), Kendrick Raphael (RB), Jarvis Lee (S), Yannick Smith (WR) [RosterWatch]",
               "portal_optout_pts": -4.5,
               "portal_optout_players": [
                 {
@@ -101484,7 +101450,7 @@
         },
         "espn_event_id": "401874396",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -987.67,
+        "lock_delta_min": -927.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -101595,9 +101561,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -1092.67,
+          "lock_delta_min": -1032.72,
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 134,
@@ -102449,7 +102415,7 @@
         },
         "espn_event_id": "401874430",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -1092.67,
+        "lock_delta_min": -1032.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -102560,9 +102526,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -1317.67,
+          "lock_delta_min": -1257.72,
           "kickoff_local_hour": 18,
           "hfa_base": 0.0,
           "expected_plays": 137,
@@ -102654,7 +102620,7 @@
               "home_hc_changed": true,
               "away_hc_changed": true,
               "home_note": "Auto: QB1 Austin Simmons out/portal + 4 opt-out/portal (CB/EDGE/OT/RB): Cameron Keys (CB), Darris Smith (EDGE), Cayden Green (OT), Malae Fonoti (RB) + HC changed [ESPN-TeamNews/RosterWatch/SBD]",
-              "away_note": "Auto: QB1 DJ Lagway out/portal + 3 opt-out/portal (CB/EDGE/RB): Devon Jordan (CB), Garrick Ponder (EDGE), Caden Knighten (RB) + HC changed [ESPN-TeamNews/PFN/RosterWatch/SBD]"
+              "away_note": "Auto: QB1 DJ Lagway out/portal + 3 opt-out/portal (CB/EDGE/RB): Devon Jordan (CB), Garrick Ponder (EDGE), Caden Knighten (RB) + HC changed [BreakingRSS/ESPN-TeamNews/PFN/RosterWatch/SBD]"
             },
             "ncaa_breakdown": {
               "ncaa_regime": "NON_CFP_BOWL",
@@ -103184,7 +103150,7 @@
               ],
               "hc_changed": true,
               "coach_roster_verified": false,
-              "portal_optout_note": "Auto: QB1 DJ Lagway out/portal + 3 opt-out/portal (CB/EDGE/RB): Devon Jordan (CB), Garrick Ponder (EDGE), Caden Knighten (RB) + HC changed [ESPN-TeamNews/PFN/RosterWatch/SBD]",
+              "portal_optout_note": "Auto: QB1 DJ Lagway out/portal + 3 opt-out/portal (CB/EDGE/RB): Devon Jordan (CB), Garrick Ponder (EDGE), Caden Knighten (RB) + HC changed [BreakingRSS/ESPN-TeamNews/PFN/RosterWatch/SBD]",
               "portal_optout_pts": -4.7,
               "portal_optout_players": [
                 {
@@ -103347,7 +103313,7 @@
         },
         "espn_event_id": "401874431",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -1317.67,
+        "lock_delta_min": -1257.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -103458,9 +103424,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -3957.67,
+          "lock_delta_min": -3897.72,
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 134,
@@ -103550,9 +103516,9 @@
               "optout_net_home_spread_shift": -0.0,
               "optout_tot_drag": -0.85,
               "home_hc_changed": true,
-              "away_hc_changed": false,
+              "away_hc_changed": true,
               "home_note": "Auto: QB1 Blake Baker out/portal + 8 opt-out/portal (CB/RB/S/TE): Jordan McRae (CB), Harrison Williams (RB), Rayshun Hurt (RB), Ty Jones (S), Brayden Bockler (TE), Eli Finley (TE), +2 more + HC changed [BreakingRSS/RosterWatch/SBD]",
-              "away_note": "Auto: QB1 Marcus Stokes out/portal + 8 opt-out/portal (CB/LB/OT/S): Beni Mwamba (CB), JJ Clayton (LB), Richard Thigpen (OT), Xavier Allen (OT), Dylan Smith (S), Jonathan Harding (TE), +2 more + K Philippe LaForge out/portal [RosterWatch] | MKT-SANITY: stale QB1 shock cleared (Vegas steamed +3.0 toward MEM)"
+              "away_note": "Auto: QB1 Marcus Stokes out/portal + 8 opt-out/portal (CB/LB/OT/S): Beni Mwamba (CB), JJ Clayton (LB), Richard Thigpen (OT), Xavier Allen (OT), Dylan Smith (S), Jonathan Harding (TE), +2 more + HC changed + K Philippe LaForge out/portal [BreakingRSS/RosterWatch] | MKT-SANITY: stale QB1 shock cleared (Vegas steamed +3.0 toward MEM)"
             },
             "ncaa_breakdown": {
               "ncaa_regime": "NON_CFP_BOWL",
@@ -104096,7 +104062,9 @@
                 "Stonka Burnside (WR, OPT-OUT/PORTAL)",
                 "Philippe LaForge (K, OPT-OUT/PORTAL)"
               ],
-              "portal_optout_note": "Auto: QB1 Marcus Stokes out/portal + 8 opt-out/portal (CB/LB/OT/S): Beni Mwamba (CB), JJ Clayton (LB), Richard Thigpen (OT), Xavier Allen (OT), Dylan Smith (S), Jonathan Harding (TE), +2 more + K Philippe LaForge out/portal [RosterWatch] | MKT-SANITY: stale QB1 shock cleared (Vegas steamed +3.0 toward MEM)",
+              "hc_changed": true,
+              "coach_roster_verified": false,
+              "portal_optout_note": "Auto: QB1 Marcus Stokes out/portal + 8 opt-out/portal (CB/LB/OT/S): Beni Mwamba (CB), JJ Clayton (LB), Richard Thigpen (OT), Xavier Allen (OT), Dylan Smith (S), Jonathan Harding (TE), +2 more + HC changed + K Philippe LaForge out/portal [BreakingRSS/RosterWatch] | MKT-SANITY: stale QB1 shock cleared (Vegas steamed +3.0 toward MEM)",
               "portal_optout_pts": -6.0,
               "portal_optout_players": [
                 {
@@ -104300,7 +104268,7 @@
         },
         "espn_event_id": "401874433",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -3957.67,
+        "lock_delta_min": -3897.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -104326,20 +104294,20 @@
           "closing_line": null,
           "clv_pts": null,
           "odds": -110,
-          "tip_proj": -12.05,
-          "tip_win_pct": 51.66,
-          "tip_ev_pct": -1.38,
-          "balls_deep_proj": -12.41,
-          "balls_deep_win_pct": 52.05,
-          "balls_deep_ev_pct": -0.64,
+          "tip_proj": -10.98,
+          "tip_win_pct": 50.52,
+          "tip_ev_pct": -3.55,
+          "balls_deep_proj": -11.34,
+          "balls_deep_win_pct": 50.91,
+          "balls_deep_ev_pct": -2.81,
           "key_alt_line": -6.5,
           "key_alt_odds": -185,
           "key_alt_label": "Alt -6.5 (-185)",
           "key_alt_mer": 1.1,
-          "key_alt_win_pct": 67.5,
-          "key_alt_ev_pct": 4.06,
+          "key_alt_win_pct": 65.5,
+          "key_alt_ev_pct": 0.92,
           "bd_alt_label": "Alt -13.5 (+145)",
-          "bd_alt_ev_pct": 17.19,
+          "bd_alt_ev_pct": 12.0,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "conv_tier": "TEASE",
@@ -104396,10 +104364,10 @@
           "ml_odds": -395,
           "is_underdog": false,
           "is_upset_pick": false,
-          "tip_win_pct": 77.99,
-          "tip_ev_pct": -2.26,
-          "balls_deep_win_pct": 72.86,
-          "balls_deep_ev_pct": -8.69,
+          "tip_win_pct": 76.0,
+          "tip_ev_pct": -4.75,
+          "balls_deep_win_pct": 71.14,
+          "balls_deep_ev_pct": -10.84,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_fav_anchor": false,
@@ -104411,9 +104379,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -4017.67,
+          "lock_delta_min": -3957.72,
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 127,
@@ -104423,7 +104391,7 @@
           "opening_total": 44.5,
           "home_ml_odds": -395,
           "away_ml_odds": 310,
-          "spread_divergence_pts": 1.55,
+          "spread_divergence_pts": 0.48,
           "divergence_alert": false,
           "v250_model": {
             "league": "NCAA",
@@ -104433,16 +104401,16 @@
             "away": "OHIO",
             "home": "NDSU",
             "neutral": true,
-            "fair_home_sp": -12.05,
-            "fair_home_c4": -11.62,
-            "fair_home_c8": -12.05,
+            "fair_home_sp": -10.98,
+            "fair_home_c4": -10.12,
+            "fair_home_c8": -10.98,
             "vegas_home_sp": -10.5,
             "sp_pick": "NDSU -10.5",
-            "pick_fair": -12.05,
-            "sp_gap": 1.55,
-            "c4_gap": 1.12,
-            "c8_gap": 1.55,
-            "dual_core_agree": true,
+            "pick_fair": -10.98,
+            "sp_gap": 0.48,
+            "c4_gap": 0.38,
+            "c8_gap": 0.48,
+            "dual_core_agree": false,
             "sp_tier": "TOO_CLOSE",
             "sp_is_diamond": false,
             "sp_is_gold_mine": false,
@@ -104456,8 +104424,8 @@
             "sp_apex_layers": 0,
             "sp_conv_tier": "TEASE",
             "sp_conv_label": "",
-            "sp_win_prob": 0.5166,
-            "sp_ev_pct": -1.38,
+            "sp_win_prob": 0.5052,
+            "sp_ev_pct": -3.55,
             "sp_eb_mean": 0.5238,
             "sp_eb_cap_mult": 0.85,
             "sp_platt_lambda": 0.54,
@@ -104483,8 +104451,8 @@
             "tot_platt_lambda": 0.56,
             "tot_divergence_quarantined": false,
             "k_ml": 0.105,
-            "ml_home_prob": 0.7799,
-            "ml_away_prob": 0.2201,
+            "ml_home_prob": 0.76,
+            "ml_away_prob": 0.24,
             "lg_tot": 52.15,
             "smooth_wind_drag": -5.86,
             "heavy_storm": true,
@@ -104495,22 +104463,22 @@
               "has_override": true,
               "optout_baked_in": true,
               "pre_roster_fair_home_c4": -5.98,
-              "post_roster_fair_home_c4": -11.62,
+              "post_roster_fair_home_c4": -10.12,
               "home_qb_delta": 0.0,
               "away_qb_delta": -4.54,
-              "home_optout_pts": -4.5,
+              "home_optout_pts": -6.0,
               "away_optout_pts": -5.6,
-              "optout_net_home_spread_shift": -1.1,
+              "optout_net_home_spread_shift": 0.4,
               "optout_tot_drag": 0.63,
-              "home_hc_changed": false,
+              "home_hc_changed": true,
               "away_hc_changed": true,
-              "home_note": "Auto: 5 opt-out/portal (CB/DL/EDGE/S): Marion Moore (CB), Keenan Wilson (DL), Matthew Stenbroten (EDGE), Mikhale Ford (S), Reis Kessel (TE) [Covers/RosterWatch]",
+              "home_note": "Auto: 5 opt-out/portal (CB/DL/EDGE/S): Marion Moore (CB), Keenan Wilson (DL), Matthew Stenbroten (EDGE), Mikhale Ford (S), Reis Kessel (TE) + HC changed [BreakingRSS/Covers/RosterWatch]",
               "away_note": "Auto: QB1 Nick Poulos out/portal + 4 opt-out/portal (CB/LB/OT/S): Kendall Bannister (CB), Michael Molnar (LB), Jarian Shelby (OT), DJ Walker (S) + HC changed [BreakingRSS/Covers/RosterWatch]"
             },
             "ncaa_breakdown": {
               "ncaa_regime": "NON_CFP_BOWL",
-              "c4_pure_fair_home": -11.62,
-              "c8_residual_fair_home": -12.05,
+              "c4_pure_fair_home": -10.12,
+              "c8_residual_fair_home": -10.98,
               "l4_form_home_pts": -0.17,
               "low_tot_comp_mult": 0.8284,
               "avg_matchup_pace": 63.6,
@@ -104522,9 +104490,9 @@
               "both_unranked": true,
               "talent_prior_home_pts": -0.35,
               "returning_prior_home_pts": 0.06,
-              "verified_roster_home_pts": 5.64,
+              "verified_roster_home_pts": 4.14,
               "qb_inj_home_edge": 4.54,
-              "optout_home_diff": -1.1,
+              "optout_home_diff": 0.4,
               "kicker_home_edge": 0.0,
               "kicker_tot_delta": 0.0,
               "home_kicker_delta": 0.0,
@@ -104566,7 +104534,7 @@
               "trench_only_home_pts": 0.47,
               "st_only_home_pts": -0.09,
               "low_tot_comp_delta_pts": -1.24,
-              "c8_c4_edge_pts": 0.3,
+              "c8_c4_edge_pts": -0.1,
               "c8_talent_pts": -0.43,
               "c8_returning_pts": 0.11,
               "c8_trench_pts": 0.21,
@@ -104574,7 +104542,7 @@
               "c8_qb_qbr_pts": 0.49,
               "c8_surge_pts": 0.03,
               "c8_situational_pts": 0.22,
-              "c8_unpriced_roster_pts": 0.67,
+              "c8_unpriced_roster_pts": 0.0,
               "tot_lg_base": 52.15,
               "tot_scoring_dev_pts": 0.32,
               "tot_pace_adj_pts": -1.12,
@@ -104589,14 +104557,14 @@
                   "anchor_mode": "C8_VEGAS_RESIDUAL",
                   "anchor_val": -10.5,
                   "primary_core": "C8_RESIDUAL",
-                  "fair_home_sp": -12.05,
+                  "fair_home_sp": -10.98,
                   "vegas_home_sp": -10.5,
                   "sign_note": "Positive pts favor HOME (fair_home_sp = anchor_val - sum(items))",
                   "items": [
                     {
                       "id": "c8_c4_edge",
                       "label": "Layer-1 C4 Divergence vs Market",
-                      "pts": 0.3,
+                      "pts": -0.1,
                       "group": "base"
                     },
                     {
@@ -104626,7 +104594,7 @@
                     {
                       "id": "c8_unpriced_roster",
                       "label": "Unpriced Verified Roster / Opt-Out",
-                      "pts": 0.67,
+                      "pts": 0.0,
                       "group": "roster"
                     }
                   ],
@@ -104664,7 +104632,7 @@
                     {
                       "id": "verified_roster",
                       "label": "Verified QB / Portal Opt-Outs / Kicker",
-                      "pts": 5.64,
+                      "pts": 4.14,
                       "group": "roster"
                     }
                   ]
@@ -104791,7 +104759,7 @@
               "adj_def_ppg": 22.06,
               "pace_pg": 63.8,
               "weather_total_drag": -5.86,
-              "v250_fair_home_spread": -12.05,
+              "v250_fair_home_spread": -10.98,
               "v250_fair_total": 43.2,
               "rating_100": 63.8,
               "power_pts": 6.496,
@@ -104819,8 +104787,10 @@
                 "Mikhale Ford (S, OPT-OUT/PORTAL)",
                 "Reis Kessel (TE, OPT-OUT/PORTAL)"
               ],
-              "portal_optout_note": "Auto: 5 opt-out/portal (CB/DL/EDGE/S): Marion Moore (CB), Keenan Wilson (DL), Matthew Stenbroten (EDGE), Mikhale Ford (S), Reis Kessel (TE) [Covers/RosterWatch]",
-              "portal_optout_pts": -4.5,
+              "hc_changed": true,
+              "coach_roster_verified": false,
+              "portal_optout_note": "Auto: 5 opt-out/portal (CB/DL/EDGE/S): Marion Moore (CB), Keenan Wilson (DL), Matthew Stenbroten (EDGE), Mikhale Ford (S), Reis Kessel (TE) + HC changed [BreakingRSS/Covers/RosterWatch]",
+              "portal_optout_pts": -6.0,
               "portal_optout_players": [
                 {
                   "name": "Marion Moore",
@@ -105221,7 +105191,7 @@
         },
         "espn_event_id": "401923399",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -4017.67,
+        "lock_delta_min": -3957.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -122042,15 +122012,15 @@
         },
         "engine_version": "v253.6_nfl_bread_butter_breaking_wire_cleared",
         "ml_record": {
-          "pick_label": "CIN ML (-575) (CIN vs BAL)",
+          "pick_label": "CIN ML (-578) (CIN vs BAL)",
           "pick_team": "CIN",
-          "ml_odds": -575,
+          "ml_odds": -578,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 85.27,
-          "tip_ev_pct": 0.09,
+          "tip_ev_pct": 0.02,
           "balls_deep_win_pct": 85.85,
-          "balls_deep_ev_pct": 0.78,
+          "balls_deep_ev_pct": 0.71,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_fav_anchor": false,
@@ -122062,9 +122032,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -1362.67,
+          "lock_delta_min": -1302.72,
           "kickoff_local_hour": 20,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -122072,8 +122042,8 @@
           "vegas_total_line": 52.5,
           "opening_home_spread": -7.0,
           "opening_total": 50.5,
-          "home_ml_odds": -575,
-          "away_ml_odds": 431,
+          "home_ml_odds": -578,
+          "away_ml_odds": 433,
           "spread_divergence_pts": 1.04,
           "divergence_alert": false,
           "v250_model": {
@@ -123020,7 +122990,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -1362.67,
+        "lock_delta_min": -1302.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873156"
@@ -123112,15 +123082,15 @@
         },
         "engine_version": "v253.6_nfl_bread_butter_breaking_wire_cleared",
         "ml_record": {
-          "pick_label": "JAX ML (-311) (JAX vs WAS)",
+          "pick_label": "JAX ML (-310) (JAX vs WAS)",
           "pick_team": "JAX",
-          "ml_odds": -311,
+          "ml_odds": -310,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 72.24,
-          "tip_ev_pct": -4.54,
+          "tip_ev_pct": -4.46,
           "balls_deep_win_pct": 73.29,
-          "balls_deep_ev_pct": -3.14,
+          "balls_deep_ev_pct": -3.07,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_fav_anchor": false,
@@ -123132,9 +123102,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -4017.67,
+          "lock_delta_min": -3957.72,
           "kickoff_local_hour": 16,
           "hfa_base": 1.9416110252,
           "expected_plays": 122,
@@ -123142,8 +123112,8 @@
           "vegas_total_line": 43.5,
           "opening_home_spread": -7.0,
           "opening_total": 45.5,
-          "home_ml_odds": -311,
-          "away_ml_odds": 252,
+          "home_ml_odds": -310,
+          "away_ml_odds": 251,
           "spread_divergence_pts": 0.33,
           "divergence_alert": false,
           "v250_model": {
@@ -124059,7 +124029,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -4017.67,
+        "lock_delta_min": -3957.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873160"
@@ -124151,15 +124121,15 @@
         },
         "engine_version": "v253.6_nfl_bread_butter_breaking_wire_cleared",
         "ml_record": {
-          "pick_label": "KC ML (-390) (KC @ LAC)",
+          "pick_label": "KC ML (-406) (KC @ LAC)",
           "pick_team": "KC",
-          "ml_odds": -390,
+          "ml_odds": -406,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 74.37,
-          "tip_ev_pct": -6.56,
+          "tip_ev_pct": -7.31,
           "balls_deep_win_pct": 74.21,
-          "balls_deep_ev_pct": -6.76,
+          "balls_deep_ev_pct": -7.51,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_fav_anchor": false,
@@ -124171,9 +124141,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -4227.67,
+          "lock_delta_min": -4167.72,
           "kickoff_local_hour": 17,
           "hfa_base": 1.9416110252,
           "expected_plays": 123,
@@ -124181,8 +124151,8 @@
           "vegas_total_line": 43.5,
           "opening_home_spread": 7.5,
           "opening_total": 45.5,
-          "home_ml_odds": 309,
-          "away_ml_odds": -390,
+          "home_ml_odds": 320,
+          "away_ml_odds": -406,
           "spread_divergence_pts": 0.11,
           "divergence_alert": false,
           "v250_model": {
@@ -125088,7 +125058,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -4227.67,
+        "lock_delta_min": -4167.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873158"
@@ -125200,9 +125170,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -5247.67,
+          "lock_delta_min": -5187.72,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -126120,7 +126090,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -5247.67,
+        "lock_delta_min": -5187.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873164"
@@ -126239,9 +126209,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -5247.67,
+          "lock_delta_min": -5187.72,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -126916,7 +126886,9 @@
               "opp_rz_dvoa": -0.093,
               "lt_or_rb_pass_pro_out": false,
               "is_third_string_qb": false,
-              "injuries_summary": [],
+              "injuries_summary": [
+                "George Holani (RB, INJURED RESERVE)"
+              ],
               "kicker_starter": "Jason Myers",
               "kicker_p3": 9.67,
               "kicker_delta_pts": 0.0,
@@ -127162,7 +127134,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -5247.67,
+        "lock_delta_min": -5187.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873167"
@@ -127274,9 +127246,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -5247.67,
+          "lock_delta_min": -5187.72,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 122,
@@ -128208,7 +128180,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -5247.67,
+        "lock_delta_min": -5187.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873162"
@@ -128320,9 +128292,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -5247.67,
+          "lock_delta_min": -5187.72,
           "kickoff_local_hour": 12,
           "hfa_base": 1.9416110252,
           "expected_plays": 123,
@@ -129232,7 +129204,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -5247.67,
+        "lock_delta_min": -5187.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873165"
@@ -129344,9 +129316,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -5247.67,
+          "lock_delta_min": -5187.72,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 122,
@@ -129368,15 +129340,15 @@
             "home": "TB",
             "neutral": false,
             "fair_home_sp": 4.17,
-            "fair_home_b0": 4.0,
+            "fair_home_b0": 4.17,
             "fair_home_c4": 4.17,
             "vegas_home_sp": 4.0,
             "sp_pick": "LAR -4.0",
             "pick_fair": -4.17,
             "sp_gap": 0.17,
-            "b0_gap": 0.0,
+            "b0_gap": 0.17,
             "c4_gap": 0.17,
-            "dual_core_agree": false,
+            "dual_core_agree": true,
             "sp_tier": "TOO_CLOSE",
             "sp_is_diamond": false,
             "sp_is_gold_mine": false,
@@ -129447,7 +129419,7 @@
               "lb_cluster_cliff_pts": 0.0,
               "ol_trench_home_edge": 0.0,
               "def_havoc_home_edge": -0.099,
-              "skill_home_edge": 0.0,
+              "skill_home_edge": -0.169,
               "st_home_edge": 0.19,
               "te_rec_epa_edge": -0.05,
               "presnap_disc_pts": -0.11,
@@ -129489,6 +129461,7 @@
               "home_active_qb": "Baker Mayfield",
               "away_active_qb": "Matthew Stafford",
               "home_txn_notes": [
+                "RB Bucky Irving (-0.17 f=0.38)",
                 "LB-ST Josiah Trotter OUT(f=0.62)"
               ],
               "away_txn_notes": [],
@@ -129751,6 +129724,7 @@
               "lt_or_rb_pass_pro_out": false,
               "is_third_string_qb": false,
               "injuries_summary": [
+                "Bucky Irving (RB, OUT)",
                 "Josiah Trotter (LB, INJURED RESERVE)"
               ],
               "kicker_starter": "Chase McLaughlin",
@@ -129761,6 +129735,7 @@
               "st_epa_pg": -0.028,
               "txn_alert": true,
               "txn_notes": [
+                "RB Bucky Irving (-0.17 f=0.38)",
                 "LB-ST Josiah Trotter OUT(f=0.62)"
               ],
               "epa_rank": 13,
@@ -129796,11 +129771,6 @@
                     "pos": "RB",
                     "name": "Sean Tucker",
                     "meta": "48 ypg"
-                  },
-                  {
-                    "pos": "RB1",
-                    "name": "Bucky Irving",
-                    "meta": "105 ypg"
                   }
                 ],
                 "ol": [
@@ -129924,32 +129894,18 @@
                   "rush_yds_pg": 17.3
                 },
                 {
-                  "pos": "RB1",
-                  "role": "RB",
-                  "name": "Bucky Irving",
-                  "fib5_form_ratio": 0.899,
-                  "var_yds": 2021.5,
-                  "car_pg": 19.0,
-                  "rush_yds_pg": 90.0,
-                  "rec_pg": 2.6,
-                  "rec_yds_pg": 14.9,
-                  "td_pg": 0.92,
-                  "carry_share": 0.655,
-                  "target_share": 0.105
-                },
-                {
                   "pos": "RB2",
                   "role": "RB",
                   "name": "Sean Tucker",
                   "fib5_form_ratio": 1.32,
                   "var_yds": 2194.3,
-                  "car_pg": 10.0,
-                  "rush_yds_pg": 46.0,
-                  "rec_pg": 0.6,
-                  "rec_yds_pg": 1.9,
+                  "car_pg": 22.4,
+                  "rush_yds_pg": 102.8,
+                  "rec_pg": 0.7,
+                  "rec_yds_pg": 2.3,
                   "td_pg": 0.71,
-                  "carry_share": 0.345,
-                  "target_share": 0.033
+                  "carry_share": 0.54,
+                  "target_share": 0.038
                 },
                 {
                   "pos": "WR1",
@@ -129957,10 +129913,10 @@
                   "name": "Emeka Egbuka",
                   "fib5_form_ratio": 1.261,
                   "var_yds": 570.1,
-                  "rec_pg": 4.6,
-                  "rec_yds_pg": 44.3,
+                  "rec_pg": 5.0,
+                  "rec_yds_pg": 48.2,
                   "td_pg": 0.38,
-                  "target_share": 0.237
+                  "target_share": 0.268
                 },
                 {
                   "pos": "WR2",
@@ -129968,10 +129924,10 @@
                   "name": "Chris Godwin Jr.",
                   "fib5_form_ratio": 1.04,
                   "var_yds": 235.9,
-                  "rec_pg": 3.1,
-                  "rec_yds_pg": 27.9,
+                  "rec_pg": 3.4,
+                  "rec_yds_pg": 30.4,
                   "td_pg": 0.0,
-                  "target_share": 0.142
+                  "target_share": 0.162
                 },
                 {
                   "pos": "WR3",
@@ -129979,10 +129935,10 @@
                   "name": "Ted Hurst III",
                   "fib5_form_ratio": 1.32,
                   "var_yds": 484.0,
-                  "rec_pg": 2.5,
-                  "rec_yds_pg": 33.0,
+                  "rec_pg": 2.7,
+                  "rec_yds_pg": 35.9,
                   "td_pg": 0.36,
-                  "target_share": 0.152
+                  "target_share": 0.172
                 },
                 {
                   "pos": "TE1",
@@ -129990,10 +129946,21 @@
                   "name": "Cade Otton",
                   "fib5_form_ratio": 1.147,
                   "var_yds": 440.7,
-                  "rec_pg": 3.3,
-                  "rec_yds_pg": 32.9,
+                  "rec_pg": 3.6,
+                  "rec_yds_pg": 35.8,
                   "td_pg": 0.07,
-                  "target_share": 0.155
+                  "target_share": 0.175
+                },
+                {
+                  "pos": "TE2",
+                  "role": "TE",
+                  "name": "Bauer Sharp",
+                  "fib5_form_ratio": 0.72,
+                  "var_yds": 225.0,
+                  "rec_pg": 1.4,
+                  "rec_yds_pg": 16.2,
+                  "td_pg": 0.0,
+                  "target_share": 0.065
                 }
               ]
             },
@@ -130275,7 +130242,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -5247.67,
+        "lock_delta_min": -5187.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873159"
@@ -130293,29 +130260,29 @@
         "status": "PRE_GAME",
         "final_score": null,
         "spread_record": {
-          "pick_label": "MIN Spread (-4.0) (MIN @ NYJ)",
-          "pick_team": "MIN",
-          "vegas_closing_line": -4.0,
-          "open_line": -4.5,
-          "posted_line": -4.5,
-          "steam_pts": -0.5,
+          "pick_label": "NYJ Spread (+4.0) (NYJ vs MIN)",
+          "pick_team": "NYJ",
+          "vegas_closing_line": 4.0,
+          "open_line": 4.5,
+          "posted_line": 4.5,
+          "steam_pts": 0.5,
           "closing_line": null,
           "clv_pts": null,
           "odds": -110,
-          "tip_proj": -4.05,
-          "tip_win_pct": 50.1,
-          "tip_ev_pct": -4.35,
-          "balls_deep_proj": -4.05,
-          "balls_deep_win_pct": 50.1,
-          "balls_deep_ev_pct": -4.35,
-          "key_alt_line": 0.5,
-          "key_alt_odds": -210,
-          "key_alt_label": "Alt +0.5 (-210)",
-          "key_alt_mer": 1.31,
-          "key_alt_win_pct": 70.2,
-          "key_alt_ev_pct": 3.69,
-          "bd_alt_label": "Alt -6.5 (+145)",
-          "bd_alt_ev_pct": 3.34,
+          "tip_proj": 3.3,
+          "tip_win_pct": 51.33,
+          "tip_ev_pct": -2.01,
+          "balls_deep_proj": 2.44,
+          "balls_deep_win_pct": 52.97,
+          "balls_deep_ev_pct": 1.12,
+          "key_alt_line": 10.5,
+          "key_alt_odds": -265,
+          "key_alt_label": "Alt +10.5 (-265)",
+          "key_alt_mer": 1.23,
+          "key_alt_win_pct": 79.8,
+          "key_alt_ev_pct": 9.97,
+          "bd_alt_label": "Alt +1.5 (+145)",
+          "bd_alt_ev_pct": 15.1,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "conv_tier": "TEASE",
@@ -130372,10 +130339,10 @@
           "ml_odds": -201,
           "is_underdog": false,
           "is_upset_pick": false,
-          "tip_win_pct": 63.81,
-          "tip_ev_pct": -4.45,
-          "balls_deep_win_pct": 63.81,
-          "balls_deep_ev_pct": -4.45,
+          "tip_win_pct": 61.35,
+          "tip_ev_pct": -8.13,
+          "balls_deep_win_pct": 58.46,
+          "balls_deep_ev_pct": -12.46,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_fav_anchor": false,
@@ -130387,9 +130354,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -5247.67,
+          "lock_delta_min": -5187.72,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 120,
@@ -130399,7 +130366,7 @@
           "opening_total": 38.5,
           "home_ml_odds": 168,
           "away_ml_odds": -201,
-          "spread_divergence_pts": 0.05,
+          "spread_divergence_pts": 0.7,
           "divergence_alert": false,
           "v250_model": {
             "league": "NFL",
@@ -130410,16 +130377,16 @@
             "away": "MIN",
             "home": "NYJ",
             "neutral": false,
-            "fair_home_sp": 4.05,
+            "fair_home_sp": 3.3,
             "fair_home_b0": 4.55,
-            "fair_home_c4": 4.05,
+            "fair_home_c4": 3.3,
             "vegas_home_sp": 4.0,
-            "sp_pick": "MIN -4.0",
-            "pick_fair": -4.05,
-            "sp_gap": 0.05,
+            "sp_pick": "NYJ +4.0",
+            "pick_fair": 3.3,
+            "sp_gap": 0.7,
             "b0_gap": 0.55,
-            "c4_gap": 0.05,
-            "dual_core_agree": true,
+            "c4_gap": 0.7,
+            "dual_core_agree": false,
             "sp_tier": "TOO_CLOSE",
             "sp_is_diamond": false,
             "sp_is_gold_mine": false,
@@ -130433,8 +130400,8 @@
             "sp_apex_layers": 0,
             "sp_conv_tier": "TEASE",
             "sp_conv_label": "",
-            "sp_win_prob": 0.501,
-            "sp_ev_pct": -4.35,
+            "sp_win_prob": 0.5133,
+            "sp_ev_pct": -2.01,
             "sp_eb_mean": 0.5232,
             "sp_eb_cap_mult": 1.0,
             "sp_platt_lambda": 0.592,
@@ -130459,8 +130426,8 @@
             "tot_platt_lambda": 0.532,
             "tot_divergence_quarantined": false,
             "k_ml": 0.14,
-            "ml_home_prob": 0.3619,
-            "ml_away_prob": 0.6381,
+            "ml_home_prob": 0.3865,
+            "ml_away_prob": 0.6135,
             "layer2_alt_max_odds": {
               "onto_3": -137,
               "through_3": -162,
@@ -130473,9 +130440,9 @@
             "rest_diff": -1,
             "short_week_flag": 0,
             "lg_tot": 45.67,
-            "smooth_wind_drag": -0.09,
+            "smooth_wind_drag": -0.55,
             "heavy_storm": false,
-            "wx_tag": "45F/8mph",
+            "wx_tag": "40F/10mph",
             "unit_breakdown": {
               "nfl_regime": "R3_STRETCH",
               "wr_te_rb_vs_sec_pts": 0.17,
@@ -130494,12 +130461,12 @@
               "st_home_edge": -0.0,
               "te_rec_epa_edge": 0.06,
               "presnap_disc_pts": -0.06,
-              "dome_cold_edge_pts": 0.0,
-              "c4_v253_overlay_pts": -0.005,
+              "dome_cold_edge_pts": 0.75,
+              "c4_v253_overlay_pts": 0.745,
               "has_roster_cliff": false,
               "is_short_spread": true,
-              "sp_win_prob_raw": 0.5016,
-              "sp_win_prob_platt": 0.501,
+              "sp_win_prob_raw": 0.5225,
+              "sp_win_prob_platt": 0.5133,
               "sp_eb_mean": 0.5232,
               "sp_eb_cap_mult": 1.0,
               "phi_ol_tot": -0.271,
@@ -130537,7 +130504,7 @@
               "away_txn_notes": [],
               "home_txn_alert": true,
               "away_txn_alert": false,
-              "net_home_edge": -0.05,
+              "net_home_edge": 0.7,
               "sp_is_diamond": false,
               "tot_is_diamond": false,
               "sp_is_gold_mine": false,
@@ -130586,7 +130553,7 @@
               "tot_sc_dev_pts": -3.29,
               "tot_sr_dev_pts": 0.51,
               "tot_pace_adj_pts": -0.52,
-              "tot_wx_drag_pts": -0.09,
+              "tot_wx_drag_pts": -0.55,
               "tot_delta_l1": 0.54,
               "tot_trigger_clamp_pts": 0.0,
               "signal_breakdown": {
@@ -130594,7 +130561,7 @@
                   "anchor_mode": "VEGAS_RESIDUAL",
                   "anchor_val": 4.0,
                   "primary_core": "C4_V253",
-                  "fair_home_sp": 4.05,
+                  "fair_home_sp": 3.3,
                   "vegas_home_sp": 4.0,
                   "sign_note": "Positive pts favor HOME (subtracted from anchor to yield fair_home_sp; Playoffs anchor=0 - sum)",
                   "items": [
@@ -130625,7 +130592,7 @@
                     {
                       "id": "overlay",
                       "label": "ST / TE / Pre-Snap / Dome-Cold",
-                      "pts": -0.01,
+                      "pts": 0.74,
                       "group": "overlay"
                     },
                     {
@@ -130715,15 +130682,15 @@
             },
             "tot_dir": "O",
             "tot_win_prob_raw": 0.5161,
-            "pick_home": false
+            "pick_home": true
           },
           "environmental_payload": {
-            "temperature_f": 44.6,
-            "wind_mph": 7.7,
-            "wind_gusts_mph": 7.7,
-            "eff_wind_mph": 7.7,
+            "temperature_f": 40.3,
+            "wind_mph": 9.7,
+            "wind_gusts_mph": 13.2,
+            "eff_wind_mph": 10.4,
             "shelter_mult": 1.0,
-            "pressure_hpa": 1013.01,
+            "pressure_hpa": 1022.75,
             "precipitation": 0.0,
             "rain": 0.0,
             "snowfall": 0.0,
@@ -130732,20 +130699,20 @@
             "is_dome": false,
             "heavy_storm": false,
             "elevation_m": 2,
-            "smooth_wind_drag": -0.09,
+            "smooth_wind_drag": -0.55,
             "weather_source": "NWS+OpenMeteo (65/35)",
             "heavy_storm_diamond_eligible": false,
             "weather_crosscheck": {
               "primary": "NWS+OpenMeteo",
               "nws_weight_pct": 65,
               "nws_temp_f": 39.6,
-              "om_temp_f": 54.0,
+              "om_temp_f": 41.5,
               "nws_wind_mph": 8.4,
-              "om_wind_mph": 6.5,
+              "om_wind_mph": 12.0,
               "nws_pop_pct": 2,
               "nws_short": "Sunny",
-              "temp_diff_f": 14.4,
-              "wind_diff_mph": 1.9,
+              "temp_diff_f": 1.9,
+              "wind_diff_mph": 3.6,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
             "neutral_site": false
@@ -130767,8 +130734,8 @@
               "adj_off_ppg": 22.69,
               "adj_def_ppg": 22.07,
               "pace_pg": 60.8,
-              "weather_total_drag": -0.09,
-              "v250_fair_home_spread": 4.05,
+              "weather_total_drag": -0.55,
+              "v250_fair_home_spread": 3.3,
               "v250_fair_total": 39.0,
               "rating_100": 53.5,
               "power_pts": 0.616,
@@ -131320,7 +131287,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -5247.67,
+        "lock_delta_min": -5187.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873163"
@@ -131412,15 +131379,15 @@
         },
         "engine_version": "v253.6_nfl_bread_butter_breaking_wire_cleared",
         "ml_record": {
-          "pick_label": "PIT ML (-138) (PIT @ TEN)",
+          "pick_label": "PIT ML (-135) (PIT @ TEN)",
           "pick_team": "PIT",
-          "ml_odds": -138,
+          "ml_odds": -135,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 56.85,
-          "tip_ev_pct": -1.95,
+          "tip_ev_pct": -1.04,
           "balls_deep_win_pct": 56.61,
-          "balls_deep_ev_pct": -2.37,
+          "balls_deep_ev_pct": -1.45,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_fav_anchor": false,
@@ -131432,9 +131399,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -5247.67,
+          "lock_delta_min": -5187.72,
           "kickoff_local_hour": 12,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -131442,8 +131409,8 @@
           "vegas_total_line": 38.5,
           "opening_home_spread": 1.5,
           "opening_total": 38.5,
-          "home_ml_odds": 116,
-          "away_ml_odds": -138,
+          "home_ml_odds": 114,
+          "away_ml_odds": -135,
           "spread_divergence_pts": 0.53,
           "divergence_alert": false,
           "v250_model": {
@@ -132368,7 +132335,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -5247.67,
+        "lock_delta_min": -5187.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873166"
@@ -132421,31 +132388,31 @@
           "result_key_alt": "PENDING"
         },
         "total_record": {
-          "pick_label": "LV@ARI Total (U 46.5) (LV @ ARI)",
-          "vegas_closing_line": 46.5,
+          "pick_label": "LV@ARI Total (U 47.5) (LV @ ARI)",
+          "vegas_closing_line": 47.5,
           "open_line": 46.5,
           "posted_line": 46.5,
-          "steam_pts": 0.0,
+          "steam_pts": -1.0,
           "closing_line": null,
           "clv_pts": null,
           "odds": -110,
-          "tip_proj": 46.2,
+          "tip_proj": 47.2,
           "tip_direction": "U",
           "direction": "U",
           "tip_win_pct": 50.51,
           "tip_ev_pct": -3.56,
-          "balls_deep_proj": 46.2,
+          "balls_deep_proj": 47.2,
           "balls_deep_direction": "U",
           "balls_deep_win_pct": 50.97,
           "balls_deep_ev_pct": -2.7,
           "total_regime": "TIP_ALIGNED_SAFE",
-          "safe_total_line": 50.5,
+          "safe_total_line": 51.5,
           "safe_total_dir": "U",
           "safe_total_odds": -175,
-          "safe_total_label": "Alt U 50.5 (-175)",
+          "safe_total_label": "Alt U 51.5 (-175)",
           "safe_total_win_pct": 63.5,
           "safe_total_ev_pct": -0.22,
-          "bd_alt_label": "Alt U 43.5 (+155)",
+          "bd_alt_label": "Alt U 44.5 (+155)",
           "bd_alt_ev_pct": 5.56,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
@@ -132460,15 +132427,15 @@
         },
         "engine_version": "v253.6_nfl_bread_butter_breaking_wire_cleared",
         "ml_record": {
-          "pick_label": "LV ML (-263) (LV @ ARI)",
+          "pick_label": "LV ML (-268) (LV @ ARI)",
           "pick_team": "LV",
-          "ml_odds": -263,
+          "ml_odds": -268,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 73.04,
-          "tip_ev_pct": 0.82,
+          "tip_ev_pct": 0.3,
           "balls_deep_win_pct": 72.79,
-          "balls_deep_ev_pct": 0.47,
+          "balls_deep_ev_pct": -0.04,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_fav_anchor": false,
@@ -132480,18 +132447,18 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -5432.67,
+          "lock_delta_min": -5372.72,
           "kickoff_local_hour": 14,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
           "vegas_home_spread": 6.5,
-          "vegas_total_line": 46.5,
+          "vegas_total_line": 47.5,
           "opening_home_spread": 5.5,
           "opening_total": 46.5,
-          "home_ml_odds": 216,
-          "away_ml_odds": -263,
+          "home_ml_odds": 220,
+          "away_ml_odds": -268,
           "spread_divergence_pts": 0.62,
           "divergence_alert": false,
           "v250_model": {
@@ -132533,9 +132500,9 @@
             "sp_platt_lambda": 0.592,
             "divergence_quarantined": false,
             "w17_18_rest_guard": true,
-            "fair_tot": 46.2,
-            "vegas_tot": 46.5,
-            "tot_pick": "U 46.5",
+            "fair_tot": 47.2,
+            "vegas_tot": 47.5,
+            "tot_pick": "U 47.5",
             "tot_tier": "TOO_CLOSE",
             "tot_is_diamond": false,
             "tot_is_apex_stack": false,
@@ -132674,7 +132641,7 @@
               "skeleton_core_pts": -0.14,
               "v253_spread_inj_pts": 0.0,
               "tot_anchor_mode": "TM2_VEGAS_RESIDUAL",
-              "tot_anchor_val": 46.5,
+              "tot_anchor_val": 47.5,
               "tot_wind_only_res": 0.0,
               "tot_ext_high_res": -0.0,
               "tot_qb_delta": 0.0,
@@ -132739,9 +132706,9 @@
                 },
                 "total": {
                   "anchor_mode": "TM2_VEGAS_RESIDUAL",
-                  "anchor_val": 46.5,
-                  "fair_tot": 46.2,
-                  "vegas_tot": 46.5,
+                  "anchor_val": 47.5,
+                  "fair_tot": 47.2,
+                  "vegas_tot": 47.5,
                   "sign_note": "Positive pts push fair_tot OVER anchor_val (anchor_val + sum == fair_tot)",
                   "items": [
                     {
@@ -132852,7 +132819,7 @@
               "pace_pg": 62.0,
               "weather_total_drag": 0.85,
               "v250_fair_home_spread": 7.12,
-              "v250_fair_total": 46.2,
+              "v250_fair_total": 47.2,
               "rating_100": 11.1,
               "power_pts": -9.581,
               "o_sr": -0.0204,
@@ -133401,7 +133368,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -5432.67,
+        "lock_delta_min": -5372.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873168"
@@ -133493,15 +133460,15 @@
         },
         "engine_version": "v253.6_nfl_bread_butter_breaking_wire_cleared",
         "ml_record": {
-          "pick_label": "SF ML (-1800) (SF vs PHI)",
+          "pick_label": "SF ML (-1780) (SF vs PHI)",
           "pick_team": "SF",
-          "ml_odds": -1800,
+          "ml_odds": -1780,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 89.41,
-          "tip_ev_pct": -5.62,
+          "tip_ev_pct": -5.56,
           "balls_deep_win_pct": 89.51,
-          "balls_deep_ev_pct": -5.52,
+          "balls_deep_ev_pct": -5.47,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_fav_anchor": false,
@@ -133513,9 +133480,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -5452.67,
+          "lock_delta_min": -5392.72,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 121,
@@ -133523,7 +133490,7 @@
           "vegas_total_line": 41.5,
           "opening_home_spread": -17.5,
           "opening_total": 45.5,
-          "home_ml_odds": -1800,
+          "home_ml_odds": -1780,
           "away_ml_odds": 970,
           "spread_divergence_pts": 1.26,
           "divergence_alert": false,
@@ -133658,11 +133625,9 @@
               "home_active_qb": "Brock Purdy",
               "away_active_qb": "Tanner McKee",
               "home_txn_notes": [],
-              "away_txn_notes": [
-                "QB1 Tanner McKee CLEARED/expected to play [BreakingRSS]"
-              ],
+              "away_txn_notes": [],
               "home_txn_alert": false,
-              "away_txn_alert": true,
+              "away_txn_alert": false,
               "net_home_edge": -1.26,
               "sp_is_diamond": false,
               "tot_is_diamond": false,
@@ -134198,10 +134163,8 @@
               "kicker_note": "",
               "backup_kicker_alert": false,
               "st_epa_pg": 0.352,
-              "txn_alert": true,
-              "txn_notes": [
-                "QB1 Tanner McKee CLEARED/expected to play [BreakingRSS]"
-              ],
+              "txn_alert": false,
+              "txn_notes": [],
               "epa_rank": 31,
               "forensic_lineup": {
                 "source": "espn_depth+engine",
@@ -134439,7 +134402,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -5452.67,
+        "lock_delta_min": -5392.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873170"
@@ -134551,9 +134514,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -5687.67,
+          "lock_delta_min": -5627.72,
           "kickoff_local_hour": 20,
           "hfa_base": 1.9416110252,
           "expected_plays": 122,
@@ -135485,7 +135448,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -5687.67,
+        "lock_delta_min": -5627.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873157"
@@ -135597,9 +135560,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2026-12-31T02:32:20Z",
+          "locked_at_utc": "2026-12-31T03:32:17Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -7122.67,
+          "lock_delta_min": -7062.72,
           "kickoff_local_hour": 19,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -136525,7 +136488,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -7122.67,
+        "lock_delta_min": -7062.72,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873171"
@@ -136605,7 +136568,7 @@
     "games_learned": 9,
     "obs_learned": 104,
     "overall_within_tol_pct": 48.1,
-    "last_updated": "2026-12-31T02:32:20Z",
+    "last_updated": "2026-12-31T03:32:17Z",
     "calibrated_game_ids": [
       "NCAA_ARMY_VT_2026",
       "NCAA_DUKE_ARIZ_2026",
@@ -137438,7 +137401,7 @@
         {
           "game_id": "NFL_MIN_NYJ_2026",
           "matchup": "MIN @ NYJ",
-          "sp_pick": "MIN -4.0",
+          "sp_pick": "NYJ +4.0",
           "sp_static": "TOO_CLOSE",
           "sp_score": 0.0,
           "sp_tier": "PASS",
@@ -137471,7 +137434,7 @@
           "sp_score": 0.0,
           "sp_tier": "PASS",
           "sp_topk": false,
-          "tot_pick": "U 46.5",
+          "tot_pick": "U 47.5",
           "tot_static": "TOO_CLOSE",
           "tot_score": 0.0,
           "tot_tier": "PASS",
@@ -137799,6 +137762,20 @@
           "tot_topk": false
         },
         {
+          "game_id": "NCAA_ISU_LSU_2026",
+          "matchup": "ISU @ LSU",
+          "sp_pick": "LSU -6.5",
+          "sp_static": "TOO_CLOSE",
+          "sp_score": 56.98,
+          "sp_tier": "TEASE",
+          "sp_topk": false,
+          "tot_pick": "O 53.5",
+          "tot_static": "TOO_CLOSE",
+          "tot_score": 0.0,
+          "tot_tier": "PASS",
+          "tot_topk": false
+        },
+        {
           "game_id": "NCAA_USC_MISS_2026",
           "matchup": "USC @ MISS",
           "sp_pick": "USC +3.5",
@@ -137810,34 +137787,6 @@
           "tot_static": "DIVERGENCE",
           "tot_score": 56.88,
           "tot_tier": "LIVING_QUARANTINED",
-          "tot_topk": false
-        },
-        {
-          "game_id": "NCAA_ISU_LSU_2026",
-          "matchup": "ISU @ LSU",
-          "sp_pick": "LSU -6.5",
-          "sp_static": "TOO_CLOSE",
-          "sp_score": 56.56,
-          "sp_tier": "TEASE",
-          "sp_topk": false,
-          "tot_pick": "O 53.5",
-          "tot_static": "TOO_CLOSE",
-          "tot_score": 0.0,
-          "tot_tier": "PASS",
-          "tot_topk": false
-        },
-        {
-          "game_id": "NCAA_OHIO_NDSU_2026",
-          "matchup": "OHIO @ NDSU",
-          "sp_pick": "NDSU -10.5",
-          "sp_static": "TOO_CLOSE",
-          "sp_score": 53.13,
-          "sp_tier": "TEASE",
-          "sp_topk": false,
-          "tot_pick": "U 44.5",
-          "tot_static": "SMASH",
-          "tot_score": 0.0,
-          "tot_tier": "PASS",
           "tot_topk": false
         },
         {
@@ -137892,6 +137841,20 @@
           "sp_topk": false,
           "tot_pick": "O 38.5",
           "tot_static": "TOO_CLOSE",
+          "tot_score": 0.0,
+          "tot_tier": "PASS",
+          "tot_topk": false
+        },
+        {
+          "game_id": "NCAA_OHIO_NDSU_2026",
+          "matchup": "OHIO @ NDSU",
+          "sp_pick": "NDSU -10.5",
+          "sp_static": "TOO_CLOSE",
+          "sp_score": 0.0,
+          "sp_tier": "PASS",
+          "sp_topk": false,
+          "tot_pick": "U 44.5",
+          "tot_static": "SMASH",
           "tot_score": 0.0,
           "tot_tier": "PASS",
           "tot_topk": false
