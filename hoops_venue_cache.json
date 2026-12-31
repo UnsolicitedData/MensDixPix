@@ -773,6 +773,12 @@
     "lon": -86.59,
     "tz": -6
   },
+  "huntsville|tx|usa": {
+    "elev_m": 113,
+    "lat": 30.72,
+    "lon": -95.55,
+    "tz": -6
+  },
   "indianapolis|in|usa": {
     "elev_m": 218,
     "lat": 39.77,
