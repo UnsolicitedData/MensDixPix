@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NFL_NCAA",
     "week": 17,
-    "last_updated": "2026-12-31T16:02:20Z",
+    "last_updated": "2026-12-31T16:11:21Z",
     "telemetry_version": "v254.3_truth_parity_fb_clv_lock_integrity_living_gate_nfl2536_ncaa131",
     "odds_api_key_slot": "THESCORE_FREE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -48,7 +48,8 @@
       "Auburn Tigers",
       "Kentucky Wildcats",
       "Wisconsin Badgers"
-    ]
+    ],
+    "last_weather_verified": "2026-12-31T16:11:21Z"
   },
   "weekly_6pack_lock": {
     "week_key": "2026_W17",
@@ -84802,7 +84803,7 @@
             "sp_conv_tier": "BOWL_DOG_GUARD",
             "sp_conv_label": "[GUARD] Non-CFP Bowl Portal/HC Veto",
             "sp_win_prob": 0.5349,
-            "sp_ev_pct": 2.12,
+            "sp_ev_pct": 2.11,
             "sp_eb_mean": 0.5238,
             "sp_eb_cap_mult": 0.85,
             "sp_platt_lambda": 0.54,
@@ -85082,8 +85083,7 @@
             "tot_dir": "U",
             "tot_win_prob_raw": 0.5454,
             "sp_pre_guard_tier": "TOO_CLOSE",
-            "sp_pre_guard_conv_tier": "BOWL_DOG_GUARD",
-            "pick_home": true
+            "sp_pre_guard_conv_tier": "BOWL_DOG_GUARD"
           },
           "environmental_payload": {
             "temperature_f": 60.8,
@@ -99486,8 +99486,7 @@
             "tot_dir": "O",
             "tot_win_prob_raw": 0.5228,
             "sp_pre_guard_tier": "TOO_CLOSE",
-            "sp_pre_guard_conv_tier": "BOWL_DOG_GUARD",
-            "pick_home": false
+            "sp_pre_guard_conv_tier": "BOWL_DOG_GUARD"
           },
           "environmental_payload": {
             "temperature_f": 61.5,
