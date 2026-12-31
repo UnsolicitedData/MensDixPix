@@ -2,12 +2,12 @@
   "adapter_version": "1.0.0",
   "execution_mode": "SHADOW_RESEARCH",
   "cohort_type": "PROSPECTIVE_REAL",
-  "capture_utc": "2026-12-31T21:11:49Z",
+  "capture_utc": "2026-12-31T21:16:08Z",
   "store_dir": "/home/runner/work/MensDixPix/MensDixPix/prospective_shadow_store_real",
   "feeds": {
     "football_data_json": {
       "source_label": "data.json",
-      "capture_utc": "2026-12-31T21:11:49Z",
+      "capture_utc": "2026-12-31T21:16:08Z",
       "slate_last_updated": "2026-12-31T20:32:36Z",
       "telemetry_version": "v254.3_truth_parity_fb_clv_lock_integrity_living_gate_nfl2536_ncaa131",
       "games_inspected": 26,
@@ -38,34 +38,34 @@
     },
     "ncaab_hoops_data_json": {
       "source_label": "hoops_data.json",
-      "capture_utc": "2026-12-31T21:11:49Z",
-      "slate_last_updated": "2026-12-31T20:15:25Z",
+      "capture_utc": "2026-12-31T21:16:08Z",
+      "slate_last_updated": "2026-12-31T21:15:22Z",
       "telemetry_version": "v338.3_ncaab_versioned_lock_integrity_living_gate_shadow",
-      "games_inspected": 46,
-      "games_eligible_pregame": 25,
-      "games_rejected_already_started": 21,
+      "games_inspected": 34,
+      "games_eligible_pregame": 19,
+      "games_rejected_already_started": 15,
       "games_rejected_invalid_kickoff": 0,
       "predictions_locked_new": 0,
-      "predictions_idempotent_noop": 24,
-      "predictions_rejected": 51,
+      "predictions_idempotent_noop": 0,
+      "predictions_rejected": 57,
       "by_market": {
-        "SPREAD": 25,
-        "TOTAL": 25,
-        "MONEYLINE": 25
+        "SPREAD": 19,
+        "TOTAL": 19,
+        "MONEYLINE": 19
       },
       "by_recommendation": {
         "BET": 1,
-        "WATCH": 16,
-        "PASS": 44,
-        "VETO": 14
+        "WATCH": 14,
+        "PASS": 31,
+        "VETO": 11
       },
       "by_price_class": {
-        "TWO_WAY_OBSERVED": 69,
-        "MISSING_MARKET_PRICE": 6
+        "TWO_WAY_OBSERVED": 53,
+        "MISSING_MARKET_PRICE": 4
       },
       "rejection_reasons": {
-        "REJECTED_ALREADY_STARTED_AT_CAPTURE_CLOCK": 21,
-        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 51
+        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 57,
+        "REJECTED_ALREADY_STARTED_AT_CAPTURE_CLOCK": 15
       }
     }
   }
