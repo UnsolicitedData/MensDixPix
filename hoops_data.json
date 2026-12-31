@@ -2,9 +2,9 @@
   "slate_info": {
     "league": "NCAAB",
     "season": 2027,
-    "last_updated": "2026-12-31T22:15:24Z",
+    "last_updated": "2026-12-31T22:45:19Z",
     "telemetry_version": "v338.3_ncaab_versioned_lock_integrity_living_gate_shadow",
-    "odds_api_key_slot": "THESCORE_FREE_MODE",
+    "odds_api_key_slot": "THESCORE_FREE",
     "odds_api_credits_remaining": "0 (Free)",
     "key_1_credits_remaining": "0",
     "key_2_credits_remaining": "2",
@@ -12,7 +12,7 @@
     "thescore_open_close_matched": 18,
     "teams_rated": 372,
     "pbp_games_loaded": 2864,
-    "games_active": 35,
+    "games_active": 33,
     "ranked_teams": [
       "Illinois Fighting Illini",
       "Texas Longhorns",
@@ -49,8 +49,8 @@
       "is_card_locked": false,
       "is_closing_backfill": false,
       "lock_integrity": "PRE_START_VERIFIED",
-      "lock_delta_min": -44.6,
-      "locked_at_utc": "2026-12-31T22:15:24Z",
+      "lock_delta_min": -14.68,
+      "locked_at_utc": "2026-12-31T22:45:19Z",
       "away_team": "UNCO",
       "home_team": "MONT",
       "away_full_name": "northern colorado bears",
@@ -1091,9 +1091,9 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 61.09,
-          "p_est": 0.6109,
-          "tier": "LIVING_SMASH",
+          "score": 60.86,
+          "p_est": 0.6086,
+          "tier": "TEASE",
           "sigs": [
             "TOT_UNDER",
             "TOT_GAP_MOD",
@@ -1101,7 +1101,7 @@
             "TOT_CHASE_STEAM"
           ],
           "sig_posteriors": {
-            "TOT_UNDER": 51.4,
+            "TOT_UNDER": 50.9,
             "TOT_GAP_MOD": 51.3,
             "TOT_SLOW_GRIND": 58.6,
             "TOT_CHASE_STEAM": 57.4
@@ -1110,8 +1110,8 @@
           "eff_floor": 61.0,
           "eff_sniper": 65.0,
           "quarantined": false,
-          "reason": "2 live signals aligned",
-          "is_slate_topk": true
+          "reason": "Below dynamic conviction floor",
+          "is_slate_topk": false
         }
       }
     },
@@ -1122,8 +1122,8 @@
       "is_card_locked": false,
       "is_closing_backfill": false,
       "lock_integrity": "PRE_START_VERIFIED",
-      "lock_delta_min": -44.6,
-      "locked_at_utc": "2026-12-31T22:15:24Z",
+      "lock_delta_min": -14.68,
+      "locked_at_utc": "2026-12-31T22:45:19Z",
       "away_team": "WKU",
       "home_team": "KENN",
       "away_full_name": "western kentucky hilltoppers",
@@ -2160,8 +2160,8 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 57.4,
-          "p_est": 0.574,
+          "score": 56.85,
+          "p_est": 0.5685,
           "tier": "TEASE",
           "sigs": [
             "TOT_UNDER",
@@ -2169,8 +2169,8 @@
             "TOT_CHASE_STEAM"
           ],
           "sig_posteriors": {
-            "TOT_UNDER": 51.4,
-            "TOT_GAP_WIDE": 48.8,
+            "TOT_UNDER": 50.9,
+            "TOT_GAP_WIDE": 48.2,
             "TOT_CHASE_STEAM": 57.4
           },
           "pos_sigs": 1,
@@ -2189,8 +2189,8 @@
       "is_card_locked": false,
       "is_closing_backfill": false,
       "lock_integrity": "PRE_START_VERIFIED",
-      "lock_delta_min": -44.6,
-      "locked_at_utc": "2026-12-31T22:15:24Z",
+      "lock_delta_min": -14.68,
+      "locked_at_utc": "2026-12-31T22:45:19Z",
       "away_team": "UCI",
       "home_team": "LBSU",
       "away_full_name": "uc irvine anteaters",
@@ -3231,8 +3231,8 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 53.22,
-          "p_est": 0.5322,
+          "score": 53.46,
+          "p_est": 0.5346,
           "tier": "TEASE",
           "sigs": [
             "TOT_OVER",
@@ -3240,9 +3240,9 @@
             "TOT_PRICE_DISC"
           ],
           "sig_posteriors": {
-            "TOT_OVER": 53.6,
+            "TOT_OVER": 54.1,
             "TOT_GAP_MOD": 51.3,
-            "TOT_PRICE_DISC": 46.1
+            "TOT_PRICE_DISC": 46.2
           },
           "pos_sigs": 1,
           "eff_floor": 61.0,
@@ -3260,8 +3260,8 @@
       "is_card_locked": false,
       "is_closing_backfill": false,
       "lock_integrity": "PRE_START_VERIFIED",
-      "lock_delta_min": -44.6,
-      "locked_at_utc": "2026-12-31T22:15:24Z",
+      "lock_delta_min": -14.68,
+      "locked_at_utc": "2026-12-31T22:45:19Z",
       "away_team": "CLT",
       "home_team": "FAU",
       "away_full_name": "charlotte 49ers",
@@ -4305,8 +4305,8 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 57.03,
-          "p_est": 0.5703,
+          "score": 57.24,
+          "p_est": 0.5724,
           "tier": "TEASE",
           "sigs": [
             "TOT_OVER",
@@ -4314,7 +4314,7 @@
             "TOT_CHASE_STEAM"
           ],
           "sig_posteriors": {
-            "TOT_OVER": 53.6,
+            "TOT_OVER": 54.1,
             "TOT_GAP_MOD": 51.3,
             "TOT_CHASE_STEAM": 57.4
           },
@@ -4334,8 +4334,8 @@
       "is_card_locked": false,
       "is_closing_backfill": false,
       "lock_integrity": "PRE_START_VERIFIED",
-      "lock_delta_min": -104.6,
-      "locked_at_utc": "2026-12-31T22:15:24Z",
+      "lock_delta_min": -74.68,
+      "locked_at_utc": "2026-12-31T22:45:19Z",
       "away_team": "UCONN",
       "home_team": "BTLR",
       "away_full_name": "connecticut huskies",
@@ -4350,7 +4350,7 @@
       "open_home_sp": 7.5,
       "open_tot": 147.5,
       "spread_steam_home": 2.0,
-      "total_steam": -3.0,
+      "total_steam": -4.0,
       "venue_name": "Hinkle Fieldhouse",
       "venue_city": "Indianapolis",
       "venue_state": "IN",
@@ -5032,7 +5032,7 @@
         "vegas_home_sp": 9.5,
         "fair_tot": 148.3,
         "fair_tot_bd": 148.3,
-        "vegas_tot": 144.5,
+        "vegas_tot": 143.5,
         "lg_ppp100": 107.96,
         "lg_pace": 68.4,
         "lg_sec": 16.83,
@@ -5057,15 +5057,15 @@
         "min_gp": 13,
         "is_conf_play": true,
         "tot_dir": "O",
-        "tot_win_prob": 0.5427,
-        "tot_ev_pct": 3.61,
+        "tot_win_prob": 0.5539,
+        "tot_ev_pct": 5.75,
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
         "sp_gap": 4.85,
-        "tot_gap": 3.8,
+        "tot_gap": 4.8,
         "sp_win_prob_raw": 0.6051,
-        "tot_win_prob_raw": 0.5773,
+        "tot_win_prob_raw": 0.5971,
         "sp_platt_lambda": 0.618,
         "tot_platt_lambda": 0.55,
         "k_ml": 0.14,
@@ -5107,7 +5107,7 @@
           "tot_bd_elev_drag_pts": 0.0,
           "sp_win_prob_raw": 0.6051,
           "sp_platt_lambda": 0.618,
-          "tot_win_prob_raw": 0.5773,
+          "tot_win_prob_raw": 0.5971,
           "tot_platt_lambda": 0.55,
           "signal_breakdown": {
             "spread": {
@@ -5170,7 +5170,7 @@
               "anchor_val": 147.69,
               "fair_tot": 148.3,
               "fair_tot_bd": 148.3,
-              "vegas_tot": 144.5,
+              "vegas_tot": 143.5,
               "sign_note": "Positive pts push fair_tot OVER D-I league baseline (anchor_val + sum(items) == fair_tot)",
               "items": [
                 {
@@ -5258,11 +5258,11 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "UCONN@BTLR Total (O 144.5)",
+          "player": "UCONN@BTLR Total (O 143.5)",
           "team": "BTLR",
           "market_type": "total",
           "is_away_player": false,
-          "base_line": 144.5,
+          "base_line": 143.5,
           "open_line": 147.5,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -5282,25 +5282,25 @@
           "conv_priority": 0.0
         },
         {
-          "player": "BTLR ML (+334)",
+          "player": "BTLR ML (+371)",
           "team": "BTLR",
           "market_type": "moneyline",
           "is_away_player": false,
           "base_line": 0.0,
-          "base_odds_over": 334,
-          "base_odds_under": -426,
+          "base_odds_over": 371,
+          "base_odds_under": -477,
           "is_underdog": true,
           "divergence_quarantined": false,
           "tier_badge": ""
         },
         {
-          "player": "UCONN ML (-426)",
+          "player": "UCONN ML (-477)",
           "team": "UCONN",
           "market_type": "moneyline",
           "is_away_player": true,
           "base_line": 0.0,
-          "base_odds_over": -426,
-          "base_odds_under": 334,
+          "base_odds_over": -477,
+          "base_odds_under": 371,
           "is_underdog": false,
           "divergence_quarantined": false,
           "tier_badge": ""
@@ -5324,12 +5324,12 @@
           ]
         },
         "total": {
-          "headline": "Slight Over 144.5 tilt \u2014 staying in TEASE",
+          "headline": "Slight Over 143.5 tilt \u2014 staying in TEASE",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Possession math",
-              "text": "Fair total lands at 148.3 vs. 144.5 posted (3.8 pts above). Expect a controlled tempo (~68 trips: Connecticut 66, Butler 70).",
+              "text": "Fair total lands at 148.3 vs. 143.5 posted (4.8 pts above). Expect a controlled tempo (~68 trips: Connecticut 66, Butler 70).",
               "tone": "cyan"
             },
             {
@@ -5340,12 +5340,12 @@
           ]
         },
         "moneyline": {
-          "headline": "Outright call: Connecticut (-426)",
+          "headline": "Outright call: Connecticut (-477)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Straight-up read",
-              "text": "We have Connecticut winning outright by ~4.7 pts behind Braylon Mullins (17.4 ppg), against -426 (81% break-even) at the window.",
+              "text": "We have Connecticut winning outright by ~4.7 pts behind Braylon Mullins (17.4 ppg), against -477 (83% break-even) at the window.",
               "tone": "cyan"
             },
             {
@@ -5360,8 +5360,8 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 45.01,
-          "p_est": 0.4501,
+          "score": 45.33,
+          "p_est": 0.4533,
           "tier": "TEASE",
           "sigs": [
             "SP_GAP_SWEET",
@@ -5370,10 +5370,10 @@
             "SP_MID_LINE"
           ],
           "sig_posteriors": {
-            "SP_GAP_SWEET": 46.5,
-            "SP_CONF_MATURE": 44.1,
+            "SP_GAP_SWEET": 47.0,
+            "SP_CONF_MATURE": 44.9,
             "SP_PRICE_DISC": 47.9,
-            "SP_MID_LINE": 47.6
+            "SP_MID_LINE": 47.0
           },
           "pos_sigs": 0,
           "eff_floor": 56.5,
@@ -5383,8 +5383,8 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 52.51,
-          "p_est": 0.5251,
+          "score": 53.54,
+          "p_est": 0.5354,
           "tier": "TEASE",
           "sigs": [
             "TOT_OVER",
@@ -5392,9 +5392,9 @@
             "TOT_PRICE_DISC"
           ],
           "sig_posteriors": {
-            "TOT_OVER": 53.6,
+            "TOT_OVER": 54.1,
             "TOT_GAP_MOD": 51.3,
-            "TOT_PRICE_DISC": 46.1
+            "TOT_PRICE_DISC": 46.2
           },
           "pos_sigs": 1,
           "eff_floor": 61.0,
@@ -5412,8 +5412,8 @@
       "is_card_locked": false,
       "is_closing_backfill": false,
       "lock_integrity": "PRE_START_VERIFIED",
-      "lock_delta_min": -164.6,
-      "locked_at_utc": "2026-12-31T22:15:24Z",
+      "lock_delta_min": -134.68,
+      "locked_at_utc": "2026-12-31T22:45:19Z",
       "away_team": "UNT",
       "home_team": "WICH",
       "away_full_name": "north texas mean green",
@@ -6432,8 +6432,8 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 41.02,
-          "p_est": 0.4102,
+          "score": 41.34,
+          "p_est": 0.4134,
           "tier": "TEASE",
           "sigs": [
             "SP_GAP_SWEET",
@@ -6443,11 +6443,11 @@
             "SP_MID_LINE"
           ],
           "sig_posteriors": {
-            "SP_GAP_SWEET": 46.5,
+            "SP_GAP_SWEET": 47.0,
             "SP_PRESS_ZONE": 48.4,
-            "SP_CONF_MATURE": 44.1,
+            "SP_CONF_MATURE": 44.9,
             "SP_CHASE_STEAM": 46.7,
-            "SP_MID_LINE": 47.6
+            "SP_MID_LINE": 47.0
           },
           "pos_sigs": 0,
           "eff_floor": 56.5,
@@ -6457,15 +6457,15 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 54.34,
-          "p_est": 0.5434,
+          "score": 54.1,
+          "p_est": 0.541,
           "tier": "TEASE",
           "sigs": [
             "TOT_UNDER",
             "TOT_GAP_MOD"
           ],
           "sig_posteriors": {
-            "TOT_UNDER": 51.4,
+            "TOT_UNDER": 50.9,
             "TOT_GAP_MOD": 51.3
           },
           "pos_sigs": 0,
@@ -6484,8 +6484,8 @@
       "is_card_locked": false,
       "is_closing_backfill": false,
       "lock_integrity": "PRE_START_VERIFIED",
-      "lock_delta_min": -164.6,
-      "locked_at_utc": "2026-12-31T22:15:24Z",
+      "lock_delta_min": -134.68,
+      "locked_at_utc": "2026-12-31T22:45:19Z",
       "away_team": "COR",
       "home_team": "GONZ",
       "away_full_name": "cornell big red",
@@ -7508,8 +7508,8 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 57.24,
-          "p_est": 0.5724,
+          "score": 56.69,
+          "p_est": 0.5669,
           "tier": "TEASE",
           "sigs": [
             "TOT_UNDER",
@@ -7517,8 +7517,8 @@
             "TOT_CHASE_STEAM"
           ],
           "sig_posteriors": {
-            "TOT_UNDER": 51.4,
-            "TOT_GAP_WIDE": 48.8,
+            "TOT_UNDER": 50.9,
+            "TOT_GAP_WIDE": 48.2,
             "TOT_CHASE_STEAM": 57.4
           },
           "pos_sigs": 1,
@@ -7537,8 +7537,8 @@
       "is_card_locked": false,
       "is_closing_backfill": false,
       "lock_integrity": "PRE_START_VERIFIED",
-      "lock_delta_min": -194.6,
-      "locked_at_utc": "2026-12-31T22:15:24Z",
+      "lock_delta_min": -164.68,
+      "locked_at_utc": "2026-12-31T22:45:19Z",
       "away_team": "TNST",
       "home_team": "USI",
       "away_full_name": "tennessee state tigers",
@@ -7552,7 +7552,7 @@
       "odds_source": "thescore",
       "open_home_sp": 0.0,
       "open_tot": 151.5,
-      "spread_steam_home": 9.5,
+      "spread_steam_home": 8.5,
       "total_steam": -2.0,
       "venue_name": "Liberty Arena (IN)",
       "venue_city": "Evansville",
@@ -8231,8 +8231,8 @@
         "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
         "postseason_regime": "REGULAR",
         "fair_home_sp": 6.58,
-        "fair_home_bd": 7.46,
-        "vegas_home_sp": 9.5,
+        "fair_home_bd": 7.53,
+        "vegas_home_sp": 8.5,
         "fair_tot": 141.6,
         "fair_tot_bd": 141.6,
         "vegas_tot": 149.5,
@@ -8244,17 +8244,17 @@
         "slow_pace": 68.7,
         "pick_home": true,
         "pick_team": "USI",
-        "pick_line": 9.5,
+        "pick_line": 8.5,
         "pick_fair": 6.58,
-        "sp_win_prob": 0.5396,
-        "sp_ev_pct": 3.02,
+        "sp_win_prob": 0.5261,
+        "sp_ev_pct": 0.43,
         "sp_tier": "TOO_CLOSE",
         "conv_tier": "TEASE",
         "conv_label": "",
         "conv_priority": 0.0,
         "hot_streak_veto": false,
         "reverse_steam_veto": false,
-        "steam_for_pick": -9.5,
+        "steam_for_pick": -8.5,
         "pz_edge_home": 0.23,
         "is_mature": false,
         "min_gp": 8,
@@ -8265,9 +8265,9 @@
         "tot_tier": "TOO_CLOSE",
         "tot_trigger_label": "",
         "tot_priority": 0.0,
-        "sp_gap": 2.92,
+        "sp_gap": 1.92,
         "tot_gap": 7.9,
-        "sp_win_prob_raw": 0.5639,
+        "sp_win_prob_raw": 0.5421,
         "tot_win_prob_raw": 0.6565,
         "sp_platt_lambda": 0.618,
         "tot_platt_lambda": 0.55,
@@ -8279,11 +8279,11 @@
         "tot_is_gold_mine": false,
         "tot_is_apex_stack": false,
         "safe_cushion": {
-          "alt_line": 13.5,
+          "alt_line": 12.5,
           "alt_odds": -185,
-          "alt_prob_pct": 64.5,
-          "alt_ev_pct": -0.66,
-          "alt_label": "Alt +13.5 (-185)"
+          "alt_prob_pct": 62.3,
+          "alt_ev_pct": -4.08,
+          "alt_label": "Alt +12.5 (-185)"
         },
         "cbb_breakdown": {
           "postseason_regime": "REGULAR",
@@ -8293,8 +8293,8 @@
           "bd_m11_elev_home_pts": 0.03,
           "bd_m11_bench_home_pts": 0.59,
           "bd_m12_closer_home_pts": -1.38,
-          "bd_m13_glass_home_pts": -0.13,
-          "bd_overlay_net_home_pts": -0.88,
+          "bd_m13_glass_home_pts": -0.2,
+          "bd_overlay_net_home_pts": -0.95,
           "bd_clamped_or_guarded": false,
           "clutch_ft_edge_home": 0.322,
           "clutch_full_edge_home": 0.211,
@@ -8308,7 +8308,7 @@
           "tot_pace_tempo_pts": 5.95,
           "tot_star_inj_pts": 0.0,
           "tot_bd_elev_drag_pts": 0.0,
-          "sp_win_prob_raw": 0.5639,
+          "sp_win_prob_raw": 0.5421,
           "sp_platt_lambda": 0.618,
           "tot_win_prob_raw": 0.6565,
           "tot_platt_lambda": 0.55,
@@ -8318,8 +8318,8 @@
               "anchor_val": 0.0,
               "primary_core": "C3_RIDGE_TIP",
               "fair_home_sp": 6.58,
-              "fair_home_bd": 7.46,
-              "vegas_home_sp": 9.5,
+              "fair_home_bd": 7.53,
+              "vegas_home_sp": 8.5,
               "sign_note": "Positive pts favor HOME (fair_home_sp = 0 - sum(items))",
               "items": [
                 {
@@ -8363,7 +8363,7 @@
                 {
                   "id": "m13_glass",
                   "label": "M13 Glass Control & Havoc",
-                  "pts": -0.13,
+                  "pts": -0.2,
                   "group": "matchup"
                 }
               ]
@@ -8401,12 +8401,12 @@
       },
       "props_board": [
         {
-          "player": "USI Spread (+9.5)",
+          "player": "USI Spread (+8.5)",
           "team": "USI",
           "market_type": "spread",
           "is_home_spread": true,
           "is_away_player": false,
-          "base_line": 9.5,
+          "base_line": 8.5,
           "open_line": 0.0,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -8428,12 +8428,12 @@
           "reverse_steam_veto": false
         },
         {
-          "player": "TNST Spread (-9.5)",
+          "player": "TNST Spread (-8.5)",
           "team": "TNST",
           "market_type": "spread",
           "is_home_spread": false,
           "is_away_player": true,
-          "base_line": -9.5,
+          "base_line": -8.5,
           "open_line": -0.0,
           "base_odds_over": -110,
           "base_odds_under": -110,
@@ -8505,12 +8505,12 @@
       ],
       "why_bullets": {
         "spread": {
-          "headline": "Lean Southern Indiana Screaming +9.5 \u2014 keep it in TEASE",
+          "headline": "Lean Southern Indiana Screaming +8.5 \u2014 keep it in TEASE",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Live dog math",
-              "text": "Yes, Tennessee State (#147) is the better roster (+2.0 vs. -11.4), but catching 9.5 with Southern Indiana Screaming (#294) gives you real cushion in a competitive game.",
+              "text": "Yes, Tennessee State (#147) is the better roster (+2.0 vs. -11.4), but catching 8.5 with Southern Indiana Screaming (#294) gives you real cushion in a competitive game.",
               "tone": "cyan"
             },
             {
@@ -8547,7 +8547,7 @@
             },
             {
               "tag": "Live dog math",
-              "text": "Yes, Tennessee State (#147) is the better roster (+2.0 vs. -11.4), but catching 9.5 with Southern Indiana Screaming (#294) gives you real cushion in a competitive game.",
+              "text": "Yes, Tennessee State (#147) is the better roster (+2.0 vs. -11.4), but catching 8.5 with Southern Indiana Screaming (#294) gives you real cushion in a competitive game.",
               "tone": "cyan"
             }
           ]
@@ -8557,8 +8557,8 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 47.44,
-          "p_est": 0.4744,
+          "score": 46.6,
+          "p_est": 0.466,
           "tier": "TEASE",
           "sigs": [
             "SP_GAP_SWEET",
@@ -8567,10 +8567,10 @@
             "SP_MID_LINE"
           ],
           "sig_posteriors": {
-            "SP_GAP_SWEET": 46.5,
+            "SP_GAP_SWEET": 47.0,
             "SP_FADE_HOT3W": 52.4,
             "SP_PRICE_DISC": 47.9,
-            "SP_MID_LINE": 47.6
+            "SP_MID_LINE": 47.0
           },
           "pos_sigs": 0,
           "eff_floor": 56.5,
@@ -8580,8 +8580,8 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 57.2,
-          "p_est": 0.572,
+          "score": 56.65,
+          "p_est": 0.5665,
           "tier": "TEASE",
           "sigs": [
             "TOT_UNDER",
@@ -8589,8 +8589,8 @@
             "TOT_CHASE_STEAM"
           ],
           "sig_posteriors": {
-            "TOT_UNDER": 51.4,
-            "TOT_GAP_WIDE": 48.8,
+            "TOT_UNDER": 50.9,
+            "TOT_GAP_WIDE": 48.2,
             "TOT_CHASE_STEAM": 57.4
           },
           "pos_sigs": 1,
@@ -8609,8 +8609,8 @@
       "is_card_locked": false,
       "is_closing_backfill": false,
       "lock_integrity": "PRE_START_VERIFIED",
-      "lock_delta_min": -224.6,
-      "locked_at_utc": "2026-12-31T22:15:24Z",
+      "lock_delta_min": -194.68,
+      "locked_at_utc": "2026-12-31T22:45:19Z",
       "away_team": "UTU",
       "home_team": "IDHO",
       "away_full_name": "utah tech trailblazers",
@@ -9652,8 +9652,8 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 53.07,
-          "p_est": 0.5307,
+          "score": 53.0,
+          "p_est": 0.53,
           "tier": "TEASE",
           "sigs": [
             "TOT_OVER",
@@ -9661,9 +9661,9 @@
             "TOT_PRICE_DISC"
           ],
           "sig_posteriors": {
-            "TOT_OVER": 53.6,
-            "TOT_GAP_WIDE": 48.8,
-            "TOT_PRICE_DISC": 46.1
+            "TOT_OVER": 54.1,
+            "TOT_GAP_WIDE": 48.2,
+            "TOT_PRICE_DISC": 46.2
           },
           "pos_sigs": 1,
           "eff_floor": 61.0,
@@ -9681,8 +9681,8 @@
       "is_card_locked": false,
       "is_closing_backfill": false,
       "lock_integrity": "PRE_START_VERIFIED",
-      "lock_delta_min": -224.6,
-      "locked_at_utc": "2026-12-31T22:15:24Z",
+      "lock_delta_min": -194.68,
+      "locked_at_utc": "2026-12-31T22:45:19Z",
       "away_team": "UCSB",
       "home_team": "CBU",
       "away_full_name": "uc santa barbara gauchos",
@@ -10707,8 +10707,8 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 47.51,
-          "p_est": 0.4751,
+          "score": 47.47,
+          "p_est": 0.4747,
           "tier": "TEASE",
           "sigs": [
             "SP_GAP_SWEET",
@@ -10716,9 +10716,9 @@
             "SP_MID_LINE"
           ],
           "sig_posteriors": {
-            "SP_GAP_SWEET": 46.5,
+            "SP_GAP_SWEET": 47.0,
             "SP_CHASE_STEAM": 46.7,
-            "SP_MID_LINE": 47.6
+            "SP_MID_LINE": 47.0
           },
           "pos_sigs": 0,
           "eff_floor": 56.5,
@@ -10751,8 +10751,8 @@
       "is_card_locked": false,
       "is_closing_backfill": false,
       "lock_integrity": "PRE_START_VERIFIED",
-      "lock_delta_min": -1244.6,
-      "locked_at_utc": "2026-12-31T22:15:24Z",
+      "lock_delta_min": -1214.68,
+      "locked_at_utc": "2026-12-31T22:45:19Z",
       "away_team": "SPU",
       "home_team": "QUIN",
       "away_full_name": "st peters peacocks",
@@ -11817,8 +11817,8 @@
       "is_card_locked": false,
       "is_closing_backfill": false,
       "lock_integrity": "PRE_START_VERIFIED",
-      "lock_delta_min": -1244.6,
-      "locked_at_utc": "2026-12-31T22:15:24Z",
+      "lock_delta_min": -1214.68,
+      "locked_at_utc": "2026-12-31T22:45:19Z",
       "away_team": "MRMK",
       "home_team": "MAN",
       "away_full_name": "merrimack warriors",
@@ -12843,8 +12843,8 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 40.08,
-          "p_est": 0.4008,
+          "score": 40.93,
+          "p_est": 0.4093,
           "tier": "TEASE",
           "sigs": [
             "SP_GAP_SWEET",
@@ -12854,11 +12854,11 @@
             "SP_TIGHT_LINE"
           ],
           "sig_posteriors": {
-            "SP_GAP_SWEET": 46.5,
+            "SP_GAP_SWEET": 47.0,
             "SP_CLUTCH_FT": 49.1,
             "SP_CLUTCH_FULL": 47.3,
-            "SP_CONF_MATURE": 44.1,
-            "SP_TIGHT_LINE": 45.2
+            "SP_CONF_MATURE": 44.9,
+            "SP_TIGHT_LINE": 45.7
           },
           "pos_sigs": 0,
           "eff_floor": 56.5,
@@ -12890,8 +12890,8 @@
       "is_card_locked": false,
       "is_closing_backfill": false,
       "lock_integrity": "PRE_START_VERIFIED",
-      "lock_delta_min": -1244.6,
-      "locked_at_utc": "2026-12-31T22:15:24Z",
+      "lock_delta_min": -1214.68,
+      "locked_at_utc": "2026-12-31T22:45:19Z",
       "away_team": "CAN",
       "home_team": "MRST",
       "away_full_name": "canisius golden griffins",
@@ -13892,8 +13892,8 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 42.97,
-          "p_est": 0.4297,
+          "score": 43.29,
+          "p_est": 0.4329,
           "tier": "TEASE",
           "sigs": [
             "SP_GAP_SWEET",
@@ -13902,10 +13902,10 @@
             "SP_MID_LINE"
           ],
           "sig_posteriors": {
-            "SP_GAP_SWEET": 46.5,
-            "SP_CONF_MATURE": 44.1,
+            "SP_GAP_SWEET": 47.0,
+            "SP_CONF_MATURE": 44.9,
             "SP_PRICE_DISC": 47.9,
-            "SP_MID_LINE": 47.6
+            "SP_MID_LINE": 47.0
           },
           "pos_sigs": 0,
           "eff_floor": 56.5,
@@ -13915,8 +13915,8 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 56.21,
-          "p_est": 0.5621,
+          "score": 55.97,
+          "p_est": 0.5597,
           "tier": "TEASE",
           "sigs": [
             "TOT_UNDER",
@@ -13924,7 +13924,7 @@
             "TOT_CHASE_STEAM"
           ],
           "sig_posteriors": {
-            "TOT_UNDER": 51.4,
+            "TOT_UNDER": 50.9,
             "TOT_GAP_MOD": 51.3,
             "TOT_CHASE_STEAM": 57.4
           },
@@ -13944,8 +13944,8 @@
       "is_card_locked": false,
       "is_closing_backfill": false,
       "lock_integrity": "PRE_START_VERIFIED",
-      "lock_delta_min": -1244.6,
-      "locked_at_utc": "2026-12-31T22:15:24Z",
+      "lock_delta_min": -1214.68,
+      "locked_at_utc": "2026-12-31T22:45:19Z",
       "away_team": "NIA",
       "home_team": "SHU",
       "away_full_name": "niagara purple eagles",
@@ -14970,16 +14970,16 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 46.08,
-          "p_est": 0.4608,
+          "score": 46.71,
+          "p_est": 0.4671,
           "tier": "TEASE",
           "sigs": [
             "SP_CONF_MATURE",
             "SP_TIGHT_LINE"
           ],
           "sig_posteriors": {
-            "SP_CONF_MATURE": 44.1,
-            "SP_TIGHT_LINE": 45.2
+            "SP_CONF_MATURE": 44.9,
+            "SP_TIGHT_LINE": 45.7
           },
           "pos_sigs": 0,
           "eff_floor": 56.5,
@@ -14989,16 +14989,16 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 55.21,
-          "p_est": 0.5521,
+          "score": 55.11,
+          "p_est": 0.5511,
           "tier": "LIVING_QUARANTINED",
           "sigs": [
             "TOT_OVER",
             "TOT_GAP_WIDE"
           ],
           "sig_posteriors": {
-            "TOT_OVER": 53.6,
-            "TOT_GAP_WIDE": 48.8
+            "TOT_OVER": 54.1,
+            "TOT_GAP_WIDE": 48.2
           },
           "pos_sigs": 1,
           "eff_floor": 61.0,
@@ -15016,8 +15016,8 @@
       "is_card_locked": false,
       "is_closing_backfill": false,
       "lock_integrity": "PRE_START_VERIFIED",
-      "lock_delta_min": -1304.6,
-      "locked_at_utc": "2026-12-31T22:15:24Z",
+      "lock_delta_min": -1274.68,
+      "locked_at_utc": "2026-12-31T22:45:19Z",
       "away_team": "IONA",
       "home_team": "SIE",
       "away_full_name": "iona gaels",
@@ -16058,8 +16058,8 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 57.78,
-          "p_est": 0.5778,
+          "score": 57.54,
+          "p_est": 0.5754,
           "tier": "TEASE",
           "sigs": [
             "TOT_UNDER",
@@ -16067,7 +16067,7 @@
             "TOT_CHASE_STEAM"
           ],
           "sig_posteriors": {
-            "TOT_UNDER": 51.4,
+            "TOT_UNDER": 50.9,
             "TOT_GAP_MOD": 51.3,
             "TOT_CHASE_STEAM": 57.4
           },
@@ -16087,8 +16087,8 @@
       "is_card_locked": false,
       "is_closing_backfill": false,
       "lock_integrity": "PRE_START_VERIFIED",
-      "lock_delta_min": -1364.6,
-      "locked_at_utc": "2026-12-31T22:15:24Z",
+      "lock_delta_min": -1334.68,
+      "locked_at_utc": "2026-12-31T22:45:19Z",
       "away_team": "DRKE",
       "home_team": "MUR",
       "away_full_name": "drake bulldogs",
@@ -17094,8 +17094,8 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 42.95,
-          "p_est": 0.4295,
+          "score": 43.56,
+          "p_est": 0.4356,
           "tier": "LIVING_VETO",
           "sigs": [
             "SP_GAP_SWEET",
@@ -17105,10 +17105,10 @@
             "SP_BIG_LINE"
           ],
           "sig_posteriors": {
-            "SP_GAP_SWEET": 46.5,
+            "SP_GAP_SWEET": 47.0,
             "SP_AGREE_HOT3W": 44.7,
             "SP_PRESS_ZONE": 48.4,
-            "SP_CONF_MATURE": 44.1,
+            "SP_CONF_MATURE": 44.9,
             "SP_BIG_LINE": 53.8
           },
           "pos_sigs": 1,
@@ -17119,15 +17119,15 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 53.71,
-          "p_est": 0.5371,
+          "score": 53.46,
+          "p_est": 0.5346,
           "tier": "TEASE",
           "sigs": [
             "TOT_UNDER",
             "TOT_GAP_MOD"
           ],
           "sig_posteriors": {
-            "TOT_UNDER": 51.4,
+            "TOT_UNDER": 50.9,
             "TOT_GAP_MOD": 51.3
           },
           "pos_sigs": 0,
@@ -17146,8 +17146,8 @@
       "is_card_locked": false,
       "is_closing_backfill": false,
       "lock_integrity": "PRE_START_VERIFIED",
-      "lock_delta_min": -1424.6,
-      "locked_at_utc": "2026-12-31T22:15:24Z",
+      "lock_delta_min": -1394.68,
+      "locked_at_utc": "2026-12-31T22:45:19Z",
       "away_team": "UIC",
       "home_team": "BEL",
       "away_full_name": "illinois chicago flames",
@@ -18172,8 +18172,8 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 44.37,
-          "p_est": 0.4437,
+          "score": 45.24,
+          "p_est": 0.4524,
           "tier": "TEASE",
           "sigs": [
             "SP_GAP_SWEET",
@@ -18181,9 +18181,9 @@
             "SP_TIGHT_LINE"
           ],
           "sig_posteriors": {
-            "SP_GAP_SWEET": 46.5,
-            "SP_CONF_MATURE": 44.1,
-            "SP_TIGHT_LINE": 45.2
+            "SP_GAP_SWEET": 47.0,
+            "SP_CONF_MATURE": 44.9,
+            "SP_TIGHT_LINE": 45.7
           },
           "pos_sigs": 0,
           "eff_floor": 56.5,
@@ -18193,15 +18193,15 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 54.26,
-          "p_est": 0.5426,
+          "score": 54.02,
+          "p_est": 0.5402,
           "tier": "TEASE",
           "sigs": [
             "TOT_UNDER",
             "TOT_GAP_MOD"
           ],
           "sig_posteriors": {
-            "TOT_UNDER": 51.4,
+            "TOT_UNDER": 50.9,
             "TOT_GAP_MOD": 51.3
           },
           "pos_sigs": 0,
@@ -18220,8 +18220,8 @@
       "is_card_locked": false,
       "is_closing_backfill": false,
       "lock_integrity": "PRE_START_VERIFIED",
-      "lock_delta_min": -1544.6,
-      "locked_at_utc": "2026-12-31T22:15:24Z",
+      "lock_delta_min": -1514.68,
+      "locked_at_utc": "2026-12-31T22:45:19Z",
       "away_team": "FAIR",
       "home_team": "RID",
       "away_full_name": "fairfield stags",
@@ -19246,8 +19246,8 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 45.56,
-          "p_est": 0.4556,
+          "score": 45.89,
+          "p_est": 0.4589,
           "tier": "TEASE",
           "sigs": [
             "SP_GAP_SWEET",
@@ -19255,9 +19255,9 @@
             "SP_MID_LINE"
           ],
           "sig_posteriors": {
-            "SP_GAP_SWEET": 46.5,
-            "SP_CONF_MATURE": 44.1,
-            "SP_MID_LINE": 47.6
+            "SP_GAP_SWEET": 47.0,
+            "SP_CONF_MATURE": 44.9,
+            "SP_MID_LINE": 47.0
           },
           "pos_sigs": 0,
           "eff_floor": 56.5,
@@ -20315,8 +20315,8 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 44.61,
-          "p_est": 0.4461,
+          "score": 45.23,
+          "p_est": 0.4523,
           "tier": "TEASE",
           "sigs": [
             "SP_GAP_WIDE",
@@ -20331,8 +20331,8 @@
             "SP_CLUTCH_FT": 49.1,
             "SP_CLUTCH_FULL": 47.3,
             "SP_PRESS_ZONE": 48.4,
-            "SP_CONF_MATURE": 44.1,
-            "SP_TIGHT_LINE": 45.2
+            "SP_CONF_MATURE": 44.9,
+            "SP_TIGHT_LINE": 45.7
           },
           "pos_sigs": 1,
           "eff_floor": 56.5,
@@ -20342,8 +20342,8 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 52.67,
-          "p_est": 0.5267,
+          "score": 52.6,
+          "p_est": 0.526,
           "tier": "LIVING_QUARANTINED",
           "sigs": [
             "TOT_OVER",
@@ -20351,9 +20351,9 @@
             "TOT_PRICE_DISC"
           ],
           "sig_posteriors": {
-            "TOT_OVER": 53.6,
-            "TOT_GAP_WIDE": 48.8,
-            "TOT_PRICE_DISC": 46.1
+            "TOT_OVER": 54.1,
+            "TOT_GAP_WIDE": 48.2,
+            "TOT_PRICE_DISC": 46.2
           },
           "pos_sigs": 1,
           "eff_floor": 61.0,
@@ -22478,16 +22478,16 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 55.97,
-          "p_est": 0.5597,
+          "score": 55.87,
+          "p_est": 0.5587,
           "tier": "TEASE",
           "sigs": [
             "TOT_OVER",
             "TOT_GAP_WIDE"
           ],
           "sig_posteriors": {
-            "TOT_OVER": 53.6,
-            "TOT_GAP_WIDE": 48.8
+            "TOT_OVER": 54.1,
+            "TOT_GAP_WIDE": 48.2
           },
           "pos_sigs": 1,
           "eff_floor": 61.0,
@@ -23536,16 +23536,16 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 47.6,
-          "p_est": 0.476,
+          "score": 48.11,
+          "p_est": 0.4811,
           "tier": "TEASE",
           "sigs": [
             "SP_GAP_SWEET",
             "SP_TIGHT_LINE"
           ],
           "sig_posteriors": {
-            "SP_GAP_SWEET": 46.5,
-            "SP_TIGHT_LINE": 45.2
+            "SP_GAP_SWEET": 47.0,
+            "SP_TIGHT_LINE": 45.7
           },
           "pos_sigs": 0,
           "eff_floor": 56.5,
@@ -24598,8 +24598,8 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 47.74,
-          "p_est": 0.4774,
+          "score": 48.0,
+          "p_est": 0.48,
           "tier": "TEASE",
           "sigs": [
             "SP_GAP_WIDE",
@@ -24613,7 +24613,7 @@
             "SP_CLUTCH_FT": 49.1,
             "SP_CLUTCH_FULL": 47.3,
             "SP_CHASE_STEAM": 46.7,
-            "SP_TIGHT_LINE": 45.2
+            "SP_TIGHT_LINE": 45.7
           },
           "pos_sigs": 1,
           "eff_floor": 56.5,
@@ -25686,8 +25686,8 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 52.0,
-          "p_est": 0.52,
+          "score": 51.47,
+          "p_est": 0.5147,
           "tier": "TEASE",
           "sigs": [
             "TOT_UNDER",
@@ -25695,9 +25695,9 @@
             "TOT_PRICE_DISC"
           ],
           "sig_posteriors": {
-            "TOT_UNDER": 51.4,
-            "TOT_GAP_WIDE": 48.8,
-            "TOT_PRICE_DISC": 46.1
+            "TOT_UNDER": 50.9,
+            "TOT_GAP_WIDE": 48.2,
+            "TOT_PRICE_DISC": 46.2
           },
           "pos_sigs": 0,
           "eff_floor": 61.0,
@@ -26746,8 +26746,8 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 41.69,
-          "p_est": 0.4169,
+          "score": 42.55,
+          "p_est": 0.4255,
           "tier": "LIVING_VETO",
           "sigs": [
             "SP_GAP_SWEET",
@@ -26756,10 +26756,10 @@
             "SP_TIGHT_LINE"
           ],
           "sig_posteriors": {
-            "SP_GAP_SWEET": 46.5,
+            "SP_GAP_SWEET": 47.0,
             "SP_AGREE_HOT3W": 44.7,
-            "SP_CONF_MATURE": 44.1,
-            "SP_TIGHT_LINE": 45.2
+            "SP_CONF_MATURE": 44.9,
+            "SP_TIGHT_LINE": 45.7
           },
           "pos_sigs": 0,
           "eff_floor": 56.5,
@@ -26769,8 +26769,8 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 57.78,
-          "p_est": 0.5778,
+          "score": 57.54,
+          "p_est": 0.5754,
           "tier": "TEASE",
           "sigs": [
             "TOT_UNDER",
@@ -26778,7 +26778,7 @@
             "TOT_CHASE_STEAM"
           ],
           "sig_posteriors": {
-            "TOT_UNDER": 51.4,
+            "TOT_UNDER": 50.9,
             "TOT_GAP_MOD": 51.3,
             "TOT_CHASE_STEAM": 57.4
           },
@@ -26787,1078 +26787,6 @@
           "eff_sniper": 65.0,
           "quarantined": false,
           "reason": "Below dynamic conviction floor",
-          "is_slate_topk": false
-        }
-      }
-    },
-    {
-      "game_id": "NCAAB_MOST_SHSU_20261231",
-      "league": "NCAAB",
-      "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
-      "is_card_locked": true,
-      "is_closing_backfill": false,
-      "lock_integrity": "PRE_START_VERIFIED",
-      "lock_delta_min": -14.58,
-      "locked_at_utc": "2026-12-31T20:15:25Z",
-      "away_team": "MOST",
-      "home_team": "SHSU",
-      "away_full_name": "missouri state bears",
-      "home_full_name": "sam houston bearkats",
-      "unrated_team_alert": false,
-      "commence_time": "2026-12-31T20:30:00Z",
-      "tipoff_local_hour": 14,
-      "neutral_site": false,
-      "postseason_regime": "REGULAR",
-      "tournament_round": "",
-      "odds_source": "thescore",
-      "open_home_sp": -15.5,
-      "open_tot": 144.5,
-      "spread_steam_home": 2.0,
-      "total_steam": 1.0,
-      "venue_name": "Bernard G. Johnson Coliseum",
-      "venue_city": "Huntsville",
-      "venue_state": "TX",
-      "venue_lat": 30.72,
-      "venue_lon": -95.55,
-      "venue_elev_m": 113,
-      "sightline_type": "campus",
-      "is_top25": false,
-      "home_conf": "CUSA",
-      "away_conf": "CUSA",
-      "environmental_payload": {
-        "elevation_m": 113,
-        "venue_name": "Bernard G. Johnson Coliseum",
-        "venue_city": "Huntsville",
-        "venue_state": "TX",
-        "sightline_type": "campus",
-        "neutral_site": false
-      },
-      "circadian_payload": {
-        "away_travel_miles": 805.4,
-        "home_travel_miles": 0.0,
-        "away_tz_shift": -1,
-        "home_tz_shift": 0,
-        "away_elev_m": 180,
-        "home_elev_m": 113,
-        "away_is_b2b": false,
-        "home_is_b2b": false,
-        "away_games_in_4_days": 1,
-        "home_games_in_4_days": 1,
-        "rest_differential_days": -3
-      },
-      "team_telemetry": {
-        "home": {
-          "games_played": 11,
-          "adj_o": 109.82,
-          "adj_d": 103.23,
-          "net_rtg": 6.59,
-          "three_pt_rate": 44.0,
-          "off_rank": 154,
-          "def_rank": 92,
-          "pace_rank": 81,
-          "def_pool_size": 372,
-          "rating_100": 66.8,
-          "power_rank": 115,
-          "poll_rank": null,
-          "conference": "CUSA",
-          "pace_poss": 70.0,
-          "off_sec_poss": 16.8,
-          "def_sec_poss": 16.23,
-          "stl_pct": 8.2,
-          "blk_pct": 10.9,
-          "net_tov_pct": -6.18,
-          "ft_pct": 72.1,
-          "ftr": 31.5,
-          "clutch_ft_pct": 79.6,
-          "clutch_fta": 24,
-          "clutch_margin": 0.5,
-          "clutch_tov": 0.0,
-          "h2_surge": 1.4,
-          "def_style": "ZONE_SHELL",
-          "is_pressure_def": false,
-          "is_zone_def": true,
-          "vs_press": -2.08,
-          "vs_zone": 2.3,
-          "oreb_pct": 29.0,
-          "dreb_pct": 71.6,
-          "bench_min_pct": 37.4,
-          "active_win_streak": 2,
-          "signed_streak": 2,
-          "star_injury_delta": 0.0,
-          "star_injury_total_delta": 0.0,
-          "star_injury_note": "",
-          "txn_note": "",
-          "txn_alert": false,
-          "hc_changed": false,
-          "star_out_lock": false,
-          "starting_lineup": [
-            "Jacobe Coleman",
-            "Enel St. Bernard",
-            "Aidan McDowell",
-            "Justin Begg",
-            "Riccardo Greppi"
-          ],
-          "forensic_lineup": {
-            "source": "sdv_player_box",
-            "starters": [
-              {
-                "pos": "G",
-                "name": "Jacobe Coleman",
-                "meta": "15.1p/4.4r/1.7a \u00b7 28m"
-              },
-              {
-                "pos": "F",
-                "name": "Enel St. Bernard",
-                "meta": "7.1p/6.6r/1.8a \u00b7 25m"
-              },
-              {
-                "pos": "G",
-                "name": "Aidan McDowell",
-                "meta": "13.2p/3.0r/0.6a \u00b7 28m"
-              },
-              {
-                "pos": "G",
-                "name": "Justin Begg",
-                "meta": "12.2p/3.4r/5.5a \u00b7 27m"
-              },
-              {
-                "pos": "F",
-                "name": "Riccardo Greppi",
-                "meta": "4.5p/4.2r/1.8a \u00b7 17m"
-              }
-            ],
-            "bench": [
-              {
-                "pos": "6M",
-                "name": "Matt Dann",
-                "meta": "6.7p/4.8r/0.4a \u00b7 14m"
-              },
-              {
-                "pos": "7M",
-                "name": "Zion Pipkin",
-                "meta": "5.0p/1.9r/2.7a \u00b7 22m"
-              },
-              {
-                "pos": "8M",
-                "name": "Yoda Oke",
-                "meta": "12.4p/6.2r/1.4a \u00b7 25m"
-              },
-              {
-                "pos": "9M",
-                "name": "Mahliq Guiseppi-Kitson",
-                "meta": "2.5p/2.2r/0.0a \u00b7 6m"
-              },
-              {
-                "pos": "10M",
-                "name": "Rylan Kelly",
-                "meta": "2.2p/1.0r/0.1a \u00b7 8m"
-              }
-            ]
-          },
-          "davinci_players": [
-            {
-              "pos": "G",
-              "name": "Jacobe Coleman",
-              "gp": 14,
-              "mpg": 28.4,
-              "ppg": 15.1,
-              "rpg": 4.4,
-              "apg": 1.7,
-              "tpm_pg": 2.4,
-              "l3_ppg": 16.3,
-              "fib5_ppg": 15.2,
-              "fib5_mpg": 28.6,
-              "fib5_form_ratio": 1.001,
-              "l5_pts": [
-                15.0,
-                10.0,
-                14.0,
-                23.0,
-                12.0
-              ],
-              "var_pts": 14.6,
-              "book_props": {},
-              "starter": true,
-              "slot": "G",
-              "pts_share": 0.198
-            },
-            {
-              "pos": "F",
-              "name": "Enel St. Bernard",
-              "gp": 14,
-              "mpg": 24.6,
-              "ppg": 7.1,
-              "rpg": 6.6,
-              "apg": 1.8,
-              "tpm_pg": 0.0,
-              "l3_ppg": 9.3,
-              "fib5_ppg": 8.6,
-              "fib5_mpg": 21.8,
-              "fib5_form_ratio": 1.162,
-              "l5_pts": [
-                5.0,
-                4.0,
-                6.0,
-                14.0,
-                8.0
-              ],
-              "var_pts": 12.0,
-              "book_props": {},
-              "starter": true,
-              "slot": "F",
-              "pts_share": 0.093
-            },
-            {
-              "pos": "G",
-              "name": "Aidan McDowell",
-              "gp": 13,
-              "mpg": 28.2,
-              "ppg": 13.2,
-              "rpg": 3.0,
-              "apg": 0.6,
-              "tpm_pg": 2.5,
-              "l3_ppg": 9.7,
-              "fib5_ppg": 9.2,
-              "fib5_mpg": 26.0,
-              "fib5_form_ratio": 0.767,
-              "l5_pts": [
-                19.0,
-                12.0,
-                10.0,
-                17.0,
-                2.0
-              ],
-              "var_pts": 42.5,
-              "book_props": {},
-              "starter": true,
-              "slot": "G",
-              "pts_share": 0.173
-            },
-            {
-              "pos": "G",
-              "name": "Justin Begg",
-              "gp": 13,
-              "mpg": 27.2,
-              "ppg": 12.2,
-              "rpg": 3.4,
-              "apg": 5.5,
-              "tpm_pg": 1.5,
-              "l3_ppg": 10.7,
-              "fib5_ppg": 9.2,
-              "fib5_mpg": 28.2,
-              "fib5_form_ratio": 0.811,
-              "l5_pts": [
-                11.0,
-                7.0,
-                15.0,
-                11.0,
-                6.0
-              ],
-              "var_pts": 20.8,
-              "book_props": {},
-              "starter": true,
-              "slot": "G",
-              "pts_share": 0.16
-            },
-            {
-              "pos": "F",
-              "name": "Riccardo Greppi",
-              "gp": 13,
-              "mpg": 17.2,
-              "ppg": 4.5,
-              "rpg": 4.2,
-              "apg": 1.8,
-              "tpm_pg": 0.0,
-              "l3_ppg": 2.7,
-              "fib5_ppg": 4.0,
-              "fib5_mpg": 16.7,
-              "fib5_form_ratio": 0.926,
-              "l5_pts": [
-                0.0,
-                7.0,
-                4.0,
-                4.0,
-                4.0
-              ],
-              "var_pts": 12.0,
-              "book_props": {},
-              "starter": true,
-              "slot": "F",
-              "pts_share": 0.059
-            },
-            {
-              "pos": "F",
-              "name": "Matt Dann",
-              "gp": 13,
-              "mpg": 13.8,
-              "ppg": 6.7,
-              "rpg": 4.8,
-              "apg": 0.4,
-              "tpm_pg": 0.0,
-              "l3_ppg": 9.3,
-              "fib5_ppg": 12.4,
-              "fib5_mpg": 18.2,
-              "fib5_form_ratio": 1.32,
-              "l5_pts": [
-                2.0,
-                14.0,
-                0.0,
-                5.0,
-                23.0
-              ],
-              "var_pts": 44.4,
-              "book_props": {},
-              "starter": false,
-              "slot": "6M",
-              "pts_share": 0.088
-            },
-            {
-              "pos": "G",
-              "name": "Zion Pipkin",
-              "gp": 14,
-              "mpg": 21.5,
-              "ppg": 5.0,
-              "rpg": 1.9,
-              "apg": 2.7,
-              "tpm_pg": 0.9,
-              "l3_ppg": 5.0,
-              "fib5_ppg": 5.0,
-              "fib5_mpg": 20.9,
-              "fib5_form_ratio": 1.0,
-              "l5_pts": [
-                18.0,
-                2.0,
-                7.0,
-                0.0,
-                6.0
-              ],
-              "var_pts": 26.8,
-              "book_props": {},
-              "starter": false,
-              "slot": "7M",
-              "pts_share": 0.066
-            },
-            {
-              "pos": "F",
-              "name": "Yoda Oke",
-              "gp": 13,
-              "mpg": 25.2,
-              "ppg": 12.4,
-              "rpg": 6.2,
-              "apg": 1.4,
-              "tpm_pg": 1.8,
-              "l3_ppg": 10.7,
-              "fib5_ppg": 10.4,
-              "fib5_mpg": 25.4,
-              "fib5_form_ratio": 0.876,
-              "l5_pts": [
-                9.0,
-                11.0,
-                15.0,
-                5.0,
-                12.0
-              ],
-              "var_pts": 21.4,
-              "book_props": {},
-              "starter": false,
-              "slot": "8M",
-              "pts_share": 0.163
-            }
-          ],
-          "rotowire_wire": []
-        },
-        "away": {
-          "games_played": 8,
-          "adj_o": 97.02,
-          "adj_d": 107.54,
-          "net_rtg": -10.52,
-          "three_pt_rate": 31.9,
-          "off_rank": 337,
-          "def_rank": 161,
-          "pace_rank": 319,
-          "def_pool_size": 372,
-          "rating_100": 24.8,
-          "power_rank": 286,
-          "poll_rank": null,
-          "conference": "CUSA",
-          "pace_poss": 66.3,
-          "off_sec_poss": 17.26,
-          "def_sec_poss": 16.68,
-          "stl_pct": 7.7,
-          "blk_pct": 9.1,
-          "net_tov_pct": -8.3,
-          "ft_pct": 55.9,
-          "ftr": 36.2,
-          "clutch_ft_pct": 66.6,
-          "clutch_fta": 22,
-          "clutch_margin": -1.62,
-          "clutch_tov": -0.25,
-          "h2_surge": -1.81,
-          "def_style": "BALANCED",
-          "is_pressure_def": false,
-          "is_zone_def": false,
-          "vs_press": -1.9,
-          "vs_zone": -0.4,
-          "oreb_pct": 36.4,
-          "dreb_pct": 64.2,
-          "bench_min_pct": 37.1,
-          "active_win_streak": 0,
-          "signed_streak": -6,
-          "star_injury_delta": 0.0,
-          "star_injury_total_delta": 0.0,
-          "star_injury_note": "",
-          "txn_note": "",
-          "txn_alert": false,
-          "hc_changed": false,
-          "star_out_lock": false,
-          "starting_lineup": [
-            "Andrej Acimovic",
-            "Melakih Cunningham",
-            "Dylan Rowe",
-            "Christian Thompson",
-            "Kevin Stubblefield Jr."
-          ],
-          "forensic_lineup": {
-            "source": "sdv_player_box",
-            "starters": [
-              {
-                "pos": "C",
-                "name": "Andrej Acimovic",
-                "meta": "15.6p/6.8r/1.4a \u00b7 28m"
-              },
-              {
-                "pos": "G",
-                "name": "Melakih Cunningham",
-                "meta": "10.2p/5.0r/0.8a \u00b7 28m"
-              },
-              {
-                "pos": "G",
-                "name": "Dylan Rowe",
-                "meta": "7.8p/2.4r/2.2a \u00b7 22m"
-              },
-              {
-                "pos": "F",
-                "name": "Christian Thompson",
-                "meta": "3.5p/5.5r/0.7a \u00b7 19m"
-              },
-              {
-                "pos": "G",
-                "name": "Kevin Stubblefield Jr.",
-                "meta": "7.7p/2.7r/1.6a \u00b7 29m"
-              }
-            ],
-            "bench": [
-              {
-                "pos": "6M",
-                "name": "Ngundeng Ruey",
-                "meta": "3.4p/2.4r/0.1a \u00b7 11m"
-              },
-              {
-                "pos": "7M",
-                "name": "Jordan Blair",
-                "meta": "3.3p/2.9r/1.1a \u00b7 20m"
-              },
-              {
-                "pos": "8M",
-                "name": "Leano Rolle",
-                "meta": "4.3p/1.7r/0.4a \u00b7 11m"
-              },
-              {
-                "pos": "9M",
-                "name": "Cameron Boone",
-                "meta": "1.7p/1.7r/0.0a \u00b7 9m"
-              },
-              {
-                "pos": "10M",
-                "name": "Amare Oba",
-                "meta": "3.0p/1.0r/0.0a \u00b7 12m"
-              }
-            ]
-          },
-          "davinci_players": [
-            {
-              "pos": "C",
-              "name": "Andrej Acimovic",
-              "gp": 11,
-              "mpg": 27.5,
-              "ppg": 15.6,
-              "rpg": 6.8,
-              "apg": 1.4,
-              "tpm_pg": 0.8,
-              "l3_ppg": 14.0,
-              "fib5_ppg": 13.1,
-              "fib5_mpg": 27.9,
-              "fib5_form_ratio": 0.877,
-              "l5_pts": [
-                15.0,
-                18.0,
-                11.0,
-                27.0,
-                4.0
-              ],
-              "var_pts": 75.7,
-              "book_props": {},
-              "starter": true,
-              "slot": "C",
-              "pts_share": 0.28
-            },
-            {
-              "pos": "G",
-              "name": "Melakih Cunningham",
-              "gp": 12,
-              "mpg": 27.8,
-              "ppg": 10.2,
-              "rpg": 5.0,
-              "apg": 0.8,
-              "tpm_pg": 1.4,
-              "l3_ppg": 9.0,
-              "fib5_ppg": 8.4,
-              "fib5_mpg": 27.4,
-              "fib5_form_ratio": 0.865,
-              "l5_pts": [
-                10.0,
-                7.0,
-                9.0,
-                12.0,
-                6.0
-              ],
-              "var_pts": 25.2,
-              "book_props": {},
-              "starter": true,
-              "slot": "G",
-              "pts_share": 0.183
-            },
-            {
-              "pos": "G",
-              "name": "Dylan Rowe",
-              "gp": 12,
-              "mpg": 21.5,
-              "ppg": 7.8,
-              "rpg": 2.4,
-              "apg": 2.2,
-              "tpm_pg": 0.0,
-              "l3_ppg": 5.7,
-              "fib5_ppg": 6.3,
-              "fib5_mpg": 22.2,
-              "fib5_form_ratio": 0.845,
-              "l5_pts": [
-                13.0,
-                6.0,
-                7.0,
-                3.0,
-                7.0
-              ],
-              "var_pts": 12.0,
-              "book_props": {},
-              "starter": true,
-              "slot": "G",
-              "pts_share": 0.14
-            },
-            {
-              "pos": "F",
-              "name": "Christian Thompson",
-              "gp": 12,
-              "mpg": 18.6,
-              "ppg": 3.5,
-              "rpg": 5.5,
-              "apg": 0.7,
-              "tpm_pg": 0.0,
-              "l3_ppg": 6.7,
-              "fib5_ppg": 6.7,
-              "fib5_mpg": 28.7,
-              "fib5_form_ratio": 1.32,
-              "l5_pts": [
-                2.0,
-                0.0,
-                4.0,
-                5.0,
-                11.0
-              ],
-              "var_pts": 12.0,
-              "book_props": {},
-              "starter": true,
-              "slot": "F",
-              "pts_share": 0.063
-            },
-            {
-              "pos": "G",
-              "name": "Kevin Stubblefield Jr.",
-              "gp": 9,
-              "mpg": 28.8,
-              "ppg": 7.7,
-              "rpg": 2.7,
-              "apg": 1.6,
-              "tpm_pg": 0.7,
-              "l3_ppg": 6.3,
-              "fib5_ppg": 7.6,
-              "fib5_mpg": 28.0,
-              "fib5_form_ratio": 0.998,
-              "l5_pts": [
-                11.0,
-                18.0,
-                7.0,
-                6.0,
-                6.0
-              ],
-              "var_pts": 20.8,
-              "book_props": {},
-              "starter": true,
-              "slot": "G",
-              "pts_share": 0.138
-            },
-            {
-              "pos": "F",
-              "name": "Ngundeng Ruey",
-              "gp": 12,
-              "mpg": 11.3,
-              "ppg": 3.4,
-              "rpg": 2.4,
-              "apg": 0.1,
-              "tpm_pg": 0.3,
-              "l3_ppg": 7.0,
-              "fib5_ppg": 0.5,
-              "fib5_mpg": 8.8,
-              "fib5_form_ratio": 0.72,
-              "l5_pts": [
-                0.0,
-                2.0,
-                2.0,
-                0.0,
-                0.0
-              ],
-              "var_pts": 15.9,
-              "book_props": {},
-              "starter": false,
-              "slot": "6M",
-              "pts_share": 0.061
-            },
-            {
-              "pos": "G",
-              "name": "Jordan Blair",
-              "gp": 11,
-              "mpg": 20.5,
-              "ppg": 3.3,
-              "rpg": 2.9,
-              "apg": 1.1,
-              "tpm_pg": 0.4,
-              "l3_ppg": 1.7,
-              "fib5_ppg": 2.4,
-              "fib5_mpg": 16.5,
-              "fib5_form_ratio": 0.784,
-              "l5_pts": [
-                3.0,
-                2.0,
-                0.0,
-                6.0,
-                1.0
-              ],
-              "var_pts": 12.0,
-              "book_props": {},
-              "starter": false,
-              "slot": "7M",
-              "pts_share": 0.059
-            },
-            {
-              "pos": "F",
-              "name": "Leano Rolle",
-              "gp": 9,
-              "mpg": 11.1,
-              "ppg": 4.3,
-              "rpg": 1.7,
-              "apg": 0.4,
-              "tpm_pg": 0.7,
-              "l3_ppg": 7.0,
-              "fib5_ppg": 7.1,
-              "fib5_mpg": 17.4,
-              "fib5_form_ratio": 1.32,
-              "l5_pts": [
-                8.0,
-                0.0,
-                0.0,
-                14.0,
-                7.0
-              ],
-              "var_pts": 21.0,
-              "book_props": {},
-              "starter": false,
-              "slot": "8M",
-              "pts_share": 0.077
-            }
-          ],
-          "rotowire_wire": []
-        }
-      },
-      "v250_model": {
-        "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
-        "postseason_regime": "REGULAR",
-        "fair_home_sp": -14.62,
-        "fair_home_bd": -15.96,
-        "vegas_home_sp": -13.5,
-        "fair_tot": 136.9,
-        "fair_tot_bd": 136.9,
-        "vegas_tot": 145.5,
-        "lg_ppp100": 107.96,
-        "lg_pace": 68.4,
-        "lg_sec": 16.83,
-        "proj_poss": 67.9,
-        "poss_asym": 67.9,
-        "slow_pace": 66.3,
-        "pick_home": true,
-        "pick_team": "SHSU",
-        "pick_line": -13.5,
-        "pick_fair": -14.62,
-        "sp_win_prob": 0.5152,
-        "sp_ev_pct": -1.64,
-        "sp_tier": "TOO_CLOSE",
-        "conv_tier": "TEASE",
-        "conv_label": "",
-        "conv_priority": 0.0,
-        "hot_streak_veto": false,
-        "reverse_steam_veto": false,
-        "steam_for_pick": -2.0,
-        "pz_edge_home": 0.128,
-        "is_mature": false,
-        "min_gp": 8,
-        "is_conf_play": true,
-        "tot_dir": "U",
-        "tot_win_prob": 0.5958,
-        "tot_ev_pct": 13.74,
-        "tot_tier": "DIVERGENCE",
-        "tot_trigger_label": "TOTAL DIVERGENCE (8.6 pts)",
-        "tot_priority": 0.0,
-        "sp_gap": 1.12,
-        "tot_gap": 8.6,
-        "sp_win_prob_raw": 0.5246,
-        "tot_win_prob_raw": 0.6693,
-        "sp_platt_lambda": 0.618,
-        "tot_platt_lambda": 0.55,
-        "k_ml": 0.14,
-        "ml_home_prob": 0.8856,
-        "ml_away_prob": 0.1144,
-        "is_gold_mine": false,
-        "is_apex_stack": false,
-        "tot_is_gold_mine": false,
-        "tot_is_apex_stack": false,
-        "safe_cushion": {
-          "alt_line": -9.5,
-          "alt_odds": -185,
-          "alt_prob_pct": 65.3,
-          "alt_ev_pct": 0.66,
-          "alt_label": "Alt -9.5 (-185)"
-        },
-        "cbb_breakdown": {
-          "postseason_regime": "REGULAR",
-          "base_eff_home_margin": 11.62,
-          "hfa_home_pts": 3.0,
-          "star_inj_home_edge": -0.0,
-          "bd_m11_elev_home_pts": 0.03,
-          "bd_m11_bench_home_pts": 0.02,
-          "bd_m12_closer_home_pts": 1.17,
-          "bd_m13_glass_home_pts": 0.13,
-          "bd_overlay_net_home_pts": 1.34,
-          "bd_clamped_or_guarded": false,
-          "clutch_ft_edge_home": 1.82,
-          "clutch_full_edge_home": 2.462,
-          "pz_edge_home": 0.128,
-          "sightline_type": "campus",
-          "sightline_efg_delta_pct": 0.0,
-          "elev_zone": 3,
-          "elev_total_drag_pts": 0.0,
-          "tot_lg_base": 147.69,
-          "tot_eff_dev_pts": -9.73,
-          "tot_pace_tempo_pts": -1.01,
-          "tot_star_inj_pts": 0.0,
-          "tot_bd_elev_drag_pts": 0.0,
-          "sp_win_prob_raw": 0.5246,
-          "sp_platt_lambda": 0.618,
-          "tot_win_prob_raw": 0.6693,
-          "tot_platt_lambda": 0.55,
-          "signal_breakdown": {
-            "spread": {
-              "anchor_mode": "PURE_L1_RIDGE",
-              "anchor_val": 0.0,
-              "primary_core": "C3_RIDGE_TIP",
-              "fair_home_sp": -14.62,
-              "fair_home_bd": -15.96,
-              "vegas_home_sp": -13.5,
-              "sign_note": "Positive pts favor HOME (fair_home_sp = 0 - sum(items))",
-              "items": [
-                {
-                  "id": "ridge_eff_margin",
-                  "label": "Ridge Net Efficiency x Possessions",
-                  "pts": 11.62,
-                  "group": "base"
-                },
-                {
-                  "id": "hfa_home",
-                  "label": "Home Court Advantage (0.0 Neutral)",
-                  "pts": 3.0,
-                  "group": "context"
-                },
-                {
-                  "id": "star_inj_home",
-                  "label": "Net-Replacement Star Injury Shift",
-                  "pts": -0.0,
-                  "group": "roster"
-                }
-              ],
-              "bd_overlay_items": [
-                {
-                  "id": "m11_elev",
-                  "label": "M11 10-Zone Altitude",
-                  "pts": 0.03,
-                  "group": "context"
-                },
-                {
-                  "id": "m11_bench",
-                  "label": "M11 Bench Depth Stamina",
-                  "pts": 0.02,
-                  "group": "matchup"
-                },
-                {
-                  "id": "m12_closer",
-                  "label": "M12 Steals / Blocks / Clutch FT",
-                  "pts": 1.17,
-                  "group": "matchup"
-                },
-                {
-                  "id": "m13_glass",
-                  "label": "M13 Glass Control & Havoc",
-                  "pts": 0.13,
-                  "group": "matchup"
-                }
-              ]
-            },
-            "total": {
-              "anchor_mode": "PURE_L1_LEAGUE_BASE",
-              "anchor_val": 147.69,
-              "fair_tot": 136.9,
-              "fair_tot_bd": 136.9,
-              "vegas_tot": 145.5,
-              "sign_note": "Positive pts push fair_tot OVER D-I league baseline (anchor_val + sum(items) == fair_tot)",
-              "items": [
-                {
-                  "id": "tot_eff_dev",
-                  "label": "AdjO / AdjD Efficiency vs D-I Avg",
-                  "pts": -9.73,
-                  "group": "base"
-                },
-                {
-                  "id": "tot_tempo_dev",
-                  "label": "Centered 55/45 Tempo vs D-I Pace",
-                  "pts": -1.01,
-                  "group": "pace"
-                },
-                {
-                  "id": "tot_star_inj",
-                  "label": "Star Injury Total Shift (phi/pi)",
-                  "pts": 0.0,
-                  "group": "roster"
-                },
-                {
-                  "id": "clamp_rem",
-                  "label": "Bounds / Rounding Remainder",
-                  "pts": -0.05,
-                  "group": "meta"
-                }
-              ]
-            }
-          }
-        }
-      },
-      "props_board": [
-        {
-          "player": "SHSU Spread (-13.5)",
-          "team": "SHSU",
-          "market_type": "spread",
-          "is_home_spread": true,
-          "is_away_player": false,
-          "base_line": -13.5,
-          "open_line": -15.5,
-          "base_odds_over": -110,
-          "base_odds_under": -110,
-          "tier_badge": "TOO_CLOSE",
-          "divergence_quarantined": false,
-          "is_gold_mine": false,
-          "gold_mine_tier": "",
-          "gold_mine_label": "",
-          "gold_mine_meta": null,
-          "is_apex_stack": false,
-          "apex_tier": "",
-          "apex_label": "",
-          "apex_meta": null,
-          "apex_layers": 0,
-          "conv_tier": "TEASE",
-          "conv_label": "",
-          "conv_priority": 0.0,
-          "hot_streak_veto": false,
-          "reverse_steam_veto": false
-        },
-        {
-          "player": "MOST Spread (+13.5)",
-          "team": "MOST",
-          "market_type": "spread",
-          "is_home_spread": false,
-          "is_away_player": true,
-          "base_line": 13.5,
-          "open_line": 15.5,
-          "base_odds_over": -110,
-          "base_odds_under": -110,
-          "tier_badge": "TOO_CLOSE",
-          "divergence_quarantined": false,
-          "is_gold_mine": false,
-          "gold_mine_tier": "",
-          "gold_mine_label": "",
-          "gold_mine_meta": null,
-          "is_apex_stack": false,
-          "apex_tier": "",
-          "apex_label": "",
-          "apex_meta": null,
-          "apex_layers": 0,
-          "conv_tier": "",
-          "conv_label": "",
-          "conv_priority": 0.0,
-          "hot_streak_veto": false,
-          "reverse_steam_veto": false
-        },
-        {
-          "player": "MOST@SHSU Total (U 145.5)",
-          "team": "SHSU",
-          "market_type": "total",
-          "is_away_player": false,
-          "base_line": 145.5,
-          "open_line": 144.5,
-          "base_odds_over": -110,
-          "base_odds_under": -110,
-          "tier_badge": "DIVERGENCE",
-          "divergence_quarantined": true,
-          "is_gold_mine": false,
-          "gold_mine_tier": "",
-          "gold_mine_label": "",
-          "gold_mine_meta": null,
-          "is_apex_stack": false,
-          "apex_tier": "",
-          "apex_label": "",
-          "apex_meta": null,
-          "apex_layers": 0,
-          "conv_tier": "",
-          "conv_label": "TOTAL DIVERGENCE (8.6 pts)",
-          "conv_priority": 0.0
-        },
-        {
-          "player": "SHSU ML (-1220)",
-          "team": "SHSU",
-          "market_type": "moneyline",
-          "is_away_player": false,
-          "base_line": 0.0,
-          "base_odds_over": -1220,
-          "base_odds_under": 830,
-          "is_underdog": false,
-          "divergence_quarantined": false,
-          "tier_badge": ""
-        },
-        {
-          "player": "MOST ML (+830)",
-          "team": "MOST",
-          "market_type": "moneyline",
-          "is_away_player": true,
-          "base_line": 0.0,
-          "base_odds_over": 830,
-          "base_odds_under": -1220,
-          "is_underdog": true,
-          "divergence_quarantined": false,
-          "tier_badge": ""
-        }
-      ],
-      "why_bullets": {
-        "spread": {
-          "headline": "Slight value on Sam Houston -13.5, short of SMASH",
-          "mode": "pick",
-          "bullets": [
-            {
-              "tag": "Two-way efficiency",
-              "text": "Sam Houston (#115) brings the cleaner two-way profile (+6.6 per 100: 110 off / 103 def), led by Jacobe Coleman (15.1 ppg), against Missouri State (#286) (-10.5).",
-              "tone": "cyan"
-            },
-            {
-              "tag": "Rebounding battle",
-              "text": "Box-out warning: Missouri State grabs 36% of misses on the offensive glass vs. Sam Houston at 29%.",
-              "tone": "neutral"
-            }
-          ]
-        },
-        "total": {
-          "headline": "Quarantined Under 145.5 \u2014 check injuries",
-          "mode": "warn",
-          "bullets": [
-            {
-              "tag": "Possession math",
-              "text": "Fair total lands at 136.9 vs. 145.5 posted (8.6 pts below). Expect a controlled tempo (~68 trips: Missouri State 66, Sam Houston 70).",
-              "tone": "cyan"
-            },
-            {
-              "tag": "Whistle & stop profile",
-              "text": "Normal foul volume (34% FT rate) against defenses allowing 108 (Missouri State) and 103 (Sam Houston) per 100.",
-              "tone": "neutral"
-            }
-          ]
-        },
-        "moneyline": {
-          "headline": "Outright call: Sam Houston (-1220)",
-          "mode": "pick",
-          "bullets": [
-            {
-              "tag": "Straight-up read",
-              "text": "We have Sam Houston winning outright by ~14.6 pts behind Jacobe Coleman (15.1 ppg), against -1220 (92% break-even) at the window.",
-              "tone": "cyan"
-            },
-            {
-              "tag": "Two-way efficiency",
-              "text": "Sam Houston (#115) brings the cleaner two-way profile (+6.6 per 100: 110 off / 103 def), led by Jacobe Coleman (15.1 ppg), against Missouri State (#286) (-10.5).",
-              "tone": "cyan"
-            }
-          ]
-        }
-      },
-      "living_gate": {
-        "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
-        "mode": "SHADOW_READ_ONLY",
-        "spread": {
-          "score": 0.0,
-          "p_est": 0.5,
-          "tier": "PASS",
-          "sigs": [
-            "SP_CLUTCH_FT",
-            "SP_CLUTCH_FULL",
-            "SP_PRICE_DISC",
-            "SP_MID_LINE"
-          ],
-          "pos_sigs": 0,
-          "eff_floor": 57.5,
-          "eff_sniper": 61.5,
-          "quarantined": false,
-          "reason": "Sub-threshold edge",
-          "is_slate_topk": false
-        },
-        "total": {
-          "score": 51.45,
-          "p_est": 0.5145,
-          "tier": "LIVING_QUARANTINED",
-          "sigs": [
-            "TOT_UNDER",
-            "TOT_GAP_WIDE",
-            "TOT_PRICE_DISC"
-          ],
-          "sig_posteriors": {
-            "TOT_UNDER": 51.4,
-            "TOT_GAP_WIDE": 48.8,
-            "TOT_PRICE_DISC": 46.1
-          },
-          "pos_sigs": 0,
-          "eff_floor": 61.0,
-          "eff_sniper": 65.0,
-          "quarantined": true,
-          "reason": "Divergence quarantine",
           "is_slate_topk": false
         }
       }
@@ -28890,8 +27818,8 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 41.75,
-          "p_est": 0.4175,
+          "score": 42.08,
+          "p_est": 0.4208,
           "tier": "TEASE",
           "sigs": [
             "SP_GAP_SWEET",
@@ -28901,11 +27829,11 @@
             "SP_MID_LINE"
           ],
           "sig_posteriors": {
-            "SP_GAP_SWEET": 46.5,
+            "SP_GAP_SWEET": 47.0,
             "SP_CLUTCH_FT": 49.1,
             "SP_CLUTCH_FULL": 47.3,
-            "SP_CONF_MATURE": 44.1,
-            "SP_MID_LINE": 47.6
+            "SP_CONF_MATURE": 44.9,
+            "SP_MID_LINE": 47.0
           },
           "pos_sigs": 0,
           "eff_floor": 56.5,
@@ -29957,8 +28885,8 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 42.32,
-          "p_est": 0.4232,
+          "score": 42.65,
+          "p_est": 0.4265,
           "tier": "TEASE",
           "sigs": [
             "SP_GAP_SWEET",
@@ -29968,11 +28896,11 @@
             "SP_MID_LINE"
           ],
           "sig_posteriors": {
-            "SP_GAP_SWEET": 46.5,
+            "SP_GAP_SWEET": 47.0,
             "SP_CLUTCH_FT": 49.1,
             "SP_CLUTCH_FULL": 47.3,
-            "SP_CONF_MATURE": 44.1,
-            "SP_MID_LINE": 47.6
+            "SP_CONF_MATURE": 44.9,
+            "SP_MID_LINE": 47.0
           },
           "pos_sigs": 0,
           "eff_floor": 56.5,
@@ -29982,8 +28910,8 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 54.93,
-          "p_est": 0.5493,
+          "score": 54.72,
+          "p_est": 0.5472,
           "tier": "TEASE",
           "sigs": [
             "TOT_UNDER",
@@ -29992,10 +28920,10 @@
             "TOT_PRICE_DISC"
           ],
           "sig_posteriors": {
-            "TOT_UNDER": 51.4,
+            "TOT_UNDER": 50.9,
             "TOT_GAP_MOD": 51.3,
             "TOT_SLOW_GRIND": 58.6,
-            "TOT_PRICE_DISC": 46.1
+            "TOT_PRICE_DISC": 46.2
           },
           "pos_sigs": 1,
           "eff_floor": 61.0,
@@ -31068,8 +29996,8 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 53.07,
-          "p_est": 0.5307,
+          "score": 53.0,
+          "p_est": 0.53,
           "tier": "TEASE",
           "sigs": [
             "TOT_OVER",
@@ -31077,9 +30005,9 @@
             "TOT_PRICE_DISC"
           ],
           "sig_posteriors": {
-            "TOT_OVER": 53.6,
-            "TOT_GAP_WIDE": 48.8,
-            "TOT_PRICE_DISC": 46.1
+            "TOT_OVER": 54.1,
+            "TOT_GAP_WIDE": 48.2,
+            "TOT_PRICE_DISC": 46.2
           },
           "pos_sigs": 1,
           "eff_floor": 61.0,
@@ -32121,8 +31049,8 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 40.95,
-          "p_est": 0.4095,
+          "score": 41.44,
+          "p_est": 0.4144,
           "tier": "TEASE",
           "sigs": [
             "SP_GAP_SWEET",
@@ -32132,11 +31060,11 @@
             "SP_TIGHT_LINE"
           ],
           "sig_posteriors": {
-            "SP_GAP_SWEET": 46.5,
+            "SP_GAP_SWEET": 47.0,
             "SP_CLUTCH_FT": 49.1,
             "SP_CLUTCH_FULL": 47.3,
             "SP_CHASE_STEAM": 46.7,
-            "SP_TIGHT_LINE": 45.2
+            "SP_TIGHT_LINE": 45.7
           },
           "pos_sigs": 0,
           "eff_floor": 56.5,
@@ -32146,8 +31074,8 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 52.0,
-          "p_est": 0.52,
+          "score": 51.47,
+          "p_est": 0.5147,
           "tier": "TEASE",
           "sigs": [
             "TOT_UNDER",
@@ -32155,9 +31083,9 @@
             "TOT_PRICE_DISC"
           ],
           "sig_posteriors": {
-            "TOT_UNDER": 51.4,
-            "TOT_GAP_WIDE": 48.8,
-            "TOT_PRICE_DISC": 46.1
+            "TOT_UNDER": 50.9,
+            "TOT_GAP_WIDE": 48.2,
+            "TOT_PRICE_DISC": 46.2
           },
           "pos_sigs": 0,
           "eff_floor": 61.0,
@@ -33206,8 +32134,8 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 44.6,
-          "p_est": 0.446,
+          "score": 44.56,
+          "p_est": 0.4456,
           "tier": "TEASE",
           "sigs": [
             "SP_GAP_SWEET",
@@ -33217,11 +32145,11 @@
             "SP_MID_LINE"
           ],
           "sig_posteriors": {
-            "SP_GAP_SWEET": 46.5,
+            "SP_GAP_SWEET": 47.0,
             "SP_CLUTCH_FT": 49.1,
             "SP_CLUTCH_FULL": 47.3,
             "SP_PRICE_DISC": 47.9,
-            "SP_MID_LINE": 47.6
+            "SP_MID_LINE": 47.0
           },
           "pos_sigs": 0,
           "eff_floor": 56.5,
@@ -33231,15 +32159,15 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 52.99,
-          "p_est": 0.5299,
+          "score": 52.75,
+          "p_est": 0.5275,
           "tier": "TEASE",
           "sigs": [
             "TOT_UNDER",
             "TOT_GAP_MOD"
           ],
           "sig_posteriors": {
-            "TOT_UNDER": 51.4,
+            "TOT_UNDER": 50.9,
             "TOT_GAP_MOD": 51.3
           },
           "pos_sigs": 0,
@@ -34294,8 +33222,8 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 44.97,
-          "p_est": 0.4497,
+          "score": 44.92,
+          "p_est": 0.4492,
           "tier": "TEASE",
           "sigs": [
             "SP_GAP_SWEET",
@@ -34304,10 +33232,10 @@
             "SP_MID_LINE"
           ],
           "sig_posteriors": {
-            "SP_GAP_SWEET": 46.5,
+            "SP_GAP_SWEET": 47.0,
             "SP_CLUTCH_FT": 49.1,
             "SP_CLUTCH_FULL": 47.3,
-            "SP_MID_LINE": 47.6
+            "SP_MID_LINE": 47.0
           },
           "pos_sigs": 0,
           "eff_floor": 56.5,
@@ -34317,8 +33245,8 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 54.92,
-          "p_est": 0.5492,
+          "score": 54.39,
+          "p_est": 0.5439,
           "tier": "TEASE",
           "sigs": [
             "TOT_UNDER",
@@ -34327,10 +33255,10 @@
             "TOT_PRICE_DISC"
           ],
           "sig_posteriors": {
-            "TOT_UNDER": 51.4,
-            "TOT_GAP_WIDE": 48.8,
+            "TOT_UNDER": 50.9,
+            "TOT_GAP_WIDE": 48.2,
             "TOT_Z7_DOME": 58.4,
-            "TOT_PRICE_DISC": 46.1
+            "TOT_PRICE_DISC": 46.2
           },
           "pos_sigs": 1,
           "eff_floor": 61.0,
@@ -35378,8 +34306,8 @@
         "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
         "mode": "SHADOW_READ_ONLY",
         "spread": {
-          "score": 50.57,
-          "p_est": 0.5057,
+          "score": 50.83,
+          "p_est": 0.5083,
           "tier": "TEASE",
           "sigs": [
             "SP_GAP_WIDE",
@@ -35391,7 +34319,7 @@
             "SP_GAP_WIDE": 54.2,
             "SP_CLUTCH_FT": 49.1,
             "SP_CLUTCH_FULL": 47.3,
-            "SP_TIGHT_LINE": 45.2
+            "SP_TIGHT_LINE": 45.7
           },
           "pos_sigs": 1,
           "eff_floor": 56.5,
@@ -35401,8 +34329,8 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 60.23,
-          "p_est": 0.6023,
+          "score": 59.7,
+          "p_est": 0.597,
           "tier": "TEASE",
           "sigs": [
             "TOT_UNDER",
@@ -35411,8 +34339,8 @@
             "TOT_CHASE_STEAM"
           ],
           "sig_posteriors": {
-            "TOT_UNDER": 51.4,
-            "TOT_GAP_WIDE": 48.8,
+            "TOT_UNDER": 50.9,
+            "TOT_GAP_WIDE": 48.2,
             "TOT_Z7_DOME": 58.4,
             "TOT_CHASE_STEAM": 57.4
           },
@@ -36474,8 +35402,8 @@
           "is_slate_topk": false
         },
         "total": {
-          "score": 49.19,
-          "p_est": 0.4919,
+          "score": 48.66,
+          "p_est": 0.4866,
           "tier": "LIVING_QUARANTINED",
           "sigs": [
             "TOT_UNDER",
@@ -36484,1092 +35412,16 @@
             "TOT_PRICE_DISC"
           ],
           "sig_posteriors": {
-            "TOT_UNDER": 51.4,
-            "TOT_GAP_WIDE": 48.8,
+            "TOT_UNDER": 50.9,
+            "TOT_GAP_WIDE": 48.2,
             "TOT_FAST_FADE": 50.5,
-            "TOT_PRICE_DISC": 46.1
+            "TOT_PRICE_DISC": 46.2
           },
           "pos_sigs": 0,
           "eff_floor": 61.0,
           "eff_sniper": 65.0,
           "quarantined": true,
           "reason": "Divergence quarantine",
-          "is_slate_topk": false
-        }
-      }
-    },
-    {
-      "game_id": "NCAAB_ULL_GASO_20261231",
-      "league": "NCAAB",
-      "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
-      "is_card_locked": true,
-      "is_closing_backfill": false,
-      "lock_integrity": "PRE_START_VERIFIED",
-      "lock_delta_min": -44.47,
-      "locked_at_utc": "2026-12-31T19:15:32Z",
-      "away_team": "ULL",
-      "home_team": "GASO",
-      "away_full_name": "louisiana ragin cajuns",
-      "home_full_name": "georgia southern eagles",
-      "unrated_team_alert": false,
-      "commence_time": "2026-12-31T20:00:00Z",
-      "tipoff_local_hour": 15,
-      "neutral_site": false,
-      "postseason_regime": "REGULAR",
-      "tournament_round": "",
-      "odds_source": "thescore",
-      "open_home_sp": -1.5,
-      "open_tot": 140.5,
-      "spread_steam_home": 3.0,
-      "total_steam": -2.0,
-      "venue_name": "Jack and Ruth Ann Hill Convocation Center",
-      "venue_city": "Statesboro",
-      "venue_state": "GA",
-      "venue_lat": 32.45,
-      "venue_lon": -81.78,
-      "venue_elev_m": 77,
-      "sightline_type": "campus",
-      "is_top25": false,
-      "home_conf": "SUN BELT",
-      "away_conf": "SUN BELT",
-      "environmental_payload": {
-        "elevation_m": 77,
-        "venue_name": "Jack and Ruth Ann Hill Convocation Center",
-        "venue_city": "Statesboro",
-        "venue_state": "GA",
-        "sightline_type": "campus",
-        "neutral_site": false
-      },
-      "circadian_payload": {
-        "away_travel_miles": 544.8,
-        "home_travel_miles": 0.0,
-        "away_tz_shift": 0,
-        "home_tz_shift": 0,
-        "away_elev_m": 180,
-        "home_elev_m": 180,
-        "away_is_b2b": false,
-        "home_is_b2b": false,
-        "away_games_in_4_days": 1,
-        "home_games_in_4_days": 1,
-        "rest_differential_days": 0
-      },
-      "team_telemetry": {
-        "home": {
-          "games_played": 14,
-          "adj_o": 102.63,
-          "adj_d": 111.97,
-          "net_rtg": -9.34,
-          "three_pt_rate": 48.5,
-          "off_rank": 275,
-          "def_rank": 261,
-          "pace_rank": 23,
-          "def_pool_size": 372,
-          "rating_100": 27.1,
-          "power_rank": 272,
-          "poll_rank": null,
-          "conference": "SUN BELT",
-          "pace_poss": 71.8,
-          "off_sec_poss": 15.83,
-          "def_sec_poss": 16.74,
-          "stl_pct": 11.2,
-          "blk_pct": 10.8,
-          "net_tov_pct": 3.27,
-          "ft_pct": 73.4,
-          "ftr": 42.6,
-          "clutch_ft_pct": 77.9,
-          "clutch_fta": 53,
-          "clutch_margin": -1.54,
-          "clutch_tov": 0.15,
-          "h2_surge": -0.78,
-          "def_style": "BALANCED",
-          "is_pressure_def": false,
-          "is_zone_def": false,
-          "vs_press": 0.0,
-          "vs_zone": -0.74,
-          "oreb_pct": 31.8,
-          "dreb_pct": 64.6,
-          "bench_min_pct": 40.1,
-          "active_win_streak": 0,
-          "signed_streak": -3,
-          "star_injury_delta": 0.0,
-          "star_injury_total_delta": 0.0,
-          "star_injury_note": "",
-          "txn_note": "",
-          "txn_alert": false,
-          "hc_changed": false,
-          "star_out_lock": false,
-          "starting_lineup": [
-            "Truman Claytor IV",
-            "Dallas Gardner",
-            "Eltramon Smith",
-            "Jayden Williams",
-            "Cole Crissman"
-          ],
-          "forensic_lineup": {
-            "source": "sdv_player_box",
-            "starters": [
-              {
-                "pos": "F",
-                "name": "Truman Claytor IV",
-                "meta": "16.5p/5.2r/1.9a \u00b7 31m"
-              },
-              {
-                "pos": "G",
-                "name": "Dallas Gardner",
-                "meta": "17.5p/6.2r/2.5a \u00b7 30m"
-              },
-              {
-                "pos": "F",
-                "name": "Eltramon Smith",
-                "meta": "15.4p/5.5r/0.8a \u00b7 30m"
-              },
-              {
-                "pos": "G",
-                "name": "Jayden Williams",
-                "meta": "2.2p/2.5r/0.5a \u00b7 15m"
-              },
-              {
-                "pos": "F",
-                "name": "Cole Crissman",
-                "meta": "2.5p/1.3r/0.2a \u00b7 9m"
-              }
-            ],
-            "bench": [
-              {
-                "pos": "6M",
-                "name": "Rashaad Williams",
-                "meta": "7.1p/3.5r/2.8a \u00b7 25m"
-              },
-              {
-                "pos": "7M",
-                "name": "Tsvet Sotirov",
-                "meta": "5.0p/1.0r/0.7a \u00b7 22m"
-              },
-              {
-                "pos": "8M",
-                "name": "Elton James",
-                "meta": "4.9p/2.0r/0.2a \u00b7 11m"
-              },
-              {
-                "pos": "9M",
-                "name": "Jeromy Davis",
-                "meta": "5.5p/4.4r/0.5a \u00b7 20m"
-              },
-              {
-                "pos": "10M",
-                "name": "Josh Dixon",
-                "meta": "5.3p/1.2r/1.1a \u00b7 16m"
-              }
-            ]
-          },
-          "davinci_players": [
-            {
-              "pos": "F",
-              "name": "Truman Claytor IV",
-              "gp": 15,
-              "mpg": 31.3,
-              "ppg": 16.5,
-              "rpg": 5.2,
-              "apg": 1.9,
-              "tpm_pg": 2.6,
-              "l3_ppg": 18.3,
-              "fib5_ppg": 15.9,
-              "fib5_mpg": 28.4,
-              "fib5_form_ratio": 0.975,
-              "l5_pts": [
-                8.0,
-                11.0,
-                20.0,
-                22.0,
-                13.0
-              ],
-              "var_pts": 40.8,
-              "book_props": {},
-              "starter": true,
-              "slot": "F",
-              "pts_share": 0.232
-            },
-            {
-              "pos": "G",
-              "name": "Dallas Gardner",
-              "gp": 15,
-              "mpg": 30.3,
-              "ppg": 17.5,
-              "rpg": 6.2,
-              "apg": 2.5,
-              "tpm_pg": 0.5,
-              "l3_ppg": 17.0,
-              "fib5_ppg": 15.9,
-              "fib5_mpg": 24.5,
-              "fib5_form_ratio": 0.93,
-              "l5_pts": [
-                14.0,
-                16.0,
-                20.0,
-                17.0,
-                14.0
-              ],
-              "var_pts": 26.6,
-              "book_props": {},
-              "starter": true,
-              "slot": "G",
-              "pts_share": 0.246
-            },
-            {
-              "pos": "F",
-              "name": "Eltramon Smith",
-              "gp": 13,
-              "mpg": 29.7,
-              "ppg": 15.4,
-              "rpg": 5.5,
-              "apg": 0.8,
-              "tpm_pg": 2.3,
-              "l3_ppg": 15.3,
-              "fib5_ppg": 13.8,
-              "fib5_mpg": 24.8,
-              "fib5_form_ratio": 0.923,
-              "l5_pts": [
-                12.0,
-                16.0,
-                17.0,
-                21.0,
-                8.0
-              ],
-              "var_pts": 29.4,
-              "book_props": {},
-              "starter": true,
-              "slot": "F",
-              "pts_share": 0.217
-            },
-            {
-              "pos": "G",
-              "name": "Jayden Williams",
-              "gp": 13,
-              "mpg": 14.5,
-              "ppg": 2.2,
-              "rpg": 2.5,
-              "apg": 0.5,
-              "tpm_pg": 0.0,
-              "l3_ppg": 3.3,
-              "fib5_ppg": 2.4,
-              "fib5_mpg": 7.8,
-              "fib5_form_ratio": 1.065,
-              "l5_pts": [
-                0.0,
-                1.0,
-                4.0,
-                0.0,
-                4.0
-              ],
-              "var_pts": 12.0,
-              "book_props": {},
-              "starter": true,
-              "slot": "G",
-              "pts_share": 0.031
-            },
-            {
-              "pos": "F",
-              "name": "Cole Crissman",
-              "gp": 12,
-              "mpg": 8.8,
-              "ppg": 2.5,
-              "rpg": 1.3,
-              "apg": 0.2,
-              "tpm_pg": 0.6,
-              "l3_ppg": 7.0,
-              "fib5_ppg": 2.3,
-              "fib5_mpg": 7.3,
-              "fib5_form_ratio": 0.945,
-              "l5_pts": [
-                2.0,
-                6.0,
-                0.0,
-                3.0,
-                2.0
-              ],
-              "var_pts": 12.0,
-              "book_props": {},
-              "starter": true,
-              "slot": "F",
-              "pts_share": 0.035
-            },
-            {
-              "pos": "G",
-              "name": "Rashaad Williams",
-              "gp": 11,
-              "mpg": 25.5,
-              "ppg": 7.1,
-              "rpg": 3.5,
-              "apg": 2.8,
-              "tpm_pg": 0.7,
-              "l3_ppg": 9.0,
-              "fib5_ppg": 8.4,
-              "fib5_mpg": 26.4,
-              "fib5_form_ratio": 1.144,
-              "l5_pts": [
-                10.0,
-                3.0,
-                13.0,
-                3.0,
-                11.0
-              ],
-              "var_pts": 16.3,
-              "book_props": {},
-              "starter": false,
-              "slot": "6M",
-              "pts_share": 0.1
-            },
-            {
-              "pos": "F",
-              "name": "Tsvet Sotirov",
-              "gp": 6,
-              "mpg": 21.5,
-              "ppg": 5.0,
-              "rpg": 1.0,
-              "apg": 0.7,
-              "tpm_pg": 1.7,
-              "l3_ppg": 5.0,
-              "fib5_ppg": 3.1,
-              "fib5_mpg": 19.0,
-              "fib5_form_ratio": 0.72,
-              "l5_pts": [
-                15.0,
-                9.0,
-                3.0,
-                3.0,
-                0.0
-              ],
-              "var_pts": 34.8,
-              "book_props": {},
-              "starter": false,
-              "slot": "7M",
-              "pts_share": 0.07
-            },
-            {
-              "pos": "F",
-              "name": "Elton James",
-              "gp": 14,
-              "mpg": 11.4,
-              "ppg": 4.9,
-              "rpg": 2.0,
-              "apg": 0.2,
-              "tpm_pg": 0.3,
-              "l3_ppg": 13.5,
-              "fib5_ppg": 6.3,
-              "fib5_mpg": 12.9,
-              "fib5_form_ratio": 1.222,
-              "l5_pts": [
-                4.0,
-                3.0,
-                0.0,
-                1.0,
-                13.0
-              ],
-              "var_pts": 20.1,
-              "book_props": {},
-              "starter": false,
-              "slot": "8M",
-              "pts_share": 0.069
-            }
-          ],
-          "rotowire_wire": []
-        },
-        "away": {
-          "games_played": 11,
-          "adj_o": 99.44,
-          "adj_d": 105.76,
-          "net_rtg": -6.32,
-          "three_pt_rate": 41.1,
-          "off_rank": 315,
-          "def_rank": 128,
-          "pace_rank": 353,
-          "def_pool_size": 372,
-          "rating_100": 33.8,
-          "power_rank": 245,
-          "poll_rank": null,
-          "conference": "SUN BELT",
-          "pace_poss": 65.4,
-          "off_sec_poss": 18.51,
-          "def_sec_poss": 16.7,
-          "stl_pct": 13.0,
-          "blk_pct": 13.0,
-          "net_tov_pct": -0.45,
-          "ft_pct": 64.5,
-          "ftr": 34.8,
-          "clutch_ft_pct": 72.7,
-          "clutch_fta": 26,
-          "clutch_margin": -1.36,
-          "clutch_tov": -0.09,
-          "h2_surge": 1.71,
-          "def_style": "PRESSURE",
-          "is_pressure_def": true,
-          "is_zone_def": false,
-          "vs_press": 1.08,
-          "vs_zone": -3.92,
-          "oreb_pct": 32.7,
-          "dreb_pct": 68.5,
-          "bench_min_pct": 36.1,
-          "active_win_streak": 0,
-          "signed_streak": -1,
-          "star_injury_delta": 0.0,
-          "star_injury_total_delta": 0.0,
-          "star_injury_note": "",
-          "txn_note": "",
-          "txn_alert": false,
-          "hc_changed": false,
-          "star_out_lock": false,
-          "starting_lineup": [
-            "Jamyron Keller",
-            "De'Vion Lavergne",
-            "Trent Middleton Jr.",
-            "Todd Jones Jr.",
-            "Mikhail Dulkay"
-          ],
-          "forensic_lineup": {
-            "source": "sdv_player_box",
-            "starters": [
-              {
-                "pos": "G",
-                "name": "Jamyron Keller",
-                "meta": "15.1p/3.1r/2.4a \u00b7 32m"
-              },
-              {
-                "pos": "G",
-                "name": "De'Vion Lavergne",
-                "meta": "7.3p/2.8r/2.0a \u00b7 29m"
-              },
-              {
-                "pos": "G",
-                "name": "Trent Middleton Jr.",
-                "meta": "11.1p/2.9r/1.7a \u00b7 26m"
-              },
-              {
-                "pos": "F",
-                "name": "Todd Jones Jr.",
-                "meta": "6.4p/5.8r/0.7a \u00b7 22m"
-              },
-              {
-                "pos": "F",
-                "name": "Mikhail Dulkay",
-                "meta": "4.6p/4.4r/1.2a \u00b7 21m"
-              }
-            ],
-            "bench": [
-              {
-                "pos": "6M",
-                "name": "Dani Pounds",
-                "meta": "6.1p/4.9r/0.6a \u00b7 19m"
-              },
-              {
-                "pos": "7M",
-                "name": "Isaiah Wilks",
-                "meta": "8.9p/1.4r/3.1a \u00b7 27m"
-              },
-              {
-                "pos": "8M",
-                "name": "Jeremiah Evans",
-                "meta": "2.0p/2.1r/0.5a \u00b7 13m"
-              },
-              {
-                "pos": "9M",
-                "name": "Deion Ware",
-                "meta": "9.6p/2.3r/0.8a \u00b7 21m"
-              },
-              {
-                "pos": "10M",
-                "name": "Rahman Olajuwon",
-                "meta": "1.6p/1.7r/0.2a \u00b7 9m"
-              }
-            ]
-          },
-          "davinci_players": [
-            {
-              "pos": "G",
-              "name": "Jamyron Keller",
-              "gp": 12,
-              "mpg": 31.8,
-              "ppg": 15.1,
-              "rpg": 3.1,
-              "apg": 2.4,
-              "tpm_pg": 2.6,
-              "l3_ppg": 11.3,
-              "fib5_ppg": 10.8,
-              "fib5_mpg": 29.2,
-              "fib5_form_ratio": 0.784,
-              "l5_pts": [
-                11.0,
-                18.0,
-                14.0,
-                14.0,
-                6.0
-              ],
-              "var_pts": 38.3,
-              "book_props": {},
-              "starter": true,
-              "slot": "G",
-              "pts_share": 0.246
-            },
-            {
-              "pos": "G",
-              "name": "De'Vion Lavergne",
-              "gp": 13,
-              "mpg": 28.5,
-              "ppg": 7.3,
-              "rpg": 2.8,
-              "apg": 2.0,
-              "tpm_pg": 1.3,
-              "l3_ppg": 9.7,
-              "fib5_ppg": 8.0,
-              "fib5_mpg": 24.0,
-              "fib5_form_ratio": 1.069,
-              "l5_pts": [
-                9.0,
-                6.0,
-                11.0,
-                0.0,
-                12.0
-              ],
-              "var_pts": 16.7,
-              "book_props": {},
-              "starter": true,
-              "slot": "G",
-              "pts_share": 0.119
-            },
-            {
-              "pos": "G",
-              "name": "Trent Middleton Jr.",
-              "gp": 9,
-              "mpg": 26.3,
-              "ppg": 11.1,
-              "rpg": 2.9,
-              "apg": 1.7,
-              "tpm_pg": 1.8,
-              "l3_ppg": 11.0,
-              "fib5_ppg": 12.5,
-              "fib5_mpg": 28.7,
-              "fib5_form_ratio": 1.1,
-              "l5_pts": [
-                20.0,
-                15.0,
-                10.0,
-                9.0,
-                14.0
-              ],
-              "var_pts": 33.6,
-              "book_props": {},
-              "starter": true,
-              "slot": "G",
-              "pts_share": 0.18
-            },
-            {
-              "pos": "F",
-              "name": "Todd Jones Jr.",
-              "gp": 9,
-              "mpg": 21.8,
-              "ppg": 6.4,
-              "rpg": 5.8,
-              "apg": 0.7,
-              "tpm_pg": 0.0,
-              "l3_ppg": 5.0,
-              "fib5_ppg": 4.6,
-              "fib5_mpg": 25.2,
-              "fib5_form_ratio": 0.785,
-              "l5_pts": [
-                8.0,
-                0.0,
-                4.0,
-                7.0,
-                4.0
-              ],
-              "var_pts": 31.5,
-              "book_props": {},
-              "starter": true,
-              "slot": "F",
-              "pts_share": 0.104
-            },
-            {
-              "pos": "F",
-              "name": "Mikhail Dulkay",
-              "gp": 13,
-              "mpg": 21.2,
-              "ppg": 4.6,
-              "rpg": 4.4,
-              "apg": 1.2,
-              "tpm_pg": 0.2,
-              "l3_ppg": 5.0,
-              "fib5_ppg": 3.4,
-              "fib5_mpg": 20.0,
-              "fib5_form_ratio": 0.79,
-              "l5_pts": [
-                6.0,
-                9.0,
-                3.0,
-                3.0,
-                2.0
-              ],
-              "var_pts": 12.0,
-              "book_props": {},
-              "starter": true,
-              "slot": "F",
-              "pts_share": 0.075
-            },
-            {
-              "pos": "F",
-              "name": "Dani Pounds",
-              "gp": 12,
-              "mpg": 19.0,
-              "ppg": 6.1,
-              "rpg": 4.9,
-              "apg": 0.6,
-              "tpm_pg": 0.3,
-              "l3_ppg": 6.0,
-              "fib5_ppg": 6.8,
-              "fib5_mpg": 17.2,
-              "fib5_form_ratio": 1.087,
-              "l5_pts": [
-                6.0,
-                6.0,
-                4.0,
-                7.0,
-                8.0
-              ],
-              "var_pts": 15.7,
-              "book_props": {},
-              "starter": false,
-              "slot": "6M",
-              "pts_share": 0.099
-            },
-            {
-              "pos": "G",
-              "name": "Isaiah Wilks",
-              "gp": 9,
-              "mpg": 27.3,
-              "ppg": 8.9,
-              "rpg": 1.4,
-              "apg": 3.1,
-              "tpm_pg": 0.8,
-              "l3_ppg": 13.0,
-              "fib5_ppg": 11.7,
-              "fib5_mpg": 27.4,
-              "fib5_form_ratio": 1.241,
-              "l5_pts": [
-                8.0,
-                6.0,
-                13.0,
-                15.0,
-                11.0
-              ],
-              "var_pts": 18.9,
-              "book_props": {},
-              "starter": false,
-              "slot": "7M",
-              "pts_share": 0.145
-            },
-            {
-              "pos": "F",
-              "name": "Jeremiah Evans",
-              "gp": 13,
-              "mpg": 13.2,
-              "ppg": 2.0,
-              "rpg": 2.1,
-              "apg": 0.5,
-              "tpm_pg": 0.0,
-              "l3_ppg": 2.0,
-              "fib5_ppg": 2.1,
-              "fib5_mpg": 10.0,
-              "fib5_form_ratio": 1.0,
-              "l5_pts": [
-                4.0,
-                2.0,
-                0.0,
-                3.0,
-                2.0
-              ],
-              "var_pts": 12.0,
-              "book_props": {},
-              "starter": false,
-              "slot": "8M",
-              "pts_share": 0.033
-            }
-          ],
-          "rotowire_wire": []
-        }
-      },
-      "v250_model": {
-        "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
-        "postseason_regime": "REGULAR",
-        "fair_home_sp": -0.92,
-        "fair_home_bd": -1.62,
-        "vegas_home_sp": 1.5,
-        "fair_tot": 139.7,
-        "fair_tot_bd": 139.7,
-        "vegas_tot": 138.5,
-        "lg_ppp100": 107.96,
-        "lg_pace": 68.4,
-        "lg_sec": 16.83,
-        "proj_poss": 68.8,
-        "poss_asym": 68.5,
-        "slow_pace": 65.4,
-        "pick_home": true,
-        "pick_team": "GASO",
-        "pick_line": 1.5,
-        "pick_fair": -0.92,
-        "sp_win_prob": 0.5329,
-        "sp_ev_pct": 1.73,
-        "sp_tier": "TOO_CLOSE",
-        "conv_tier": "TEASE",
-        "conv_label": "",
-        "conv_priority": 0.0,
-        "hot_streak_veto": false,
-        "reverse_steam_veto": false,
-        "steam_for_pick": -3.0,
-        "pz_edge_home": 0.0,
-        "is_mature": true,
-        "min_gp": 11,
-        "is_conf_play": true,
-        "tot_dir": "O",
-        "tot_win_prob": 0.5135,
-        "tot_ev_pct": -1.96,
-        "tot_tier": "TOO_CLOSE",
-        "tot_trigger_label": "",
-        "tot_priority": 0.0,
-        "sp_gap": 2.42,
-        "tot_gap": 1.2,
-        "sp_win_prob_raw": 0.553,
-        "tot_win_prob_raw": 0.5246,
-        "sp_platt_lambda": 0.618,
-        "tot_platt_lambda": 0.55,
-        "k_ml": 0.14,
-        "ml_home_prob": 0.5322,
-        "ml_away_prob": 0.4678,
-        "is_gold_mine": false,
-        "is_apex_stack": false,
-        "tot_is_gold_mine": false,
-        "tot_is_apex_stack": false,
-        "safe_cushion": {
-          "alt_line": 5.5,
-          "alt_odds": -185,
-          "alt_prob_pct": 69.7,
-          "alt_ev_pct": 7.33,
-          "alt_label": "Alt +5.5 (-185)"
-        },
-        "cbb_breakdown": {
-          "postseason_regime": "REGULAR",
-          "base_eff_home_margin": -2.08,
-          "hfa_home_pts": 3.0,
-          "star_inj_home_edge": -0.0,
-          "bd_m11_elev_home_pts": 0.05,
-          "bd_m11_bench_home_pts": 0.22,
-          "bd_m12_closer_home_pts": 0.43,
-          "bd_m13_glass_home_pts": -0.0,
-          "bd_overlay_net_home_pts": 0.7,
-          "bd_clamped_or_guarded": false,
-          "clutch_ft_edge_home": 0.728,
-          "clutch_full_edge_home": 0.791,
-          "pz_edge_home": 0.0,
-          "sightline_type": "campus",
-          "sightline_efg_delta_pct": 0.0,
-          "elev_zone": 4,
-          "elev_total_drag_pts": 0.0,
-          "tot_lg_base": 147.69,
-          "tot_eff_dev_pts": -8.24,
-          "tot_pace_tempo_pts": 0.2,
-          "tot_star_inj_pts": 0.0,
-          "tot_bd_elev_drag_pts": 0.0,
-          "sp_win_prob_raw": 0.553,
-          "sp_platt_lambda": 0.618,
-          "tot_win_prob_raw": 0.5246,
-          "tot_platt_lambda": 0.55,
-          "signal_breakdown": {
-            "spread": {
-              "anchor_mode": "PURE_L1_RIDGE",
-              "anchor_val": 0.0,
-              "primary_core": "C3_RIDGE_TIP",
-              "fair_home_sp": -0.92,
-              "fair_home_bd": -1.62,
-              "vegas_home_sp": 1.5,
-              "sign_note": "Positive pts favor HOME (fair_home_sp = 0 - sum(items))",
-              "items": [
-                {
-                  "id": "ridge_eff_margin",
-                  "label": "Ridge Net Efficiency x Possessions",
-                  "pts": -2.08,
-                  "group": "base"
-                },
-                {
-                  "id": "hfa_home",
-                  "label": "Home Court Advantage (0.0 Neutral)",
-                  "pts": 3.0,
-                  "group": "context"
-                },
-                {
-                  "id": "star_inj_home",
-                  "label": "Net-Replacement Star Injury Shift",
-                  "pts": -0.0,
-                  "group": "roster"
-                }
-              ],
-              "bd_overlay_items": [
-                {
-                  "id": "m11_elev",
-                  "label": "M11 10-Zone Altitude",
-                  "pts": 0.05,
-                  "group": "context"
-                },
-                {
-                  "id": "m11_bench",
-                  "label": "M11 Bench Depth Stamina",
-                  "pts": 0.22,
-                  "group": "matchup"
-                },
-                {
-                  "id": "m12_closer",
-                  "label": "M12 Steals / Blocks / Clutch FT",
-                  "pts": 0.43,
-                  "group": "matchup"
-                },
-                {
-                  "id": "m13_glass",
-                  "label": "M13 Glass Control & Havoc",
-                  "pts": -0.0,
-                  "group": "matchup"
-                }
-              ]
-            },
-            "total": {
-              "anchor_mode": "PURE_L1_LEAGUE_BASE",
-              "anchor_val": 147.69,
-              "fair_tot": 139.7,
-              "fair_tot_bd": 139.7,
-              "vegas_tot": 138.5,
-              "sign_note": "Positive pts push fair_tot OVER D-I league baseline (anchor_val + sum(items) == fair_tot)",
-              "items": [
-                {
-                  "id": "tot_eff_dev",
-                  "label": "AdjO / AdjD Efficiency vs D-I Avg",
-                  "pts": -8.24,
-                  "group": "base"
-                },
-                {
-                  "id": "tot_tempo_dev",
-                  "label": "Centered 55/45 Tempo vs D-I Pace",
-                  "pts": 0.2,
-                  "group": "pace"
-                },
-                {
-                  "id": "tot_star_inj",
-                  "label": "Star Injury Total Shift (phi/pi)",
-                  "pts": 0.0,
-                  "group": "roster"
-                },
-                {
-                  "id": "clamp_rem",
-                  "label": "Bounds / Rounding Remainder",
-                  "pts": 0.05,
-                  "group": "meta"
-                }
-              ]
-            }
-          }
-        }
-      },
-      "props_board": [
-        {
-          "player": "GASO Spread (+1.5)",
-          "team": "GASO",
-          "market_type": "spread",
-          "is_home_spread": true,
-          "is_away_player": false,
-          "base_line": 1.5,
-          "open_line": -1.5,
-          "base_odds_over": -110,
-          "base_odds_under": -110,
-          "tier_badge": "TOO_CLOSE",
-          "divergence_quarantined": false,
-          "is_gold_mine": false,
-          "gold_mine_tier": "",
-          "gold_mine_label": "",
-          "gold_mine_meta": null,
-          "is_apex_stack": false,
-          "apex_tier": "",
-          "apex_label": "",
-          "apex_meta": null,
-          "apex_layers": 0,
-          "conv_tier": "TEASE",
-          "conv_label": "",
-          "conv_priority": 0.0,
-          "hot_streak_veto": false,
-          "reverse_steam_veto": false
-        },
-        {
-          "player": "ULL Spread (-1.5)",
-          "team": "ULL",
-          "market_type": "spread",
-          "is_home_spread": false,
-          "is_away_player": true,
-          "base_line": -1.5,
-          "open_line": 1.5,
-          "base_odds_over": -110,
-          "base_odds_under": -110,
-          "tier_badge": "TOO_CLOSE",
-          "divergence_quarantined": false,
-          "is_gold_mine": false,
-          "gold_mine_tier": "",
-          "gold_mine_label": "",
-          "gold_mine_meta": null,
-          "is_apex_stack": false,
-          "apex_tier": "",
-          "apex_label": "",
-          "apex_meta": null,
-          "apex_layers": 0,
-          "conv_tier": "",
-          "conv_label": "",
-          "conv_priority": 0.0,
-          "hot_streak_veto": false,
-          "reverse_steam_veto": false
-        },
-        {
-          "player": "ULL@GASO Total (O 138.5)",
-          "team": "GASO",
-          "market_type": "total",
-          "is_away_player": false,
-          "base_line": 138.5,
-          "open_line": 140.5,
-          "base_odds_over": -110,
-          "base_odds_under": -110,
-          "tier_badge": "TOO_CLOSE",
-          "divergence_quarantined": false,
-          "is_gold_mine": false,
-          "gold_mine_tier": "",
-          "gold_mine_label": "",
-          "gold_mine_meta": null,
-          "is_apex_stack": false,
-          "apex_tier": "",
-          "apex_label": "",
-          "apex_meta": null,
-          "apex_layers": 0,
-          "conv_tier": "",
-          "conv_label": "",
-          "conv_priority": 0.0
-        },
-        {
-          "player": "GASO ML (-106)",
-          "team": "GASO",
-          "market_type": "moneyline",
-          "is_away_player": false,
-          "base_line": 0.0,
-          "base_odds_over": -106,
-          "base_odds_under": -113,
-          "is_underdog": false,
-          "divergence_quarantined": false,
-          "tier_badge": ""
-        },
-        {
-          "player": "ULL ML (-113)",
-          "team": "ULL",
-          "market_type": "moneyline",
-          "is_away_player": true,
-          "base_line": 0.0,
-          "base_odds_over": -113,
-          "base_odds_under": -106,
-          "is_underdog": false,
-          "divergence_quarantined": false,
-          "tier_badge": ""
-        }
-      ],
-      "why_bullets": {
-        "spread": {
-          "headline": "Lean Georgia Southern +1.5 \u2014 keep it in TEASE",
-          "mode": "pick",
-          "bullets": [
-            {
-              "tag": "Live dog math",
-              "text": "Louisiana (#245) brings the stronger profile (-6.3 net rating), just not by 1.5 pts \u2014 Georgia Southern (#272) (-9.3), led by Dallas Gardner (17.5 ppg), has enough scoring punch to hang inside the number.",
-              "tone": "cyan"
-            },
-            {
-              "tag": "Late-game free throws",
-              "text": "Clutch-time closer edge: Georgia Southern buries 78% at the foul line late vs. Louisiana at 73%.",
-              "tone": "neutral"
-            }
-          ]
-        },
-        "total": {
-          "headline": "Pace leans Over 138.5 (139.7 fair)",
-          "mode": "pick",
-          "bullets": [
-            {
-              "tag": "Tempo script",
-              "text": "Fair total lands at 139.7 vs. 138.5 posted (1.2 pts above). Expect a controlled tempo (~69 trips: Louisiana 65, Georgia Southern 72).",
-              "tone": "cyan"
-            },
-            {
-              "tag": "Free throws & defense",
-              "text": "Parade to the stripe (39% combined FT rate) \u2014 watch out for late foul-fests inflating points (defenses at 106 / 112).",
-              "tone": "neutral"
-            }
-          ]
-        },
-        "moneyline": {
-          "headline": "Outright call: Georgia Southern (-106)",
-          "mode": "pick",
-          "bullets": [
-            {
-              "tag": "Straight-up read",
-              "text": "We have Georgia Southern winning outright by ~0.9 pts behind Dallas Gardner (17.5 ppg), against -106 (51% break-even) at the window.",
-              "tone": "cyan"
-            },
-            {
-              "tag": "Live dog math",
-              "text": "Louisiana (#245) brings the stronger profile (-6.3 net rating), just not by 1.5 pts \u2014 Georgia Southern (#272) (-9.3), led by Dallas Gardner (17.5 ppg), has enough scoring punch to hang inside the number.",
-              "tone": "cyan"
-            }
-          ]
-        }
-      },
-      "living_gate": {
-        "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
-        "mode": "SHADOW_READ_ONLY",
-        "spread": {
-          "score": 38.08,
-          "p_est": 0.3808,
-          "tier": "TEASE",
-          "sigs": [
-            "SP_GAP_SWEET",
-            "SP_CLUTCH_FT",
-            "SP_CLUTCH_FULL",
-            "SP_CONF_MATURE",
-            "SP_PRICE_DISC",
-            "SP_TIGHT_LINE"
-          ],
-          "sig_posteriors": {
-            "SP_GAP_SWEET": 46.5,
-            "SP_CLUTCH_FT": 49.1,
-            "SP_CLUTCH_FULL": 47.3,
-            "SP_CONF_MATURE": 44.1,
-            "SP_PRICE_DISC": 47.9,
-            "SP_TIGHT_LINE": 45.2
-          },
-          "pos_sigs": 0,
-          "eff_floor": 56.5,
-          "eff_sniper": 60.5,
-          "quarantined": false,
-          "reason": "Below dynamic conviction floor",
-          "is_slate_topk": false
-        },
-        "total": {
-          "score": 0.0,
-          "p_est": 0.5,
-          "tier": "PASS",
-          "sigs": [
-            "TOT_OVER",
-            "TOT_PRICE_DISC"
-          ],
-          "pos_sigs": 0,
-          "eff_floor": 57.5,
-          "eff_sniper": 61.5,
-          "quarantined": false,
-          "reason": "Sub-threshold edge",
           "is_slate_topk": false
         }
       }
@@ -216988,9 +214840,9 @@
         "venue_name": "Jack and Ruth Ann Hill Convocation Center",
         "neutral_site": false,
         "postseason_regime": "REGULAR",
-        "status": "LOCKED",
+        "status": "FINAL",
         "is_locked": true,
-        "final_score": "",
+        "final_score": "ULL 74 - GASO 77",
         "trap_avoided": false,
         "trap_pick_label": "",
         "trap_vegas_line": null,
@@ -217005,8 +214857,8 @@
           "open_line": -1.5,
           "posted_line": -1.5,
           "steam_pts": -3.0,
-          "closing_line": null,
-          "clv_pts": null,
+          "closing_line": 1.5,
+          "clv_pts": -3.0,
           "tip_proj": -0.92,
           "tip_win_pct": 53.3,
           "tip_ev_pct": 1.73,
@@ -217025,10 +214877,10 @@
           "ceiling_line": -1.5,
           "bd_alt_label": "Alt -1.5 (+145)",
           "flagship_slot": "",
-          "result_tip": "PENDING",
-          "result_bd": "PENDING",
-          "result_floor": "PENDING",
-          "result_ceiling": "PENDING",
+          "result_tip": "HIT",
+          "result_bd": "HIT",
+          "result_floor": "HIT",
+          "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
           "ceiling_miss_by": 0.0
@@ -217042,8 +214894,8 @@
           "open_line": 140.5,
           "posted_line": 140.5,
           "steam_pts": -2.0,
-          "closing_line": null,
-          "clv_pts": null,
+          "closing_line": 138.5,
+          "clv_pts": -2.0,
           "tip_proj": 139.7,
           "tip_win_pct": 51.3,
           "tip_ev_pct": -1.96,
@@ -217058,10 +214910,10 @@
           "ceiling_line": 142.5,
           "bd_alt_label": "Alt O 142.5 (+155)",
           "flagship_slot": "",
-          "result_tip": "PENDING",
-          "result_bd": "PENDING",
-          "result_floor": "PENDING",
-          "result_ceiling": "PENDING",
+          "result_tip": "HIT",
+          "result_bd": "HIT",
+          "result_floor": "HIT",
+          "result_ceiling": "HIT",
           "miss_by_pts": 0.0,
           "floor_miss_by": 0.0,
           "ceiling_miss_by": 0.0
@@ -217072,7 +214924,7 @@
           "is_underdog": true,
           "is_upset_pick": true,
           "tip_win_pct": 53.2,
-          "result_tip": "PENDING"
+          "result_tip": "HIT"
         },
         "pre_tip_snapshot": {
           "locked_at_utc": "2026-12-31T19:15:32Z",
@@ -217708,7 +215560,173 @@
           }
         },
         "snapshot_parity_status": "VERIFIED",
-        "snapshot_parity_notes": []
+        "snapshot_parity_notes": [],
+        "espn_event_id": "401911959",
+        "actual_player_box": {
+          "home": {
+            "Eltramon Smith": {
+              "min": 24.0,
+              "pts": 17.0,
+              "reb": 3.0,
+              "ast": 0.0,
+              "tpm": 2.0
+            },
+            "Truman Claytor IV": {
+              "min": 29.0,
+              "pts": 17.0,
+              "reb": 7.0,
+              "ast": 1.0,
+              "tpm": 2.0
+            },
+            "Tsvet Sotirov": {
+              "min": 27.0,
+              "pts": 6.0,
+              "reb": 0.0,
+              "ast": 0.0,
+              "tpm": 2.0
+            },
+            "Armani Henderson": {
+              "min": 34.0,
+              "pts": 11.0,
+              "reb": 5.0,
+              "ast": 6.0,
+              "tpm": 0.0
+            },
+            "Dallas Gardner": {
+              "min": 27.0,
+              "pts": 9.0,
+              "reb": 3.0,
+              "ast": 3.0,
+              "tpm": 1.0
+            },
+            "Elton James": {
+              "min": 8.0,
+              "pts": 5.0,
+              "reb": 0.0,
+              "ast": 0.0,
+              "tpm": 0.0
+            },
+            "Elidjah Savane": {
+              "min": 19.0,
+              "pts": 8.0,
+              "reb": 2.0,
+              "ast": 1.0,
+              "tpm": 0.0
+            },
+            "Jeromy Davis": {
+              "min": 17.0,
+              "pts": 0.0,
+              "reb": 3.0,
+              "ast": 1.0,
+              "tpm": 0.0
+            },
+            "Rashaad Williams": {
+              "min": 17.0,
+              "pts": 4.0,
+              "reb": 3.0,
+              "ast": 1.0,
+              "tpm": 0.0
+            },
+            "Josh Dixon": {
+              "min": 5.0,
+              "pts": 0.0,
+              "reb": 1.0,
+              "ast": 0.0,
+              "tpm": 0.0
+            }
+          },
+          "away": {
+            "Jamyron Keller": {
+              "min": 33.0,
+              "pts": 18.0,
+              "reb": 3.0,
+              "ast": 1.0,
+              "tpm": 4.0
+            },
+            "Deion Ware": {
+              "min": 33.0,
+              "pts": 11.0,
+              "reb": 4.0,
+              "ast": 1.0,
+              "tpm": 3.0
+            },
+            "Isaiah Wilks": {
+              "min": 27.0,
+              "pts": 10.0,
+              "reb": 0.0,
+              "ast": 1.0,
+              "tpm": 1.0
+            },
+            "De'Vion Lavergne": {
+              "min": 26.0,
+              "pts": 8.0,
+              "reb": 4.0,
+              "ast": 0.0,
+              "tpm": 2.0
+            },
+            "Trent Middleton Jr.": {
+              "min": 22.0,
+              "pts": 8.0,
+              "reb": 3.0,
+              "ast": 3.0,
+              "tpm": 1.0
+            },
+            "Jeremiah Evans": {
+              "min": 21.0,
+              "pts": 13.0,
+              "reb": 3.0,
+              "ast": 2.0,
+              "tpm": 0.0
+            },
+            "Mikhail Dulkay": {
+              "min": 14.0,
+              "pts": 4.0,
+              "reb": 3.0,
+              "ast": 0.0,
+              "tpm": 0.0
+            },
+            "Todd Jones Jr.": {
+              "min": 13.0,
+              "pts": 2.0,
+              "reb": 4.0,
+              "ast": 2.0,
+              "tpm": 0.0
+            },
+            "Dani Pounds": {
+              "min": 7.0,
+              "pts": 0.0,
+              "reb": 1.0,
+              "ast": 0.0,
+              "tpm": 0.0
+            },
+            "Derrick Florence III": {
+              "min": 4.0,
+              "pts": 0.0,
+              "reb": 2.0,
+              "ast": 0.0,
+              "tpm": 0.0
+            }
+          }
+        },
+        "davinci_receipt_audit": {
+          "regime": "close",
+          "matched_stats": 19,
+          "within_tol_n": 11,
+          "within_tol_pct": 57.9,
+          "learned_at_utc": "2026-12-31T22:45:19Z"
+        },
+        "living_gate_shadow": {
+          "spread": {
+            "score": 38.4,
+            "tier": "TEASE",
+            "in_topk": false
+          },
+          "total": {
+            "score": 0.0,
+            "tier": "PASS",
+            "in_topk": false
+          }
+        }
       },
       "NCAAB_LT_CCU_20261231": {
         "game_id": "NCAAB_LT_CCU_20261231",
@@ -225274,7 +223292,7 @@
         "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
         "engine_version_status": "VERIFIED",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -44.6,
+        "lock_delta_min": -14.68,
         "date_label": "2026-12-31",
         "commence_time": "2026-12-31T23:00:00Z",
         "matchup": "UNCO @ MONT",
@@ -225372,9 +223390,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-31T22:15:24Z",
+          "locked_at_utc": "2026-12-31T22:45:19Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -44.6,
+          "lock_delta_min": -14.68,
           "is_closing_backfill": false,
           "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
           "vegas_home_sp": -5.5,
@@ -226013,7 +224031,7 @@
         "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
         "engine_version_status": "VERIFIED",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -44.6,
+        "lock_delta_min": -14.68,
         "date_label": "2026-12-31",
         "commence_time": "2026-12-31T23:00:00Z",
         "matchup": "WKU @ KENN",
@@ -226111,9 +224129,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-31T22:15:24Z",
+          "locked_at_utc": "2026-12-31T22:45:19Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -44.6,
+          "lock_delta_min": -14.68,
           "is_closing_backfill": false,
           "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
           "vegas_home_sp": 1.5,
@@ -226752,7 +224770,7 @@
         "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
         "engine_version_status": "VERIFIED",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -44.6,
+        "lock_delta_min": -14.68,
         "date_label": "2026-12-31",
         "commence_time": "2026-12-31T23:00:00Z",
         "matchup": "UCI @ LBSU",
@@ -226850,9 +224868,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-31T22:15:24Z",
+          "locked_at_utc": "2026-12-31T22:45:19Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -44.6,
+          "lock_delta_min": -14.68,
           "is_closing_backfill": false,
           "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
           "vegas_home_sp": 9.5,
@@ -227491,7 +225509,7 @@
         "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
         "engine_version_status": "VERIFIED",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -44.6,
+        "lock_delta_min": -14.68,
         "date_label": "2026-12-31",
         "commence_time": "2026-12-31T23:00:00Z",
         "matchup": "CLT @ FAU",
@@ -227589,9 +225607,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-31T22:15:24Z",
+          "locked_at_utc": "2026-12-31T22:45:19Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -44.6,
+          "lock_delta_min": -14.68,
           "is_closing_backfill": false,
           "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
           "vegas_home_sp": 2.5,
@@ -228230,7 +226248,7 @@
         "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
         "engine_version_status": "VERIFIED",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -104.6,
+        "lock_delta_min": -74.68,
         "date_label": "2027-01-01",
         "commence_time": "2027-01-01T00:00:00Z",
         "matchup": "UCONN @ BTLR",
@@ -228289,27 +226307,27 @@
         "total_record": {
           "direction": "O",
           "tip_direction": "O",
-          "pick_label": "UCONN/BTLR O 144.5",
-          "vegas_line": 144.5,
+          "pick_label": "UCONN/BTLR O 143.5",
+          "vegas_line": 143.5,
           "odds": -110,
           "open_line": 147.5,
           "posted_line": 147.5,
-          "steam_pts": -3.0,
+          "steam_pts": -4.0,
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": 148.3,
-          "tip_win_pct": 54.3,
-          "tip_ev_pct": 3.61,
+          "tip_win_pct": 55.4,
+          "tip_ev_pct": 5.75,
           "bd_proj": 148.3,
-          "bd_win_pct": 54.3,
-          "bd_ev_pct": 3.61,
+          "bd_win_pct": 55.4,
+          "bd_ev_pct": 5.75,
           "tier_badge": "TOO_CLOSE",
           "conv_label": "",
-          "safe_floor_line": 139.5,
-          "safe_floor_label": "Alt O 139.5 (-175)",
+          "safe_floor_line": 138.5,
+          "safe_floor_label": "Alt O 138.5 (-175)",
           "safe_floor_win_pct": 76.0,
-          "ceiling_line": 148.5,
-          "bd_alt_label": "Alt O 148.5 (+155)",
+          "ceiling_line": 147.5,
+          "bd_alt_label": "Alt O 147.5 (+155)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -228321,20 +226339,20 @@
         },
         "ml_record": {
           "pick_team": "UCONN",
-          "ml_odds": -426,
+          "ml_odds": -477,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 65.7,
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-31T22:15:24Z",
+          "locked_at_utc": "2026-12-31T22:45:19Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -104.6,
+          "lock_delta_min": -74.68,
           "is_closing_backfill": false,
           "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
           "vegas_home_sp": 9.5,
-          "vegas_tot": 144.5,
+          "vegas_tot": 143.5,
           "open_home_sp": 7.5,
           "open_tot": 147.5,
           "odds_source": "thescore",
@@ -228789,7 +226807,7 @@
             "vegas_home_sp": 9.5,
             "fair_tot": 148.3,
             "fair_tot_bd": 148.3,
-            "vegas_tot": 144.5,
+            "vegas_tot": 143.5,
             "lg_ppp100": 107.96,
             "lg_pace": 68.4,
             "lg_sec": 16.83,
@@ -228814,15 +226832,15 @@
             "min_gp": 13,
             "is_conf_play": true,
             "tot_dir": "O",
-            "tot_win_prob": 0.5427,
-            "tot_ev_pct": 3.61,
+            "tot_win_prob": 0.5539,
+            "tot_ev_pct": 5.75,
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
             "sp_gap": 4.85,
-            "tot_gap": 3.8,
+            "tot_gap": 4.8,
             "sp_win_prob_raw": 0.6051,
-            "tot_win_prob_raw": 0.5773,
+            "tot_win_prob_raw": 0.5971,
             "sp_platt_lambda": 0.618,
             "tot_platt_lambda": 0.55,
             "k_ml": 0.14,
@@ -228864,7 +226882,7 @@
               "tot_bd_elev_drag_pts": 0.0,
               "sp_win_prob_raw": 0.6051,
               "sp_platt_lambda": 0.618,
-              "tot_win_prob_raw": 0.5773,
+              "tot_win_prob_raw": 0.5971,
               "tot_platt_lambda": 0.55,
               "signal_breakdown": {
                 "spread": {
@@ -228927,7 +226945,7 @@
                   "anchor_val": 147.69,
                   "fair_tot": 148.3,
                   "fair_tot_bd": 148.3,
-                  "vegas_tot": 144.5,
+                  "vegas_tot": 143.5,
                   "sign_note": "Positive pts push fair_tot OVER D-I league baseline (anchor_val + sum(items) == fair_tot)",
                   "items": [
                     {
@@ -228969,7 +226987,7 @@
         "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
         "engine_version_status": "VERIFIED",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -164.6,
+        "lock_delta_min": -134.68,
         "date_label": "2027-01-01",
         "commence_time": "2027-01-01T01:00:00Z",
         "matchup": "COR @ GONZ",
@@ -229067,9 +227085,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-31T22:15:24Z",
+          "locked_at_utc": "2026-12-31T22:45:19Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -164.6,
+          "lock_delta_min": -134.68,
           "is_closing_backfill": false,
           "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
           "vegas_home_sp": -32.5,
@@ -229708,7 +227726,7 @@
         "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
         "engine_version_status": "VERIFIED",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -224.6,
+        "lock_delta_min": -194.68,
         "date_label": "2027-01-01",
         "commence_time": "2027-01-01T02:00:00Z",
         "matchup": "UTU @ IDHO",
@@ -229806,9 +227824,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-31T22:15:24Z",
+          "locked_at_utc": "2026-12-31T22:45:19Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -224.6,
+          "lock_delta_min": -194.68,
           "is_closing_backfill": false,
           "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
           "vegas_home_sp": -6.5,
@@ -230447,7 +228465,7 @@
         "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
         "engine_version_status": "VERIFIED",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -224.6,
+        "lock_delta_min": -194.68,
         "date_label": "2027-01-01",
         "commence_time": "2027-01-01T02:00:00Z",
         "matchup": "UCSB @ CBU",
@@ -230545,9 +228563,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-31T22:15:24Z",
+          "locked_at_utc": "2026-12-31T22:45:19Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -224.6,
+          "lock_delta_min": -194.68,
           "is_closing_backfill": false,
           "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
           "vegas_home_sp": 9.5,
@@ -231919,7 +229937,7 @@
         "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
         "engine_version_status": "VERIFIED",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -164.6,
+        "lock_delta_min": -134.68,
         "date_label": "2027-01-01",
         "commence_time": "2027-01-01T01:00:00Z",
         "matchup": "UNT @ WICH",
@@ -232017,9 +230035,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-31T22:15:24Z",
+          "locked_at_utc": "2026-12-31T22:45:19Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -164.6,
+          "lock_delta_min": -134.68,
           "is_closing_backfill": false,
           "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
           "vegas_home_sp": -9.5,
@@ -234130,7 +232148,7 @@
         "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
         "engine_version_status": "VERIFIED",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -194.6,
+        "lock_delta_min": -164.68,
         "date_label": "2027-01-01",
         "commence_time": "2027-01-01T01:30:00Z",
         "matchup": "TNST @ USI",
@@ -234152,31 +232170,31 @@
         "spread_record": {
           "pick_team": "USI",
           "is_home": true,
-          "pick_label": "USI +9.5",
-          "vegas_line": 9.5,
+          "pick_label": "USI +8.5",
+          "vegas_line": 8.5,
           "odds": -110,
           "open_line": 0.0,
           "posted_line": 0.0,
-          "steam_pts": -9.5,
+          "steam_pts": -8.5,
           "closing_line": null,
           "clv_pts": null,
           "tip_proj": 6.58,
-          "tip_win_pct": 54.0,
-          "tip_ev_pct": 3.02,
-          "bd_proj": 7.46,
-          "bd_win_pct": 52.8,
-          "bd_ev_pct": 0.74,
+          "tip_win_pct": 52.6,
+          "tip_ev_pct": 0.43,
+          "bd_proj": 7.53,
+          "bd_win_pct": 51.3,
+          "bd_ev_pct": -2.03,
           "tier_badge": "TOO_CLOSE",
           "conv_tier": "TEASE",
           "conv_label": "",
           "is_tier_a": false,
           "is_p1_elite": false,
           "is_x5": false,
-          "safe_floor_line": 13.5,
-          "safe_floor_label": "Alt +13.5 (-185)",
-          "safe_floor_win_pct": 64.5,
-          "ceiling_line": 6.5,
-          "bd_alt_label": "Alt +6.5 (+145)",
+          "safe_floor_line": 12.5,
+          "safe_floor_label": "Alt +12.5 (-185)",
+          "safe_floor_win_pct": 62.3,
+          "ceiling_line": 5.5,
+          "bd_alt_label": "Alt +5.5 (+145)",
           "flagship_slot": "",
           "result_tip": "PENDING",
           "result_bd": "PENDING",
@@ -234228,12 +232246,12 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-31T22:15:24Z",
+          "locked_at_utc": "2026-12-31T22:45:19Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -194.6,
+          "lock_delta_min": -164.68,
           "is_closing_backfill": false,
           "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
-          "vegas_home_sp": 9.5,
+          "vegas_home_sp": 8.5,
           "vegas_tot": 149.5,
           "open_home_sp": 0.0,
           "open_tot": 151.5,
@@ -234685,8 +232703,8 @@
             "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
             "postseason_regime": "REGULAR",
             "fair_home_sp": 6.58,
-            "fair_home_bd": 7.46,
-            "vegas_home_sp": 9.5,
+            "fair_home_bd": 7.53,
+            "vegas_home_sp": 8.5,
             "fair_tot": 141.6,
             "fair_tot_bd": 141.6,
             "vegas_tot": 149.5,
@@ -234698,17 +232716,17 @@
             "slow_pace": 68.7,
             "pick_home": true,
             "pick_team": "USI",
-            "pick_line": 9.5,
+            "pick_line": 8.5,
             "pick_fair": 6.58,
-            "sp_win_prob": 0.5396,
-            "sp_ev_pct": 3.02,
+            "sp_win_prob": 0.5261,
+            "sp_ev_pct": 0.43,
             "sp_tier": "TOO_CLOSE",
             "conv_tier": "TEASE",
             "conv_label": "",
             "conv_priority": 0.0,
             "hot_streak_veto": false,
             "reverse_steam_veto": false,
-            "steam_for_pick": -9.5,
+            "steam_for_pick": -8.5,
             "pz_edge_home": 0.23,
             "is_mature": false,
             "min_gp": 8,
@@ -234719,9 +232737,9 @@
             "tot_tier": "TOO_CLOSE",
             "tot_trigger_label": "",
             "tot_priority": 0.0,
-            "sp_gap": 2.92,
+            "sp_gap": 1.92,
             "tot_gap": 7.9,
-            "sp_win_prob_raw": 0.5639,
+            "sp_win_prob_raw": 0.5421,
             "tot_win_prob_raw": 0.6565,
             "sp_platt_lambda": 0.618,
             "tot_platt_lambda": 0.55,
@@ -234733,11 +232751,11 @@
             "tot_is_gold_mine": false,
             "tot_is_apex_stack": false,
             "safe_cushion": {
-              "alt_line": 13.5,
+              "alt_line": 12.5,
               "alt_odds": -185,
-              "alt_prob_pct": 64.5,
-              "alt_ev_pct": -0.66,
-              "alt_label": "Alt +13.5 (-185)"
+              "alt_prob_pct": 62.3,
+              "alt_ev_pct": -4.08,
+              "alt_label": "Alt +12.5 (-185)"
             },
             "cbb_breakdown": {
               "postseason_regime": "REGULAR",
@@ -234747,8 +232765,8 @@
               "bd_m11_elev_home_pts": 0.03,
               "bd_m11_bench_home_pts": 0.59,
               "bd_m12_closer_home_pts": -1.38,
-              "bd_m13_glass_home_pts": -0.13,
-              "bd_overlay_net_home_pts": -0.88,
+              "bd_m13_glass_home_pts": -0.2,
+              "bd_overlay_net_home_pts": -0.95,
               "bd_clamped_or_guarded": false,
               "clutch_ft_edge_home": 0.322,
               "clutch_full_edge_home": 0.211,
@@ -234762,7 +232780,7 @@
               "tot_pace_tempo_pts": 5.95,
               "tot_star_inj_pts": 0.0,
               "tot_bd_elev_drag_pts": 0.0,
-              "sp_win_prob_raw": 0.5639,
+              "sp_win_prob_raw": 0.5421,
               "sp_platt_lambda": 0.618,
               "tot_win_prob_raw": 0.6565,
               "tot_platt_lambda": 0.55,
@@ -234772,8 +232790,8 @@
                   "anchor_val": 0.0,
                   "primary_core": "C3_RIDGE_TIP",
                   "fair_home_sp": 6.58,
-                  "fair_home_bd": 7.46,
-                  "vegas_home_sp": 9.5,
+                  "fair_home_bd": 7.53,
+                  "vegas_home_sp": 8.5,
                   "sign_note": "Positive pts favor HOME (fair_home_sp = 0 - sum(items))",
                   "items": [
                     {
@@ -234817,7 +232835,7 @@
                     {
                       "id": "m13_glass",
                       "label": "M13 Glass Control & Havoc",
-                      "pts": -0.13,
+                      "pts": -0.2,
                       "group": "matchup"
                     }
                   ]
@@ -235773,9 +233791,9 @@
         "venue_name": "Bernard G. Johnson Coliseum",
         "neutral_site": false,
         "postseason_regime": "REGULAR",
-        "status": "LOCKED",
+        "status": "FINAL",
         "is_locked": true,
-        "final_score": "",
+        "final_score": "MOST 76 - SHSU 70",
         "trap_avoided": false,
         "trap_pick_label": "",
         "trap_vegas_line": null,
@@ -235790,8 +233808,8 @@
           "open_line": -15.5,
           "posted_line": -15.5,
           "steam_pts": -2.0,
-          "closing_line": null,
-          "clv_pts": null,
+          "closing_line": -13.5,
+          "clv_pts": -2.0,
           "tip_proj": -14.62,
           "tip_win_pct": 51.5,
           "tip_ev_pct": -1.64,
@@ -235810,13 +233828,13 @@
           "ceiling_line": -16.5,
           "bd_alt_label": "Alt -16.5 (+145)",
           "flagship_slot": "",
-          "result_tip": "PENDING",
-          "result_bd": "PENDING",
-          "result_floor": "PENDING",
-          "result_ceiling": "PENDING",
-          "miss_by_pts": 0.0,
-          "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "result_tip": "MISS",
+          "result_bd": "MISS",
+          "result_floor": "MISS",
+          "result_ceiling": "MISS",
+          "miss_by_pts": 19.5,
+          "floor_miss_by": 15.5,
+          "ceiling_miss_by": 22.5
         },
         "total_record": {
           "direction": "U",
@@ -235827,8 +233845,8 @@
           "open_line": 144.5,
           "posted_line": 144.5,
           "steam_pts": -1.0,
-          "closing_line": null,
-          "clv_pts": null,
+          "closing_line": 145.5,
+          "clv_pts": -1.0,
           "tip_proj": 136.9,
           "tip_win_pct": 59.6,
           "tip_ev_pct": 13.74,
@@ -235843,13 +233861,13 @@
           "ceiling_line": 141.5,
           "bd_alt_label": "Alt U 141.5 (+155)",
           "flagship_slot": "",
-          "result_tip": "PENDING",
-          "result_bd": "PENDING",
-          "result_floor": "PENDING",
-          "result_ceiling": "PENDING",
-          "miss_by_pts": 0.0,
+          "result_tip": "BLUE_BALLS",
+          "result_bd": "BLUE_BALLS",
+          "result_floor": "HIT",
+          "result_ceiling": "MISS",
+          "miss_by_pts": 0.5,
           "floor_miss_by": 0.0,
-          "ceiling_miss_by": 0.0
+          "ceiling_miss_by": 4.5
         },
         "ml_record": {
           "pick_team": "SHSU",
@@ -235857,7 +233875,7 @@
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 88.6,
-          "result_tip": "PENDING"
+          "result_tip": "MISS"
         },
         "pre_tip_snapshot": {
           "locked_at_utc": "2026-12-31T20:15:25Z",
@@ -236493,7 +234511,159 @@
           }
         },
         "snapshot_parity_status": "VERIFIED",
-        "snapshot_parity_notes": []
+        "snapshot_parity_notes": [],
+        "espn_event_id": "401905606",
+        "actual_player_box": {
+          "home": {
+            "Matt Dann": {
+              "min": 19.0,
+              "pts": 10.0,
+              "reb": 4.0,
+              "ast": 0.0,
+              "tpm": 0.0
+            },
+            "Enel St. Bernard": {
+              "min": 28.0,
+              "pts": 4.0,
+              "reb": 8.0,
+              "ast": 1.0,
+              "tpm": 0.0
+            },
+            "Aidan McDowell": {
+              "min": 29.0,
+              "pts": 4.0,
+              "reb": 2.0,
+              "ast": 0.0,
+              "tpm": 0.0
+            },
+            "Jacobe Coleman": {
+              "min": 26.0,
+              "pts": 10.0,
+              "reb": 3.0,
+              "ast": 2.0,
+              "tpm": 2.0
+            },
+            "Justin Begg": {
+              "min": 31.0,
+              "pts": 14.0,
+              "reb": 6.0,
+              "ast": 8.0,
+              "tpm": 0.0
+            },
+            "Yoda Oke": {
+              "min": 26.0,
+              "pts": 14.0,
+              "reb": 7.0,
+              "ast": 2.0,
+              "tpm": 3.0
+            },
+            "Cheikh Sadibou Ndiaye": {
+              "min": 17.0,
+              "pts": 9.0,
+              "reb": 7.0,
+              "ast": 1.0,
+              "tpm": 0.0
+            },
+            "Zion Pipkin": {
+              "min": 22.0,
+              "pts": 5.0,
+              "reb": 1.0,
+              "ast": 4.0,
+              "tpm": 1.0
+            }
+          },
+          "away": {
+            "Leano Rolle": {
+              "min": 18.0,
+              "pts": 2.0,
+              "reb": 4.0,
+              "ast": 1.0,
+              "tpm": 0.0
+            },
+            "Christian Thompson": {
+              "min": 26.0,
+              "pts": 8.0,
+              "reb": 8.0,
+              "ast": 0.0,
+              "tpm": 0.0
+            },
+            "Andrej Acimovic": {
+              "min": 34.0,
+              "pts": 24.0,
+              "reb": 7.0,
+              "ast": 0.0,
+              "tpm": 3.0
+            },
+            "Kevin Stubblefield Jr.": {
+              "min": 29.0,
+              "pts": 11.0,
+              "reb": 3.0,
+              "ast": 1.0,
+              "tpm": 1.0
+            },
+            "Trey Williams Jr.": {
+              "min": 32.0,
+              "pts": 12.0,
+              "reb": 1.0,
+              "ast": 7.0,
+              "tpm": 2.0
+            },
+            "Ngundeng Ruey": {
+              "min": 12.0,
+              "pts": 0.0,
+              "reb": 4.0,
+              "ast": 0.0,
+              "tpm": 0.0
+            },
+            "Isaiah Medina": {
+              "min": 6.0,
+              "pts": 0.0,
+              "reb": 1.0,
+              "ast": 0.0,
+              "tpm": 0.0
+            },
+            "Jordan Blair": {
+              "min": 2.0,
+              "pts": 0.0,
+              "reb": 0.0,
+              "ast": 0.0,
+              "tpm": 0.0
+            },
+            "Dylan Rowe": {
+              "min": 18.0,
+              "pts": 9.0,
+              "reb": 2.0,
+              "ast": 2.0,
+              "tpm": 0.0
+            },
+            "Melakih Cunningham": {
+              "min": 24.0,
+              "pts": 10.0,
+              "reb": 5.0,
+              "ast": 0.0,
+              "tpm": 2.0
+            }
+          }
+        },
+        "davinci_receipt_audit": {
+          "regime": "close",
+          "matched_stats": 17,
+          "within_tol_n": 14,
+          "within_tol_pct": 82.4,
+          "learned_at_utc": "2026-12-31T22:45:19Z"
+        },
+        "living_gate_shadow": {
+          "spread": {
+            "score": 0.0,
+            "tier": "PASS",
+            "in_topk": false
+          },
+          "total": {
+            "score": 51.96,
+            "tier": "LIVING_QUARANTINED",
+            "in_topk": false
+          }
+        }
       },
       "NCAAB_UCSD_CSUF_20261231": {
         "game_id": "NCAAB_UCSD_CSUF_20261231",
@@ -243198,7 +241368,7 @@
         "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
         "engine_version_status": "VERIFIED",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -1244.6,
+        "lock_delta_min": -1214.68,
         "date_label": "2027-01-01",
         "commence_time": "2027-01-01T19:00:00Z",
         "matchup": "SPU @ QUIN",
@@ -243296,9 +241466,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-31T22:15:24Z",
+          "locked_at_utc": "2026-12-31T22:45:19Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -1244.6,
+          "lock_delta_min": -1214.68,
           "is_closing_backfill": false,
           "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
           "vegas_home_sp": -4.5,
@@ -243937,7 +242107,7 @@
         "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
         "engine_version_status": "VERIFIED",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -1244.6,
+        "lock_delta_min": -1214.68,
         "date_label": "2027-01-01",
         "commence_time": "2027-01-01T19:00:00Z",
         "matchup": "MRMK @ MAN",
@@ -244035,9 +242205,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-31T22:15:24Z",
+          "locked_at_utc": "2026-12-31T22:45:19Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -1244.6,
+          "lock_delta_min": -1214.68,
           "is_closing_backfill": false,
           "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
           "vegas_home_sp": 3.5,
@@ -244676,7 +242846,7 @@
         "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
         "engine_version_status": "VERIFIED",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -1244.6,
+        "lock_delta_min": -1214.68,
         "date_label": "2027-01-01",
         "commence_time": "2027-01-01T19:00:00Z",
         "matchup": "CAN @ MRST",
@@ -244774,9 +242944,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-31T22:15:24Z",
+          "locked_at_utc": "2026-12-31T22:45:19Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -1244.6,
+          "lock_delta_min": -1214.68,
           "is_closing_backfill": false,
           "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
           "vegas_home_sp": -12.5,
@@ -245415,7 +243585,7 @@
         "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
         "engine_version_status": "VERIFIED",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -1244.6,
+        "lock_delta_min": -1214.68,
         "date_label": "2027-01-01",
         "commence_time": "2027-01-01T19:00:00Z",
         "matchup": "NIA @ SHU",
@@ -245513,9 +243683,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-31T22:15:24Z",
+          "locked_at_utc": "2026-12-31T22:45:19Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -1244.6,
+          "lock_delta_min": -1214.68,
           "is_closing_backfill": false,
           "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
           "vegas_home_sp": -4.5,
@@ -246154,7 +244324,7 @@
         "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
         "engine_version_status": "VERIFIED",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -1304.6,
+        "lock_delta_min": -1274.68,
         "date_label": "2027-01-01",
         "commence_time": "2027-01-01T20:00:00Z",
         "matchup": "IONA @ SIE",
@@ -246252,9 +244422,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-31T22:15:24Z",
+          "locked_at_utc": "2026-12-31T22:45:19Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -1304.6,
+          "lock_delta_min": -1274.68,
           "is_closing_backfill": false,
           "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
           "vegas_home_sp": -8.5,
@@ -246893,7 +245063,7 @@
         "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
         "engine_version_status": "VERIFIED",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -1364.6,
+        "lock_delta_min": -1334.68,
         "date_label": "2027-01-01",
         "commence_time": "2027-01-01T21:00:00Z",
         "matchup": "DRKE @ MUR",
@@ -246991,9 +245161,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-31T22:15:24Z",
+          "locked_at_utc": "2026-12-31T22:45:19Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -1364.6,
+          "lock_delta_min": -1334.68,
           "is_closing_backfill": false,
           "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
           "vegas_home_sp": -16.5,
@@ -247632,7 +245802,7 @@
         "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
         "engine_version_status": "VERIFIED",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -1424.6,
+        "lock_delta_min": -1394.68,
         "date_label": "2027-01-01",
         "commence_time": "2027-01-01T22:00:00Z",
         "matchup": "UIC @ BEL",
@@ -247730,9 +245900,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-31T22:15:24Z",
+          "locked_at_utc": "2026-12-31T22:45:19Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -1424.6,
+          "lock_delta_min": -1394.68,
           "is_closing_backfill": false,
           "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
           "vegas_home_sp": 1.5,
@@ -248371,7 +246541,7 @@
         "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
         "engine_version_status": "VERIFIED",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -1544.6,
+        "lock_delta_min": -1514.68,
         "date_label": "2027-01-02",
         "commence_time": "2027-01-02T00:00:00Z",
         "matchup": "FAIR @ RID",
@@ -248469,9 +246639,9 @@
           "result_tip": "PENDING"
         },
         "pre_tip_snapshot": {
-          "locked_at_utc": "2026-12-31T22:15:24Z",
+          "locked_at_utc": "2026-12-31T22:45:19Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -1544.6,
+          "lock_delta_min": -1514.68,
           "is_closing_backfill": false,
           "engine_version": "v338.3_ncaab_canonical_ml_signal_export",
           "vegas_home_sp": 9.5,
@@ -249114,10 +247284,10 @@
       0.84,
       1.18
     ],
-    "games_learned": 121,
-    "obs_learned": 2363,
-    "overall_within_tol_pct": 60.2,
-    "last_updated": "2026-12-31T22:15:24Z",
+    "games_learned": 123,
+    "obs_learned": 2399,
+    "overall_within_tol_pct": 60.3,
+    "last_updated": "2026-12-31T22:45:19Z",
     "calibrated_game_ids": [
       "NCAAB_AF_UTAH_20261230",
       "NCAAB_AKR_MASS_20261230",
@@ -249175,6 +247345,7 @@
       "NCAAB_MONM_STBK_20261231",
       "NCAAB_MORE_UTM_20261231",
       "NCAAB_MORG_AUB_20261230",
+      "NCAAB_MOST_SHSU_20261231",
       "NCAAB_MRST_MSM_20261230",
       "NCAAB_MVSU_BAY_20261230",
       "NCAAB_MVSU_TTU_20261229",
@@ -249219,6 +247390,7 @@
       "NCAAB_TULN_UAB_20261231",
       "NCAAB_UIC_MUR_20261230",
       "NCAAB_UIW_ARIZ_20261229",
+      "NCAAB_ULL_GASO_20261231",
       "NCAAB_ULM_ODU_20261231",
       "NCAAB_ULM_OU_20261229",
       "NCAAB_UNA_BELL_20261231",
@@ -249243,23 +247415,23 @@
     ],
     "leagues": {
       "NCAAB": {
-        "games": 121,
-        "obs": 2363,
-        "within_tol_n": 1422,
+        "games": 123,
+        "obs": 2399,
+        "within_tol_n": 1447,
         "stats": {
           "cbb_pts": {
             "global": {
-              "n": 1169,
-              "sum_proj": 13747.7,
-              "sum_actual": 12925.0,
-              "sum_abs_err": 5395.1,
-              "within_tol_n": 683,
-              "learned_mult": 0.9414,
-              "raw_mult": 0.9402,
+              "n": 1186,
+              "sum_proj": 13961.3,
+              "sum_actual": 13112.0,
+              "sum_abs_err": 5449.5,
+              "within_tol_n": 697,
+              "learned_mult": 0.9404,
+              "raw_mult": 0.9392,
               "eb_weight": 0.98,
-              "mae": 4.62,
-              "bias_pct": -5.98,
-              "within_tol_pct": 58.4
+              "mae": 4.59,
+              "bias_pct": -6.08,
+              "within_tol_pct": 58.8
             },
             "uptempo": {
               "n": 280,
@@ -249301,31 +247473,31 @@
               "within_tol_pct": 56.0
             },
             "close": {
-              "n": 217,
-              "sum_proj": 2567.7,
-              "sum_actual": 2490.0,
-              "sum_abs_err": 957.7,
-              "within_tol_n": 132,
-              "learned_mult": 0.9728,
-              "raw_mult": 0.9697,
-              "eb_weight": 0.9,
-              "mae": 4.41,
-              "bias_pct": -3.03,
-              "within_tol_pct": 60.8
+              "n": 234,
+              "sum_proj": 2781.3,
+              "sum_actual": 2677.0,
+              "sum_abs_err": 1012.1,
+              "within_tol_n": 146,
+              "learned_mult": 0.966,
+              "raw_mult": 0.9625,
+              "eb_weight": 0.907,
+              "mae": 4.33,
+              "bias_pct": -3.75,
+              "within_tol_pct": 62.4
             }
           },
           "cbb_reb": {
             "global": {
-              "n": 501,
-              "sum_proj": 3034.3,
-              "sum_actual": 2844.0,
-              "sum_abs_err": 1189.5,
-              "within_tol_n": 304,
-              "learned_mult": 0.9402,
-              "raw_mult": 0.9373,
-              "eb_weight": 0.954,
+              "n": 511,
+              "sum_proj": 3095.9,
+              "sum_actual": 2894.0,
+              "sum_abs_err": 1208.7,
+              "within_tol_n": 310,
+              "learned_mult": 0.9377,
+              "raw_mult": 0.9348,
+              "eb_weight": 0.955,
               "mae": 2.37,
-              "bias_pct": -6.27,
+              "bias_pct": -6.52,
               "within_tol_pct": 60.7
             },
             "uptempo": {
@@ -249368,32 +247540,32 @@
               "within_tol_pct": 53.3
             },
             "close": {
-              "n": 96,
-              "sum_proj": 590.9,
-              "sum_actual": 559.0,
-              "sum_abs_err": 210.3,
-              "within_tol_n": 63,
-              "learned_mult": 0.9568,
-              "raw_mult": 0.946,
-              "eb_weight": 0.8,
-              "mae": 2.19,
-              "bias_pct": -5.4,
-              "within_tol_pct": 65.6
+              "n": 106,
+              "sum_proj": 652.5,
+              "sum_actual": 609.0,
+              "sum_abs_err": 229.5,
+              "within_tol_n": 69,
+              "learned_mult": 0.9456,
+              "raw_mult": 0.9333,
+              "eb_weight": 0.815,
+              "mae": 2.17,
+              "bias_pct": -6.67,
+              "within_tol_pct": 65.1
             }
           },
           "cbb_ast": {
             "global": {
-              "n": 284,
-              "sum_proj": 1202.8,
-              "sum_actual": 1126.0,
-              "sum_abs_err": 494.2,
+              "n": 286,
+              "sum_proj": 1211.2,
+              "sum_actual": 1135.0,
+              "sum_abs_err": 499.4,
               "within_tol_n": 196,
-              "learned_mult": 0.9411,
-              "raw_mult": 0.9361,
-              "eb_weight": 0.922,
-              "mae": 1.74,
-              "bias_pct": -6.39,
-              "within_tol_pct": 69.0
+              "learned_mult": 0.942,
+              "raw_mult": 0.9371,
+              "eb_weight": 0.923,
+              "mae": 1.75,
+              "bias_pct": -6.29,
+              "within_tol_pct": 68.5
             },
             "uptempo": {
               "n": 65,
@@ -249435,32 +247607,32 @@
               "within_tol_pct": 77.8
             },
             "close": {
-              "n": 49,
-              "sum_proj": 210.5,
-              "sum_actual": 185.0,
-              "sum_abs_err": 85.1,
+              "n": 51,
+              "sum_proj": 218.9,
+              "sum_actual": 194.0,
+              "sum_abs_err": 90.3,
               "within_tol_n": 31,
-              "learned_mult": 0.9187,
-              "raw_mult": 0.8789,
-              "eb_weight": 0.671,
-              "mae": 1.74,
-              "bias_pct": -12.11,
-              "within_tol_pct": 63.3
+              "learned_mult": 0.9226,
+              "raw_mult": 0.8862,
+              "eb_weight": 0.68,
+              "mae": 1.77,
+              "bias_pct": -11.38,
+              "within_tol_pct": 60.8
             }
           },
           "cbb_tpm": {
             "global": {
-              "n": 409,
-              "sum_proj": 957.4,
-              "sum_actual": 812.0,
-              "sum_abs_err": 486.2,
-              "within_tol_n": 239,
-              "learned_mult": 0.8565,
-              "raw_mult": 0.8481,
+              "n": 416,
+              "sum_proj": 973.7,
+              "sum_actual": 825.0,
+              "sum_abs_err": 492.7,
+              "within_tol_n": 244,
+              "learned_mult": 0.8556,
+              "raw_mult": 0.8473,
               "eb_weight": 0.945,
-              "mae": 1.19,
-              "bias_pct": -15.19,
-              "within_tol_pct": 58.4
+              "mae": 1.18,
+              "bias_pct": -15.27,
+              "within_tol_pct": 58.7
             },
             "uptempo": {
               "n": 106,
@@ -249502,17 +247674,17 @@
               "within_tol_pct": 59.6
             },
             "close": {
-              "n": 79,
-              "sum_proj": 184.3,
-              "sum_actual": 153.0,
-              "sum_abs_err": 86.5,
-              "within_tol_n": 50,
-              "learned_mult": 0.8697,
-              "raw_mult": 0.8302,
-              "eb_weight": 0.767,
-              "mae": 1.09,
-              "bias_pct": -16.98,
-              "within_tol_pct": 63.3
+              "n": 86,
+              "sum_proj": 200.6,
+              "sum_actual": 166.0,
+              "sum_abs_err": 93.0,
+              "within_tol_n": 55,
+              "learned_mult": 0.8652,
+              "raw_mult": 0.8275,
+              "eb_weight": 0.782,
+              "mae": 1.08,
+              "bias_pct": -17.25,
+              "within_tol_pct": 64.0
             }
           }
         },
@@ -249520,7 +247692,7 @@
           "blowout_starter_mult": 0.8729,
           "blowout_bench_mult": 1.08
         },
-        "within_tol_pct": 60.2,
+        "within_tol_pct": 60.3,
         "_cbb_blowout_starter": {
           "n": 433,
           "sum_proj": 4788.3,
@@ -249538,7 +247710,7 @@
     "version": "v2.0_living_meta_gate_tri_sport_eb_shadow",
     "sport": "NCAAB",
     "mode": "SHADOW_READ_ONLY",
-    "n_finals_trained": 417,
+    "n_finals_trained": 419,
     "max_per_slate": 3,
     "blowout_cap": 22.5,
     "spread_audit": {
@@ -249635,9 +247807,9 @@
     },
     "signal_health": {
       "SP_GAP_SWEET": {
-        "post_pct": 46.5,
-        "n_obs": 206,
-        "avg_clv": -0.27
+        "post_pct": 47.0,
+        "n_obs": 207,
+        "avg_clv": -0.31
       },
       "SP_GAP_WIDE": {
         "post_pct": 54.2,
@@ -249656,13 +247828,13 @@
       },
       "SP_CLUTCH_FT": {
         "post_pct": 49.1,
-        "n_obs": 156,
-        "avg_clv": -0.32
+        "n_obs": 158,
+        "avg_clv": -0.39
       },
       "SP_CLUTCH_FULL": {
         "post_pct": 47.3,
-        "n_obs": 157,
-        "avg_clv": -0.28
+        "n_obs": 159,
+        "avg_clv": -0.35
       },
       "SP_PRESS_ZONE": {
         "post_pct": 48.4,
@@ -249670,14 +247842,14 @@
         "avg_clv": -0.27
       },
       "SP_CONF_MATURE": {
-        "post_pct": 44.1,
-        "n_obs": 77,
-        "avg_clv": -0.26
+        "post_pct": 44.9,
+        "n_obs": 78,
+        "avg_clv": -0.31
       },
       "SP_PRICE_DISC": {
         "post_pct": 47.9,
-        "n_obs": 130,
-        "avg_clv": -1.42
+        "n_obs": 132,
+        "avg_clv": -1.46
       },
       "SP_CHASE_STEAM": {
         "post_pct": 46.7,
@@ -249685,14 +247857,14 @@
         "avg_clv": 1.0
       },
       "SP_TIGHT_LINE": {
-        "post_pct": 45.2,
-        "n_obs": 178,
-        "avg_clv": -0.1
+        "post_pct": 45.7,
+        "n_obs": 179,
+        "avg_clv": -0.14
       },
       "SP_MID_LINE": {
-        "post_pct": 47.6,
-        "n_obs": 108,
-        "avg_clv": -0.29
+        "post_pct": 47.0,
+        "n_obs": 109,
+        "avg_clv": -0.32
       },
       "SP_BIG_LINE": {
         "post_pct": 53.8,
@@ -249700,14 +247872,14 @@
         "avg_clv": -0.88
       },
       "TOT_UNDER": {
-        "post_pct": 51.4,
-        "n_obs": 248,
-        "avg_clv": -0.76
+        "post_pct": 50.9,
+        "n_obs": 249,
+        "avg_clv": -0.77
       },
       "TOT_OVER": {
-        "post_pct": 53.6,
-        "n_obs": 169,
-        "avg_clv": -0.5
+        "post_pct": 54.1,
+        "n_obs": 170,
+        "avg_clv": -0.53
       },
       "TOT_GAP_MOD": {
         "post_pct": 51.3,
@@ -249715,9 +247887,9 @@
         "avg_clv": -0.32
       },
       "TOT_GAP_WIDE": {
-        "post_pct": 48.8,
-        "n_obs": 100,
-        "avg_clv": -2.09
+        "post_pct": 48.2,
+        "n_obs": 101,
+        "avg_clv": -2.07
       },
       "TOT_SLOW_GRIND": {
         "post_pct": 58.6,
@@ -249735,9 +247907,9 @@
         "avg_clv": -1.37
       },
       "TOT_PRICE_DISC": {
-        "post_pct": 46.1,
-        "n_obs": 190,
-        "avg_clv": -2.15
+        "post_pct": 46.2,
+        "n_obs": 192,
+        "avg_clv": -2.13
       },
       "TOT_CHASE_STEAM": {
         "post_pct": 57.4,
@@ -249756,21 +247928,21 @@
         "sp_topk": false,
         "tot_pick": "U 142.5",
         "tot_static": "TOO_CLOSE",
-        "tot_score": 61.09,
-        "tot_tier": "LIVING_SMASH",
-        "tot_topk": true
+        "tot_score": 60.86,
+        "tot_tier": "TEASE",
+        "tot_topk": false
       },
       {
         "game_id": "NCAAB_CSUB_UVU_20261231",
         "matchup": "CSUB @ UVU",
         "sp_pick": "CSUB +5.5",
         "sp_static": "TOO_CLOSE",
-        "sp_score": 50.57,
+        "sp_score": 50.83,
         "sp_tier": "TEASE",
         "sp_topk": false,
         "tot_pick": "U 153.5",
         "tot_static": "TOO_CLOSE",
-        "tot_score": 60.23,
+        "tot_score": 59.7,
         "tot_tier": "TEASE",
         "tot_topk": false
       },
@@ -249784,7 +247956,7 @@
         "sp_topk": false,
         "tot_pick": "U 162.5",
         "tot_static": "TOO_CLOSE",
-        "tot_score": 57.78,
+        "tot_score": 57.54,
         "tot_tier": "TEASE",
         "tot_topk": false
       },
@@ -249793,54 +247965,12 @@
         "matchup": "MARQ @ CREI",
         "sp_pick": "MARQ +1.5",
         "sp_static": "TOO_CLOSE",
-        "sp_score": 41.69,
+        "sp_score": 42.55,
         "sp_tier": "LIVING_VETO",
         "sp_topk": false,
         "tot_pick": "U 147.5",
         "tot_static": "TOO_CLOSE",
-        "tot_score": 57.78,
-        "tot_tier": "TEASE",
-        "tot_topk": false
-      },
-      {
-        "game_id": "NCAAB_WKU_KENN_20261231",
-        "matchup": "WKU @ KENN",
-        "sp_pick": "KENN +1.5",
-        "sp_static": "TOO_CLOSE",
-        "sp_score": 0.0,
-        "sp_tier": "PASS",
-        "sp_topk": false,
-        "tot_pick": "U 157.5",
-        "tot_static": "TOO_CLOSE",
-        "tot_score": 57.4,
-        "tot_tier": "TEASE",
-        "tot_topk": false
-      },
-      {
-        "game_id": "NCAAB_COR_GONZ_20270101",
-        "matchup": "COR @ GONZ",
-        "sp_pick": "COR +32.5",
-        "sp_static": "DIVERGENCE",
-        "sp_score": 55.76,
-        "sp_tier": "LIVING_QUARANTINED",
-        "sp_topk": false,
-        "tot_pick": "U 165.5",
-        "tot_static": "TOO_CLOSE",
-        "tot_score": 57.24,
-        "tot_tier": "TEASE",
-        "tot_topk": false
-      },
-      {
-        "game_id": "NCAAB_TNST_USI_20270101",
-        "matchup": "TNST @ USI",
-        "sp_pick": "USI +9.5",
-        "sp_static": "TOO_CLOSE",
-        "sp_score": 47.44,
-        "sp_tier": "TEASE",
-        "sp_topk": false,
-        "tot_pick": "U 149.5",
-        "tot_static": "TOO_CLOSE",
-        "tot_score": 57.2,
+        "tot_score": 57.54,
         "tot_tier": "TEASE",
         "tot_topk": false
       },
@@ -249854,7 +247984,49 @@
         "sp_topk": false,
         "tot_pick": "O 151.5",
         "tot_static": "TOO_CLOSE",
-        "tot_score": 57.03,
+        "tot_score": 57.24,
+        "tot_tier": "TEASE",
+        "tot_topk": false
+      },
+      {
+        "game_id": "NCAAB_WKU_KENN_20261231",
+        "matchup": "WKU @ KENN",
+        "sp_pick": "KENN +1.5",
+        "sp_static": "TOO_CLOSE",
+        "sp_score": 0.0,
+        "sp_tier": "PASS",
+        "sp_topk": false,
+        "tot_pick": "U 157.5",
+        "tot_static": "TOO_CLOSE",
+        "tot_score": 56.85,
+        "tot_tier": "TEASE",
+        "tot_topk": false
+      },
+      {
+        "game_id": "NCAAB_COR_GONZ_20270101",
+        "matchup": "COR @ GONZ",
+        "sp_pick": "COR +32.5",
+        "sp_static": "DIVERGENCE",
+        "sp_score": 55.76,
+        "sp_tier": "LIVING_QUARANTINED",
+        "sp_topk": false,
+        "tot_pick": "U 165.5",
+        "tot_static": "TOO_CLOSE",
+        "tot_score": 56.69,
+        "tot_tier": "TEASE",
+        "tot_topk": false
+      },
+      {
+        "game_id": "NCAAB_TNST_USI_20270101",
+        "matchup": "TNST @ USI",
+        "sp_pick": "USI +8.5",
+        "sp_static": "TOO_CLOSE",
+        "sp_score": 46.6,
+        "sp_tier": "TEASE",
+        "sp_topk": false,
+        "tot_pick": "U 149.5",
+        "tot_static": "TOO_CLOSE",
+        "tot_score": 56.65,
         "tot_tier": "TEASE",
         "tot_topk": false
       },
@@ -249863,12 +248035,12 @@
         "matchup": "CAN @ MRST",
         "sp_pick": "CAN +12.5",
         "sp_static": "TOO_CLOSE",
-        "sp_score": 42.97,
+        "sp_score": 43.29,
         "sp_tier": "TEASE",
         "sp_topk": false,
         "tot_pick": "U 131.5",
         "tot_static": "TOO_CLOSE",
-        "tot_score": 56.21,
+        "tot_score": 55.97,
         "tot_tier": "TEASE",
         "tot_topk": false
       },
@@ -249882,7 +248054,7 @@
         "sp_topk": false,
         "tot_pick": "O 139.5",
         "tot_static": "TOO_CLOSE",
-        "tot_score": 55.97,
+        "tot_score": 55.87,
         "tot_tier": "TEASE",
         "tot_topk": false
       },
@@ -249891,12 +248063,12 @@
         "matchup": "NIA @ SHU",
         "sp_pick": "NIA +4.5",
         "sp_static": "TOO_CLOSE",
-        "sp_score": 46.08,
+        "sp_score": 46.71,
         "sp_tier": "TEASE",
         "sp_topk": false,
         "tot_pick": "O 154.5",
         "tot_static": "DIVERGENCE",
-        "tot_score": 55.21,
+        "tot_score": 55.11,
         "tot_tier": "LIVING_QUARANTINED",
         "tot_topk": false
       },
@@ -249905,12 +248077,12 @@
         "matchup": "USA @ MRSH",
         "sp_pick": "MRSH -8.5",
         "sp_static": "TOO_CLOSE",
-        "sp_score": 42.32,
+        "sp_score": 42.65,
         "sp_tier": "TEASE",
         "sp_topk": false,
         "tot_pick": "U 148.5",
         "tot_static": "TOO_CLOSE",
-        "tot_score": 54.93,
+        "tot_score": 54.72,
         "tot_tier": "TEASE",
         "tot_topk": false
       },
@@ -249919,12 +248091,12 @@
         "matchup": "PRST @ MSM",
         "sp_pick": "PRST +7.5",
         "sp_static": "TOO_CLOSE",
-        "sp_score": 44.97,
+        "sp_score": 44.92,
         "sp_tier": "TEASE",
         "sp_topk": false,
         "tot_pick": "U 152.5",
         "tot_static": "TOO_CLOSE",
-        "tot_score": 54.92,
+        "tot_score": 54.39,
         "tot_tier": "TEASE",
         "tot_topk": false
       },
@@ -249933,12 +248105,12 @@
         "matchup": "UNT @ WICH",
         "sp_pick": "WICH -9.5",
         "sp_static": "TOO_CLOSE",
-        "sp_score": 41.02,
+        "sp_score": 41.34,
         "sp_tier": "TEASE",
         "sp_topk": false,
         "tot_pick": "U 146.5",
         "tot_static": "TOO_CLOSE",
-        "tot_score": 54.34,
+        "tot_score": 54.1,
         "tot_tier": "TEASE",
         "tot_topk": false
       },
@@ -249947,26 +248119,26 @@
         "matchup": "UIC @ BEL",
         "sp_pick": "BEL +1.5",
         "sp_static": "TOO_CLOSE",
-        "sp_score": 44.37,
+        "sp_score": 45.24,
         "sp_tier": "TEASE",
         "sp_topk": false,
         "tot_pick": "U 136.5",
         "tot_static": "TOO_CLOSE",
-        "tot_score": 54.26,
+        "tot_score": 54.02,
         "tot_tier": "TEASE",
         "tot_topk": false
       },
       {
-        "game_id": "NCAAB_DRKE_MUR_20270101",
-        "matchup": "DRKE @ MUR",
-        "sp_pick": "MUR -16.5",
+        "game_id": "NCAAB_UCONN_BTLR_20270101",
+        "matchup": "UCONN @ BTLR",
+        "sp_pick": "BTLR +9.5",
         "sp_static": "TOO_CLOSE",
-        "sp_score": 42.95,
-        "sp_tier": "LIVING_VETO",
+        "sp_score": 45.33,
+        "sp_tier": "TEASE",
         "sp_topk": false,
-        "tot_pick": "U 153.5",
+        "tot_pick": "O 143.5",
         "tot_static": "TOO_CLOSE",
-        "tot_score": 53.71,
+        "tot_score": 53.54,
         "tot_tier": "TEASE",
         "tot_topk": false
       },
@@ -249980,7 +248152,21 @@
         "sp_topk": false,
         "tot_pick": "O 142.5",
         "tot_static": "TOO_CLOSE",
-        "tot_score": 53.22,
+        "tot_score": 53.46,
+        "tot_tier": "TEASE",
+        "tot_topk": false
+      },
+      {
+        "game_id": "NCAAB_DRKE_MUR_20270101",
+        "matchup": "DRKE @ MUR",
+        "sp_pick": "MUR -16.5",
+        "sp_static": "TOO_CLOSE",
+        "sp_score": 43.56,
+        "sp_tier": "LIVING_VETO",
+        "sp_topk": false,
+        "tot_pick": "U 153.5",
+        "tot_static": "TOO_CLOSE",
+        "tot_score": 53.46,
         "tot_tier": "TEASE",
         "tot_topk": false
       },
@@ -249994,7 +248180,7 @@
         "sp_topk": false,
         "tot_pick": "O 154.5",
         "tot_static": "TOO_CLOSE",
-        "tot_score": 53.07,
+        "tot_score": 53.0,
         "tot_tier": "TEASE",
         "tot_topk": false
       },
@@ -250008,7 +248194,7 @@
         "sp_topk": false,
         "tot_pick": "O 152.5",
         "tot_static": "TOO_CLOSE",
-        "tot_score": 53.07,
+        "tot_score": 53.0,
         "tot_tier": "TEASE",
         "tot_topk": false
       },
@@ -250017,12 +248203,12 @@
         "matchup": "UNF @ ACU",
         "sp_pick": "UNF +7.5",
         "sp_static": "TOO_CLOSE",
-        "sp_score": 44.6,
+        "sp_score": 44.56,
         "sp_tier": "TEASE",
         "sp_topk": false,
         "tot_pick": "U 162.5",
         "tot_static": "TOO_CLOSE",
-        "tot_score": 52.99,
+        "tot_score": 52.75,
         "tot_tier": "TEASE",
         "tot_topk": false
       },
@@ -250031,27 +248217,13 @@
         "matchup": "SEMO @ EIU",
         "sp_pick": "EIU +4.5",
         "sp_static": "SMASH",
-        "sp_score": 44.61,
+        "sp_score": 45.23,
         "sp_tier": "TEASE",
         "sp_topk": false,
         "tot_pick": "O 138.5",
         "tot_static": "DIVERGENCE",
-        "tot_score": 52.67,
+        "tot_score": 52.6,
         "tot_tier": "LIVING_QUARANTINED",
-        "tot_topk": false
-      },
-      {
-        "game_id": "NCAAB_UCONN_BTLR_20270101",
-        "matchup": "UCONN @ BTLR",
-        "sp_pick": "BTLR +9.5",
-        "sp_static": "TOO_CLOSE",
-        "sp_score": 45.01,
-        "sp_tier": "TEASE",
-        "sp_topk": false,
-        "tot_pick": "O 144.5",
-        "tot_static": "TOO_CLOSE",
-        "tot_score": 52.51,
-        "tot_tier": "TEASE",
         "tot_topk": false
       },
       {
@@ -250064,7 +248236,7 @@
         "sp_topk": false,
         "tot_pick": "U 162.5",
         "tot_static": "TOO_CLOSE",
-        "tot_score": 52.0,
+        "tot_score": 51.47,
         "tot_tier": "TEASE",
         "tot_topk": false
       },
@@ -250073,27 +248245,13 @@
         "matchup": "FIU @ NMSU",
         "sp_pick": "FIU +2.5",
         "sp_static": "TOO_CLOSE",
-        "sp_score": 40.95,
+        "sp_score": 41.44,
         "sp_tier": "TEASE",
         "sp_topk": false,
         "tot_pick": "U 153.5",
         "tot_static": "TOO_CLOSE",
-        "tot_score": 52.0,
+        "tot_score": 51.47,
         "tot_tier": "TEASE",
-        "tot_topk": false
-      },
-      {
-        "game_id": "NCAAB_MOST_SHSU_20261231",
-        "matchup": "MOST @ SHSU",
-        "sp_pick": "SHSU -13.5",
-        "sp_static": "TOO_CLOSE",
-        "sp_score": 0.0,
-        "sp_tier": "PASS",
-        "sp_topk": false,
-        "tot_pick": "U 145.5",
-        "tot_static": "DIVERGENCE",
-        "tot_score": 51.45,
-        "tot_tier": "LIVING_QUARANTINED",
         "tot_topk": false
       },
       {
@@ -250106,22 +248264,8 @@
         "sp_topk": false,
         "tot_pick": "U 168.5",
         "tot_static": "DIVERGENCE",
-        "tot_score": 49.19,
+        "tot_score": 48.66,
         "tot_tier": "LIVING_QUARANTINED",
-        "tot_topk": false
-      },
-      {
-        "game_id": "NCAAB_UCSD_CSUF_20261231",
-        "matchup": "UCSD @ CSUF",
-        "sp_pick": "CSUF -6.5",
-        "sp_static": "TOO_CLOSE",
-        "sp_score": 47.74,
-        "sp_tier": "TEASE",
-        "sp_topk": false,
-        "tot_pick": "O 165.5",
-        "tot_static": "TOO_CLOSE",
-        "tot_score": 0.0,
-        "tot_tier": "PASS",
         "tot_topk": false
       },
       {
@@ -250129,10 +248273,24 @@
         "matchup": "EKU @ UWF",
         "sp_pick": "EKU +1.5",
         "sp_static": "TOO_CLOSE",
-        "sp_score": 47.6,
+        "sp_score": 48.11,
         "sp_tier": "TEASE",
         "sp_topk": false,
         "tot_pick": "O 148.5",
+        "tot_static": "TOO_CLOSE",
+        "tot_score": 0.0,
+        "tot_tier": "PASS",
+        "tot_topk": false
+      },
+      {
+        "game_id": "NCAAB_UCSD_CSUF_20261231",
+        "matchup": "UCSD @ CSUF",
+        "sp_pick": "CSUF -6.5",
+        "sp_static": "TOO_CLOSE",
+        "sp_score": 48.0,
+        "sp_tier": "TEASE",
+        "sp_topk": false,
+        "tot_pick": "O 165.5",
         "tot_static": "TOO_CLOSE",
         "tot_score": 0.0,
         "tot_tier": "PASS",
@@ -250143,7 +248301,7 @@
         "matchup": "UCSB @ CBU",
         "sp_pick": "UCSB -9.5",
         "sp_static": "TOO_CLOSE",
-        "sp_score": 47.51,
+        "sp_score": 47.47,
         "sp_tier": "TEASE",
         "sp_topk": false,
         "tot_pick": "U 140.5",
@@ -250157,7 +248315,7 @@
         "matchup": "FAIR @ RID",
         "sp_pick": "RID +9.5",
         "sp_static": "TOO_CLOSE",
-        "sp_score": 45.56,
+        "sp_score": 45.89,
         "sp_tier": "TEASE",
         "sp_topk": false,
         "tot_pick": "O 139.5",
@@ -250171,7 +248329,7 @@
         "matchup": "NE @ COFC",
         "sp_pick": "NE +7.5",
         "sp_static": "TOO_CLOSE",
-        "sp_score": 41.75,
+        "sp_score": 42.08,
         "sp_tier": "TEASE",
         "sp_topk": false,
         "tot_pick": "O 163.5",
@@ -250185,24 +248343,10 @@
         "matchup": "MRMK @ MAN",
         "sp_pick": "MAN +3.5",
         "sp_static": "TOO_CLOSE",
-        "sp_score": 40.08,
+        "sp_score": 40.93,
         "sp_tier": "TEASE",
         "sp_topk": false,
         "tot_pick": "O 134.5",
-        "tot_static": "TOO_CLOSE",
-        "tot_score": 0.0,
-        "tot_tier": "PASS",
-        "tot_topk": false
-      },
-      {
-        "game_id": "NCAAB_ULL_GASO_20261231",
-        "matchup": "ULL @ GASO",
-        "sp_pick": "GASO +1.5",
-        "sp_static": "TOO_CLOSE",
-        "sp_score": 38.08,
-        "sp_tier": "TEASE",
-        "sp_topk": false,
-        "tot_pick": "O 138.5",
         "tot_static": "TOO_CLOSE",
         "tot_score": 0.0,
         "tot_tier": "PASS",
