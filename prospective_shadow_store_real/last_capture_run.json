@@ -2,70 +2,70 @@
   "adapter_version": "1.0.0",
   "execution_mode": "SHADOW_RESEARCH",
   "cohort_type": "PROSPECTIVE_REAL",
-  "capture_utc": "2026-12-31T18:42:07Z",
+  "capture_utc": "2026-12-31T19:11:38Z",
   "store_dir": "/home/runner/work/MensDixPix/MensDixPix/prospective_shadow_store_real",
   "feeds": {
     "football_data_json": {
       "source_label": "data.json",
-      "capture_utc": "2026-12-31T18:42:07Z",
+      "capture_utc": "2026-12-31T19:11:38Z",
       "slate_last_updated": "2026-12-31T18:41:19Z",
       "telemetry_version": "v254.3_truth_parity_fb_clv_lock_integrity_living_gate_nfl2536_ncaa131",
       "games_inspected": 27,
-      "games_eligible_pregame": 26,
-      "games_rejected_already_started": 1,
+      "games_eligible_pregame": 25,
+      "games_rejected_already_started": 2,
       "games_rejected_invalid_kickoff": 0,
       "predictions_locked_new": 0,
       "predictions_idempotent_noop": 0,
-      "predictions_rejected": 78,
+      "predictions_rejected": 75,
       "by_market": {
-        "SPREAD": 26,
-        "TOTAL": 26,
-        "MONEYLINE": 26
+        "SPREAD": 25,
+        "TOTAL": 25,
+        "MONEYLINE": 25
       },
       "by_recommendation": {
-        "PASS": 56,
-        "WATCH": 12,
+        "PASS": 54,
         "VETO": 3,
+        "WATCH": 11,
         "BET": 7
       },
       "by_price_class": {
-        "TWO_WAY_OBSERVED": 78
+        "TWO_WAY_OBSERVED": 75
       },
       "rejection_reasons": {
-        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 78,
-        "REJECTED_ALREADY_STARTED_AT_CAPTURE_CLOCK": 1
+        "REJECTED_ALREADY_STARTED_AT_CAPTURE_CLOCK": 2,
+        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 75
       }
     },
     "ncaab_hoops_data_json": {
       "source_label": "hoops_data.json",
-      "capture_utc": "2026-12-31T18:42:07Z",
+      "capture_utc": "2026-12-31T19:11:38Z",
       "slate_last_updated": "2026-12-31T18:15:26Z",
       "telemetry_version": "v338.3_ncaab_versioned_lock_integrity_living_gate_shadow",
       "games_inspected": 41,
-      "games_eligible_pregame": 38,
-      "games_rejected_already_started": 3,
+      "games_eligible_pregame": 30,
+      "games_rejected_already_started": 11,
       "games_rejected_invalid_kickoff": 0,
       "predictions_locked_new": 0,
       "predictions_idempotent_noop": 0,
-      "predictions_rejected": 114,
+      "predictions_rejected": 90,
       "by_market": {
-        "SPREAD": 38,
-        "TOTAL": 38,
-        "MONEYLINE": 38
+        "SPREAD": 30,
+        "TOTAL": 30,
+        "MONEYLINE": 30
       },
       "by_recommendation": {
-        "VETO": 16,
-        "PASS": 73,
-        "BET": 3,
-        "WATCH": 22
+        "PASS": 52,
+        "WATCH": 22,
+        "VETO": 14,
+        "BET": 2
       },
       "by_price_class": {
-        "TWO_WAY_OBSERVED": 107,
-        "MISSING_MARKET_PRICE": 7
+        "TWO_WAY_OBSERVED": 85,
+        "MISSING_MARKET_PRICE": 5
       },
       "rejection_reasons": {
-        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 114,
-        "REJECTED_ALREADY_STARTED_AT_CAPTURE_CLOCK": 3
+        "REJECTED_ALREADY_STARTED_AT_CAPTURE_CLOCK": 11,
+        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 90
       }
     }
   }
