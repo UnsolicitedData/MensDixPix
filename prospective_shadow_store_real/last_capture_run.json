@@ -2,12 +2,12 @@
   "adapter_version": "1.0.0",
   "execution_mode": "SHADOW_RESEARCH",
   "cohort_type": "PROSPECTIVE_REAL",
-  "capture_utc": "2026-12-31T13:33:53Z",
+  "capture_utc": "2026-12-31T13:46:00Z",
   "store_dir": "/home/runner/work/MensDixPix/MensDixPix/prospective_shadow_store_real",
   "feeds": {
     "football_data_json": {
       "source_label": "data.json",
-      "capture_utc": "2026-12-31T13:33:53Z",
+      "capture_utc": "2026-12-31T13:46:00Z",
       "slate_last_updated": "2026-12-31T13:32:21Z",
       "telemetry_version": "v254.3_truth_parity_fb_clv_lock_integrity_living_gate_nfl2536_ncaa131",
       "games_inspected": 27,
@@ -37,16 +37,16 @@
     },
     "ncaab_hoops_data_json": {
       "source_label": "hoops_data.json",
-      "capture_utc": "2026-12-31T13:33:53Z",
-      "slate_last_updated": "2026-12-31T06:15:26Z",
+      "capture_utc": "2026-12-31T13:46:00Z",
+      "slate_last_updated": "2026-12-31T13:45:20Z",
       "telemetry_version": "v338.3_ncaab_versioned_lock_integrity_living_gate_shadow",
       "games_inspected": 41,
       "games_eligible_pregame": 41,
       "games_rejected_already_started": 0,
       "games_rejected_invalid_kickoff": 0,
       "predictions_locked_new": 0,
-      "predictions_idempotent_noop": 9,
-      "predictions_rejected": 114,
+      "predictions_idempotent_noop": 0,
+      "predictions_rejected": 123,
       "by_market": {
         "SPREAD": 41,
         "TOTAL": 41,
@@ -63,7 +63,7 @@
         "MISSING_MARKET_PRICE": 7
       },
       "rejection_reasons": {
-        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 114
+        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 123
       }
     }
   }
