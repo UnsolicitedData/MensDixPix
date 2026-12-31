@@ -1,4 +1,10 @@
 {
+  "abilene|tx|usa": {
+    "elev_m": 524,
+    "lat": 32.45,
+    "lon": -99.73,
+    "tz": -6
+  },
   "akron|oh|usa": {
     "elev_m": 291,
     "lat": 41.08,
