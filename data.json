@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NFL_NCAA",
     "week": 17,
-    "last_updated": "2026-12-31T18:32:19Z",
+    "last_updated": "2026-12-31T18:41:19Z",
     "telemetry_version": "v254.3_truth_parity_fb_clv_lock_integrity_living_gate_nfl2536_ncaa131",
     "odds_api_key_slot": "THESCORE_FREE_MODE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -48,7 +48,8 @@
       "Auburn Tigers",
       "Kentucky Wildcats",
       "Wisconsin Badgers"
-    ]
+    ],
+    "last_weather_verified": "2026-12-31T18:41:19Z"
   },
   "weekly_6pack_lock": {
     "week_key": "2026_W17",
@@ -491,12 +492,12 @@
       "expected_plays": 132,
       "hfa_base": 0.0,
       "environmental_payload": {
-        "temperature_f": 61.9,
+        "temperature_f": 61.8,
         "wind_mph": 3.0,
-        "wind_gusts_mph": 3.8,
-        "eff_wind_mph": 3.2,
+        "wind_gusts_mph": 3.6,
+        "eff_wind_mph": 3.1,
         "shelter_mult": 1.0,
-        "pressure_hpa": 884.39,
+        "pressure_hpa": 884.32,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
@@ -512,13 +513,13 @@
           "primary": "NWS+OpenMeteo",
           "nws_weight_pct": 80,
           "nws_temp_f": 61.5,
-          "om_temp_f": 63.3,
+          "om_temp_f": 63.2,
           "nws_wind_mph": 2.2,
-          "om_wind_mph": 6.3,
+          "om_wind_mph": 6.1,
           "nws_pop_pct": 0,
           "nws_short": "Mostly Sunny",
-          "temp_diff_f": 1.8,
-          "wind_diff_mph": 4.1,
+          "temp_diff_f": 1.7,
+          "wind_diff_mph": 3.9,
           "metar_status": "OUTSIDE_3H_WINDOW"
         },
         "neutral_site": true
@@ -99478,16 +99479,15 @@
             "tot_dir": "O",
             "tot_win_prob_raw": 0.5228,
             "sp_pre_guard_tier": "TOO_CLOSE",
-            "sp_pre_guard_conv_tier": "BOWL_DOG_GUARD",
-            "pick_home": false
+            "sp_pre_guard_conv_tier": "BOWL_DOG_GUARD"
           },
           "environmental_payload": {
-            "temperature_f": 61.9,
+            "temperature_f": 61.8,
             "wind_mph": 3.0,
-            "wind_gusts_mph": 3.8,
-            "eff_wind_mph": 3.2,
+            "wind_gusts_mph": 3.6,
+            "eff_wind_mph": 3.1,
             "shelter_mult": 1.0,
-            "pressure_hpa": 884.39,
+            "pressure_hpa": 884.32,
             "precipitation": 0.0,
             "rain": 0.0,
             "snowfall": 0.0,
@@ -99503,13 +99503,13 @@
               "primary": "NWS+OpenMeteo",
               "nws_weight_pct": 80,
               "nws_temp_f": 61.5,
-              "om_temp_f": 63.3,
+              "om_temp_f": 63.2,
               "nws_wind_mph": 2.2,
-              "om_wind_mph": 6.3,
+              "om_wind_mph": 6.1,
               "nws_pop_pct": 0,
               "nws_short": "Mostly Sunny",
-              "temp_diff_f": 1.8,
-              "wind_diff_mph": 4.1,
+              "temp_diff_f": 1.7,
+              "wind_diff_mph": 3.9,
               "metar_status": "OUTSIDE_3H_WINDOW"
             },
             "neutral_site": true
