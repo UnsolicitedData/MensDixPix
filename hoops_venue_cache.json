@@ -875,6 +875,12 @@
     "lon": -84.62,
     "tz": -5
   },
+  "kent|oh|usa": {
+    "elev_m": 325,
+    "lat": 41.15,
+    "lon": -81.36,
+    "tz": -5
+  },
   "kingston|ri|usa": {
     "elev_m": 75,
     "lat": 41.48,
@@ -995,6 +1001,12 @@
     "lon": -79.14,
     "tz": -5
   },
+  "macomb|il|usa": {
+    "elev_m": 215,
+    "lat": 40.46,
+    "lon": -90.67,
+    "tz": -6
+  },
   "macon|ga|usa": {
     "elev_m": 112,
     "lat": 32.84,
@@ -1090,6 +1102,12 @@
     "lat": 46.73,
     "lon": -117.0,
     "tz": -8
+  },
+  "mount pleasant|mi|usa": {
+    "elev_m": 235,
+    "lat": 43.6,
+    "lon": -84.77,
+    "tz": -5
   },
   "muncie|in|usa": {
     "elev_m": 284,
