@@ -2,7 +2,7 @@
   "slate_info": {
     "league": "NFL_NCAA",
     "week": 17,
-    "last_updated": "2027-01-01T02:32:21Z",
+    "last_updated": "2027-01-01T03:32:18Z",
     "telemetry_version": "v254.3_truth_parity_fb_clv_lock_integrity_living_gate_nfl2536_ncaa131",
     "odds_api_key_slot": "THESCORE_FREE_MODE",
     "odds_api_credits_remaining": "0 (Free)",
@@ -56,7 +56,7 @@
     "is_locked": true,
     "status": "LOCKED_THURSDAY_DROP",
     "locked_at_utc": "2026-12-25T04:32:20Z",
-    "last_checked_utc": "2027-01-01T02:32:21Z",
+    "last_checked_utc": "2027-01-01T03:32:18Z",
     "picks": [
       {
         "slot": "M\u00c9NAGE \u00c0 TROIS #1",
@@ -480,7 +480,7 @@
       "game_id": "NCAA_IOWA_ND_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "ND",
       "away_team": "IOWA",
       "home_full_name": "Notre Dame Fighting Irish",
@@ -1747,7 +1747,7 @@
       "game_id": "NCAA_BYU_UGA_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "UGA",
       "away_team": "BYU",
       "home_full_name": "Georgia Bulldogs",
@@ -2689,7 +2689,7 @@
       "venue_mismatch_alert": false,
       "optout_baked_in": true,
       "portal_optout_summary": [
-        "WAKE: Auto: HC changed [BreakingRSS/SBD] (-2.0 pts \u00b7 BAKED IN) [HC CHANGED]"
+        "WAKE: Auto: HC changed [SBD] (-2.0 pts \u00b7 BAKED IN) [HC CHANGED]"
       ],
       "v250_model": {
         "league": "NCAA",
@@ -2770,7 +2770,7 @@
           "optout_tot_drag": -0.2,
           "home_hc_changed": true,
           "away_hc_changed": false,
-          "home_note": "Auto: HC changed [BreakingRSS/SBD]",
+          "home_note": "Auto: HC changed [SBD]",
           "away_note": ""
         },
         "ncaa_breakdown": {
@@ -3007,7 +3007,7 @@
       "game_id": "NCAA_TEX_WAKE_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "WAKE",
       "away_team": "TEX",
       "home_full_name": "Wake Forest Demon Deacons",
@@ -3358,7 +3358,7 @@
           "portal_optout_pts": -2.0,
           "hc_changed": true,
           "coach_roster_verified": false,
-          "portal_optout_note": "Auto: HC changed [BreakingRSS/SBD]"
+          "portal_optout_note": "Auto: HC changed [SBD]"
         },
         "away": {
           "net_epa_per_play": 0.1946,
@@ -4293,7 +4293,7 @@
       "game_id": "NCAA_OU_WIS_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "WIS",
       "away_team": "OU",
       "home_full_name": "Wisconsin Badgers",
@@ -5616,7 +5616,7 @@
       "game_id": "NCAA_MEM_LT_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "LT",
       "away_team": "MEM",
       "home_full_name": "Louisiana Tech Bulldogs",
@@ -6887,7 +6887,7 @@
       "game_id": "NFL_WAS_JAX_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "JAX",
       "away_team": "WAS",
       "home_full_name": "Jacksonville Jaguars",
@@ -7886,7 +7886,7 @@
           "model_win_prob_raw": 0.5064
         },
         {
-          "player": "JAX ML (-313) (JAX vs WAS)",
+          "player": "JAX ML (-315) (JAX vs WAS)",
           "market_type": "moneyline",
           "team": "JAX",
           "is_away_player": false,
@@ -7903,17 +7903,17 @@
           "projected_mean_mu": -7.32,
           "balls_deep_proj": -7.7,
           "balls_deep_win_prob": 0.7461,
-          "ev_pct": -2.9,
-          "balls_deep_ev_pct": -1.55,
+          "ev_pct": -3.05,
+          "balls_deep_ev_pct": -1.7,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": -313,
-          "base_odds_under": 254
+          "base_odds_over": -315,
+          "base_odds_under": 255
         },
         {
-          "player": "WAS ML (+254) (WAS @ JAX)",
+          "player": "WAS ML (+255) (WAS @ JAX)",
           "market_type": "moneyline",
           "team": "WAS",
           "is_away_player": true,
@@ -7930,14 +7930,14 @@
           "projected_mean_mu": 7.32,
           "balls_deep_proj": 7.7,
           "balls_deep_win_prob": 0.2539,
-          "ev_pct": -6.51,
-          "balls_deep_ev_pct": -10.12,
+          "ev_pct": -6.25,
+          "balls_deep_ev_pct": -9.87,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": 254,
-          "base_odds_under": -313
+          "base_odds_over": 255,
+          "base_odds_under": -315
         }
       ],
       "why_bullets": {
@@ -7984,12 +7984,12 @@
           ]
         },
         "moneyline": {
-          "headline": "Straight-up winner: Jacksonville (-313)",
+          "headline": "Straight-up winner: Jacksonville (-315)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Price vs. true odds",
-              "text": "We give Jacksonville a 74% shot outright (by ~7.3 pts) against a 76% break-even at -313 \u2014 right in the sportsbook's pocket.",
+              "text": "We give Jacksonville a 74% shot outright (by ~7.3 pts) against a 76% break-even at -315 \u2014 right in the sportsbook's pocket.",
               "tone": "cyan"
             },
             {
@@ -8377,7 +8377,7 @@
       "game_id": "NCAA_OHIO_NDSU_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "NDSU",
       "away_team": "OHIO",
       "home_full_name": "North Dakota State Bison",
@@ -9650,7 +9650,7 @@
       "game_id": "NCAA_ISU_LSU_2026",
       "league": "NCAA",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "LSU",
       "away_team": "ISU",
       "home_full_name": "LSU Tigers",
@@ -10936,7 +10936,7 @@
       "game_id": "NFL_KC_LAC_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "LAC",
       "away_team": "KC",
       "home_full_name": "Los Angeles Chargers",
@@ -12413,7 +12413,7 @@
       "game_id": "NFL_NYG_DAL_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "DAL",
       "away_team": "NYG",
       "home_full_name": "Dallas Cowboys",
@@ -13861,7 +13861,7 @@
       "game_id": "NFL_SEA_CAR_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "CAR",
       "away_team": "SEA",
       "home_full_name": "Carolina Panthers",
@@ -15361,7 +15361,7 @@
       "game_id": "NFL_LAR_TB_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "TB",
       "away_team": "LAR",
       "home_full_name": "Tampa Bay Buccaneers",
@@ -16825,7 +16825,7 @@
       "game_id": "NFL_PIT_TEN_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "TEN",
       "away_team": "PIT",
       "home_full_name": "Tennessee Titans",
@@ -18125,11 +18125,9 @@
           "away_backup_kicker": false,
           "home_active_qb": "Cade Klubnik",
           "away_active_qb": "Kirk Cousins",
-          "home_txn_notes": [
-            "QB1 Geno Smith CLEARED/expected to play [BreakingRSS]"
-          ],
+          "home_txn_notes": [],
           "away_txn_notes": [],
-          "home_txn_alert": true,
+          "home_txn_alert": false,
           "away_txn_alert": false,
           "net_home_edge": 0.7,
           "sp_is_diamond": false,
@@ -18307,7 +18305,7 @@
       "game_id": "NFL_MIN_NYJ_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "NYJ",
       "away_team": "MIN",
       "home_full_name": "New York Jets",
@@ -18760,10 +18758,8 @@
           "kicker_tot_delta_pts": 0.0,
           "kicker_note": "",
           "backup_kicker_alert": false,
-          "txn_notes": [
-            "QB1 Geno Smith CLEARED/expected to play [BreakingRSS]"
-          ],
-          "txn_alert": true
+          "txn_notes": [],
+          "txn_alert": false
         },
         "away": {
           "net_epa_per_play": -0.0142,
@@ -19795,7 +19791,7 @@
       "game_id": "NFL_BUF_MIA_2026_W18",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "MIA",
       "away_team": "BUF",
       "home_full_name": "Miami Dolphins",
@@ -20781,7 +20777,7 @@
           "model_win_prob_raw": 0.5353
         },
         {
-          "player": "MIA ML (+920) (MIA vs BUF)",
+          "player": "MIA ML (+930) (MIA vs BUF)",
           "market_type": "moneyline",
           "team": "MIA",
           "is_away_player": false,
@@ -20798,13 +20794,13 @@
           "projected_mean_mu": 18.21,
           "balls_deep_proj": 18.28,
           "balls_deep_win_prob": 0.0718,
-          "ev_pct": -26.08,
-          "balls_deep_ev_pct": -26.75,
+          "ev_pct": -25.36,
+          "balls_deep_ev_pct": -26.03,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": 920,
+          "base_odds_over": 930,
           "base_odds_under": -1660
         },
         {
@@ -20832,7 +20828,7 @@
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
           "base_odds_over": -1660,
-          "base_odds_under": 920
+          "base_odds_under": 930
         }
       ],
       "why_bullets": {
@@ -21283,7 +21279,7 @@
       "game_id": "NFL_NO_ATL_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "ATL",
       "away_team": "NO",
       "home_full_name": "Atlanta Falcons",
@@ -22766,7 +22762,7 @@
       "game_id": "NFL_IND_CLE_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "CLE",
       "away_team": "IND",
       "home_full_name": "Cleveland Browns",
@@ -24256,7 +24252,7 @@
       "game_id": "NFL_LV_ARI_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "ARI",
       "away_team": "LV",
       "home_full_name": "Arizona Cardinals",
@@ -25260,10 +25256,10 @@
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
           "base_odds_over": 198,
-          "base_odds_under": -239
+          "base_odds_under": -240
         },
         {
-          "player": "LV ML (-239) (LV @ ARI)",
+          "player": "LV ML (-240) (LV @ ARI)",
           "market_type": "moneyline",
           "team": "LV",
           "is_away_player": true,
@@ -25280,13 +25276,13 @@
           "projected_mean_mu": -5.12,
           "balls_deep_proj": -5.03,
           "balls_deep_win_prob": 0.6691,
-          "ev_pct": -4.7,
-          "balls_deep_ev_pct": -5.09,
+          "ev_pct": -4.81,
+          "balls_deep_ev_pct": -5.21,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": -239,
+          "base_odds_over": -240,
           "base_odds_under": 198
         }
       ],
@@ -25334,12 +25330,12 @@
           ]
         },
         "moneyline": {
-          "headline": "Straight-up winner: Las Vegas (-239)",
+          "headline": "Straight-up winner: Las Vegas (-240)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Price vs. true odds",
-              "text": "We give Las Vegas a 67% shot outright (by ~5.1 pts) against a 71% break-even at -239 \u2014 right in the sportsbook's pocket.",
+              "text": "We give Las Vegas a 67% shot outright (by ~5.1 pts) against a 71% break-even at -240 \u2014 right in the sportsbook's pocket.",
               "tone": "cyan"
             },
             {
@@ -25728,7 +25724,7 @@
       "game_id": "NFL_DET_CHI_2026_W18",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "CHI",
       "away_team": "DET",
       "home_full_name": "Chicago Bears",
@@ -26723,7 +26719,7 @@
           "alt_odds_over": 155
         },
         {
-          "player": "CHI ML (-237) (CHI vs DET)",
+          "player": "CHI ML (-233) (CHI vs DET)",
           "market_type": "moneyline",
           "team": "CHI",
           "is_away_player": false,
@@ -26740,17 +26736,17 @@
           "projected_mean_mu": -7.74,
           "balls_deep_proj": -7.08,
           "balls_deep_win_prob": 0.7293,
-          "ev_pct": 6.24,
-          "balls_deep_ev_pct": 3.71,
+          "ev_pct": 6.79,
+          "balls_deep_ev_pct": 4.23,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": -237,
-          "base_odds_under": 197
+          "base_odds_over": -233,
+          "base_odds_under": 193
         },
         {
-          "player": "DET ML (+197) (DET @ CHI)",
+          "player": "DET ML (+193) (DET @ CHI)",
           "market_type": "moneyline",
           "team": "DET",
           "is_away_player": true,
@@ -26767,14 +26763,14 @@
           "projected_mean_mu": 7.74,
           "balls_deep_proj": 7.08,
           "balls_deep_win_prob": 0.2707,
-          "ev_pct": -24.91,
-          "balls_deep_ev_pct": -19.61,
+          "ev_pct": -25.92,
+          "balls_deep_ev_pct": -20.69,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": 197,
-          "base_odds_under": -237
+          "base_odds_over": 193,
+          "base_odds_under": -233
         }
       ],
       "why_bullets": {
@@ -26821,12 +26817,12 @@
           ]
         },
         "moneyline": {
-          "headline": "Straight-up winner: Chicago (-237)",
+          "headline": "Straight-up winner: Chicago (-233)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Price vs. true odds",
-              "text": "We give Chicago a 75% shot outright (by ~7.7 pts) against a 70% break-even at -237 \u2014 real plus-EV value on the ticket.",
+              "text": "We give Chicago a 75% shot outright (by ~7.7 pts) against a 70% break-even at -233 \u2014 real plus-EV value on the ticket.",
               "tone": "emerald"
             },
             {
@@ -27236,7 +27232,7 @@
       "game_id": "NFL_PHI_SF_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "SF",
       "away_team": "PHI",
       "home_full_name": "San Francisco 49ers",
@@ -28725,7 +28721,7 @@
       "game_id": "NFL_DEN_NE_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "NE",
       "away_team": "DEN",
       "home_full_name": "New England Patriots",
@@ -29729,7 +29725,7 @@
           "model_win_prob_raw": 0.5257
         },
         {
-          "player": "NE ML (+120) (NE vs DEN)",
+          "player": "NE ML (+123) (NE vs DEN)",
           "market_type": "moneyline",
           "team": "NE",
           "is_away_player": false,
@@ -29746,17 +29742,17 @@
           "projected_mean_mu": 3.05,
           "balls_deep_proj": 2.75,
           "balls_deep_win_prob": 0.4049,
-          "ev_pct": -13.13,
-          "balls_deep_ev_pct": -10.92,
+          "ev_pct": -11.95,
+          "balls_deep_ev_pct": -9.7,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": 120,
-          "base_odds_under": -142
+          "base_odds_over": 123,
+          "base_odds_under": -145
         },
         {
-          "player": "DEN ML (-142) (DEN @ NE)",
+          "player": "DEN ML (-145) (DEN @ NE)",
           "market_type": "moneyline",
           "team": "DEN",
           "is_away_player": true,
@@ -29773,14 +29769,14 @@
           "projected_mean_mu": -3.05,
           "balls_deep_proj": -2.75,
           "balls_deep_win_prob": 0.5951,
-          "ev_pct": 3.13,
-          "balls_deep_ev_pct": 1.41,
+          "ev_pct": 2.25,
+          "balls_deep_ev_pct": 0.55,
           "tier_badge": "TOO_CLOSE",
           "flagship_slot": "",
           "projected_variance_sigma2": 0,
           "base_line": 0.0,
-          "base_odds_over": -142,
-          "base_odds_under": 120
+          "base_odds_over": -145,
+          "base_odds_under": 123
         }
       ],
       "why_bullets": {
@@ -29827,12 +29823,12 @@
           ]
         },
         "moneyline": {
-          "headline": "Straight-up winner: Denver (-142)",
+          "headline": "Straight-up winner: Denver (-145)",
           "mode": "pick",
           "bullets": [
             {
               "tag": "Price vs. true odds",
-              "text": "We give Denver a 61% shot outright (by ~3.0 pts) against a 59% break-even at -142 \u2014 right in the sportsbook's pocket.",
+              "text": "We give Denver a 61% shot outright (by ~3.0 pts) against a 59% break-even at -145 \u2014 right in the sportsbook's pocket.",
               "tone": "cyan"
             },
             {
@@ -30221,7 +30217,7 @@
       "game_id": "NFL_HOU_GB_2026",
       "league": "NFL",
       "is_card_locked": false,
-      "locked_at_utc": "2027-01-01T02:32:21Z",
+      "locked_at_utc": "2027-01-01T03:32:18Z",
       "home_team": "GB",
       "away_team": "HOU",
       "home_full_name": "Green Bay Packers",
@@ -34563,9 +34559,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -3807.65,
+          "lock_delta_min": -3747.7,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 120,
@@ -34573,7 +34569,7 @@
           "vegas_total_line": 43.5,
           "opening_home_spread": 16.5,
           "opening_total": 46.5,
-          "home_ml_odds": 920,
+          "home_ml_odds": 930,
           "away_ml_odds": -1660,
           "spread_divergence_pts": 1.71,
           "divergence_alert": false,
@@ -35490,7 +35486,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -3807.65,
+        "lock_delta_min": -3747.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873161"
@@ -42958,15 +42954,15 @@
         },
         "engine_version": "v253.6_nfl_bread_butter_breaking_wire_cleared",
         "ml_record": {
-          "pick_label": "CHI ML (-237) (CHI vs DET)",
+          "pick_label": "CHI ML (-233) (CHI vs DET)",
           "pick_team": "CHI",
-          "ml_odds": -237,
+          "ml_odds": -233,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 74.72,
-          "tip_ev_pct": 6.24,
+          "tip_ev_pct": 6.79,
           "balls_deep_win_pct": 72.93,
-          "balls_deep_ev_pct": 3.71,
+          "balls_deep_ev_pct": 4.23,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_fav_anchor": false,
@@ -42978,9 +42974,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -4012.65,
+          "lock_delta_min": -3952.7,
           "kickoff_local_hour": 15,
           "hfa_base": 1.9416110252,
           "expected_plays": 126,
@@ -42988,8 +42984,8 @@
           "vegas_total_line": 49.5,
           "opening_home_spread": -3.5,
           "opening_total": 51.5,
-          "home_ml_odds": -237,
-          "away_ml_odds": 197,
+          "home_ml_odds": -233,
+          "away_ml_odds": 193,
           "spread_divergence_pts": 1.74,
           "divergence_alert": false,
           "v250_model": {
@@ -43906,7 +43902,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -4012.65,
+        "lock_delta_min": -3952.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873169"
@@ -82489,9 +82485,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -867.65,
+          "lock_delta_min": -807.7,
           "kickoff_local_hour": 11,
           "hfa_base": 0.0,
           "expected_plays": 127,
@@ -83263,7 +83259,7 @@
         },
         "espn_event_id": "401874320",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -867.65,
+        "lock_delta_min": -807.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -83621,9 +83617,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -1107.65,
+          "lock_delta_min": -1047.7,
           "kickoff_local_hour": 16,
           "hfa_base": 0.0,
           "expected_plays": 126,
@@ -84395,7 +84391,7 @@
         },
         "espn_event_id": "401874342",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -1107.65,
+        "lock_delta_min": -1047.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -84995,9 +84991,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -1347.65,
+          "lock_delta_min": -1287.7,
           "kickoff_local_hour": 17,
           "hfa_base": 0.0,
           "expected_plays": 131,
@@ -85088,7 +85084,7 @@
               "optout_tot_drag": -0.2,
               "home_hc_changed": true,
               "away_hc_changed": false,
-              "home_note": "Auto: HC changed [BreakingRSS/SBD]",
+              "home_note": "Auto: HC changed [SBD]",
               "away_note": ""
             },
             "ncaa_breakdown": {
@@ -85400,7 +85396,7 @@
               "injuries_summary": [],
               "hc_changed": true,
               "coach_roster_verified": false,
-              "portal_optout_note": "Auto: HC changed [BreakingRSS/SBD]",
+              "portal_optout_note": "Auto: HC changed [SBD]",
               "portal_optout_pts": -2.0,
               "kicker_delta_pts": 0.0,
               "kicker_note": "",
@@ -85787,7 +85783,7 @@
         },
         "espn_event_id": "401874321",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -1347.65,
+        "lock_delta_min": -1287.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -85898,9 +85894,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -2307.65,
+          "lock_delta_min": -2247.7,
           "kickoff_local_hour": 12,
           "hfa_base": 0.0,
           "expected_plays": 124,
@@ -86756,7 +86752,7 @@
         },
         "espn_event_id": "401874432",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -2307.65,
+        "lock_delta_min": -2247.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -86867,9 +86863,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -2757.65,
+          "lock_delta_min": -2697.7,
           "kickoff_local_hour": 18,
           "hfa_base": 0.0,
           "expected_plays": 135,
@@ -87678,7 +87674,7 @@
         },
         "espn_event_id": "401874395",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -2757.65,
+        "lock_delta_min": -2697.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -99037,9 +99033,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -2517.65,
+          "lock_delta_min": -2457.7,
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 134,
@@ -99881,7 +99877,7 @@
         },
         "espn_event_id": "401874433",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -2517.65,
+        "lock_delta_min": -2457.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -99992,9 +99988,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -2577.65,
+          "lock_delta_min": -2517.7,
           "kickoff_local_hour": 14,
           "hfa_base": 0.0,
           "expected_plays": 127,
@@ -100802,7 +100798,7 @@
         },
         "espn_event_id": "401923399",
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -2577.65,
+        "lock_delta_min": -2517.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": []
       },
@@ -121379,15 +121375,15 @@
         },
         "engine_version": "v253.6_nfl_bread_butter_breaking_wire_cleared",
         "ml_record": {
-          "pick_label": "JAX ML (-313) (JAX vs WAS)",
+          "pick_label": "JAX ML (-315) (JAX vs WAS)",
           "pick_team": "JAX",
-          "ml_odds": -313,
+          "ml_odds": -315,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 73.59,
-          "tip_ev_pct": -2.9,
+          "tip_ev_pct": -3.05,
           "balls_deep_win_pct": 74.61,
-          "balls_deep_ev_pct": -1.55,
+          "balls_deep_ev_pct": -1.7,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_fav_anchor": false,
@@ -121399,9 +121395,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -2577.65,
+          "lock_delta_min": -2517.7,
           "kickoff_local_hour": 16,
           "hfa_base": 1.9416110252,
           "expected_plays": 122,
@@ -121409,8 +121405,8 @@
           "vegas_total_line": 43.5,
           "opening_home_spread": -7.0,
           "opening_total": 45.5,
-          "home_ml_odds": -313,
-          "away_ml_odds": 254,
+          "home_ml_odds": -315,
+          "away_ml_odds": 255,
           "spread_divergence_pts": 0.82,
           "divergence_alert": false,
           "v250_model": {
@@ -122334,7 +122330,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -2577.65,
+        "lock_delta_min": -2517.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873160"
@@ -122446,9 +122442,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -2787.65,
+          "lock_delta_min": -2727.7,
           "kickoff_local_hour": 17,
           "hfa_base": 1.9416110252,
           "expected_plays": 123,
@@ -123369,7 +123365,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -2787.65,
+        "lock_delta_min": -2727.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873158"
@@ -123481,9 +123477,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -3807.65,
+          "lock_delta_min": -3747.7,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -124398,7 +124394,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -3807.65,
+        "lock_delta_min": -3747.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873164"
@@ -124510,9 +124506,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -3807.65,
+          "lock_delta_min": -3747.7,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -125436,7 +125432,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -3807.65,
+        "lock_delta_min": -3747.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873167"
@@ -125548,9 +125544,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -3807.65,
+          "lock_delta_min": -3747.7,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 122,
@@ -126482,7 +126478,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -3807.65,
+        "lock_delta_min": -3747.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873162"
@@ -126594,9 +126590,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -3807.65,
+          "lock_delta_min": -3747.7,
           "kickoff_local_hour": 12,
           "hfa_base": 1.9416110252,
           "expected_plays": 123,
@@ -127508,7 +127504,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -3807.65,
+        "lock_delta_min": -3747.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873165"
@@ -127620,9 +127616,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -3807.65,
+          "lock_delta_min": -3747.7,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 122,
@@ -128547,7 +128543,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -3807.65,
+        "lock_delta_min": -3747.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873159"
@@ -128659,9 +128655,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -3807.65,
+          "lock_delta_min": -3747.7,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 120,
@@ -128803,11 +128799,9 @@
               "away_backup_kicker": false,
               "home_active_qb": "Cade Klubnik",
               "away_active_qb": "Kirk Cousins",
-              "home_txn_notes": [
-                "QB1 Geno Smith CLEARED/expected to play [BreakingRSS]"
-              ],
+              "home_txn_notes": [],
               "away_txn_notes": [],
-              "home_txn_alert": true,
+              "home_txn_alert": false,
               "away_txn_alert": false,
               "net_home_edge": 0.7,
               "sp_is_diamond": false,
@@ -129070,10 +129064,8 @@
               "kicker_note": "",
               "backup_kicker_alert": false,
               "st_epa_pg": 1.26,
-              "txn_alert": true,
-              "txn_notes": [
-                "QB1 Geno Smith CLEARED/expected to play [BreakingRSS]"
-              ],
+              "txn_alert": false,
+              "txn_notes": [],
               "epa_rank": 11,
               "forensic_lineup": {
                 "source": "espn_depth+engine",
@@ -129586,7 +129578,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -3807.65,
+        "lock_delta_min": -3747.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873163"
@@ -129698,9 +129690,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -3807.65,
+          "lock_delta_min": -3747.7,
           "kickoff_local_hour": 12,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -130628,7 +130620,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -3807.65,
+        "lock_delta_min": -3747.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873166"
@@ -130720,15 +130712,15 @@
         },
         "engine_version": "v253.6_nfl_bread_butter_breaking_wire_cleared",
         "ml_record": {
-          "pick_label": "LV ML (-239) (LV @ ARI)",
+          "pick_label": "LV ML (-240) (LV @ ARI)",
           "pick_team": "LV",
-          "ml_odds": -239,
+          "ml_odds": -240,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 67.19,
-          "tip_ev_pct": -4.7,
+          "tip_ev_pct": -4.81,
           "balls_deep_win_pct": 66.91,
-          "balls_deep_ev_pct": -5.09,
+          "balls_deep_ev_pct": -5.21,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_fav_anchor": false,
@@ -130740,9 +130732,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -3992.65,
+          "lock_delta_min": -3932.7,
           "kickoff_local_hour": 14,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -130751,7 +130743,7 @@
           "opening_home_spread": 5.5,
           "opening_total": 46.5,
           "home_ml_odds": 198,
-          "away_ml_odds": -239,
+          "away_ml_odds": -240,
           "spread_divergence_pts": 0.62,
           "divergence_alert": false,
           "v250_model": {
@@ -131657,7 +131649,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -3992.65,
+        "lock_delta_min": -3932.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873168"
@@ -131769,9 +131761,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -4012.65,
+          "lock_delta_min": -3952.7,
           "kickoff_local_hour": 13,
           "hfa_base": 1.9416110252,
           "expected_plays": 121,
@@ -132699,7 +132691,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -4012.65,
+        "lock_delta_min": -3952.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873170"
@@ -132791,15 +132783,15 @@
         },
         "engine_version": "v253.6_nfl_bread_butter_breaking_wire_cleared",
         "ml_record": {
-          "pick_label": "DEN ML (-142) (DEN @ NE)",
+          "pick_label": "DEN ML (-145) (DEN @ NE)",
           "pick_team": "DEN",
-          "ml_odds": -142,
+          "ml_odds": -145,
           "is_underdog": false,
           "is_upset_pick": false,
           "tip_win_pct": 60.52,
-          "tip_ev_pct": 3.13,
+          "tip_ev_pct": 2.25,
           "balls_deep_win_pct": 59.51,
-          "balls_deep_ev_pct": 1.41,
+          "balls_deep_ev_pct": 0.55,
           "tier_badge": "TOO_CLOSE",
           "is_diamond": false,
           "is_fav_anchor": false,
@@ -132811,9 +132803,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -4247.65,
+          "lock_delta_min": -4187.7,
           "kickoff_local_hour": 20,
           "hfa_base": 1.9416110252,
           "expected_plays": 122,
@@ -132821,8 +132813,8 @@
           "vegas_total_line": 38.5,
           "opening_home_spread": 3.5,
           "opening_total": 38.5,
-          "home_ml_odds": 120,
-          "away_ml_odds": -142,
+          "home_ml_odds": 123,
+          "away_ml_odds": -145,
           "spread_divergence_pts": 0.55,
           "divergence_alert": false,
           "v250_model": {
@@ -133747,7 +133739,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -4247.65,
+        "lock_delta_min": -4187.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873157"
@@ -133859,9 +133851,9 @@
           "result_balls_deep": "PENDING"
         },
         "pre_kick_snapshot": {
-          "locked_at_utc": "2027-01-01T02:32:21Z",
+          "locked_at_utc": "2027-01-01T03:32:18Z",
           "lock_integrity": "PRE_START_VERIFIED",
-          "lock_delta_min": -5682.65,
+          "lock_delta_min": -5622.7,
           "kickoff_local_hour": 19,
           "hfa_base": 1.9416110252,
           "expected_plays": 124,
@@ -134786,7 +134778,7 @@
           }
         },
         "lock_integrity": "PRE_START_VERIFIED",
-        "lock_delta_min": -5682.65,
+        "lock_delta_min": -5622.7,
         "snapshot_parity_status": "VERIFIED",
         "snapshot_parity_notes": [],
         "espn_event_id": "401873171"
@@ -134866,7 +134858,7 @@
     "games_learned": 13,
     "obs_learned": 153,
     "overall_within_tol_pct": 43.8,
-    "last_updated": "2027-01-01T02:32:21Z",
+    "last_updated": "2027-01-01T03:32:18Z",
     "calibrated_game_ids": [
       "NCAA_ARMY_VT_2026",
       "NCAA_DUKE_ARIZ_2026",
