@@ -215,6 +215,12 @@
     "lon": -78.88,
     "tz": -5
   },
+  "buies creek|nc|usa": {
+    "elev_m": 63,
+    "lat": 35.41,
+    "lon": -78.74,
+    "tz": -5
+  },
   "cambridge|ma|usa": {
     "elev_m": 5,
     "lat": 42.38,
@@ -273,6 +279,12 @@
     "elev_m": 6,
     "lat": 32.78,
     "lon": -79.93,
+    "tz": -5
+  },
+  "charlottesville|va|usa": {
+    "elev_m": 142,
+    "lat": 38.03,
+    "lon": -78.48,
     "tz": -5
   },
   "charlotte|nc|usa": {
@@ -1439,6 +1451,12 @@
     "lon": -119.7,
     "tz": -8
   },
+  "santa clara|ca|usa": {
+    "elev_m": 23,
+    "lat": 37.35,
+    "lon": -121.96,
+    "tz": -8
+  },
   "seattle|wa|usa": {
     "elev_m": 56,
     "lat": 47.61,
@@ -1581,6 +1599,12 @@
     "elev_m": 152,
     "lat": 39.47,
     "lon": -87.41,
+    "tz": -5
+  },
+  "towson|md|usa": {
+    "elev_m": 141,
+    "lat": 39.4,
+    "lon": -76.6,
     "tz": -5
   },
   "troy|al|usa": {
