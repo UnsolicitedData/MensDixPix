@@ -2,12 +2,12 @@
   "adapter_version": "1.0.0",
   "execution_mode": "SHADOW_RESEARCH",
   "cohort_type": "PROSPECTIVE_REAL",
-  "capture_utc": "2027-01-01T02:11:36Z",
+  "capture_utc": "2027-01-01T02:16:22Z",
   "store_dir": "/home/runner/work/MensDixPix/MensDixPix/prospective_shadow_store_real",
   "feeds": {
     "football_data_json": {
       "source_label": "data.json",
-      "capture_utc": "2027-01-01T02:11:36Z",
+      "capture_utc": "2027-01-01T02:16:22Z",
       "slate_last_updated": "2027-01-01T01:32:14Z",
       "telemetry_version": "v254.3_truth_parity_fb_clv_lock_integrity_living_gate_nfl2536_ncaa131",
       "games_inspected": 24,
@@ -38,8 +38,8 @@
     },
     "ncaab_hoops_data_json": {
       "source_label": "hoops_data.json",
-      "capture_utc": "2027-01-01T02:11:36Z",
-      "slate_last_updated": "2027-01-01T01:45:19Z",
+      "capture_utc": "2027-01-01T02:16:22Z",
+      "slate_last_updated": "2027-01-01T02:15:37Z",
       "telemetry_version": "v338.3_ncaab_versioned_lock_integrity_living_gate_shadow",
       "games_inspected": 15,
       "games_eligible_pregame": 8,
@@ -55,16 +55,16 @@
       },
       "by_recommendation": {
         "PASS": 16,
-        "WATCH": 5,
-        "VETO": 3
+        "VETO": 3,
+        "WATCH": 5
       },
       "by_price_class": {
         "TWO_WAY_OBSERVED": 22,
         "MISSING_MARKET_PRICE": 2
       },
       "rejection_reasons": {
-        "REJECTED_ALREADY_STARTED_AT_CAPTURE_CLOCK": 7,
-        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 24
+        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 24,
+        "REJECTED_ALREADY_STARTED_AT_CAPTURE_CLOCK": 7
       }
     }
   }
