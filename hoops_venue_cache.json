@@ -1355,6 +1355,12 @@
     "lon": -83.13,
     "tz": -5
   },
+  "rock hill|sc|usa": {
+    "elev_m": 207,
+    "lat": 34.92,
+    "lon": -81.03,
+    "tz": -5
+  },
   "ruston|la|usa": {
     "elev_m": 102,
     "lat": 32.52,
