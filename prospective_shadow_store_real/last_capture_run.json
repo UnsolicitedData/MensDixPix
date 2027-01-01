@@ -2,43 +2,43 @@
   "adapter_version": "1.0.0",
   "execution_mode": "SHADOW_RESEARCH",
   "cohort_type": "PROSPECTIVE_REAL",
-  "capture_utc": "2027-01-01T00:16:34Z",
+  "capture_utc": "2027-01-01T00:33:46Z",
   "store_dir": "/home/runner/work/MensDixPix/MensDixPix/prospective_shadow_store_real",
   "feeds": {
     "football_data_json": {
       "source_label": "data.json",
-      "capture_utc": "2027-01-01T00:16:34Z",
-      "slate_last_updated": "2027-01-01T00:11:17Z",
+      "capture_utc": "2027-01-01T00:33:46Z",
+      "slate_last_updated": "2027-01-01T00:32:35Z",
       "telemetry_version": "v254.3_truth_parity_fb_clv_lock_integrity_living_gate_nfl2536_ncaa131",
-      "games_inspected": 31,
-      "games_eligible_pregame": 30,
+      "games_inspected": 24,
+      "games_eligible_pregame": 23,
       "games_rejected_already_started": 1,
       "games_rejected_invalid_kickoff": 0,
       "predictions_locked_new": 0,
       "predictions_idempotent_noop": 0,
-      "predictions_rejected": 90,
+      "predictions_rejected": 69,
       "by_market": {
-        "SPREAD": 30,
-        "TOTAL": 30,
-        "MONEYLINE": 30
+        "SPREAD": 23,
+        "TOTAL": 23,
+        "MONEYLINE": 23
       },
       "by_recommendation": {
-        "PASS": 66,
-        "WATCH": 14,
-        "BET": 8,
+        "PASS": 51,
+        "BET": 7,
+        "WATCH": 9,
         "VETO": 2
       },
       "by_price_class": {
-        "TWO_WAY_OBSERVED": 90
+        "TWO_WAY_OBSERVED": 69
       },
       "rejection_reasons": {
         "REJECTED_ALREADY_STARTED_AT_CAPTURE_CLOCK": 1,
-        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 90
+        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 69
       }
     },
     "ncaab_hoops_data_json": {
       "source_label": "hoops_data.json",
-      "capture_utc": "2027-01-01T00:16:34Z",
+      "capture_utc": "2027-01-01T00:33:46Z",
       "slate_last_updated": "2027-01-01T00:15:21Z",
       "telemetry_version": "v338.3_ncaab_versioned_lock_integrity_living_gate_shadow",
       "games_inspected": 22,
