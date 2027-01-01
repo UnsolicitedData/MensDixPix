@@ -2,13 +2,13 @@
   "adapter_version": "1.0.0",
   "execution_mode": "SHADOW_RESEARCH",
   "cohort_type": "PROSPECTIVE_REAL",
-  "capture_utc": "2027-01-01T01:16:04Z",
+  "capture_utc": "2027-01-01T01:34:01Z",
   "store_dir": "/home/runner/work/MensDixPix/MensDixPix/prospective_shadow_store_real",
   "feeds": {
     "football_data_json": {
       "source_label": "data.json",
-      "capture_utc": "2027-01-01T01:16:04Z",
-      "slate_last_updated": "2027-01-01T01:11:17Z",
+      "capture_utc": "2027-01-01T01:34:01Z",
+      "slate_last_updated": "2027-01-01T01:32:14Z",
       "telemetry_version": "v254.3_truth_parity_fb_clv_lock_integrity_living_gate_nfl2536_ncaa131",
       "games_inspected": 24,
       "games_eligible_pregame": 22,
@@ -32,39 +32,39 @@
         "TWO_WAY_OBSERVED": 66
       },
       "rejection_reasons": {
-        "REJECTED_ALREADY_STARTED_AT_CAPTURE_CLOCK": 2,
-        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 66
+        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 66,
+        "REJECTED_ALREADY_STARTED_AT_CAPTURE_CLOCK": 2
       }
     },
     "ncaab_hoops_data_json": {
       "source_label": "hoops_data.json",
-      "capture_utc": "2027-01-01T01:16:04Z",
+      "capture_utc": "2027-01-01T01:34:01Z",
       "slate_last_updated": "2027-01-01T01:15:23Z",
       "telemetry_version": "v338.3_ncaab_versioned_lock_integrity_living_gate_shadow",
       "games_inspected": 15,
-      "games_eligible_pregame": 11,
-      "games_rejected_already_started": 4,
+      "games_eligible_pregame": 10,
+      "games_rejected_already_started": 5,
       "games_rejected_invalid_kickoff": 0,
       "predictions_locked_new": 0,
       "predictions_idempotent_noop": 0,
-      "predictions_rejected": 33,
+      "predictions_rejected": 30,
       "by_market": {
-        "SPREAD": 11,
-        "TOTAL": 11,
-        "MONEYLINE": 11
+        "SPREAD": 10,
+        "TOTAL": 10,
+        "MONEYLINE": 10
       },
       "by_recommendation": {
-        "VETO": 5,
-        "PASS": 21,
-        "WATCH": 7
+        "PASS": 20,
+        "WATCH": 7,
+        "VETO": 3
       },
       "by_price_class": {
-        "TWO_WAY_OBSERVED": 30,
+        "TWO_WAY_OBSERVED": 27,
         "MISSING_MARKET_PRICE": 3
       },
       "rejection_reasons": {
-        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 33,
-        "REJECTED_ALREADY_STARTED_AT_CAPTURE_CLOCK": 4
+        "REJECTED_ALREADY_STARTED_AT_CAPTURE_CLOCK": 5,
+        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 30
       }
     }
   }
