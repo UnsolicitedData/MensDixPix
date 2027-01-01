@@ -1,10 +1,10 @@
 {
-  "verified_utc": "2027-01-01T22:46:02Z",
+  "verified_utc": "2027-01-01T23:11:39Z",
   "status": "PASS",
   "errors": [],
-  "prior_line_count": 519,
+  "prior_line_count": 645,
   "total_records": 645,
-  "net_new_records": 126,
+  "net_new_records": 0,
   "unique_games": 215,
   "predictions_jsonl_sha256": "259004414ef2a0d5a85e0b765256defabf755495255e3e06559b138244b5e95f",
   "prefix_immutability_verified": true,
