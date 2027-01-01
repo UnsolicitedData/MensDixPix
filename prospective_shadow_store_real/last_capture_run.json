@@ -2,12 +2,12 @@
   "adapter_version": "1.0.0",
   "execution_mode": "SHADOW_RESEARCH",
   "cohort_type": "PROSPECTIVE_REAL",
-  "capture_utc": "2027-01-01T21:41:36Z",
+  "capture_utc": "2027-01-01T22:11:37Z",
   "store_dir": "/home/runner/work/MensDixPix/MensDixPix/prospective_shadow_store_real",
   "feeds": {
     "football_data_json": {
       "source_label": "data.json",
-      "capture_utc": "2027-01-01T21:41:36Z",
+      "capture_utc": "2027-01-01T22:11:37Z",
       "slate_last_updated": "2027-01-01T21:32:18Z",
       "telemetry_version": "v254.3_truth_parity_fb_clv_lock_integrity_living_gate_nfl2536_ncaa131",
       "games_inspected": 23,
@@ -38,34 +38,34 @@
     },
     "ncaab_hoops_data_json": {
       "source_label": "hoops_data.json",
-      "capture_utc": "2027-01-01T21:41:36Z",
+      "capture_utc": "2027-01-01T22:11:37Z",
       "slate_last_updated": "2027-01-01T21:15:32Z",
       "telemetry_version": "v338.3_ncaab_versioned_lock_integrity_living_gate_shadow",
       "games_inspected": 44,
-      "games_eligible_pregame": 40,
-      "games_rejected_already_started": 4,
+      "games_eligible_pregame": 38,
+      "games_rejected_already_started": 6,
       "games_rejected_invalid_kickoff": 0,
       "predictions_locked_new": 0,
       "predictions_idempotent_noop": 0,
-      "predictions_rejected": 120,
+      "predictions_rejected": 114,
       "by_market": {
-        "SPREAD": 40,
-        "TOTAL": 40,
-        "MONEYLINE": 40
+        "SPREAD": 38,
+        "TOTAL": 38,
+        "MONEYLINE": 38
       },
       "by_recommendation": {
-        "WATCH": 24,
-        "PASS": 86,
+        "WATCH": 21,
+        "PASS": 83,
         "BET": 5,
         "VETO": 5
       },
       "by_price_class": {
-        "TWO_WAY_OBSERVED": 101,
+        "TWO_WAY_OBSERVED": 95,
         "MISSING_MARKET_PRICE": 19
       },
       "rejection_reasons": {
-        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 120,
-        "REJECTED_ALREADY_STARTED_AT_CAPTURE_CLOCK": 4
+        "REJECTED_ALREADY_STARTED_AT_CAPTURE_CLOCK": 6,
+        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 114
       }
     }
   }
