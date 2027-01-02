@@ -2,51 +2,52 @@
   "adapter_version": "1.0.0",
   "execution_mode": "SHADOW_RESEARCH",
   "cohort_type": "PROSPECTIVE_REAL",
-  "capture_utc": "2027-01-02T00:17:02Z",
+  "capture_utc": "2027-01-02T00:33:28Z",
   "store_dir": "/home/runner/work/MensDixPix/MensDixPix/prospective_shadow_store_real",
   "feeds": {
     "football_data_json": {
       "source_label": "data.json",
-      "capture_utc": "2027-01-02T00:17:02Z",
-      "slate_last_updated": "2027-01-02T00:02:37Z",
+      "capture_utc": "2027-01-02T00:33:28Z",
+      "slate_last_updated": "2027-01-02T00:32:17Z",
       "telemetry_version": "v254.3_truth_parity_fb_clv_lock_integrity_living_gate_nfl2536_ncaa131",
-      "games_inspected": 23,
+      "games_inspected": 22,
       "games_eligible_pregame": 21,
-      "games_rejected_already_started": 2,
+      "games_rejected_already_started": 1,
       "games_rejected_invalid_kickoff": 0,
-      "predictions_locked_new": 0,
+      "predictions_locked_new": 3,
       "predictions_idempotent_noop": 0,
-      "predictions_rejected": 63,
+      "predictions_rejected": 60,
       "by_market": {
         "SPREAD": 21,
         "TOTAL": 21,
         "MONEYLINE": 21
       },
       "by_recommendation": {
-        "PASS": 43,
-        "VETO": 2,
-        "BET": 7,
-        "WATCH": 11
+        "PASS": 44,
+        "BET": 6,
+        "WATCH": 11,
+        "VETO": 2
       },
       "by_price_class": {
-        "TWO_WAY_OBSERVED": 63
+        "TWO_WAY_OBSERVED": 62,
+        "MISSING_MARKET_PRICE": 1
       },
       "rejection_reasons": {
-        "REJECTED_ALREADY_STARTED_AT_CAPTURE_CLOCK": 2,
-        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 63
+        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 60,
+        "REJECTED_ALREADY_STARTED_AT_CAPTURE_CLOCK": 1
       }
     },
     "ncaab_hoops_data_json": {
       "source_label": "hoops_data.json",
-      "capture_utc": "2027-01-02T00:17:02Z",
+      "capture_utc": "2027-01-02T00:33:28Z",
       "slate_last_updated": "2027-01-02T00:15:20Z",
       "telemetry_version": "v338.3_ncaab_versioned_lock_integrity_living_gate_shadow",
       "games_inspected": 74,
       "games_eligible_pregame": 72,
       "games_rejected_already_started": 2,
       "games_rejected_invalid_kickoff": 0,
-      "predictions_locked_new": 12,
-      "predictions_idempotent_noop": 0,
+      "predictions_locked_new": 0,
+      "predictions_idempotent_noop": 12,
       "predictions_rejected": 204,
       "by_market": {
         "SPREAD": 72,
