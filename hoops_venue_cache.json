@@ -917,6 +917,12 @@
     "lon": -92.02,
     "tz": -6
   },
+  "lake charles|la|usa": {
+    "elev_m": 4,
+    "lat": 30.21,
+    "lon": -93.2,
+    "tz": -6
+  },
   "laramie|wy|usa": {
     "elev_m": 2184,
     "lat": 41.31,
@@ -1095,6 +1101,12 @@
     "elev_m": 3,
     "lat": 30.69,
     "lon": -88.04,
+    "tz": -6
+  },
+  "montgomery|al|usa": {
+    "elev_m": 73,
+    "lat": 32.37,
+    "lon": -86.3,
     "tz": -6
   },
   "moon township|pa|usa": {
@@ -1654,6 +1666,12 @@
     "lat": 39.47,
     "lon": -87.41,
     "tz": -5
+  },
+  "thibodaux|la|usa": {
+    "elev_m": 4,
+    "lat": 29.8,
+    "lon": -90.82,
+    "tz": -6
   },
   "towson|md|usa": {
     "elev_m": 141,
