@@ -125,6 +125,12 @@
     "lon": -88.89,
     "tz": -6
   },
+  "binghamton|ny|usa": {
+    "elev_m": 264,
+    "lat": 42.1,
+    "lon": -75.92,
+    "tz": -5
+  },
   "birmingham|al|usa": {
     "elev_m": 187,
     "lat": 33.52,
@@ -219,6 +225,12 @@
     "elev_m": 63,
     "lat": 35.41,
     "lon": -78.74,
+    "tz": -5
+  },
+  "burlington|vt|usa": {
+    "elev_m": 61,
+    "lat": 44.48,
+    "lon": -73.21,
     "tz": -5
   },
   "cambridge|ma|usa": {
@@ -507,6 +519,12 @@
     "elev_m": 261,
     "lat": 42.74,
     "lon": -84.48,
+    "tz": -5
+  },
+  "easton|pa|usa": {
+    "elev_m": 97,
+    "lat": 40.69,
+    "lon": -75.22,
     "tz": -5
   },
   "edinburg|tx|usa": {
@@ -971,6 +989,12 @@
     "lon": -118.19,
     "tz": -8
   },
+  "lorman|ms|usa": {
+    "elev_m": 66,
+    "lat": 31.82,
+    "lon": -91.05,
+    "tz": -6
+  },
   "los angeles|ca|usa": {
     "elev_m": 89,
     "lat": 34.05,
@@ -1139,6 +1163,12 @@
     "lon": -93.09,
     "tz": -6
   },
+  "new britain|ct|usa": {
+    "elev_m": 51,
+    "lat": 41.66,
+    "lon": -72.78,
+    "tz": -5
+  },
   "new orleans|la|usa": {
     "elev_m": 150,
     "lat": 29.95,
@@ -1155,6 +1185,12 @@
     "elev_m": 10,
     "lat": 40.71,
     "lon": -74.01,
+    "tz": -5
+  },
+  "newark|de|usa": {
+    "elev_m": 38,
+    "lat": 39.68,
+    "lon": -75.75,
     "tz": -5
   },
   "newark|nj|usa": {
@@ -1683,6 +1719,12 @@
     "elev_m": 7,
     "lat": 38.9,
     "lon": -77.04,
+    "tz": -5
+  },
+  "west haven|ct|usa": {
+    "elev_m": 10,
+    "lat": 41.27,
+    "lon": -72.95,
     "tz": -5
   },
   "west lafayette|in|usa": {
