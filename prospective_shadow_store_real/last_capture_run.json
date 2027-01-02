@@ -2,12 +2,12 @@
   "adapter_version": "1.0.0",
   "execution_mode": "SHADOW_RESEARCH",
   "cohort_type": "PROSPECTIVE_REAL",
-  "capture_utc": "2027-01-02T04:11:38Z",
+  "capture_utc": "2027-01-02T04:16:18Z",
   "store_dir": "/home/runner/work/MensDixPix/MensDixPix/prospective_shadow_store_real",
   "feeds": {
     "football_data_json": {
       "source_label": "data.json",
-      "capture_utc": "2027-01-02T04:11:38Z",
+      "capture_utc": "2027-01-02T04:16:18Z",
       "slate_last_updated": "2027-01-02T03:32:19Z",
       "telemetry_version": "v254.3_truth_parity_fb_clv_lock_integrity_living_gate_nfl2536_ncaa131",
       "games_inspected": 22,
@@ -39,33 +39,33 @@
     },
     "ncaab_hoops_data_json": {
       "source_label": "hoops_data.json",
-      "capture_utc": "2027-01-02T04:11:38Z",
-      "slate_last_updated": "2027-01-02T03:15:21Z",
+      "capture_utc": "2027-01-02T04:16:18Z",
+      "slate_last_updated": "2027-01-02T04:15:20Z",
       "telemetry_version": "v338.3_ncaab_versioned_lock_integrity_living_gate_shadow",
-      "games_inspected": 84,
-      "games_eligible_pregame": 84,
+      "games_inspected": 86,
+      "games_eligible_pregame": 86,
       "games_rejected_already_started": 0,
       "games_rejected_invalid_kickoff": 0,
-      "predictions_locked_new": 0,
-      "predictions_idempotent_noop": 15,
-      "predictions_rejected": 237,
+      "predictions_locked_new": 3,
+      "predictions_idempotent_noop": 0,
+      "predictions_rejected": 255,
       "by_market": {
-        "SPREAD": 84,
-        "TOTAL": 84,
-        "MONEYLINE": 84
+        "SPREAD": 86,
+        "TOTAL": 86,
+        "MONEYLINE": 86
       },
       "by_recommendation": {
-        "WATCH": 56,
-        "PASS": 173,
+        "WATCH": 57,
+        "PASS": 177,
         "BET": 10,
-        "VETO": 13
+        "VETO": 14
       },
       "by_price_class": {
-        "TWO_WAY_OBSERVED": 202,
-        "MISSING_MARKET_PRICE": 50
+        "TWO_WAY_OBSERVED": 206,
+        "MISSING_MARKET_PRICE": 52
       },
       "rejection_reasons": {
-        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 237
+        "REJECTED_DUPLICATE_IMMUTABLE_CONFLICT": 255
       }
     }
   }
